@@ -1,5 +1,6 @@
 # The benchmark of the routers. It routes each fixture up to `max` nodes with each router,
 # writes the table to the summary of the run and keeps the raw rows (bench.json) as an artifact.
+# The measure suite runs each fixture family over `seeds` seeds and keeps its report (report.json) in the same artifact.
 # The large fixtures run only here, not on a local machine.
 name: Bench
 
@@ -15,6 +16,9 @@ on:
       repeat:
         description: "The runs of each cell (the time is the median)"
         default: "3"
+      seeds:
+        description: "The seeds of each fixture family (the measure suite gives the median and the spread)"
+        default: "5"
 
 permissions:
   contents: read
@@ -30,6 +34,7 @@ jobs:
     env:
       MAX: ${{ inputs.max || '100000' }}
       REPEAT: ${{ inputs.repeat || '3' }}
+      SEEDS: ${{ inputs.seeds || '5' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,11 +48,13 @@ jobs:
       - name: Run the benchmark
         run: |
           set -o pipefail
-          pnpm --filter @mark1russell7/highways bench --max "$MAX" --repeat "$REPEAT" --json "$GITHUB_WORKSPACE/bench.json" | tee table.txt
-          { echo "## Bench (max $MAX nodes, $REPEAT runs)"; echo; echo '```'; cat table.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          pnpm --filter @mark1russell7/highways bench --max "$MAX" --repeat "$REPEAT" --seeds "$SEEDS" --json "$GITHUB_WORKSPACE/bench.json" --report "$GITHUB_WORKSPACE/report.json" | tee table.txt
+          { echo "## Bench (max $MAX nodes, $REPEAT runs, $SEEDS seeds)"; echo; echo '```'; cat table.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: bench-${{ github.sha }}
-          path: bench.json
+          path: |
+            bench.json
+            report.json
           if-no-files-found: warn
