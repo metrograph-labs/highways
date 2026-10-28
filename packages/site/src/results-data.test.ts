@@ -88,6 +88,10 @@ describe("the committed files of the results page", () => {
     expect(data.queue.statuses.filter((s) => s.status !== "built").reduce((n, s) => n + s.count, 0)).toBe(data.queue.ranked);
     expect(data.text["The build queue"]).toContain("<p>");
     expect(() => queueView("{}")).toThrow(/queue.json/);
+    expect(data.queue.enablers.map((e) => e.id)).toContain("STEP-SLOTS");
+    expect(data.queue.top.some((r) => r.kind === "enabler" && r.unblocks > 0)).toBe(true);
+    const b = data.queue.backtest;
+    expect(b.low <= b.rho && b.rho <= b.high).toBe(true);
   });
 
   it("gives the data line of the build", () => {
