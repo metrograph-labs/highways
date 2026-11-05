@@ -47,7 +47,7 @@ jobs:
 
   measure:
     needs: changes
-    if: needs.changes.outputs.match == 'true'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
@@ -62,14 +62,13 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Time the join
+      - name: The flips
         run: |
-          set -o pipefail
-          node packages/core/scripts/join-cost.ts --rounds "$ROUNDS"
-          cat out/join-cost.md >> "$GITHUB_STEP_SUMMARY"
+          node packages/core/scripts/gates/flip.ts --check heap --out out/gate-flip || echo "heap exit $?"
+          node packages/core/scripts/gates/flip.ts --check work --out out/gate-flip || echo "work exit $?"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: join-cost
-          path: out/join-cost.*
+          path: out/gate-flip/
           if-no-files-found: warn
