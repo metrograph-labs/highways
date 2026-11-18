@@ -28,15 +28,16 @@ on:
   # Xplat is not a job of ci.yml: release.yml gives ci.yml only "contents: read", and the job inputs needs "actions: read".
   pull_request:
   schedule:
-    - cron: "11 5 * * 2"
+    - cron: "33 5 * * 2"
 
 permissions:
   contents: read
 
+# A run of main finishes: a newer run of main waits for it. A newer run of another ref cancels the run of that ref.
 concurrency:
   # Each set of inputs has its own group, so the dispatches of a flip do not cancel each other.
   group: xplat-${{ github.ref }}-${{ inputs.all }}-${{ inputs.run }}-${{ inputs.fault }}-${{ inputs.near }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 defaults:
   run:

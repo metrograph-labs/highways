@@ -279,7 +279,7 @@ A gate check holds a gain only when it can fail on that gain. Each check below s
 | `Xplat OK` | A route, an exact result or a repeat that differs between the cells. A cell that does not hold the stated rows. A failed download of the inputs. A missing cell, or a job that stops. | The time and the quality. The tables only report them. | `xplat`: a route, an exact result and a repeat that differ, one short cell and 4 short cells, against a copy with no fault. |
 | `Security OK` | The dependency review, the scan of the packages and the scan of the code. | Each measure of a route. It reads no measure. | Not applicable. |
 
-Two rulesets make all 8 checks of this table necessary on `main`, so one ruleset alone does not hold the list. Read the list with `gh api repos/mark1russell7/highways/rules/branches/main`.
+Two rulesets make all 8 checks of this table necessary on `main`, so one ruleset alone does not hold the list. Read the list with `gh api repos/metrograph-labs/highways/rules/branches/main`.
 
 A ruleset makes `Scale OK`, `Search objective OK` and `Screen OK` necessary, and they read inputs only. A ruleset also makes `Search work OK` necessary, and only its gate (b) judges a result.
 
@@ -301,9 +301,9 @@ A test pins the expression of that name. If the expression gives another name on
 
 The flip on the whole workflow has 3 dispatches, each with `all` false:
 
-- [No fault](https://github.com/mark1russell7/highways/actions/runs/42055629759): the run is green.
-- [A route that differs](https://github.com/mark1russell7/highways/actions/runs/42055671579): `summary` and `Xplat partial` are red.
-- [A failed download](https://github.com/mark1russell7/highways/actions/runs/42055704453): the run is red with its own text.
+- [No fault](https://github.com/metrograph-labs/highways/actions/runs/42055629759): the run is green.
+- [A route that differs](https://github.com/metrograph-labs/highways/actions/runs/42055671579): `summary` and `Xplat partial` are red.
+- [A failed download](https://github.com/metrograph-labs/highways/actions/runs/42055704453): the run is red with its own text.
 
 Each job of a workflow waits in the queue of the account again. So a run of `Xplat` has 4 stages when no chunk of Math calls differs:
 

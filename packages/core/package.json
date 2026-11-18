@@ -5,10 +5,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mark1russell7/highways.git",
+    "url": "git+https://github.com/metrograph-labs/highways.git",
     "directory": "packages/core"
   },
-  "homepage": "https://mark1russell7.github.io/highways/",
+  "homepage": "https://metrograph-labs.github.io/highways/",
   "version": "0.19.0",
   "type": "module",
   "main": "./src/index.ts",
