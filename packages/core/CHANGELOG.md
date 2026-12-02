@@ -1,5 +1,11 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.20.0
+
+### Minor Changes
+
+- e7e252b: The release train: the ranges of @mark1russell7/layout-contract change to a version outside the old range. This release has breaking changes.
+
 ## 0.19.5
 
 An automated dependency update changes the shipped files, so this PATCH ships them.
