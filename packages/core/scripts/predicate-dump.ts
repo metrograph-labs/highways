@@ -1,6 +1,7 @@
 // The dump of the near inputs of the geometric predicates (PREDICATE-CASES), for the exact predicates of the algebra role.
 // The command line: `pnpm predicate:dump --set <set> --out <file.jsonl[.gz]> [--steps <a,b>] [--families <a,b>] [--max-lines <n>] [--no-opt-in] [--deadline-minutes <m>] [--summary <file.md>]`.
-// A file name with `.gz` gets the lines with gzip. After `--deadline-minutes`, the script starts no more boards, and it exits with the code 1.
+// A file name with `.gz` gets the lines with gzip. After `--deadline-minutes`, the script stops, also in the work of a board, and it exits with the code 1.
+// The file keeps the lines of the stopped board up to the stop, and its total line has `"stopped": true`.
 // The file of `--summary` gets a Markdown table of the sums of the total lines. The workflow adds it to the summary of the job.
 // The workflow `Predicate dump` (.github/workflows/predicate-dump.yml) starts it in CI, one job for each board set. Start only `exact-v1` on a local machine.
 //
@@ -356,6 +357,38 @@ export const DUMP_SETS: Readonly<Record<string, DumpSet>> = Object.fromEntries(
   ] satisfies DumpSet[]).map((s) => [s.id, s] as const),
 );
 
+/** The error that ends the work of a board when `stop` of `dumpBoards` gives `true`. */
+export class DumpStopped extends Error {
+  /** This constructor names the board that the stop ended. */
+  constructor(board: string) {
+    super(`The stop ended the board ${board}.`);
+    this.name = "DumpStopped";
+  }
+}
+
+/** The count of the predicate tests between two questions to `stop` in the work of a board. */
+export const STOP_EVERY = 100_000;
+
+/**
+ * This function gives a sink that sends each test to `recorder` and asks `stop` after each `every` tests.
+ * When `stop` gives `true`, the sink throws `DumpStopped`.
+ * Thus a board that runs for hours stops at the deadline: the set dense-board has 1 board (run 46730410439 of 12-01 hit the job limit of 4 h).
+ */
+function stoppingSink(recorder: PredicateRecorder, board: string, stop: () => boolean, every: number): PredicateSink {
+  let left = every;
+  const tick = (): void => {
+    if (--left > 0) return;
+    left = every;
+    if (stop()) throw new DumpStopped(board);
+  };
+  return {
+    cross: (...a) => { recorder.cross(...a); tick(); },
+    box: (...a) => { recorder.box(...a); tick(); },
+    nearest: (...a) => { recorder.nearest(...a); tick(); },
+    side: (...a) => { recorder.side(...a); tick(); },
+  };
+}
+
 /**
  * This function runs the screen of each step on one board. It gives the errors of the steps that threw. The recorder sees the tests.
  * With `optIn`, the step `router` also runs `OPT_IN_ROUTERS`.
@@ -368,6 +401,8 @@ export function screenBoard(input: LayoutInput, steps: readonly ScreenStep[], op
       // The step `highway` runs without its base routers, because the step `router` runs them.
       screen(step, step === "router" && optIn ? OPT_IN_ROUTERS : [], { set, inputs: [input], ...(step === "highway" ? { baseRouters: [] } : {}) });
     } catch (e) {
+      // The stop of the deadline ends the board. It is not an error of the step.
+      if (e instanceof DumpStopped) throw e;
       errors.push(`${step}: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
@@ -377,13 +412,15 @@ export function screenBoard(input: LayoutInput, steps: readonly ScreenStep[], op
 /**
  * This function dumps the boards: for each input, it starts the board in the recorder and runs `run` with the sink set.
  * It gives the lines of each board to `write`, and one summary line of each board to `log`. The sink is `null` again at the end.
- * Before each board, it asks `stop`. When `stop` gives `true`, the function starts no more boards. It gives the count of the boards that it dumped.
+ * Before each board, and after each `stopEvery` tests (`STOP_EVERY`) in a board, it asks `stop`. When `stop` gives `true`, the function starts no more boards.
+ * A board that the stop ended gives its lines up to the stop, and its total line gets `"stopped": true`.
+ * The function gives the count of the boards that it dumped in full.
  */
 export function dumpBoards(
   inputs: readonly LayoutInput[],
   run: (input: LayoutInput) => readonly string[],
   write: (lines: readonly Record<string, unknown>[]) => void,
-  options: { readonly maxLines?: number; readonly log?: (line: string) => void; readonly stop?: () => boolean } = {},
+  options: { readonly maxLines?: number; readonly log?: (line: string) => void; readonly stop?: () => boolean; readonly stopEvery?: number } = {},
 ): number {
   const recorder = new PredicateRecorder(options.maxLines ?? MAX_LINES);
   let done = 0;
@@ -391,21 +428,27 @@ export function dumpBoards(
     if (options.stop?.() === true) break;
     recorder.begin(input.id);
     const start = Date.now();
-    let errors: readonly string[];
-    setPredicateSink(recorder);
+    let errors: readonly string[] = [];
+    let stopped = false;
+    setPredicateSink(options.stop ? stoppingSink(recorder, input.id, options.stop, options.stopEvery ?? STOP_EVERY) : recorder);
     try {
       errors = run(input);
+    } catch (e) {
+      if (!(e instanceof DumpStopped)) throw e;
+      stopped = true;
     } finally {
       setPredicateSink(null);
     }
     const lines = recorder.end();
     const total = lines[lines.length - 1]!;
     if (errors.length > 0) total["errors"] = errors;
+    if (stopped) total["stopped"] = true;
     write(lines);
     options.log?.(
       `${input.id}: ${String(total["totalSegmentPairs"])} pairs (${String(total["nearSegmentPairs"])} near), ${String(total["totalBoxTests"])} box tests (${String(total["nearBoxTests"])} near), ` +
-        `${String(total["lines"])} lines, ${((Date.now() - start) / 1000).toFixed(1)} s${errors.length > 0 ? `, errors: ${errors.join("; ")}` : ""}`,
+        `${String(total["lines"])} lines, ${((Date.now() - start) / 1000).toFixed(1)} s${errors.length > 0 ? `, errors: ${errors.join("; ")}` : ""}${stopped ? ", stopped" : ""}`,
     );
+    if (stopped) break;
     done++;
   }
   return done;
@@ -510,7 +553,8 @@ if (main) {
   if (summary !== undefined) writeFileSync(resolve(summary), summaryText(set.id, totals, inputs.length, (Date.now() - start) / 1000));
   // A dump that stopped at its deadline is not complete, so the script fails. Its file keeps the boards that it dumped.
   if (done < inputs.length) {
-    console.log(`The deadline of ${deadline} min stopped the dump. The boards from ${inputs[done]!.id} on are not in the file.`);
+    const partial = totals.length > done ? ` The file has the lines of ${inputs[done]!.id} up to the stop, with "stopped": true in its total line.` : "";
+    console.log(`The deadline of ${deadline} min stopped the dump in the board ${inputs[done]!.id}.${partial} The boards after it are not in the file.`);
     process.exitCode = 1;
   }
 }
