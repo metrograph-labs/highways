@@ -5,7 +5,7 @@ import { nearestCentre } from "../src/highways/territories/index.ts";
 import type { Graph } from "../src/model.ts";
 import { CALL_SITE_RULES, predicateSink } from "../src/predicate-sink.ts";
 import { graphInput, type LayoutInput } from "../src/bench/screen/index.ts";
-import { boxIsNear, clipLength, crossIsNear, dumpBoards, PredicateRecorder, screenBoard, segmentDepth, sideIsNear, summaryText } from "./predicate-dump.ts";
+import { boxIsNear, clipLength, crossIsNear, dumpBoards, DumpStopped, PredicateRecorder, screenBoard, segmentDepth, sideIsNear, summaryText } from "./predicate-dump.ts";
 
 // Made-up tiny boards only. The predicates of the tests take made-up points.
 const P = (x: number, y: number): { x: number; y: number } => ({ x, y });
@@ -186,6 +186,43 @@ describe("predicate dump", () => {
     const done = dumpBoards(boards, () => [], (lines) => out.push(...lines), { stop: () => asked++ >= 1 });
     expect(done).toBe(1);
     expect(out.map((l) => l["case"])).toEqual(["test/one"]);
+  });
+
+  it("stops in the work of a board, and keeps the lines of the board up to the stop", () => {
+    // The set dense-board has 1 board. A stop only between the boards let its job run to the limit of 4 h (run 46730410439).
+    const boards = ["test/long", "test/next"].map((id) => ({ id, set: "test", family: "board", seed: 0 }) as LayoutInput);
+    const out: Record<string, unknown>[] = [];
+    let tests = 0;
+    const done = dumpBoards(
+      boards,
+      () => {
+        for (let i = 0; i < 50; i++) {
+          segmentsCross(P(0, 0), P(2, 0), P(1, 0), P(3, 0));
+          tests++;
+        }
+        return [];
+      },
+      (lines) => out.push(...lines),
+      { stop: () => tests >= 10, stopEvery: 5 },
+    );
+    // The sink asks stop after each 5 tests, so the board ends soon after the test 10, not after the test 50.
+    expect(done).toBe(0);
+    expect(tests).toBeGreaterThanOrEqual(10);
+    expect(tests).toBeLessThan(50);
+    const total = out[out.length - 1]!;
+    expect(total).toMatchObject({ case: "test/long", stopped: true });
+    // The stop throws in the sink, so the board recorded the test that the loop did not count.
+    expect(Number(total["totalSegmentPairs"])).toBe(tests + 1);
+    expect(out.some((l) => l["case"] === "test/next")).toBe(false);
+    expect(predicateSink).toBe(null);
+  });
+
+  it("does not take the stop of a board as an error of a step", () => {
+    const input = { id: "test/board", set: "test", family: "board", seed: 0 } as LayoutInput;
+    const out: Record<string, unknown>[] = [];
+    dumpBoards([input], () => { throw new DumpStopped(input.id); }, (lines) => out.push(...lines));
+    expect(out[0]).toMatchObject({ stopped: true });
+    expect(out[0]!["errors"]).toBeUndefined();
   });
 
   it("sums the total lines in the Markdown summary", () => {
