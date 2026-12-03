@@ -82,7 +82,7 @@ jobs:
       match: ${{ steps.changes.outputs.match }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+        uses: mark1russell7/template/.github/actions/changes@30823c1817fc15250f6de9080654f0be0f33d9da # main
         with:
           paths: |
             packages/core/src/**
@@ -298,7 +298,7 @@ jobs:
     timeout-minutes: 2
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@30823c1817fc15250f6de9080654f0be0f33d9da # main
         with:
           needs: ${{ toJSON(needs) }}
           allow-skip: exact time screen promotion
