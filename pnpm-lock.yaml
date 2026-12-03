@@ -204,11 +204,11 @@ importers:
         specifier: ^0.62.3
         version: 0.62.3
       '@mark1russell7/cue':
-        specifier: github:mark1russell7/cue#9005ddbd0aac6d10992f638506b14e16b1eb2de8
-        version: https://codeload.github.com/mark1russell7/cue/tar.gz/9005ddbd0aac6d10992f638506b14e16b1eb2de8
+        specifier: ^2.1.5
+        version: 2.1.5
       '@mark1russell7/ste-lint':
-        specifier: github:mark1russell7/ste-lint#3428ebde9116812a52540cf8b0b978caa98e02db
-        version: https://codeload.github.com/mark1russell7/ste-lint/tar.gz/3428ebde9116812a52540cf8b0b978caa98e02db
+        specifier: ^0.9.0
+        version: 0.9.0
       '@mark1russell7/template-cli':
         specifier: ^0.1.0
         version: 0.1.15
@@ -250,8 +250,8 @@ importers:
         version: 0.2.42
     devDependencies:
       '@mark1russell7/cue':
-        specifier: github:mark1russell7/cue#9005ddbd0aac6d10992f638506b14e16b1eb2de8
-        version: https://codeload.github.com/mark1russell7/cue/tar.gz/9005ddbd0aac6d10992f638506b14e16b1eb2de8
+        specifier: ^2.1.5
+        version: 2.1.5
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.1
         version: 0.3.24(esbuild@0.28.2)
@@ -293,8 +293,8 @@ importers:
         version: 18.3.0
     devDependencies:
       '@mark1russell7/cue':
-        specifier: github:mark1russell7/cue#9005ddbd0aac6d10992f638506b14e16b1eb2de8
-        version: https://codeload.github.com/mark1russell7/cue/tar.gz/9005ddbd0aac6d10992f638506b14e16b1eb2de8
+        specifier: ^2.1.5
+        version: 2.1.5
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.10
@@ -651,11 +651,14 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/cue@https://codeload.github.com/mark1russell7/cue/tar.gz/9005ddbd0aac6d10992f638506b14e16b1eb2de8':
-    resolution: {gitHosted: true, integrity: sha512-T7pECDOwMETOvAIZGwsv8Cldx4NBjtZUP9MXFseAAmuGzxKKREE4y8n6JYsUtdDHyVRSizYxzO+ZPedPXwWwWA==, tarball: https://codeload.github.com/mark1russell7/cue/tar.gz/9005ddbd0aac6d10992f638506b14e16b1eb2de8}
-    version: 1.0.2
+  '@mark1russell7/cue@2.1.5':
+    resolution: {integrity: sha512-mmlHp9mw0YL7NCwF0bZclVclRkycDL7+hPTPyOqvKDjLz5U1ebSKlxb5VMKm5RMZyjGxwzEQdyJ+I15XaP63kQ==}
     engines: {node: '>=22'}
     hasBin: true
+
+  '@mark1russell7/files@0.0.9':
+    resolution: {integrity: sha512-oW5FtKnNhK9DrpraHSkeFr2XQkGFOihc2smAkoyrFbee8gJUgObmv6DxYSvq1fn8HRjFrbBQl710PrUWLdyojQ==}
+    engines: {node: '>=22'}
 
   '@mark1russell7/highways@0.5.1':
     resolution: {integrity: sha512-+ACgCt5VFAuvSo4CdFLFhjWgMNYm7XkyQNPtQEuzw2PXayLrdgw+KjsGgtf7DwO5ytMBJ65u2yDaXzXnhsmW6w==}
@@ -715,9 +718,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/ste-lint@https://codeload.github.com/mark1russell7/ste-lint/tar.gz/3428ebde9116812a52540cf8b0b978caa98e02db':
-    resolution: {gitHosted: true, integrity: sha512-hrHkCmLY/CDhcv7EjOirt6OFdW0aTeJVPy5aGxKulhpWCIH4UTjb048DpieLpbrVrwta5aKe7l3ctZLZenqbwA==, tarball: https://codeload.github.com/mark1russell7/ste-lint/tar.gz/3428ebde9116812a52540cf8b0b978caa98e02db}
-    version: 0.1.1
+  '@mark1russell7/ste-lint@0.9.0':
+    resolution: {integrity: sha512-6ramsnvDmNTcfxOkmUCLb831Of46huDqH8z33Rk1mhiaWaBP9AE5/U0W+8Os0ozuY5RybKzEIjb5ouxvlyEHyg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -2236,7 +2238,9 @@ snapshots:
       '@mark1russell7/text': 0.0.30
       yaml: 2.9.1
 
-  '@mark1russell7/cue@https://codeload.github.com/mark1russell7/cue/tar.gz/9005ddbd0aac6d10992f638506b14e16b1eb2de8': {}
+  '@mark1russell7/cue@2.1.5': {}
+
+  '@mark1russell7/files@0.0.9': {}
 
   '@mark1russell7/highways@0.5.1':
     dependencies:
@@ -2287,8 +2291,9 @@ snapshots:
     dependencies:
       '@mark1russell7/rigor-statistics': 0.2.42
 
-  '@mark1russell7/ste-lint@https://codeload.github.com/mark1russell7/ste-lint/tar.gz/3428ebde9116812a52540cf8b0b978caa98e02db':
+  '@mark1russell7/ste-lint@0.9.0':
     dependencies:
+      '@mark1russell7/files': 0.0.9
       typescript: 6.0.3
 
   '@mark1russell7/strategy-space@0.1.2':
