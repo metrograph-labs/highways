@@ -54,7 +54,7 @@ defaults:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       parts: ${{ steps.plan.outputs.parts }}
       max: ${{ steps.plan.outputs.max }}
