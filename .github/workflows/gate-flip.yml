@@ -58,7 +58,7 @@ defaults:
 jobs:
   which:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       quick: ${{ steps.which.outputs.quick }}
       sections: ${{ steps.which.outputs.sections }}
