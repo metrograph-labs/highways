@@ -43,5 +43,13 @@
     "tsdown": "^0.23.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "conventions": {
+    "rules": {
+      "no-console": {
+        "baseline": 0,
+        "reason": "The source has no console call: a line of the build goes to the log of the plugin context. A baseline of 0 holds it."
+      }
+    }
   }
 }
