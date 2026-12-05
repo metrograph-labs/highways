@@ -112,13 +112,14 @@ function committedResults(): Plugin {
       this.emitFile({ type: "asset", fileName: ATLAS_WEEKS_FILE, source: `${JSON.stringify(file, null, 2)}\n` });
       for (const gap of file.skipped) this.warn(`The atlas has no record of the week ${gap.date}. ${gap.reason}`);
       // A past week of the live site does not change. A week that changes stops the deploy.
+      // Each line goes to the log of the build (this.info), as the warnings go to this.warn.
       if (env["ATLAS_LIVE_CHECK"] === "off") {
-        console.log("ATLAS_LIVE_CHECK=off: the build does not compare the weeks of the atlas with the live site.");
+        this.info("ATLAS_LIVE_CHECK=off: the build does not compare the weeks of the atlas with the live site.");
         return;
       }
       const verdict = await liveGate(file);
       if (!verdict.ok) this.error(verdict.line);
-      console.log(verdict.line);
+      this.info(verdict.line);
     },
   };
 }
