@@ -80,7 +80,8 @@ jobs:
           PATHS: ${{ steps.scope.outputs.paths }}
         run: |
           matcher=$(find "$RUNNER_WORKSPACE/../_actions/mark1russell7/template" -name match.jq | head -n 1)
-          decide() { printf '%s\n' "$1" | jq -R -s -r --arg paths "$PATHS" --arg ignore "" -f "$matcher"; }
+          # match.jq can include a module of its own folder, so jq gets that folder with -L.
+          decide() { printf '%s\n' "$1" | jq -L "$(dirname "$matcher")" -R -s -r --arg paths "$PATHS" --arg ignore "" -f "$matcher"; }
           [ "$(decide packages/core/src/routers/sections.ts)" = true ] || { echo "::error::A change of the measured router does not run the gate."; exit 1; }
           [ "$PATHS" = '**' ] || [ "$(decide packages/core/src/routers/repel/index.ts)" = false ] || { echo "::error::A change of another router runs the gate."; exit 1; }
 
