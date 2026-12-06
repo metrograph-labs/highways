@@ -32,6 +32,6 @@ jobs:
       security-events: write
       actions: read
     steps:
-      - uses: mark1russell7/template/.github/actions/security-scan@30823c1817fc15250f6de9080654f0be0f33d9da # main
+      - uses: mark1russell7/template/.github/actions/security-scan@1c012ca75898046cf806b464c99514d0b2fade3d # main
 
   # The check of the ruleset (CI.md, "The check of the ruleset"): the scans of this file passed.

@@ -71,7 +71,7 @@ jobs:
             echo PATHS
           } >> "$GITHUB_OUTPUT"
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@30823c1817fc15250f6de9080654f0be0f33d9da # main
+        uses: mark1russell7/template/.github/actions/changes@1c012ca75898046cf806b464c99514d0b2fade3d # main
         with:
           paths: ${{ steps.scope.outputs.paths }}
       # This step gives the paths to the matcher of the action. A change inside the walk runs the gate, and a change outside it skips. Any other result fails the job.
@@ -211,7 +211,7 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@30823c1817fc15250f6de9080654f0be0f33d9da # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@1c012ca75898046cf806b464c99514d0b2fade3d # main
         with:
           gate: speed
           needs: ${{ toJSON(needs) }}
