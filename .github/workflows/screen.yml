@@ -259,7 +259,8 @@ jobs:
   # The stamps of a read of the verdict snapshots (STAMP-ON-RELEASE). It runs after a dispatch with a list of sets and a list of steps.
   # The workflow `Read on release` starts that dispatch. The job reads each committed snapshot against the verdict of its set and step.
   # The artifact `stamps-<sha>` holds each snapshot with the same rows and its new stamp. A row that differs, or a snapshot with no read, fails the job.
-  # Apply the artifact on a branch: `gh run download <run> -n stamps-<sha> -D docs/research/verdicts`. Then open a pull request.
+  # Apply the artifact on a branch. gh run download does not replace a file, so download it to an empty folder first:
+  # `gh run download <run> -n stamps-<sha> -D <empty folder>`, then copy its files to docs/research/verdicts. Then open a pull request.
   stamps:
     needs: [changes, screen]
     if: ${{ !cancelled() && needs.changes.outputs.match == 'true' && github.event_name == 'workflow_dispatch' && startsWith(inputs.set, '[') && startsWith(inputs.step, '[') && !inputs.strategy && !inputs.module && !inputs.members && !inputs.families && !inputs.paired && !inputs.wrap && !inputs.activation && (inputs.shuffles || '0') == '0' && (inputs.edits || '0') == '0' && !inputs.exact && !inputs.time && !inputs.report }}
