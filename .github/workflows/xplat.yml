@@ -110,7 +110,7 @@ jobs:
         # The full versions, so a new node reaches this check only on the pull request of Renovate that moves it. `CELLS` names the majors.
         node:
           - 24.22.2 # node-24
-          - 26.13.0 # node-26
+          - 26.14.0 # node-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -214,7 +214,7 @@ jobs:
         # The full versions, so a new node reaches this check only on the pull request of Renovate that moves it. `CELLS` names the majors.
         node:
           - 24.22.2 # node-24
-          - 26.13.0 # node-26
+          - 26.14.0 # node-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
