@@ -4,10 +4,8 @@
 name: Search work
 
 on:
-  # A pull request that changes search or this script gets the fit with the default inputs.
-  # Each pull request starts this workflow, so its summary check is always there. The job changes skips the
-  # work when the pull request changes no file of the gate (CI.md of the template, "A gate with paths").
-  pull_request:
+  # gates.yml calls this workflow for a pull request that changes an input of the gate (gate-plan.ts).
+  workflow_call:
   workflow_dispatch:
     inputs:
       sizes:
@@ -27,8 +25,8 @@ permissions:
   contents: read
 
 concurrency:
-  # One run for each ref (RUNNER-SLOTS). A new head of a pull request cancels the old run. A dispatch waits for the run before it.
-  group: search-work-${{ github.ref }}
+  # One run for each pull request, and one for each commit of a branch (RUNNER-SLOTS). A new head of a pull request cancels the old run.
+  group: search-work-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
@@ -36,30 +34,7 @@ defaults:
     shell: bash
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      match: ${{ steps.changes.outputs.match }}
-    steps:
-      - id: changes
-        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
-        with:
-          paths: |
-            packages/core/src/highways/search/**
-            packages/core/src/work.ts
-            packages/core/src/lane-order.ts
-            packages/core/src/visibility.ts
-            packages/core/src/bench/measures/bundles.ts
-            packages/core/scripts/search-work.ts
-            .github/workflows/search-work.yml
-
   work:
-    needs: changes
-    if: needs.changes.outputs.match == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -90,8 +65,6 @@ jobs:
           if-no-files-found: warn
 
   stops:
-    needs: changes
-    if: needs.changes.outputs.match == 'true'
     strategy:
       max-parallel: 3
       fail-fast: false
@@ -123,8 +96,7 @@ jobs:
           path: ${{ runner.temp }}/stops.jsonl
 
   same:
-    if: needs.changes.outputs.match == 'true'
-    needs: [changes, stops]
+    needs: stops
     runs-on: ubuntu-latest
     env:
       BUDGETS: ${{ inputs.budgets || '1,10,100,1000' }}
@@ -162,15 +134,3 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           node packages/core/scripts/gates/same-stops.ts stops/search-stops-ubuntu-latest-*/stops.jsonl stops/search-stops-windows-latest-*/stops.jsonl
           echo "Gate (b): the stops of Linux and Windows are byte-equal." >> "$GITHUB_STEP_SUMMARY"
-
-  search-work-ok:
-    name: Search work OK
-    if: ${{ !cancelled() }}
-    needs: [changes, work, stops, same]
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions: {}
-    steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
-        with:
-          needs: ${{ toJSON(needs) }}

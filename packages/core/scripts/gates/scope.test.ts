@@ -1,11 +1,8 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ALL_PATHS, gatePaths, importClosure, importsOf, opaqueImports } from "./scope.ts";
-
-const ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..", "..", "..");
+import { importClosure, importsOf, opaqueImports } from "./scope.ts";
 
 describe("the imports of a source text", () => {
   it("reads each form of an import, and leaves out each type import", () => {
@@ -52,32 +49,5 @@ describe("the walk of the imports", () => {
     writeFileSync(join(root, "sub", "b.ts"), 'import "../a.ts";\nimport "some-package";\n');
     writeFileSync(join(root, "other.ts"), "");
     expect(importClosure(root, ["a.ts"])).toEqual({ files: ["a.ts", "sub/b.ts"], packages: ["some-package"] });
-  });
-});
-
-describe("the paths of the sections gate", () => {
-  const paths = gatePaths(ROOT);
-
-  it("gives the pattern of each file when the walk fails, so the gate runs", () => {
-    expect(gatePaths(mkdtempSync(join(tmpdir(), "scope-")))).toEqual([ALL_PATHS]);
-  });
-
-  it("holds the measured router and the code below it, and each file of the gate", () => {
-    for (const path of ["packages/core/src/routers/sections.ts", "packages/core/src/visibility.ts", "packages/core/src/strategies/builtins.ts", "packages/core/scripts/gates/pair-confirm.ts", "packages/core/scripts/gates/home-verdict.ts", ".github/workflows/sections-gate.yml", "pnpm-lock.yaml"]) expect(paths).toContain(path);
-  });
-
-  it("leaves out a router that the measured route does not call", () => {
-    for (const path of ["packages/core/src/routers/rules/solver.ts", "packages/core/src/routers/repel/index.ts"]) expect(paths).not.toContain(path);
-  });
-
-  it("gives only paths that exist, or a pattern of the data of the gate", () => {
-    for (const path of paths.filter((p) => !p.includes("*"))) expect(() => readFileSync(join(ROOT, path))).not.toThrow();
-  });
-
-  it("is what the workflow reads, with no hand list", () => {
-    const workflow = readFileSync(join(ROOT, ".github/workflows/sections-gate.yml"), "utf8");
-    expect(workflow).toContain("node packages/core/scripts/gates/scope.ts || echo '**'");
-    expect(workflow).toContain("paths: ${{ steps.scope.outputs.paths }}");
-    expect(workflow).not.toContain("packages/core/src/**");
   });
 });
