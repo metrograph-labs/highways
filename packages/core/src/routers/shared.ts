@@ -397,18 +397,25 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
       const points = new Map<string, Point[]>();
       for (const w of all) {
         if (!w.found) continue;
-        const own = sigs.get(w.key)!;
-        const sig = (i: number): number => own.get(pairOf(w.ids[i]!, w.ids[i + 1]!))!;
-        const out: Point[] = [w.ps.point];
-        const append = (piece: readonly Point[]): void => {
-          for (const p of piece) if (dist(p, out[out.length - 1]!) > 1e-9) out.push(p);
+        const links = sigs.get(w.key)!;
+        const sig = (i: number): number => links.get(pairOf(w.ids[i]!, w.ids[i + 1]!))!;
+        const boxes = new Set<Node>([byId.get(w.edge.source.node)!, byId.get(w.edge.target.node)!]);
+        const out: Point[] = [];
+        // The own stretch of this route since the last shared run. The option `smooth` rounds its corners. A run keeps its points, so it stays equal in each of its routes.
+        let own: Point[] = [w.ps.point];
+        const push = (to: Point[], piece: readonly Point[]): void => {
+          for (const p of piece) if (to.length === 0 || dist(p, to[to.length - 1]!) > 1e-9) to.push(p);
+        };
+        const flush = (): void => {
+          push(out, ways.rounded(own, boxes));
+          own = [];
         };
         let start = 0;
         for (let i = 0; i < w.seq.length - 1; i++) {
           const s = sig(i);
           if (i + 1 < w.seq.length - 1 && sig(i + 1) === s) continue;
           const raw = w.seq.slice(start, i + 2);
-          if (s === 0) append(corners.pull(raw));
+          if (s === 0) push(own, corners.pull(raw));
           else {
             const a = w.ids[start]!;
             const b = w.ids[i + 1]!;
@@ -419,12 +426,20 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
               runs.set(id, run);
             }
             run.ways.push(w);
-            append(a < b ? run.points : [...run.points].reverse());
+            // The own stretch ends at the first point of the run, and the next one starts at its last point.
+            const piece = a < b ? run.points : [...run.points].reverse();
+            push(own, piece.slice(0, 1));
+            flush();
+            push(out, piece);
+            own = piece.slice(-1);
           }
           start = i + 1;
         }
-        append([w.pt.point]);
-        points.set(w.edge.id, out);
+        push(own, [w.pt.point]);
+        flush();
+        // A way with no shared run follows the rule of `between`: in clear view, it is one curve.
+        const alone = w.seq.slice(1).every((_, i) => sig(i) === 0);
+        points.set(w.edge.id, (alone && ways.clearCurve(w.ps, w.pt, boxes)) || out);
       }
 
       const routes: Route[] = [];

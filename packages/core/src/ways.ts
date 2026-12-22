@@ -138,20 +138,31 @@ export class WayFinder {
 
   /** This method gives a way from plug to plug. Without a way in the graph, it gives the straight line. */
   between(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[] {
-    if (this.#smooth) {
-      const curve = inflectionCurve(ps.point, ps.normal, pt.point);
-      if (this.obstacles.clearPath(curve, this.margin / 2, ends)) return curve;
-    }
+    const curve = this.clearCurve(ps, pt, ends);
+    if (curve) return curve;
     const way = this.way(ps, pt, ends);
     if (!way) return [ps.point, pt.point];
     // A plug with no step lies on the way. A plug that faces it can step to the same point.
     const stops = ps.noStep || pt.noStep ? way.filter((p, i) => i === 0 || dist(p, way[i - 1]!) > 0) : way;
     const poly = [...(ps.noStep ? [] : [ps.point]), ...stops, ...(pt.noStep ? [] : [pt.point])];
-    if (this.#smooth) {
-      const round = roundCorners(poly, this.margin);
-      if (this.obstacles.clearPath(round, 0, ends)) return round;
-    }
-    return poly;
+    return this.rounded(poly, ends);
+  }
+
+  /** This method gives the curve of the inflection rule between two plugs in clear view. With `smooth` off, or with a box in the way, it gives `undefined`. */
+  clearCurve(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[] | undefined {
+    if (!this.#smooth) return undefined;
+    const curve = inflectionCurve(ps.point, ps.normal, pt.point);
+    return this.obstacles.clearPath(curve, this.margin / 2, ends) ? curve : undefined;
+  }
+
+  /**
+   * This method gives a polyline with round corners. The option `smooth` turns it on.
+   * The ends stay. A polyline whose round corners go into a box keeps its points, and so does each polyline with `smooth` off.
+   */
+  rounded(poly: readonly Point[], ends: ReadonlySet<Node>): Point[] {
+    if (!this.#smooth) return [...poly];
+    const round = roundCorners(poly, this.margin);
+    return this.obstacles.clearPath(round, 0, ends) ? round : [...poly];
   }
 
   /** This method gives a way from a plug to a free point, or `undefined` when the graph has none. */

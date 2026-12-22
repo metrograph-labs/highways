@@ -38,6 +38,31 @@ describe("sharedRouter", () => {
     expect(run.edges).toEqual(["b", "a"]);
   });
 
+  it("reads the option `smooth`: the own stretches get round corners, and each run keeps its points (SHARED-SMOOTH)", () => {
+    const kinds: FixtureKind[] = ["uniform", "clustered", "hubs", "collections"];
+    let changed = 0;
+    for (const rule of [undefined, byCollection]) {
+      const options = rule ? { name: "shared", rule } : { name: "shared" };
+      for (const kind of kinds) {
+        const g = makeFixture({ name: "t", kind, nodes: 60, edgesPerNode: 3, seed: 2 });
+        const plain = sharedRouter(options).route(g);
+        const smooth = sharedRouter({ ...options, smooth: true }).route(g);
+        expect(checkProperties(g, smooth), kind).toEqual([]);
+        // The runs have the same points as with the option off, and each route of a run holds them in line.
+        expect(smooth.runs!.map((r) => r.points), kind).toEqual(plain.runs!.map((r) => r.points));
+        const routes = new Map(smooth.routes.map((r) => [r.edge, JSON.stringify(r.points).slice(1, -1)]));
+        for (const run of smooth.runs!) {
+          const ahead = JSON.stringify(run.points).slice(1, -1);
+          const back = JSON.stringify([...run.points].reverse()).slice(1, -1);
+          for (const edge of run.edges) expect(routes.get(edge)!.includes(ahead) || routes.get(edge)!.includes(back), `${kind} ${run.id} ${edge}`).toBe(true);
+        }
+        changed += smooth.routes.filter((r, i) => JSON.stringify(r) !== JSON.stringify(plain.routes[i])).length;
+        expect(JSON.stringify(sharedRouter({ ...options, smooth: false }).route(g)), kind).toBe(JSON.stringify(plain));
+      }
+    }
+    expect(changed).toBeGreaterThan(100);
+  });
+
   it("keeps the hard rules on generated graphs (property, 5 kinds × 3 seeds)", () => {
     const kinds: FixtureKind[] = ["uniform", "clustered", "grid", "hubs", "collections"];
     for (const rule of [undefined, byCollection]) {

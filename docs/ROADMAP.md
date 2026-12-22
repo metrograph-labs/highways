@@ -8,6 +8,7 @@ Status: `done`, `active`, `blocked`, `later`.
 
 | Id | Item | Shipped | Link |
 |---|---|---|---|
+| SHARED-SMOOTH | The routers `shared`, `shared-all` and `shared-stretch` read their option `smooth`. The own stretches of a route get round corners, and a shared run keeps its points, so its lanes stay in line. With the option off, no route changes. The compare page has no dead `smooth` control. | 2026-12-22 | |
 | MARGIN-MEANING | The README states what a margin promises. On each of the 41 routes of class `wall`, the step from a plug ended on the wall of a box exactly one margin away. That step takes half of the margin, and 1 route is left: its end sees no corner with the clearance. No route at the default options changes. | 2026-12-22 | |
 | SPACE-COVERAGE | Results shows one number with a weekly trend: the share of strategies, options and input dimensions where each measure has a fitted model, a held-out error and Sobol indices. A fit counts when its model beats the mean on each held-out input, with a mean skill of 0.05 or more. The first fits come from the 11 sweep records: 12 of 60 fits count, 1,077 of 128,160 cells. | 2026-11-08 | [#409](https://github.com/metrograph-labs/highways/pull/409) |
 | POW-PORTABLE | `inflectionCurve` takes its powers as products, so its curve has the same bits on each platform. The version 0.16.0 is on npm. | 2026-11-08 | [#400](https://github.com/metrograph-labs/highways/pull/400) |
@@ -324,7 +325,6 @@ The rule for the next predictions:
 | TUNE | The tuning harness: it sweeps the options of each strategy from its declaration. It gives the Pareto front and the best setting for given weights. Slice 1 gives the best setting of each strategy under each objective of `layout-contract`, from the drawn sweep records. Due 2026-11-21. | `next` | SPACE-INPUTS, the objective spec of `layout-contract` | P1 |
 | PLAY | The playground page: choose a strategy for each step and move the options. The measures change live, and a link keeps the setting. | `later` | OPTS, MEAS1 | P2 |
 | EX3 | More example boards of made-up data: charts of teams, pipelines, network maps, timelines and dense grids, each with its page. | `later` | EX2 | P3 |
-| SHARED-SMOOTH | The routers `shared` and `shared-all` read their option `smooth`, or the schema loses it. Today the control does nothing. | `later` | EX2-FIX | P2 |
 | COMPARE-PIPELINE | Compare picks a whole pipeline from `routeSpace`. Waits for STAGE-DATA. | `later` | STAGE-DATA | P2 |
 | BUILD-W | Build and screen each idea of the catalog, in waves by family and by expected value. Each kept idea gets its folder, its tests and a row in the benchmark. The next waves aim at two holes of the portfolio first. The first hole is the rule `collection` at the cap 1.1 on large boards: there the base `shared` wins on 18 of 20 test inputs. The second hole is the rule `all` at a tight cap (1.1, 1.25) on large boards, where the medians of gap closed are negative. After them, the waves aim at the rule `collection`, because there the best single strategy reaches 0.021 of gap closed, against an oracle of 0.378. | `blocked` | IDEA0, SCREEN, HWY-STEP | P1 |
 

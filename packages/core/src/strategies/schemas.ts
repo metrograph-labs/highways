@@ -215,6 +215,7 @@ export const TRUNKS_SCHEMA: OptionSchema<RouterPreset<TrunksOptions>> = {
 /** The declarations of the options of the router `shared` and of the highway strategy `shared-ways`. */
 export const SHARED_SCHEMA: OptionSchema<RouterPreset<SharedOptions>> = {
   ...WAY_SCHEMA,
+  smooth: { type: "boolean", default: false, describe: "With `true`, a way that shares nothing uses the inflection rule in clear view, and the own stretches of the other ways get round corners. A shared stretch keeps its corners." },
   rule: { ...EDGE_RULE, default: "collection", describe: "The edges with one key share their ways. With `collection`, the key is `data.collection`. With `all`, all edges share." },
   discount: {
     type: "number",

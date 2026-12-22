@@ -4212,6 +4212,7 @@ export declare class Obstacles {
   across(a: Point, b: Point, visit: (n: Node) => void): void;
   query(box: Box, visit: (n: Node) => void): void;
   inside(p: Point, pad: number, skip?: Node): boolean;
+  touches(p: Point): boolean;
 }
 
 ### build/index.d.ts#OdCellOptions
@@ -6235,6 +6236,8 @@ export declare class WayFinder {
   outStep(p: Plug): number;
   way(from: Plug | Point, to: Plug | Point, ends?: ReadonlySet<Node>): Point[] | undefined;
   between(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[];
+  clearCurve(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[] | undefined;
+  rounded(poly: readonly Point[], ends: ReadonlySet<Node>): Point[];
   fromPlug(ps: Plug, to: Point): Point[] | undefined;
   toPlug(from: Point, pt: Plug): Point[] | undefined;
 }
