@@ -272,6 +272,24 @@ Each threshold is a named parameter. A change of a value is a measured decision,
 | `confirmInputs` | 200 | Confirmation |
 <!-- /shared:parameters -->
 
+### Where each value comes from
+
+The quality measures are deterministic: two runs of one input give the same value. So their A/A floor is 0, and no value of the median, tail or gain test is a margin for noise. Only the time test has noise, and the A/A arm gives its resolution.
+
+| Parameter | Origin |
+|---|---|
+| `signP`, `bootstrapLevel` | The level of 0.05 is a convention. The confirmation run and the Holm correction hold the count of false passes. |
+| `bootstrapRuns` | At 10,000 samples, the error of a 2.5% quantile is 0.16% of the samples. |
+| `confirmInputs` | On 200 inputs with no break, the rate of a break is below 1.5%. |
+| `timeFloorMs` | A route below 5 ms is too short to be a cost to the user. |
+| `timeRatio`, `timeTail` | A choice by hand. A decision is valid only when the value is above the worst A/A value plus the spread of the 5 jobs. |
+| `medianWorse`, `tailWorse`, `tailShare`, `gainMin` | A choice by hand. No record gives a reason for the value. A change needs a prediction and a screen, and the three projects agree first. |
+| `cellMin`, `flipRate` | A choice by hand, as above. |
+
+### The rule of three
+
+A run with no break of a hard rule does not show a rate of 0. With no break on `n` inputs, the rate is below approximately `3 / n` at the level 0.95. The record of a promotion gives this bound beside each pass of the hard rules. A claim of fewer than 1 break in 100 inputs needs 299 inputs with no break. The function `unseenRate` of `scripts/gates/rare.ts` calculates the exact bound with `clopperPearson` of rigor-statistics.
+
 ## The floors
 
 Each row gives two named parameters: `<measure>.floor` and `<measure>.tol`. These values were written on 2026-10-27, before the first promotion screen.

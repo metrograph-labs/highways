@@ -18,6 +18,7 @@ import { parseLines } from "../src/bench/screen/index.ts";
 import { writeGateLine } from "@mark1russell7/rigor-bench";
 import { droppedLine, timeLine } from "./gates/lines.ts";
 import { parseReports, pairedTimeTest, timeText, type TimeTest } from "./gates/time-gate.ts";
+import { unseenRate, unseenText } from "./gates/rare.ts";
 
 /** The fields of a screen record that the test reads. */
 interface Rec {
@@ -149,7 +150,8 @@ interface GainRow {
 interface WinTest {
   readonly reading: "literal" | "exercised";
   readonly n: number;
-  readonly hard: { readonly pass: boolean; readonly worse: readonly string[] };
+  /** The hard rules. `rateBelow` is the largest rate of a break that the inputs do not refute, when no input has a break. */
+  readonly hard: { readonly pass: boolean; readonly worse: readonly string[]; readonly rateBelow?: number };
   readonly guards: readonly GuardRow[];
   readonly gain: readonly GainRow[];
   readonly time: TimeTest;
@@ -202,7 +204,7 @@ function winTest(ps: readonly Pair[], reading: "literal" | "exercised"): WinTest
   return {
     reading,
     n: ps.length,
-    hard: { pass: hardPass, worse },
+    hard: { pass: hardPass, worse, ...(hardPass ? { rateBelow: unseenRate(ps.length) } : {}) },
     guards: guardRows,
     gain,
     time,
@@ -253,6 +255,7 @@ const yes = (b: boolean): string => (b ? "pass" : "fail");
 function winText(name: string, t: WinTest, all: number): string {
   const lines = [`#### ${name}: ${t.reading} reading, ${t.n} of ${all} inputs: ${yes(t.pass)}`, ""];
   lines.push(`- Hard rules: ${yes(t.hard.pass)}${t.hard.worse.length > 0 ? ` (${t.hard.worse.length} worse, for example ${t.hard.worse.slice(0, 3).join(", ")})` : ""}.`);
+  if (t.hard.pass && t.n > 0) lines.push(`- ${unseenText(t.n)}`);
   lines.push(`- ${timeText(t.time, P.timeTailQ)}`);
   // The record keeps the CPU model of each job of the time test (MEASURE-ISOLATE).
   if (t.time.cpus.length > 0) lines.push(`- The CPU model of each job of the time test: ${t.time.cpus.map((cpu, i) => `job ${i + 1}: ${cpu}`).join(", ")}.`);
