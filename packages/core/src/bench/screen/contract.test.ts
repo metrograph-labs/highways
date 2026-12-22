@@ -109,6 +109,11 @@ holds<Has<C.LayoutRecord, "skipped">>();
 // The two records have `outputHash` (ACTIVATION).
 holds<Has<C.LayoutRecord, "outputHash">>();
 holds<Has<LayoutRecord, "outputHash">>();
+// The two records have the time of each repeat and the computer of the run.
+holds<Has<LayoutRecord, "msRuns">>();
+holds<Has<LayoutRecord, "env">>();
+holds<Fits<LayoutRecord["env"], C.LayoutRecord["env"]>>();
+holds<Fits<C.LayoutRecord["env"], LayoutRecord["env"]>>();
 holds<Fits<RecordTrace, C.StageTrace>>();
 holds<Fits<C.StageTrace, RecordTrace>>();
 // @ts-expect-error G11: the contract record has no `trace` with the move counts. The contract has `StageTrace` only on the output of a packer.

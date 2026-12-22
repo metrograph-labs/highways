@@ -20,7 +20,7 @@ interface ScreenRecord {
   readonly [field: string]: unknown;
 }
 
-const TIME_FIELDS = new Set(["ms", "commit"]);
+const TIME_FIELDS = new Set(["ms", "msRuns", "env", "commit"]);
 const read = (file: string): ScreenRecord[] =>
   readFileSync(file, "utf8")
     .split("\n")

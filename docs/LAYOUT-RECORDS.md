@@ -217,7 +217,19 @@ Each run writes one line of JSON Lines: one line for each strategy, input and se
   "deterministic": true,
   "prediction": "p-2026-10-27-corners",
   "ms": 1.8,
-  "commit": "3fce85d"
+  "msRuns": [1.8, 1.1],
+  "commit": "3fce85d",
+  "outputHash": "0f3c9a51be72d846",
+  "env": {
+    "node": "v26.0.0",
+    "os": "linux",
+    "arch": "x64",
+    "runner": "ubuntu-latest",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpus": 4,
+    "mode": "process",
+    "context": "ci"
+  }
 }
 ```
 
@@ -232,8 +244,13 @@ Each run writes one line of JSON Lines: one line for each strategy, input and se
 - `deterministic` is `true` when two runs of the same input give the same output. The screen runs each input two times.
 - The contract 0.3 gives `deterministic` the value `null` on a skipped record. `parseLayoutRecord` also reads an old skipped record with `true` as `null`. The core writes only `true` or `false`, and a reader of the core counts a `null` as not deterministic.
 - `ms` is the time of the run. It is not a measure. Only the times of CI compare.
+- `msRuns` is optional. It holds the time of each timed repeat, in the order of the runs. `ms` is their median, or the larger middle time of an even count.
+- The screen times each router two times, so `ms` is the larger time. The steps `group` and `curve` time one run, and their records have no `msRuns`.
+- `env` is optional. It holds the computer of the run: `node`, `os`, `arch`, `runner`, `cpu` and `cpus`, the count of the processors. `mode` and `context` tell how the run was timed.
+- `runner` comes from `BENCH_RUNNER`, else from `RUNNER_NAME`. A computer without them is `local`. Two times compare only with the same `cpu` and the same `mode`.
+- A skipped record has no `msRuns` and no `env`. A record from before these fields has neither.
 - `skipped` gives the reason when a strategy did not run, for example an input over its `maxNodes`. Then the record has no measures.
-- `outputHash` is the hash of the output in the highways form (ACTIVATION). Two records with the same `outputHash` have the same output.
+- `outputHash` is optional: the hash of the output in the highways form (ACTIVATION), with the routes sorted by the id of their edge. Two records with the same `outputHash` have the same output.
 - `trace` holds the trace measures of the run, as `{ id, measures }`. The screen writes the own move count of a strategy as `move.<name>`, for example `move.powerEdge`.
 
 ### The output hash

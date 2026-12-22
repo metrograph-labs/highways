@@ -55,7 +55,7 @@ import type { Graph, Router } from "../src/model.ts";
 import { highwayStrategies, STRATEGIES } from "../src/strategies/builtins.ts";
 import { asRouter, getStrategy, type Strategy } from "../src/strategies/model.ts";
 import { requireGrid } from "./gates/inputs.ts";
-import { envOf, measureIsolated, runChild, type Arm, type Mode } from "./gates/paired.ts";
+import { envOf, measureIsolated, pairedEnv, runChild, type Arm, type Mode } from "./gates/paired.ts";
 import { pairedTable } from "./gates/time-gate.ts";
 
 const SCRIPT = fileURLToPath(import.meta.url);
@@ -197,6 +197,7 @@ function pairedChild(arm: string): void {
 async function runScreen(): Promise<void> {
   const start = performance.now();
   const commit = commitOf();
+  const { runner } = pairedEnv();
   const report = screen(step, strategies, {
     set,
     ...(optima ? { optima } : {}),
@@ -211,8 +212,8 @@ async function runScreen(): Promise<void> {
     ...(edits > 0 ? { edits } : {}),
     ...(moves ? { moves } : {}),
     log: (line) => process.stderr.write(line + "\n"),
-    // The screen times each run in this process (MEASURE-ISOLATE). The summary names the computer and the mode.
-    env: envOf("process"),
+    // The screen times each run in this process (MEASURE-ISOLATE). The summary and each record name the computer and the mode.
+    env: { ...envOf("process"), ...(runner === undefined ? {} : { runner }) },
   });
   const seconds = (performance.now() - start) / 1000;
   const out = opt("--out") ?? "screen.jsonl";

@@ -624,6 +624,7 @@ RouterPreset: build/index.d.ts#RouterPreset
 RouterSession: build/index.d.ts#RouterSession
 RowFit: build/index.d.ts#RowFit
 RuleCount: build/index.d.ts#RuleCount
+type RunEnv: @mark1russell7/layout-contract#RunEnv (external)
 RunOrder: build/index.d.ts#RunOrder
 RunProfile: build/index.d.ts#RunProfile
 SAME_HIGHWAY: build/index.d.ts#SAME_HIGHWAY
@@ -1372,6 +1373,7 @@ randomInt: @mark1russell7/layout-contract#randomInt (external)
 rankSettings: build/index.d.ts#rankSettings
 rankShares: build/index.d.ts#rankShares
 rayToBox: build/index.d.ts#rayToBox
+recordEnv: build/index.d.ts#recordEnv
 recordLines: build/index.d.ts#recordLines
 recordMoves: build/index.d.ts#recordMoves
 rectScattered: build/index.d.ts#rectScattered
@@ -1878,6 +1880,7 @@ export interface BenchRow {
 export interface BenchRun {
   readonly row: BenchRow;
   readonly result: Result;
+  readonly msRuns: readonly number[];
 }
 
 ### build/index.d.ts#BendRoomRow
@@ -2220,6 +2223,7 @@ export interface CompareRow {
   readonly strategy: string;
   readonly violations: number;
   readonly ms: number;
+  readonly msRuns?: readonly number[];
   readonly values: Readonly<Record<string, number>>;
   readonly skipped?: string;
   readonly result?: Result;
@@ -3814,9 +3818,11 @@ export interface LayoutRecord {
   readonly deterministic: boolean | null;
   readonly prediction?: string;
   readonly ms: number;
+  readonly msRuns?: readonly number[];
   readonly commit?: string;
   readonly skipped?: string;
   readonly outputHash?: string;
+  readonly env?: RunEnv;
   readonly trace?: readonly RecordTrace[];
 }
 
@@ -6135,6 +6141,7 @@ export interface TimingEnv {
   readonly node: string;
   readonly mode: string;
   readonly context?: string;
+  readonly runner?: string;
 }
 
 ### build/index.d.ts#TotalTurn
@@ -8086,6 +8093,9 @@ export declare function rankShares(values: readonly number[], lowerIsBetter: boo
 
 ### build/index.d.ts#rayToBox
 export declare function rayToBox(p: Point, d: Point, box: Box): number;
+
+### build/index.d.ts#recordEnv
+export declare function recordEnv(env: TimingEnv): RunEnv;
 
 ### build/index.d.ts#recordLines
 export declare function recordLines(records: readonly LayoutRecord[]): string;
