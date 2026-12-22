@@ -527,6 +527,21 @@ HWC-D gives each bend of a wide bundle the room that it needs. A bundle of the w
 - The gap next to a box in the inner side of the bend needs the outer half width `W/2` plus the clearance. The corner of the inner lane cuts the vertex by its own cut (the last column of the corner table), so the inner side needs no more room.
 - A merge needs the length `l` for its S-curve. Let the S-curve shift the lane by `d` and keep the smallest radius `r_min`. Then `l = sqrt(c_S d r_min)`, with `c_S` the peak curvature from the S-curve table. For the quintic S-curve, `l = sqrt(5.69 d r_min)`. The formula is correct when `l` is much larger than `d`.
 
+### The plug stubs and the spacing
+
+The room of the board cannot make a plug stub longer, because a router makes each stub as long as its margin (5). `longStubs` moves the end of the stub, and all the routes of the bundle move with it. The table has the lane arcs under the smallest radius 4, with the router `shared-all`:
+
+| Board | `room` | `room + bends` | `room + bends + stubs` | Worst spacing error of the last column |
+|---|---:|---:|---:|---:|
+| `case-dense-groups` | 165 | 165 | 141 | 1.7% |
+| `case-hub-chain` | 33 | 33 | 33 | 0.3% |
+| `case-many-groups` | 138 | 124 | 88 | 0.3% |
+
+- The longer stubs do not send more lanes through a box. The area is the same.
+- `case-hub-chain` gets nothing: no longer stub is clear of the boxes and gives its arcs more length.
+- The first measure of `bends` gave a worst spacing error of 13.9% on `case-many-groups`. The lanes did not read the free room of their way then.
+- The same measure without the field `room` of the runs and the bundles gives 13.9% again. With the field, the error is 0.3%. Thus the lane room removed the rise, and `bends` needs no change.
+
 ## Segments for any renderer
 
 The output of a curve is a list of `CurveSegment` values. Each family maps to them as follows:

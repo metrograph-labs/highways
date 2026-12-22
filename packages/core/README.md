@@ -407,6 +407,9 @@ A host layout can pack the boxes of a far view in a grid, with no gap between th
 - With `passes: 2`, `roomDemand` finds the lanes again on the open board and adds the growth that they need. `maxGrowth` limits the sum of the passes.
 - The option `bends` gives room to the bends of the bundles (HWC-D). It is off by default. Its router routes the open board, and each segment with two or more edges is a bundle.
 - With `bends`, a leg of a bundle that is too short for its arcs grows by one gap between its ends. A bend of the width `W` needs the radius `W/2 + minRadius` on its center line.
+- `longStubs(result, graph, options)` makes the plug stubs of the bundles longer. A router makes each stub as long as its margin, so an open gap does not give more length to a stub.
+- `longStubs` moves the end of a stub away from the box, up to `maxStub` (24). All the routes of the bundle move with it, and `clearance` (2.5) keeps them from the boxes.
+- On `case-many-groups` with `shared-all` and `bends`, `longStubs` lowers the arcs under the smallest radius from 124 to 88. The area does not change.
 - `roomLinks(graph)` gives the links of a graph, with the count of the edges of each pair.
 - `gapLanes(items, links, options)` gives each link of a far view its own lane in each gap. The lanes are `spacing` apart, around the middle of the gap.
 - The option `order` of `gapLanes` sets the lane order in a gap: `links` (the order of the list), `ends` (by the sides of the turns) or `crossings` (the default).

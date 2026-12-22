@@ -429,6 +429,7 @@ type LinkEdge: build/index.d.ts#LinkEdge
 LinkFaultOptions: build/index.d.ts#LinkFaultOptions
 LinkFaults: build/index.d.ts#LinkFaults
 type Linkage: build/index.d.ts#Linkage
+type LongStubOptions: build/index.d.ts#LongStubOptions
 MANIFOLD_DEFAULTS: build/index.d.ts#MANIFOLD_DEFAULTS
 MANIFOLD_SIDES: build/index.d.ts#MANIFOLD_SIDES
 MANY_GROUPS: build/index.d.ts#MANY_GROUPS
@@ -1223,6 +1224,7 @@ linkCommunityPlan: build/index.d.ts#linkCommunityPlan
 linkDensity: build/index.d.ts#linkDensity
 listOptions: build/index.d.ts#listOptions
 listStrategies: build/index.d.ts#listStrategies
+longStubs: build/index.d.ts#longStubs
 madeUpPairs: build/index.d.ts#madeUpPairs
 makeFixture: build/index.d.ts#makeFixture
 makeRoom: build/index.d.ts#makeRoom
@@ -1882,7 +1884,7 @@ export interface BenchRun {
 export interface BendRoomRow extends HighwayMeasures {
   readonly router: string;
   readonly fixture: string;
-  readonly board: "room" | "room + bends";
+  readonly board: "room" | "room + bends" | "room + bends + stubs";
   readonly area: number;
 }
 
@@ -3984,6 +3986,15 @@ export interface LinkFaults {
 
 ### build/index.d.ts#Linkage
 type Linkage = "average" | "complete" | "single";
+
+### build/index.d.ts#LongStubOptions
+interface LongStubOptions {
+  readonly spacing?: number;
+  readonly maxWidth?: number;
+  readonly minRadius?: number;
+  readonly maxStub?: number;
+  readonly clearance?: number;
+}
 
 ### build/index.d.ts#MANIFOLD_DEFAULTS
 export declare const MANIFOLD_DEFAULTS: Readonly<ManifoldOptions>;
@@ -7622,6 +7633,9 @@ export declare function listOptions<S extends Step, O extends object>(strategy: 
 
 ### build/index.d.ts#listStrategies
 export declare function listStrategies<S extends Step>(registry: Registry, step: S): readonly Strategy<S>[];
+
+### build/index.d.ts#longStubs
+export declare function longStubs(result: Result, graph: Graph, options?: LongStubOptions): Result;
 
 ### build/index.d.ts#madeUpPairs
 export declare function madeUpPairs(count: number, seed: number): PreferencePair[];
