@@ -97,9 +97,9 @@ function moved(routes: readonly Route[], move: (key: string) => readonly [number
   }));
 }
 
-/** This function reads the moves of the pair count on one board. The seeds come from the names of the board, the size and the draw. */
-function shiftRows(routes: readonly Route[], base: number, name: string): ShiftRow[] {
-  return SIZES.map((size) => {
+/** This function reads the moves of the pair count on one board, for each size. The seeds come from the names of the board, the size and the draw. */
+export function shiftRows(routes: readonly Route[], base: number, name: string, sizes: readonly number[] = SIZES): ShiftRow[] {
+  return sizes.map((size) => {
     const one: number[] = [];
     const each: number[] = [];
     for (let draw = 0; draw < DRAWS; draw++) {

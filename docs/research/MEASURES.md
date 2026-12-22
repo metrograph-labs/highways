@@ -345,6 +345,34 @@ A claim on `route.through` on a family needs a win over a walker on that family,
 - **The family `nested`.** Here a box can hold other boxes. Each walker reads 21, `corners` reads 0, and `shared` reads 25. So the floor of 0 does not apply to this family.
 - **A long way in narrow rooms.** On `maze`, `comb`, `spiral`, `rings` and `walled-level`, a walk with no clearance reads 0.32 to 0.54 of the length of `corners`. So the length of `corners` on these families is partly the price of its clearance. The item MAZE-WAYS reads the ways on `maze`.
 
+### The joint win
+
+A control wins almost each measure alone, so a win on one measure tells nothing. A joint win reads a set of measures together. A router has a joint win when these three conditions hold:
+
+1. No control dominates it. A control dominates a router when the router beats it on no measure, and it beats the router on one or more.
+2. It beats one or more controls on each measure of the set.
+3. No control ties it on each measure. A copy of a control beats the other controls, but it earned nothing.
+
+The set has six measures: `route.through`, `route.crossings.pairs`, `route.detour.q95`, `route.overlap.peak`, `route.clearance.tight` and `route.length`. The function `jointClaim` of rigor-bench gives the verdict, with a correction over all tests. The record `packages/core/scripts/data/joint-win/record.json` holds each value. It reads 6 routers and 5 controls on 25 families, on the seeds 3 to 23. The seeds 0 to 2 helped to choose the set, so they carry no claim.
+
+| Router | Whole read, 525 boards | Families with a joint win, of 25 |
+|---|---|---|
+| `corners` | Wins | 14 |
+| `shared` | Wins | 14 |
+| `shared-all` | Wins | 11 |
+| `seams` | Wins | 13 |
+| `sections` | No win: it beats no control on `route.crossings.pairs` | 9 |
+| `sections-site` | No win: it beats no control on `route.crossings.pairs` | 5 |
+
+- **Eleven families have no joint win at all.** They are `tiny-uniform`, `hub-chain`, `local-mesh`, `bipartite`, `bottleneck`, `maze`, `channel`, `comb`, `spiral`, `rings` and `walled-level`. A win on the whole read tells nothing about these families.
+- **`local-mesh` is the one family where controls dominate each router.** The controls are `straight`, `border-walk` and `border-walk-short`. The links there join near boxes, so the straight line is a good route.
+- **On `channel`, the same three controls dominate `sections`.**
+- **The pair count is the usual cause.** On ten of the eleven families, most routers beat no control on `route.crossings.pairs`. In the narrow rooms, the routers also lose on detour and length to the walkers, which keep no clearance.
+- **`seams` ties both walkers on `packed-grid`.** The verdict `survives` alone counts that family as a win, so the record lists it apart.
+- **The set without `route.through` gives the same verdicts on the whole read.** The forecast was that `straight` dominates each router there. It does not.
+
+The test `joint-win.test.ts` routes a part of the boards again, and it calculates each verdict from the stored values.
+
 ### The exact forms of MEAS3A
 
 Since MEAS3A, the screen computes ten more measures. Some formulas below leave a choice open, so the screen uses the forms of this list. The code is in [`measures/lanes.ts`](../../packages/core/src/bench/measures/lanes.ts) and [`measures/levels.ts`](../../packages/core/src/bench/measures/levels.ts).
