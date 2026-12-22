@@ -5269,7 +5269,7 @@ export declare class Obstacles {
   clearPath(p: readonly Point[], pad: number, skip?: ReadonlySet<Node>): boolean;
   through(a: Point, b: Point, visit: (n: Node) => void): void;
   across(a: Point, b: Point, visit: (n: Node) => void): void;
-  near(a: Point, b: Point, width: number, visit: (n: Node) => void): void;
+  meets(a: Point, b: Point, width: number, visit: (n: Node, through: boolean) => void): void;
   query(box: Box, visit: (n: Node) => void): void;
   inside(p: Point, pad: number, skip?: Node): boolean;
   touches(p: Point): boolean;

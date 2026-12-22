@@ -3,36 +3,23 @@ import { Obstacles } from "./visibility.ts";
 import type { WayFinder } from "./ways.ts";
 
 /**
- * This function gives the ids of the boxes that the route goes through, sorted. The boxes at the ends of the edge do not count.
- * The test is the rule `no-pass-through` of `checkProperties`.
+ * This function gives the route with the field `through` or the field `near`, when it has such boxes. A route with room stays the same object.
+ * The field `through` has the ids of the boxes that the route goes through, sorted. The test is the rule `no-pass-through` of `checkProperties`.
+ * The field `near` has the ids of the boxes that the route passes nearer than `NEAR_WIDTH` to, sorted (THIN-GAP). It is only on a route that goes through no box.
+ * The boxes at the ends of the edge do not count.
  */
-function boxesOf(route: Route, ends: (id: string) => boolean, obstacles: Obstacles): readonly string[] {
-  let hit: Set<string> | undefined;
-  for (let i = 1; i < route.points.length; i++) {
-    obstacles.across(route.points[i - 1]!, route.points[i]!, (n) => {
-      if (!ends(n.id)) (hit ??= new Set<string>()).add(n.id);
-    });
-  }
-  return hit === undefined ? [] : [...hit].sort();
-}
-
-/** This function gives the ids of the boxes that the route passes nearer than `NEAR_WIDTH` to, sorted (THIN-GAP). The boxes at the ends of the edge do not count. */
-function nearOf(route: Route, ends: (id: string) => boolean, obstacles: Obstacles): readonly string[] {
+function mark(route: Route, ends: (id: string) => boolean, obstacles: Obstacles): Route {
+  let through: Set<string> | undefined;
   let near: Set<string> | undefined;
   for (let i = 1; i < route.points.length; i++) {
-    obstacles.near(route.points[i - 1]!, route.points[i]!, NEAR_WIDTH, (n) => {
-      if (!ends(n.id)) (near ??= new Set<string>()).add(n.id);
+    obstacles.meets(route.points[i - 1]!, route.points[i]!, NEAR_WIDTH, (n, inside) => {
+      if (ends(n.id)) return;
+      if (inside) (through ??= new Set<string>()).add(n.id);
+      else if (through === undefined) (near ??= new Set<string>()).add(n.id);
     });
   }
-  return near === undefined ? [] : [...near].sort();
-}
-
-/** This function gives the route with the field `through` or the field `near`, when it has such boxes. A route with room stays the same object. */
-function mark(route: Route, ends: (id: string) => boolean, obstacles: Obstacles): Route {
-  const through = boxesOf(route, ends, obstacles);
-  if (through.length > 0) return { ...route, through };
-  const near = nearOf(route, ends, obstacles);
-  return near.length > 0 ? { ...route, near } : route;
+  if (through !== undefined) return { ...route, through: [...through].sort() };
+  return near === undefined ? route : { ...route, near: [...near].sort() };
 }
 
 /**

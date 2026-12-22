@@ -136,12 +136,23 @@ export class Obstacles {
   }
 
   /**
-   * This method gives each node whose box is nearer than `width` to the segment `ab` to `visit`. A box that the segment touches or goes into counts too.
+   * This method gives each node that the segment `ab` goes through, or passes nearer than `width` to, to `visit`, one time each.
+   * The value `through` tells if the segment goes through the node, with the test of `across`. A box that the segment only touches is near.
    * With the true shapes, the distance is to the shape of the node, as the measure `through` reads it.
+   * One walk gives the two answers. A box whose bounds are farther than `width` from the bounds of the segment needs no exact test.
    */
-  near(a: Point, b: Point, width: number, visit: (n: Node) => void): void {
+  meets(a: Point, b: Point, width: number, visit: (n: Node, through: boolean) => void): void {
+    // The room is a little larger than `width`, so the rounding of the bounds drops no box that the exact distance keeps.
+    const room = width + 1e-6;
+    const x0 = Math.min(a.x, b.x) - room;
+    const x1 = Math.max(a.x, b.x) + room;
+    const y0 = Math.min(a.y, b.y) - room;
+    const y1 = Math.max(a.y, b.y) + room;
     this.#grid.querySegment(a, b, width, (n) => {
-      if (segmentBoxDistance(a, b, n.box) < width && this.#nearShape(a, b, n, width)) visit(n);
+      const box = n.box;
+      if (box.x > x1 || box.y > y1 || box.x + box.w < x0 || box.y + box.h < y0) return;
+      if (segmentHitsBox(a, b, inflate(box, -TOLERANCE)) && this.#throughShape(a, b, n)) visit(n, true);
+      else if (segmentBoxDistance(a, b, box) < width && this.#nearShape(a, b, n, width)) visit(n, false);
     });
   }
 

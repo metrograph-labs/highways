@@ -1,9 +1,10 @@
+import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { checkProperties } from "./bench/properties.ts";
 import { highwaysRegistry } from "./families/index.ts";
 import { edgePlugs } from "./highways/stretches.ts";
 import { follow } from "./highways/follow.ts";
-import { segmentBoxDistance } from "./geom.ts";
+import { segmentBoxDistance, type Point } from "./geom.ts";
 import { NEAR_WIDTH, type Graph, type Node, type Result, type Route } from "./model.ts";
 import { byCollection, cornersRouter, sectionsRouter, sharedRouter, trunksRouter } from "./routers/index.ts";
 import { seamsRouter } from "./routers/seams/index.ts";
@@ -161,6 +162,31 @@ describe("the field near of a route (THIN-GAP)", () => {
     expect(markRoute(corner, new Obstacles([circle], 100, { trueShapes: true }), ends)).toBe(corner);
     const wall: Route = { edge: "e", points: [{ x: 90, y: -40.5 }, { x: 150, y: -40.5 }] };
     expect(markRoute(wall, new Obstacles([circle], 100, { trueShapes: true }), ends).near).toEqual(["C"]);
+  });
+
+  it("gives the answers of the exact distance to each box, on 4,000 seeded segments at and around the limits of the width", () => {
+    const rnd = mulberry32(20261222);
+    const pick = (list: readonly number[]): number => list[Math.floor(rnd() * list.length)]!;
+    const board = Array.from({ length: 36 }, (_, i) => box(`n${i}`, (i % 6) * 70, Math.floor(i / 6) * 50));
+    const index = new Obstacles(board, 60);
+    // An offset from a wall: on it, in the band of `through`, at the width, and one small step to each side of the width.
+    const off = [0, 0.3, -0.3, NEAR_WIDTH, NEAR_WIDTH - 1e-9, NEAR_WIDTH + 1e-9, -NEAR_WIDTH, 5, -5];
+    const at1 = (): Point => ({ x: Math.floor(rnd() * 6) * 70 + pick([0, 40]) + pick(off), y: Math.floor(rnd() * 6) * 50 + pick([0, 20]) + pick(off) });
+    let named = 0;
+    for (let k = 0; k < 4000; k++) {
+      const a = at1();
+      const q = at1();
+      const b = k % 3 === 0 ? { x: q.x, y: a.y } : k % 3 === 1 ? { x: a.x, y: q.y } : q;
+      const through: string[] = [];
+      index.across(a, b, (n) => through.push(n.id));
+      const near = board.filter((n) => segmentBoxDistance(a, b, n.box) < NEAR_WIDTH).map((n) => n.id);
+      const got = { through: [] as string[], near: [] as string[] };
+      index.meets(a, b, NEAR_WIDTH, (n, inside) => (inside ? got.through : got.near).push(n.id));
+      expect(got.through.sort(), `through ${k}`).toEqual(through.sort());
+      expect(got.near.sort(), `near ${k}`).toEqual(near.filter((id) => !through.includes(id)).sort());
+      named += got.near.length;
+    }
+    expect(named).toBeGreaterThan(1000);
   });
 
   it("does not name the boxes at the ends of the edge", () => {
