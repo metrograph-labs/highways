@@ -17,10 +17,10 @@
   "screen-v1/packed-grid/s2"
  ],
  "total": {
-  "variants": 599,
-  "distinct": 252,
+  "variants": 611,
+  "distinct": 253,
   "duplicates": 14,
-  "same": 333,
+  "same": 344,
   "noRead": 0
  },
  "steps": [
@@ -53,11 +53,11 @@
   },
   {
    "step": "highway",
-   "operators": 74,
-   "variants": 304,
-   "distinct": 132,
+   "operators": 78,
+   "variants": 316,
+   "distinct": 133,
    "duplicates": 6,
-   "same": 166,
+   "same": 177,
    "noRead": 0
   },
   {
@@ -98,10 +98,10 @@
   },
   {
    "kind": "edge-order",
-   "variants": 417,
-   "distinct": 94,
+   "variants": 429,
+   "distinct": 95,
    "duplicates": 1,
-   "same": 322,
+   "same": 333,
    "noRead": 0
   },
   {
@@ -374,9 +374,15 @@
   {"step":"highway","id":"balance+long","operator":"balance","kind":"edge-order","verdict":"same","boards":0},
   {"step":"highway","id":"balance+short","operator":"balance","kind":"edge-order","verdict":"same","boards":0,"canonical":"balance+long"},
   {"step":"highway","id":"balance+stable","operator":"balance","kind":"edge-order","verdict":"same","boards":0,"canonical":"balance+long"},
+  {"step":"highway","id":"branched+long","operator":"branched","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"highway","id":"branched+short","operator":"branched","kind":"edge-order","verdict":"same","boards":0,"canonical":"branched+long"},
+  {"step":"highway","id":"branched+stable","operator":"branched","kind":"edge-order","verdict":"same","boards":0,"canonical":"branched+long"},
   {"step":"highway","id":"bronchial+long","operator":"bronchial","kind":"edge-order","verdict":"same","boards":0},
   {"step":"highway","id":"bronchial+short","operator":"bronchial","kind":"edge-order","verdict":"same","boards":0,"canonical":"bronchial+long"},
   {"step":"highway","id":"bronchial+stable","operator":"bronchial","kind":"edge-order","verdict":"same","boards":0,"canonical":"bronchial+long"},
+  {"step":"highway","id":"colonies+long","operator":"colonies","kind":"edge-order","verdict":"distinct","boards":1},
+  {"step":"highway","id":"colonies+short","operator":"colonies","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"highway","id":"colonies+stable","operator":"colonies","kind":"edge-order","verdict":"same","boards":0,"canonical":"colonies+short"},
   {"step":"highway","id":"concave-convex+k16","operator":"concave-convex","kind":"neighbors","verdict":"distinct","boards":8},
   {"step":"highway","id":"concave-convex+k4","operator":"concave-convex","kind":"neighbors","verdict":"distinct","boards":11},
   {"step":"highway","id":"concave-convex+long","operator":"concave-convex","kind":"edge-order","verdict":"same","boards":0},
@@ -460,6 +466,9 @@
   {"step":"highway","id":"divided+long","operator":"divided","kind":"edge-order","verdict":"same","boards":0},
   {"step":"highway","id":"divided+short","operator":"divided","kind":"edge-order","verdict":"same","boards":0,"canonical":"divided+long"},
   {"step":"highway","id":"divided+stable","operator":"divided","kind":"edge-order","verdict":"same","boards":0,"canonical":"divided+long"},
+  {"step":"highway","id":"drainage+long","operator":"drainage","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"highway","id":"drainage+short","operator":"drainage","kind":"edge-order","verdict":"same","boards":0,"canonical":"drainage+long"},
+  {"step":"highway","id":"drainage+stable","operator":"drainage","kind":"edge-order","verdict":"same","boards":0,"canonical":"drainage+long"},
   {"step":"highway","id":"edge-paths+k16","operator":"edge-paths","kind":"neighbors","verdict":"distinct","boards":8},
   {"step":"highway","id":"edge-paths+k4","operator":"edge-paths","kind":"neighbors","verdict":"distinct","boards":11},
   {"step":"highway","id":"edge-paths+long","operator":"edge-paths","kind":"edge-order","verdict":"same","boards":0},
@@ -656,6 +665,9 @@
   {"step":"highway","id":"two-way+long","operator":"two-way","kind":"edge-order","verdict":"same","boards":0,"canonical":"global-order+long"},
   {"step":"highway","id":"two-way+short","operator":"two-way","kind":"edge-order","verdict":"same","boards":0,"canonical":"global-order+long"},
   {"step":"highway","id":"two-way+stable","operator":"two-way","kind":"edge-order","verdict":"same","boards":0,"canonical":"global-order+long"},
+  {"step":"highway","id":"vascular+long","operator":"vascular","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"highway","id":"vascular+short","operator":"vascular","kind":"edge-order","verdict":"same","boards":0,"canonical":"vascular+long"},
+  {"step":"highway","id":"vascular+stable","operator":"vascular","kind":"edge-order","verdict":"same","boards":0,"canonical":"vascular+long"},
   {"step":"highway","id":"weiszfeld+long","operator":"weiszfeld","kind":"edge-order","verdict":"same","boards":0},
   {"step":"highway","id":"weiszfeld+short","operator":"weiszfeld","kind":"edge-order","verdict":"same","boards":0,"canonical":"weiszfeld+long"},
   {"step":"highway","id":"weiszfeld+stable","operator":"weiszfeld","kind":"edge-order","verdict":"same","boards":0,"canonical":"weiszfeld+long"},

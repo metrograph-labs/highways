@@ -3,7 +3,7 @@
  * A crossing costs less near a right angle. So a way that cannot avoid a crossing moves it to a steeper place when the price of the way falls.
  */
 import { dist, segmentsCross, type Point } from "../../geom.ts";
-import { Grid } from "../../grid.ts";
+import { Grid, pointCell } from "../../grid.ts";
 import type { Graph, GroupRule, Result, Router } from "../../model.ts";
 import { defineStrategy, type Strategy } from "../../strategies/model.ts";
 import type { OptionSchema } from "../../strategies/options.ts";
@@ -68,7 +68,7 @@ export function angleCrossWays(ways: readonly Way[], search: SharedSearch, optio
   const through = search.through;
   if (!points || !through) return;
   const found = ways.filter((w) => w.found && w.seq.length >= 2);
-  const grid = new Grid<Leg>(64);
+  const grid = new Grid<Leg>(pointCell(found.flatMap((w) => w.seq), 64));
   const legs = new Map<Way, Leg[]>();
   const lay = (w: Way): void => {
     const list: Leg[] = [];

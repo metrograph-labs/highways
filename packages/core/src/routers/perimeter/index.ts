@@ -1,6 +1,6 @@
 import { defineStrategy, type Strategy } from "../../strategies/model.ts";
 import { segmentHitsBox, type Box, type Point } from "../../geom.ts";
-import { Grid } from "../../grid.ts";
+import { nodeGrid } from "../../grid.ts";
 import { fixedPortPoint, nodeIndex, outerGraph, type End, type Graph, type Node, type Result, type Route, type Router } from "../../model.ts";
 
 /** The distance from the bounding frame of the boxes to the ring of the routes. */
@@ -81,8 +81,7 @@ export const perimeterRouter: Router = {
     const x1 = Math.max(...graph.nodes.map((n) => n.box.x + n.box.w));
     const y1 = Math.max(...graph.nodes.map((n) => n.box.y + n.box.h));
     const ring: Box = { x: x0 - PERIMETER_MARGIN, y: y0 - PERIMETER_MARGIN, w: x1 - x0 + 2 * PERIMETER_MARGIN, h: y1 - y0 + 2 * PERIMETER_MARGIN };
-    const grid = new Grid<Node>(CELL);
-    for (const n of graph.nodes) grid.add(n, n.box);
+    const grid = nodeGrid(graph.nodes, CELL);
     const hitsOut = (node: Node, a: Point, b: Point): number => {
       let hits = 0;
       grid.querySegment(a, b, 0, (other) => {

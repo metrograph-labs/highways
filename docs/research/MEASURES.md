@@ -112,7 +112,7 @@ Each gap has a date or a reason. A gap with a reason has a measure in the screen
 | No value gives the shape of a curve. | closed | C1 to C4 and C8 of the suite read the joints, the energy and the deviation. C5 has no code, and the table below states this. |
 | No value gives the quality of a group. | open | 2026-12-22: a random key has a larger gain than a key with a meaning on R1 and B1 ([the read](KEY-ARMS.md)), so the guards do not read it. AMBIGUITY-FLAT read `route.bundle.ambiguity` (B4) on keyed inputs: it keeps a range over routers, and it hides a large change at its top. `route.bundle.reach` (B4) joins it. Neither reads if a group has a meaning. `route.overlap.share` and `route.overlap.peak` (B11) stay. |
 | No value compares two zoom levels. | closed | Z6 to Z9 read the nesting, the positions, the order and the agreement of the levels. |
-| No value compares two results of inputs with a small change. | open | 2026-11-14, ROUTE-TIE. `route.stability.edits.mean` and `route.stability.seed.mean` (Z10, Z12) read an edit and a seed. No value reads a shift with no meaning, and ROUTE-TIE gives the floor of each route measure. |
+| No value compares two results of inputs with a small change. | open | 2026-11-14, ROUTE-TIE. `route.stability.edits.mean` and `route.stability.seed.mean` (Z10, Z12) read an edit and a seed. ROUTE-TIE gives the floor of each route measure. [The read of a tiny shift](#why-a-route-moves-under-a-tiny-shift) gives the cause of each move. |
 
 ### The read of the painted count
 
@@ -177,6 +177,31 @@ These floors are sums of moved pairs, and they count both directions. So a floor
 - One point that the grid adds has a real angle, with sine 0.073, on `sections`. A hand read shows an end of a segment 2.8e-7 from the other segment. The crossing point is 3.8e-6 from that end only because the angle is small.
 
 **The rate of a flip.** The estimate 2 x move / grid reads low by 4.2 to 5.6 times. The rate here is the moved points over the crossings with a touch under the grid. On painted lines it is 63.3 % at move 1e-7, and the estimate is 15.1 %. At move 1e-8 it is 6.7 %, and the estimate is 1.6 %. Over all pairs with a touch under the grid, the same moved points are 5.3 % and 0.56 %. An inference names the cause: a pair has 4 ends with 2 coordinates each, and any of them can round to another place. No shift of 1e-12 moved a point, with a high limit of 0.052 % for a flip.
+
+### Why a route moves under a tiny shift
+
+A shift of a whole board carries no meaning. The record `graph-shift/1` moves each of 93 boards by five vectors of approximately 1e-12, and it reads each route of `corners` that moves. `node packages/core/scripts/graph-shift.ts` writes it in approximately 5 s. The date of the read is 2026-12-22.
+
+The five shifts give 266 moves, on 145 of 6,589 routes. For each move, the read finds the first step that differs between the two runs:
+
+| First step that differs | Moves | Boards | Largest gap of the comparison |
+|---|---|---|---|
+| The side of a plug: `\|dx\|` against `\|dy\|` between two boxes | 118 | 10 | 0 |
+| The nearest corners of a corner: two distances | 112 | 18 | 1.7e-13 |
+| The path of the search: two lengths | 17 | 7 | 4.5e-13 |
+| A corner that exists in one run only: its distance to a box against a margin | 14 | 3 | 0 |
+| A route inside a frame: two lengths | 5 | 2 | 1.4e-14 |
+
+- Each move is a tie. The two sides of the comparison are equal, and rounding decides between them. No test of sight changes its answer.
+- The nearest corners come first by boards. The side of a plug comes first by moves, but 99 of its 118 moves are on one family, `lattice-x`.
+- A tie rule in the search alone can reach the 17 moves of the search and the 5 moves inside a frame. The other 244 moves need a rule in three more comparisons.
+
+**One rule for all of them.** The second arm puts each side of each box on a grid of 2^-20 units before the router reads the board. No route moves then.
+
+- The boards of the families have whole numbers, so they are on the grid. There, the grid changes no route.
+- On the same boards made smaller by 3, 407 moves become 0. The grid changes 135 of the 6,589 routes with no shift, because it also decides the ties of these boards.
+
+The routers do not use this grid today. Thus a route still depends on a shift with no meaning.
 
 ### What rests on `route.crossings`
 

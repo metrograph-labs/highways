@@ -198,27 +198,50 @@ export function turns(p: readonly Point[], eps = 1e-9): number[] {
   return out;
 }
 
+/** The options of `dropStraightStops`. */
+export interface StraightStopOptions {
+  /** With `drop`, a tip where the line turns back on itself goes too, so the drawn line gets shorter. The default is `keep`. */
+  readonly turnsBack?: "keep" | "drop";
+  /** Two points at this distance or less are one point. The default is 0. */
+  readonly same?: number;
+}
+
+/** The largest sine of the angle between two legs that make one straight line. */
+const STRAIGHT_SINE = 1e-9;
+
 /**
  * This function removes each repeated point of a polyline, and each inner stop on a straight line between its two neighbours.
- * Such a stop is not a bend, so the drawn line does not change. A turn back stays, and the first and the last point stay.
+ * Such a stop is not a bend, so the drawn line does not change. The first and the last point stay.
+ * A turn back stays too, unless the option `turnsBack` is `drop`.
  * The test of a straight line is relative to the lengths of the two legs, so it does not depend on the scale.
  * A polyline of two points or more keeps two points, so a route of zero length keeps an end on each node.
  */
-export function dropStraightStops(points: readonly Point[]): Point[] {
+export function dropStraightStops(points: readonly Point[], options: StraightStopOptions = {}): Point[] {
+  const { turnsBack = "keep", same = 0 } = options;
+  const isSame = (a: Point, b: Point): boolean => dist(a, b) <= same;
   const out: Point[] = [];
   for (const p of points) {
-    if (out.length > 0 && dist(p, out[out.length - 1]!) === 0) continue;
-    if (out.length >= 2) {
+    if (out.length > 0 && isSame(p, out[out.length - 1]!)) continue;
+    while (out.length >= 2) {
       const a = out[out.length - 2]!;
       const b = out[out.length - 1]!;
       const [ux, uy, vx, vy] = [b.x - a.x, b.y - a.y, p.x - b.x, p.y - b.y];
       // The test |u × v| ≤ 1e-9·|u|·|v| with squares on both sides, so it needs no square root.
       const cross = ux * vy - uy * vx;
-      if (cross * cross <= 1e-18 * (ux * ux + uy * uy) * (vx * vx + vy * vy) && ux * vx + uy * vy > 0) out.pop();
+      const straight = cross * cross <= STRAIGHT_SINE * STRAIGHT_SINE * (ux * ux + uy * uy) * (vx * vx + vy * vy);
+      if (predicateSink !== null) predicateSink.side("geom.dropStraightStops", b, a, p, straight);
+      if (!straight || (turnsBack === "keep" && ux * vx + uy * vy <= 0)) break;
+      out.pop();
     }
+    // A dropped tip can put the point back on the stop before it.
+    if (out.length > 0 && isSame(p, out[out.length - 1]!)) continue;
     out.push(p);
   }
-  return out.length === 1 && points.length > 1 ? [points[0]!, points[points.length - 1]!] : out;
+  if (points.length < 2) return out;
+  if (out.length === 1) return [points[0]!, points[points.length - 1]!];
+  // The last stop can be a point near the end. The end itself stays.
+  out[out.length - 1] = points[points.length - 1]!;
+  return out;
 }
 
 /** This function counts the vertices of a polyline where the direction changes by more than `minTurn` radians. */

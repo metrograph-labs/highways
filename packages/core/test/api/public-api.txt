@@ -66,6 +66,7 @@ BOARD_PORTFOLIO_DEFAULTS: build/index.d.ts#BOARD_PORTFOLIO_DEFAULTS
 BOARD_PORTFOLIO_SETTINGS: build/index.d.ts#BOARD_PORTFOLIO_SETTINGS
 BORDER_WALK_DEFAULTS: build/index.d.ts#BORDER_WALK_DEFAULTS
 BOTTLENECK: build/index.d.ts#BOTTLENECK
+BRANCHED_DEFAULTS: build/index.d.ts#BRANCHED_DEFAULTS
 BREAK: build/index.d.ts#BREAK
 BREAK_EVEN: build/index.d.ts#BREAK_EVEN
 BREAK_EVEN_DEFAULTS: build/index.d.ts#BREAK_EVEN_DEFAULTS
@@ -95,6 +96,7 @@ BoundaryWalk: build/index.d.ts#BoundaryWalk
 Box: build/index.d.ts#Box
 type BoxField: build/index.d.ts#BoxField
 Boxed: build/index.d.ts#Boxed
+type BranchedOptions: build/index.d.ts#BranchedOptions
 type BreakEvenOptions: build/index.d.ts#BreakEvenOptions
 type BronchialOptions: build/index.d.ts#BronchialOptions
 type BronchialSplit: build/index.d.ts#BronchialSplit
@@ -129,6 +131,7 @@ CHOICE_FEATURE_SETS: build/index.d.ts#CHOICE_FEATURE_SETS
 CHOICE_TABLE: build/index.d.ts#CHOICE_TABLE
 CHOICE_TRIES: build/index.d.ts#CHOICE_TRIES
 CLEARANCE_CAP: build/index.d.ts#CLEARANCE_CAP
+COLONY_DEFAULTS: build/index.d.ts#COLONY_DEFAULTS
 COMB: build/index.d.ts#COMB
 COMPARE_ALL_STEPS: build/index.d.ts#COMPARE_ALL_STEPS
 COMPARE_STEPS: build/index.d.ts#COMPARE_STEPS
@@ -171,6 +174,7 @@ ChoiceRow: build/index.d.ts#ChoiceRow
 ChoiceRun: build/index.d.ts#ChoiceRun
 type ClothoidOptions: build/index.d.ts#ClothoidOptions
 ClothoidStrategyOptions: build/index.d.ts#ClothoidStrategyOptions
+type ColonyOptions: build/index.d.ts#ColonyOptions
 CompareOptions: build/index.d.ts#CompareOptions
 CompareRow: build/index.d.ts#CompareRow
 CompareSpec: build/index.d.ts#CompareSpec
@@ -234,6 +238,7 @@ DETAIL_DEFAULTS: build/index.d.ts#DETAIL_DEFAULTS
 DIFFUSION_DEFAULTS: build/index.d.ts#DIFFUSION_DEFAULTS
 DISTORTION_NEIGHBOURS: build/index.d.ts#DISTORTION_NEIGHBOURS
 DIVIDED_DEFAULTS: build/index.d.ts#DIVIDED_DEFAULTS
+DRAINAGE_DEFAULTS: build/index.d.ts#DRAINAGE_DEFAULTS
 type DensityGrid: build/index.d.ts#DensityGrid
 type DensityImage: build/index.d.ts#DensityImage
 type DensityKernel: build/index.d.ts#DensityKernel
@@ -245,6 +250,8 @@ type DiffusionOptions: build/index.d.ts#DiffusionOptions
 type DimensionValues: @mark1russell7/layout-contract#DimensionValues (external)
 type Disc: build/index.d.ts#Disc
 type DividedOptions: build/index.d.ts#DividedOptions
+type Drainage: build/index.d.ts#Drainage
+type DrainageOptions: build/index.d.ts#DrainageOptions
 DrawnSegment: build/index.d.ts#DrawnSegment
 type DropCauses: build/index.d.ts#DropCauses
 EDGE_DISTANCES: build/index.d.ts#EDGE_DISTANCES
@@ -305,6 +312,8 @@ FalseJoinEdge: build/index.d.ts#FalseJoinEdge
 FalseJoinOptions: build/index.d.ts#FalseJoinOptions
 FalseJoins: build/index.d.ts#FalseJoins
 type FamilyRegistry: @mark1russell7/layout-contract#FamilyRegistry (external)
+type FanOptions: build/index.d.ts#FanOptions
+type FanTree: build/index.d.ts#FanTree
 type FdebOptions: build/index.d.ts#FdebOptions
 type FieldEnd: build/index.d.ts#FieldEnd
 type FillOptions: build/index.d.ts#FillOptions
@@ -960,6 +969,7 @@ StepComparison: build/index.d.ts#StepComparison
 StepInput: build/index.d.ts#StepInput
 StepOutput: build/index.d.ts#StepOutput
 StepTypes: build/index.d.ts#StepTypes
+StraightStopOptions: build/index.d.ts#StraightStopOptions
 Strategy: build/index.d.ts#Strategy
 StrategyDefinition: build/index.d.ts#StrategyDefinition
 StrategyLookup: build/index.d.ts#StrategyLookup
@@ -1033,6 +1043,8 @@ UNEVEN_SIZES: build/index.d.ts#UNEVEN_SIZES
 UNSCREENED_STRATEGIES: build/index.d.ts#UNSCREENED_STRATEGIES
 VARIANT_KINDS: build/index.d.ts#VARIANT_KINDS
 VARIANT_TRANSFORMS: build/index.d.ts#VARIANT_TRANSFORMS
+VASCULAR_DEFAULTS: build/index.d.ts#VASCULAR_DEFAULTS
+VASCULAR_ORDERS: build/index.d.ts#VASCULAR_ORDERS
 VENATION_BACKBONES: build/index.d.ts#VENATION_BACKBONES
 VENATION_DEFAULTS: build/index.d.ts#VENATION_DEFAULTS
 type ValueOption: @mark1russell7/layout-contract#ValueOption (external)
@@ -1042,6 +1054,8 @@ Variant: build/index.d.ts#Variant
 VariantKind: build/index.d.ts#VariantKind
 VariantMetric: build/index.d.ts#VariantMetric
 VariantTransform: build/index.d.ts#VariantTransform
+type VascularOptions: build/index.d.ts#VascularOptions
+type VascularOrder: build/index.d.ts#VascularOrder
 VenationBackbone: build/index.d.ts#VenationBackbone
 VenationOptions: build/index.d.ts#VenationOptions
 Violation: build/index.d.ts#Violation
@@ -1142,6 +1156,9 @@ boxField: build/index.d.ts#boxField
 boxPush: build/index.d.ts#boxPush
 boxUnit: build/index.d.ts#boxUnit
 boxesOverlap: build/index.d.ts#boxesOverlap
+branchCost: build/index.d.ts#branchCost
+branchedPlan: build/index.d.ts#branchedPlan
+branchedTree: build/index.d.ts#branchedTree
 breakEvenGate: build/index.d.ts#breakEvenGate
 breakEvenPlan: build/index.d.ts#breakEvenPlan
 bronchialPlan: build/index.d.ts#bronchialPlan
@@ -1198,6 +1215,8 @@ clothoidCurve: build/index.d.ts#clothoidCurve
 clusters1d: build/index.d.ts#clusters1d
 coAssociation: build/index.d.ts#coAssociation
 collapseLinks: build/index.d.ts#collapseLinks
+colonyPlan: build/index.d.ts#colonyPlan
+colonyTree: build/index.d.ts#colonyTree
 commonEdges: build/index.d.ts#commonEdges
 compareAnyStep: build/index.d.ts#compareAnyStep
 compareMeasure: @mark1russell7/layout-contract#compareMeasure (external)
@@ -1278,6 +1297,10 @@ divideHighway: build/index.d.ts#divideHighway
 dividedPlan: build/index.d.ts#dividedPlan
 documentHash: build/index.d.ts#documentHash
 dominates: build/index.d.ts#dominates
+drainageEnergy: build/index.d.ts#drainageEnergy
+drainageNetwork: build/index.d.ts#drainageNetwork
+drainagePlan: build/index.d.ts#drainagePlan
+drainageTree: build/index.d.ts#drainageTree
 drawnCrossings: build/index.d.ts#drawnCrossings
 drawnSegments: build/index.d.ts#drawnSegments
 dropCauses: build/index.d.ts#dropCauses
@@ -1909,6 +1932,8 @@ twoWayPlan: build/index.d.ts#twoWayPlan
 unwrappedName: build/index.d.ts#unwrappedName
 utf8: build/index.d.ts#utf8
 variantsOf: build/index.d.ts#variantsOf
+vascularPlan: build/index.d.ts#vascularPlan
+vascularTree: build/index.d.ts#vascularTree
 venationLevels: build/index.d.ts#venationLevels
 venationLinks: build/index.d.ts#venationLinks
 waterFill: build/index.d.ts#waterFill
@@ -2222,6 +2247,9 @@ export declare const BORDER_WALK_DEFAULTS: Readonly<BorderWalkOptions>;
 ### build/index.d.ts#BOTTLENECK
 export declare const BOTTLENECK: HighwaysFamily;
 
+### build/index.d.ts#BRANCHED_DEFAULTS
+export declare const BRANCHED_DEFAULTS: Readonly<BranchedOptions>;
+
 ### build/index.d.ts#BREAK
 export declare const BREAK = .01;
 
@@ -2384,18 +2412,21 @@ export interface Boxed {
   readonly box: Box;
 }
 
+### build/index.d.ts#BranchedOptions
+interface BranchedOptions extends FanOptions {
+  readonly alpha: number;
+}
+
 ### build/index.d.ts#BreakEvenOptions
 interface BreakEvenOptions {
   readonly shareAlpha: number;
 }
 
 ### build/index.d.ts#BronchialOptions
-interface BronchialOptions {
+interface BronchialOptions extends FanOptions {
   readonly split: BronchialSplit;
   readonly share: number;
   readonly smallest: number;
-  readonly detour: number;
-  readonly minSize: number;
 }
 
 ### build/index.d.ts#BronchialSplit
@@ -2512,6 +2543,9 @@ export declare const CHOICE_TRIES = 3;
 
 ### build/index.d.ts#CLEARANCE_CAP
 export declare const CLEARANCE_CAP = 40;
+
+### build/index.d.ts#COLONY_DEFAULTS
+export declare const COLONY_DEFAULTS: Readonly<ColonyOptions>;
 
 ### build/index.d.ts#COMB
 export declare const COMB: HighwaysFamily;
@@ -2700,6 +2734,12 @@ export interface ClothoidStrategyOptions {
   readonly radius: number;
   readonly spiral: number;
   readonly tolerance: number;
+}
+
+### build/index.d.ts#ColonyOptions
+interface ColonyOptions extends FanOptions {
+  readonly step: number;
+  readonly kill: number;
 }
 
 ### build/index.d.ts#CompareOptions
@@ -3154,6 +3194,9 @@ export declare const DISTORTION_NEIGHBOURS = 4;
 ### build/index.d.ts#DIVIDED_DEFAULTS
 export declare const DIVIDED_DEFAULTS: Readonly<Required<Omit<DividedOptions, "margin" | "k">>>;
 
+### build/index.d.ts#DRAINAGE_DEFAULTS
+export declare const DRAINAGE_DEFAULTS: Readonly<DrainageOptions>;
+
 ### build/index.d.ts#Decision
 interface Decision {
   readonly split: readonly SplitEvent[];
@@ -3228,6 +3271,18 @@ interface DividedOptions extends Pick<WayOptions, "margin" | "k"> {
   readonly gap: number;
   readonly laneWidth: number;
   readonly minSize: number;
+}
+
+### build/index.d.ts#Drainage
+interface Drainage {
+  readonly next: Int32Array;
+  readonly flow: Float64Array;
+}
+
+### build/index.d.ts#DrainageOptions
+interface DrainageOptions extends FanOptions {
+  readonly gamma: number;
+  readonly sweeps: number;
 }
 
 ### build/index.d.ts#DrawnSegment
@@ -3507,6 +3562,19 @@ export interface FalseJoins {
   readonly length: number;
   readonly ink: number;
   readonly edges: readonly FalseJoinEdge[];
+}
+
+### build/index.d.ts#FanOptions
+interface FanOptions {
+  readonly detour: number;
+  readonly minSize: number;
+}
+
+### build/index.d.ts#FanTree
+interface FanTree {
+  readonly points: readonly Point[];
+  readonly parent: readonly number[];
+  readonly leaf: readonly number[];
 }
 
 ### build/index.d.ts#FdebOptions
@@ -4374,12 +4442,10 @@ interface KeyedWay {
 type KeysOptions = Omit<TrunksOptions, "name" | "maxNodes">;
 
 ### build/index.d.ts#KneeOptions
-interface KneeOptions {
+interface KneeOptions extends FanOptions {
   readonly sweep: number;
   readonly rule: KneeRule;
   readonly ink: number;
-  readonly detour: number;
-  readonly minSize: number;
 }
 
 ### build/index.d.ts#KneeRule
@@ -7193,6 +7259,12 @@ export interface StepTypes {
   };
 }
 
+### build/index.d.ts#StraightStopOptions
+export interface StraightStopOptions {
+  readonly turnsBack?: "keep" | "drop";
+  readonly same?: number;
+}
+
 ### build/index.d.ts#Strategy
 export interface Strategy<S extends Step = Step, O extends object = object> {
   readonly step: S;
@@ -7645,6 +7717,12 @@ export declare const VARIANT_KINDS: readonly VariantKind[];
 ### build/index.d.ts#VARIANT_TRANSFORMS
 export declare const VARIANT_TRANSFORMS: readonly VariantTransform[];
 
+### build/index.d.ts#VASCULAR_DEFAULTS
+export declare const VASCULAR_DEFAULTS: Readonly<VascularOptions>;
+
+### build/index.d.ts#VASCULAR_ORDERS
+export declare const VASCULAR_ORDERS: readonly VascularOrder[];
+
 ### build/index.d.ts#VENATION_BACKBONES
 export declare const VENATION_BACKBONES: readonly VenationBackbone[];
 
@@ -7692,6 +7770,16 @@ export interface VariantTransform {
   readonly steps: readonly Step[];
   readonly apply: (strategy: AnyStrategy) => AnyStrategy | undefined;
 }
+
+### build/index.d.ts#VascularOptions
+interface VascularOptions extends FanOptions {
+  readonly order: VascularOrder;
+  readonly murray: number;
+  readonly near: number;
+}
+
+### build/index.d.ts#VascularOrder
+type VascularOrder = "near" | "far";
 
 ### build/index.d.ts#VenationBackbone
 export type VenationBackbone = "rng" | "gabriel";
@@ -8101,6 +8189,15 @@ export declare function boxUnit(graph: Graph): number;
 ### build/index.d.ts#boxesOverlap
 export declare function boxesOverlap(a: Box, b: Box): boolean;
 
+### build/index.d.ts#branchCost
+export declare function branchCost(tree: FanTree, alpha: number): number;
+
+### build/index.d.ts#branchedPlan
+export declare function branchedPlan(input: HighwayInput, o: Readonly<BranchedOptions>): HighwayPlan;
+
+### build/index.d.ts#branchedTree
+export declare function branchedTree(root: Point, goals: readonly Point[], alpha: number): FanTree;
+
 ### build/index.d.ts#breakEvenGate
 export declare const breakEvenGate: Gate<BreakEvenOptions>;
 
@@ -8175,6 +8272,10 @@ export declare const catalogOperators: {
   readonly lines: Strategy<"group", LineGroupOptions>;
   readonly foam: Strategy<"group", FoamOptions>;
   readonly sorting: Strategy<"group", SortingOptions>;
+  readonly drainage: Strategy<"highway", DrainageOptions>;
+  readonly branched: Strategy<"highway", BranchedOptions>;
+  readonly vascular: Strategy<"highway", VascularOptions>;
+  readonly colonies: Strategy<"highway", ColonyOptions>;
   readonly frontier: Strategy<"levels", FrontierOptions>;
   readonly ladder: Strategy<"levels", LadderOptions>;
   readonly fill: Strategy<"room", FillOptions>;
@@ -8278,6 +8379,12 @@ export declare function coAssociation(edges: readonly string[], plans: readonly 
 
 ### build/index.d.ts#collapseLinks
 export declare function collapseLinks(items: readonly LevelItem[], links: readonly LevelLink[], tol: number, minCount: number): LevelLink[];
+
+### build/index.d.ts#colonyPlan
+export declare function colonyPlan(input: HighwayInput, o: Readonly<ColonyOptions>): HighwayPlan;
+
+### build/index.d.ts#colonyTree
+export declare function colonyTree(root: Point, goals: readonly Point[], o: Readonly<Pick<ColonyOptions, "step" | "kill">>): FanTree;
 
 ### build/index.d.ts#commonEdges
 export declare function commonEdges(a: Graph, b: Graph): Set<string>;
@@ -8525,6 +8632,18 @@ export declare function documentHash(value: object): string;
 ### build/index.d.ts#dominates
 export declare function dominates(a: Readonly<Record<string, number>>, b: Readonly<Record<string, number>>, objectives: readonly Objective[]): boolean;
 
+### build/index.d.ts#drainageEnergy
+export declare function drainageEnergy(corners: CornerGraph, d: Drainage, gamma: number): number;
+
+### build/index.d.ts#drainageNetwork
+export declare function drainageNetwork(corners: CornerGraph, outlet: number, sources: readonly number[], o: Readonly<Pick<DrainageOptions, "gamma" | "sweeps">>): Drainage;
+
+### build/index.d.ts#drainagePlan
+export declare function drainagePlan(input: HighwayInput, o: Readonly<DrainageOptions>): HighwayPlan;
+
+### build/index.d.ts#drainageTree
+export declare function drainageTree(corners: CornerGraph, root: Point, goals: readonly Point[], o: Readonly<Pick<DrainageOptions, "gamma" | "sweeps">>): FanTree;
+
 ### build/index.d.ts#drawnCrossings
 export declare function drawnCrossings(routes: readonly (readonly Point[])[]): number;
 
@@ -8535,7 +8654,7 @@ export declare function drawnSegments(routes: readonly Route[]): DrawnSegment[];
 export declare function dropCauses(first: readonly (readonly Point[])[], final: readonly (readonly Point[])[], capped: boolean, board: BoardCounts): DropCauses;
 
 ### build/index.d.ts#dropStraightStops
-export declare function dropStraightStops(points: readonly Point[]): Point[];
+export declare function dropStraightStops(points: readonly Point[], options?: StraightStopOptions): Point[];
 
 ### build/index.d.ts#edgeBlocks
 export declare function edgeBlocks<T extends EdgeEnds>(ends: readonly T[]): T[][];
@@ -10618,6 +10737,12 @@ export declare function utf8(text: string): Uint8Array;
 
 ### build/index.d.ts#variantsOf
 export declare function variantsOf(strategy: AnyStrategy, transforms?: readonly VariantTransform[]): Variant[];
+
+### build/index.d.ts#vascularPlan
+export declare function vascularPlan(input: HighwayInput, o: Readonly<VascularOptions>): HighwayPlan;
+
+### build/index.d.ts#vascularTree
+export declare function vascularTree(root: Point, goals: readonly Point[], o: Readonly<Pick<VascularOptions, "order" | "murray" | "near">>): FanTree;
 
 ### build/index.d.ts#venationLevels
 export declare function venationLevels(input: LevelInput, options: Readonly<VenationOptions>): Level[];

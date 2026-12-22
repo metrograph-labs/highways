@@ -1,6 +1,7 @@
 import { cornerGraphOf } from "./corner-graphs.ts";
 import { inflectionCurve, roundCorners } from "./curves.ts";
 import { dist, inBox, type Box, type Point } from "./geom.ts";
+import { NODE_CELL } from "./grid.ts";
 import type { Node } from "./model.ts";
 import type { Plug } from "./plugs.ts";
 import { Obstacles, type CornerGraph } from "./visibility.ts";
@@ -62,7 +63,7 @@ export class WayFinder {
     this.margin = options.margin ?? 5;
     this.#smooth = options.smooth ?? false;
     this.outSteps = options.outSteps ?? true;
-    this.obstacles = new Obstacles(nodes, 180, options.trueShapes === undefined ? {} : { trueShapes: options.trueShapes });
+    this.obstacles = new Obstacles(nodes, NODE_CELL, options.trueShapes === undefined ? {} : { trueShapes: options.trueShapes });
     this.#nodes = nodes;
     this.#bounds = options.bounds;
     this.#graphOptions = {

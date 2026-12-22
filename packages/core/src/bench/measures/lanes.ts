@@ -1,6 +1,6 @@
 import { byText } from "../../compare.ts";
 import { dist, frechet, pointSegmentDistance, segmentsCross, type Point } from "../../geom.ts";
-import { Grid } from "../../grid.ts";
+import { Grid, pointCell } from "../../grid.ts";
 import { byBundle, commonWay, placeRoutes } from "../../lane-order.ts";
 import type { Graph, GroupRule, Result, Route } from "../../model.ts";
 import { byCollection } from "../../routers/trunks.ts";
@@ -94,7 +94,7 @@ export function routeSeparation(routes: readonly Route[], near: number = MEASURE
   let ink = 0;
   for (const l of legs) ink += dist(l.a, l.b);
   if (ink <= 0) return 0;
-  const grid = new Grid<number>(Math.max(16, 4 * near));
+  const grid = new Grid<number>(pointCell(legs.flatMap((l) => [l.a, l.b]), Math.max(16, 4 * near)));
   legs.forEach((l, i) => grid.addSegment(i, l.a, l.b));
   const sin = parallelSine(maxAngle);
   let close = 0;
@@ -254,7 +254,7 @@ export function falseJoins(graph: Graph, routes: readonly Route[], options: Fals
   // The one key of each leg with one key. A leg with two keys or more has `undefined`.
   const only = legs.map((l) => (l.keys.size === 1 ? [...l.keys][0] : undefined));
   const lengths = legs.map((l) => dist(l.a, l.b));
-  const grid = new Grid<number>(Math.max(16, 4 * near));
+  const grid = new Grid<number>(pointCell(legs.flatMap((l) => [l.a, l.b]), Math.max(16, 4 * near)));
   legs.forEach((l, i) => grid.addSegment(i, l.a, l.b));
   // The length of the false-join part of each leg.
   const joined = legs.map((s, i) => {
@@ -331,7 +331,7 @@ export const MEASURE_BALANCE_REACH: number = 8 * MEASURE_LANE_WIDTH;
  */
 export function routeBalance(routes: readonly Route[], reach: number = MEASURE_BALANCE_REACH, maxAngle = 5): RouteBalance {
   const legs = legsOf(routes);
-  const grid = new Grid<number>(Math.max(16, reach));
+  const grid = new Grid<number>(pointCell(legs.flatMap((l) => [l.a, l.b]), Math.max(16, reach)));
   legs.forEach((l, i) => grid.addSegment(i, l.a, l.b));
   const sin = parallelSine(maxAngle);
   // The key of a pair is the two indices in order, so a pair that each leg finds counts one time.

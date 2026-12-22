@@ -2,11 +2,10 @@
  * The level strategy `detail` (WILD-016 with EDA-038): the level of detail of the bundles of each zoom level.
  * Two legs of level links that are closer on the screen than `pxMin` pixels become one stroke, with a width that grows with the count.
  */
-import { segmentHitsBox, type Point } from "../../geom.ts";
+import { dropStraightStops, segmentHitsBox, type Point } from "../../geom.ts";
 import type { Level, LevelItem, LevelLink } from "../../model.ts";
 import { itemSizes, PICK } from "../../pick.ts";
 import type { LevelInput } from "../../strategies/model.ts";
-import { predicateSink } from "../../predicate-sink.ts";
 import { depthLevels, type DepthLevelOptions } from "../depths/index.ts";
 
 /** The growth of the width of a stroke with the number of its edges. */
@@ -68,26 +67,6 @@ function legsOf(links: readonly LevelLink[]): Leg[] {
   return out;
 }
 
-/** This function takes out the repeated points and the points in the middle of a straight run. The first and the last point stay. */
-function tidy(p: readonly Point[]): Point[] {
-  const out: Point[] = [];
-  for (const q of p) {
-    const last = out[out.length - 1];
-    if (last && Math.abs(last.x - q.x) <= 1e-9 && Math.abs(last.y - q.y) <= 1e-9) continue;
-    if (out.length >= 2) {
-      const a = out[out.length - 2]!;
-      const b = out[out.length - 1]!;
-      const cross = (b.x - a.x) * (q.y - b.y) - (b.y - a.y) * (q.x - b.x);
-      const dot = (b.x - a.x) * (q.x - b.x) + (b.y - a.y) * (q.y - b.y);
-      if (predicateSink !== null) predicateSink.side("detail.tidy", b, a, q, Math.abs(cross) <= 1e-9);
-      if (Math.abs(cross) <= 1e-9 && dot > 0) out.pop();
-    }
-    out.push(q);
-  }
-  if (out.length < 2 && p.length >= 2) return [p[0]!, p[p.length - 1]!];
-  return out;
-}
-
 /**
  * This function collapses the legs of the links of one level that are closer than `tol` (WILD-016, EDA-038).
  * The legs of each axis go in clusters along the axis across it. The leg with the largest count of a cluster is its stroke, and each other leg moves onto it.
@@ -123,7 +102,7 @@ export function collapseLinks(items: readonly LevelItem[], links: readonly Level
       }
     }
   }
-  return links.map((l, i) => (points[i]!.every((q, k) => q === l.points[k]) ? l : { ...l, points: tidy(points[i]!) }));
+  return links.map((l, i) => (points[i]!.every((q, k) => q === l.points[k]) ? l : { ...l, points: dropStraightStops(points[i]!) }));
 }
 
 /**

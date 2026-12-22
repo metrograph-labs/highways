@@ -1,7 +1,7 @@
 import { grow, marginSides, type Sides } from "@mark1russell7/layout-contract";
 import { TOLERANCE } from "./bench/properties.ts";
 import { dist, inflate, segmentHitsBox, type Box, type Point } from "./geom.ts";
-import { Grid } from "./grid.ts";
+import { Grid, gridCell, NODE_CELL } from "./grid.ts";
 import { fixedPortPoint, nodeIndex, resolvePorts, type Bundle, type Edge, type End, type Graph, type Level, type Node, type Port, type Result, type Route, type Router, type RouterSession, type SharedRun, type Side } from "./model.ts";
 import { nearestSide, SIDE_NORMAL } from "./plugs.ts";
 import { DISPOSED, plainSession, routerSession, sameNodes } from "./session.ts";
@@ -64,9 +64,10 @@ function tightSides(nodes: readonly Node[], rings: ReadonlyMap<string, Sides>): 
     return false;
   };
   const none = marginSides(undefined);
-  const grid = new Grid<Node>(180);
+  const grown = nodes.map((n) => grow(n.box, rings.get(n.id)));
+  const grid = new Grid<Node>(gridCell(grown, NODE_CELL));
   const order = new Map(nodes.map((n, i) => [n, i]));
-  for (const n of nodes) grid.add(n, grow(n.box, rings.get(n.id)));
+  nodes.forEach((n, i) => grid.add(n, grown[i]!));
   for (const a of nodes) {
     const ma = rings.get(a.id) ?? none;
     // The ring of a child stays in its frame, with a lane at the wall.

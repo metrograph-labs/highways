@@ -1,6 +1,6 @@
 import { orient2dSign } from "@mark1russell7/predicates";
 import { inflate, segmentHitsBox, type Box, type Point } from "../geom.ts";
-import { Grid } from "../grid.ts";
+import { Grid, nodeGrid } from "../grid.ts";
 import { nodeIndex, type Graph, type Node, type Result, type Route } from "../model.ts";
 import { CALL_SITE_RULES, predicateSink } from "../predicate-sink.ts";
 import { cornersRouter } from "./corners.ts";
@@ -154,8 +154,7 @@ export interface BoxField {
 
 /** This function gives the box field of a graph (`BoxField`). */
 export function boxField(graph: Graph, cell: number): BoxField {
-  const grid = new Grid<Node>(Math.max(16, cell));
-  for (const n of graph.nodes) grid.add(n, n.box);
+  const grid = nodeGrid(graph.nodes, Math.max(16, cell));
   const byId = nodeIndex(graph);
   const frames = new Map<Node, Node[]>();
   const framesOf = (n: Node): Node[] => {
@@ -308,8 +307,7 @@ const FALLBACK = cornersRouter({ name: "corners" });
  */
 export function keepRules(graph: Graph, routes: readonly Route[], backup: readonly Route[] = []): Result & { readonly fallbacks: number } {
   const byId = nodeIndex(graph);
-  const grid = new Grid<Node>(180);
-  for (const n of graph.nodes) grid.add(n, n.box);
+  const grid = nodeGrid(graph.nodes);
   const own = new Map(routes.map((r) => [r.edge, r] as const));
   const second = new Map(backup.map((r) => [r.edge, r] as const));
   let fallback: Map<string, Route> | undefined;

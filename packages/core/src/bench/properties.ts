@@ -1,5 +1,5 @@
 import { dist, inflate, pointBoxDistance, segmentHitsBox, type Box, type Point } from "../geom.ts";
-import { Grid } from "../grid.ts";
+import { nodeGrid } from "../grid.ts";
 import { fixedPortPoint, framesOf, nodeIndex, type Graph, type Level, type Node, type Result } from "../model.ts";
 import { PairIds } from "./pair-ids.ts";
 
@@ -38,8 +38,7 @@ export function checkProperties(graph: Graph, result: Result, limit = 100): Viol
     return out.length >= limit;
   };
   const byId = nodeIndex(graph);
-  const grid = new Grid<Node>(180);
-  for (const n of graph.nodes) grid.add(n, n.box);
+  const grid = nodeGrid(graph.nodes);
   const routes = new Map<string, (typeof result.routes)[number]>();
   for (const r of result.routes) routes.set(r.edge, r);
   for (const e of graph.edges) {
