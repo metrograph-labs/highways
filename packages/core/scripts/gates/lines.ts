@@ -4,7 +4,7 @@
 // It imports a package, so the modules that start with no install (`time-gate.ts`, `sections-gate-verdict.ts`) do not import it.
 import { gateLine, jobModels, type CaseRead, type GateLine } from "@mark1russell7/rigor-bench";
 import { gateEnd, noReadText, recordVerdict, type GateCheck, type GateRun } from "../sections-gate-verdict.ts";
-import type { TimeCheck, TimeTest } from "./time-gate.ts";
+import type { TimeTest } from "./win-time.ts";
 
 /** A record with a value of each measure, for an input and a seed. */
 interface Measured {
@@ -41,16 +41,32 @@ export function droppedLine(before: readonly Measured[], after: readonly Measure
   return reads.length === 0 ? undefined : gateLine(reads, { title, enforced: false, reason: mixedKindsWhy(name) });
 }
 
-/** The outcome of a check of the time test in the words that `gateLine` reads. */
-const TIME_READ: Readonly<Record<TimeCheck["verdict"], string>> = { pass: "pass", fail: "slower", noise: "cannot decide", "not measured": "no read" };
+/** One check of a time test: its name, its word for `gateLine` and the reason of the home. */
+interface TimeRead {
+  readonly check: "pooled time" | "tail";
+  readonly outcome: string;
+  readonly reason: string;
+}
+
+/** This function gives the two checks of a time test, the pooled outcome and the time tail. With fewer jobs than the policy, no check can decide. A void test has no checks. */
+function timeChecks(t: TimeTest): TimeRead[] {
+  if (t.status === "void" || t.tail === undefined) return [];
+  const few = t.jobs < t.policy;
+  const pooled = t.outcome === "slower" || t.outcome === "cannot decide" ? t.outcome : "pass";
+  const tail = { pass: "pass", fail: "beyond", "cannot decide": "cannot decide", "not measured": "no read" }[t.tail.status];
+  return [
+    { check: "pooled time", outcome: few ? "cannot decide" : pooled, reason: t.reason },
+    { check: "tail", outcome: few ? "cannot decide" : tail, reason: few ? t.reason : t.tail.reason },
+  ];
+}
 
 /**
  * This function gives one case read for each check of a time test.
- * A fail is `slower`, a check that cannot decide is `cannot decide`, and a tail with no input above the floor is `no read`.
+ * A slower candidate is `slower`, and a failed tail is `beyond`. A check that cannot decide is `cannot decide`, and a tail with no input above the floor is `no read`.
  * A void test has no checks, so it gives an empty list. `gateLine` reads an empty list as a no read.
  */
 export function timeReads(t: TimeTest): CaseRead[] {
-  return t.checks.map((c) => ({ case: `the ${c.check} over ${t.inputs} inputs`, outcome: TIME_READ[c.verdict] }));
+  return timeChecks(t).map((c) => ({ case: `the ${c.check} over ${t.inputs} inputs`, outcome: c.outcome }));
 }
 
 /**
@@ -59,11 +75,10 @@ export function timeReads(t: TimeTest): CaseRead[] {
  * A test that passes each check gives `undefined`.
  */
 export function timeLine(t: TimeTest, title: string): GateLine | undefined {
-  const parts = [...new Set(t.checks.filter((c) => c.verdict !== "pass").map((c) => (c.verdict === "fail" ? `The ${c.check} ${c.worst.toFixed(2)} is above ${c.limit}` : (c.why ?? c.verdict))))];
-  const few = `${t.jobs} ${t.jobs === 1 ? "job" : "jobs"} of ${t.policy}`;
-  const why = t.status === "void" ? (t.reason ?? "no paired time report") : t.jobs < t.policy ? `${parts.join(", and ") || few}, so the checks cannot decide` : parts.join(", and ");
+  const parts = [...new Set(timeChecks(t).filter((c) => c.outcome !== "pass").map((c) => c.reason))];
+  const why = t.status === "void" ? t.reason : t.jobs < t.policy ? `${t.reason}, so the checks cannot decide` : parts.join(" ");
   const reason = why.charAt(0).toUpperCase() + why.slice(1);
-  return gateLine(timeReads(t), { title, enforced: false, reason, ...(t.cpus.length === 0 ? {} : { models: jobModels(t.cpus.map((cpu) => ({ cpu }))) }) });
+  return gateLine(timeReads(t), { title, enforced: false, reason, ...(t.jobVerdicts.length === 0 ? {} : { models: jobModels(t.jobVerdicts.map(({ cpu }) => ({ cpu }))) }) });
 }
 
 /**
