@@ -618,6 +618,29 @@ import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";
 const result = sectionsRouter({ name: "even", level: catalogOperators.ladder }).route(graph);
 ```
 
+### Variants of a strategy
+
+`variantsOf(strategy)` gives new strategies from one strategy. Each variant changes one thing, and its name has a plus sign: `shared+k16`.
+
+| Kind | Suffix | What changes |
+|---|---|---|
+| `metric` | `diamond`, `rank` | A grouping rule sees the nodes in other coordinates |
+| `neighbors` | `gabriel`, `k4`, `k16` | The strategy reads another graph of near points |
+| `edge-order` | `stable`, `short`, `long` | The strategy gets the edges in another order |
+| `repair` | `repair` | One repair step runs after the routes |
+| `cost-term` | `links` | Each corner of a way costs more (`linkCost`) |
+
+A variant is not an operator of its own. It counts only when its output differs from each operator of its step, and [the catalog](../../docs/research/CATALOG.md) gives the counts.
+The registry holds no variant, so a caller makes it by hand.
+
+```ts
+import { routerStrategies, variantsOf } from "@mark1russell7/highways";
+
+const short = variantsOf(routerStrategies.shared).find((v) => v.strategy.name === "shared+short");
+```
+
+The option `linkCost` of the routers adds a cost to each link between two corners. The default is 0, which changes no route.
+
 ### The steps `plugs`, `levels` and `whole`
 
 Each of these steps has one default strategy. The default gives the output of the code before the step, so each route stays the same.
