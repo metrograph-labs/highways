@@ -198,6 +198,7 @@ Each built-in router sets the field. The controls `straight` and `plugs` go thro
 - A router gives a straight line when it finds no way at any step. The field tells you that the line goes through a box.
 - The corner graph joins the parts that can see each other, so a way that exists stays in the graph. A limit of work bounds this join.
 - When the limit stops the join, the result has `joinStopped: true`. Then a route can miss a way that exists.
+- With `trueShapes: true`, the router `corners` goes around the disc of a node with a circle as its `shape`. Then `through` reads the disc too. [The true shapes](../../docs/research/SHAPES.md) gives the model and the read.
 - The boxes at the ends of the edge do not count. The test is the rule `no-pass-through` of `checkProperties`.
 - A clean route does not have the field, so its bytes do not change.
 - `laneRoutes` keeps the field. The routers with the field are `corners`, `trunks`, `shared` and `sections`, and each plan that `follow` gives.

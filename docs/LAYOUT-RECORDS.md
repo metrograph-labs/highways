@@ -261,7 +261,7 @@ The measure `through` of the link faults reads the true shape of a node with a `
 
 - A circle reads its disc, made smaller by 0.5. Each other kind reads the bounding box of its shape.
 - The split into `unavoidable` and `avoidable` reads `shapesOverlap` of the contract when a box has a shape.
-- The hard rule `no-pass-through` reads the box, because the routers read only the box.
+- The hard rule `no-pass-through` reads the box, because the routers read only the box. The option `trueShapes` of `corners` reads a circle, so [its routes](research/SHAPES.md) do not fit this rule.
 - Without shapes, `through` gives the count of `countLinksThroughShapes` of the contract. A test pins it on six fixtures and three routers.
 
 This tolerance lies on the same defect that the rule measures. A route up to 0.5 inside a box reads clear under `no-pass-through`, and the field `through` uses the same test. So the band hid the route `e284` of `case-dense-groups`, on `sections` with the margin of the site and with `outSteps: false`. A stop of that route is 0.42 inside `n138`, and the route has no `through`. The site keeps `outSteps` on, and then that route is out of the band.

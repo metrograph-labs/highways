@@ -1,4 +1,6 @@
+import { segmentThroughShape, type LayoutBox } from "@mark1russell7/layout-contract";
 import { TOLERANCE } from "./bench/properties.ts";
+import { boxInDisc, discCorners, discOf, segmentHitsDisc, type Disc } from "./discs.ts";
 import { freeRegions } from "./free-regions.ts";
 import { dist, inBox, inflate, segmentHitsBox, segmentHitsRect, type Box, type Point } from "./geom.ts";
 import { Grid } from "./grid.ts";
@@ -6,14 +8,51 @@ import type { Node } from "./model.ts";
 import { STAMPS } from "./stamps.ts";
 import { WORK } from "./work.ts";
 
-/** The nodes as obstacles, with a grid for fast tests. */
+/** The options of the obstacles. */
+export interface ObstacleOptions {
+  /**
+   * With `true`, a node with a circle as its `shape` is a disc, and each other node is its box. The default is `false`: each node is its box.
+   * Only a circle that lies inside its box counts.
+   */
+  readonly trueShapes?: boolean;
+}
+
+/** The nodes as obstacles, with a grid for fast tests. Each node is its box. With `trueShapes`, a node with a circle as its shape is its disc. */
 export class Obstacles {
   readonly #grid: Grid<Node>;
+  // The discs of the nodes with a circle as their shape. The map is undefined when each node is its box, so a board of boxes pays no look-up.
+  readonly #discs: ReadonlyMap<Node, Disc> | undefined;
 
   /** This constructor indexes the boxes of the nodes. */
-  constructor(nodes: readonly Node[], cell: number) {
+  constructor(nodes: readonly Node[], cell: number, options: ObstacleOptions = {}) {
     this.#grid = new Grid<Node>(cell);
     for (const n of nodes) this.#grid.add(n, n.box);
+    if (options.trueShapes !== true) return;
+    const discs = new Map<Node, Disc>();
+    for (const n of nodes) {
+      const disc = discOf(n);
+      if (disc !== undefined) discs.set(n, disc);
+    }
+    if (discs.size > 0) this.#discs = discs;
+  }
+
+  /** This method gives the disc of a node, or `undefined` when the node is its box. */
+  disc(n: Node): Disc | undefined {
+    return this.#discs?.get(n);
+  }
+
+  /** This method tells if the segment `ab` goes into the node, made larger by `pad`. */
+  #hits(a: Point, b: Point, n: Node, pad: number): boolean {
+    if (!hits(a, b, n, pad)) return false;
+    const disc = this.#discs?.get(n);
+    return disc === undefined || segmentHitsDisc(a, b, disc, pad);
+  }
+
+  /** This method tells if a segment that goes through the box of a node also goes through the node. A disc has the test of the measure `through`. */
+  #throughShape(a: Point, b: Point, n: Node): boolean {
+    if (this.#discs?.has(n) !== true) return true;
+    const box: LayoutBox = { id: n.id, ...n.box, shape: n.shape! };
+    return segmentThroughShape(a, b, box, TOLERANCE);
   }
 
   /** This method tells if the segment `ab` stays out of each box, made larger by `pad`. The nodes in `skip` do not count. */
@@ -30,7 +69,7 @@ export class Obstacles {
     let tests = 0;
     this.#grid.someSegment(a, b, pad, (n) => {
       tests++;
-      if (skip?.has(n) || !hits(a, b, n, pad)) return false;
+      if (skip?.has(n) || !this.#hits(a, b, n, pad)) return false;
       found = n;
       return true;
     });
@@ -51,14 +90,14 @@ export class Obstacles {
    */
   through(a: Point, b: Point, visit: (n: Node) => void): void {
     this.#grid.querySegment(a, b, 0, (n) => {
-      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE), TOLERANCE)) visit(n);
+      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE), TOLERANCE) && this.#throughShape(a, b, n)) visit(n);
     });
   }
 
   /** This method gives each node whose box the segment `ab` goes through to `visit`, with the test of the rule `no-pass-through`. */
   across(a: Point, b: Point, visit: (n: Node) => void): void {
     this.#grid.querySegment(a, b, 0, (n) => {
-      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE))) visit(n);
+      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE)) && this.#throughShape(a, b, n)) visit(n);
     });
   }
 
@@ -74,6 +113,8 @@ export class Obstacles {
       if (!hit && n !== skip) {
         const b = n.box;
         hit = p.x > b.x - pad && p.x < b.x + b.w + pad && p.y > b.y - pad && p.y < b.y + b.h + pad;
+        const disc = hit ? this.#discs?.get(n) : undefined;
+        if (disc !== undefined) hit = dist(p, disc) < disc.r + pad;
       }
     });
     return hit;
@@ -206,12 +247,17 @@ export class CornerGraph {
     const fits = (c: Point): boolean => options.bounds === undefined || inBox(c, options.bounds);
     for (const n of nodes) {
       const b = inflate(n.box, options.margin);
-      for (const c of [
-        { x: b.x, y: b.y },
-        { x: b.x + b.w, y: b.y },
-        { x: b.x + b.w, y: b.y + b.h },
-        { x: b.x, y: b.y + b.h },
-      ]) {
+      const disc = obstacles.disc(n);
+      const corners: readonly Point[] =
+        disc !== undefined
+          ? discCorners(disc, options.margin)
+          : [
+              { x: b.x, y: b.y },
+              { x: b.x + b.w, y: b.y },
+              { x: b.x + b.w, y: b.y + b.h },
+              { x: b.x, y: b.y + b.h },
+            ];
+      for (const c of corners) {
         if (fits(c) && !obstacles.inside(c, this.#pad)) this.#addPoint(c);
       }
     }
@@ -338,7 +384,7 @@ export class CornerGraph {
    */
   #joinPools(part: Int32Array, limit: number, nodes: readonly Node[] | undefined): (i: number) => readonly number[] {
     const all = part.reduce<number[]>((list, _, i) => (list.push(i), list), []);
-    const regions = nodes === undefined ? undefined : freeRegions(nodes.map((n) => n.box), this.#pad, this.points, limit);
+    const regions = nodes === undefined ? undefined : freeRegions(this.#blocks(nodes), this.#pad, this.points, limit);
     if (regions === undefined) return () => all;
     this.joinCells = regions.cells;
     const { labels } = regions;
@@ -354,6 +400,17 @@ export class CornerGraph {
       if (label !== 0) pools.set(label, list.some((j) => part[j] !== part[list[0]!]) ? [...list, ...free] : free);
     }
     return (i) => pools.get(labels[i]!)!;
+  }
+
+  /** This method gives the boxes that the labels of the free regions read. A disc gives a box inside it, so the labels do not part two points that see each other. */
+  #blocks(nodes: readonly Node[]): Box[] {
+    const out: Box[] = [];
+    for (const n of nodes) {
+      const disc = this.#obstacles.disc(n);
+      const box = disc === undefined ? n.box : boxInDisc(disc, this.#pad);
+      if (box !== undefined) out.push(box);
+    }
+    return out;
   }
 
   /**

@@ -68,6 +68,9 @@ const LIST_SOURCES: Readonly<Record<string, readonly string[]>> = Object.freeze(
   "hub-arcs.generators": ARC_SOURCES,
 });
 
+/** The option that reads the shapes of the nodes. It is not a param, because each option of the space supports boxes only. So the ids of the configs stay the same. */
+const SHAPE_KEY = "trueShapes";
+
 /** The name of the param of one source of a list option. */
 const sourceParam = (key: string, source: string): string => `${key}:${source}`;
 
@@ -100,6 +103,10 @@ function codecsOf(strategy: Strategy<Step, object>, skip: ReadonlySet<string>, l
   const codecs: Codec[] = [];
   for (const [key, d] of Object.entries(schema)) {
     if (skip.has(key)) continue;
+    if (key === SHAPE_KEY) {
+      left.push(`${strategy.name}.${key}`);
+      continue;
+    }
     const v = defaults[key];
     if (d.type === "number" || d.type === "integer") {
       if (d.values !== undefined) {
@@ -428,6 +435,7 @@ export const ROUTE_SPACE_LEFT_OUT: Readonly<Record<string, string>> = Object.fre
       if (key === "soft-keys.attributes") return [key, "It is a list of the names of the number fields of the data of an edge. It is data of the input, not a choice."];
       if (key === "keys.split") return [key, "It is an object: the split of a key of the data into parts. It is data of the input, not a choice."];
       if (key === "keys.key") return [key, "It is a function of the caller. The option `data-keys` uses the default key, `byDataGroup`."];
+      if (key === `corners.${SHAPE_KEY}`) return [key, "It reads the shapes of the nodes. Each option of the space supports only nodes with the shape `rect`, and there it changes no route."];
       return [key, "It is an object or a function of the caller, without a list of named values."];
     }),
   ),
