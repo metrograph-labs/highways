@@ -17,10 +17,10 @@
   "screen-v1/packed-grid/s2"
  ],
  "total": {
-  "variants": 603,
-  "distinct": 253,
+  "variants": 615,
+  "distinct": 254,
   "duplicates": 14,
-  "same": 336,
+  "same": 347,
   "noRead": 0
  },
  "steps": [
@@ -98,10 +98,10 @@
   },
   {
    "kind": "edge-order",
-   "variants": 420,
-   "distinct": 94,
+   "variants": 432,
+   "distinct": 95,
    "duplicates": 1,
-   "same": 325,
+   "same": 336,
    "noRead": 0
   },
   {

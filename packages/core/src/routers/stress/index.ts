@@ -2,7 +2,7 @@
  * The router strategy `stress` (RULE-008): stress majorization of the bends of `shared`.
  */
 import { inflate, segmentHitsBox, type Point } from "../../geom.ts";
-import { Grid } from "../../grid.ts";
+import { Grid, nodeGrid } from "../../grid.ts";
 import { nodeIndex, outerGraph, type Graph, type Node, type Result, type Route } from "../../model.ts";
 import { defineStrategy, type Strategy } from "../../strategies/model.ts";
 import type { OptionSchema } from "../../strategies/options.ts";
@@ -154,8 +154,7 @@ export function stressBends(graph: Graph, start: readonly Route[], options: Part
   const { passes, exponent, gap, clearance } = { ...STRESS_DEFAULTS, ...options };
   const { vertices, routes } = modelOf(graph, start, exponent);
   const free = vertices.flatMap((v, i) => (v.free ? [i] : [])).sort((a, b) => vertices[a]!.x - vertices[b]!.x || vertices[a]!.y - vertices[b]!.y);
-  const boxes = new Grid<Node>(180);
-  for (const n of graph.nodes) boxes.add(n, n.box);
+  const boxes = nodeGrid(graph.nodes);
 
   /** This function tells if a box is nearer to the leg from `q` to `p` than to the leg from `q` to `old`. */
   const blocked = (old: Point, p: Point, q: Point, own: ReadonlySet<Node>): boolean =>

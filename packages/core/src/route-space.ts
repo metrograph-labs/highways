@@ -478,10 +478,11 @@ export const ROUTE_SPACE_LEFT_OUT: Readonly<Record<string, string>> = Object.fre
 
 const CONTROL = "It is a control: a screen compares a router with it, and no chooser offers it.";
 const NO_SCREEN = "It has no recorded screen. It gets a point when its screen gives it a place in OPT_IN_STRATEGIES.";
+const PLAN_NO_SCREEN = "It has no recorded screen. It gets a point when its screen gives it a place in highwayStrategies.";
 
 /**
- * The keyed routers that are not a named point of `routeSpace`, with the reason of each.
- * A test reads the names of `KEYED_STRATEGIES`, so a new router needs a named point or a row of this list.
+ * The keyed routers and the keyed plans that are not a named point of `routeSpace`, with the reason of each.
+ * A test reads the names of `KEYED_STRATEGIES`, so a new router or plan needs a named point or a row of this list.
  */
 export const ROUTE_SPACE_MISFITS: Readonly<Record<string, string>> = Object.freeze({
   "one-trunk": CONTROL,
@@ -491,6 +492,10 @@ export const ROUTE_SPACE_MISFITS: Readonly<Record<string, string>> = Object.free
   "rip-up": NO_SCREEN,
   "angle-cross": NO_SCREEN,
   stress: NO_SCREEN,
+  drainage: PLAN_NO_SCREEN,
+  branched: PLAN_NO_SCREEN,
+  vascular: PLAN_NO_SCREEN,
+  colonies: PLAN_NO_SCREEN,
 });
 
 /** This function gives the params of a canonical choice, or an empty record. */

@@ -180,7 +180,7 @@ These facts of a board change the work of a router, but the cell has no dimensio
 
 The next steps, in the order of their worth:
 
-1. Add the rules IN1, IN2, IN9, IN10, IN14 and IN15 to `checkInput`, because the contract is the home of the check.
+1. Add the rules IN1, IN2, IN9, IN10, IN14 and IN15 to `checkInput`. The contract is the home of the check.
 2. Tell a host in the README to start `checkInput` before the first route. A throw in `route` breaks the hosts of today.
 3. Make `checkProperties` report an edge with an unknown end, also without zoom levels.
 4. Write `range` and `rowHeight` in `graphInput`. Read the two fields back in `inputGraph`.
