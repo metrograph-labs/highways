@@ -2368,6 +2368,62 @@ node scripts/screen-verdict.ts read.jsonl --default approval --measures route.cr
 - The table of `choice` is empty, so the screen has no value for the learned choice of WILD-046.
 - B5 is 0 at the median for `shared`, `two-way` and `global-order`, and for `facing` and `escape`. Half of the inputs or more have no lane crossing.
 
+## Two waves of twelve ideas, before their screen
+
+These twelve ideas have code, tests and a key. The six rows from WILD-035 to EDA-010 are the first wave, and the other six rows are the second wave.
+The screens in CI did not run yet, so no verdict snapshot has these strategies. The queue shows them as `built` or `building`.
+
+| Idea | Key | What it does |
+|---|---|---|
+| WILD-035 | `highway/cut-streets` | A grouping cuts the board with lines. The free pieces of the lines become streets, and the edges between groups ride them |
+| EDA-032 | `highway/concave-convex` | A link gets cheaper as it fills, up to its lane capacity. After that, it gets more expensive |
+| RULE-051 | `highway/currents` | The edges of one direction drive a current through the free space, and their ways follow it |
+| WILD-003 | `plugs/auction` | The edges of a box bid for the slots of its sides, and no two edges share a slot |
+| WILD-054 | `whole/moats` | The pipeline tries a fixed list of settings, and the setting with the largest share of the most ink to save wins |
+| EDA-010 | `router/rip-up` | Each round removes the worst routes and finds a new way for them |
+| WILD-033 | `highway/savings` | The two bundles that save the most ink merge first, and each edge gets a fair share of the gain |
+| NAT-037 | `highway/current-corridors` | A current flows from each source to its target over all ways, and the links with a high total are the corridors |
+| NAT-034 | `highway/grassfire` | The free space burns from its walls, and the ridges where two fires meet are the corridors |
+| NAT-010 | `group/termites` | The straight lines drop material on a grid, and the hub of a section goes to the strongest peak in it |
+| WILD-025 | `router/angle-cross` | A crossing at a small angle costs more than a crossing at a right angle |
+| RULE-017 | `whole/layers` | The hard rules go first. Then each rule holds its value within a slack while the next rule picks |
+
+### The first read on screen-v1
+
+This read has the 14 small boards of `screen-v1` from 6 families, on one shared computer. It has no times. A verdict needs the larger sets, so these labels are only a first look.
+A positive number is a gain. `Families` counts the families with a gain and the families with a loss.
+
+| Idea | Strategy | Baseline | Added breaks | R1 | Families | B1 | Families |
+|---|---|---|---:|---|---:|---|---:|
+| WILD-035 | `cut-streets` | `shared` | 0 | no verdict, -167.4 | 2 / 2 | no verdict, -0.003 | 2 / 2 |
+| EDA-032 | `concave-convex` | `shared` | 0 | better, +333.4 | 4 / 0 | better, +0.312 | 5 / 0 |
+| RULE-051 | `currents` | `shared` | 0 | depends on the mix, +40.7 | 2 / 2 | no verdict, +0.110 | 2 / 2 |
+| WILD-003 | `auction` | `facing` | 19 | no verdict, -17.2 | 2 / 4 | worse, -0.015 | 0 / 5 |
+| WILD-054 | `moats` | `pipeline` | 0 | better, +260.4 | 4 / 1 | better, +0.217 | 5 / 0 |
+| EDA-010 | `rip-up` | `shared` | 0 | worse, -61.7 | 0 / 4 | worse, -0.038 | 0 / 4 |
+| WILD-033 | `savings` | `shared` | 0 | depends on the mix, +0.5 | 2 / 2 | no verdict, +0.113 | 3 / 2 |
+| NAT-037 | `current-corridors` | `shared` | 0 | better, +298.3 | 5 / 0 | better, +0.235 | 5 / 0 |
+| NAT-034 | `grassfire` | `shared` | 0 | worse, -240.8 | 1 / 2 | worse, -0.074 | 0 / 3 |
+| NAT-010 | `sections-termites` | `sections` | 0 | better, +78.1 | 6 / 0 | better, +0.023 | 6 / 0 |
+| WILD-025 | `angle-cross` | `shared` | 0 | no verdict, +107.5 | 4 / 0 | depends on the mix, +0.055 | 2 / 2 |
+| RULE-017 | `layers` | `pipeline` | 0 | better, +330.7 | 5 / 0 | better, +0.175 | 5 / 0 |
+
+- `concave-convex` and `current-corridors` have fewer crossings and save more ink. The bundle stretch q0.95 (B3) of `concave-convex` is worse by 0.276.
+- `auction` adds 19 breaks of `no-pass-through`, all on the three boards of `packed-grid`. A hard rule is a guard, so the default options do not pass. With `slots` 10, 7 added breaks stay.
+- `rip-up` has more crossings and saves less ink than `shared` on 4 of the 6 families, and it gains on none.
+- `moats` and `layers` gain ink and lose detour. The median detour (R4) is worse by 0.534 for `moats` and by 0.240 for `layers`.
+- `termites` keeps the tree of `quadtree` and moves only the hubs. In the step `group`, only the link agreement (Z9) thus reads a difference, and that screen cannot give a verdict on the hubs.
+  The module `scripts/screens/build-w6-hubs.ts` puts the same hubs into the router `sections`. There, the crossings and the ink are better in each of the 6 families.
+
+### The screens that wait
+
+| Step | Strategies | Modules |
+|---|---|---|
+| `highway` | `cut-streets`, `concave-convex`, `currents`, `savings`, `current-corridors`, `grassfire` | `build-w5.ts`, `build-w6.ts` |
+| `plugs` | `auction` | `build-w5-plugs.ts` |
+| `whole` | `moats`, `layers` | `build-w5-whole.ts`, `build-w6-whole.ts` |
+| `router` | `rip-up`, `angle-cross`, the hubs of `termites` | `build-w5-router.ts`, `build-w6-router.ts`, `build-w6-hubs.ts` |
+
 ## The snapshots of the step `plugs` on core 0.16.1
 
 Version 0.16.1 added the plug rule `charges`. The snapshots of the step `plugs` had no rows for it. Run 42582811615 is the read on release of 0.16.1. It gave 5 new rows on each set, so the job `stamps` did not stamp these snapshots. A snapshot with new rows needs a new snapshot.
