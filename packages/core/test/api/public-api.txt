@@ -557,6 +557,7 @@ PreferenceModel: build/index.d.ts#PreferenceModel
 PreferenceOptions: build/index.d.ts#PreferenceOptions
 PreferencePair: build/index.d.ts#PreferencePair
 PullApartOptions: build/index.d.ts#PullApartOptions
+Q95_FLOOR: build/index.d.ts#Q95_FLOOR
 QUICKBUNDLES_DEFAULTS: build/index.d.ts#QUICKBUNDLES_DEFAULTS
 Quality: build/index.d.ts#Quality
 type QuickBundlesOptions: build/index.d.ts#QuickBundlesOptions
@@ -853,6 +854,7 @@ type ZipLimits: build/index.d.ts#ZipLimits
 type ZipperOptions: build/index.d.ts#ZipperOptions
 activationBase: build/index.d.ts#activationBase
 activationReport: build/index.d.ts#activationReport
+activeMeasures: build/index.d.ts#activeMeasures
 adamRouter: build/index.d.ts#adamRouter
 adamRoutes: build/index.d.ts#adamRoutes
 adamStrategy: build/index.d.ts#adamStrategy
@@ -1117,6 +1119,7 @@ groupedPlan: build/index.d.ts#groupedPlan
 growthPlan: build/index.d.ts#growthPlan
 growthSettings: build/index.d.ts#growthSettings
 guardBreaks: build/index.d.ts#guardBreaks
+guardMeasure: build/index.d.ts#guardMeasure
 gutterRoutes: build/index.d.ts#gutterRoutes
 halfPower: build/index.d.ts#halfPower
 hasCusp: build/index.d.ts#hasCusp
@@ -1310,6 +1313,7 @@ parseLines: build/index.d.ts#parseLines
 partWithin: build/index.d.ts#partWithin
 passSettings: build/index.d.ts#passSettings
 passThroughs: build/index.d.ts#passThroughs
+passesQ95: build/index.d.ts#passesQ95
 passesThrough: build/index.d.ts#passesThrough
 pathPoints: build/index.d.ts#pathPoints
 peakCurvature: build/index.d.ts#peakCurvature
@@ -4024,6 +4028,7 @@ export interface MeasureInfo {
   readonly minEffect?: MinEffect;
   readonly definition?: string;
   readonly estimatedBy?: string;
+  readonly inactive?: string;
 }
 
 ### build/index.d.ts#MeasuredLink
@@ -4603,6 +4608,9 @@ export interface PullApartOptions {
   readonly maxWidth: number;
   readonly least?: number;
 }
+
+### build/index.d.ts#Q95_FLOOR
+export declare const Q95_FLOOR: number;
 
 ### build/index.d.ts#QUICKBUNDLES_DEFAULTS
 export declare const QUICKBUNDLES_DEFAULTS: Readonly<QuickBundlesOptions>;
@@ -6345,6 +6353,9 @@ export declare function activationReport(records: readonly LayoutRecord[], optio
   readonly bases?: Readonly<Record<string, string>>;
 }): ActivationReport;
 
+### build/index.d.ts#activeMeasures
+export declare function activeMeasures(): readonly MeasureInfo[];
+
 ### build/index.d.ts#adamRouter
 export declare function adamRouter(options: Partial<AdamOptions> & {
   readonly name: string;
@@ -7181,6 +7192,9 @@ export declare function growthSettings(values?: readonly number[]): RoomSetting[
 ### build/index.d.ts#guardBreaks
 export declare function guardBreaks(facts: PortfolioFacts, base: PortfolioFacts | undefined, rule: PortfolioRule, cap: number): number;
 
+### build/index.d.ts#guardMeasure
+export declare function guardMeasure(keyOrName: string): MeasureInfo;
+
 ### build/index.d.ts#gutterRoutes
 export declare function gutterRoutes(frame: Box, nodes: readonly Node[], edges: readonly GutterEdge[], options?: GutterOptions): (Point[] | undefined)[];
 
@@ -7860,6 +7874,9 @@ export declare function passSettings(gutters?: readonly number[], passes?: reado
 
 ### build/index.d.ts#passThroughs
 export declare function passThroughs(records: readonly LayoutRecord[], strategy: string): number;
+
+### build/index.d.ts#passesQ95
+export declare function passesQ95(q95: number, base: number, floor?: number): boolean;
 
 ### build/index.d.ts#passesThrough
 export declare function passesThrough(grid: Grid<Node>, route: Route, s: Node | undefined, t: Node | undefined): boolean;

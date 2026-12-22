@@ -31,6 +31,11 @@ export interface MeasureInfo {
    * A gate does not compare an estimate with a full count. `sameKind` applies this rule.
    */
   readonly estimatedBy?: string;
+  /**
+   * The reason why the value gives no information on two strategies: each correct output has the same value.
+   * A record keeps the value. A guard does not read the measure, and `activeMeasures` does not give it.
+   */
+  readonly inactive?: string;
 }
 
 /** One rule of `MIN_EFFECTS`: the units, the minimum effect of a measure with one of these units, and the reason. */
@@ -82,6 +87,23 @@ const ESTIMATED_BY: Readonly<Record<string, string>> = {
   "R1.pairs": "R1.pairsEstimated",
   "R1.pairsLow": "R1.pairsEstimated",
   "R1.pairsHigh": "R1.pairsEstimated",
+};
+
+const RULE_COUNT = "Each correct output has 0, because the measure counts the breaks of a rule.";
+const SAMPLE_FLAG = "The value tells how the bench made another measure. It does not score the routes.";
+
+/** The reason of each inactive measure, by its key. A verdict reads the breaks of a hard rule from the field `hard` of the record. */
+const INACTIVE: Readonly<Record<string, string>> = {
+  "Z1.countsSum": `${RULE_COUNT} The hard rule \`counts-sum\` gives the verdict.`,
+  "Z2.linkEnds": `${RULE_COUNT} The hard rule \`link-ends\` gives the verdict.`,
+  "level-nesting": `${RULE_COUNT} The construction of the levels keeps the rule.`,
+  "curve-clear": RULE_COUNT,
+  "curve-ends": RULE_COUNT,
+  "curve-g1": RULE_COUNT,
+  "curve-simple": RULE_COUNT,
+  "R1.estimated": SAMPLE_FLAG,
+  "R1.pairsEstimated": SAMPLE_FLAG,
+  "R1.pairsContactSampled": SAMPLE_FLAG,
 };
 
 /** The text of a row of `MEASURES`: the key, the id, the name, the unit, the better side and the placement dependence. */
@@ -151,7 +173,8 @@ const ROWS: readonly Row[] = [
   // MEAS3A, for the steps `router` and `highway`. B5, B8 and B9 read the runs and the trunks of the result. B8 is good or bad only in context, as B2.
   ["B5.crossings", "B5", "route.bundle.lane-crossings", "count", "lower", false],
   ["B7.ratio", "B7", "route.bundle.occupied-area", "ratio", "lower", false],
-  ["B8.runs", "B8", "route.bundle.runs", "count", "lower", false],
+  // A result without a shared segment has no `B8.runs`. A value of 0 would win against each bundle, and a ratio to it does not exist.
+  ["B8.runs", "B8", "route.bundle.runs", "count", "lower", false, "The number of the shared segments of the routes. Fewer is better. A result without a shared segment has no value."],
   ["B8.median", "B8", "route.bundle.run-edges.median", "count", "higher", false],
   ["B8.max", "B8", "route.bundle.run-edges.max", "count", "higher", false],
   ["B9.median", "B9", "route.bundle.lane-fidelity.median", "ratio", "lower", false],
@@ -261,6 +284,7 @@ export const MEASURES: readonly MeasureInfo[] = Object.freeze(
     const flag = ESTIMATED_BY[key];
     const estimatedBy = flag === undefined ? undefined : ROWS.find((r) => r[0] === flag)?.[2];
     if (flag !== undefined && estimatedBy === undefined) throw new Error(`MEASURES: the flag ${flag} of ${key} is not a row`);
+    const inactive = INACTIVE[key];
     const info: MeasureInfo = {
       key,
       id,
@@ -270,6 +294,7 @@ export const MEASURES: readonly MeasureInfo[] = Object.freeze(
       placementDependent,
       ...(definition === undefined ? {} : { definition }),
       ...(estimatedBy === undefined ? {} : { estimatedBy }),
+      ...(inactive === undefined ? {} : { inactive }),
     };
     return Object.freeze(rule.minEffect === undefined ? info : { ...info, minEffect: rule.minEffect });
   }),
@@ -316,6 +341,19 @@ export function withoutMixedKinds<R extends { readonly input: string; readonly s
 
 const BY_KEY: ReadonlyMap<string, MeasureInfo> = new Map(MEASURES.map((m) => [m.key, m]));
 const BY_NAME: ReadonlyMap<string, MeasureInfo> = new Map(MEASURES.map((m) => [m.name, m]));
+
+/** This function gives the measures of `MEASURES` that can tell two strategies apart: each measure without the field `inactive`. */
+export function activeMeasures(): readonly MeasureInfo[] {
+  return MEASURES.filter((m) => m.inactive === undefined);
+}
+
+/** This function gives a measure that a guard can read. It throws for a measure that is not in `MEASURES`, and for an inactive measure, with its reason. */
+export function guardMeasure(keyOrName: string): MeasureInfo {
+  const m = BY_KEY.get(keyOrName) ?? BY_NAME.get(keyOrName);
+  if (m === undefined) throw new Error(`The guard ${keyOrName} is not a measure of MEASURES.`);
+  if (m.inactive !== undefined) throw new Error(`The guard ${keyOrName} is an inactive measure. ${m.inactive}`);
+  return m;
+}
 
 /** This function gives the measure of a key of `runSuite` or `compareStep`, or `undefined` for a key that is not in `MEASURES`. */
 export function measureByKey(key: string): MeasureInfo | undefined {

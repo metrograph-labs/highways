@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { compareMeasure, mulberry32, verdict, type VerdictResult } from "@mark1russell7/layout-contract";
 import { median as homeMedian } from "@mark1russell7/rigor-statistics";
-import { compareSpec, MEASURES, sameKind, withoutMixedKinds, type MeasureInfo } from "../src/bench/screen/measures.ts";
+import { activeMeasures, compareSpec, guardMeasure, MEASURES, sameKind, withoutMixedKinds, type MeasureInfo } from "../src/bench/screen/measures.ts";
 import { parseLines } from "../src/bench/screen/index.ts";
 import { writeGateLine } from "@mark1russell7/rigor-bench";
 import { droppedLine, timeLine } from "./gates/lines.ts";
@@ -58,11 +58,7 @@ const GUARDS: Readonly<Record<string, readonly string[]>> = {
   whole: [...ROUTER_GUARDS, "B3.q95", "B6.max", "C3.median", "C5.peak", "C8.max"],
 };
 // FAIL-CLOSED: each guard key is a measure of the catalog. A key that is not there gives no test, and a test that does not run must not pass.
-const guards = (GUARDS[step] ?? ROUTER_GUARDS).map((k) => {
-  const m = MEASURES.find((x) => x.key === k);
-  if (m === undefined) throw new Error(`The guard ${k} of the step ${step} is not a measure of MEASURES.`);
-  return m;
-});
+const guards = (GUARDS[step] ?? ROUTER_GUARDS).map(guardMeasure);
 
 const load = (list: string | undefined): Rec[] =>
   (list ?? "")
@@ -200,7 +196,8 @@ function winTest(ps: readonly Pair[], reading: "literal" | "exercised"): WinTest
     return { key: m.key, n: rs.length, median: med, tail, pass: rs.length > 0 && med <= 1 + P.medianWorse && tail <= P.tailShare };
   });
   // The gain: each measure with a median ratio of 1 - gainMin or better is a gain candidate. The sign tests of all the measures get the Holm correction.
-  const raw = MEASURES.map((m) => {
+  // An inactive measure cannot give a gain, so it is not a test of the family.
+  const raw = activeMeasures().map((m) => {
     const rs = ratios(m, ps);
     const spec = compareSpec(m);
     let wins = 0;

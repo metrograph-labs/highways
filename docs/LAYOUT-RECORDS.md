@@ -479,11 +479,11 @@ Since MEAS3A, the screen also adds these measures for each record of the steps `
 - `route.orthogonality` (R14) is the share of the length on legs within 1° of an axis.
 - `route.bundle.lane-crossings` (B5) counts the pairs of edges whose lane order flips from one shared segment to the next.
 - `route.bundle.occupied-area` (B7) divides the grid cells that the routes touch by the cells that straight lines touch.
-- `route.bundle.runs` and `route.bundle.run-edges.*` (B8) give the shared segments, and the median and the most edges of each.
+- `route.bundle.runs` and `route.bundle.run-edges.*` (B8) give the shared segments, and the median and the most edges of each. A result without a shared segment has no `route.bundle.runs`.
 - `route.bundle.lane-fidelity.*` (B9) divides the Fréchet distance of each lane and its route by half the width of its run.
 - `route.lane.area` (M1) and `route.lane.through` (M4) open the lanes of the result at the width 4, without `openGaps`.
 - The suite keeps its own `M1.area` and `M4.laneThrough` of the room step.
-- `route.level.link-ends` (Z2) is the count of the hard rule `link-ends`. The steps `router`, `highway` and `group` write it.
+- `route.level.link-ends` (Z2) is the count of the hard rule `link-ends`. The steps `router`, `highway` and `group` write it. It is inactive, as the list below tells.
 - `route.level.link-agreement` (Z9) is the mean Hausdorff distance of each link to the routes of its edges, in units of the board. It needs zoom levels.
 
 Since SCREEN-MEASURES, the screen adds 11 more measures. `docs/research/MEASURES.md` gives the exact forms, and `definition` of `MEASURES` gives a short text of each one.
@@ -493,6 +493,11 @@ Since SCREEN-MEASURES, the screen adds 11 more measures. `docs/research/MEASURES
 - `route.level.counts-sum` (Z1) is the count of the hard rule `counts-sum`, as Z2. `route.level.ratio.*` (Z5) needs 2 levels or more.
 - `route.symmetry` (H3) is the share of the routes that a mirror or a half turn of the board sends onto a route. Each record with routes gets it.
 - `route.room.*` (M2, M3 and M5) compare the board of the output of a whole strategy with the input board. Only the step `whole` writes them.
+
+**The inactive measures.** The field `inactive` of a row of `MEASURES` gives the reason why each correct output has the same value. A record keeps the value. A guard refuses such a measure, and the promotion does not test it.
+
+- `route.level.counts-sum`, `route.level.link-ends`, `route.level.nesting` and `route.curve.rule.*` count the breaks of a rule. Each correct output has 0. For the first two, the field `hard` of the record gives the verdict.
+- `route.crossings.estimated`, `route.crossings.pairs.estimated` and `route.crossings.pairs.contact-sampled` tell how the bench made another measure. They do not score the routes.
 
 `route.order.*` (W3 of MEAS3) is the order fragility of WILD-056. The screen writes it only with the option `shuffles`.
 
