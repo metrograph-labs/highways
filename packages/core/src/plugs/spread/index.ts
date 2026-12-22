@@ -6,7 +6,7 @@ import { center, type Box, type Point } from "../../geom.ts";
 import { nodeIndex, portOffset, type End, type Node, type Side } from "../../model.ts";
 import { nearestSide, placePlug, SIDE_NORMAL, sideToward, type Plug } from "../../plugs.ts";
 import type { PlugInput, PlugPair } from "../../strategies/model.ts";
-import { isotonic } from "../justify.ts";
+import { isotonic } from "../justify/index.ts";
 import { placeInIntervals, rangeInterval } from "../range.ts";
 import { alongOf, keyOf, pointAt, roomOf } from "../walls.ts";
 import { clearCorners, type CornerWall } from "./corners.ts";

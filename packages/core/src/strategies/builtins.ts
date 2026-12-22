@@ -81,8 +81,8 @@ import { VENATION_DEFAULTS, venationLevels, type VenationOptions } from "../leve
 import { DETAIL_DEFAULTS, detailLevels, type DetailOptions } from "../levels/detail/index.ts";
 import type { Graph, Result, Router } from "../model.ts";
 import { facingEnds } from "../plugs/facing/index.ts";
-import { justifyEnds, type JustifyOptions } from "../plugs/justify.ts";
-import { sideEnds, type SidePlugOptions } from "../plugs/side.ts";
+import { justifyEnds, type JustifyOptions } from "../plugs/justify/index.ts";
+import { sideEnds, type SidePlugOptions } from "../plugs/side/index.ts";
 import { SPREAD_DEFAULTS, spreadEnds, type SpreadOptions } from "../plugs/spread/index.ts";
 import { ASSIGN_DEFAULTS, assignEnds, type AssignOptions } from "../plugs/assign/index.ts";
 import { LEADER_DEFAULTS, leaderEnds, type LeaderOptions } from "../plugs/leaders/index.ts";

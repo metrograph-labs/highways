@@ -3,11 +3,11 @@
  * They move the least distance from their ideal places.
  */
 
-import { center, type Box, type Point } from "../geom.ts";
-import { fixedPortPoint, nodeIndex, type Edge, type Node, type Port, type Side } from "../model.ts";
-import { placePlug, type Plug } from "../plugs.ts";
-import type { PlugInput, PlugPair } from "../strategies/model.ts";
-import { alongAxis, placeInIntervals, portOfEnd, rangeInterval } from "./range.ts";
+import { center, type Box, type Point } from "../../geom.ts";
+import { fixedPortPoint, nodeIndex, type Edge, type Node, type Port, type Side } from "../../model.ts";
+import { placePlug, type Plug } from "../../plugs.ts";
+import type { PlugInput, PlugPair } from "../../strategies/model.ts";
+import { alongAxis, placeInIntervals, portOfEnd, rangeInterval } from "../range.ts";
 
 /**
  * This function places `ideal.length` points on the segment from `lo` to `hi` of one side.

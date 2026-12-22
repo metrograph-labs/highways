@@ -13,7 +13,7 @@ import { sharedRouter, type SharedOptions } from "../routers/shared.ts";
 import { byCollection, trunksRouter, type TrunksOptions } from "../routers/trunks.ts";
 import { highwayStrategies } from "../strategies/builtins.ts";
 import { defineStrategy, type Strategy } from "../strategies/model.ts";
-import { sharedWaysAll } from "../bench/screen/gap.ts";
+import { sharedWaysAll } from "../highways/shared-ways-all/index.ts";
 
 /** The name of a built-in highway strategy. */
 type HighwayName = keyof typeof highwayStrategies;

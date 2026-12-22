@@ -1,8 +1,8 @@
 import { center } from "../geom.ts";
 import { checkParents, nodeIndex, resolvePorts, splitFrames, type Edge, type Graph, type InnerEdge, type Node, type Result, type Route, type Router, type RouterSession } from "../model.ts";
 import { placePlug, type Plug } from "../plugs.ts";
-import { spacePlugs } from "../plugs/justify.ts";
-import { sidePlugs } from "../plugs/side.ts";
+import { spacePlugs } from "../plugs/justify/index.ts";
+import { sidePlugs } from "../plugs/side/index.ts";
 import { DISPOSED, plainSession } from "../session.ts";
 import type { PlugPair, Strategy } from "../strategies/model.ts";
 import { joinNote, markThrough } from "../through.ts";

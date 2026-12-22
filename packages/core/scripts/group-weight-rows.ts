@@ -1,3 +1,4 @@
+import { mean } from "@mark1russell7/rigor-statistics";
 import { bundlePurity } from "../src/bench/measures/bundles.ts";
 import { drawnSegments } from "../src/bench/measures/routes.ts";
 import { inputGraph } from "../src/bench/screen/forms.ts";
@@ -49,7 +50,6 @@ export function groupWeightInputs(): { readonly id: string; readonly graph: Grap
 }
 
 const round = (v: number): number => Math.round(v * 1e4) / 1e4;
-const mean = (v: readonly number[]): number => v.reduce((s, x) => s + x, 0) / Math.max(1, v.length);
 
 /** This function runs the sweep. */
 export function groupWeightRecord(inputs = groupWeightInputs()): GroupWeightRecord {

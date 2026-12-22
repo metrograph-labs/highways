@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { checkProperties } from "../bench/properties.ts";
-import { makeFixture } from "../fixtures.ts";
-import { center, type Point } from "../geom.ts";
-import type { Graph, Node } from "../model.ts";
-import { placePlug } from "../plugs.ts";
-import { cornersRouter } from "../routers/corners.ts";
-import { WayFinder } from "../ways.ts";
-import { sidePlugs } from "./side.ts";
+import { checkProperties } from "../../bench/properties.ts";
+import { makeFixture } from "../../fixtures.ts";
+import { center, type Point } from "../../geom.ts";
+import type { Graph, Node } from "../../model.ts";
+import { placePlug } from "../../plugs.ts";
+import { cornersRouter } from "../../routers/corners.ts";
+import { WayFinder } from "../../ways.ts";
+import { sidePlugs } from "./index.ts";
 
 // The box b is to the right of a, behind a wall. The way goes around the top of the wall.
 const wall: Graph = {

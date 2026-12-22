@@ -1,3 +1,4 @@
+import { randomInt } from "@mark1russell7/layout-contract";
 import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { rowFit, type RowFit } from "../../bench/measures/rows.ts";
@@ -17,15 +18,14 @@ const read = (graph: Graph, clear: boolean): RowFit => rowFit(graph, routesOf(sp
 /** A made-up card with 2 to 6 rows on its four walls. Each row has a height of 20 to 60, and links to a box out of the card. Each tenth row is fixed. */
 function card(seed: number): Graph {
   const random = mulberry32(seed);
-  const pick = (lo: number, hi: number): number => lo + Math.floor(random() * (hi - lo + 1));
-  const box = { x: 0, y: 0, w: pick(120, 360), h: pick(120, 360) };
+  const box = { x: 0, y: 0, w: randomInt(random, 120, 360), h: randomInt(random, 120, 360) };
   const ports: Port[] = [];
   const nodes: Node[] = [];
   const edges: Edge[] = [];
-  const count = pick(2, 6);
+  const count = randomInt(random, 2, 6);
   for (let i = 0; i < count; i++) {
-    const side = SIDES[pick(0, 3)]!;
-    ports.push({ id: `p${i}`, side, rowHeight: pick(20, 60), ...(pick(0, 9) === 0 ? { along: 0.2 + 0.6 * random() } : {}) });
+    const side = SIDES[randomInt(random, 0, 3)]!;
+    ports.push({ id: `p${i}`, side, rowHeight: randomInt(random, 20, 60), ...(randomInt(random, 0, 9) === 0 ? { along: 0.2 + 0.6 * random() } : {}) });
     const a = random() * 2 - 1;
     const far = 700;
     const at = { north: [a * far, -far], east: [far, a * far], south: [a * far, far], west: [-far, a * far] }[side] as [number, number];

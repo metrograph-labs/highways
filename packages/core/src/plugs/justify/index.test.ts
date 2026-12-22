@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isotonic, justifyPlugs } from "./justify.ts";
+import { isotonic, justifyPlugs } from "./index.ts";
 
 describe("isotonic", () => {
   it("keeps a sequence that does not fall, and pools the pairs that fall", () => {

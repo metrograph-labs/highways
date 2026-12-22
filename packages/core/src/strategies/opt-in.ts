@@ -1,4 +1,4 @@
-import { sharedWaysAll } from "../bench/screen/gap.ts";
+import { sharedWaysAll } from "../highways/shared-ways-all/index.ts";
 import { sharedStretchStrategy } from "../lane-orders/stretch/router.ts";
 import { portfolioStrategy } from "../portfolio/router.ts";
 import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, springsStrategy, tightStrategy } from "../routers/index.ts";

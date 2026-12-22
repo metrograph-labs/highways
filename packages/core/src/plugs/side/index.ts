@@ -2,13 +2,13 @@
  * Free plugs on a side (WILD-001): the search of a route starts from the whole free side, not from one point of it.
  * Thus the first leg goes straight out to the first corner of the way, and the plug is the foot of that leg.
  */
-import { center, dist, type Box, type Point } from "../geom.ts";
-import { fixedPortPoint, nodeIndex, type End, type Node, type Side } from "../model.ts";
-import { placePlug, pointOnSide, SIDE_NORMAL, sideToward, type Plug } from "../plugs.ts";
-import type { PlugInput, PlugPair } from "../strategies/model.ts";
-import type { Terminal } from "../visibility.ts";
-import { WayFinder } from "../ways.ts";
-import { clampToRange, rangeInterval } from "./range.ts";
+import { center, dist, type Box, type Point } from "../../geom.ts";
+import { fixedPortPoint, nodeIndex, type End, type Node, type Side } from "../../model.ts";
+import { placePlug, pointOnSide, SIDE_NORMAL, sideToward, type Plug } from "../../plugs.ts";
+import type { PlugInput, PlugPair } from "../../strategies/model.ts";
+import type { Terminal } from "../../visibility.ts";
+import { WayFinder } from "../../ways.ts";
+import { clampToRange, rangeInterval } from "../range.ts";
 
 /** The options of `sidePlugs`. */
 export interface SidePlugOptions {
