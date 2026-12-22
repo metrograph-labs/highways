@@ -1,5 +1,5 @@
 import { dist, type Point } from "./geom.ts";
-import { findRun, orderPlaced, placeRoutes } from "./lane-order.ts";
+import { findRun, orderShared } from "./lane-order.ts";
 import { LANE_CLEAR, LANE_LEAST } from "./lane-room.ts";
 import type { LaneRoom, Result, Route } from "./model.ts";
 import { keepThrough } from "./through.ts";
@@ -241,7 +241,5 @@ export type RunOrder = "bundle" | "run";
  * On a run with a cycle, the order depends on the order of `routes`. The item LANE-STRETCH is to remove the cycles.
  */
 export function orderLanes(run: readonly Point[], routes: readonly Route[], order: RunOrder = "run"): string[] {
-  const { placed, lost } = placeRoutes(run, routes);
-  const lanes = orderPlaced(placed, order);
-  return [...lanes.map((x) => x.edge), ...lost.sort()];
+  return orderShared(run, routes, order);
 }
