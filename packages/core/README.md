@@ -928,6 +928,14 @@ The helpers read the declarations:
 - `sweepOf(strategy, key, options)` gives one setting for each value of a sweep. The name of a setting is the key and the value.
 - `sweepGrid(strategy, keys, options)` gives one setting for each combination of the values of the keys.
 
+`OPTION_RECORDS` lists the options of three functions that are not strategies. Each record has a name, one sentence, its defaults and its schema:
+
+- `pick` has the thresholds of `pickLevel`. `PICK_SCHEMA` gives them the range 1 to 16,384 pixels, the largest side of a canvas.
+- `gutter` has the options of `gutterRoutes`. `GUTTER_SCHEMA` holds the one declaration of `bendCost`, and the router `corners` reads it.
+- `lane-stretch` has the options of the stretch order. `LANE_STRETCH_SCHEMA` declares them.
+
+`listOptions`, `optionDefaults`, `checkOptions`, `clampOptions` and `checkSchema` take a record in the place of a strategy.
+
 The benchmark functions take these settings. A sweep from the declarations gives the same table as the hub-limit sweep of CUSTOM:
 
 ```ts

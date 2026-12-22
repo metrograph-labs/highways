@@ -82,9 +82,11 @@ import type { DepthLevelOptions } from "../levels/depths/index.ts";
 import type { VenationOptions } from "../levels/venation/index.ts";
 import type { BoardPortfolioOptions } from "../whole/portfolio/index.ts";
 import type { CornersOptions } from "../routers/corners.ts";
+import { GUTTER_BEND_COST, type GutterOptions } from "../routers/gutter.ts";
 import type { SectionsOptions } from "../routers/sections.ts";
 import type { SharedOptions } from "../routers/shared.ts";
 import { GROUP_RULE_NAMES, type GroupRuleName, type TrunksOptions } from "../routers/trunks.ts";
+import { PICK, type PickOptions } from "../pick.ts";
 import type { SectionOptions } from "../sections.ts";
 import type { WayOptions } from "../ways.ts";
 import type { PipelineOptions } from "../whole/pipeline/index.ts";
@@ -133,6 +135,51 @@ const LANE_ORDER: EnumOption<RunOrder> = {
 /** The declaration of the lane order of the runs of the router `sections`. The default keeps the lane order of version 0.2.0. */
 const RUN_LANE_ORDER: EnumOption<RunOrder> = { ...LANE_ORDER, default: "run" };
 
+/** The declarations of the options of `gutterRoutes`. The schema of `corners` takes its `bendCost` from here, so one declaration holds the range. */
+export const GUTTER_SCHEMA: OptionSchema<GutterOptions> = {
+  bendCost: {
+    type: "number",
+    min: 0,
+    max: 100,
+    step: 1,
+    default: GUTTER_BEND_COST,
+    describe: "The cost of one bend of an inner route of the mode `gutter`, in units of length. A larger cost gives fewer bends.",
+  },
+  laneGap: {
+    type: "number",
+    min: 0,
+    max: 20,
+    step: 1,
+    default: 5,
+    describe: "The largest space between two lanes of one gap, in units of length. The mode `gutter` of a router uses the margin of the router.",
+  },
+};
+
+/** The largest side of a canvas of the usual browsers, in pixels. A box on the screen is not larger, so a threshold above this side has no effect. */
+const CANVAS_SIDE = 16384;
+
+/** The declarations of the thresholds of `pickLevel`, in pixels on the screen. */
+export const PICK_SCHEMA: OptionSchema<PickOptions> = {
+  routesAt: {
+    type: "number",
+    min: 1,
+    max: CANVAS_SIDE,
+    step: 1,
+    scale: "log",
+    default: PICK.routesAt,
+    describe: "When a node is at least this wide on the screen, the view shows each route.",
+  },
+  itemAt: {
+    type: "number",
+    min: 1,
+    max: CANVAS_SIDE,
+    step: 1,
+    scale: "log",
+    default: PICK.itemAt,
+    describe: "A level is fine enough when its median item is at least this wide on the screen.",
+  },
+};
+
 /** The declarations of the options of the routers `corners` and `corners-smooth`. */
 export const CORNERS_SCHEMA: OptionSchema<RouterPreset<CornersOptions>> = {
   ...WAY_SCHEMA,
@@ -173,14 +220,7 @@ export const CORNERS_SCHEMA: OptionSchema<RouterPreset<CornersOptions>> = {
     default: "corners",
     describe: "The mode of the inner routes. With `gutter`, each inner route is orthogonal in the gaps between the nodes of the frame, with a lane in each shared gap.",
   },
-  bendCost: {
-    type: "number",
-    min: 0,
-    max: 100,
-    step: 1,
-    default: 16,
-    describe: "The cost of one bend of an inner route of the mode `gutter`, in units of length. A larger cost gives fewer bends.",
-  },
+  bendCost: GUTTER_SCHEMA.bendCost,
 };
 
 /** The declarations of the options of the router `trunks`. */

@@ -261,6 +261,7 @@ GROUP_SPINES: build/index.d.ts#GROUP_SPINES
 GROWTH_DEFAULTS: build/index.d.ts#GROWTH_DEFAULTS
 GROWTH_SWEEP: build/index.d.ts#GROWTH_SWEEP
 GUTTER_BEND_COST: build/index.d.ts#GUTTER_BEND_COST
+GUTTER_SCHEMA: build/index.d.ts#GUTTER_SCHEMA
 Gap: build/index.d.ts#Gap
 GapLaneCount: build/index.d.ts#GapLaneCount
 GapLaneOptions: build/index.d.ts#GapLaneOptions
@@ -360,6 +361,7 @@ LANE_ORDERS: build/index.d.ts#LANE_ORDERS
 LANE_ROOM_LIMIT: build/index.d.ts#LANE_ROOM_LIMIT
 LANE_STRETCH_DEFAULTS: build/index.d.ts#LANE_STRETCH_DEFAULTS
 LANE_STRETCH_ORDERS: build/index.d.ts#LANE_STRETCH_ORDERS
+LANE_STRETCH_SCHEMA: build/index.d.ts#LANE_STRETCH_SCHEMA
 LANE_TRACKS: build/index.d.ts#LANE_TRACKS
 LATTICE_X: build/index.d.ts#LATTICE_X
 LAYERED: build/index.d.ts#LAYERED
@@ -472,6 +474,7 @@ type NodeLinks: build/index.d.ts#NodeLinks
 type NudgeOptions: build/index.d.ts#NudgeOptions
 NumberOption: build/index.d.ts#NumberOption
 OD_CELL_DEFAULTS: build/index.d.ts#OD_CELL_DEFAULTS
+OPTION_RECORDS: build/index.d.ts#OPTION_RECORDS
 OPT_IN_STRATEGIES: build/index.d.ts#OPT_IN_STRATEGIES
 OUTSIDE_SLACK: build/index.d.ts#OUTSIDE_SLACK
 OUT_STEPS: build/index.d.ts#OUT_STEPS
@@ -480,7 +483,9 @@ Obstacles: build/index.d.ts#Obstacles
 type OdCellOptions: build/index.d.ts#OdCellOptions
 OpenLanes: build/index.d.ts#OpenLanes
 OptionDeclaration: build/index.d.ts#OptionDeclaration
+OptionHolder: build/index.d.ts#OptionHolder
 OptionIssue: build/index.d.ts#OptionIssue
+OptionRecord: build/index.d.ts#OptionRecord
 OptionScale: build/index.d.ts#OptionScale
 OptionSchema: build/index.d.ts#OptionSchema
 OptionSetting: build/index.d.ts#OptionSetting
@@ -495,6 +500,7 @@ PARALLEL_EDGES: build/index.d.ts#PARALLEL_EDGES
 PERIMETER_MARGIN: build/index.d.ts#PERIMETER_MARGIN
 type PHubOptions: build/index.d.ts#PHubOptions
 PICK: build/index.d.ts#PICK
+PICK_SCHEMA: build/index.d.ts#PICK_SCHEMA
 PIPELINE: build/index.d.ts#PIPELINE
 PLAN_CHANGERS: build/index.d.ts#PLAN_CHANGERS
 PORTFOLIO_B1: build/index.d.ts#PORTFOLIO_B1
@@ -2930,6 +2936,9 @@ export declare const GROWTH_SWEEP: readonly number[];
 ### build/index.d.ts#GUTTER_BEND_COST
 export declare const GUTTER_BEND_COST = 16;
 
+### build/index.d.ts#GUTTER_SCHEMA
+export declare const GUTTER_SCHEMA: OptionSchema<GutterOptions>;
+
 ### build/index.d.ts#Gap
 export interface Gap {
   readonly axis: "x" | "y";
@@ -3492,6 +3501,9 @@ export declare const LANE_STRETCH_DEFAULTS: Readonly<LaneStretchOptions>;
 
 ### build/index.d.ts#LANE_STRETCH_ORDERS
 export declare const LANE_STRETCH_ORDERS: readonly LaneStretchOrder[];
+
+### build/index.d.ts#LANE_STRETCH_SCHEMA
+export declare const LANE_STRETCH_SCHEMA: OptionSchema<LaneStretchOptions>;
 
 ### build/index.d.ts#LANE_TRACKS
 export declare const LANE_TRACKS: readonly LaneTracks[];
@@ -4187,6 +4199,9 @@ export interface NumberOption extends OptionBase {
 ### build/index.d.ts#OD_CELL_DEFAULTS
 export declare const OD_CELL_DEFAULTS: Readonly<OdCellOptions>;
 
+### build/index.d.ts#OPTION_RECORDS
+export declare const OPTION_RECORDS: readonly OptionRecord[];
+
 ### build/index.d.ts#OPT_IN_STRATEGIES
 export declare const OPT_IN_STRATEGIES: readonly AnyStrategy[];
 
@@ -4232,12 +4247,24 @@ export interface OpenLanes {
 ### build/index.d.ts#OptionDeclaration
 export type OptionDeclaration<V> = [V] extends [number] ? NumberOption : [V] extends [boolean] ? BooleanOption : [V] extends [string] ? EnumOption<V> : [Extract<V, string>] extends [never] ? ValueOption<V> : EnumOption<Extract<V, string>> | ValueOption<V>;
 
+### build/index.d.ts#OptionHolder
+export interface OptionHolder<O extends object> {
+  readonly name: string;
+  readonly defaults: Readonly<Partial<O>>;
+  readonly schema?: OptionSchema<O>;
+}
+
 ### build/index.d.ts#OptionIssue
 export interface OptionIssue {
   readonly key: string;
   readonly value: unknown;
   readonly problem: "unknown" | "type" | "range" | "integer" | "value";
   readonly message: string;
+}
+
+### build/index.d.ts#OptionRecord
+export interface OptionRecord<O extends object = object> extends OptionHolder<O> {
+  readonly describe: string;
 }
 
 ### build/index.d.ts#OptionScale
@@ -4304,6 +4331,9 @@ interface PHubOptions {
 
 ### build/index.d.ts#PICK
 export declare const PICK: PickOptions;
+
+### build/index.d.ts#PICK_SCHEMA
+export declare const PICK_SCHEMA: OptionSchema<PickOptions>;
 
 ### build/index.d.ts#PIPELINE
 export declare const PIPELINE: HighwaysFamily;
@@ -6608,7 +6638,7 @@ export declare function checkFamilies(manifest: LayoutCorpus, inputs: readonly L
 export declare function checkLevels(graph: Graph, levels: readonly Level[], limit?: number): Violation[];
 
 ### build/index.d.ts#checkOptions
-export declare function checkOptions<S extends Step, O extends object>(strategy: Strategy<S, O>, options: Partial<O>): OptionIssue[];
+export declare function checkOptions<S extends Step, O extends object>(strategy: Strategy<S, O> | OptionHolder<O>, options: Partial<O>): OptionIssue[];
 
 ### build/index.d.ts#checkParents
 export declare function checkParents(graph: Graph, byId?: ReadonlyMap<string, Node>): void;
@@ -6623,7 +6653,7 @@ export declare function checkPort(node: Node, port: Port): void;
 export declare function checkProperties(graph: Graph, result: Result, limit?: number): Violation[];
 
 ### build/index.d.ts#checkSchema
-export declare function checkSchema(strategy: Strategy<Step, object>): string[];
+export declare function checkSchema(strategy: Strategy<Step, object> | OptionHolder<object>): string[];
 
 ### build/index.d.ts#checkSections
 export declare function checkSections(root: Section, count: number): void;
@@ -6632,7 +6662,7 @@ export declare function checkSections(root: Section, count: number): void;
 export declare function choice(graph: Graph, list: readonly PortfolioSetting[], options?: Partial<ChoiceOptions>, table?: readonly ChoiceRow[]): ChoiceRun;
 
 ### build/index.d.ts#clampOptions
-export declare function clampOptions<S extends Step, O extends object>(strategy: Strategy<S, O>, options: Partial<O>): Partial<O>;
+export declare function clampOptions<S extends Step, O extends object>(strategy: Strategy<S, O> | OptionHolder<O>, options: Partial<O>): Partial<O>;
 
 ### build/index.d.ts#clothoidCurve
 export declare function clothoidCurve(points: readonly Point[], options?: ClothoidOptions): CurveSegment[];
@@ -7517,7 +7547,7 @@ export declare function linkCommunityPlan(input: HighwayInput, o: Readonly<LinkC
 export declare function linkDensity(neighbours: (i: number) => readonly number[], corners: number, use: ReadonlyMap<number, number>, a: number, steps: number): Map<number, number>;
 
 ### build/index.d.ts#listOptions
-export declare function listOptions<S extends Step, O extends object>(strategy: Strategy<S, O>): {
+export declare function listOptions<S extends Step, O extends object>(strategy: Strategy<S, O> | OptionHolder<O>): {
   readonly key: keyof O & string;
   readonly declaration: AnyOption;
   readonly value: unknown;
@@ -7765,7 +7795,7 @@ export declare function optimaFile(set: string, rows: readonly ExactOptimum[], a
 export declare function optimumKey(input: string, rule: GapRule, cap: number): string;
 
 ### build/index.d.ts#optionDefaults
-export declare function optionDefaults<S extends Step, O extends object>(strategy: Strategy<S, O>): Partial<O>;
+export declare function optionDefaults<S extends Step, O extends object>(strategy: Strategy<S, O> | OptionHolder<O>): Partial<O>;
 
 ### build/index.d.ts#orderChanges
 export declare function orderChanges(a: readonly Box[], b: readonly Box[], snap?: number): number;
