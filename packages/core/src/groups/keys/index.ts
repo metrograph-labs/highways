@@ -1,6 +1,6 @@
-import type { Box } from "../../geom.ts";
 import type { Graph, Node } from "../../model.ts";
 import { buildSections, type Section, type SectionOptions } from "../../sections.ts";
+import { listBounds } from "../merge.ts";
 
 /** A key rule gives the key of the group of a node. A node without a key is a group alone. */
 export type NodeKey = (node: Node, index: number) => string | undefined;
@@ -22,22 +22,6 @@ export const byDataGroup: NodeKey = (node) => {
   return typeof group === "string" ? group : undefined;
 };
 
-/** This function gives the bounding box of the boxes of the nodes of the list. */
-function boundsOf(nodes: readonly Node[], list: readonly number[]): Box {
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const i of list) {
-    const b = nodes[i]!.box;
-    x0 = Math.min(x0, b.x);
-    y0 = Math.min(y0, b.y);
-    x1 = Math.max(x1, b.x + b.w);
-    y1 = Math.max(y1, b.y + b.h);
-  }
-  return list.length ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : { x: 0, y: 0, w: 0, h: 0 };
-}
-
 /**
  * This function gives the tree of sections of the grouping rule `keys`. The root holds each node. Each child of the root holds the nodes of one key,
  * in the order of their first node. The id of a group is `s:` and its key. A node without a key is a group alone, with the id `s#` and its index.
@@ -54,12 +38,12 @@ export function keyedSections(nodes: readonly Node[], options: KeyOptions = {}):
     else groups.set(id, [i]);
   });
   const children = [...groups].map(([id, list]) => group(nodes, id, list, options.split));
-  return { id: "s", depth: 0, cell: boundsOf(nodes, nodes.map((_, i) => i)), nodes: nodes.map((_, i) => i), children };
+  return { id: "s", depth: 0, cell: listBounds(nodes, nodes.map((_, i) => i)), nodes: nodes.map((_, i) => i), children };
 }
 
 /** This function gives the section of one group at depth 1. With `split`, the section has the quadtree of its nodes below it. */
 function group(nodes: readonly Node[], id: string, list: readonly number[], split: SectionOptions | undefined): Section {
-  if (!split) return { id, depth: 1, cell: boundsOf(nodes, list), nodes: list, children: [] };
+  if (!split) return { id, depth: 1, cell: listBounds(nodes, list), nodes: list, children: [] };
   const tree = buildSections(
     list.map((i) => nodes[i]!),
     split,

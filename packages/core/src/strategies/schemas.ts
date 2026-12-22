@@ -33,6 +33,7 @@ import type { CropOptions } from "../whole/crops/index.ts";
 import type { ChoiceOptions } from "../whole/choice/index.ts";
 import type { KdOptions } from "../groups/kd/index.ts";
 import type { KeyOptions } from "../groups/keys/index.ts";
+import type { PackOptions } from "../groups/pack/index.ts";
 import type { HighwayBase } from "../highways/base.ts";
 import type { CorridorOptions } from "../highways/corridors/index.ts";
 import type { ConsensusOptions } from "../highways/consensus/index.ts";
@@ -483,6 +484,14 @@ export const CUT_SCHEMA: OptionSchema<CutOptions> = {
   objective: { type: "enum", values: ["ratio", "normalized", "sparsest"], default: "ratio", describe: "The cost of a line: the ratio cut, the normalized cut or the sparsest cut." },
   pull: { type: "number", min: 0, max: 4, step: 0.25, marks: [0, 0.5, 1, 2, 4], default: 0.5, describe: "The cost of a line grows with its distance from the middle of the cell, by this factor." },
   guard: { type: "boolean", default: true, describe: "With `true`, each section also tests the quadtree split, and keeps the split that cuts fewer edges." },
+};
+
+/** The declarations of the options of the grouping rule `pack`. */
+export const PACK_SCHEMA: OptionSchema<PackOptions> = {
+  order: { type: "enum", values: ["str", "hilbert"], default: "str", describe: "The sort of the nodes: slices across x that sort on y, or the order along a Hilbert curve." },
+  leaf: { type: "integer", min: 4, max: 64, step: 4, marks: [8, 16, 32], default: 8, describe: "The number of nodes of a full leaf." },
+  fanout: { type: "integer", min: 2, max: 16, step: 1, marks: [2, 4, 8, 16], default: 4, describe: "The largest number of children of a section above the leaves." },
+  fill: { type: "number", min: 0.5, max: 1, step: 0.05, marks: [0.5, 0.75, 1], default: 1, describe: "The share of a leaf that has nodes." },
 };
 
 /** The declaration of the plan that a post step of the step `highway` changes (BUILD-W2B). */
