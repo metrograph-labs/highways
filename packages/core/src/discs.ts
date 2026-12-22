@@ -38,11 +38,11 @@ export function segmentHitsDisc(a: Point, b: Point, d: Disc, pad: number): boole
  * So a way along a side keeps the whole margin. The sides at the top, the right, the bottom and the left are parallel to the axes, as the sides of the box.
  */
 export function discCorners(d: Disc, margin: number): Point[] {
-  const reach = (d.r + margin) / Math.cos(Math.PI / DISC_CORNERS);
-  return Array.from({ length: DISC_CORNERS }, (_, i) => {
-    const turn = ((2 * i + 1) * Math.PI) / DISC_CORNERS;
-    return { x: d.x + reach * Math.cos(turn), y: d.y + reach * Math.sin(turn) };
-  });
+  const far = d.r + margin;
+  // The tangent of 22.5 degrees is the square root of 2, less 1. This constant has the same last bit on each platform, and a sine does not.
+  const near = far * (Math.SQRT2 - 1);
+  const half = [[far, near], [near, far], [-near, far], [-far, near]] as const;
+  return [...half, ...half.map(([x, y]) => [-x, -y] as const)].map(([x, y]) => ({ x: d.x + x, y: d.y + y }));
 }
 
 /**
