@@ -23,6 +23,8 @@ const row = (n: number, step = 20): Node[] => Array.from({ length: n }, (_, i) =
 
 /** The rules that merge groups, with the settings that this file examines. */
 const RULES: readonly { readonly rule: Strategy<"group">; readonly settings: readonly object[] }[] = [
+  { rule: groupStrategies.agglomerative as Strategy<"group">, settings: [{}, { linkage: "average" }, { linkage: "single", ratio: 2 }, { linkage: "complete", neighbours: 6 }, { alpha: 0.5 }] },
+  { rule: groupStrategies.leiden as Strategy<"group">, settings: [{}, { spatial: 0 }, { spatial: 1, neighbours: 0 }, { resolution: 4, contiguous: false }, { runs: 4, seed: 7 }] },
   { rule: groupStrategies.pack as Strategy<"group">, settings: [{}, { order: "hilbert" }, { leaf: 4, fanout: 2 }, { leaf: 16, fanout: 16, fill: 0.5 }] },
 ];
 

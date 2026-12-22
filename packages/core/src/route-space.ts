@@ -237,6 +237,8 @@ const QUADTREE: Coded = codecsOf(
 const GROUPS: ReadonlyMap<string, { readonly strategy: Strategy<"group", object>; readonly coded: Coded }> = new Map([
   ["kd", { strategy: groupStrategies.kd as Strategy<"group", object>, coded: codecsOf(groupStrategies.kd, new Set(), left) }],
   ["cut", { strategy: groupStrategies.cut as Strategy<"group", object>, coded: codecsOf(groupStrategies.cut, new Set(), left) }],
+  ["agglomerative", { strategy: groupStrategies.agglomerative as Strategy<"group", object>, coded: codecsOf(groupStrategies.agglomerative, new Set(), left) }],
+  ["leiden", { strategy: groupStrategies.leiden as Strategy<"group", object>, coded: codecsOf(groupStrategies.leiden, new Set(), left) }],
   ["pack", { strategy: groupStrategies.pack as Strategy<"group", object>, coded: codecsOf(groupStrategies.pack, new Set(), left) }],
   ["data-keys", { strategy: groupStrategies.keys as Strategy<"group", object>, coded: codecsOf(groupStrategies.keys, new Set(), left) }],
 ]);

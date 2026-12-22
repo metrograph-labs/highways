@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { gateLine, jobModels, writeGateLine } from "@mark1russell7/rigor-bench";
 import { SEARCH_DEFAULTS, searchRun, type Graph } from "../src/index.ts";
-import { WORK_WEIGHTS, workCounts, workUnits, type WorkCounts } from "../src/work.ts";
+import { WORK_WEIGHTS, workCounts, type WorkCounts } from "../src/work.ts";
 import { envOf, type RecordEnv } from "./gates/paired.ts";
 import { fitPasses, fitReads, fitReason, WINDOW_LIMIT, WINDOW_NOTE, workFit, type WorkFit } from "./gates/work-fit.ts";
 

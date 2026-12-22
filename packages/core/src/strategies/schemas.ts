@@ -5,6 +5,7 @@ import type { FrechetOptions } from "../highways/frechet/index.ts";
 import type { MlsebOptions } from "../highways/mlseb/index.ts";
 import type { PowerOptions } from "../highways/power/index.ts";
 import type { SbebOptions } from "../highways/sbeb/index.ts";
+import type { AgglomerativeOptions } from "../groups/agglomerative/index.ts";
 import type { CutOptions } from "../groups/cut/index.ts";
 import type { JustifyOptions } from "../plugs/justify.ts";
 import type { SidePlugOptions } from "../plugs/side.ts";
@@ -33,6 +34,7 @@ import type { CropOptions } from "../whole/crops/index.ts";
 import type { ChoiceOptions } from "../whole/choice/index.ts";
 import type { KdOptions } from "../groups/kd/index.ts";
 import type { KeyOptions } from "../groups/keys/index.ts";
+import type { LeidenOptions } from "../groups/leiden/index.ts";
 import type { PackOptions } from "../groups/pack/index.ts";
 import type { HighwayBase } from "../highways/base.ts";
 import type { CorridorOptions } from "../highways/corridors/index.ts";
@@ -484,6 +486,34 @@ export const CUT_SCHEMA: OptionSchema<CutOptions> = {
   objective: { type: "enum", values: ["ratio", "normalized", "sparsest"], default: "ratio", describe: "The cost of a line: the ratio cut, the normalized cut or the sparsest cut." },
   pull: { type: "number", min: 0, max: 4, step: 0.25, marks: [0, 0.5, 1, 2, 4], default: 0.5, describe: "The cost of a line grows with its distance from the middle of the cell, by this factor." },
   guard: { type: "boolean", default: true, describe: "With `true`, each section also tests the quadtree split, and keeps the split that cuts fewer edges." },
+};
+
+/** The declaration of the graph of neighbours of the grouping rules `agglomerative` and `leiden`. */
+const NEIGHBOURS: NumberOption = {
+  type: "integer",
+  min: 0,
+  max: 16,
+  step: 1,
+  marks: [0, 4, 8, 16],
+  describe: "The number of nearest nodes that are the neighbours of a node. With 0, the neighbours are the links of the Delaunay graph.",
+};
+
+/** The declarations of the options of the grouping rule `agglomerative`. */
+export const AGGLOMERATIVE_SCHEMA: OptionSchema<AgglomerativeOptions> = {
+  linkage: { type: "enum", values: ["ward", "average", "single", "complete"], default: "ward", describe: "The distance of two groups: the criterion of Ward, or the mean, nearest or farthest pair." },
+  alpha: { type: "number", min: 0, max: 1, step: 0.05, marks: [0, 0.25, 0.5, 1], default: 0, describe: "The weight of the edges in the distance. With 0, the rule reads the positions only." },
+  neighbours: { ...NEIGHBOURS, default: 0 },
+  ratio: { type: "number", min: 2, max: 8, step: 0.5, marks: [2, 4, 8], default: 4, describe: "The level ratio: each level has this many times fewer groups than the level below it." },
+};
+
+/** The declarations of the options of the grouping rule `leiden`. */
+export const LEIDEN_SCHEMA: OptionSchema<LeidenOptions> = {
+  resolution: { type: "number", min: 0.1, max: 4, scale: "log", marks: [0.1, 0.25, 0.5, 1, 2, 4], default: 1, describe: "The resolution of the modularity. A larger value gives smaller groups." },
+  spatial: { type: "number", min: 0, max: 1, step: 0.05, marks: [0, 0.3, 0.6, 1], default: 0.3, describe: "The share of the weight that the pairs of near nodes get. The edges get the rest." },
+  neighbours: { ...NEIGHBOURS, default: 8 },
+  contiguous: { type: "boolean", default: true, describe: "With `true`, each group splits into its connected parts in the graph of neighbours." },
+  seed: { type: "integer", min: 0, max: 1_000_000, step: 1, marks: [1, 2, 3], default: 1, describe: "The seed of the order of the nodes. The same seed gives the same groups." },
+  runs: { type: "integer", min: 1, max: 20, step: 1, marks: [1, 5, 10, 20], default: 1, describe: "The number of seeds of the consensus. With 1, one run gives the groups." },
 };
 
 /** The declarations of the options of the grouping rule `pack`. */
