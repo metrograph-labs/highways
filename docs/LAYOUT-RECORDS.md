@@ -270,9 +270,11 @@ The independent check `checkRoutes` in `bench/measures/through-check.ts` has no 
 
 The two tests relate in one direction. A route that breaks the rule has a contact with that box, because the box made smaller lies inside the closed box. A route with a contact can read clear under the rule, and the check gives its class and its depth. The rule and the field `through` stay as they are.
 
-The script `packages/core/scripts/through-check.ts` writes the record `through-check/7`. Its list `rows` holds each router. The controls `straight` and `plugs` mark `through` since UNMARKED-THROUGH, so `rows` holds them too. The field `controls` names them. They make no highways, so they have no row of `lanes`.
+The script `packages/core/scripts/through-check.ts` writes the record `through-check/8`. Its list `rows` holds each router. The controls `straight` and `plugs` mark `through` since UNMARKED-THROUGH, so `rows` holds them too. The field `controls` names them. They make no highways, so they have no row of `lanes`.
 
 The schemas `through-check/5` and `through-check/6` kept the two controls in the list `unmarkedRows`, because their routes had no `through`. Its fields `unmarked` and `unmarkedNote` named them.
+
+The field `depthEps` is the depth that reads as 0, with the value of `EPS`. The schemas before `through-check/8` had no such tolerance. In them, a depth of 6e-14 gave the class `band` and not `wall`, so the counts of these two classes do not compare.
 
 The router `sections-site` has the settings of the examples page, with `outSteps` on. The router `sections-site-no-ladder` has the same settings with `outSteps: false`, and no drawing uses it. Each is a report row.
 

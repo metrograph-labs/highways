@@ -1,5 +1,5 @@
 {
-  "schema": "through-check/7",
+  "schema": "through-check/8",
   "bundleCounter": 2,
   "paintCounter": 2,
   "seeds": 3,
@@ -14,6 +14,7 @@
     "plug-wall",
     "end-overlap"
   ],
+  "depthEps": 0.000001,
   "hairline": 1e-9,
   "scored": [
     "corners",
@@ -7766,25 +7767,25 @@
           "leastDepth": 0,
           "mostDepth": 0
         },
-        "band": {
-          "routes": 5,
+        "corner": {
+          "routes": 6,
           "sample": [
             "0:e115",
-            "0:e129",
-            "1:e85"
-          ],
-          "leastDepth": 5.684341886080802e-14,
-          "mostDepth": 0.3323660669890387
-        },
-        "corner": {
-          "routes": 5,
-          "sample": [
             "0:e131",
-            "1:e130",
-            "2:e107"
+            "1:e130"
           ],
           "leastDepth": 0,
           "mostDepth": 0
+        },
+        "band": {
+          "routes": 4,
+          "sample": [
+            "0:e129",
+            "1:e85",
+            "1:e111"
+          ],
+          "leastDepth": 0.026723791916992923,
+          "mostDepth": 0.3323660669890387
         }
       }
     },

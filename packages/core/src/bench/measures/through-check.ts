@@ -5,7 +5,8 @@ import type { Graph, Node, Route } from "../../model.ts";
  * This module is an independent check of the field `through` of a route (THROUGH-CHECK).
  * It shares no code with the test behind that field. It imports types only, and it has its own loop over each box, with no grid.
  * Each route and each box is a closed shape, so a touch is a contact, and two boxes that touch make a wall.
- * The check has no tolerance. The constant `BAND` only names a class of a contact that the check already found.
+ * No tolerance makes or removes a contact. The constants `BAND` and `DEPTH_EPS` only name the class of a contact that the check already found.
+ * The noise of the last bits moves a route on a wall by approximately 1e-13. So a depth of `DEPTH_EPS` or less is a depth of 0, and the class does not change with the noise.
  *
  * The limit is the float error. The result is exact for a line along an axis, and for each stop.
  * A slanted line that meets a box at one inner point can read a tiny gap. The constant `HAIRLINE` counts such cases apart.
@@ -18,7 +19,7 @@ export const THROUGH_CLASSES = ["deep", "band", "seam", "wall", "corner", "plug-
  * The class of a contact with a box that is not an end of the edge.
  *
  * - `deep`: the route goes more than `BAND` into the box.
- * - `band`: the route goes into the box, by `BAND` or less.
+ * - `band`: the route goes into the box by more than `DEPTH_EPS`, and by `BAND` or less.
  * - `seam`: the route goes between two boxes that touch, and no end of the route lies on the box.
  * - `wall`: the route goes along a wall of the box, or has a stop on a wall.
  * - `corner`: the route meets the box at one corner.
@@ -30,6 +31,9 @@ export type ThroughClass = (typeof THROUGH_CLASSES)[number];
 
 /** The depth that separates the classes `band` and `deep`. It is the band of the test behind `through`. It widens no contact. */
 const BAND = 0.5;
+
+/** A depth of this size or less is a depth of 0. The value is the tolerance `EPS` of the geometry, and a test compares the two. It widens no contact. */
+export const DEPTH_EPS = 1e-6;
 
 /** A gap of this size or less, above 0, can be a contact that the float error hides. The count reports it. It widens no contact. */
 export const HAIRLINE = 1e-9;
@@ -109,14 +113,19 @@ export function closedDepth(a: Point, b: Point, box: Box): number {
   return best;
 }
 
+/** This function tells if two coordinates are the same, with the tolerance `DEPTH_EPS`. */
+function same(p: number, q: number): boolean {
+  return Math.abs(p - q) <= DEPTH_EPS;
+}
+
 /** This function gives the stretch of the segment `ab` on a wall of the box. A segment that stays off each wall gives `undefined`. */
 function wallStretch(a: Point, b: Point, box: string, shape: Box): WallStretch | undefined {
-  const upright = a.x === b.x && a.y !== b.y;
-  if (!upright && !(a.y === b.y && a.x !== b.x)) return undefined;
+  const upright = same(a.x, b.x) && !same(a.y, b.y);
+  if (!upright && !(same(a.y, b.y) && !same(a.x, b.x))) return undefined;
   const line = upright ? a.x : a.y;
   const low = upright ? shape.x : shape.y;
   const size = upright ? shape.w : shape.h;
-  const side = line === low ? 1 : line === low + size ? -1 : 0;
+  const side = same(line, low) ? 1 : same(line, low + size) ? -1 : 0;
   if (side === 0) return undefined;
   const from = upright ? shape.y : shape.x;
   const lo = Math.max(Math.min(upright ? a.y : a.x, upright ? b.y : b.x), from);
@@ -131,7 +140,7 @@ function overlaps(p: Box, q: Box): boolean {
 
 /** This function tells if the point is a corner of the box. */
 function onCorner(p: Point, box: Box): boolean {
-  return (p.x === box.x || p.x === box.x + box.w) && (p.y === box.y || p.y === box.y + box.h);
+  return (same(p.x, box.x) || same(p.x, box.x + box.w)) && (same(p.y, box.y) || same(p.y, box.y + box.h));
 }
 
 /** This function gives the least gap on one axis from the bounds of the segment `ab` to the box. It is a floor of the gap of `closedDepth`. */
@@ -151,14 +160,16 @@ function meetings(points: readonly Point[], nodes: readonly Node[]): { readonly 
     const stretches: WallStretch[] = [];
     for (const n of nodes) {
       if (boundsGap(a, b, n.box) > HAIRLINE) continue;
-      const depth = closedDepth(a, b, n.box);
-      if (depth < 0) {
-        if (-depth <= HAIRLINE) hairline = true;
+      const raw = closedDepth(a, b, n.box);
+      const depth = raw > DEPTH_EPS ? raw : 0;
+      const stretch = depth === 0 && raw >= -HAIRLINE ? wallStretch(a, b, n.id, n.box) : undefined;
+      if (stretch) stretches.push(stretch);
+      // A box with a hairline gap is no contact, but it is the other side of a seam.
+      if (raw < 0) {
+        if (-raw <= HAIRLINE) hairline = true;
         continue;
       }
-      const stretch = depth === 0 ? wallStretch(a, b, n.id, n.box) : undefined;
-      if (stretch) stretches.push(stretch);
-      const stopOnWall = [a, b].some((p) => pointDepth(p, n.box) === 0 && !onCorner(p, n.box));
+      const stopOnWall = [a, b].some((p) => same(pointDepth(p, n.box), 0) && !onCorner(p, n.box));
       const seen = met.get(n.id);
       const endOn = pointDepth(first, n.box) >= 0 || pointDepth(last, n.box) >= 0;
       if (seen) {
@@ -171,8 +182,10 @@ function meetings(points: readonly Point[], nodes: readonly Node[]): { readonly 
     for (const p of stretches)
       for (const q of stretches)
         if (p.upright === q.upright && p.side === 1 && q.side === -1 && Math.max(p.lo, q.lo) < Math.min(p.hi, q.hi)) {
-          met.get(p.box)!.seam = true;
-          met.get(q.box)!.seam = true;
+          for (const id of [p.box, q.box]) {
+            const meeting = met.get(id);
+            if (meeting) meeting.seam = true;
+          }
         }
   }
   return { met, hairline };

@@ -533,7 +533,7 @@ function contactPairCrossings({ xs, ys, paths }: SnappedPaths, totals?: Float64A
  *
  * The interval is the method `tight` of `uStatisticInterval` of `@mark1russell7/rigor-statistics`. Its input is the total of the pairs of each drawn route in the sample.
  * That method has no proof of its coverage. For 8 of 40 routes, the interval holds the full count for 192 of 200 seeds, with a Wilson interval of 0.923 to 0.980.
- * When each total is the same, the function gives the wider method `conservative`, so a sample with no crossing does not claim a count of exactly 0.
+ * When each total is the same, the function uses the wider method `conservative`. So a sample with no crossing does not claim a count of exactly 0.
  */
 export function routePairCrossings(routes: readonly { readonly points: readonly Point[] }[], options: RoutePairOptions = {}): RoutePairCrossings {
   const points = routes.reduce((sum, r) => sum + r.points.length, 0);
