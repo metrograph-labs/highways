@@ -1,25 +1,21 @@
 // The first step of the Pages build: it replaces the committed snapshot with the newer record of the branch `bench-data`.
 // The committed snapshot stays when the branch is absent or older, and the data gate of the pages then reads its age.
 // Start from the root of the repository: `node packages/site/scripts/bench-overlay.ts`.
-import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BenchMeta } from "../src/bench-label.ts";
 import { BENCH_BRANCH, isLaterRecord, recordFault } from "../src/bench-land.ts";
 import { RESULT_FILES } from "../src/results-files.ts";
+import { fetchDataBranch } from "./data-branch.ts";
 
-/** This function gives the text of a file of the fetched branch. */
-const branchFile = (name: string): string => execFileSync("git", ["show", `FETCH_HEAD:${name}`], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-
-try {
-  execFileSync("git", ["fetch", "--depth", "1", "origin", BENCH_BRANCH], { stdio: "pipe" });
-} catch {
+const branch = fetchDataBranch(BENCH_BRANCH);
+if (branch === undefined) {
   console.log(`The branch ${BENCH_BRANCH} gives nothing, so the committed snapshot stays.`);
   process.exit(0);
 }
 
-const metaText = branchFile("bench-meta.json");
-const rowsText = branchFile("bench.json");
+const metaText = branch.read("bench-meta.json");
+const rowsText = branch.read("bench.json");
 const meta = JSON.parse(metaText) as BenchMeta;
 const current = JSON.parse(readFileSync(join(RESULT_FILES.bench, "bench-meta.json"), "utf8")) as BenchMeta;
 const fault = recordFault(JSON.parse(rowsText), meta);
