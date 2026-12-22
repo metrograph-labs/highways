@@ -383,7 +383,7 @@ export type SelectLimit = { readonly k: number } | { readonly budgetMs: number }
 /** The limits of the tables. */
 export const LIMITS: readonly SelectLimit[] = [{ k: 1 }, { k: 3 }, { budgetMs: 50 }, { budgetMs: 100 }, { budgetMs: 200 }];
 
-/** The comparison of the selector with the portfolio, with the interval of a bootstrap over whole families. */
+/** The comparison of two arms, with the interval of a bootstrap over whole families. */
 export interface ArmDifference {
   readonly mean: number;
   readonly low: number;
@@ -404,6 +404,8 @@ export interface SelectRow {
   readonly mean: Readonly<Record<ArmName, number>>;
   /** The selector `near` minus the portfolio `band`. */
   readonly difference: ArmDifference;
+  /** The portfolio `flat` minus the portfolio `band`. It tells if the size band, which is also a feature, helps. */
+  readonly flatDifference: ArmDifference;
 }
 
 /** This function compares two lists of values over the same boards. The interval draws whole families, because the boards of one family are alike. */
@@ -417,7 +419,7 @@ export function compareArms(boards: readonly SelectBoard[], a: readonly number[]
   const means = [...new Set(rows.map((r) => r.family))].map((f) => meanOf(rows.filter((r) => r.family === f).map((r) => r.d)));
   const better = means.filter((m) => m > 1e-6).length;
   const worse = means.filter((m) => m < -1e-6).length;
-  return { mean: r5(meanOf(rows.map((r) => r.d))), low: r5(interval.low), high: r5(interval.high), families: [better, worse], p: better + worse > 0 ? r5(signTest(better, worse)) : 1 };
+  return { mean: r5(meanOf(rows.map((r) => r.d))), low: r5(interval.low), high: r5(interval.high), families: [better, worse], p: better + worse > 0 ? r5(signTest(better, worse, 2)) : 1 };
 }
 
 /** This function gives one row of the study. */
@@ -436,7 +438,7 @@ export function selectRow(record: SelectRecord, times: MemberTimes, split: Split
     }
   }
   const mean = Object.fromEntries(ARMS.map((arm) => [arm, r5(meanOf(values[arm]))])) as Record<ArmName, number>;
-  return { split, rule, limit, boards: boards.length, mean, difference: compareArms(boards, values.near, values.band) };
+  return { split, rule, limit, boards: boards.length, mean, difference: compareArms(boards, values.near, values.band), flatDifference: compareArms(boards, values.flat, values.band) };
 }
 
 /** This function gives each row of the study. */

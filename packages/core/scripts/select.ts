@@ -45,12 +45,12 @@ const pct = (v: number): string => `${Math.round(v * 100)}%`;
 /** This function gives the tables as Markdown. */
 export function reportMarkdown(report: SelectReport): string {
   const lines = [
-    `| split | rule | limit | boards | ${ARMS.map((a) => `\`${a}\``).join(" | ")} | \`near\` - \`band\` | interval | families for / against | p |`,
-    `|---|---|---|---:|${ARMS.map(() => "---:").join("|")}|---:|---|---:|---:|`,
+    `| split | rule | limit | boards | ${ARMS.map((a) => `\`${a}\``).join(" | ")} | \`near\` - \`band\` | interval | families for / against | p | \`flat\` - \`band\` | interval | families for / against | p |`,
+    `|---|---|---|---:|${ARMS.map(() => "---:").join("|")}|---:|---|---:|---:|---:|---|---:|---:|`,
     ...report.rows.map((r) => {
       const limit = "k" in r.limit ? `${r.limit.k} member${r.limit.k === 1 ? "" : "s"}` : `${r.limit.budgetMs} ms`;
-      const d = r.difference;
-      return `| ${r.split} | \`${r.rule}\` | ${limit} | ${r.boards} | ${ARMS.map((a) => f3(r.mean[a])).join(" | ")} | ${f3(d.mean)} | ${f3(d.low)} to ${f3(d.high)} | ${d.families[0]} / ${d.families[1]} | ${f3(d.p)} |`;
+      const cells = [r.difference, r.flatDifference].map((d) => `${f3(d.mean)} | ${f3(d.low)} to ${f3(d.high)} | ${d.families[0]} / ${d.families[1]} | ${f3(d.p)}`).join(" | ");
+      return `| ${r.split} | \`${r.rule}\` | ${limit} | ${r.boards} | ${ARMS.map((a) => f3(r.mean[a])).join(" | ")} | ${cells} |`;
     }),
     "",
     "| hypothesis: the arm beats `shared` | side | threshold | held-out: rule / constant | unseen: rule / constant | holds |",
