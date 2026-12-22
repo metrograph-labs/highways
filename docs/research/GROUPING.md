@@ -429,6 +429,15 @@ The time comes from [a run of the workflow `Join cost`](https://github.com/metro
 
 Three groups are above the band: the two groups of `walled-level` and the unpicked `maze` boards. So the cost is small, but it is not zero, and the default of `levelJoinWork` stays 0.
 
+**The setup of the join.** On a level of `walled-level`, the join adds almost no link. So its cost is the setup: the parts of the graph and the labels of the free regions.
+Two changes make the setup cheaper, and no link changes.
+
+- The constructor keeps the parts in a forest while it makes the links. So the join does not walk the links again, and a graph of one part ends there.
+- The labels join runs of free cells, not single cells. The method looks at each cell one time. A test holds the limit of 2 steps for each cell, and compares the labels with a plain flood on 60 boards.
+
+On 772 corner graphs of `maze` and `walled-level`, the links and the counts of the join are equal before and after. On the default `walled-level` boards, the setup of one graph took 56 to 60 microseconds before. The new setup takes 38 to 48 microseconds.
+These times come from one shared computer, so they are only a guide. The next run of the workflow `Join cost` gives the ratio of the route. The default stays 0 until that ratio is in the A/A band.
+
 ## Sources
 
 - <a id="abello06"></a>Abello, van Ham and Krishnan, 2006. [ASK-GraphView: a large scale graph visualization system](https://doi.org/10.1109/TVCG.2006.120). IEEE TVCG 12(5).

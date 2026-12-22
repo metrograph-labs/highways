@@ -30,6 +30,33 @@ function draws(seed: number): (n: number) => number {
   };
 }
 
+/** This function gives the regions with a flood that starts at each free cell and goes in eight directions. It is slow and plain, so it can judge the labels. */
+function flooded(boxes: readonly Box[], pad: number, points: readonly Point[]): number[] {
+  const slack = 1e-5;
+  const sides = boxes.map((b) => [b.x - pad + slack, b.y - pad + slack, b.x + b.w + pad - slack, b.y + b.h + pad - slack] as const);
+  const xs = [...new Set(sides.flatMap(([x0, , x1]) => [x0, x1]))].sort((a, b) => a - b);
+  const ys = [...new Set(sides.flatMap(([, y0, , y1]) => [y0, y1]))].sort((a, b) => a - b);
+  const [cols, rows] = [xs.length + 1, ys.length + 1];
+  const at = (c: number, list: readonly number[]): number => (c === 0 ? list[0]! - 1 : c === list.length ? list[c - 1]! + 1 : (list[c - 1]! + list[c]!) / 2);
+  const label = Array.from({ length: cols * rows }, (_, i): number => {
+    const [x, y] = [at(i % cols, xs), at(Math.floor(i / cols), ys)];
+    return sides.some(([x0, y0, x1, y1]) => x > x0 && x < x1 && y > y0 && y < y1) ? 0 : -1;
+  });
+  let next = 0;
+  const flood = (c: number, r: number): void => {
+    if (c < 0 || r < 0 || c >= cols || r >= rows || label[r * cols + c] !== -1) return;
+    label[r * cols + c] = next;
+    for (const dr of [-1, 0, 1]) for (const dc of [-1, 0, 1]) flood(c + dc, r + dr);
+  };
+  for (let i = 0; i < label.length; i++) {
+    if (label[i] !== -1) continue;
+    next++;
+    flood(i % cols, Math.floor(i / cols));
+  }
+  const cell = (list: readonly number[], v: number): number => list.filter((w) => w <= v).length;
+  return points.map((p) => label[cell(ys, p.y) * cols + cell(xs, p.x)]!);
+}
+
 /** A ring of four boxes around the square from 10 to 20. The boxes overlap at the corners. */
 const RING: readonly Box[] = [
   { x: 0, y: 0, w: 30, h: 10 },
@@ -88,6 +115,22 @@ describe("freeRegions (JOIN-COST)", () => {
       }
       expect(broken(boxes, pad, points), `${seed}`).toEqual([]);
     }
+  });
+
+  it("gives the labels of a plain flood, and looks at each cell fewer than 2 times (JOIN-SHADOW)", () => {
+    let regions = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const next = draws(seed);
+      // Thin walls that cross each other close many rooms.
+      const boxes: Box[] = Array.from({ length: 30 + next(40) }, (_, i) => ({ x: next(16) * 5, y: next(16) * 5, w: i % 2 === 0 ? 2 : 10 + next(12) * 5, h: i % 2 === 0 ? 10 + next(12) * 5 : 2 }));
+      const points: Point[] = Array.from({ length: 200 }, () => ({ x: next(110) - 5 + 0.25, y: next(110) - 5 + 0.25 }));
+      const { labels, cells, steps } = freeRegions(boxes, 1.25, points, 1e6)!;
+      expect([...labels], `${seed}`).toEqual(flooded(boxes, 1.25, points));
+      expect(steps, `${seed}`).toBeLessThan(2 * cells);
+      regions = Math.max(regions, ...labels);
+    }
+    // The boards must have closed regions, or the test shows nothing.
+    expect(regions).toBeGreaterThan(5);
   });
 
   it("gives two labels to no pair in sight, on the corners of a maze", () => {
