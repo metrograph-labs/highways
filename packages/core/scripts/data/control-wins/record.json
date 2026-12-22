@@ -24,6 +24,14 @@
     "partner": "route.crossings.pairs"
    },
    {
+    "measure": "route.crossings.low",
+    "partner": "route.crossings.pairs"
+   },
+   {
+    "measure": "route.crossings.high",
+    "partner": "route.crossings.pairs"
+   },
+   {
     "measure": "route.crossing-angle.mean",
     "partner": "route.crossings.pairs"
    },
@@ -51,6 +59,14 @@
    },
    {
     "measure": "route.crossings.per-edge",
+    "partner": "route.crossings.pairs"
+   },
+   {
+    "measure": "route.crossings.low",
+    "partner": "route.crossings.pairs"
+   },
+   {
+    "measure": "route.crossings.high",
     "partner": "route.crossings.pairs"
    },
    {
@@ -265,7 +281,7 @@
    "shared": 0,
    "shared-all": 0,
    "sections": 0,
-   "sections-site": 2
+   "sections-site": 0
   },
   "sparse-long": {
    "one-trunk": 58,
@@ -345,7 +361,7 @@
    "shared": 0,
    "shared-all": 0,
    "sections": 0,
-   "sections-site": 2
+   "sections-site": 0
   },
   "spiral": {
    "one-trunk": 41,
@@ -446,12 +462,12 @@
    "sums": {
     "one-trunk": 0,
     "perimeter": 1485,
-    "straight": 22483,
+    "straight": 22484,
     "corners": 20654,
     "shared": 16750,
     "shared-all": 6991,
     "sections": 12947,
-    "sections-site": 21290
+    "sections-site": 21275
    },
    "best": [
     "one-trunk",
@@ -475,12 +491,12 @@
    "sums": {
     "one-trunk": 0,
     "perimeter": 50.558711190406996,
-    "straight": 219.90300125257954,
+    "straight": 219.9082368546738,
     "corners": 195.8963004811438,
     "shared": 180.7494894786968,
     "shared-all": 90.44336677278658,
     "sections": 114.67408595418767,
-    "sections-site": 228.65161816368405
+    "sections-site": 227.4279762688557
    },
    "best": [
     "one-trunk",
@@ -523,6 +539,64 @@
    ]
   },
   {
+   "name": "route.crossings.low",
+   "key": "R1.low",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 0,
+    "perimeter": 0,
+    "straight": 77,
+    "corners": 69.5,
+    "shared": 69.5,
+    "shared-all": 20,
+    "sections": 36,
+    "sections-site": 80
+   },
+   "sums": {
+    "one-trunk": 0,
+    "perimeter": 1485,
+    "straight": 22484,
+    "corners": 20654,
+    "shared": 16750,
+    "shared-all": 6991,
+    "sections": 12947,
+    "sections-site": 21275
+   },
+   "best": [
+    "one-trunk",
+    "perimeter"
+   ]
+  },
+  {
+   "name": "route.crossings.high",
+   "key": "R1.high",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 0,
+    "perimeter": 0,
+    "straight": 77,
+    "corners": 69.5,
+    "shared": 69.5,
+    "shared-all": 20,
+    "sections": 36,
+    "sections-site": 80
+   },
+   "sums": {
+    "one-trunk": 0,
+    "perimeter": 1485,
+    "straight": 22484,
+    "corners": 20654,
+    "shared": 16750,
+    "shared-all": 6991,
+    "sections": 12947,
+    "sections-site": 21275
+   },
+   "best": [
+    "one-trunk",
+    "perimeter"
+   ]
+  },
+  {
    "name": "route.crossings.pairs",
    "key": "R1.pairs",
    "better": "lower",
@@ -534,7 +608,7 @@
     "shared": 103.5,
     "shared-all": 113.5,
     "sections": 131,
-    "sections-site": 243
+    "sections-site": 241
    },
    "sums": {
     "one-trunk": 50829,
@@ -544,7 +618,7 @@
     "shared": 34430,
     "shared-all": 35860,
     "sections": 44326,
-    "sections-site": 70192
+    "sections-site": 70138
    },
    "best": [
     "straight"
@@ -597,7 +671,7 @@
     "shared": 103.5,
     "shared-all": 113.5,
     "sections": 131,
-    "sections-site": 243
+    "sections-site": 241
    },
    "sums": {
     "one-trunk": 50829,
@@ -607,7 +681,7 @@
     "shared": 34430,
     "shared-all": 35860,
     "sections": 44326,
-    "sections-site": 70192
+    "sections-site": 70138
    },
    "best": [
     "straight"
@@ -625,7 +699,7 @@
     "shared": 103.5,
     "shared-all": 113.5,
     "sections": 131,
-    "sections-site": 243
+    "sections-site": 241
    },
    "sums": {
     "one-trunk": 50829,
@@ -635,7 +709,7 @@
     "shared": 34430,
     "shared-all": 35860,
     "sections": 44326,
-    "sections-site": 70192
+    "sections-site": 70138
    },
    "best": [
     "straight"
@@ -693,12 +767,12 @@
    "sums": {
     "one-trunk": 84,
     "perimeter": 84,
-    "straight": 50.98251931910049,
+    "straight": 50.98273299145951,
     "corners": 44.01127704065064,
     "shared": 44.12588249238791,
     "shared-all": 51.36698305969311,
     "sections": 45.618843143637754,
-    "sections-site": 56.249730299854605
+    "sections-site": 56.49029559101137
    },
    "best": [
     "one-trunk",
@@ -727,7 +801,7 @@
     "shared": 1274.333868391651,
     "shared-all": 2020.1882207598535,
     "sections": 1320.9349716654772,
-    "sections-site": 827.2502442608841
+    "sections-site": 905.611367189709
    },
    "best": [
     "one-trunk",
@@ -756,7 +830,7 @@
     "shared": 89.08858976125595,
     "shared-all": 115.63165112665774,
     "sections": 145.24667430567473,
-    "sections-site": 186.77668238386912
+    "sections-site": 186.1816590230176
    },
    "best": [
     "straight"
@@ -784,7 +858,7 @@
     "shared": 6915.9252878443285,
     "shared-all": 9854.303220221285,
     "sections": 13789.289832275374,
-    "sections-site": 14631.060572806293
+    "sections-site": 14549.221172492873
    },
    "best": [
     "straight"
@@ -812,7 +886,7 @@
     "shared": 115.7520271741429,
     "shared-all": 119.8107969236227,
     "sections": 124.67636023937938,
-    "sections-site": 147.32624062714828
+    "sections-site": 147.37910311951546
    },
    "best": [
     "straight"
@@ -840,7 +914,7 @@
     "shared": 217.46999659646684,
     "shared-all": 230.80137713876928,
     "sections": 256.2793232256512,
-    "sections-site": 400.62351004238184
+    "sections-site": 400.41157778959285
    },
    "best": [
     "straight"
@@ -868,7 +942,7 @@
     "shared": 130.2151644509766,
     "shared-all": 135.28652160434078,
     "sections": 143.24581508026367,
-    "sections-site": 189.7234160117404
+    "sections-site": 189.69726354208697
    },
    "best": [
     "straight"
@@ -924,7 +998,7 @@
     "shared": 7.029534307500409,
     "shared-all": 7.269224910564952,
     "sections": 7.029534307500409,
-    "sections-site": 10.891463994347255
+    "sections-site": 10.985336223812704
    },
    "best": [
     "straight",
@@ -957,7 +1031,7 @@
     "shared": 292,
     "shared-all": 292,
     "sections": 292,
-    "sections-site": 296
+    "sections-site": 292
    },
    "best": [
     "corners",
@@ -1082,7 +1156,7 @@
     "shared": 14.225408207717862,
     "shared-all": 31.93964937104802,
     "sections": 27.74316764660097,
-    "sections-site": 27.50115971335183
+    "sections-site": 27.646671021718223
    },
    "best": [
     "one-trunk"
@@ -1100,7 +1174,7 @@
     "shared": 0.04417703007247286,
     "shared-all": 0.15993726596089056,
     "sections": 0.15212827142464846,
-    "sections-site": 0.17618658941158719
+    "sections-site": 0.1893327393573483
    },
    "sums": {
     "one-trunk": 77.13245023536076,
@@ -1110,7 +1184,7 @@
     "shared": 11.380444771901695,
     "shared-all": 18.605080754862307,
     "sections": 17.214872041180474,
-    "sections-site": 18.18020025069176
+    "sections-site": 18.428102802245537
    },
    "best": [
     "straight"
@@ -1166,7 +1240,7 @@
     "shared": 30.235397044876688,
     "shared-all": 48.104443764723776,
     "sections": 47.83229954409979,
-    "sections-site": 47.25463972836392
+    "sections-site": 47.198078642391074
    },
    "best": [
     "straight"
@@ -1184,7 +1258,7 @@
     "shared": 0.016925154320987658,
     "shared-all": 0.06308641975308642,
     "sections": 0.055077459215972735,
-    "sections-site": 0.05666666666666667
+    "sections-site": 0.055462962962962964
    },
    "sums": {
     "one-trunk": 34.11375428147957,
@@ -1194,7 +1268,7 @@
     "shared": 2.922494807552994,
     "shared-all": 9.739530689504095,
     "sections": 6.50978491581227,
-    "sections-site": 7.69215523857956
+    "sections-site": 7.681044127468449
    },
    "best": [
     "straight"
@@ -1291,6 +1365,62 @@
     "shared-all",
     "sections",
     "sections-site"
+   ]
+  },
+  {
+   "name": "route.crossings.low",
+   "key": "R1.low",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 0,
+    "perimeter": 73,
+    "straight": 650,
+    "corners": 649,
+    "shared": 503.5,
+    "shared-all": 153.5,
+    "sections": 403,
+    "sections-site": 447
+   },
+   "sums": {
+    "one-trunk": 0,
+    "perimeter": 146,
+    "straight": 1300,
+    "corners": 1298,
+    "shared": 1007,
+    "shared-all": 307,
+    "sections": 806,
+    "sections-site": 894
+   },
+   "best": [
+    "one-trunk"
+   ]
+  },
+  {
+   "name": "route.crossings.high",
+   "key": "R1.high",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 0,
+    "perimeter": 73,
+    "straight": 650,
+    "corners": 649,
+    "shared": 503.5,
+    "shared-all": 153.5,
+    "sections": 403,
+    "sections-site": 447
+   },
+   "sums": {
+    "one-trunk": 0,
+    "perimeter": 146,
+    "straight": 1300,
+    "corners": 1298,
+    "shared": 1007,
+    "shared-all": 307,
+    "sections": 806,
+    "sections-site": 894
+   },
+   "best": [
+    "one-trunk"
    ]
   },
   {

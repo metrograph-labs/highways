@@ -29,6 +29,8 @@ export const SLICE = { families: ["small-clustered", "bottleneck"], seeds: 1 } a
 const SHARING_PARTNERS: Readonly<Record<string, string>> = {
   "route.crossings": "route.crossings.pairs",
   "route.crossings.per-edge": "route.crossings.pairs",
+  "route.crossings.low": "route.crossings.pairs",
+  "route.crossings.high": "route.crossings.pairs",
   "route.crossing-angle.mean": "route.crossings.pairs",
   "route.crossing-angle.min": "route.crossings.pairs",
   "route.plug-spacing.min": "route.overlap.peak",
