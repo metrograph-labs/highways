@@ -159,6 +159,7 @@ const PORTFOLIO_SCHEMA: OptionSchema<Omit<PortfolioRouterOptions, "now">> = {
     max: Math.max(...PORTFOLIO_KS_API),
     values: PORTFOLIO_KS_API,
     describe: "The count of members after the base. Without it, the router uses the fit of the size band.",
+    noDefault: { reason: "derived", describe: "The router uses the fit of the size band." },
   },
   budgetMs: {
     type: "integer",
@@ -166,6 +167,7 @@ const PORTFOLIO_SCHEMA: OptionSchema<Omit<PortfolioRouterOptions, "now">> = {
     max: 10_000,
     step: 10,
     describe: "The time limit of the pick in milliseconds. Without it, there is no limit. A cut by the limit makes the output depend on the machine.",
+    noDefault: { reason: "unset", describe: "The pick has no time limit." },
   },
   maxMembers: {
     type: "integer",
@@ -173,6 +175,7 @@ const PORTFOLIO_SCHEMA: OptionSchema<Omit<PortfolioRouterOptions, "now">> = {
     max: 1 + MAX_AFTER_BASE,
     step: 1,
     describe: "The largest count of members that run, with the base. Without it, each member of the pick runs.",
+    noDefault: { reason: "unset", describe: "Each member of the pick runs." },
   },
   hashes: { type: "enum", values: PORTFOLIO_HASHES, default: "pick", describe: "With `pick`, only the base and the winner get an output hash in the trace. With `all`, each member gets one." },
 };

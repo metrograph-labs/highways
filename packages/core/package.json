@@ -32,6 +32,7 @@
         "types": "./build/index.d.ts",
         "default": "./build/index.js"
       },
+      "./strategy-catalog.json": "./build/strategy-catalog.json",
       "./package.json": "./package.json"
     }
   },

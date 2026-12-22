@@ -940,6 +940,29 @@ const rows = sweepSections("case-hub-chain", graph, sweepOf(routerStrategies.sec
 
 A test examines each built-in strategy with `checkSchema`. Thus an option of `defaults` without a declaration makes the test fail.
 
+### The strategy catalog
+
+`strategyCatalog` is each strategy that has a key, as data. It has the shared form of `@mark1russell7/layout-contract`, so a chooser or a sweep reads each engine in one way.
+
+```ts
+import { strategyCatalog } from "@mark1russell7/highways";
+import { catalogDefaults } from "@mark1russell7/layout-contract";
+
+const shared = strategyCatalog.strategies.find((s) => s.key === "router/shared")!;
+catalogDefaults(shared); // the default of each option that has one
+```
+
+The npm package holds the same catalog as the file `@mark1russell7/highways/strategy-catalog.json`. The build writes it, with the version of the package.
+
+- `optIn` is `true` for each strategy outside `STRATEGIES`. A baseline has `baseline: true` too, and a chooser does not offer it.
+- `deterministic` is `true` for each strategy at its defaults. A test runs each strategy two times, and then in two other processes. It compares each bit.
+- `determinismNote` names an option that starts a clock: `budgetMs` of the router `portfolio` and `budget` of `board-portfolio`.
+- `supports.nodePositions` is `engine` for the room strategies and `host` for the others, at their defaults. A curve strategy gets no node, so it has no value.
+- `limits.nodes.max` is `maxNodes` of the strategy.
+- A list option that names plans, for example `generators` of `select`, holds bare names of the step `highway`.
+
+The test of the catalog states two counts. No run can examine the owner of the node positions for a curve strategy, and each place of `routeSpace` matches an option.
+
 The step `plugs` gives the plugs of the router `corners`. The step `group` gives the grouping rule of the zoom levels, and the step `levels` makes the levels.
 
 ### The strategy space `routeSpace`
