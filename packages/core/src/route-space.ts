@@ -12,6 +12,7 @@ import {
   type SpaceParam,
   type SpaceStage,
   type StageChoice,
+  type OptionSupports,
   type StageOption,
   type StrategyConfig,
   type StrategySpace,
@@ -270,8 +271,11 @@ const STRETCH_PARAMS: readonly SpaceParam[] = [
   { name: "siftPasses", kind: "int", min: 1, max: 4, default: 2, when: { param: "order", in: ["sifting"] } },
 ];
 
-/** This function gives a stage option from its id and its params. */
-const option = (id: string, params: readonly SpaceParam[] = []): StageOption => ({ id, params });
+/** The inputs that each option of `routeSpace` supports. Each router reads a node as its box, so a node with another shape is not a supported input. */
+const SUPPORTS: OptionSupports = Object.freeze({ shape: Object.freeze(["rect"]) });
+
+/** This function gives a stage option from its id and its params, with the inputs that it supports. */
+const option = (id: string, params: readonly SpaceParam[] = []): StageOption => ({ id, params, supports: SUPPORTS });
 
 /** The stages of `routeSpace`, in the order of the pipeline. */
 const STAGES: readonly SpaceStage[] = [
@@ -403,6 +407,7 @@ const NAMED: Readonly<Record<string, StrategyConfig>> = (() => {
  * - An infinite limit is a `bool` param `limit<Key>` and a conditional param. An option without a default is a `bool` param `set<Key>` and a conditional param.
  * - A list of other plans is one `bool` param `<key>:<source>` for each source, in the order of the sources.
  * - `portfolio` is not in the space. It is a selector over the routers.
+ * - Each option declares `supports: { shape: ["rect"] }`. So `spaceShapeKinds` gives `rect` only, and a draw for boards with circles gets no config.
  */
 export const routeSpace: StrategySpace = Object.freeze({
   schema: STRATEGY_SPACE_SCHEMA,

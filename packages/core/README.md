@@ -962,6 +962,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 - A router that does not read a stage has `null` there. The constraints of the space keep the other options out.
 - An infinite limit is a `bool` param `limit<Key>` and a conditional param. An option without a default is a `bool` param `set<Key>` and a conditional param.
 - A list of other plans, for example the `generators` of `select`, is one `bool` param `<key>:<source>` for each source.
+- Each option declares `supports: { shape: ["rect"] }`, because each router reads a node as its box. `spaceShapeKinds(routeSpace)` gives `rect`, and a draw with `shapes: ["circle"]` gives an error.
 - `ROUTE_SPACE_LEFT_OUT` gives each option that the space does not hold, with its reason. The router gets the default of that option.
 - `ROUTE_SPACE_MISFITS` gives each router of the table that is not a named point. The list is empty.
 - `configOfMember(name)` gives the point of a member of `MEMBER_FORMS`, or a reason. `routeConfig` of the point gives the routes of the member.
