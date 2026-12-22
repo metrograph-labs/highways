@@ -11,7 +11,7 @@ import {
   type Box,
   type Point,
 } from "../geom.ts";
-import { bootstrap } from "@mark1russell7/rigor-statistics";
+import { uStatisticInterval } from "@mark1russell7/rigor-statistics";
 import { rng } from "../fixtures.ts";
 import { Grid } from "../grid.ts";
 import { nodeIndex, type Graph, type Node, type Result } from "../model.ts";
@@ -247,7 +247,7 @@ export interface RoutePairCrossings {
   /** This value is true when the count is an estimate. The estimate comes from a sample of the routes, or `contact` comes from a sample of the pairs. */
   readonly estimated: boolean;
   /**
-   * The low end of the 95% interval of `pairs`, from a bootstrap over the sampled routes (BENCH-PAIRS-HEAP). It equals `pairs` when the count reads all routes.
+   * The low end of the 95% interval of `pairs`, from `uStatisticInterval` over the sampled routes (BENCH-PAIRS-HEAP). It equals `pairs` when the count reads all routes.
    * The interval does not include the error of a sample of the pairs in `contact`.
    */
   readonly low: number;
@@ -531,33 +531,42 @@ function contactPairCrossings({ xs, ys, paths }: SnappedPaths, totals?: Float64A
  * The count of a set of routes is the sum of the counts of its pairs. So above `options.maxPoints`, the count of a uniform sample of `m` routes
  * times `n (n - 1) / (m (m - 1))` is an estimate with no bias, for `n` routes.
  *
- * The interval comes from a bootstrap of the drawn routes. Each drawn route has the total of its pairs in the sample.
- * To first order, a change of the sum of the totals changes the count by the same value. The factor `sqrt(1 - m / n)` corrects for a sample with no route two times.
- * A small sample gives a narrow interval. For 8 of 40 routes, the interval holds the full count for 177 of 200 seeds, with a Wilson interval of 0.833 to 0.922.
+ * The interval is the method `tight` of `uStatisticInterval` of `@mark1russell7/rigor-statistics`. Its input is the total of the pairs of each drawn route in the sample.
+ * That method has no proof of its coverage. For 8 of 40 routes, the interval holds the full count for 192 of 200 seeds, with a Wilson interval of 0.923 to 0.980.
+ * When each total is the same, the function gives the wider method `conservative`, so a sample with no crossing does not claim a count of exactly 0.
  */
 export function routePairCrossings(routes: readonly { readonly points: readonly Point[] }[], options: RoutePairOptions = {}): RoutePairCrossings {
   const points = routes.reduce((sum, r) => sum + r.points.length, 0);
   const limit = options.maxPoints;
   if (limit !== undefined && points > limit && routes.length > 2) {
     const n = routes.length;
-    const m = Math.min(n, Math.max(2, Math.floor((n * limit) / points)));
+    const m = Math.min(n, Math.max(PAIR_MIN_SAMPLE, Math.floor((n * limit) / points)));
     const seed = options.seed ?? points;
     const totals = new Float64Array(m);
-    const part = countRoutePairs(sampleRoutes(routes, m, seed), totals);
+    const sample = sampleRoutes(routes, m, seed);
+    const part = countRoutePairs(sample, totals);
     const scale = (n * (n - 1)) / (m * (m - 1));
     const [proper, contact] = [Math.round(part.proper * scale), Math.round(part.contact * scale)];
     const pairs = proper + contact;
-    const all = totals.reduce((s, t) => s + t, 0);
-    const spread = Math.sqrt(1 - m / n) * scale;
-    const interval = bootstrap([...totals], (drawn) => pairs + spread * (drawn.reduce((s, t) => s + t, 0) - all), { runs: PAIR_RUNS, seed });
-    const [low, high] = [Math.max(0, Math.floor(interval.low)), Math.ceil(interval.high)];
+    const interval = uStatisticInterval([...totals], { order: 2, population: n, method: "tight", range: [0, mostCrossings(sample, totals)] });
+    const [low, high] = [Math.min(pairs, Math.floor(interval.low)), Math.max(pairs, Math.ceil(interval.high))];
     return { pairs, proper, contact, estimated: m < n || part.estimated, low, high, contactSampled: part.contactSampled };
   }
   return countRoutePairs(routes);
 }
 
-/** The bootstrap runs of the interval of a sampled pair count. */
-const PAIR_RUNS = 2_000;
+/** The least number of routes in a sample. The variance of a count over pairs needs one unit more than a pair has. */
+const PAIR_MIN_SAMPLE = 3;
+
+/**
+ * This function gives a limit for the crossings of two routes of the sample: the product of the two largest counts of legs.
+ * Two legs meet at one point or on one stretch, so a pair of legs gives one crossing or none.
+ * A sample of the pairs at shared vertices gives a weight to each read, so a total can be above this product. Then the largest mean of a total is the limit.
+ */
+function mostCrossings(sample: readonly { readonly points: readonly Point[] }[], totals: Float64Array): number {
+  const [first, second] = sample.map((r) => Math.max(1, r.points.length - 1)).sort((a, b) => b - a) as [number, number];
+  return Math.max(first * second, Math.ceil(totals.reduce((most, t) => Math.max(most, t), 0) / (sample.length - 1)));
+}
 
 /** This function counts the crossings between pairs of the routes, with no sample of the routes. With `totals`, it adds the crossings of each pair to its two routes. */
 function countRoutePairs(routes: readonly { readonly points: readonly Point[] }[], totals?: Float64Array): RoutePairCrossings {
