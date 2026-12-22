@@ -362,6 +362,8 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | Name | MEAS0 | Key | Unit | Better | Placement |
 |---|---|---|---|---|---|
 | `route.crossings` | R1 | `R1.crossings` | count | lower | yes |
+| `route.crossings.low` | R1 | `R1.low` | count, only for an estimate | lower | yes |
+| `route.crossings.high` | R1 | `R1.high` | count, only for an estimate | lower | yes |
 | `route.crossings.per-edge` | R1 | `R1.perEdge` | count for each edge | lower | yes |
 | `route.crossing-angle.mean` | R2 | `R2.angle` | 0 to 1 | higher | yes |
 | `route.crossing-angle.min` | R2 | `R2.min` | degrees | higher | yes |

@@ -1,11 +1,10 @@
 import { segmentsCross } from "@mark1russell7/layout-contract";
 import { center, dist, polylineLength, turns, type Point } from "../../geom.ts";
-import { rng } from "../../fixtures.ts";
-import { Grid } from "../../grid.ts";
 import { predicateSink } from "../../predicate-sink.ts";
 import { nodeIndex, resolvePorts, splitFrames, type Graph, type Route } from "../../model.ts";
 import { nearestSide, placePlug } from "../../plugs.ts";
 import { WayFinder } from "../../ways.ts";
+import { readCrossings, type CountCrossingsOptions } from "../crossings.ts";
 import { TOLERANCE } from "../properties.ts";
 import { quantile } from "./stats.ts";
 
@@ -104,9 +103,6 @@ export interface CrossingAngles {
   readonly min: number;
 }
 
-const EXACT_CROSSINGS = 20_000;
-const SAMPLE = 2_000;
-
 /** This function gives the angle between two segments, in degrees from 0 to 90. */
 export function crossingAngle(a: Point, b: Point, c: Point, d: Point): number {
   const ux = b.x - a.x;
@@ -120,35 +116,26 @@ export function crossingAngle(a: Point, b: Point, c: Point, d: Point): number {
 
 /**
  * This function measures the crossings of a set of segments and their angles (R1 and R2 of MEAS0).
- * It uses the grid and the sample of `countCrossings`. Above 20 000 segments, a seeded sample of 2 000 segments gives an estimate.
- * The cost is `n log n`.
+ * It uses the count of `readCrossings`. Thus it reads each crossing, or a seeded sample of 2 000 segments when the full count goes past its budget.
+ * The cost is `n log n` and the number of the crossings.
  */
-export function crossingAngles(segs: readonly DrawnSegment[]): CrossingAngles {
-  if (segs.length < 2) return { crossings: 0, estimated: false, mean: 1, min: 90 };
-  const len = segs.reduce((s, [a, b]) => s + dist(a, b), 0) / segs.length;
-  const grid = new Grid<number>(Math.max(20, len));
-  segs.forEach(([a, b], i) => grid.addSegment(i, a, b));
-  const exact = segs.length <= EXACT_CROSSINGS;
-  const R = rng(segs.length);
-  const pick = exact ? segs.map((_, i) => i) : Array.from({ length: SAMPLE }, () => Math.floor(R() * segs.length));
+export function crossingAngles(segs: readonly DrawnSegment[], options: CountCrossingsOptions = {}): CrossingAngles {
   let count = 0;
   let sum = 0;
   let min = 90;
-  for (const i of pick) {
-    const [a, b] = segs[i]!;
-    grid.querySegment(a, b, 0, (j) => {
-      if (exact && j <= i) return;
-      if (j === i) return;
-      const [c, d] = segs[j]!;
-      if (!segmentsCrossInside(a, b, c, d)) return;
+  const { crossings, method } = readCrossings(segs, options, {
+    cross: segmentsCrossInside,
+    begin: () => {
+      [count, sum, min] = [0, 0, 90];
+    },
+    read: (a, b, c, d) => {
       count++;
       const t = crossingAngle(a, b, c, d);
       sum += t;
       min = Math.min(min, t);
-    });
-  }
-  const crossings = exact ? count : Math.round((count * segs.length) / (2 * pick.length));
-  return { crossings, estimated: !exact, mean: count ? sum / count / 90 : 1, min: count ? min : 90 };
+    },
+  });
+  return { crossings, estimated: method === "sample", mean: count ? sum / count / 90 : 1, min };
 }
 
 /** This test is the test of `segmentsCross` of the home, so the count of `crossingAngles` is the count of `countCrossings`. The census has its own name here. */

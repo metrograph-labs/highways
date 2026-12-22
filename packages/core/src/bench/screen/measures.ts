@@ -79,6 +79,8 @@ const MIN_EFFECT_BY_UNIT: ReadonlyMap<string, MinEffectRule> = new Map(MIN_EFFEC
 const ESTIMATED_BY: Readonly<Record<string, string>> = {
   "R1.crossings": "R1.estimated",
   "R1.perEdge": "R1.estimated",
+  "R1.low": "R1.estimated",
+  "R1.high": "R1.estimated",
   "R1.pairs": "R1.pairsEstimated",
   "R1.pairsLow": "R1.pairsEstimated",
   "R1.pairsHigh": "R1.pairsEstimated",
@@ -92,6 +94,8 @@ const ROWS: readonly Row[] = [
   ["R1.crossings", "R1", "route.crossings", "count", "lower", true],
   ["R1.perEdge", "R1", "route.crossings.per-edge", "count for each edge", "lower", true],
   ["R1.estimated", "R1", "route.crossings.estimated", "0 or 1", "lower", true, "This value is 1 when the crossings come from a sample and not from a full count. A ratio across routers does not compare such a row with a full count."],
+  ["R1.low", "R1", "route.crossings.low", "count", "lower", true, "The low end of the 95% interval of `route.crossings`. It equals the count when the count reads each crossing."],
+  ["R1.high", "R1", "route.crossings.high", "count", "lower", true, "The high end of the 95% interval of `route.crossings`. It equals the count when the count reads each crossing."],
   ["R1.pairs", "R1", "route.crossings.pairs", "count", "lower", true, "The crossings between pairs of routes, including a shared vertex and a shared stretch that two routes leave on opposite sides. The partner of `route.crossings`: a bundle lowers the count of ink crossings by overlap."],
   ["R1.pairsEstimated", "R1", "route.crossings.pairs.estimated", "0 or 1", "lower", true, "This value is 1 when `route.crossings.pairs` has an estimate from a sample of the pairs of routes."],
   ["R1.pairsLow", "R1", "route.crossings.pairs.low", "count", "lower", true, "The low end of the 95% interval of `route.crossings.pairs`. It equals the count when the count reads all routes. The interval is too narrow when `route.crossings.pairs.contact-sampled` is 1."],

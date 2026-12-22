@@ -37,6 +37,9 @@ const genOf = (spec: GenSpec): Graph => {
   return g;
 };
 
+/** The page counts each crossing up to this number. Above it, the page shows an estimate with `≈`, because the full count takes more than some seconds. */
+const PAGE_BUDGET = 1_000_000;
+
 const now = (): number => performance.now();
 
 self.addEventListener("message", (event: MessageEvent<RouteRequest>) => {
@@ -55,7 +58,7 @@ self.addEventListener("message", (event: MessageEvent<RouteRequest>) => {
       ok: true,
       result,
       ms,
-      quality: measureQuality(graph, result),
+      quality: measureQuality(graph, result, { budget: PAGE_BUDGET }),
       violations: checkProperties(graph, result, 1000).length,
       ...(gen ? { graph: input } : {}),
       ...(pick.room ? { nodes: graph.nodes } : {}),

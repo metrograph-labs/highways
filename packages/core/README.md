@@ -985,7 +985,7 @@ The [note on the measures](https://github.com/metrograph-labs/highways/blob/main
 
 | Ids | Functions |
 |---|---|
-| R1, R2 | `crossingAngles`: the crossings and their angles |
+| R1, R2 | `crossingAngles`: the crossings and their angles. `countCrossings` stops its full count above `CROSSING_BUDGET` and then gives an estimate with its interval. |
 | R4, R5 | `totalTurn`, `detourSpread` |
 | R11 | `plugSpacing`: the gaps between the plugs of each side |
 | B1, B4 | `inkSaved`, `ambiguity` |

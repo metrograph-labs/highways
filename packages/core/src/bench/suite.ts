@@ -286,6 +286,8 @@ export function routeMeasures(graph: Graph, result: Result, row: BenchRow): Reco
     "R1.crossings": row.quality.crossings,
     "R1.perEdge": row.quality.crossings / m,
     "R1.estimated": row.quality.crossingsEstimated ? 1 : 0,
+    "R1.low": row.quality.crossingsLow ?? row.quality.crossings,
+    "R1.high": row.quality.crossingsHigh ?? row.quality.crossings,
     "R1.pairs": pairs.pairs,
     "R1.pairsEstimated": pairs.estimated ? 1 : 0,
     "R1.pairsLow": pairs.low,
