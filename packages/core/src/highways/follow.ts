@@ -2,9 +2,7 @@ import { center, dist, pointBoxDistance, type Point } from "../geom.ts";
 import { fixedPortPoint, nodeIndex, outerGraph, type Edge, type End, type Graph, type Node, type Result, type Route, type SharedRun } from "../model.ts";
 import { placePlug } from "../plugs.ts";
 import { wayOfEnds } from "../plugs/open.ts";
-import type { RunOrder } from "../segments.ts";
-import { orderShared } from "../lane-order.ts";
-import { RouteTails } from "../lane-tails.ts";
+import { orderLanes, type RunOrder } from "../segments.ts";
 import { withLaneRoom } from "../lane-room.ts";
 import { joinNote, markRoute } from "../through.ts";
 import { WayFinder, type WayOptions } from "../ways.ts";
@@ -264,8 +262,6 @@ export class Follower {
   /** This method gives the runs. A run is a stretch of a spine with the same two edges or more on it, up to the stop where the edges change. */
   #runsOf(plan: HighwayPlan, lines: readonly Stops[], routes: readonly Route[]): SharedRun[] {
     const routeOf = new Map(routes.map((r) => [r.edge, r]));
-    // The runs of the plan share one reverse of each route.
-    const tails = new RouteTails(routes);
     const runs: SharedRun[] = [];
     plan.highways.forEach((h, hi) => {
       const stops = lines[hi]!;
@@ -285,7 +281,6 @@ export class Follower {
         const edges = this.#laneOrder(
           points,
           users.map((id) => routeOf.get(id)!),
-          tails,
         );
         if (edges === undefined) continue;
         runs.push({ id: `r${runs.length}`, key: h.key, points, edges: plan.laneRule === undefined ? [...edges] : ruleLanes(plan.laneRule, h, edges) });
@@ -296,7 +291,7 @@ export class Follower {
   }
 
   /** This method gives the lane order of the routes that hold the points of a run, or `undefined` when fewer than two routes hold them. It keeps the order for the next plans. */
-  #laneOrder(points: readonly Point[], users: readonly Route[], tails: RouteTails): readonly string[] | undefined {
+  #laneOrder(points: readonly Point[], users: readonly Route[]): readonly string[] | undefined {
     const key = `${points.map((p) => `${p.x},${p.y}`).join(";")}|${users.map((r) => this.#serials.get(r)).join(",")}`;
     const kept = this.#runs.get(key);
     if (kept !== undefined) {
@@ -306,7 +301,7 @@ export class Follower {
     }
     const from = workCounts();
     const mine = users.filter((r) => holds(r.points, points));
-    const edges = mine.length < 2 ? undefined : orderShared(points, mine, this.#options.laneOrder ?? "bundle", tails);
+    const edges = mine.length < 2 ? undefined : orderLanes(points, mine, this.#options.laneOrder ?? "bundle");
     this.ordered++;
     this.#runs.set(key, { ...(edges === undefined ? {} : { edges }), work: workFrom(from), used: this.#plans });
     return edges;

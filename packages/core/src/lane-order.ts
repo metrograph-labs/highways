@@ -53,16 +53,15 @@ export function findRun(p: readonly Point[], part: readonly Point[], from: numbe
 /**
  * This function places the routes on the run `run`. A route holds the points of the run in a row, in either direction.
  * The list `lost` holds the edges of the routes that do not hold the run, in the order of `routes`.
- * With `tails`, the runs of one result share one reverse of each route. Without it, each run makes its own copies: 4 GB on the dense board of the heap gate.
  */
-export function placeRoutes(run: readonly Point[], routes: readonly Route[], tails?: Pick<RouteTails, "reverse">): { readonly placed: PlacedRoute[]; readonly lost: string[] } {
+export function placeRoutes(run: readonly Point[], routes: readonly Route[]): { readonly placed: PlacedRoute[]; readonly lost: string[] } {
   const placed: PlacedRoute[] = [];
   const lost: string[] = [];
   for (const r of routes) {
     let at = findRun(r.points, run, 0);
     if (at >= 0) placed.push({ edge: r.edge, p: r.points, s: at, e: at + run.length - 1, reversed: false, route: r });
     else {
-      const p = tails?.reverse(r) ?? [...r.points].reverse();
+      const p = [...r.points].reverse();
       at = findRun(p, run, 0);
       if (at >= 0) placed.push({ edge: r.edge, p, s: at, e: at + run.length - 1, reversed: true, route: r });
       else lost.push(r.edge);
@@ -87,7 +86,7 @@ export function placeKnown(run: readonly Point[], routes: readonly Route[], plac
       placed.push({ edge: r.edge, p: reversed ? tails.reverse(r) : r.points, s: at, e: at + run.length - 1, reversed, route: r });
       return;
     }
-    const slow = placeRoutes(run, [r], tails);
+    const slow = placeRoutes(run, [r]);
     placed.push(...slow.placed);
     lost.push(...slow.lost);
   });
@@ -315,15 +314,6 @@ export function orderPlaced(placed: readonly PlacedRoute[], order: "run" | "bund
   const start = order === "run" ? placed : [...placed].sort(byEdge);
   if (observer !== undefined || !tails?.pays(start.length)) return orderRun(start, order === "run" ? byRun : byBundle);
   return mergeSort(start.map((_, i) => i), laneRelation(start, order, tails)).map((i) => start[i]!);
-}
-
-/**
- * This function gives the lane order of the edges on the run `run`. It is `orderLanes` of `segments.ts`, with a table for the runs of one result.
- * The function reads only the reverses of the table, so the sort walks the common points of two lanes.
- */
-export function orderShared(run: readonly Point[], routes: readonly Route[], order: "run" | "bundle", tails?: Pick<RouteTails, "reverse">): string[] {
-  const { placed, lost } = placeRoutes(run, routes, tails);
-  return [...orderPlaced(placed, order).map((x) => x.edge), ...lost.sort()];
 }
 
 /**

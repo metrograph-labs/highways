@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { checkProperties } from "../bench/properties.ts";
 import type { Box, Point } from "../geom.ts";
 import type { Graph } from "../model.ts";
@@ -112,30 +112,5 @@ describe("follow", () => {
 
   it("gives the same routes two times", () => {
     expect(follow(lanes, plan)).toEqual(follow(lanes, plan));
-  });
-});
-
-describe("the memory of the runs", () => {
-  it("copies a route in reverse one time at most, also when the route is on many runs", () => {
-    // The edge "c" goes against the spine. The other two edges start and end at different places, so "c" is on three runs.
-    const many: HighwayPlan = {
-      highways: [{ id: "h0", key: "k", spine, lanes: ["a", "c", "b"], members: [memberAt(spine, "a", 0, 1.5), memberAt(spine, "c", 2, 0), memberAt(spine, "b", 0.5, 2)] }],
-    };
-    const copies: string[] = [];
-    const reverse = Array.prototype.reverse;
-    const spy = vi.spyOn(Array.prototype, "reverse").mockImplementation(function (this: unknown[]) {
-      const out = reverse.call(this) as unknown[];
-      copies.push(JSON.stringify(out));
-      return out;
-    });
-    let result;
-    try {
-      result = follow(lanes, many);
-    } finally {
-      spy.mockRestore();
-    }
-    const c = result.routes.find((r) => r.edge === "c")!;
-    expect(result.runs!.filter((r) => r.edges.includes("c")).length).toBe(3);
-    expect(copies.filter((p) => p === JSON.stringify([...c.points].reverse())).length).toBe(1);
   });
 });
