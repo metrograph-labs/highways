@@ -12,7 +12,7 @@
     "log",
     "pow"
   ],
-  "total": 219,
+  "total": 220,
   "files": {
     "packages/core/src/bench/curves.ts": 16,
     "packages/core/src/bench/measures/bundles.ts": 1,
@@ -78,6 +78,7 @@
     "packages/core/src/routers/trunks.ts": 2,
     "packages/core/src/segments.ts": 2,
     "packages/core/src/whole/moats/index.ts": 1,
+    "packages/site/src/objective.ts": 1,
     "packages/site/src/outlines.ts": 3,
     "packages/site/src/view.ts": 6
   }

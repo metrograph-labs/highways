@@ -1,6 +1,8 @@
 // The atlas page (SOLVED-ATLAS). The build gives all its data from the committed records, so the page reads no network.
 import data from "virtual:atlas";
 import { addDays, NO_BOUND, SOLVED_DAYS, STATES, type AtlasRegion, type RegionEntry, type RegionState } from "./atlas-data.ts";
+import { changesOf, ranksOf, searchOf, settingText, tunedCount, type ObjectiveChoice } from "./objective.ts";
+import { objectiveControl } from "./objective-control.ts";
 import { ageText } from "./results-data.ts";
 import { cardId } from "./strategies-data.ts";
 import { escapeAttribute as esc } from "@mark1russell7/text";
@@ -221,6 +223,36 @@ function source(): void {
   $("source").innerHTML = `<p>${text}</p>${missing}`;
 }
 
+// The order of the strategies of each step under the chosen objective. With no objective, the section asks for one.
+function orders(choice: ObjectiveChoice): void {
+  const { objective, target } = choice;
+  if (objective === undefined) {
+    $("order-summary").textContent = "Pick what comes first to see the order.";
+    $("orders").innerHTML = "";
+    return;
+  }
+  const ranks = [...ranksOf(data.tune, choice)];
+  const cards = new Set(data.tune.cards);
+  // A strategy with no screen has no card, so its name is not a link.
+  const nameOf = (step: string, name: string): string => (cards.has(`${step}/${name}`) ? `<a href="strategies.html${esc(searchOf(choice))}#${esc(cardId(step, name))}"><code>${esc(name)}</code></a>` : `<code>${esc(name)}</code> <small>no screen</small>`);
+  const steps = [...data.tune.steps].sort((a, b) => stepRank(a.step) - stepRank(b.step) || byNatural(a.step, b.step));
+  $("order-summary").textContent = `${ranks.length} strategies of ${steps.length} steps, ${objective.label.toLowerCase()}${target === undefined ? "" : `, with a target gap of ${target} units`}. ${tunedCount(data.tune, choice)} are at a setting that is not their defaults.`;
+  $("orders").innerHTML = steps
+    .map((step, i) => {
+      const rows = ranks.filter(([key]) => key.startsWith(`${step.step}/`)).map(([, r]) => r);
+      const head = changesOf(rows[0]!, objective).map((c) => `<th scope="col">${esc(c.label)}</th>`).join("");
+      const body = rows
+        .map(
+          (r) =>
+            `<tr><td>${r.place}</td><th scope="row">${nameOf(step.step, r.name)}${r.through ? " <small>more routes through a box</small>" : ""}</th><td><code>${esc(settingText(r.options))}</code></td>${changesOf(r, objective).map((c) => `<td>${esc(c.text)}</td>`).join("")}</tr>`,
+        )
+        .join("");
+      const missing = step.noRead.length === 0 ? "" : `<p class="hint">No full read: ${step.noRead.map((n) => `<code>${esc(n)}</code>`).join(", ")}.</p>`;
+      return `<details${i === 0 ? " open" : ""}><summary><code>${esc(step.step)}</code>: ${rows.length} strategies on ${step.inputs} boards, against <code>${esc(step.reference)}</code></summary><div class="table-wrap scroll-cue" tabindex="0" aria-label="${esc(`The order of the step ${step.step}`)}"><table class="atl-order"><thead><tr><th scope="col">Place</th><th scope="col">Strategy</th><th scope="col">Setting</th>${head}</tr></thead><tbody>${body}</tbody></table></div>${missing}</details>`;
+    })
+    .join("");
+}
+
 function draw(): void {
   controls();
   grids();
@@ -228,5 +260,6 @@ function draw(): void {
 
 tiles();
 draw();
+orders(objectiveControl($("objective"), orders));
 age();
 source();

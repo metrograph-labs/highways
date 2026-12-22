@@ -1,5 +1,7 @@
 // The strategies page (STRATEGY-CARDS). The build gives all its data from the registry and the committed files, so the page reads no network.
 import data from "virtual:strategies";
+import { changesOf, orderCards, ranksOf, searchOf, settingText, tunedCount, type ObjectiveChoice } from "./objective.ts";
+import { objectiveControl } from "./objective-control.ts";
 import type { VerdictLabel } from "./results-data.ts";
 import { cardId, guaranteeText, STATUSES, SWEEPS_LINE, type CardIdea, type CardStatus, type StrategyCard } from "./strategies-data.ts";
 import { escapeAttribute as esc } from "@mark1russell7/text";
@@ -22,6 +24,10 @@ const CLS: Readonly<Record<VerdictLabel, string>> = { better: "lab-better", wors
 const STATUS_TEXT = Object.fromEntries(STATUSES.map((s) => [s.id, s.text])) as Record<CardStatus, string>;
 
 const state = { step: "all", statuses: new Set<CardStatus>(STATUSES.map((s) => s.id)), find: "" };
+let choice: ObjectiveChoice = {};
+let ranks = ranksOf(data.tune, choice);
+/** The reference strategy of each step with a record. */
+const REFERENCES = new Map(data.tune.steps.map((s) => [s.step, s] as const));
 
 // The tiles at the top: the cards of each step.
 function tiles(): void {
@@ -117,11 +123,22 @@ function benchPart(c: StrategyCard): string {
   return `<p class="sc-bench">Bench: median ${c.bench.medianMs} ms over ${c.bench.fixtures} fixtures.${ratio}</p>`;
 }
 
+/** This function gives the rank of a card under the chosen objective. The rank has its place, its best setting and its changes against the reference. */
+function rankPart(c: StrategyCard): string {
+  if (choice.objective === undefined) return "";
+  const step = REFERENCES.get(c.step);
+  const rank = ranks.get(`${c.step}/${c.name}`);
+  if (step === undefined || rank === undefined) return `<p class="sc-rank sc-none">No rank under this objective: ${step === undefined ? "the step has no sweep record" : "the sweep has no full read of this strategy"}.</p>`;
+  const changes = changesOf(rank, choice.objective).map((x) => `${esc(x.label)} ${esc(x.text)}`).join(", ");
+  return `<div class="sc-rank"><p><strong>${rank.place} of ${rank.of}</strong> with <code>${esc(settingText(rank.options))}</code></p><p>Against <code>${esc(step.reference)}</code>: ${changes}.${rank.through ? " More routes go through a box, so it comes last." : ""}</p></div>`;
+}
+
 /** This function gives one card. */
 function card(c: StrategyCard): string {
   const verdictLink = c.sets.length > 0 ? ` <a href="results.html#verdicts">The verdict grid</a>.` : "";
   return `<article class="sc-card panel" id="${esc(cardId(c.step, c.name))}">
     <header><h3><code>${esc(c.name)}</code></h3><p class="sc-tags"><span class="sc-step">${esc(c.step)}</span> <span class="sc-status sc-st-${c.status}">${esc(STATUS_TEXT[c.status])}</span></p></header>
+    ${rankPart(c)}
     <p>${code(c.describe)}</p>
     ${ideasPart(c)}
     <h4>Options</h4>${optionsPart(c)}
@@ -133,9 +150,9 @@ function card(c: StrategyCard): string {
 }
 
 function grid(): void {
-  const cards = data.cards.filter(shown);
+  const cards = orderCards(data.cards.filter(shown), ranks);
   const counts = STATUSES.map((s) => `${cards.filter((c) => c.status === s.id).length} ${esc(s.text)}`).join(", ");
-  $("summary").textContent = `${cards.length} of ${data.cards.length} cards: ${counts}.`;
+  $("summary").textContent = `${cards.length} of ${data.cards.length} cards: ${counts}.${choice.objective === undefined ? "" : ` In each step, the best strategy under "${choice.objective.label}" comes first. ${tunedCount(data.tune, choice)} strategies are at a setting that is not their defaults.`}`;
   $("grid").innerHTML = cards.length === 0 ? "<p>No card fits these filters.</p>" : cards.map(card).join("");
 }
 
@@ -159,8 +176,15 @@ function target(): void {
 }
 
 $("sources").innerHTML = `The verdicts come from the snapshots of <code>docs/research/verdicts</code>. The times come from the run <a href="${REPO}/actions/runs/${data.bench.run ?? ""}">${data.bench.run ?? "-"}</a> of the workflow <code>Bench</code> on ${esc(data.bench.date ?? "-")}.`;
+function pick(next: ObjectiveChoice): void {
+  choice = next;
+  ranks = ranksOf(data.tune, next);
+  $<HTMLAnchorElement>("atlas-link").href = `atlas.html${searchOf(next)}#order`;
+  grid();
+}
+
 tiles();
 controls();
-grid();
+pick(objectiveControl($("objective"), pick));
 target();
 addEventListener("hashchange", target);
