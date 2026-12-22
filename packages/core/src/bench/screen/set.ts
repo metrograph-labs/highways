@@ -171,7 +171,7 @@ export const SCREEN_V3: ScreenSet = {
 /**
  * This function gives the power of the sign test over a count of families at a level (0.05 by default).
  * The power is the least count of families on one side that passes.
- * A family set without ties and with that count or more on one side passes the two-sided exact sign test, with the p below the level.
+ * A family set without ties, and with that count or more on one side, passes the two-sided exact sign test. Its p is below the level.
  * The function gives `undefined` when no count passes, for example for 5 families or fewer at the level 0.05.
  */
 export { signTestPower } from "@mark1russell7/rigor-statistics";

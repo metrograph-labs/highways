@@ -96,13 +96,13 @@ function spearman(a: readonly number[], b: readonly number[]): number {
 }
 
 /** This function gives the quantile `q` of the finite values, or `NaN` for no value. */
-function quantile(xs: readonly number[], q: number): number {
+function finiteQuantile(xs: readonly number[], q: number): number {
   const s = xs.filter(Number.isFinite);
   return s.length === 0 ? NaN : homeQuantile(s, q);
 }
 
 /** This function gives the Holm-adjusted p values, in the order of the input. */
-const holm = (ps: readonly number[]): number[] => homeHolm(ps).map((h) => h.adjusted);
+const holmAdjusted = (ps: readonly number[]): number[] => homeHolm(ps).map((h) => h.adjusted);
 
 /** The options of one variant of the score: the default options with other weights. */
 type Variant = { readonly name: string; readonly options: Readonly<SearchOptions> };
@@ -288,14 +288,14 @@ for (const v of VARIANTS)
   for (const m of MEASURES) {
     const rs = byVariant.get(v.name)!.map((r) => correlation(r, m, (p) => p.score));
     const ok = rs.filter(Number.isFinite);
-    report.push(`| ${v.name} | ${m} | ${f(quantile(ok, 0.5))} | ${f(quantile(ok, 0.1))} | ${f(quantile(ok, 0.9))} | ${pct(ok.filter((x) => x > 0.3).length / Math.max(1, ok.length))} | ${pct(ok.filter((x) => x < 0).length / Math.max(1, ok.length))} | ${rs.length - ok.length} |`);
+    report.push(`| ${v.name} | ${m} | ${f(finiteQuantile(ok, 0.5))} | ${f(finiteQuantile(ok, 0.1))} | ${f(finiteQuantile(ok, 0.9))} | ${pct(ok.filter((x) => x > 0.3).length / Math.max(1, ok.length))} | ${pct(ok.filter((x) => x < 0).length / Math.max(1, ok.length))} | ${rs.length - ok.length} |`);
   }
 // The split of the score (SEARCH-CROSS): the median ρ of each term of each variant. A term with the weight 0 has no spread and gives "-".
 report.push("", "### The median ρ of each term of the score, for each variant", "", `| Variant | Term | ${MEASURES.join(" | ")} |`, `|---|---|${MEASURES.map(() => "---:").join("|")}|`);
 for (const v of VARIANTS)
   for (const t of TERMS) {
     const rs = byVariant.get(v.name)!;
-    const row = MEASURES.map((m) => quantile(rs.map((r) => correlation(r, m, (p) => p.terms[t])), 0.5));
+    const row = MEASURES.map((m) => finiteQuantile(rs.map((r) => correlation(r, m, (p) => p.terms[t])), 0.5));
     if (row.some(Number.isFinite)) report.push(`| ${v.name} | ${t} | ${row.map((x) => f(x)).join(" | ")} |`);
   }
 // The parts of B1: a lower drawn ink and a greater length both raise B1 = 1 - drawn / length. The sign of each part is turned, so a positive ρ follows the measure.
@@ -318,8 +318,8 @@ for (const v of VARIANTS) {
       }
     }
   const share = up > 0 ? `${worse} of ${up} (${pct(worse / up)})` : "-";
-  report.push(`| ${v.name} | drawn | ${MEASURES.map((m) => f(quantile(rs.map((r) => correlation(r, m, (p) => -(p.parts?.drawn ?? NaN))), 0.5))).join(" | ")} | ${share} |`);
-  report.push(`| ${v.name} | length | ${MEASURES.map((m) => f(quantile(rs.map((r) => correlation(r, m, (p) => p.parts?.length ?? NaN)), 0.5))).join(" | ")} | |`);
+  report.push(`| ${v.name} | drawn | ${MEASURES.map((m) => f(finiteQuantile(rs.map((r) => correlation(r, m, (p) => -(p.parts?.drawn ?? NaN))), 0.5))).join(" | ")} | ${share} |`);
+  report.push(`| ${v.name} | length | ${MEASURES.map((m) => f(finiteQuantile(rs.map((r) => correlation(r, m, (p) => p.parts?.length ?? NaN)), 0.5))).join(" | ")} | |`);
 }
 // The work of each opt-in term (SEARCH-CROSS step 2), next to the median ρ of the score of the variant.
 report.push("", "### The work of each opt-in term of the score, next to the median ρ of the score", "");
@@ -327,15 +327,15 @@ report.push("The calls and the steps are the medians over the runs. A step is on
 report.push(`| Variant | ${MEASURES.map((m) => `ρ ${m}`).join(" | ")} | ${WORK_TERMS.map((t) => `${t} calls | ${t} steps`).join(" | ")} |`, `|---|${MEASURES.map(() => "---:").join("|")}|${WORK_TERMS.map(() => "---:|---:").join("|")}|`);
 for (const v of VARIANTS) {
   const rs = byVariant.get(v.name)!;
-  const rho = MEASURES.map((m) => f(quantile(rs.map((r) => correlation(r, m, (p) => p.score)), 0.5)));
+  const rho = MEASURES.map((m) => f(finiteQuantile(rs.map((r) => correlation(r, m, (p) => p.score)), 0.5)));
   const runs = rs.flatMap((r) => r.runs);
-  const cells = WORK_TERMS.map((t) => `${f(quantile(runs.map((x) => x.terms?.[t]?.calls ?? 0), 0.5), 0)} | ${f(quantile(runs.map((x) => x.terms?.[t]?.steps ?? 0), 0.5), 0)}`);
+  const cells = WORK_TERMS.map((t) => `${f(finiteQuantile(runs.map((x) => x.terms?.[t]?.calls ?? 0), 0.5), 0)} | ${f(finiteQuantile(runs.map((x) => x.terms?.[t]?.steps ?? 0), 0.5), 0)}`);
   report.push(`| ${v.name} | ${rho.join(" | ")} | ${cells.join(" | ")} |`);
 }
 report.push("", "### The median ρ of the score of the default for each family", "", `| Family | Inputs | ${MEASURES.join(" | ")} |`, `|---|---:|${MEASURES.map(() => "---:").join("|")}|`);
 for (const fam of [...new Set(base.map((r) => r.family))]) {
   const rs = base.filter((r) => r.family === fam);
-  report.push(`| ${fam} | ${rs.length} | ${MEASURES.map((m) => f(quantile(rs.map((r) => correlation(r, m, (p) => p.score)), 0.5))).join(" | ")} |`);
+  report.push(`| ${fam} | ${rs.length} | ${MEASURES.map((m) => f(finiteQuantile(rs.map((r) => correlation(r, m, (p) => p.score)), 0.5))).join(" | ")} |`);
 }
 
 // Part 2: each variant and the start plan against the default. The start plan does not depend on the seed. Holm runs over all the tests of the table.
@@ -345,14 +345,14 @@ for (const v of VARIANTS.slice(1)) {
   const own = new Map(byVariant.get(v.name)!.map((r) => [r.id, r] as const));
   for (const m of MEASURES) tests.push(compare(v.name, m, base.map((r) => [bestValues(own.get(r.id)!, m), bestValues(r, m)] as const)));
 }
-const adjusted = holm(tests.map((t) => t.p));
+const adjusted = holmAdjusted(tests.map((t) => t.p));
 report.push("", "### Part 2: each variant against the default", "");
 report.push("A gain is a mean over the seeds lower than the mean of the default by more than 2 sd (the larger sd). The effect is the ratio of the means, lower is better.", "");
 report.push("| Against the default | Measure | Gains | Drops | Within the floor | Effect median | p10 | p90 | Sign p | Holm p |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|");
-tests.forEach((t, i) => report.push(`| ${t.label} | ${t.m} | ${t.gains} | ${t.drops} | ${t.within} | ${f(quantile(t.effects, 0.5))} | ${f(quantile(t.effects, 0.1))} | ${f(quantile(t.effects, 0.9))} | ${f(t.p, 4)} | ${f(adjusted[i]!, 4)} |`));
+tests.forEach((t, i) => report.push(`| ${t.label} | ${t.m} | ${t.gains} | ${t.drops} | ${t.within} | ${f(finiteQuantile(t.effects, 0.5))} | ${f(finiteQuantile(t.effects, 0.1))} | ${f(finiteQuantile(t.effects, 0.9))} | ${f(t.p, 4)} | ${f(adjusted[i]!, 4)} |`));
 report.push("", "### The time of one run, with the bench measures of each plan", "", "These times hold the measures of the plans, so they are not a comparison. Part 3 compares the times.", "", "| Variant | Median ms |", "|---|---:|");
 for (const v of VARIANTS) {
-  const ms = quantile(byVariant.get(v.name)!.flatMap((r) => r.runs.map((x) => x.ms)), 0.5);
+  const ms = finiteQuantile(byVariant.get(v.name)!.flatMap((r) => r.runs.map((x) => x.ms)), 0.5);
   report.push(`| ${v.name} | ${f(ms, 1)} |`);
 }
 // Part 3: the variants on each input, with the A/A arm of the default (MEASURE-ISOLATE). Each variant, each input and each round gets its own fresh process.

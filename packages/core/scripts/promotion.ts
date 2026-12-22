@@ -94,7 +94,7 @@ function pairs(records: readonly Rec[]): Pair[] {
 }
 
 const medianOrNaN = (xs: readonly number[]): number => (xs.length === 0 ? NaN : homeMedian(xs));
-const quantile = (xs: readonly number[], q: number): number => (xs.length === 0 ? NaN : homeQuantile(xs, q, "nearest-rank"));
+const quantileOrNaN = (xs: readonly number[], q: number): number => (xs.length === 0 ? NaN : homeQuantile(xs, q, "nearest-rank"));
 
 /** This function gives the worse-ratio of a measure on a pair, with the floor rule. A ratio above 1 is worse. `undefined` tells that a value is missing. */
 function ratio(m: MeasureInfo, p: Pair): number | undefined {
@@ -127,11 +127,11 @@ function bootstrap(xs: readonly number[], seed = 1): { lo: number; hi: number } 
     meds.push(medianOrNaN(sample));
   }
   const a = (1 - P.bootstrapLevel) / 2;
-  return { lo: quantile(meds, a), hi: quantile(meds, 1 - a) };
+  return { lo: quantileOrNaN(meds, a), hi: quantileOrNaN(meds, 1 - a) };
 }
 
 /** This function gives the Holm-adjusted p of each p, in the order of the input. */
-const holm = (ps: readonly number[]): number[] => homeHolm(ps).map((h) => h.adjusted);
+const holmAdjusted = (ps: readonly number[]): number[] => homeHolm(ps).map((h) => h.adjusted);
 
 interface GuardRow {
   readonly key: string;
@@ -192,7 +192,7 @@ function winTest(ps: readonly Pair[], reading: "literal" | "exercised"): WinTest
     }
     return { m, rs, wins, losses, p: signTest(wins, losses) };
   }).filter((x) => x.rs.length > 0);
-  const adjusted = holm(raw.map((x) => x.p));
+  const adjusted = holmAdjusted(raw.map((x) => x.p));
   const gain = raw
     .map((x, i): GainRow | undefined => {
       const med = medianOrNaN(x.rs);
@@ -240,7 +240,7 @@ function verdicts(records: readonly Rec[]): VerdictRow[] {
     writeGateLine(droppedLine(recs, kept, m.name, `Promotion ${candidate} on ${m.name}`), { log: (l) => console.error(l) });
     return { m, result: verdict(kept, { by: "family", family: (r) => familyOf(r.input), measure: { id: m.name, direction: compareSpec(m).direction }, a: baseline, b: candidate, tie: m.minEffect ?? 0, level: P.level, runs: 2000 }) };
   });
-  const adjusted = holm(rows.map((r) => r.result.permutation.p));
+  const adjusted = holmAdjusted(rows.map((r) => r.result.permutation.p));
   const measured = new Map(
     rows.map((r, i): [string, VerdictRow] => {
       const res = r.result;
