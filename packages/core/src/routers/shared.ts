@@ -1,7 +1,7 @@
 import { center, dist, type Point } from "../geom.ts";
 import { nodeIndex, outerGraph, type Edge, type Graph, type GroupRule, type Node, type Result, type Route, type Router, type SharedRun } from "../model.ts";
 import { channelWidth } from "../channels.ts";
-import { orderKnown, orderRun, type RunPlace } from "../lane-order.ts";
+import { orderKnown, orderRun, runPlace, type RunPlace } from "../lane-order.ts";
 import { RouteTails } from "../lane-tails.ts";
 import { stretchLaneOrders, type LaneStretchOrder } from "../lane-orders/stretch/index.ts";
 import { byText } from "../compare.ts";
@@ -433,7 +433,7 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
         }
         append([w.pt.point]);
         points.set(w.edge.id, out);
-        for (const { run, from, reversed } of spots) run.places.push({ at: reversed ? out.length - from - run.points.length : from, reversed });
+        for (const { run, from, reversed } of spots) run.places.push(runPlace(reversed ? out.length - from - run.points.length : from, reversed));
       }
 
       const routes: Route[] = [];

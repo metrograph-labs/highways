@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeFixture, rng } from "./fixtures.ts";
 import type { Point } from "./geom.ts";
-import { byBundle, byRun, laneRelation, mergeSort, observeLanes, placeKnown, placeRoutes, type PlacedRoute, type RunPlace } from "./lane-order.ts";
+import { byBundle, byRun, laneRelation, mergeSort, observeLanes, placeKnown, placeRoutes, runPlace, type PlacedRoute, type RunPlace } from "./lane-order.ts";
 import { RouteTails } from "./lane-tails.ts";
 import type { Route } from "./model.ts";
 import { sharedRouter } from "./routers/shared.ts";
@@ -39,7 +39,7 @@ function routesThrough(r: () => number, count: number): { readonly routes: Route
     const p = [...before, ...RUN, ...after];
     const reversed = r() < 0.5;
     routes.push({ edge: `e${i}`, points: reversed ? [...p].reverse() : p });
-    places.push({ at: before.length, reversed });
+    places.push(runPlace(before.length, reversed));
   }
   return { routes, places };
 }
@@ -64,6 +64,25 @@ describe("RouteTails", () => {
             }
     }
     expect(long).toBeGreaterThan(1000);
+  });
+
+  it("gives the count for long routes, with pieces of 512 points and a large table of names", () => {
+    const main = Array.from({ length: 1500 }, (_, i) => ({ x: 10 * i, y: 0 }));
+    // Each route holds the points of `main`, with one other point at `cut`.
+    const cuts = [1, 700, 1000, 1499];
+    const routes = cuts.map((cut, k): Route => ({ edge: `e${k}`, points: main.map((p, i) => (i === cut ? { x: p.x, y: k + 1 } : p)) }));
+    const tails = new RouteTails(routes);
+    for (const from of [0, 1, 2, 63, 188, 701, 987, 1001, 1492, 1500])
+      routes.forEach((a, j) =>
+        routes.forEach((b, k) => {
+          const parts = j === k ? [] : [cuts[j]!, cuts[k]!].filter((c) => c >= from);
+          const want = Math.min(1500, ...parts) - from;
+          expect(tails.common(tails.place(a, from, false), tails.place(b, from, false))).toBe(want);
+          // In reverse, the place `1500 - from` holds the point `from - 1`, so the walk goes down to a cut.
+          const back = j === k ? [] : [cuts[j]!, cuts[k]!].filter((c) => c < from);
+          expect(tails.common(tails.place(a, 1500 - from, true), tails.place(b, 1500 - from, true))).toBe(from - 1 - Math.max(-1, ...back));
+        }),
+      );
   });
 
   it("tells a route that comes back to a point, and a route that is not in the table", () => {
@@ -130,11 +149,11 @@ describe("placeKnown", () => {
       const lost: Route = { edge: "lost", points: [RUN[0]!, RUN[2]!] };
       const twice: Route = { edge: "twice", points: [...RUN, { x: 100, y: 40 }, { x: 0, y: 40 }, ...RUN] };
       const all = [...routes, lost, twice];
-      const known = [...places, { at: 0, reversed: false }, { at: 5, reversed: false }];
+      const known = [...places, runPlace(0, false), runPlace(5, false)];
       const tails = new RouteTails(all);
       const want = placeRoutes(RUN, all);
       expect(placeKnown(RUN, all, known, tails)).toEqual(want);
-      expect(placeKnown(RUN, all, known.map((x) => ({ at: x.at + 1, reversed: !x.reversed })), tails)).toEqual(want);
+      expect(placeKnown(RUN, all, known.map((x) => runPlace((x >> 1) + 1, x % 2 === 0)), tails)).toEqual(want);
     }
   });
 });
