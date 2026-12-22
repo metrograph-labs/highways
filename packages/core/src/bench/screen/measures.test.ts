@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { activeMeasures, guardMeasure, measureByKey, MEASURES } from "./measures.ts";
 import { GAP_CAPS, passesQ95, Q95_FLOOR } from "./gap.ts";
 import { screen } from "./screen.ts";
-import { SCREEN_V1 } from "./set.ts";
+import { SCREEN_V1, screenInputs } from "./set.ts";
 
 /** This function gives a set with the first `n` families of `screen-v1`. */
 const small = (n: number): typeof SCREEN_V1 => ({ ...SCREEN_V1, families: SCREEN_V1.families.slice(0, n) });
@@ -26,8 +26,10 @@ describe("the inactive measures", () => {
     expect(guardMeasure("R1.crossings")).toBe(measureByKey("R1.crossings"));
   });
 
-  it("marks each rule count of the curves, because it is 0 on each record of the built-in curves", async () => {
-    const { records } = await screen("curve", [], { set: small(2) });
+  // One test for each input of the two families, so that each input has the time limit of a test for itself.
+  it.each(screenInputs(small(2)))("marks each rule count of the curves, because it is 0 on each record of the built-in curves: $id", async (input) => {
+    const { records } = await screen("curve", [], { set: small(2), inputs: [input] });
+    expect(records.length).toBeGreaterThan(0);
     const names = MEASURES.filter((m) => m.name.startsWith("route.curve.rule."));
     expect(names.length).toBeGreaterThan(0);
     for (const m of names) {
