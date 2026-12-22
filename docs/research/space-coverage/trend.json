@@ -26,5 +26,13 @@
     "cells": 129240,
     "fitted": 1077,
     "value": 0.008333333333333333
+  },
+  {
+    "date": "2026-12-22",
+    "core": "0.20.0",
+    "cells": 129720,
+    "fitted": 1077,
+    "value": 0.008302497687326549,
+    "reason": "Two new options of the routers, `trueShapes` and `hubTest`, add cells with no fit. No fit went away."
   }
 ]
