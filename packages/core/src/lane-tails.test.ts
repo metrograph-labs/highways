@@ -141,6 +141,18 @@ describe("laneRelation with a table", () => {
   });
 });
 
+describe("placeRoutes", () => {
+  it("asks for the reverse of a route only when the route goes against the run, and gives the same places with a kept list", () => {
+    const { routes, places } = routesThrough(rng(11), 40);
+    const kept = new Map(routes.map((r) => [r, [...r.points].reverse()]));
+    const asked: Route[] = [];
+    const own = (r: Route): readonly Point[] => (asked.push(r), kept.get(r)!);
+    expect(placeRoutes(RUN, routes, own)).toEqual(placeRoutes(RUN, routes));
+    expect(asked).toEqual(routes.filter((_, i) => places[i]! % 2 !== 0));
+    expect(asked.length).toBeGreaterThan(0);
+  });
+});
+
 describe("placeKnown", () => {
   it("gives the result of placeRoutes for the true places and for wrong places", () => {
     const r = rng(9);
