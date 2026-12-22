@@ -1,10 +1,7 @@
 import { cornersRouter, runKey, sectionsRouter, segmentsOf, type Graph, type InnerMode, type Point, type Result, type SegmentGraph } from "@mark1russell7/highways";
-import coursesText from "../content/examples/courses.md?raw";
-import deliveryText from "../content/examples/delivery.md?raw";
 import howtoText from "../content/examples/howto.md?raw";
 import introText from "../content/examples/intro.md?raw";
-import ordersText from "../content/examples/orders.md?raw";
-import servicesText from "../content/examples/services.md?raw";
+import { BOARD_TEXTS } from "./board-texts.ts";
 import { EXAMPLE_BOARDS, type Board } from "./boards.ts";
 import { html, sectionOf } from "./content.ts";
 import { genPanel } from "./gen-controls.ts";
@@ -20,7 +17,6 @@ const $ = <T extends HTMLElement>(id: string): T => {
 };
 
 const fmt = new Intl.NumberFormat("en-US");
-const TEXT: Readonly<Record<string, string>> = { delivery: deliveryText, services: servicesText, courses: coursesText, orders: ordersText };
 
 /** The space between a road and a card. This margin puts the roads in the middle of the free space between two cards. */
 const MARGIN = 20;
@@ -277,7 +273,7 @@ function boardText(): void {
   const gen = state.board === GENERATED;
   const board = gen ? undefined : boards.find((b) => b.id === state.board)!;
   const name = board?.name ?? `Generated: ${state.gen.family}`;
-  const text = board ? (TEXT[board.id] ?? "") : "";
+  const text = board ? (BOARD_TEXTS[board.id] ?? "") : "";
   const lede = board ? text.split(/\r?\n## /)[0]!.trim() : (genFamily(state.gen.family)?.meaning ?? "");
   $("board-title").textContent = name;
   $("board-lede").innerHTML = html(lede);
