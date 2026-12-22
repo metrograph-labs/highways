@@ -37,3 +37,33 @@ export function recordFault(rows: unknown, meta: BenchMeta): string | undefined 
   if (meta.core === undefined || !/^\d+\.\d+\.\d+/.test(meta.core)) return "The meta has no version of the engine.";
   return undefined;
 }
+
+/** The record of the branch: the two files as text and as values. */
+export interface BranchRecord {
+  readonly metaText: string;
+  readonly rowsText: string;
+  readonly meta: BenchMeta;
+  readonly rows: unknown;
+}
+
+/** The record that a reader takes, with its source and one line for the log. */
+export interface NewestRecord {
+  readonly meta: BenchMeta;
+  readonly source: "branch" | "committed";
+  readonly line: string;
+}
+
+/**
+ * This function gives the newest record: the record of the branch when its run is later, or else the committed snapshot.
+ * The Pages build and the test of the lag use this one rule. A bad record on the branch gives an error.
+ *
+ * @param committed - The committed `bench-meta.json`.
+ * @param branch - The record of the branch, or `undefined` when the checkout has no branch.
+ */
+export function newestRecord(committed: BenchMeta, branch: BranchRecord | undefined): NewestRecord {
+  if (branch === undefined) return { meta: committed, source: "committed", line: `The branch ${BENCH_BRANCH} gives nothing, so the committed snapshot stays.` };
+  const fault = recordFault(branch.rows, branch.meta);
+  if (fault !== undefined) throw new Error(`The branch ${BENCH_BRANCH} holds a bad record: ${fault}`);
+  if (isLaterRecord(branch.meta, committed)) return { meta: branch.meta, source: "branch", line: `The reader takes run ${branch.meta.run} of the branch ${BENCH_BRANCH}.` };
+  return { meta: committed, source: "committed", line: `The committed snapshot is not older than run ${branch.meta.run}, so it stays.` };
+}

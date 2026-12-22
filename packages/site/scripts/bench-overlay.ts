@@ -4,29 +4,25 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { readBranchRecord } from "../src/bench-branch.ts";
 import type { BenchMeta } from "../src/bench-label.ts";
-import { BENCH_BRANCH, isLaterRecord, recordFault } from "../src/bench-land.ts";
+import { BENCH_BRANCH, newestRecord, type BranchRecord } from "../src/bench-land.ts";
 import { RESULT_FILES } from "../src/results-files.ts";
 
-/** This function gives the text of a file of the fetched branch. */
-const branchFile = (name: string): string => execFileSync("git", ["show", `FETCH_HEAD:${name}`], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-
-try {
-  execFileSync("git", ["fetch", "--depth", "1", "origin", BENCH_BRANCH], { stdio: "pipe" });
-} catch {
-  console.log(`The branch ${BENCH_BRANCH} gives nothing, so the committed snapshot stays.`);
-  process.exit(0);
+/** This function fetches the branch and gives its record, or `undefined` when the remote has no branch. */
+function fetchedRecord(): BranchRecord | undefined {
+  try {
+    execFileSync("git", ["fetch", "--depth", "1", "origin", BENCH_BRANCH], { stdio: "pipe" });
+  } catch {
+    return undefined;
+  }
+  return readBranchRecord(".", "FETCH_HEAD");
 }
 
-const metaText = branchFile("bench-meta.json");
-const rowsText = branchFile("bench.json");
-const meta = JSON.parse(metaText) as BenchMeta;
-const current = JSON.parse(readFileSync(join(RESULT_FILES.bench, "bench-meta.json"), "utf8")) as BenchMeta;
-const fault = recordFault(JSON.parse(rowsText), meta);
-if (fault !== undefined) throw new Error(`The branch ${BENCH_BRANCH} holds a bad record: ${fault}`);
-
-if (isLaterRecord(meta, current)) {
-  writeFileSync(join(RESULT_FILES.bench, "bench.json"), rowsText);
-  writeFileSync(join(RESULT_FILES.bench, "bench-meta.json"), metaText);
-  console.log(`The build reads run ${meta.run} of the branch ${BENCH_BRANCH}.`);
-} else console.log(`The committed snapshot is not older than run ${meta.run}, so it stays.`);
+const branch = fetchedRecord();
+const newest = newestRecord(JSON.parse(readFileSync(join(RESULT_FILES.bench, "bench-meta.json"), "utf8")) as BenchMeta, branch);
+if (branch !== undefined && newest.source === "branch") {
+  writeFileSync(join(RESULT_FILES.bench, "bench.json"), branch.rowsText);
+  writeFileSync(join(RESULT_FILES.bench, "bench-meta.json"), branch.metaText);
+}
+console.log(newest.line);
