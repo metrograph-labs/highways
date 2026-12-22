@@ -490,6 +490,7 @@ export const ROUTE_SPACE_MISFITS: Readonly<Record<string, string>> = Object.free
   image: NO_SCREEN,
   "rip-up": NO_SCREEN,
   "angle-cross": NO_SCREEN,
+  stress: NO_SCREEN,
 });
 
 /** This function gives the params of a canonical choice, or an empty record. */

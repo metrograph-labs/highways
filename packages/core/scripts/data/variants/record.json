@@ -17,10 +17,10 @@
   "screen-v1/packed-grid/s2"
  ],
  "total": {
-  "variants": 599,
-  "distinct": 252,
+  "variants": 603,
+  "distinct": 253,
   "duplicates": 14,
-  "same": 333,
+  "same": 336,
   "noRead": 0
  },
  "steps": [
@@ -44,11 +44,11 @@
   },
   {
    "step": "router",
-   "operators": 28,
-   "variants": 140,
-   "distinct": 57,
+   "operators": 29,
+   "variants": 144,
+   "distinct": 58,
    "duplicates": 4,
-   "same": 79,
+   "same": 82,
    "noRead": 0
   },
   {
@@ -98,16 +98,16 @@
   },
   {
    "kind": "edge-order",
-   "variants": 417,
+   "variants": 420,
    "distinct": 94,
    "duplicates": 1,
-   "same": 322,
+   "same": 325,
    "noRead": 0
   },
   {
    "kind": "repair",
-   "variants": 38,
-   "distinct": 34,
+   "variants": 39,
+   "distinct": 35,
    "duplicates": 2,
    "same": 2,
    "noRead": 0
@@ -350,6 +350,10 @@
   {"step":"router","id":"straight+repair","operator":"straight","kind":"repair","verdict":"distinct","boards":14},
   {"step":"router","id":"straight+short","operator":"straight","kind":"edge-order","verdict":"same","boards":0,"canonical":"straight+long"},
   {"step":"router","id":"straight+stable","operator":"straight","kind":"edge-order","verdict":"same","boards":0,"canonical":"straight+long"},
+  {"step":"router","id":"stress+long","operator":"stress","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"router","id":"stress+repair","operator":"stress","kind":"repair","verdict":"distinct","boards":3},
+  {"step":"router","id":"stress+short","operator":"stress","kind":"edge-order","verdict":"same","boards":0,"canonical":"stress+long"},
+  {"step":"router","id":"stress+stable","operator":"stress","kind":"edge-order","verdict":"same","boards":0,"canonical":"stress+long"},
   {"step":"router","id":"tight+long","operator":"tight","kind":"edge-order","verdict":"same","boards":0},
   {"step":"router","id":"tight+repair","operator":"tight","kind":"repair","verdict":"distinct","boards":3},
   {"step":"router","id":"tight+short","operator":"tight","kind":"edge-order","verdict":"same","boards":0,"canonical":"tight+long"},

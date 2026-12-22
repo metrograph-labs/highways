@@ -668,9 +668,10 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 
 ### Operators by key
 
-Nine strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+Eleven strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
 They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has their first numbers.
 
+- `router/stress` pulls the bends of `shared` straight, up to a distance from each box. Its routes turn less and cross as often.
 - `plugs/golden` puts the plugs of a side on the places of the golden ratio. A new edge moves no old plug.
 - `plugs/spill` moves the plugs of a full side to the next side.
 - `group/lines` breaks a Hilbert curve through the nodes into groups, as a text breaks into lines.
@@ -680,6 +681,7 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `levels/frontier` opens the most useful groups of each level, up to a budget of items.
 - `room/fill` gives the free growth to the lowest gaps first.
 - `room/remodel` grows the gaps with a high load and shrinks the gaps with a low load, inside a fixed area.
+- `room/springs` balances the push of the lanes of each gap against the pull of the board. It has a price of the area, and no limit.
 
 ```ts
 import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";

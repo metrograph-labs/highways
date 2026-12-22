@@ -1,19 +1,19 @@
 {
   "counts": {
-    "records": 275,
-    "distinct": 252,
+    "records": 276,
+    "distinct": 253,
     "duplicateGroups": 26,
     "byFamily": {
       "fields": 51,
       "highway": 61,
       "nature": 49,
-      "rules": 54,
+      "rules": 55,
       "wild": 60
     },
     "byKind": {
       "hybrid": 76,
       "literature": 90,
-      "ours": 86
+      "ours": 87
     },
     "byStep": {
       "curve": 8,
@@ -21,14 +21,14 @@
       "highway": 96,
       "levels": 20,
       "plugs": 9,
-      "room": 17,
+      "room": 18,
       "router": 64,
       "whole": 29
     },
     "byStage": {
-      "cataloged": 150,
+      "cataloged": 149,
       "screened": 98,
-      "prototyped": 0,
+      "prototyped": 2,
       "built": 0,
       "kept": 12,
       "dropped": 15
@@ -40,7 +40,7 @@
       "4": 50,
       "5": 41,
       "6": 43,
-      "7": 44
+      "7": 45
     },
     "meas3": {
       "H1": 1
@@ -21360,7 +21360,7 @@
       "placementDependent": true,
       "screen": "On `mid-clustered`, after `corner`: keep it if R6 and R4 fall by 10% and R1 does not rise.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "prototyped",
       "related": [
         "RULE-009",
         "RULE-011",
@@ -24592,6 +24592,52 @@
         "summary": "No variant passes the rule against both facing and justify. charges passes against facing, and charges-s12 passes against justify.",
         "note": "Medians over the 14 inputs of screen-v1. Against facing, charges raises R11 from 0.0717 to 0.4613 with R1 up 4.6%. Against justify, it raises R11 by 13% only. charges-s12 raises R11 by 62% over justify with R1 up 0.9%, but R1 is up 5.03% over facing, above the limit of 5%. No variant is on the Pareto front of the medians. A screen of charges-s12 and a spacing of 16 on screen-v2 and screen-v3 is the next test."
       }
+    },
+    {
+      "id": "RULE-055",
+      "family": "rules",
+      "name": "Springs on the gaps of the lanes, against one spring of the board",
+      "kind": "ours",
+      "sources": [
+        {
+          "title": "Graph drawing by force-directed placement",
+          "authors": "T. M. J. Fruchterman, E. M. Reingold",
+          "year": 1991,
+          "url": "https://doi.org/10.1002/spe.4380211102"
+        }
+      ],
+      "step": "room",
+      "mechanism": "Each gap between two columns or rows is a spring that pushes for the room of its lanes, and its stiffness is its number of lanes. One spring on each axis pulls the board together. The gaps rest where the push of each gap equals the pull of the board. A gap with many lanes gets almost all of its need, and no option limits the growth.",
+      "math": "min sum_g s_g (d_g - x_g)^2 / 2 + (T / n) (sum_g x_g)^2 / 2 with x_g >= 0. At the balance, s_g (d_g - x_g) = (T / n) sum x for each gap with x_g > 0.",
+      "cost": "O(G log G) for G gaps, after the demand of the lanes.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The balance is the exact least energy of the springs. It says nothing on the routes."
+      },
+      "params": [
+        "tension T 0 to 16 lanes, default 1"
+      ],
+      "wins": [
+        "M4",
+        "M1"
+      ],
+      "risks": [
+        "M1",
+        "M3"
+      ],
+      "placementDependent": true,
+      "screen": "On the whole strategy with the room of `routes`: keep it if M4 falls by 10% at the same area M1.",
+      "prototype": "S",
+      "stage": "prototyped",
+      "related": [
+        "WILD-017",
+        "NAT-042",
+        "RULE-054"
+      ],
+      "wave": 7,
+      "rules": "Room for each lane, at a price of the area.",
+      "hardRules": "No gap becomes smaller than its width, so no two boxes overlap.",
+      "zoom": "Native. Each level has its own gaps and lanes."
     },
     {
       "id": "WILD-001",

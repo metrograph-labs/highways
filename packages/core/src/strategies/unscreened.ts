@@ -11,6 +11,8 @@ import { GOLDEN_DEFAULTS, GOLDEN_SCHEMA, goldenEnds, type GoldenOptions } from "
 import { SPILL_DEFAULTS, SPILL_SCHEMA, spillEnds, type SpillOptions } from "../plugs/spill/index.ts";
 import { FILL_DEFAULTS, FILL_OWN_SCHEMA, fillRoom, type FillOptions } from "../room/fill/index.ts";
 import { REMODEL_DEFAULTS, REMODEL_OWN_SCHEMA, remodelRoom, type RemodelOptions } from "../room/remodel/index.ts";
+import { ROOM_SPRING_DEFAULTS, ROOM_SPRING_OWN_SCHEMA, springRoom, type RoomSpringOptions } from "../room/springs/index.ts";
+import { stressStrategy, type StressOptions } from "../routers/stress/index.ts";
 import { defineStrategy, type AnyStrategy, type Strategy } from "./model.ts";
 import { ROOM_SCHEMA } from "./schemas.ts";
 
@@ -18,6 +20,7 @@ const { gutter, spacing, router, lanes, snap, passes, bends } = ROOM_SCHEMA;
 
 /** The operators from the catalog without recorded numbers, one record for each step. */
 export const catalogOperators: {
+  readonly stress: Strategy<"router", StressOptions>;
   readonly spill: Strategy<"plugs", SpillOptions>;
   readonly golden: Strategy<"plugs", GoldenOptions>;
   readonly lines: Strategy<"group", LineGroupOptions>;
@@ -27,7 +30,9 @@ export const catalogOperators: {
   readonly ladder: Strategy<"levels", LadderOptions>;
   readonly fill: Strategy<"room", FillOptions>;
   readonly remodel: Strategy<"room", RemodelOptions>;
+  readonly springs: Strategy<"room", RoomSpringOptions>;
 } = Object.freeze({
+  stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
     step: "plugs",
     name: "spill",
@@ -100,6 +105,14 @@ export const catalogOperators: {
     defaults: { ...REMODEL_DEFAULTS },
     schema: { gutter, spacing, router, lanes, snap, ...REMODEL_OWN_SCHEMA } as Strategy<"room", RemodelOptions>["schema"] & object,
     run: (input, o) => remodelRoom(input.items, input.links, o),
+  }),
+  springs: defineStrategy<"room", RoomSpringOptions>({
+    step: "room",
+    name: "springs",
+    describe: "Each gap is a spring that pushes for the room of its lanes, and one spring on each axis pulls the board together (RULE-055). The gaps with many lanes grow the most.",
+    defaults: { ...ROOM_SPRING_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, passes, bends, ...ROOM_SPRING_OWN_SCHEMA } as Strategy<"room", RoomSpringOptions>["schema"] & object,
+    run: (input, o) => springRoom(input.items, input.links, o),
   }),
 });
 

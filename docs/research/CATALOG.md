@@ -2132,6 +2132,41 @@ No operator gets a verdict here. The sums come from one set of 14 boards, and no
 - WILD-009 (vote), WILD-003 (auction) and NAT-006 (desire) have a full rule in their records, and no code.
 - The other records with the stage `cataloged` wait. `pnpm ideas` gives their count.
 
+## Two physical operators
+
+The steps `router` and `room` had no operator for two physical ideas: stress on the bends and springs on the gaps. They are in `UNSCREENED_STRATEGIES`, as the nine operators above.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| RULE-008 | `router/stress` | The bends of `shared` move by stress majorization. Each route pulls toward its straight line, and two near bends push apart | It moves one bend at a time, with no sparse solve. A pair has no target to a box corner. The router refuses a move that brings a leg too near to a box |
+| RULE-055 | `room/springs` | Each gap pushes for the room of its lanes, and one spring on each axis pulls the board together | None |
+
+- No pass of `stress` raises the stress, because the router refuses each move that does. The bends of many routes at one point move as one bend, so a shared way stays shared.
+- The target distances are 0.75 of the distances on the straight line. With the full distances, the stress of a nearly straight route is almost flat. The bends then stop far from the line.
+- `springs` has no limit of the growth. The option `tension` is the price of the area: the stiffness of the board against that of one lane. `fill` and `remodel` take a limit of the area in its place.
+
+### The result on two families
+
+The module `scripts/screens/catalog-operators.ts` starts the screen. Each value is the sum over the 6 boards of `tiny-uniform` and `small-clustered` in `screen-v1`. The other 8 boards wait for a run in CI.
+
+| Operator | Measure | Baseline → operator |
+|---|---|---|
+| `stress` against `shared` | crossings (R1) | 2072 → 2071 |
+| | total turn (R4) | 3.802 → 2.357 |
+| | worst detour (R6) | 8.491 → 7.690 |
+| | median detour (R5) | 6.175 → 6.068 |
+| | tight share (R8) | 0.210 → 2.535 |
+| | ink saved (B1) | 0.744 → 0.720 |
+| `springs` against `routes` at the area 1.25 | area (M1) | 7.218 → 8.451 |
+| | lanes through a box (M4) | 339 → 290 |
+| `springs` with the tension 4 | area (M1) | 7.218 → 7.334 |
+| | lanes through a box (M4) | 339 → 323 |
+
+- `stress` has 38% less turn and a 9% smaller worst detour, with the crossings of `shared`. It breaks no hard rule, and it is on the front of each of the 6 boards.
+- Its cost is the clearance. The legs go to the distance `clearance` of a box, so more of the length is near a box.
+- The rule of RULE-008 asks for the family `mid-clustered`, so it has no verdict yet.
+- `springs` buys fewer lanes in a box with more area. With the tension 4, it has 5% fewer of them for 2% more area.
+
 ## Variants through the distinctness gate
 
 A variant is a strategy with one change. The module `src/variants` makes the variants, and `variantsOf(strategy)` gives them. A variant is not an operator of its own.
