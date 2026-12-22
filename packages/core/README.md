@@ -624,6 +624,8 @@ Each of these steps has one default strategy. The default gives the output of th
 - `preferences` (the step `whole`, RULE-038) fits the weights of five rules to made-up pairs of routes, with a Bradley-Terry model.
   A made-up panel labels the pairs (`PREFERENCE_PANEL`). The pairs do not come from the screen or from a board.
   `fitPreferences()` gives the weights and the agreement with 50 held-out pairs. Each edge takes the route of `CURRICULUM_POOL` with the least weighted cost.
+- `board-portfolio`, `crops`, `fireflies`, `search` and `adam` have the option `crossingCount`.
+  The value `drawn` counts the crossings of the drawn lines, and `pairs` counts the pairs of routes that cross. The default is `drawn`. A shared line lowers the drawn count, and `pairs` does not change with it.
 - `fireflies` (the step `whole`, NAT-047) searches the options `discount` and `margin` of `shared` on the board, with a seeded swarm.
   The option `search` is `firefly` or `bees`. The option `budget` (4 to 40) is the largest number of different settings that the search routes.
   The first setting is the default of `shared`. The attraction of a firefly is rational, so it uses no `Math.exp`.

@@ -1900,6 +1900,51 @@ When an opt-in term is on, `searchRun` also gives `terms`. Each term has `calls`
 A candidate passes step 1 when its median ρ is 0.5 or more for ink, R1 and R4, on `screen-v3` and the dense windows.
 Step 3 then gates the default on the seeds 6 to 10. The result of the screen comes in a later commit.
 
+## What the choosers optimize
+
+Some strategies make more than one output and keep the best one. This section reads the goal of each one from its code, and it tests one part of that goal: the count of the crossings.
+
+| Strategy | What it chooses | Its goal | How it counts a crossing |
+|---|---|---|---|
+| `board-portfolio` | one of the settings of its list | the rank of the crossings, of the median detour (R5) and of the ink saved (B1), each with the weight 1 | drawn, or pairs with `crossingCount` |
+| `crops` | one of the settings of its list, on windows of the board | the score of `board-portfolio` | drawn, or pairs with `crossingCount` |
+| `fireflies` | two options of `shared` | crossings per edge, plus the median detour minus 1, minus the ink saved | drawn, or pairs with `crossingCount` |
+| `search` | the plan of the highways | ink saved, bundle stretch, ambiguity and merge angle. Crossings and turns have a weight of 0 by default | drawn, or pairs with `crossingCount` |
+| `adam` | its own output or the output of `shared` | no more breaks of a hard rule, and no more crossings than `shared` | drawn, or pairs with `crossingCount` |
+| `tracing` | one of the settings of its list | the 0.95 quantile of the load of an edge: crossings, merges, splits and bends | pairs |
+| `curriculum`, `preferences` | one route of a pool for each edge | the crossings, the lanes, the angles and the detour of the pairs of routes | pairs |
+| `choice` | one of the settings of its list, with no trial | the winner of `board-portfolio` on the nearest made-up boards. Its table is empty, so it has no data to choose with yet | as `board-portfolio` |
+
+### One shared line counts two times
+
+A drawn crossing is one place where two lines cross. When five routes share a line and cross a line of four routes, the drawn count is 1. The count of the pairs is 20.
+Thus a shared line lowers the drawn count, and it also raises the ink saved. A goal with both of them rewards the same shared line two times.
+
+The option `crossingCount` picks the count. The value `drawn` is the default and keeps each output. The value `pairs` does not change when two routes share a line.
+
+### The result on screen-v1
+
+The module `scripts/screens/chooser-count.ts` runs each chooser with the two counts on the 14 boards of `screen-v1`. Each value is the sum over the boards. The strategy `search` has a `crossingWeight` of 0.3 here.
+
+| Strategy | Boards that differ | Drawn crossings | Pairs that cross | Ink saved (B1) | Detour q0.95 (R5) | Bundle stretch q0.95 (B3) |
+|---|---:|---|---|---|---|---|
+| `board-portfolio` | 8 | 6439 → 11480 | 16273 → 14033 | 2.464 → 0.554 | 17.480 → 15.568 | 16.456 → 14.167 |
+| `crops` | 8 | 6482 → 11480 | 17219 → 14033 | 2.592 → 0.554 | 18.134 → 15.568 | 17.177 → 14.167 |
+| `fireflies` | 7 | 6325 → 9438 | 16791 → 14063 | 2.186 → 1.141 | 17.209 → 15.198 | 16.198 → 14.264 |
+| `search` | 5 | 10009 → 10145 | 13999 → 13979 | 1.341 → 1.277 | 15.483 → 15.482 | 14.060 → 14.047 |
+| `adam` | 6 | 6936 → 6947 | 16065 → 16061 | 1.821 → 1.819 | 16.517 → 16.639 | 15.310 → 15.484 |
+
+- With `pairs`, `board-portfolio` has fewer pairs that cross on each of the 8 boards that differ. Its routes are also shorter. It loses most of the shared ink.
+- The two counts do not disagree on a small detail. They pick different kinds of drawings: many shared lines, or many short single lines.
+- `search` and `adam` change little. Their other terms and checks decide first.
+
+### The decision
+
+- The default stays `drawn` for each chooser. This library draws highways, and a reader sees the drawn lines. The drawn count agrees with R1, the measure of the screens.
+- A caller whose readers follow single edges sets `crossingCount` to `pairs`.
+- The score with `drawn` holds a hidden weight for shared lines. A caller that wants the drawn count with a smaller reward sets the option `ink` of `board-portfolio` below 1.
+- These sums come from one set of 14 boards. They tell what the choosers do. They are not a gain test, so no verdict changes.
+
 ## Wave 4D (BUILD-W4D)
 
 Wave 4D builds the next six ideas of the queue. Each one is a strategy of its step:

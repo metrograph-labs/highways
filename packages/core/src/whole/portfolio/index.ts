@@ -1,7 +1,7 @@
 import { inkSaved } from "../../bench/measures/bundles.ts";
 import { detourSpread } from "../../bench/measures/routes.ts";
 import { checkProperties } from "../../bench/properties.ts";
-import { measureQuality } from "../../bench/quality.ts";
+import { choiceCrossings, type CrossingCountKind } from "../../bench/choice.ts";
 import type { Graph, Result } from "../../model.ts";
 import type { WholeOutput } from "../../strategies/model.ts";
 import { runPipeline, type PipelineOptions } from "../pipeline/index.ts";
@@ -30,10 +30,12 @@ export interface BoardPortfolioOptions {
    * The value 0, the default, sets no budget, so the output does not depend on the speed of the machine.
    */
   readonly budget: number;
+  /** The count of the crossings (R1): the drawn crossings, or the pairs of routes that cross. The default is `drawn`. */
+  readonly crossingCount?: CrossingCountKind;
 }
 
 /** The default options of the strategy `board-portfolio`. */
-export const BOARD_PORTFOLIO_DEFAULTS: Readonly<BoardPortfolioOptions> = Object.freeze({ settings: 4, crossings: 1, detour: 1, ink: 1, budget: 0 });
+export const BOARD_PORTFOLIO_DEFAULTS: Readonly<BoardPortfolioOptions> = Object.freeze({ settings: 4, crossings: 1, detour: 1, ink: 1, budget: 0, crossingCount: "drawn" });
 
 /** The measures of one setting on the board, and its output. */
 export interface PortfolioEntry {
@@ -84,7 +86,7 @@ export function boardPortfolio(graph: Graph, list: readonly PortfolioSetting[], 
     const output = runPipeline(graph, s.pipeline);
     fallback ??= { name: s.name, output };
     if (checkProperties(output.graph, output.result, 1).length > 0) continue;
-    entries.push({ name: s.name, output, ...portfolioMeasures(output.graph, output.result) });
+    entries.push({ name: s.name, output, ...portfolioMeasures(output.graph, output.result, o.crossingCount) });
   }
   if (entries.length === 0) {
     const first = fallback ?? { name: list[0]!.name, output: runPipeline(graph, list[0]!.pipeline) };
@@ -102,7 +104,7 @@ export function boardPortfolio(graph: Graph, list: readonly PortfolioSetting[], 
   return { output: entries[best]!.output, pick: entries[best]!.name, entries };
 }
 
-/** This function gives the three measures of the score of one output: the crossings, the median detour and the ink saved. */
-export function portfolioMeasures(graph: Graph, result: Result): { crossings: number; detour: number; ink: number } {
-  return { crossings: measureQuality(graph, result).crossings, detour: detourSpread(result.routes).median, ink: inkSaved(result.routes) };
+/** This function gives the three measures of the score of one output: the crossings, the median detour and the ink saved. The value `kind` picks the count of the crossings. */
+export function portfolioMeasures(graph: Graph, result: Result, kind: CrossingCountKind = "drawn"): { crossings: number; detour: number; ink: number } {
+  return { crossings: choiceCrossings(graph, result.routes, kind), detour: detourSpread(result.routes).median, ink: inkSaved(result.routes) };
 }
