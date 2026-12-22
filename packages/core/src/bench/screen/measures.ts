@@ -79,6 +79,8 @@ const MIN_EFFECT_BY_UNIT: ReadonlyMap<string, MinEffectRule> = new Map(MIN_EFFEC
 const ESTIMATED_BY: Readonly<Record<string, string>> = {
   "R1.crossings": "R1.estimated",
   "R1.perEdge": "R1.estimated",
+  "R1.low": "R1.estimated",
+  "R1.high": "R1.estimated",
   "R1.pairs": "R1.pairsEstimated",
   "R1.pairsLow": "R1.pairsEstimated",
   "R1.pairsHigh": "R1.pairsEstimated",
@@ -92,6 +94,8 @@ const ROWS: readonly Row[] = [
   ["R1.crossings", "R1", "route.crossings", "count", "lower", true],
   ["R1.perEdge", "R1", "route.crossings.per-edge", "count for each edge", "lower", true],
   ["R1.estimated", "R1", "route.crossings.estimated", "0 or 1", "lower", true, "This value is 1 when the crossings come from a sample and not from a full count. A ratio across routers does not compare such a row with a full count."],
+  ["R1.low", "R1", "route.crossings.low", "count", "lower", true, "The low end of the 95% interval of `route.crossings`. It equals the count when the count reads each crossing."],
+  ["R1.high", "R1", "route.crossings.high", "count", "lower", true, "The high end of the 95% interval of `route.crossings`. It equals the count when the count reads each crossing."],
   ["R1.pairs", "R1", "route.crossings.pairs", "count", "lower", true, "The crossings between pairs of routes, including a shared vertex and a shared stretch that two routes leave on opposite sides. The partner of `route.crossings`: a bundle lowers the count of ink crossings by overlap."],
   ["R1.pairsEstimated", "R1", "route.crossings.pairs.estimated", "0 or 1", "lower", true, "This value is 1 when `route.crossings.pairs` has an estimate from a sample of the pairs of routes."],
   ["R1.pairsLow", "R1", "route.crossings.pairs.low", "count", "lower", true, "The low end of the 95% interval of `route.crossings.pairs`. It equals the count when the count reads all routes. The interval is too narrow when `route.crossings.pairs.contact-sampled` is 1."],
@@ -150,6 +154,9 @@ const ROWS: readonly Row[] = [
   ["gap.cap.all", "B10", "route.bundle.gap-closed.cap.all", "ratio", "lower", false],
   // MEAS3A, for the steps `router` and `highway`. B5, B8 and B9 read the runs and the trunks of the result. B8 is good or bad only in context, as B2.
   ["B5.crossings", "B5", "route.bundle.lane-crossings", "count", "lower", false],
+  // B5b: the lanes that cross at an end of a shared segment, which B5 does not count. A verdict on a lane order reads `B5b.crossings`.
+  ["B5b.breaks", "B5b", "route.bundle.lane-breaks", "count", "lower", false, "The pairs of edges whose lane order is against the side that the relation of the lane order gives, on one shared segment or more. Their lanes cross at an end of the segment."],
+  ["B5b.crossings", "B5b", "route.bundle.lane-crossings.all", "count", "lower", false, "The crossings of the lanes along the common ways of the routes: between two shared segments, and at the two ends of each common way."],
   ["B7.ratio", "B7", "route.bundle.occupied-area", "ratio", "lower", false],
   ["B8.runs", "B8", "route.bundle.runs", "count", "lower", false],
   ["B8.median", "B8", "route.bundle.run-edges.median", "count", "higher", false],
@@ -188,6 +195,9 @@ const ROWS: readonly Row[] = [
   // BALANCE-STABILITY. Z11 is the response to a move of one node by one unit. Z12 is the change of the routes with the next seed of a strategy.
   ["Z11.gain", "Z11", "route.stability.move.gain", "no unit", "lower", false, "The movement of all the routes after one node moves by one unit, for each edge of that node. A value of 1 is a local response."],
   ["Z11.spill", "Z11", "route.stability.move.spill", "0 to 1", "lower", false, "The share of the routes of other nodes that move after one node moves by one unit. A value of 0 is a local response."],
+  // Z11b answers the question of a user: do the routes that do not touch the moved box stay? A second value judges the routes of that box against the move of the box.
+  ["Z11b.others", "Z11b", "route.stability.move.others", "units of the board", "lower", false, "The mean movement of the routes of other nodes after one node moves by one unit. A value of 0 tells that they stay."],
+  ["Z11b.own", "Z11b", "route.stability.move.own", "no unit", "lower", false, "The mean movement of the routes of the moved node, for each unit that its box moves. A value of 1 or less tells that they follow the box."],
   ["Z12.mean", "Z12", "route.stability.seed.mean", "units of the board", "lower", false, "The mean movement of the routes with the next seed of the strategy. A strategy without a seed has 0."],
   ["Z12.moved", "Z12", "route.stability.seed.moved", "0 to 1", "lower", false, "The share of the routes that move with the next seed of the strategy. A strategy without a seed has 0."],
   // The zoom levels and the groups. The default grouping rule reads the positions, so most of these measures depend on the placement.

@@ -243,7 +243,22 @@ The pair count is under the painted count on 5 of the 375 rows:
 
 ### The sample above 20,000 segments
 
-Above 20,000 segments, `route.crossings` reads a sample of 2,000 segments and gives an estimate. The record `packages/core/scripts/data/crossings-sample/record.json` reads each estimate against the full count of the same segments.
+Up to 20,000 segments, `route.crossings` is a full count. Above that size, it is a full count while the board has at most 20,000,000 crossings (`CROSSING_BUDGET`).
+
+A sample of 2,000 segments runs first. When the low end of its interval is above the budget, the measure gives that estimate. Otherwise the full count runs, and it stops when it passes the budget.
+
+The budget counts crossings and not time, so each machine reads the same value. Each estimate has an interval at 95%, in `route.crossings.low` and `route.crossings.high`.
+
+| Work | Segments | Crossings | Time of the full count |
+| --- | --- | --- | --- |
+| 9 rows of `grid-400` and the mid boards | at most 80,000 | at most 293,383 | at most 181 ms |
+| `large-clustered`, 9 routers | 30,000 to 720,000 | at most approximately 15,500,000 | at most 13.5 s |
+| `huge-clustered`, `straight` | 200,000 | 617,000,000 | 410 s |
+| `huge-clustered`, `plugs` | not recorded | not recorded | 485 s |
+
+The times come from one CI run. So a sample stays only for `straight` and `plugs` on `huge-clustered`, where the full count takes minutes. The page has a budget of 1,000,000 crossings (`PAGE_BUDGET`), so its worker stays quick.
+
+The record `packages/core/scripts/data/crossings-sample/record.json` reads the estimate of a sample against the full count of the same segments. The sample is forced with the option `limit`.
 
 | Board | Router | Segments | Full count | Estimate | Error | 5 other draws | Worst draw | Full count in the range |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -251,7 +266,7 @@ Above 20,000 segments, `route.crossings` reads a sample of 2,000 segments and gi
 | `mid-uniform` | `plugs` | 48,000 | 80,360 | 80,616 | 0.32% | 77,712 to 81,804 | 3.30% | yes |
 | `mid-uniform` | `corners-smooth` | 56,182 | 44,087 | 42,431 | 3.76% | 41,181 to 50,451 | 14.44% | yes |
 | `mid-clustered` | `plugs` | 72,000 | 198,801 | 193,986 | 2.42% | 192,114 to 209,034 | 5.15% | yes |
-| `mid-clustered` | `corners-smooth` | 79,750 | 79,788 | 75,962 | 4.80% | 69,442 to 89,041 | 12.97% | yes |
+| `mid-clustered` | `corners-smooth` | 79,750 | 79,789 | 75,962 | 4.80% | 69,442 to 89,041 | 12.97% | yes |
 | `mid-hubs` | `plugs` | 48,000 | 74,680 | 76,464 | 2.39% | 72,840 to 76,200 | 2.46% | yes |
 | `mid-hubs` | `corners-smooth` | 54,946 | 37,090 | 35,083 | 5.41% | 35,770 to 40,385 | 8.88% | yes |
 | `mid-fanout` | `plugs` | 48,000 | 293,383 | 294,084 | 0.24% | 292,356 to 296,652 | 1.11% | yes |
@@ -262,13 +277,12 @@ Above 20,000 segments, `route.crossings` reads a sample of 2,000 segments and gi
 - **The error reaches 16.03%.** So a ratio that mixes an estimate with a full count can move by more than 5%. Do not read such a ratio as a difference of routers.
 - **The error of one draw is not stable.** On `mid-fanout`, `corners-smooth` reads 16.03% off with the seed of the measure, and at most 6.41% off with the 5 other draws.
 - **The curves read worse.** On each mid board, `corners-smooth` has a larger worst draw than `plugs`. This is a read of 4 boards, and the cause is a hypothesis: short segments put the crossings on few segments.
-- **The benchmark holds estimates.** 18 of 132 rows of `docs/research/bench/bench.json` read `quality.crossingsEstimated`. They are `corners-smooth` on `grid-400`, `plugs` and `corners-smooth` on the 4 mid boards, and the 9 routers on `large-clustered`. This record reads 11 of them. It does not read the other 7 routers on `large-clustered`.
-- **A mid row can compare the two methods.** On the 4 mid boards, `plugs` and `corners-smooth` read an estimate, and the other 7 routers read a full count.
+- **The interval holds its rate.** Over 11 rows with 40 seeds each, the interval holds the full count in 418 of 440 draws. The least row holds it in 36 of 40. The draw of the measure on `mid-fanout` with `corners-smooth` is one of the misses.
+- **The committed benchmark still holds estimates.** 22 of 136 rows of `docs/research/bench/bench.json` read `quality.crossingsEstimated`, from the old limit. The next CI run of the workflow `Bench` gives full counts for 20 of them. The 2 rows of `straight` and `plugs` on `huge-clustered` stay estimates. Until then, a row of `plugs` or `corners-smooth` on a mid board compares an estimate with full counts.
 - **The page marks an estimate.** The benchmark table and the playground show `≈` on the value. The percent against straight lines on the playground says `near` when either side is an estimate.
-- **The verdicts read no estimate, by size.** The largest board of `screen-v1`, `screen-v2` and `screen-v3` has 300 edges, so a route needs a mean of 66.7 segments to reach the limit. The largest size on the router and highway records of `screen-v3` is 4,753 and 7,233 segments, by `edges × (route.bends + 1)`.
-- **The limit of that read.** The records of `screen-v3` hold no `route.crossings.estimated`, and the read leaves out the sets `screen-v1` and `screen-v2` and the steps `levels`, `plugs` and `whole`. The next Screen records the field, and it confirms or corrects this line.
-- **Choosers can read an estimate.** `portfolio`, `crops`, `fireflies`, `adam` and `search` choose by `measureQuality`. Above the limit they choose on estimates. The item CHOOSER-OBJECTIVE holds this.
-- **No win across the two methods.** Until CROSSINGS-LIMIT lands, no text calls a win on a row that compares an estimate with a full count, and `≈` stays on each estimate.
+- **The verdicts read no estimate.** The largest board of `screen-v1`, `screen-v2` and `screen-v3` has 300 edges. No route set of them gets near the budget.
+- **Choosers read full counts.** `portfolio`, `crops`, `fireflies`, `adam` and `search` choose by a crossing count. They read an estimate only when the board has more than 20,000,000 crossings.
+- **No win across the two methods.** No text calls a win on a row that compares an estimate with a full count. A win between two estimates needs two intervals with no overlap.
 
 ### What each control buys
 
@@ -300,6 +314,9 @@ Since MEAS3A, the screen computes ten more measures. Some formulas below leave a
 - R14: A leg counts when it is within 1° of an axis. A result without length gives 1.
 - B5: The screen opens the lanes at the width 4. Along the route of `e`, it reads the side of each other edge `f` on each shared segment of both edges.
 - B5: The side follows the direction of the route of `e`. A pair counts one time when the side changes between two consecutive shared segments of both edges.
+- B5b: `breaks` reads each pair of lanes on each shared segment against the relation `bundle` of the lane order. A pair that breaks on two segments counts one time.
+- B5b: `crossings` reads each common way of two routes as a list of sides. The list has the side before the way, the lane order on each shared segment, and the side after the way. Each change of the side is one crossing.
+- B5b: Two routes that change sides cross one time in each lane order. Thus `crossings` has a part that no lane order removes. A comparison of two lane orders uses `crossings`, because `breaks` depends on the end that `bundle` selects.
 - B7: The cells are a grid of side `u` from the origin, with `u` from `boardUnit`. The straight line of an edge joins the first and the last point of its route. An empty result gives 1.
 - B8: The shared segments are the runs and the trunks of the bundles with two edges or more. In the screen, fewer runs is better, and a higher median and max are better.
 - B9: The screen opens the lanes at the width 4. `frechet` is the discrete Fréchet distance. The screen gives the median and the max over the edges with a shared segment.
@@ -332,7 +349,7 @@ The evidence for routes is strong. [Purchase 1997][purchase97] found that the nu
 
 | Id | Measure | Rewards | Formula | Scale | Cost | Kind | Today | Source |
 |---|---|---|---|---|---|---|---|---|
-| R1 | Crossings | Few crossings | `c = count(X)`, and `c / m` for each edge | count, `↓` | `n log n`, sampled above 20 000 segments, with an error up to 16.03% on the benchmark | score | yes, `crossings`, and `R1.perEdge` of the suite | [Purchase 1997][purchase97], [Purchase 2002][purchase02] |
+| R1 | Crossings | Few crossings | `c = count(X)`, and `c / m` for each edge | count, `↓` | `n log n` plus the crossings, sampled only above 20,000,000 crossings, with an interval | score | yes, `crossings`, and `R1.perEdge` of the suite | [Purchase 1997][purchase97], [Purchase 2002][purchase02] |
 | R1 pairs | Pairs that cross | Routes that do not cross each other | `p = Σ over pairs of routes (crossings of the two routes)`, with a crossing at a shared vertex and on a shared stretch that the two routes leave on opposite sides | count, `↓` | `n log n` on the distinct segments, sampled above 20,000,000 walks of shared stretches | score | yes, `route.crossings.pairs` of the screen | Own (ROUTE-PAIRS) |
 | R2 | Crossing angle | Crossings near a right angle | `ca = mean_x(θ_x) / 90` and `ca_min = min_x(θ_x)` | 0..1 and degrees, `↑` | `n log n`, the same pass as R1 | score | yes, `R2.angle` and `R2.min` of the suite | [Huang 2014][huang14], [Huang 2008][huang08], [Dunne 2009][dunne09] |
 | R3 | Bends | Few real turns | `b(r) = count(i : abs(φ_i) > 1°)`, mean over routes | count for each route, `↓` | `linear` | score | part, `bends` counts each vertex | [Purchase 1997][purchase97], [Wybrow 2009][wybrow09] |
@@ -373,6 +390,7 @@ A bundle saves ink and shows the structure of the flow. It also hides the path o
 | B4 | Ambiguity | No false neighbours | `N(v)` is the set of nodes whose routes share a segment with a route of `v`. `amb = Σ_v count(w in N(v) : no edge v-w) / Σ_v count(N(v))` | 0..1, `↓` | `quadratic`, sampled | score | yes, `B4.ambiguity` of the suite, sampled above 1000 nodes | [Wallinger 2022][wallinger22], [Nguyen 2017][nguyen17] |
 | B4 | Reach of a false neighbour | No false neighbours | `reach = (Σ_v count(w in N(v) : no edge v-w) / count(v)) / n`, with `N(v)` as in the row above | 0..1, `↓` | `quadratic`, sampled | score | yes, `B4.reach` of the suite, sampled above 1000 nodes | this project |
 | B5 | Lane crossings | Lanes that keep their order | `lc = count of pairs (e, f) whose lane order flips from one shared segment to the next` | count, `↓` | `n log n` | score | yes, `B5.crossings` of the screen. ROOM-C counts the lanes of the far view | [Pupyrev 2016][pupyrev16] |
+| B5b | Lanes against their ends | Lanes that leave a run on their own side | `breaks = count of pairs (e, f) whose lane order is against the side where their routes part`. `crossings = Σ changes of the side along each common way, with its two ends` | counts, `↓` | `quadratic` in the lanes of each shared segment | score | yes, `B5b.breaks` and `B5b.crossings` of the screen. A verdict on a lane order uses `B5b.crossings` | this project |
 | B6 | Merge angle | Smooth merges and splits | `ma = max angle of the turn of a lane where it joins or leaves a run` | degrees, `↓` | `linear` | score | yes, `B6.max` of the screen | [Gansner 2011][gansner11] (a limit of 40° on the turn) |
 | B7 | Occupied area | Less clutter | `moa = cells that S touches / cells that the straight lines touch`, with cells of side `u` | ratio, `↓` | `n log n` | score | yes, `B7.ratio` of the screen | [Saga 2016][saga16] |
 | B8 | Run profile | Bundles of a useful size | `runs`, `q_0.5` and `max` of the edges of each run | counts, in context | `linear` | score | yes, `B8.runs`, `B8.median` and `B8.max` of the screen | [Holten 2006][holten06], [Lhuillier 2017][lhuillier17] |
@@ -488,6 +506,7 @@ A zoom level shows a group as one item, and the edges between two items as one l
 | Z9 | Link agreement | Level links that follow the routes of their edges | `la = mean over links of hausdorff(link, routes of its edges outside the two items) / u` | no unit, `↓` | `quadratic` for each link, sampled | score | yes, `Z9.mean` of the screen | [Elmqvist 2010][elmqvist10], [Perlin 1993][perlin93] |
 | Z10 | Route stability | Routes that move little after a small change of the input | `measureStability(before, after)`: the mean and the max of the Fréchet distance, and the share of the routes that move | units and share, `↓` | `extra run`, then `quadratic` for each route | score | yes, `Z10.mean`, `Z10.max` and `Z10.moved` of the suite, up to 1000 nodes | [Bridgeman 2000][bridgeman00], [Archambault 2011][archambault11] |
 | Z11 | Move response | Routes that answer a move of one node only near that node | One node moves by one unit `u` and the edges stay: `gain = Σ_e frechet / u / max(1, degree)`, and `spill` is the share of the other routes that move more than 1 unit | `gain` no unit, 1 is local, and share 0..1, `↓` | `extra run`, then `quadratic` for each route | score | yes, `Z11.gain` and `Z11.spill` of the screen, up to 1000 nodes | [Bridgeman 2000][bridgeman00] |
+| Z11b | Others stay | Routes of other nodes that stay when one node moves, and routes of the node that follow it | The change of Z11: `others` is the mean Fréchet distance of the routes with no end at the moved node over `u`, and `own` is the mean of the routes of that node over the move of its box | units, 0 is correct, and no unit, 1 or less follows the box, `↓` | `extra run`, then `quadratic` for each route | score | yes, `Z11b.others` and `Z11b.own` of the screen, up to 1000 nodes | [Bridgeman 2000][bridgeman00] |
 | Z12 | Seed stability | Routes that do not change with the seed of a strategy | A strategy with the option `seed` routes again with `seed + 1`: the mean Fréchet distance and the share of the routes that move. A strategy without a seed has 0 | units and share, `↓` | `extra run`, then `quadratic` for each route | score | yes, `Z12.mean` and `Z12.moved` of the screen, up to 1000 nodes | [Bridgeman 2000][bridgeman00] |
 
 ### Notes on the zoom levels
@@ -496,6 +515,7 @@ A zoom level shows a group as one item, and the edges between two items as one l
 - Z8 uses the order and not the distance, because a reader keeps the order better ([Misue 1995][misue95]).
 - Z11 separates two parts of Z10. The move of one node has an expected local response: the edges of that node move by approximately one unit. `Z11.gain` above 1 tells that the response is larger than the move. `Z11.spill` tells that it reaches other routes.
 - On `screen-v3`, the median `Z11.gain` of `straight` is 0.96, and of `shared` 4.2. On the clustered families, the field bundlers spill most: `cubu` 0.44, `territories` 0.36 and `mlseb` 0.27.
+- Z11b judges the two kinds of routes apart. A user who moves one box expects 0 for `Z11b.others`, and a value near 1 for `Z11b.own`. A board whose moved node has no edge gives no value for `own`.
 - Z12 reads only the option `seed` of the strategy. A strategy that keeps a seed inside, as the fit of `preferences`, has 0. A wrapper with its own fixed options hides the seed too.
 - The input change of Z10 and G9 is seeded: one node moves by `u`, one edge is added, or one edge is removed. The change is the same for each strategy.
 - For the step `highway`, the screen option `edits` gives Z10 over a sequence of seeded changes, with the plan before each change. It also gives the churn of the highways and the share of the highways that keep their id (BUILD-W2A).

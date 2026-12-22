@@ -138,6 +138,14 @@ export interface LevelCut {
  * A depth past the depth of the deepest section gives each node alone.
  */
 export function levelCut(nodes: readonly Pick<Node, "id" | "box">[], root: Section, depth: number): LevelCut {
+  return openCut(nodes, root, (s) => s.depth < depth);
+}
+
+/**
+ * This function gives the items of a zoom level that opens some sections of the tree. A section that is not open is one item, with the bounding box of its nodes.
+ * An open section shows its children, and an open leaf shows each of its nodes alone. The function `open` gets a section only when each section above it is open.
+ */
+export function openCut(nodes: readonly Pick<Node, "id" | "box">[], root: Section, open: (s: Section) => boolean): LevelCut {
   const items: LevelItem[] = [];
   const owner: number[] = [];
   const boxOf = (list: readonly number[]): Box => {
@@ -155,7 +163,7 @@ export function levelCut(nodes: readonly Pick<Node, "id" | "box">[], root: Secti
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   };
   const visit = (s: Section): void => {
-    if (s.depth >= depth) {
+    if (!open(s)) {
       for (const i of s.nodes) owner[i] = items.length;
       items.push({ id: s.id, box: boxOf(s.nodes), nodes: s.nodes.map((i) => nodes[i]!.id) });
     } else if (s.children.length > 0) for (const c of s.children) visit(c);

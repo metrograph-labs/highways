@@ -14,6 +14,7 @@ import {
 import { bootstrap } from "@mark1russell7/rigor-statistics";
 import { rng } from "../fixtures.ts";
 import { Grid } from "../grid.ts";
+import { readCrossings, type CountCrossingsOptions } from "./crossings.ts";
 import { nodeIndex, type Graph, type Node, type Result } from "../model.ts";
 
 /** The quality of a result. Lower is better for each value except `clearance`. */
@@ -24,6 +25,10 @@ export interface Quality {
   readonly crossings: number;
   /** This value is true when `crossings` is an estimate from a sample of the segments. */
   readonly crossingsEstimated: boolean;
+  /** The low end of the 95% interval of an estimate. A full count has no interval. */
+  readonly crossingsLow?: number;
+  /** The high end of the 95% interval of an estimate. */
+  readonly crossingsHigh?: number;
   /** The mean number of bends of a route. */
   readonly bends: number;
   /** The mean number of inflections of a route. */
@@ -41,8 +46,6 @@ export interface Quality {
 /** The clearance stops at this distance. */
 export const CLEARANCE_CAP = 40;
 const TIGHT = 4;
-const EXACT_CROSSINGS = 20_000;
-const SAMPLE = 2_000;
 
 const key = (p: Point): string => `${Math.round(p.x * 8)},${Math.round(p.y * 8)}`;
 
@@ -69,8 +72,8 @@ function paintedSegments(routes: readonly { readonly points: readonly Point[] }[
   return { segs, owners };
 }
 
-/** This function measures the quality of a result. */
-export function measureQuality(graph: Graph, result: Result): Quality {
+/** This function measures the quality of a result. `options` selects the method of the count of the crossings above 20 000 segments. */
+export function measureQuality(graph: Graph, result: Result, options: CountCrossingsOptions = {}): Quality {
   const byId = nodeIndex(graph);
   const nodes = new Grid<Node>(180);
   for (const n of graph.nodes) nodes.add(n, n.box);
@@ -121,11 +124,12 @@ export function measureQuality(graph: Graph, result: Result): Quality {
   const n = Math.max(1, result.routes.length);
   let ink = 0;
   for (const [a, b] of segs) ink += dist(a, b);
-  const [crossings, crossingsEstimated] = countCrossings(segs);
+  const count = readCrossings(segs, options);
   return {
     ink,
-    crossings,
-    crossingsEstimated,
+    crossings: count.crossings,
+    crossingsEstimated: count.method === "sample",
+    ...(count.method === "sample" ? { crossingsLow: count.low, crossingsHigh: count.high } : {}),
     bends: bends / n,
     inflections: infl / n,
     clearance: clear / n,
@@ -176,38 +180,7 @@ export function sideAngle(box: Box, at: Point, next: Point): number | undefined 
   return (Math.acos(cos) * 180) / Math.PI;
 }
 
-/** The options of `countCrossings`. The defaults give the count of `route.crossings`. */
-export interface CountCrossingsOptions {
-  /** The largest number of segments for a full count. Above it, a sample of 2 000 segments gives an estimate. The default is 20 000. */
-  readonly limit?: number;
-  /** The seed of the draw of the sample. The default is the number of segments. */
-  readonly seed?: number;
-}
-
-/**
- * This function counts the crossings of a set of segments with a grid of buckets.
- * Above 20 000 segments, it counts the crossings of a seeded sample of 2 000 segments and scales the count.
- */
-export function countCrossings(segs: readonly (readonly [Point, Point])[], options: CountCrossingsOptions = {}): [number, boolean] {
-  if (segs.length < 2) return [0, false];
-  const len = segs.reduce((s, [a, b]) => s + dist(a, b), 0) / segs.length;
-  const grid = new Grid<number>(Math.max(20, len));
-  segs.forEach(([a, b], i) => grid.addSegment(i, a, b));
-  const exact = segs.length <= (options.limit ?? EXACT_CROSSINGS);
-  const R = rng(options.seed ?? segs.length);
-  const pick = exact ? segs.map((_, i) => i) : Array.from({ length: SAMPLE }, () => Math.floor(R() * segs.length));
-  let count = 0;
-  for (const i of pick) {
-    const [a, b] = segs[i]!;
-    grid.querySegment(a, b, 0, (j) => {
-      if (exact && j <= i) return;
-      if (j === i) return;
-      const [c, d] = segs[j]!;
-      if (segmentsCross(a, b, c, d)) count++;
-    });
-  }
-  return exact ? [count, false] : [Math.round((count * segs.length) / (2 * pick.length)), true];
-}
+export { CROSSING_BUDGET, countCrossings, readCrossings, type CountCrossingsOptions, type CrossingCount, type CrossingReader } from "./crossings.ts";
 
 /** The change between two results of the same graph: the Fréchet distance between the two routes of each edge. */
 export interface Stability {

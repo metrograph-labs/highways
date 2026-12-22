@@ -102,6 +102,7 @@ const WAY_SCHEMA: OptionSchema<WayOptions> = {
   k: { type: "integer", min: 2, max: 16, step: 1, default: 8, describe: "The number of visible neighbours of each corner." },
   smooth: { type: "boolean", default: false, describe: "With `true`, a way in clear view uses the inflection rule, and the other ways get round corners." },
   outSteps: { type: "boolean", default: true, describe: "With `false`, a way keeps the whole margin, so a closed gap gives the straight line." },
+  linkCost: { type: "number", min: 0, max: 60, step: 5, marks: [20], default: 0, describe: "The cost of each link between two corners of a way, on top of its length. A larger value gives fewer corners." },
 };
 
 /** The declarations of the options of the stretch order (LANE-STRETCH): the method and the passes of `sifting`. A generator can list each value. */
@@ -1063,6 +1064,7 @@ export const SEARCH_SCHEMA: OptionSchema<SearchOptions> = {
   ambiguityWeight: { type: "number", min: 0, max: 4, step: 0.25, marks: [0.5], default: 0.5, describe: "The weight of the ambiguity (B4)." },
   angleWeight: { type: "number", min: 0, max: 4, step: 0.25, marks: [0.25], default: 0.25, describe: "The weight of the largest merge angle (B6), divided by 180 degrees." },
   crossingWeight: { type: "number", min: 0, max: 4, step: 0.05, marks: [0, 0.3], default: 0, describe: "The weight of the crossings of the routes (R1), divided by the number of routes. The value 0 is no crossing term." },
+  crossingCount: { type: "enum", values: ["drawn", "pairs"], default: "drawn", describe: "The count of the crossings (R1): the drawn crossings, or the pairs of routes that cross." },
   turnWeight: { type: "number", min: 0, max: 4, step: 0.05, marks: [0, 1], default: 0, describe: "The weight of the mean total turn of the routes (R4), in half turns. The value 0 is no turn term." },
   inkBase: { type: "enum", values: ["routes", "first"], default: "routes", describe: "The length that B1 divides the drawn ink by: the length of the routes of the plan, or of the first routes." },
   seed: { type: "integer", min: 0, max: 1000, step: 1, default: 1, describe: "The seed of the moves." },
@@ -1114,6 +1116,7 @@ export const BOARD_PORTFOLIO_SCHEMA: OptionSchema<BoardPortfolioOptions> = {
   detour: { type: "number", min: 0, max: 4, step: 0.25, marks: [0, 1, 2], default: 1, describe: "The weight of the median detour (R5) in the score." },
   ink: { type: "number", min: 0, max: 4, step: 0.25, marks: [0, 1, 2], default: 1, describe: "The weight of the ink saved (B1) in the score." },
   budget: { type: "number", min: 0, max: 10, step: 0.1, marks: [0, 1, 10], default: 0, describe: "The time budget in seconds. The value 0 sets no budget." },
+  crossingCount: { type: "enum", values: ["drawn", "pairs"], default: "drawn", describe: "The count of the crossings (R1): the drawn crossings, or the pairs of routes that cross." },
 };
 
 /** The declarations of the options of the highway strategy `balance` (EDA-017). */
@@ -1225,6 +1228,7 @@ export const FIREFLY_SCHEMA: OptionSchema<FireflyOptions> = {
   alpha: { type: "number", min: 0.01, max: 0.5, step: 0.01, marks: [0.01, 0.1, 0.2, 0.5], default: 0.2, describe: "The size of the random step of a firefly, as a share of the range." },
   limit: { type: "integer", min: 10, max: 100, step: 10, marks: [10, 50, 100], default: 10, describe: "A scout bee leaves a food source after this number of tries with no gain." },
   seed: { type: "integer", min: 0, max: 1_000_000, step: 1, marks: [1, 2, 3], default: 1, describe: "The seed of the search. The same seed gives the same routes." },
+  crossingCount: { type: "enum", values: ["drawn", "pairs"], default: "drawn", describe: "The count of the crossings (R1): the drawn crossings, or the pairs of routes that cross." },
 };
 
 /** The declarations of the options of the whole strategy `tracing` (WILD-057). */
@@ -1242,6 +1246,7 @@ export const CROP_SCHEMA: OptionSchema<CropOptions> = {
   nodes: { type: "integer", min: 50, max: 300, step: 10, marks: [50, 100, 200, 300], default: 50, describe: "The number of nodes of each window. A smaller board is one window." },
   settings: { type: "integer", min: 3, max: 12, step: 1, marks: [3, 4, 8, 12], default: 4, describe: "The number of settings that the windows rank, from the start of the list." },
   seed: { type: "integer", min: 0, max: 1_000_000, step: 1, marks: [1, 2, 3], default: 1, describe: "The seed of the centers of the windows." },
+  crossingCount: { type: "enum", values: ["drawn", "pairs"], default: "drawn", describe: "The count of the crossings (R1): the drawn crossings, or the pairs of routes that cross." },
 };
 
 /** The declarations of the options of the whole strategy `choice` (WILD-046). */

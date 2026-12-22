@@ -378,13 +378,48 @@
     "placementDependent": true,
     "screen": "On mid-fanout (in CI) and a case board with a fan of 20 edges, count the sides with R11 below 1. Keep it when that count drops to 0 and the mean of R10 rises by less than 10°.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-002",
       "WILD-003",
       "EDA-022"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/facing@909723c",
+        "screen-v1/*/spill@909723c"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against facing": {
+          "base": {
+            "all": 11484
+          },
+          "new": {
+            "all": 11588
+          }
+        },
+        "R11 q05, sum over screen-v1, against facing": {
+          "base": {
+            "all": 2.338
+          },
+          "new": {
+            "all": 2.475
+          }
+        },
+        "R10, sum over screen-v1, against facing": {
+          "base": {
+            "all": 83.508
+          },
+          "new": {
+            "all": 83.508
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `spill` of the step `plugs`. Few sides are full, so 8 of 14 boards keep the crossings of `facing`. R11 rises a little and R10 does not change. No gain test ran."
+    }
   },
   {
     "id": "WILD-005",
@@ -760,12 +795,47 @@
     "placementDependent": true,
     "screen": "Against kd and cut at the same k on the 10 boards of GRP-R: keep it when G2 at the far view is not worse on 8 boards and G6 is above 0.9.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-009",
       "WILD-011"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/quadtree@909723c",
+        "screen-v1/*/lines@909723c"
+      ],
+      "measures": {
+        "G1, sum over screen-v1, against quadtree": {
+          "base": {
+            "all": 3.519
+          },
+          "new": {
+            "all": 2.694
+          }
+        },
+        "G2, sum over screen-v1, against quadtree": {
+          "base": {
+            "all": 6.579
+          },
+          "new": {
+            "all": 6.903
+          }
+        },
+        "G5, sum over screen-v1, against quadtree": {
+          "base": {
+            "all": 142
+          },
+          "new": {
+            "all": 122
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `lines` of the step `group`. It groups from the leaves up, with one line-breaking pass for each level. G2 is worse than the quadtree on 8 of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "WILD-009",
@@ -893,12 +963,47 @@
     "placementDependent": true,
     "screen": "On nestedGridBoard, case-many-groups and mid-clustered: keep it when the spread of log(lr) of Z5 drops by 30% or more and Z4 is 1 or less at the far view.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-008",
       "WILD-013"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/depths@909723c",
+        "screen-v1/*/ladder@909723c"
+      ],
+      "measures": {
+        "Z5 spread, sum over screen-v1, against depths": {
+          "base": {
+            "all": 4.338
+          },
+          "new": {
+            "all": 2.578
+          }
+        },
+        "Z4, sum over screen-v1, against depths": {
+          "base": {
+            "all": 56
+          },
+          "new": {
+            "all": 56
+          }
+        },
+        "Z3 through, sum over screen-v1, against depths": {
+          "base": {
+            "all": 14
+          },
+          "new": {
+            "all": 14
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `ladder` of the step `levels`. The spread of the level ratio falls by 41% over the 14 boards, and the far items stay the same. No gain test ran."
+    }
   },
   {
     "id": "WILD-012",
@@ -974,13 +1079,56 @@
     "placementDependent": true,
     "screen": "On mid-clustered and nestedGridBoard: keep it when each level has Z4 of 1 or less and G2 is lower than a fixed depth with the same number of items.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-011",
       "WILD-016",
       "EDA-040"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/depths@909723c",
+        "screen-v1/*/frontier@909723c"
+      ],
+      "measures": {
+        "Z5 spread, sum over screen-v1, against depths": {
+          "base": {
+            "all": 4.338
+          },
+          "new": {
+            "all": 5.036
+          }
+        },
+        "Z4, sum over screen-v1, against depths": {
+          "base": {
+            "all": 56
+          },
+          "new": {
+            "all": 65
+          }
+        },
+        "G2, sum over screen-v1, against depths": {
+          "base": {
+            "all": 6.579
+          },
+          "new": {
+            "all": 6.929
+          }
+        },
+        "Z3 through, sum over screen-v1, against depths": {
+          "base": {
+            "all": 14
+          },
+          "new": {
+            "all": 79
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `frontier` of the step `levels`. The spread of the level ratio, the far items and the links through a box are worse than `depths`. No gain test ran."
+    }
   },
   {
     "id": "WILD-014",
@@ -1255,14 +1403,49 @@
     "placementDependent": true,
     "screen": "On packedGridBoard, against the maxGrowth curve of ROOM-A: keep it when M4 is lower at the areas 1.25 and 1.40.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-019",
       "WILD-018",
       "WILD-049",
       "EDA-039"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/room-routes@909723c",
+        "screen-v1/*/room-fill@909723c"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 17.774
+          },
+          "new": {
+            "all": 16.268
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 1222
+          },
+          "new": {
+            "all": 1320
+          }
+        },
+        "M3, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 77.642
+          },
+          "new": {
+            "all": 47.004
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `fill` of the step `room`, in the pipeline with `corners`. At the same limit of the growth it takes less area and moves the boxes less than `routes`, with more lanes through a box. No gain test ran."
+    }
   },
   {
     "id": "WILD-018",

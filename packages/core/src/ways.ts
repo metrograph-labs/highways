@@ -22,6 +22,8 @@ export interface WayOptions {
   readonly smooth?: boolean;
   /** With `false`, a way keeps the whole margin, so a closed gap gives the straight line. The default is `true`, and a closed gap tries each step of `OUT_STEPS`. */
   readonly outSteps?: boolean;
+  /** The cost of each link between two corners of a way, on top of its length. The default is 0. `CornerGraphOptions.linkCost` tells more. */
+  readonly linkCost?: number;
 }
 
 /**
@@ -48,7 +50,7 @@ export class WayFinder {
   readonly outSteps: boolean;
   readonly #smooth: boolean;
   readonly #nodes: readonly Node[];
-  readonly #graphOptions: Pick<WayFinderOptions, "joinWork" | "joinRegions" | "bounds"> & { readonly k: number };
+  readonly #graphOptions: Pick<WayFinderOptions, "joinWork" | "joinRegions" | "bounds" | "linkCost"> & { readonly k: number };
   readonly #bounds: Box | undefined;
   readonly #lower: (CornerGraph | undefined)[] = [];
 
@@ -65,6 +67,7 @@ export class WayFinder {
       ...(options.joinWork === undefined ? {} : { joinWork: options.joinWork }),
       ...(options.joinRegions === undefined ? {} : { joinRegions: options.joinRegions }),
       ...(options.bounds === undefined ? {} : { bounds: options.bounds }),
+      ...(options.linkCost === undefined ? {} : { linkCost: options.linkCost }),
     };
     this.corners = new CornerGraph(nodes, this.obstacles, { margin: this.margin, ...this.#graphOptions });
   }

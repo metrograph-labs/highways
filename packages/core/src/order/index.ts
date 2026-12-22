@@ -1,6 +1,7 @@
 import { fnv1a32 } from "../bench/screen/hash.ts";
 import { byHash } from "../compare.ts";
 import { rng } from "../fixtures.ts";
+import { center, dist } from "../geom.ts";
 import type { Graph, Result, Router } from "../model.ts";
 import { defineStrategy, type Strategy } from "../strategies/model.ts";
 
@@ -12,6 +13,41 @@ import { defineStrategy, type Strategy } from "../strategies/model.ts";
 export function stableOrder(graph: Graph): Graph {
   const edges = graph.edges.map((e) => ({ h: fnv1a32(e.id), e })).sort(byHash).map((x) => x.e);
   return { ...graph, edges };
+}
+
+/** An order of the edges: the stable order of WILD-053, the shortest edges first, or the longest edges first. */
+export type EdgeOrder = "stable" | "short" | "long";
+
+/** The orders of `EdgeOrder`. */
+export const EDGE_ORDERS: readonly EdgeOrder[] = ["stable", "short", "long"];
+
+/**
+ * This function gives the graph with its edges in an order of `EdgeOrder`. The nodes and the edges do not change.
+ * The length of an edge is the distance between the centers of its two nodes. Edges with equal lengths keep the stable order, so the order of the input has no effect.
+ * An edge with an unknown node has the length 0.
+ */
+export function orderEdges(graph: Graph, order: EdgeOrder): Graph {
+  const stable = stableOrder(graph);
+  if (order === "stable") return stable;
+  const centers = new Map(graph.nodes.map((n) => [n.id, center(n.box)]));
+  const lengthOf = (e: Graph["edges"][number]): number => {
+    const a = centers.get(e.source.node);
+    const b = centers.get(e.target.node);
+    return a && b ? dist(a, b) : 0;
+  };
+  const sign = order === "short" ? 1 : -1;
+  const edges = stable.edges
+    .map((edge, i) => ({ edge, i, length: lengthOf(edge) }))
+    .sort((p, q) => sign * (p.length - q.length) || p.i - q.i)
+    .map((x) => x.edge);
+  return { ...graph, edges };
+}
+
+/** This function gives the items of the edges in the order of the edges of the graph. An item of an unknown edge goes to the end. */
+export function inEdgeOrder<T extends { readonly edge: string }>(graph: Graph, items: readonly T[]): T[] {
+  const index = new Map(graph.edges.map((e, i) => [e.id, i] as const));
+  const at = (item: T): number => index.get(item.edge) ?? Number.MAX_SAFE_INTEGER;
+  return [...items].sort((a, b) => at(a) - at(b));
 }
 
 /** This function gives the graph with its edges in a random order of the seed. The same graph and seed always give the same order. */
@@ -32,10 +68,7 @@ export function shuffleEdges(graph: Graph, seed: number): Graph {
  */
 export function routeInStableOrder(graph: Graph, route: (graph: Graph) => Result): Result {
   const result = route(stableOrder(graph));
-  const index = new Map(graph.edges.map((e, i) => [e.id, i] as const));
-  const at = (edge: string): number => index.get(edge) ?? Number.MAX_SAFE_INTEGER;
-  const routes = [...result.routes].sort((a, b) => at(a.edge) - at(b.edge));
-  return { ...result, routes };
+  return { ...result, routes: inEdgeOrder(graph, result.routes) };
 }
 
 /** This function gives a router that routes each graph in the stable order of WILD-053. It keeps the name and the `maxNodes` of the router. */

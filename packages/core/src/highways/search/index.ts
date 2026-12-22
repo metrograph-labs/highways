@@ -1,7 +1,7 @@
 import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { ambiguity, bundleStretch, inkSaved, mergeAngle } from "../../bench/measures/bundles.ts";
 import { totalTurn } from "../../bench/measures/routes.ts";
-import { measureQuality } from "../../bench/quality.ts";
+import { choiceCrossings, type CrossingCountKind } from "../../bench/choice.ts";
 import { polylineLength, type Point } from "../../geom.ts";
 import type { Graph, Result, Route } from "../../model.ts";
 import { WayFinder } from "../../ways.ts";
@@ -35,6 +35,8 @@ export interface SearchOptions {
    * The counters of the work budget do not count this term. The record `terms` of `searchRun` counts it (SEARCH-CROSS).
    */
   readonly crossingWeight?: number;
+  /** The count of the crossings of the crossing term: the drawn crossings, or the pairs of routes that cross. The default is `drawn`. */
+  readonly crossingCount?: CrossingCountKind;
   /**
    * The weight of the total turn of the routes (R4): the mean over the routes, in half turns (SEARCH-CROSS). The default is 0, no turn term.
    * The counters of the work budget do not count this term. The record `terms` of `searchRun` counts it.
@@ -71,6 +73,7 @@ export const SEARCH_DEFAULTS: Readonly<SearchOptions> = Object.freeze({
   ambiguityWeight: 0.5,
   angleWeight: 0.25,
   crossingWeight: 0,
+  crossingCount: "drawn",
   turnWeight: 0,
   inkBase: "routes",
   seed: 1,
@@ -144,7 +147,7 @@ function scoreOfRoutes(
   const stretch = bundleStretch(routes, first).q95;
   const amb = o.ambiguityWeight > 0 ? ambiguity(graph, routes).value : 0;
   const angle = o.angleWeight > 0 ? mergeAngle(routes) / 180 : 0;
-  const cross = (o.crossingWeight ?? 0) > 0 ? measureQuality(graph, { routes }).crossings / Math.max(1, routes.length) : 0;
+  const cross = (o.crossingWeight ?? 0) > 0 ? choiceCrossings(graph, routes, o.crossingCount) / Math.max(1, routes.length) : 0;
   let score = o.inkWeight * ink - o.stretchWeight * stretch - o.ambiguityWeight * amb - o.angleWeight * angle - (o.crossingWeight ?? 0) * cross;
   // The turn term changes the score only when it is on. Thus the score of each other set of options does not change.
   const turnWeight = o.turnWeight ?? 0;

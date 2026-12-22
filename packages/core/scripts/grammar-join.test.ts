@@ -54,6 +54,16 @@ describe("the join of the grammar screen", () => {
     expect(p.medians["route.crossings"]).toBe(1.5);
   });
 
+  it("counts points with the same output one time", () => {
+    const s0 = shard(0, 1);
+    expect(joinShards(file, new Map([[0, s0], [1, shard(1, 1)]])).distinct).toBe(4);
+    const [a, b] = [...new Set(s0.records.map((x) => x.strategy))];
+    const copied = s0.records.map((x) => (x.strategy === b ? { ...x, outputHash: `${a}-${x.input}` } : x));
+    expect(joinShards(file, new Map([[0, { ...s0, records: copied }], [1, shard(1, 1)]])).distinct).toBe(3);
+    const skipped = s0.records.map((x, i) => (i === 0 ? { strategy: x.strategy, input: x.input, skipped: "too large" } : x));
+    expect(joinShards(file, new Map([[0, { ...s0, records: skipped }], [1, shard(1, 1)]])).distinct).toBe(3);
+  });
+
   it("gives each point a router strategy with the id of the point as its name", () => {
     const [point] = file.points;
     const s = pointStrategy(point!);

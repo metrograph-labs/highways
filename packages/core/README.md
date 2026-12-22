@@ -590,12 +590,56 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 - `createRegistry(strategies)` makes a registry. Two strategies with one step and one name are an error.
 - `register(registry, ...strategies)` gives a new registry. It does not change the registry before it.
 - `listStrategies(registry, step)` gives the strategies of a step, in order. `findStrategy` and `getStrategy` give one strategy by its name.
-- `keyOfStrategy(strategy)` gives the key of a strategy: its step, a slash and its name, for example `router/adam`. `strategyOfKey(key)` gives the strategy of a key, or a reason. It reads `KEYED_STRATEGIES`, which holds each built-in and each opt-in strategy. `BASELINE_STRATEGIES` gives the strategies of that registry that no chooser offers. `UNSCREENED_STRATEGIES` gives the opt-in strategies that wait for their screen.
+- `keyOfStrategy(strategy)` gives the key of a strategy: its step, a slash and its name, for example `router/adam`. `strategyOfKey(key)` gives the strategy of a key, or a reason. It reads `KEYED_STRATEGIES`, which holds each built-in and each opt-in strategy. `BASELINE_STRATEGIES` gives the strategies of that registry that no chooser offers. `UNSCREENED_STRATEGIES` gives the opt-in strategies that wait for their gain test.
 - `asRouter(strategy, options?)` gives a `Router`, and `routersOf(registry)` gives the routers of a registry.
 - `OPT_IN_STRATEGIES` lists the 11 opt-in routers. `STRATEGIES` does not hold them, so the default race and the screens do not change.
 - `ALL_STRATEGIES` is the registry of `STRATEGIES` and `OPT_IN_STRATEGIES`. A page that shows each strategy reads it.
 - `STEP_DEFAULTS` gives the default strategy of each step. The steps `highway` and `curve` have no default.
 - `STRATEGIES` is the registry of `BUILT_IN_STRATEGIES`. The records `groupStrategies`, `plugStrategies`, `routerStrategies`, `highwayStrategies`, `levelStrategies`, `curveStrategies`, `roomStrategies` and `wholeStrategies` give each built-in strategy with its typed options.
+
+### Operators by key
+
+Nine strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has their first numbers.
+
+- `plugs/golden` puts the plugs of a side on the places of the golden ratio. A new edge moves no old plug.
+- `plugs/spill` moves the plugs of a full side to the next side.
+- `group/lines` breaks a Hilbert curve through the nodes into groups, as a text breaks into lines.
+- `group/foam` makes groups of equal size with compact shapes.
+- `group/sorting` puts linked neighbours in one group.
+- `levels/ladder` picks the depths that give even steps between the zoom levels.
+- `levels/frontier` opens the most useful groups of each level, up to a budget of items.
+- `room/fill` gives the free growth to the lowest gaps first.
+- `room/remodel` grows the gaps with a high load and shrinks the gaps with a low load, inside a fixed area.
+
+```ts
+import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";
+
+const result = sectionsRouter({ name: "even", level: catalogOperators.ladder }).route(graph);
+```
+
+### Variants of a strategy
+
+`variantsOf(strategy)` gives new strategies from one strategy. Each variant changes one thing, and its name has a plus sign: `shared+k16`.
+
+| Kind | Suffix | What changes |
+|---|---|---|
+| `metric` | `diamond`, `rank` | A grouping rule sees the nodes in other coordinates |
+| `neighbors` | `gabriel`, `k4`, `k16` | The strategy reads another graph of near points |
+| `edge-order` | `stable`, `short`, `long` | The strategy gets the edges in another order |
+| `repair` | `repair` | One repair step runs after the routes |
+| `cost-term` | `links` | Each corner of a way costs more (`linkCost`) |
+
+A variant is not an operator of its own. It counts only when its output differs from each operator of its step, and [the catalog](../../docs/research/CATALOG.md) gives the counts.
+The registry holds no variant, so a caller makes it by hand.
+
+```ts
+import { routerStrategies, variantsOf } from "@mark1russell7/highways";
+
+const short = variantsOf(routerStrategies.shared).find((v) => v.strategy.name === "shared+short");
+```
+
+The option `linkCost` of the routers adds a cost to each link between two corners. The default is 0, which changes no route.
 
 ### The steps `plugs`, `levels` and `whole`
 
@@ -624,6 +668,8 @@ Each of these steps has one default strategy. The default gives the output of th
 - `preferences` (the step `whole`, RULE-038) fits the weights of five rules to made-up pairs of routes, with a Bradley-Terry model.
   A made-up panel labels the pairs (`PREFERENCE_PANEL`). The pairs do not come from the screen or from a board.
   `fitPreferences()` gives the weights and the agreement with 50 held-out pairs. Each edge takes the route of `CURRICULUM_POOL` with the least weighted cost.
+- `board-portfolio`, `crops`, `fireflies`, `search` and `adam` have the option `crossingCount`.
+  The value `drawn` counts the crossings of the drawn lines, and `pairs` counts the pairs of routes that cross. The default is `drawn`. A shared line lowers the drawn count, and `pairs` does not change with it.
 - `fireflies` (the step `whole`, NAT-047) searches the options `discount` and `margin` of `shared` on the board, with a seeded swarm.
   The option `search` is `firefly` or `bees`. The option `budget` (4 to 40) is the largest number of different settings that the search routes.
   The first setting is the default of `shared`. The attraction of a firefly is rational, so it uses no `Math.exp`.
@@ -985,10 +1031,11 @@ The [note on the measures](https://github.com/metrograph-labs/highways/blob/main
 
 | Ids | Functions |
 |---|---|
-| R1, R2 | `crossingAngles`: the crossings and their angles |
+| R1, R2 | `crossingAngles`: the crossings and their angles. `countCrossings` stops its full count above `CROSSING_BUDGET` and then gives an estimate with its interval. |
 | R4, R5 | `totalTurn`, `detourSpread` |
 | R11 | `plugSpacing`: the gaps between the plugs of each side |
 | B1, B4 | `inkSaved`, `ambiguity` |
+| B5, B5b | `laneCrossings`: the lanes that flip between two shared segments. `laneBreaks`: the lanes against the sides where their routes part, and all the lane crossings of a way |
 | B12 | `falseJoins`: the share of the ink where edges of two groups or more read as one line, for all routes and for each edge |
 | C1, C2, C3 | `g1Defect`, `g2Defect`, `bendingEnergy` |
 | C4, C8 | `curvatureVariation`, `curveDeviation` |
@@ -996,6 +1043,7 @@ The [note on the measures](https://github.com/metrograph-labs/highways/blob/main
 | Z5 | `levelRatio`: the largest ratio of the item counts of two levels, and the spread of the ratios |
 | Z6, Z7, Z8 | `nestingFaults`, `positionStability`, `orderStability` |
 | Z10 | `changeGraph` makes a seeded small change, and `routeStability` compares the routes |
+| Z11, Z11b | `moveResponse`: the moves of the routes after one node moves, for the routes of that node and for the others |
 | G1, G2, G8, G9 | `modularity`, `cutShare`, `treeCost`, `groupStability` |
 | G4, G5, G7 | `groupFill`, `itemOverlaps`, `silhouette` |
 | M2, M3, M5 | `roomOrderFaults`, `boxDisplacement`, `distanceDistortion` |

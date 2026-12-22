@@ -362,6 +362,8 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | Name | MEAS0 | Key | Unit | Better | Placement |
 |---|---|---|---|---|---|
 | `route.crossings` | R1 | `R1.crossings` | count | lower | yes |
+| `route.crossings.low` | R1 | `R1.low` | count, only for an estimate | lower | yes |
+| `route.crossings.high` | R1 | `R1.high` | count, only for an estimate | lower | yes |
 | `route.crossings.per-edge` | R1 | `R1.perEdge` | count for each edge | lower | yes |
 | `route.crossing-angle.mean` | R2 | `R2.angle` | 0 to 1 | higher | yes |
 | `route.crossing-angle.min` | R2 | `R2.min` | degrees | higher | yes |
@@ -392,6 +394,8 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.bundle.stretch.q95` | B3 | `B3.q95` | ratio | lower | no |
 | `route.bundle.merge-angle.max` | B6 | `B6.max` | degrees | lower | no |
 | `route.bundle.lane-crossings` | B5 | `B5.crossings` | count | lower | no |
+| `route.bundle.lane-breaks` | B5b | `B5b.breaks` | count | lower | no |
+| `route.bundle.lane-crossings.all` | B5b | `B5b.crossings` | count | lower | no |
 | `route.bundle.occupied-area` | B7 | `B7.ratio` | ratio | lower | no |
 | `route.bundle.runs` | B8 | `B8.runs` | count | lower | no |
 | `route.bundle.run-edges.median` | B8 | `B8.median` | count | higher | no |
@@ -422,6 +426,8 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.stability.mean` | Z10 | `Z10.mean` | units of the board | lower | no |
 | `route.stability.max` | Z10 | `Z10.max` | units of the board | lower | no |
 | `route.stability.moved` | Z10 | `Z10.moved` | 0 to 1 | lower | no |
+| `route.stability.move.others` | Z11b | `Z11b.others` | units of the board | lower | no |
+| `route.stability.move.own` | Z11b | `Z11b.own` | no unit | lower | no |
 | `route.stability.base.mean` | Z10 | `Z10.base.mean` | units of the board | lower | no |
 | `route.stability.base.max` | Z10 | `Z10.base.max` | units of the board | lower | no |
 | `route.stability.base.moved` | Z10 | `Z10.base.moved` | 0 to 1 | lower | no |
@@ -478,6 +484,8 @@ Since MEAS3A, the screen also adds these measures for each record of the steps `
 - `route.lane.separation` (R12) is the share of the ink within 4 units of a parallel leg of another edge.
 - `route.orthogonality` (R14) is the share of the length on legs within 1° of an axis.
 - `route.bundle.lane-crossings` (B5) counts the pairs of edges whose lane order flips from one shared segment to the next.
+- `route.bundle.lane-breaks` (B5b) counts the pairs of edges whose lane order is against the side where their routes part.
+- `route.bundle.lane-crossings.all` (B5b) counts the crossings of the lanes along the common ways of the routes, with the two ends of each way.
 - `route.bundle.occupied-area` (B7) divides the grid cells that the routes touch by the cells that straight lines touch.
 - `route.bundle.runs` and `route.bundle.run-edges.*` (B8) give the shared segments, and the median and the most edges of each.
 - `route.bundle.lane-fidelity.*` (B9) divides the Fréchet distance of each lane and its route by half the width of its run.

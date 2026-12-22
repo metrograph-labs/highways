@@ -3,7 +3,8 @@ import { FIXTURES, makeFixture } from "../fixtures.ts";
 import type { Graph, Result, Router } from "../model.ts";
 import { straightRouter } from "../routers/straight.ts";
 import { checkProperties } from "./properties.ts";
-import { countCrossings, measureQuality, measureStability, sideAngle } from "./quality.ts";
+import { crossingAngles } from "./measures/routes.ts";
+import { countCrossings, measureQuality, measureStability, readCrossings, sideAngle } from "./quality.ts";
 import { benchOne, formatTable, orderRows, runBenchmark, sameData } from "./run.ts";
 
 // Three nodes in a row: a straight edge from a to c goes through b.
@@ -86,6 +87,49 @@ describe("measureQuality", () => {
     expect(countCrossings(segs, { limit: 100, seed: 7 })).not.toEqual(countCrossings(segs, { limit: 100 }));
     expect(countCrossings(segs, { limit: Infinity })).toEqual([5050, false]);
   });
+
+  // 21 000 short segments in pairs that cross, so the full count is cheap above 20 000 segments.
+  const crosses = Array.from({ length: 21_000 }, (_, i) => {
+    const [x, y] = [(Math.floor(i / 2) % 100) * 30, Math.floor(i / 200) * 30];
+    return i % 2 === 0 ? ([{ x, y }, { x: x + 10, y: y + 10 }] as const) : ([{ x, y: y + 10 }, { x: x + 10, y }] as const);
+  });
+
+  it("counts each crossing of a large set below the budget", () => {
+    expect(countCrossings(crosses)).toEqual([10_500, false]);
+    expect(readCrossings(crosses)).toEqual({ crossings: 10_500, method: "full", low: 10_500, high: 10_500 });
+    expect(crossingAngles(crosses)).toEqual({ crossings: 10_500, estimated: false, mean: 1, min: 90 });
+  });
+
+  it("stops the full count past the budget, and gives the estimate of the sample with its interval", () => {
+    // Half of the segments cross 1 segment and half cross none, so the sample has a spread.
+    const half = crosses.map((s, i) => (i % 4 === 3 ? ([s[0], { x: s[0].x + 1, y: s[0].y - 1 }] as const) : s));
+    const full = readCrossings(half);
+    expect(full).toMatchObject({ crossings: 5_250, method: "full" });
+    const stopped = readCrossings(half, { budget: 5_249 });
+    expect(stopped.method).toBe("sample");
+    expect(stopped).toEqual(readCrossings(half, { limit: 20_000 }));
+    expect(stopped.low).toBeLessThan(stopped.crossings);
+    expect(stopped.high).toBeGreaterThan(stopped.crossings);
+    expect(readCrossings(half, { budget: 5_250 })).toEqual(full);
+    // The reader of the angles drops the values of the count that stopped.
+    expect(crossingAngles(half, { budget: 5_249 })).toEqual(crossingAngles(half, { limit: 20_000 }));
+  });
+
+  it("does not start the full count when the interval of the sample is past the budget", () => {
+    let tests = 0;
+    const cross = (): boolean => (tests++, true);
+    readCrossings(crosses, { limit: 20_000 }, { cross });
+    const sample = tests;
+    tests = 0;
+    readCrossings(crosses, { budget: 100 }, { cross });
+    expect(tests).toBe(sample);
+  });
+
+  it("holds the full count in the interval of the sample for most seeds", () => {
+    const half = crosses.map((s, i) => (i % 4 === 3 ? ([s[0], { x: s[0].x + 1, y: s[0].y - 1 }] as const) : s));
+    const held = Array.from({ length: 60 }, (_, seed) => readCrossings(half, { limit: 20_000, seed })).filter((r) => r.low <= 5_250 && r.high >= 5_250).length;
+    expect(held).toBeGreaterThanOrEqual(52);
+  }, 30_000);
 
   it("estimates the crossings of a large set close to the exact count", () => {
     const segs = Array.from({ length: 30_000 }, (_, i) => {

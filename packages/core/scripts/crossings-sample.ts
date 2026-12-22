@@ -1,5 +1,5 @@
 /**
- * This script writes the record `crossings-sample/1`. The module `crossings-sample-rows.ts` makes the rows and tells what they hold.
+ * This script writes the record `crossings-sample/2`. The module `crossings-sample-rows.ts` makes the rows and tells what they hold.
  * The first argument is the out file. The record holds no time, so a local run gives the same record as a run in CI.
  */
 import { mkdirSync, writeFileSync } from "node:fs";

@@ -162,7 +162,7 @@ The benchmark also measures the quality of each result:
 | Value | Meaning |
 |---|---|
 | ink | The length of all drawn lines. A shared segment counts one time. |
-| crossings | The points where two drawn segments cross. Above 20 000 segments, this value is an estimate from a sample. |
+| crossings | The points where two drawn segments cross. Above 20,000,000 crossings, this value is an estimate from a sample, with an interval. |
 | bends | The mean number of bends of a route. |
 | inflections | The mean number of changes of the direction of the turn of a route. |
 | clearance | The mean distance from a route to the nearest node that is not one of its ends. |

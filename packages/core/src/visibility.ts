@@ -128,6 +128,11 @@ export interface CornerGraphOptions {
   readonly joinRegions?: boolean;
   /** With a box, the graph keeps only the points in that box. A way in this graph then stays in the box. */
   readonly bounds?: Box;
+  /**
+   * The cost that a path pays for each link between two corners, on top of its length. The default is 0, which gives the shortest paths.
+   * A larger value gives paths with fewer corners and more length. A value below 0 counts as 0, so the estimate of A* stays below the true cost.
+   */
+  readonly linkCost?: number;
 }
 
 /**
@@ -164,6 +169,7 @@ export class CornerGraph {
   readonly #cell: number;
   readonly #pad: number;
   readonly #k: number;
+  readonly #linkCost: number;
   // The work arrays of A*, made once and cleared by a stamp. The value 0 is the stamp of no search.
   #g = new Float64Array(0);
   #parent = new Int32Array(0);
@@ -199,6 +205,7 @@ export class CornerGraph {
     this.#obstacles = obstacles;
     this.#pad = options.margin / 2;
     this.#k = options.k;
+    this.#linkCost = Math.max(0, options.linkCost ?? 0);
     let size = 0;
     for (const n of nodes) size += (n.box.w + n.box.h) / 2;
     this.#cell = Math.max(1, size / Math.max(1, nodes.length) + 2 * options.margin);
@@ -633,6 +640,7 @@ export class CornerGraph {
     const start = this.#start;
     const next = this.#to;
     const length = this.#length;
+    const linkCost = this.#linkCost;
     const one = to.length === 1;
     const tx = one ? to[0]!.point.x : 0;
     const ty = one ? to[0]!.point.y : 0;
@@ -685,7 +693,7 @@ export class CornerGraph {
         const j = next[m]!;
         if (closed[j] === stamp) continue;
         const d = length[m]!;
-        const g = gi + (cost ? cost(i, j, d) : d);
+        const g = gi + (cost ? cost(i, j, d) : d) + linkCost;
         if (open[j] === stamp) {
           if (G[j]! <= g) continue;
         } else {
