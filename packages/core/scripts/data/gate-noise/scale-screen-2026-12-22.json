@@ -6,6 +6,7 @@
     "records": 5040,
     "moved": 0
   },
+  "time": {"band":{"reads":360,"slower":64,"runs":40,"runsWithSlower":31},"verdict":{"splits":200,"reads":1800,"slower":0,"notSlower":617,"noRead":1183,"splitsWithSlower":0}},
   "rows": [
   {"run":"45098201801","date":"2026-11-23T02:05:39Z","cpu":"Intel(R) Xeon(R) 6975P-C","records":126,"same":126,"aa":{"median":0.996,"p10":0.956,"p90":1.006},"ratio":{"straight":0.927,"plugs":0.951,"corners":1.015,"corners-smooth":0.995,"trunks":1.024,"shared":0.982,"shared-all":1.01,"sections":1.003,"sections-tree":1.008}},
   {"run":"45131404070","date":"2026-11-23T07:29:00Z","cpu":"AMD EPYC 9V74 80-Core Processor","records":126,"same":126,"aa":{"median":1.017,"p10":0.989,"p90":1.049},"ratio":{"straight":1.063,"plugs":1.054,"corners":1.013,"corners-smooth":0.982,"trunks":1.009,"shared":1.033,"shared-all":1.064,"sections":0.987,"sections-tree":1.006}},

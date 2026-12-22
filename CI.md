@@ -298,6 +298,16 @@ So each merge waits on these two checks, and they do not judge what they measure
 - A digest holds for one output only. A later change of the same router needs a new statement.
 - The false blocks on clean runs: 0 of 40 runs, and 0 of 5040 records (`scripts/data/gate-noise/scale-screen-2026-12-22.json`).
 
+### The time of `Scale`
+
+- The table reads "slower" when a ratio is over the A/A band of the run. On 40 clean runs, it reads "slower" 64 times in 360 reads, in 31 of the 40 runs. So this word cannot decide a check.
+- `scale-screen.ts` also gives the claim "not slower by more than 5%", with `notSlowerVerdict` of `@mark1russell7/rigor-bench`. It reports only.
+- The claim needs 12 pairs at its first look. The 5 rounds of the job give 4 pairs, so each router is a no read. The dispatch input `rounds` with 17 or more gives the 12 pairs.
+- The verdict gives 0 false blocks in 1800 reads. Each read uses the same 40 runs, cut in two random halves of 20 pairs. 617 of the reads are "not slower", and 1183 are no reads.
+- The halves use the same runs again, so this is not a count of independent tests. The counts are in `scripts/data/gate-noise/scale-screen-2026-12-22.json`.
+- Each run also counts the false blocks of its A/A arm against itself.
+- A gate on this claim needs more rounds and a second job. One job does not show a shared cause, for example a slow computer.
+
 ### The limits of gate (a) of `Search work`
 
 - The limit of 20% on a window goes red on 24 of 38 clean runs, so it stays a warning. The counts of work are equal in these runs.
@@ -352,6 +362,6 @@ The line gives the count of the cases, the name of each case, the reason and the
 - The time test of `promotion.ts` writes a warning for too few jobs, or a check that cannot decide. A tail with no input above the floor, or a fail, also writes a warning.
 - The verdicts of `screen-verdict.ts` and `promotion.ts`: an input whose records pair an estimate with a full count writes a warning.
 - `exact.ts`: a solve that stops with an error writes a warning, and the summary gives the same line.
-- Gate (a) of `search-work.ts`: a fit with no point, an R² below 0.95 or a window off the slope by more than 40% writes an error. A window off by 20% to 40% writes a warning.
+- Gate (a) of `search-work.ts`: a fit with no point or an R² below 0.95 writes an error. A window off the slope by more than 40% also writes an error, and one off by 20% to 40% writes a warning.
 - The parity of `scale-screen.ts`: an error names each router that moved, with the digest of its new records.
 - `Scale`: the step of the workflow writes a warning for each route over the time limit.

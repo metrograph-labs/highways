@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { gateLine, jobModels, writeGateLine } from "@mark1russell7/rigor-bench";
 import { aaId, pairedEnv } from "./gates/paired.ts";
 import { parityOf, parityReads, parityReason, parseMoved, type ParityRecord } from "./gates/parity.ts";
+import { scaleTimeText } from "./gates/scale-time.ts";
 import { insideFloor, reportText, roundsReport } from "./gates/time-gate.ts";
 
 interface ScreenRecord extends ParityRecord {
@@ -77,3 +78,5 @@ for (const i of report.inputs) {
   const r = i.ratio["head"] ?? NaN;
   console.log(`| ${i.id} | ${b.toFixed(2)} | ${h.toFixed(2)} | ${(100 * (r - 1)).toFixed(1)}% | ${verdict(r)} |`);
 }
+// The claim "not slower" of the shared bench home. It reports only, and its false blocks are in `CI.md`.
+if (aa) console.log(`\n${scaleTimeText(report, "head").join("\n")}`);
