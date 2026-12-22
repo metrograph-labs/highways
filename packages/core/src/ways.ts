@@ -81,11 +81,19 @@ export class WayFinder {
    */
   outStep(p: Plug): number {
     if (!this.outSteps) return 0;
-    for (let i = 0; i < OUT_STEPS.length; i++) {
-      const q = this.#at(p, i);
-      if (this.#fits(q) && !this.obstacles.inside(q, 0) && this.obstacles.clear(p.point, q, 0) && this.corners.sees(q)) return i;
-    }
+    for (let i = 0; i < OUT_STEPS.length; i++) if (this.#open(p, i)) return i;
     return 0;
+  }
+
+  /** This method tells if a step of `OUT_STEPS` is a good first step of the plug. */
+  #open(p: Plug, step: number): boolean {
+    const q = this.#at(p, step);
+    return this.#fits(q) && !this.obstacles.inside(q, 0) && this.obstacles.clear(p.point, q, 0) && this.corners.sees(q);
+  }
+
+  /** This method tells if a way can start at the plug. A step of `OUT_STEPS` then goes through no box, and its point sees a corner. */
+  opens(p: Plug): boolean {
+    return this.outStep(p) > 0 || this.#open(p, 0);
   }
 
   /**

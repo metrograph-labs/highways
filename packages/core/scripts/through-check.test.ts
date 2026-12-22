@@ -15,15 +15,17 @@ const SITE_LANES = { wall: 40, band: 2, corner: 1, "plug-seam": 53 };
  * A change of a count fails until this list changes too. The item LANE-WIDTH-CHAIN takes these counts down, or states why it cannot.
  * Since `@mark1russell7/layout-contract` 0.9.5, `segmentsCross` reads the exact signs of `orient2dSign`. Lanes that are almost collinear then
  * cross, and the points and the pairs went up by 0 to 5 for each router.
+ *
+ * Since the open sides (`wayOfEnds`), 46 routes of `packed-grid` go around the board. The pairs went down by 99 to 199 for each router with the ladder.
  */
 const PAINTED: Record<string, readonly number[]> = {
-  "corners": [33263, 31245, 0, 0, 0, 0],
-  "trunks": [34057, 31788, 0, 0, 0, 1],
-  "shared": [35910, 32548, 273, 40, 1, 531],
-  "sections": [54075, 40506, 815, 489, 147, 2069],
-  "sections-site": [83959, 47298, 121, 68, 441, 2366],
+  "corners": [33064, 31046, 0, 0, 0, 0],
+  "trunks": [33858, 31589, 0, 0, 0, 1],
+  "shared": [35711, 32349, 273, 40, 1, 531],
+  "sections": [53928, 40358, 820, 488, 147, 2066],
+  "sections-site": [83839, 47199, 121, 68, 441, 2362],
   "sections-site-no-ladder": [82002, 46559, 127, 119, 435, 2446],
-  "shared-all": [43627, 36243, 1426, 453, 0, 12064],
+  "shared-all": [43428, 36044, 1426, 453, 0, 12064],
 };
 const keyOf = (r: Row): string => `${r.router} | ${r.family} | ${r.view}`;
 

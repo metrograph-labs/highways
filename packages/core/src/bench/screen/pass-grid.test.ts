@@ -11,7 +11,8 @@ import { checkProperties } from "../properties.ts";
 import { inputGraph } from "./forms.ts";
 import { screenInputs, SCREEN_V2 } from "./set.ts";
 
-// The records of these numbers are the run 41499056825 of the workflow `Screen` (PASS-GRID).
+// The first counts were the run 41499056825 of the workflow `Screen` (PASS-GRID): 97 and 87 for `corners`.
+// Since the open sides of a free plug (`wayOfEnds`), a route between two tiles at the edge goes around the outside of the board.
 const W = 140;
 const H = 90;
 const board = (seed: number): Graph => inputGraph(screenInputs(SCREEN_V2).find((i) => i.id === `screen-v2/packed-grid/s${seed}`)!);
@@ -36,15 +37,15 @@ function seamRoute(g: Graph, id: string): Route {
 describe("the pass-throughs of packed-grid (PASS-GRID)", () => {
   it("gives the counts of the records on the worst seeds", () => {
     const counts = (seed: number): number[] => ["corners", "shared"].map((n) => through(board(seed), routed(routerOf(n), board(seed))).length);
-    expect(counts(8)).toEqual([97, 97]);
-    expect(counts(6)).toEqual([87, 87]);
-    expect(through(board(8), routed(planOf("territories"), board(8))).length).toBe(94);
-    expect(through(board(8), routed(planOf("ridges"), board(8))).length).toBe(96);
-    expect(through(board(6), routed(planOf("territories"), board(6))).length).toBe(88);
-    expect(through(board(6), routed(planOf("ridges"), board(6))).length).toBe(85);
+    expect(counts(8)).toEqual([82, 82]);
+    expect(counts(6)).toEqual([76, 76]);
+    expect(through(board(8), routed(planOf("territories"), board(8))).length).toBe(90);
+    expect(through(board(8), routed(planOf("ridges"), board(8))).length).toBe(89);
+    expect(through(board(6), routed(planOf("territories"), board(6))).length).toBe(80);
+    expect(through(board(6), routed(planOf("ridges"), board(6))).length).toBe(77);
   });
 
-  it("gives each edge the straight line, because the corner graph has no point in the board", () => {
+  it("gives each edge a straight line or a way around the board, because the corner graph has no point in the board", () => {
     const g = board(8);
     const ways = new WayFinder(g.nodes, {});
     const inside = ways.corners.points.filter((p) => p.x > 0 && p.x < 12 * W && p.y > 0 && p.y < 8 * H);
@@ -52,7 +53,9 @@ describe("the pass-throughs of packed-grid (PASS-GRID)", () => {
     expect(inside).toEqual([]);
     const r = routed(routerOf("corners"), g);
     expect(r.routes.length).toBe(133);
-    expect(r.routes.filter((x) => x.points.length === 2).length).toBe(133);
+    const bent = r.routes.filter((x) => x.points.length > 2);
+    expect(bent.length).toBe(15);
+    for (const x of bent) for (const p of x.points.slice(1, -1)) expect(p.x > 0 && p.x < 12 * W && p.y > 0 && p.y < 8 * H, x.edge).toBe(false);
     // The edge e1 goes from the row 0 to the row 2 in one column. Its first point is 5 units in the box of the row 1, so the graph has no way.
     const e1 = r.routes.find((x) => x.edge === "e1")!;
     expect(e1.points).toEqual([

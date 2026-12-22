@@ -1,6 +1,7 @@
 import { center, dist, type Point } from "../geom.ts";
-import { nodeIndex, outerGraph, type Bundle, type Edge, type Graph, type GroupRule, type Node, type Result, type Route, type Router, type SharedRun } from "../model.ts";
+import { nodeIndex, outerGraph, type Bundle, type Edge, type Graph, type GroupRule, type Result, type Route, type Router, type SharedRun } from "../model.ts";
 import { placePlug, type Plug } from "../plugs.ts";
+import { wayOfEnds } from "../plugs/open.ts";
 import { orderLanes, type RunOrder } from "../segments.ts";
 import { laneRoom, withLaneRoom } from "../lane-room.ts";
 import { joinNote, markThrough } from "../through.ts";
@@ -312,7 +313,7 @@ export function trunksRouter(options: TrunksOptions): Router {
         }
         const ps = placePlug(s, e.source, center(t.box));
         const pt = placePlug(t, e.target, center(s.box));
-        routes.push({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([s, t])) });
+        routes.push({ edge: e.id, points: wayOfEnds(ways, s, e.source, t, e.target, ps, pt) });
       }
       const marked = markThrough(graph, routes, ways.obstacles);
       const roomy = bundles.map((b) => ({ ...b, room: laneRoom(b.trunk, ways.obstacles) }));

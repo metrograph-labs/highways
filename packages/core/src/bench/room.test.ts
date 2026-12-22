@@ -20,7 +20,8 @@ describe("benchRoom on the packed grid (ROOM)", () => {
     // ER3d: the soft way of the level links moves 6 links out of the boxes. Before ER3d, the value was 62.
     expect(packed.faults.through).toBe(56);
     expect(packed.faults.worstDetour).toBeCloseTo(1.48, 2);
-    expect(packed.laneThrough).toBe(94);
+    // Since the open sides, 11 of the 94 routes through a box go around the outside of the board (`wayOfEnds`).
+    expect(packed.laneThrough).toBe(83);
   });
 
   // These values are the values of ROOM at gutter 8 and spacing 4. A change that makes one of them worse fails here.
