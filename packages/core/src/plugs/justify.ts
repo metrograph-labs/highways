@@ -4,7 +4,7 @@
  */
 
 import { center, type Box, type Point } from "../geom.ts";
-import { fixedPortPoint, nodeIndex, type Edge, type Node, type Port, type Side } from "../model.ts";
+import { fixedPortPoint, nodeIndex, type Edge, type Node, type Port } from "../model.ts";
 import { placePlug, type Plug } from "../plugs.ts";
 import type { PlugInput, PlugPair } from "../strategies/model.ts";
 import { sideOfNormal } from "./free-ends.ts";
