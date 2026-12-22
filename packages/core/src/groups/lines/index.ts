@@ -51,7 +51,7 @@ export function curveOrder(points: readonly Point[]): number[] {
  * It has the least sum of the edges that leave each group and of `badness * ((size - target) / target)^2`. An edge between two groups counts two times.
  * A group has from half of the target to two times the target. A row that is too short for one such group is one group.
  */
-export function breakLines(count: number, edges: readonly (readonly [number, number])[], target: number, badness: number): number[] {
+export function rowGroups(count: number, edges: readonly (readonly [number, number])[], target: number, badness: number): number[] {
   if (count === 0) return [];
   const least = Math.max(1, Math.ceil(target / 2));
   const most = Math.max(least, 2 * target);
@@ -93,7 +93,7 @@ interface Group {
 }
 
 /**
- * This function gives the tree of sections of the grouping rule `lines`. It breaks the row of the nodes into leaves with `breakLines`.
+ * This function gives the tree of sections of the grouping rule `lines`. It breaks the row of the nodes into leaves with `rowGroups`.
  * Then it breaks the row of the groups again, until one section holds at most two times `fanout` groups. So the breaks of a far level are breaks of each nearer level.
  * The cell of a section is the bounding box of its nodes. Two cells can overlap, because a stretch of the curve is not a box.
  */
@@ -119,7 +119,7 @@ export function lineGroups(graph: Graph, options: Partial<LineGroupOptions> = {}
     for (let target = o.size, leaf = true; leaf || row.length > 2 * o.fanout; target = o.fanout, leaf = false) {
       const unit = new Array<number>(nodes.length);
       row.forEach((g, k) => unit.fill(k, g.from, g.to));
-      const starts = breakLines(
+      const starts = rowGroups(
         row.length,
         ends.map(([a, b]) => [unit[a]!, unit[b]!]),
         target,

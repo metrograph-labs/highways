@@ -948,7 +948,6 @@ boxUnit: build/index.d.ts#boxUnit
 boxesOverlap: build/index.d.ts#boxesOverlap
 breakEvenGate: build/index.d.ts#breakEvenGate
 breakEvenPlan: build/index.d.ts#breakEvenPlan
-breakLines: build/index.d.ts#breakLines
 bronchialPlan: build/index.d.ts#bronchialPlan
 buildSections: build/index.d.ts#buildSections
 bundleStretch: build/index.d.ts#bundleStretch
@@ -1465,6 +1464,7 @@ routerSession: build/index.d.ts#routerSession
 routerStrategies: build/index.d.ts#routerStrategies
 routersOf: build/index.d.ts#routersOf
 rowFit: build/index.d.ts#rowFit
+rowGroups: build/index.d.ts#rowGroups
 ruleCounts: build/index.d.ts#ruleCounts
 ruleLanes: build/index.d.ts#ruleLanes
 runBenchmark: build/index.d.ts#runBenchmark
@@ -6788,9 +6788,6 @@ export declare const breakEvenGate: Gate<BreakEvenOptions>;
 ### build/index.d.ts#breakEvenPlan
 export declare function breakEvenPlan(input: HighwayInput, plan: HighwayPlan, options: Readonly<BreakEvenOptions>, way?: WayOptions): HighwayPlan;
 
-### build/index.d.ts#breakLines
-export declare function breakLines(count: number, edges: readonly (readonly [number, number])[], target: number, badness: number): number[];
-
 ### build/index.d.ts#bronchialPlan
 export declare function bronchialPlan(input: HighwayInput, o: Readonly<BronchialOptions>): HighwayPlan;
 
@@ -8502,6 +8499,9 @@ export declare function routersOf(registry: Registry): Router[];
 
 ### build/index.d.ts#rowFit
 export declare function rowFit(graph: Graph, routes: readonly Route[]): RowFit | undefined;
+
+### build/index.d.ts#rowGroups
+export declare function rowGroups(count: number, edges: readonly (readonly [number, number])[], target: number, badness: number): number[];
 
 ### build/index.d.ts#ruleCounts
 export declare function ruleCounts(rows: readonly SuiteRow[]): RuleCount[];

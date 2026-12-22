@@ -7,6 +7,7 @@ import { center, type Box, type Point } from "../geom.ts";
 import { fixedPortPoint, nodeIndex, type Edge, type Node, type Port, type Side } from "../model.ts";
 import { placePlug, type Plug } from "../plugs.ts";
 import type { PlugInput, PlugPair } from "../strategies/model.ts";
+import { sideOfNormal } from "./free-ends.ts";
 import { alongAxis, placeInIntervals, portOfEnd, rangeInterval } from "./range.ts";
 
 /**
@@ -111,13 +112,6 @@ function spaceInRanges(box: Box, normal: Point, items: readonly [number, 3 | 4, 
     out[j] = at[i]!;
   });
   return out;
-}
-
-/** This function gives the side of an outward normal. */
-function sideOfNormal(n: Point): Side {
-  if (n.x > 0) return "east";
-  if (n.x < 0) return "west";
-  return n.y > 0 ? "south" : "north";
 }
 
 /** The options of the plug strategy `justify`. */

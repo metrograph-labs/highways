@@ -9,7 +9,7 @@ import { sectionsRouter } from "../routers/sections.ts";
 import { allSections, checkSections } from "../sections.ts";
 import { catalogOperators } from "../strategies/unscreened.ts";
 import { equalRuns, foamEnergy, foamGroups, foamLabels } from "./foam/index.ts";
-import { breakLines, curveOrder, lineGroups } from "./lines/index.ts";
+import { rowGroups, curveOrder, lineGroups } from "./lines/index.ts";
 import { sortingEnergy, sortLabels } from "./sorting/index.ts";
 
 const fixture = (name: string): Graph => makeFixture(FIXTURES.find((f) => f.name === name)!);
@@ -28,7 +28,7 @@ function chains(size: number): Graph {
   return { nodes, edges };
 }
 
-/** This function gives the least cost of `breakLines` from each way to break the row. */
+/** This function gives the least cost of `rowGroups` from each way to break the row. */
 function bruteCost(count: number, edges: readonly (readonly [number, number])[], target: number, badness: number): number {
   let best = Infinity;
   for (let mask = 0; mask < 1 << (count - 1); mask++) {
@@ -75,7 +75,7 @@ describe.each(["lines", "foam", "sorting"] as const)("the grouping rule %s", (na
   });
 });
 
-describe("breakLines (WILD-008)", () => {
+describe("rowGroups (WILD-008)", () => {
   it("has the cost of the best way to break the row", () => {
     const rows: [number, [number, number][]][] = [
       [9, []],
@@ -85,7 +85,7 @@ describe("breakLines (WILD-008)", () => {
     for (const [count, edges] of rows)
       for (const target of [2, 4])
         for (const badness of [0.1, 1, 10]) {
-          const starts = breakLines(count, edges, target, badness);
+          const starts = rowGroups(count, edges, target, badness);
           expect(costOf(starts, count, edges, target, badness)).toBeCloseTo(bruteCost(count, edges, target, badness), 9);
         }
   });
@@ -93,12 +93,12 @@ describe("breakLines (WILD-008)", () => {
   it("breaks between the chains, and not at the target size", () => {
     const { edges } = chains(6);
     const pairs = edges.map((e): [number, number] => [Number(e.source.node.slice(1)), Number(e.target.node.slice(1))]);
-    for (const s of breakLines(32, pairs, 8, 0.1)) expect(s % 6).toBe(0);
+    for (const s of rowGroups(32, pairs, 8, 0.1)) expect(s % 6).toBe(0);
   });
 
   it("gives one group to a row that is too short", () => {
-    expect(breakLines(0, [], 8, 1)).toEqual([]);
-    expect(breakLines(3, [], 8, 1)).toEqual([0]);
+    expect(rowGroups(0, [], 8, 1)).toEqual([]);
+    expect(rowGroups(3, [], 8, 1)).toEqual([0]);
   });
 
   it("keeps the count of each leaf from half of the size to two times the size", () => {
