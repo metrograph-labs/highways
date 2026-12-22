@@ -171,7 +171,7 @@ export type GroupRule = (edge: Edge) => string | undefined;
 
 /**
  * A session of a router on the nodes of one graph. It routes many sets of edges among the same nodes.
- * The session holds a snapshot of the nodes. A change of a node, for example of its box, needs a new session.
+ * The session holds a snapshot of the nodes. After a change of a node, for example of its box, give the new nodes to `update`.
  */
 export interface RouterSession {
   /**
@@ -179,6 +179,15 @@ export interface RouterSession {
    * The routes, their points and the notes of the result are the same. After `dispose`, the method throws an `Error`.
    */
   route(edges: readonly Edge[]): Result;
+  /**
+   * This method gives the session new nodes: the whole list, with the nodes that moved, the new nodes and no node that went away.
+   * Each later `route` gives the result of a new session on these nodes. The method keeps the work of before when no node is different.
+   * For bad nodes, a session with kept work throws here and keeps the nodes of before. A session with no kept work throws at the next `route`.
+   * After `dispose`, the method throws an `Error`.
+   *
+   * `edgesToReroute` tells which edges need a new route after the update.
+   */
+  update(nodes: readonly Node[]): void;
   /** This method releases the data that the session holds. A second call does nothing. */
   dispose(): void;
 }
@@ -193,7 +202,7 @@ export interface Router {
    * This method makes a session on the nodes of `graph`. The session keeps the work that depends only on the nodes.
    * `session.route(edges)` gives the same result as `route({ ...graph, edges })`. The session does not read the edges of `graph`.
    *
-   * The session holds a snapshot of the nodes. A change of a node needs a new session.
+   * The session holds a snapshot of the nodes. `session.update(nodes)` gives it a new one.
    * The method throws the error that `route` throws for the nodes, for example a `RangeError` for a bad plug.
    *
    * A router without this method gets a session from `routerSession`.

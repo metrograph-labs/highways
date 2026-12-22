@@ -579,6 +579,7 @@ RepairCounts: build/index.d.ts#RepairCounts
 RepairOptions: build/index.d.ts#RepairOptions
 RepairReport: build/index.d.ts#RepairReport
 type RepelOptions: build/index.d.ts#RepelOptions
+type RerouteInput: build/index.d.ts#RerouteInput
 type RerouteOptions: build/index.d.ts#RerouteOptions
 type ResistanceOptions: build/index.d.ts#ResistanceOptions
 Result: build/index.d.ts#Result
@@ -1020,6 +1021,7 @@ edgePathPlan: build/index.d.ts#edgePathPlan
 edgePaths: build/index.d.ts#edgePaths
 edgePlugs: build/index.d.ts#edgePlugs
 edgeResistance: build/index.d.ts#edgeResistance
+edgesToReroute: build/index.d.ts#edgesToReroute
 edgesWithNoWay: build/index.d.ts#edgesWithNoWay
 elasticCurve: build/index.d.ts#elasticCurve
 enumDimension: build/index.d.ts#enumDimension
@@ -4707,6 +4709,16 @@ export interface RepairReport {
 ### build/index.d.ts#RepelOptions
 type RepelOptions = RelaxOptions;
 
+### build/index.d.ts#RerouteInput
+interface RerouteInput {
+  readonly before: readonly Node[];
+  readonly after: readonly Node[];
+  readonly edges: readonly Edge[];
+  readonly routes: readonly Pick<Route, "edge" | "points">[];
+  readonly key?: GroupRule;
+  readonly margin?: number;
+}
+
 ### build/index.d.ts#RerouteOptions
 interface RerouteOptions {
   readonly alpha: number;
@@ -4938,6 +4950,7 @@ export type RouterPreset<O> = Omit<O, "name" | "maxNodes">;
 ### build/index.d.ts#RouterSession
 export interface RouterSession {
   route(edges: readonly Edge[]): Result;
+  update(nodes: readonly Node[]): void;
   dispose(): void;
 }
 
@@ -6860,6 +6873,9 @@ export declare function edgePlugs(graph: Graph): EdgePlugs[];
 
 ### build/index.d.ts#edgeResistance
 export declare function edgeResistance(graph: Graph, projections: number): Map<string, number>;
+
+### build/index.d.ts#edgesToReroute
+export declare function edgesToReroute(input: RerouteInput): Edge[];
 
 ### build/index.d.ts#edgesWithNoWay
 export declare function edgesWithNoWay(input: Graph): ReadonlySet<string>;
