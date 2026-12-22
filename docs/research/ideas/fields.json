@@ -2135,6 +2135,9 @@
     "mechanism": "One cost for two wishes. Below the capacity of a corridor, each more edge costs less, so bundles form (EDA-029). Above it, each more edge costs much more (EDA-031). Edges bundle until a corridor is full, then the next bundle takes the next corridor.",
     "math": "c(f) = len f^alpha for f <= cap. Above: len (cap^alpha + (f - cap) mu (1 + beta ((f - cap) / cap)^p)). The marginal costs drive a negotiated loop with the history term of EDA-009.",
     "cost": "As EDA-009.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "alpha: 0.3 to 1",
       "beta: 0.15 to 1",

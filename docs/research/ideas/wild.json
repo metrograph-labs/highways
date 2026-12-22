@@ -326,6 +326,10 @@
     "mechanism": "Each side has slots at an even spacing. Each end of an edge bids for the slots of its box. The auction gives each end one slot at the lowest total cost, and no two ends share a slot.",
     "math": "Assignment problem with c(end, slot) = w_a · angle(slot → other end, normal) + w_d · detour estimate + w_x · crossings of the straight stubs. The auction of Bertsekas with ε-scaling: a bidder raises the price of its best slot by best - second + ε.",
     "cost": "O(s · k · log(C / ε)) for each box with k ends and s slots. Less than 2 ms at 100 nodes and 20 ms at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The auction gives a slot to each plug. A side can have more slots than plugs, so the gap to the least cost has no proof here."
+    },
     "params": [
       "slots on each side: 2 to 16, or side / s_min",
       "w_a, w_d, w_x: 0 to 4",
@@ -3028,6 +3032,9 @@
     "mechanism": "A guillotine grouping cuts the board with lines. The free parts of those lines become streets. Each edge between groups goes to the nearest street and travels along the streets.",
     "math": "The street graph: the cut lines of cut or kd, cut to their free parts, with nodes at their crossings. Each edge: A* to the nearest street point on the border of its group, A* on the street graph, then A* down. Lanes on each street in bundle order.",
     "cost": "O(n) street segments. T_c on a smaller graph. 30 ms at 100 nodes, 1 s at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "grouping rule: cut or kd",
       "street levels: 1 to 3",
@@ -4566,6 +4573,10 @@
     "mechanism": "Bundles save ink, but the largest possible saving is not known. A primal-dual bound of the Steiner forest gives a floor for the ink of each drawing that joins the same plug pairs. B1 then has a ceiling.",
     "math": "Grow moats around the plugs of the pairs that are not yet joined, at one rate. The sum of the growth of the active moats is a dual value LB ≤ OPT. Then inkSaved ≤ 1 - LB / Σ L(r_e). Boxes make OPT larger, so the bound holds.",
     "cost": "O(p^2 log p) for p plugs. Up to 2 000 plugs in less than 1 s.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "The floor of the moats is not more than the ink of each drawing, with boxes or without them."
+    },
     "params": [
       "none"
     ],

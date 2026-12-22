@@ -32,6 +32,7 @@ const HOMES: Readonly<Record<string, readonly [source: string, test: string]>> =
   "highway/corridors+stretch": ["highways/gates/stretch/index.ts", "highways/gates/stretch/index.test.ts"],
   "highway/corridors+ambiguity": ["highways/gates/ambiguity/index.ts", "highways/gates/ambiguity/index.test.ts"],
   "highway/corridors+hysteresis": ["highways/gates/hysteresis/index.ts", "highways/gates/hysteresis/index.test.ts"],
+  "highway/corridors+split-hysteresis": ["highways/gates/split-hysteresis/index.ts", "highways/gates/split-hysteresis/index.test.ts"],
   "highway/corridors+ids": ["highways/gates/ids/index.ts", "highways/gates/ids/index.test.ts"],
   // The two presets of the room of a gap share the file of the room.
   "room/routes": ["room/index.ts", "room/index.test.ts"],

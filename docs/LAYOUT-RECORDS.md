@@ -536,6 +536,7 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.stability.move.own` | Z11b | `Z11b.own` | no unit | 0 or more | lower | no |
 | `route.stability.seed.mean` | Z12 | `Z12.mean` | W | 0 or more | lower | no |
 | `route.stability.seed.moved` | Z12 | `Z12.moved` | share | 0 to 1 | lower | no |
+| `route.stability.highway-flicker` | Z13 | `Z13.flicker` | count for each edge | 0 or more | lower | no |
 | `route.level.nesting` | Z6 | `level-nesting` | count | 0 or more | lower | no |
 | `route.level.link-ends` | Z2 | `Z2.linkEnds` | count | 0 or more | lower | no |
 | `route.level.link-agreement` | Z9 | `Z9.mean` | no unit | 0 or more | lower | yes |

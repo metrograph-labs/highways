@@ -1,11 +1,11 @@
 {
   "counts": {
-    "records": 274,
-    "distinct": 251,
+    "records": 275,
+    "distinct": 252,
     "duplicateGroups": 26,
     "byFamily": {
       "fields": 51,
-      "highway": 60,
+      "highway": 61,
       "nature": 49,
       "rules": 54,
       "wild": 60
@@ -13,12 +13,12 @@
     "byKind": {
       "hybrid": 76,
       "literature": 90,
-      "ours": 85
+      "ours": 86
     },
     "byStep": {
       "curve": 8,
       "group": 9,
-      "highway": 95,
+      "highway": 96,
       "levels": 20,
       "plugs": 9,
       "room": 17,
@@ -26,7 +26,7 @@
       "whole": 29
     },
     "byStage": {
-      "cataloged": 149,
+      "cataloged": 150,
       "screened": 98,
       "prototyped": 0,
       "built": 0,
@@ -34,7 +34,7 @@
       "dropped": 15
     },
     "byWave": {
-      "1": 13,
+      "1": 14,
       "2": 17,
       "3": 43,
       "4": 50,
@@ -2183,6 +2183,9 @@
       "mechanism": "One cost for two wishes. Below the capacity of a corridor, each more edge costs less, so bundles form (EDA-029). Above it, each more edge costs much more (EDA-031). Edges bundle until a corridor is full, then the next bundle takes the next corridor.",
       "math": "c(f) = len f^alpha for f <= cap. Above: len (cap^alpha + (f - cap) mu (1 + beta ((f - cap) / cap)^p)). The marginal costs drive a negotiated loop with the history term of EDA-009.",
       "cost": "As EDA-009.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "alpha: 0.3 to 1",
         "beta: 0.15 to 1",
@@ -16574,6 +16577,43 @@
       }
     },
     {
+      "id": "HWY-061",
+      "family": "highway",
+      "name": "Split and merge with hysteresis for each edge",
+      "kind": "ours",
+      "sources": [],
+      "step": "highway",
+      "mechanism": "An edge leaves its highway when the gap of the spine is too narrow for the lanes. It also leaves when the highway is a long detour for it. The condition must hold for some runs in a row. The edge joins again only after more calm runs and a drop of the lane demand. So an edge does not leave and join in a loop over small edits.",
+      "math": "Each run reads one link for each member edge: ends hw and gap, pressure p = lanes w / gap g, closure = (b - 1) a + pad - (route - alone). Split after k_s runs with g < m w and p > 1, or a negative closure. Merge after k_m > k_s runs with g >= 0.9 rest, p < 0.7 and a lower demand.",
+      "cost": "O(H m) for each run, with the routes of edgeLengths. 1000 nodes: < 5 ms over the plan.",
+      "guarantee": {
+        "kind": "none"
+      },
+      "params": [
+        "press runs 1..8",
+        "merge runs 2..12",
+        "lane width 1..20",
+        "detour budget 1..3"
+      ],
+      "wins": [
+        "Z13",
+        "Z10"
+      ],
+      "risks": [
+        "B1"
+      ],
+      "placementDependent": true,
+      "screen": "The seeded edits of the screen option edits (5 edits) on screen-v1. Keep if Z13 drops by 20% against corridors, with B1 within 5%.",
+      "prototype": "S",
+      "stage": "cataloged",
+      "related": [
+        "HWY-046",
+        "HWY-054",
+        "HWY-048"
+      ],
+      "wave": 1
+    },
+    {
       "id": "NAT-001",
       "family": "nature",
       "name": "Physarum highways",
@@ -24216,6 +24256,9 @@
       "mechanism": "Each edge drives one unit of current from its source plug to its target plug through a sheet that conducts. The boxes insulate. The currents of the edges of one direction class add. Each route follows a streamline of its own current plus the total, so routes of one direction share channels.",
       "math": "∇·(σ ∇u_e) = δ_s - δ_t for each edge, J = Σ σ ∇u_e for each direction class, the route traces J_e + β J by RK4",
       "cost": "One Poisson solve for each class, O(G) by multigrid. 100 nodes: 0.3 s. 1000 nodes: 3 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "β 0 to 2",
         "cell 2 to 8 px",
@@ -24856,6 +24899,10 @@
       "mechanism": "Each side has slots at an even spacing. Each end of an edge bids for the slots of its box. The auction gives each end one slot at the lowest total cost, and no two ends share a slot.",
       "math": "Assignment problem with c(end, slot) = w_a · angle(slot → other end, normal) + w_d · detour estimate + w_x · crossings of the straight stubs. The auction of Bertsekas with ε-scaling: a bidder raises the price of its best slot by best - second + ε.",
       "cost": "O(s · k · log(C / ε)) for each box with k ends and s slots. Less than 2 ms at 100 nodes and 20 ms at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The auction gives a slot to each plug. A side can have more slots than plugs, so the gap to the least cost has no proof here."
+      },
       "params": [
         "slots on each side: 2 to 16, or side / s_min",
         "w_a, w_d, w_x: 0 to 4",
@@ -27558,6 +27605,9 @@
       "mechanism": "A guillotine grouping cuts the board with lines. The free parts of those lines become streets. Each edge between groups goes to the nearest street and travels along the streets.",
       "math": "The street graph: the cut lines of cut or kd, cut to their free parts, with nodes at their crossings. Each edge: A* to the nearest street point on the border of its group, A* on the street graph, then A* down. Lanes on each street in bundle order.",
       "cost": "O(n) street segments. T_c on a smaller graph. 30 ms at 100 nodes, 1 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "grouping rule: cut or kd",
         "street levels: 1 to 3",
@@ -29096,6 +29146,10 @@
       "mechanism": "Bundles save ink, but the largest possible saving is not known. A primal-dual bound of the Steiner forest gives a floor for the ink of each drawing that joins the same plug pairs. B1 then has a ceiling.",
       "math": "Grow moats around the plugs of the pairs that are not yet joined, at one rate. The sum of the growth of the active moats is a dual value LB ≤ OPT. Then inkSaved ≤ 1 - LB / Σ L(r_e). Boxes make OPT larger, so the bound holds.",
       "cost": "O(p^2 log p) for p plugs. Up to 2 000 plugs in less than 1 s.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "The floor of the moats is not more than the ink of each drawing, with boxes or without them."
+      },
       "params": [
         "none"
       ],

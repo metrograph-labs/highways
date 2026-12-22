@@ -3474,6 +3474,9 @@
     "mechanism": "Each edge drives one unit of current from its source plug to its target plug through a sheet that conducts. The boxes insulate. The currents of the edges of one direction class add. Each route follows a streamline of its own current plus the total, so routes of one direction share channels.",
     "math": "∇·(σ ∇u_e) = δ_s - δ_t for each edge, J = Σ σ ∇u_e for each direction class, the route traces J_e + β J by RK4",
     "cost": "One Poisson solve for each class, O(G) by multigrid. 100 nodes: 0.3 s. 1000 nodes: 3 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "β 0 to 2",
       "cell 2 to 8 px",
