@@ -1126,6 +1126,7 @@ dividedPlan: build/index.d.ts#dividedPlan
 documentHash: build/index.d.ts#documentHash
 dominates: build/index.d.ts#dominates
 drawnSegments: build/index.d.ts#drawnSegments
+dropStraightStops: build/index.d.ts#dropStraightStops
 edgeBlocks: build/index.d.ts#edgeBlocks
 edgeEnds: build/index.d.ts#edgeEnds
 edgeLengths: build/index.d.ts#edgeLengths
@@ -7563,6 +7564,9 @@ export declare function dominates(a: Readonly<Record<string, number>>, b: Readon
 
 ### build/index.d.ts#drawnSegments
 export declare function drawnSegments(routes: readonly Route[]): DrawnSegment[];
+
+### build/index.d.ts#dropStraightStops
+export declare function dropStraightStops(points: readonly Point[]): Point[];
 
 ### build/index.d.ts#edgeBlocks
 export declare function edgeBlocks<T extends EdgeEnds>(ends: readonly T[]): T[][];
