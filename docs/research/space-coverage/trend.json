@@ -26,5 +26,13 @@
     "cells": 129240,
     "fitted": 1077,
     "value": 0.008333333333333333
+  },
+  {
+    "date": "2026-12-22",
+    "core": "0.20.0",
+    "cells": 129720,
+    "fitted": 1077,
+    "value": 0.008302497687326549,
+    "reason": "Four new options add 480 cells, and no new fit covers them: trueShapes on two routers and hubTest on two routers."
   }
 ]
