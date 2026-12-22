@@ -67,10 +67,14 @@ export class Obstacles {
     this.#grid.query(box, visit);
   }
 
-  /** This method tells if the point is inside a box, made larger by `pad`. The node `skip` does not count. */
+  /**
+   * This method tells if the point is inside a box, made larger by `pad`. The node `skip` does not count.
+   * It reads each bucket within `pad` of the point, because the pad of a box can reach out of the buckets of the box.
+   */
   inside(p: Point, pad: number, skip?: Node): boolean {
     let hit = false;
-    this.#grid.query({ x: p.x, y: p.y, w: 0, h: 0 }, (n) => {
+    const reach = Math.max(0, pad);
+    this.#grid.query({ x: p.x - reach, y: p.y - reach, w: 2 * reach, h: 2 * reach }, (n) => {
       if (!hit && n !== skip) {
         const b = n.box;
         hit = p.x > b.x - pad && p.x < b.x + b.w + pad && p.y > b.y - pad && p.y < b.y + b.h + pad;

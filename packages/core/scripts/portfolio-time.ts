@@ -858,8 +858,11 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathS
     process.exit(0);
   }
   if (args.includes("--guard-records")) {
-    const pool = memberStrategies().filter((_, i) => i % shards === shard);
-    const boards = sizes.flatMap((n) => EXACT_CLASSES.flatMap((cls: ExactClass) => seeds.map((k) => ({ id: largeInputId(cls, n, k), k, graph: exactBoard(cls, n, k) }))));
+    // With `--sets`, the records are the records of the whole pool on the inputs of these screen sets. So this computer can make the short table again.
+    const sets = opt("--sets")?.split(",");
+    const pool = (sets === undefined ? memberStrategies() : poolStrategies()).filter((_, i) => i % shards === shard);
+    const large = (): { id: string; k: number; graph: Graph }[] => sizes.flatMap((n) => EXACT_CLASSES.flatMap((cls: ExactClass) => seeds.map((k) => ({ id: largeInputId(cls, n, k), k, graph: exactBoard(cls, n, k) }))));
+    const boards = sets === undefined ? large() : sets.flatMap((id) => screenInputs(SCREEN_SETS[id]!).map((input) => ({ id: input.id, k: input.seed, graph: inputGraph(input) })));
     process.stderr.write(`${pool.length} members and ${boards.length} boards in the shard ${shard}/${shards}.\n`);
     const lines: string[] = [];
     for (const s of pool) {
