@@ -818,6 +818,39 @@ The record is [`seam-share.jsonl`](bench/seam-share.jsonl), from `scripts/seam-s
 - An absolute limit does not work. On `hub-chain`, `corners` has a share of 60% and a peak of 10. On that board `seams` gives the same routes.
 - The limits apply only to a router with no lanes. The verdicts of the other strategies and the measure B1 do not change.
 
+The quality screen of 2026-12-22 has each board of `screen-v2` and `screen-v3`, on version 0.20.0. A quality measure does not depend on the machine. The command is `pnpm screen --set screen-v3 --step router --strategy corners,shared --module scripts/screens/seams.ts`.
+
+- `seams` differs from `corners` on one family, `packed-grid`. On the other 14 families, each measure is equal.
+- So a verdict over families reads one family, and each label comes from 10 boards. `screen-v2` and `screen-v3` have the same 10 boards.
+
+| Guard of `screen-v3` | Against `corners` | Against `shared` |
+|---|---|---|
+| Crossings (R1) | `better`, 14 ties | `worse`, 4 of 15 families better, 7 ties |
+| Mean turn (R4) | `worse`, 14 ties | `no verdict`, 11 ties |
+| Detour spread (R5 q95) | `worse`, 14 ties | `worse`, 3 of 15 families better, 11 ties |
+| Plug spacing (R11) | `no verdict`, 15 ties | `no verdict`, 15 ties |
+| Ink saved (B1) | `better`, 14 ties | `worse`, 2 of 15 families better, 9 ties |
+
+The labels against `shared` are the labels of `corners` against `shared`, except on `packed-grid`. The next table has the 10 boards of that family, where `shared` gives the numbers of `corners`.
+
+| Measure on `packed-grid` | `corners` | `seams` | Boards where `seams` is lower |
+|---|---:|---:|---:|
+| Pass-throughs, sum | 924 | 0 | 10 of 10 |
+| Crossings (R1), sum | 2694 | 825 | 10 of 10 |
+| Crossings between pairs of routes (R1.pairs), sum | 2693 | 2202 | 10 of 10 |
+| Routes with no way in the plain graph, sum | 1323 | 399 | 10 of 10 |
+| Median detour (R5), median | 1.000 | 1.312 | 0 of 10 |
+| Detour spread (R5 q95), median | 1.000 | 2.556 | 0 of 10 |
+| Mean turn (R4), median | 0 | 0.862 | 0 of 10 |
+| Ink, sum | 315401 | 365975 | 0 of 10 |
+| Ambiguity of the bundles, median | 0 | 0.458 | 0 of 10 |
+| Shared length (B11), median | 0.039 | 0.887 | 0 of 10 |
+
+- The gain on crossings is not only overlap: the partner `route.crossings.pairs` also falls, by 18%.
+- Both limits of B11 break on 10 of 10 boards. The largest rise is 0.884 of the share and 7 routes of the peak.
+- So `seams` stays opt-in, for a board with boxes that touch. No default uses it.
+- The screen has no time that counts. A time needs a run of the workflow `Screen` in CI. The router stays on `UNSCREENED_STRATEGIES` until its note can give that time.
+
 ## The verdict over families of the screens (SCREEN-WEIGHT)
 
 Step 1 (VERDICT, #139) made the family the unit of a verdict. This step gives the families to the manifests and scores the records of both screens again with `verdict` of `layout-contract` 0.2.11.

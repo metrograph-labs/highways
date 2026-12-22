@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { checkProperties } from "../../bench/properties.ts";
 import { inputGraph } from "../../bench/screen/forms.ts";
-import { screenInputs, SCREEN_V2 } from "../../bench/screen/set.ts";
+import { screenInputs, SCREEN_V2, SCREEN_V3 } from "../../bench/screen/set.ts";
 import type { Graph } from "../../model.ts";
 import { checkOptions } from "../../strategies/options.ts";
+import { measureQuality, routePairCrossings } from "../../bench/quality.ts";
+import { cornersRouter } from "../corners.ts";
 import { SEAM_DEFAULTS, seamGraph, seamsRouter, seamsStrategy } from "./index.ts";
 
 const board = (seed: number): Graph => inputGraph(screenInputs(SCREEN_V2).find((i) => i.id === `screen-v2/packed-grid/s${seed}`)!);
@@ -19,6 +21,26 @@ describe("the router seams (PASS-SEAMS)", () => {
 
   it.each([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])("gives no pass-through on the packed-grid seed %i", (seed) => {
     expect(passes(board(seed))).toBe(0);
+  });
+
+  it("gives the routes of `corners` on each other family of the screen, so a screen reads one family", () => {
+    const boards = screenInputs(SCREEN_V3).filter((i) => i.id.endsWith("/s0"));
+    const moved = boards.filter((i) => {
+      const g = inputGraph(i);
+      const [a, b] = [cornersRouter({ name: "corners" }).route(g), seamsRouter({ name: "seams" }).route(g)];
+      return JSON.stringify(a.routes) !== JSON.stringify(b.routes);
+    });
+    expect(boards).toHaveLength(15);
+    expect(moved.map((i) => i.id)).toEqual(["screen-v3/packed-grid/s0"]);
+  });
+
+  it("crosses less ink than `corners` on a packed board, and the partner count of the route pairs also falls", () => {
+    const g = board(8);
+    const results = [cornersRouter({ name: "corners" }), seamsRouter({ name: "seams" })].map((router) => router.route(g));
+    const [a, b] = results.map((result) => measureQuality(g, result));
+    const pairs = results.map((result) => routePairCrossings(result.routes).pairs);
+    expect(b!.crossings).toBeLessThan(a!.crossings / 2);
+    expect(pairs[1]!).toBeLessThan(pairs[0]!);
   });
 
   it("keeps the way of the plain finder on a board with room", () => {

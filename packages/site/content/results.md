@@ -2,7 +2,7 @@ This page shows the committed results of the screens. The build reads them from 
 
 ## The verdicts
 
-The `seams` screen has not run at version 0.15.0, so this page has no verdict for `seams`.
+The opt-in router `seams` has a [quality screen](https://github.com/metrograph-labs/highways/blob/main/docs/research/CATALOG.md#ways-along-the-seams-pass-seams) at version 0.20.0. It differs from `corners` only on `packed-grid`. This page has no verdict for `seams`, because its time has no run in CI.
 
 Each cell is the verdict of one strategy against the default of its step on one guard measure. The defaults are `shared` for `router` and `highway`, `facing` for `plugs`, `depths` for `levels` and `pipeline` for `whole`. The family is the unit of the verdict.
 
