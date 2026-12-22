@@ -1,12 +1,13 @@
 import { center, dist, type Point } from "../geom.ts";
 import { nodeIndex, outerGraph, type Edge, type Graph, type GroupRule, type Node, type Result, type Route, type Router, type SharedRun } from "../model.ts";
 import { channelWidth } from "../channels.ts";
-import { orderRun } from "../lane-order.ts";
+import { orderKnown, orderRun, type RunPlace } from "../lane-order.ts";
+import { RouteTails } from "../lane-tails.ts";
 import { stretchLaneOrders, type LaneStretchOrder } from "../lane-orders/stretch/index.ts";
 import { byText } from "../compare.ts";
 import { placePlug, type Plug } from "../plugs.ts";
 import { buildSections, type Section } from "../sections.ts";
-import { orderLanes, type RunOrder } from "../segments.ts";
+import type { RunOrder } from "../segments.ts";
 import { withLaneRoom } from "../lane-room.ts";
 import { joinNote, markThrough } from "../through.ts";
 import { WayFinder, type WayOptions } from "../ways.ts";
@@ -143,6 +144,8 @@ interface Run {
   /** The points from the corner `first` to the corner `last`, without the needless corners. */
   readonly points: Point[];
   readonly ways: Way[];
+  /** The place of the run in the route of each way of `ways`. */
+  readonly places: RunPlace[];
 }
 
 /** The angle, from -π to π, of the turn at `base` from the direction `from` → `base` to the point `to`. */
@@ -400,6 +403,8 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
         const own = sigs.get(w.key)!;
         const sig = (i: number): number => own.get(pairOf(w.ids[i]!, w.ids[i + 1]!))!;
         const out: Point[] = [w.ps.point];
+        // The runs of the way, with the index of the first point of each run in `out`.
+        const spots: { readonly run: Run; readonly from: number; readonly reversed: boolean }[] = [];
         const append = (piece: readonly Point[]): void => {
           for (const p of piece) if (dist(p, out[out.length - 1]!) > 1e-9) out.push(p);
         };
@@ -415,16 +420,20 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
             const id = `${s}\u0002${Math.min(a, b)}\u0002${Math.max(a, b)}`;
             let run = runs.get(id);
             if (!run) {
-              run = { key: w.key, first: Math.min(a, b), last: Math.max(a, b), points: corners.pull(a < b ? raw : [...raw].reverse()), ways: [] };
+              run = { key: w.key, first: Math.min(a, b), last: Math.max(a, b), points: corners.pull(a < b ? raw : [...raw].reverse()), ways: [], places: [] };
               runs.set(id, run);
             }
             run.ways.push(w);
+            const before = out.length;
             append(a < b ? run.points : [...run.points].reverse());
+            // The first point of the run is often the last point of the piece before it, so `append` drops it.
+            spots.push({ run, from: out.length - run.points.length >= before ? before : before - 1, reversed: a >= b });
           }
           start = i + 1;
         }
         append([w.pt.point]);
         points.set(w.edge.id, out);
+        for (const { run, from, reversed } of spots) run.places.push({ at: reversed ? out.length - from - run.points.length : from, reversed });
       }
 
       const routes: Route[] = [];
@@ -435,9 +444,10 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
       const routesOf = (run: Run): Route[] => run.ways.map((w) => routeOf.get(w.edge.id)!);
       // With a stretch order, the runs that follow each other on the routes share one lane order (LANE-STRETCH).
       const method = options.laneOrder === "run" ? "none" : (options.stretchOrder ?? "none");
+      const tails = new RouteTails(routes);
       const stretch = method === "none" ? undefined : stretchLaneOrders(list.map((run) => ({ points: run.points, routes: routesOf(run) })), { method, passes: options.siftPasses ?? 2 });
       list.forEach((run, i) => {
-        const edges = options.laneOrder === "run" ? laneOrderOfRun(run) : (stretch?.[i] ?? orderLanes(run.points, routesOf(run), "bundle"));
+        const edges = options.laneOrder === "run" ? laneOrderOfRun(run) : (stretch?.[i] ?? orderKnown(run.points, routesOf(run), run.places, "bundle", tails));
         shared.push({ id: `r${shared.length}`, key: run.key, points: run.points, edges });
       });
       return { routes: markThrough(graph, routes, ways.obstacles), runs: withLaneRoom(shared, ways.obstacles), ...joinNote(ways) };

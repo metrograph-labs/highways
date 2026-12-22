@@ -2,6 +2,7 @@
 // The package index does not export this module.
 import { byText } from "./compare.ts";
 import { dist, type Point } from "./geom.ts";
+import type { RouteTails } from "./lane-tails.ts";
 import type { Route } from "./model.ts";
 import { WORK } from "./work.ts";
 
@@ -19,6 +20,14 @@ export interface Placed {
 /** A placed route with the way that it goes through the run. */
 export interface PlacedRoute extends Placed {
   /** This value is true when the route goes from the last point of the run to its first point. Then `p` holds the points of the route in reverse. */
+  readonly reversed: boolean;
+  /** The route itself, in its own way. */
+  readonly route: Route;
+}
+
+/** The place of a run in a route: the index of its first point, and the way of the route through it. With `reversed`, `at` is an index in the reverse of the route. */
+export interface RunPlace {
+  readonly at: number;
   readonly reversed: boolean;
 }
 
@@ -48,16 +57,41 @@ export function placeRoutes(run: readonly Point[], routes: readonly Route[]): { 
   const lost: string[] = [];
   for (const r of routes) {
     let at = findRun(r.points, run, 0);
-    if (at >= 0) placed.push({ edge: r.edge, p: r.points, s: at, e: at + run.length - 1, reversed: false });
+    if (at >= 0) placed.push({ edge: r.edge, p: r.points, s: at, e: at + run.length - 1, reversed: false, route: r });
     else {
       const p = [...r.points].reverse();
       at = findRun(p, run, 0);
-      if (at >= 0) placed.push({ edge: r.edge, p, s: at, e: at + run.length - 1, reversed: true });
+      if (at >= 0) placed.push({ edge: r.edge, p, s: at, e: at + run.length - 1, reversed: true, route: r });
       else lost.push(r.edge);
     }
   }
   return { placed, lost };
 }
+
+/**
+ * This function places the routes on the run `run`, as `placeRoutes` does, from the known places of the run.
+ * A place counts only when the route holds the run there and the route comes back to no point. Then no other place is possible, so the result is the result of `placeRoutes`.
+ */
+export function placeKnown(run: readonly Point[], routes: readonly Route[], places: readonly RunPlace[], tails: RouteTails): { readonly placed: PlacedRoute[]; readonly lost: string[] } {
+  const placed: PlacedRoute[] = [];
+  const lost: string[] = [];
+  routes.forEach((r, k) => {
+    const { at, reversed } = places[k]!;
+    const last = r.points.length - 1;
+    if (tails.simple(r) && run.length > 1 && run.every((q, j) => holds(r.points[reversed ? last - at - j : at + j], q))) {
+      WORK.lane += run.length;
+      placed.push({ edge: r.edge, p: reversed ? tails.reverse(r) : r.points, s: at, e: at + run.length - 1, reversed, route: r });
+      return;
+    }
+    const slow = placeRoutes(run, [r]);
+    placed.push(...slow.placed);
+    lost.push(...slow.lost);
+  });
+  return { placed, lost };
+}
+
+/** This function gives true when `p` is the point `q` of a run. */
+const holds = (p: Point | undefined, q: Point): boolean => p === q || (p !== undefined && dist(p, q) <= SAME);
 
 /** The place where two routes part past one end of their common stretch, and the side of the first route there. */
 interface Parting {
@@ -79,9 +113,12 @@ function turn(from: Point, base: Point, to: Point): number {
 // The routes of one run often hold the same point objects past the run. A point is at the distance 0 from itself,
 // so the check `a !== b` skips the distance and keeps each result (ROUTE-SCALE).
 
-/** This function gives the place where the routes `P` and `Q` part after the last point of the run, or nothing. */
-function partAfter(P: Placed, Q: Placed): Parting | undefined {
-  for (let j = 1; ; j++) {
+/**
+ * This function gives the place where the routes `P` and `Q` part after the last point of the run, or nothing.
+ * The caller knows that the first `same` points past the run are equal, so the walk starts after them. The count of the steps stays the count of the full walk.
+ */
+function partAfter(P: Placed, Q: Placed, same: number): Parting | undefined {
+  for (let j = same + 1; ; j++) {
     const a = P.p[P.e + j];
     const b = Q.p[Q.e + j];
     if (a === undefined || b === undefined) {
@@ -98,9 +135,9 @@ function partAfter(P: Placed, Q: Placed): Parting | undefined {
   }
 }
 
-/** This function gives the place where the routes `P` and `Q` part before the first point of the run, or nothing. */
-function partBefore(P: Placed, Q: Placed): Parting | undefined {
-  for (let j = 1; ; j++) {
+/** This function gives the place where the routes `P` and `Q` part before the first point of the run, or nothing. `same` is as in `partAfter`. */
+function partBefore(P: Placed, Q: Placed, same: number): Parting | undefined {
+  for (let j = same + 1; ; j++) {
     const a = P.p[P.s - j];
     const b = Q.p[Q.s - j];
     if (a === undefined || b === undefined) {
@@ -128,18 +165,58 @@ const firstPoint = (a: Point, b: Point): boolean => a.x < b.x - SAME || (Math.ab
  * This function is the relation of the order `run`. The side after the run tells the order first, then the side before the run, then the edges.
  * A value below 0 puts `P` before `Q`. The relation is not transitive: three lanes can make a cycle.
  */
-export const byRun = (P: Placed, Q: Placed): number => partAfter(P, Q)?.side ?? partBefore(P, Q)?.side ?? byEdge(P, Q);
+export const byRun = (P: Placed, Q: Placed): number => partAfter(P, Q, 0)?.side ?? partBefore(P, Q, 0)?.side ?? byEdge(P, Q);
 
 /**
  * This function is the relation of the order `bundle`. When the two ends disagree, the end with the smaller x, then the smaller y, tells the side.
  * A value below 0 puts `P` before `Q`. The relation is not transitive: three lanes can make a cycle.
  */
-export const byBundle = (P: Placed, Q: Placed): number => {
-  const after = partAfter(P, Q);
-  const before = partBefore(P, Q);
+export const byBundle = (P: Placed, Q: Placed): number => bundleSide(P, Q, partAfter(P, Q, 0), partBefore(P, Q, 0));
+
+/** This function gives the value of `byBundle` from the two places where the routes part. */
+function bundleSide(P: Placed, Q: Placed, after: Parting | undefined, before: Parting | undefined): number {
   if (after && before && Math.sign(after.side) !== Math.sign(before.side)) return firstPoint(after.at, before.at) ? after.side : before.side;
   return after?.side ?? before?.side ?? byEdge(P, Q);
-};
+}
+
+/**
+ * This function gives the count of the common points of two lanes past one end, from the place of each lane in the table.
+ * Each lane first gets its count with one lane in the middle. Two lanes that leave that lane at different points leave each other at the nearer one.
+ */
+function commonOf(places: Int32Array, tails: RouteTails): (i: number, j: number) => number {
+  const middle = places[places.length >> 1]!;
+  const own = places.map((p) => tails.common(middle, p));
+  return (i, j) => {
+    const a = own[i]!;
+    const b = own[j]!;
+    return a === b ? a + tails.common(places[i]! + a, places[j]! + a) : Math.min(a, b);
+  };
+}
+
+/**
+ * This function gives the relation of an order as a function of two indexes of `lanes`. The values are the values of `byRun` or `byBundle`.
+ * With `tails`, a call reads the number of common points of the two lanes, and it does not walk them. The table holds the route of each lane.
+ * The counter `lane` of `WORK` still gets the steps of the full walk, because `search` stops at a budget of these steps.
+ */
+export function laneRelation(lanes: readonly PlacedRoute[], order: "run" | "bundle", tails?: RouteTails): (i: number, j: number) => number {
+  if (!tails?.pays(lanes.length)) {
+    const compare = order === "run" ? byRun : byBundle;
+    return (i, j) => compare(lanes[i]!, lanes[j]!);
+  }
+  // The places of the first point past each end of the run. The points before the run are the points after it in the other way of the route.
+  const after = new Int32Array(lanes.length);
+  const before = new Int32Array(lanes.length);
+  lanes.forEach((l, i) => {
+    after[i] = tails.place(l.route, l.e + 1, l.reversed);
+    before[i] = tails.place(l.route, l.p.length - l.s, !l.reversed);
+  });
+  const commonAfter = commonOf(after, tails);
+  const commonBefore = commonOf(before, tails);
+  const partA = (i: number, j: number): Parting | undefined => partAfter(lanes[i]!, lanes[j]!, commonAfter(i, j));
+  const partB = (i: number, j: number): Parting | undefined => partBefore(lanes[i]!, lanes[j]!, commonBefore(i, j));
+  if (order === "run") return (i, j) => partA(i, j)?.side ?? partB(i, j)?.side ?? byEdge(lanes[i]!, lanes[j]!);
+  return (i, j) => bundleSide(lanes[i]!, lanes[j]!, partA(i, j), partB(i, j));
+}
 
 /**
  * This function sorts a list with a stable merge sort of the package, not with `Array.prototype.sort`.
@@ -148,19 +225,24 @@ export const byBundle = (P: Placed, Q: Placed): number => {
  * A value of `compare(a, b)` above 0 puts `b` before `a`. Any other value (below 0, 0 or NaN) keeps `a` first.
  */
 export function mergeSort<T>(list: readonly T[], compare: (a: T, b: T) => number): T[] {
-  if (list.length < 2) return [...list];
-  const mid = list.length >> 1;
-  const left = mergeSort(list.slice(0, mid), compare);
-  const right = mergeSort(list.slice(mid), compare);
-  const out: T[] = [];
-  let i = 0;
-  let j = 0;
-  while (i < left.length && j < right.length) {
-    if (compare(left[i]!, right[j]!) > 0) out.push(right[j++]!);
-    else out.push(left[i++]!);
-  }
-  while (i < left.length) out.push(left[i++]!);
-  while (j < right.length) out.push(right[j++]!);
+  const out = [...list];
+  // One buffer holds the left half of each merge.
+  const left = new Array<T>(out.length >> 1);
+  const sort = (from: number, to: number): void => {
+    if (to - from < 2) return;
+    const mid = from + ((to - from) >> 1);
+    sort(from, mid);
+    sort(mid, to);
+    const n = mid - from;
+    for (let i = 0; i < n; i++) left[i] = out[from + i]!;
+    let i = 0;
+    let j = mid;
+    let k = from;
+    while (i < n && j < to) out[k++] = compare(left[i]!, out[j]!) > 0 ? out[j++]! : left[i++]!;
+    // The rest of the right half is in its place already.
+    while (i < n) out[k++] = left[i++]!;
+  };
+  sort(0, out.length);
   return out;
 }
 
@@ -199,7 +281,19 @@ export function orderRun<T>(start: readonly T[], compare: (a: T, b: T) => number
 /**
  * This function gives the lane order of the placed routes of a run. `order` selects the relation.
  * With `run`, the sort starts from the order of `placed`. With `bundle`, it starts from the order of the edges, so that each run sorts the same edges the same way.
+ * With `tails`, the sort does not walk the common points of two lanes. An observer gets the lanes, so the sort then walks them.
  */
-export function orderPlaced(placed: readonly Placed[], order: "run" | "bundle"): Placed[] {
-  return order === "run" ? orderRun(placed, byRun) : orderRun([...placed].sort(byEdge), byBundle);
+export function orderPlaced(placed: readonly PlacedRoute[], order: "run" | "bundle", tails?: RouteTails): PlacedRoute[] {
+  const start = order === "run" ? placed : [...placed].sort(byEdge);
+  if (observer !== undefined || !tails?.pays(start.length)) return orderRun(start, order === "run" ? byRun : byBundle);
+  return mergeSort(start.map((_, i) => i), laneRelation(start, order, tails)).map((i) => start[i]!);
+}
+
+/**
+ * This function gives the lane order of the edges on the run `run`, as `orderLanes` of `segments.ts` does.
+ * It gets the places of the run in the routes. A small run does not read the places.
+ */
+export function orderKnown(run: readonly Point[], routes: readonly Route[], places: readonly RunPlace[], order: "run" | "bundle", tails: RouteTails): string[] {
+  const { placed, lost } = tails.pays(routes.length) ? placeKnown(run, routes, places, tails) : placeRoutes(run, routes);
+  return [...orderPlaced(placed, order, tails).map((x) => x.edge), ...lost.sort()];
 }
