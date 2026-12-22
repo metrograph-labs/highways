@@ -555,8 +555,8 @@ The router `sections` makes its hubs and its zoom levels from a tree of groups. 
 | `collapse` | 32 | `buildSections` | A cell shrinks to one quarter at most this many times without a split. |
 | `tightMargin` | 1 | `levelLinks` | The margin of the second corner graph of the level links. |
 | `plugInset` | 6 | `levelLinks` | A plug of a level link stays this far from the corners of its side. |
-| `throughCost` | 8 | `levelLinks` | The cost of a level link through a far box, in mean box sizes. The value 0 gives the links of version 0.1.5. |
-| `levelJoinWork` | 0 | `levelLinks` | The limit of the work of the join of parts on the level graphs. At 0, a level link of walled items can go through a wall box, and no link is lost. |
+| `throughCost` | 8 | `levelLinks` | The cost of a level link through a far box, in mean box sizes. A link that still goes through a box takes a clear way, if one exists. The value 0 gives the links of version 0.1.5. |
+| `levelJoinWork` | 0 | `levelLinks` | The limit of the work of the join of parts on the level graphs. At 0, a level link of walled items takes its clear way from the free space of the level. |
 | `routesAt`, `itemAt` | 22, 120 | `pickLevel` | The far-view thresholds, in pixels on the screen. `PICK` holds them. |
 
 `SECTIONS_DEFAULTS`, `SECTION_DEFAULTS`, `LEVEL_LINK_DEFAULTS` and `PICK` give the default numbers. `itemSizes(levels)` gives the sizes that `pickLevel(sizes, scale, options)` reads.

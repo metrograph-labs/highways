@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { rng } from "./fixtures.ts";
+import { freeSpace, holdsBox } from "./free-space.ts";
+import { boxesOverlap } from "./bench/links.ts";
+import { inflate, segmentHitsBox, type Box, type Point } from "./geom.ts";
+
+/** A closed room with walls of 10 units, and a box inside and a box outside. */
+const inner: Box = { x: 40, y: 40, w: 20, h: 20 };
+const outer: Box = { x: 200, y: 40, w: 20, h: 20 };
+const closed: readonly Box[] = [
+  { x: 0, y: 0, w: 100, h: 10 },
+  { x: 0, y: 90, w: 100, h: 10 },
+  { x: 0, y: 10, w: 10, h: 80 },
+  { x: 90, y: 10, w: 10, h: 80 },
+];
+/** The same room with a door in its left wall, away from the box outside. */
+const withDoor: readonly Box[] = [closed[0]!, closed[1]!, closed[3]!, { x: 0, y: 10, w: 10, h: 30 }, { x: 0, y: 60, w: 10, h: 30 }];
+
+/** This function gives the boxes that a leg of the way goes through. A point on a boundary does not count. */
+const crossed = (way: readonly Point[], boxes: readonly Box[]): Box[] =>
+  boxes.filter((b) => way.some((p, i) => i > 0 && segmentHitsBox(way[i - 1]!, p, inflate(b, -1e-6))));
+
+/** This function tells if the point is on the boundary of the box. */
+const onEdge = (p: Point, b: Box): boolean =>
+  ((p.x === b.x || p.x === b.x + b.w) && p.y >= b.y && p.y <= b.y + b.h) || ((p.y === b.y || p.y === b.y + b.h) && p.x >= b.x && p.x <= b.x + b.w);
+
+describe("holdsBox", () => {
+  it("is true for a frame and for the same box, and false for an overlap", () => {
+    expect(holdsBox({ x: 0, y: 0, w: 100, h: 100 }, inner)).toBe(true);
+    expect(holdsBox(inner, inner)).toBe(true);
+    expect(holdsBox(inner, { x: 50, y: 50, w: 20, h: 20 })).toBe(false);
+  });
+});
+
+describe("the way of freeSpace", () => {
+  it("gives no way out of a closed room", () => {
+    expect(freeSpace([...closed, inner, outer]).way(inner, outer)).toBeUndefined();
+  });
+
+  it("goes through the door, and around the room", () => {
+    const boxes = [...withDoor, inner, outer];
+    const way = freeSpace(boxes, 20).way(inner, outer)!;
+    expect(crossed(way, boxes)).toEqual([]);
+    expect(onEdge(way[0]!, inner)).toBe(true);
+    expect(onEdge(way.at(-1)!, outer)).toBe(true);
+    // The door is on the left, so the way passes the left side of the room.
+    expect(Math.min(...way.map((p) => p.x))).toBeLessThan(0);
+  });
+
+  it("takes fewer bends when a bend has a cost", () => {
+    const boxes = [...withDoor, { x: 120, y: -40, w: 20, h: 60 }, { x: 150, y: 20, w: 20, h: 60 }, inner, outer];
+    const bends = (way: readonly Point[]): number => way.filter((p, i) => i > 0 && i < way.length - 1 && (way[i - 1]!.x === p.x) !== (p.x === way[i + 1]!.x)).length;
+    const space = freeSpace(boxes, 20);
+    expect(bends(space.way(inner, outer, 1000)!)).toBeLessThanOrEqual(bends(space.way(inner, outer)!));
+  });
+
+  it("agrees with the regions on 200 made-up boards, and goes through no box", () => {
+    let ways = 0;
+    let none = 0;
+    for (let seed = 0; seed < 200; seed++) {
+      const next = rng(seed);
+      const int = (n: number): number => Math.floor(next() * n);
+      const boxes: Box[] = [];
+      for (let i = 0; i < 70; i++) {
+        const long = 10 + int(60);
+        boxes.push(int(2) === 0 ? { x: int(160), y: int(160), w: long, h: 5 } : { x: int(160), y: int(160), w: 5, h: long });
+      }
+      const [a, b] = [boxes[0]!, boxes[1]!];
+      if (boxesOverlap(a, b)) continue;
+      const space = freeSpace(boxes, 10);
+      const near = space.around(a);
+      const joined = [...space.around(b)].some((l) => near.has(l));
+      const way = space.way(a, b, 5);
+      expect(way !== undefined, `seed ${seed}`).toBe(joined);
+      if (way === undefined) {
+        none++;
+        continue;
+      }
+      ways++;
+      expect(crossed(way, boxes), `seed ${seed}`).toEqual([]);
+      expect(onEdge(way[0]!, a) && onEdge(way.at(-1)!, b), `seed ${seed}`).toBe(true);
+    }
+    // Each answer occurs, so the property is not empty.
+    expect(ways).toBeGreaterThan(20);
+    expect(none).toBeGreaterThan(5);
+  });
+});

@@ -1,4 +1,5 @@
 import { boxesOverlap, goesOutAndBack } from "./bench/links.ts";
+import { freeSpace, holdsBox, type FreeSpace } from "./free-space.ts";
 import { center, dist, polylineLength, type Box, type Point } from "./geom.ts";
 import type { LevelItem, LevelLink, Node, Side } from "./model.ts";
 import { pointOnSide, SIDE_NORMAL, sideToward, type Plug } from "./plugs.ts";
@@ -30,6 +31,10 @@ interface LevelWays extends Ways {
   readonly free: Map<Node, FreePlugs>;
   /** This function gives the graph of `SoftGraph`. The first link that needs it makes it. */
   readonly soft: () => SoftGraph;
+  /** The exact free space of the level without a set of frames, by the ids of the frames. A link that goes through a box makes it. */
+  readonly spaces: Map<string, FreeSpace>;
+  /** The items of the level. */
+  readonly nodes: readonly Node[];
   /** The mean size of the boxes: the mean of the larger side of each box. */
   readonly size: number;
 }
@@ -46,13 +51,14 @@ export interface LevelLinkOptions extends WayOptions {
   /**
    * The cost of a level link through a far box, in units of the mean box size. A far box overlaps neither end of the link.
    * A link through a far box gets a second way that can go through boxes (`SoftGraph`). The link keeps the way with fewer far boxes.
-   * The value 0 turns the second way off and gives the links of version 0.1.5. The default is 8.
+   * A link that then still goes through a box takes a clear way, when the free space of the level has one.
+   * The value 0 turns both off and gives the links of version 0.1.5. The default is 8.
    */
   readonly throughCost?: number;
   /**
    * The limit of the work of the join of parts on the corner graphs of a level, in looks. The value goes to `joinWork` of `CornerGraph`.
    * The shadows of the boxes keep this work small: less than 1 % of the sight work of a route.
-   * The default is 0, so the level graphs have no join. At `levelJoinWork` 0, a level link of walled items can go through a wall box, and no link is lost.
+   * The default is 0, so the level graphs have no join. At `levelJoinWork` 0, a level link of walled items finds its clear way with `clearWay`, and no link is lost.
    * A level link of a real router can also go through a box, with or without the join. The section "Level links through boxes" of `docs/research/GROUPING.md` has the counts.
    */
   readonly levelJoinWork?: number;
@@ -128,7 +134,15 @@ export function levelLinks(items: readonly LevelItem[], pairs: readonly ItemPair
   if (throughCost <= 0) return out;
   // The second way never makes the worst detour of the level longer.
   const limit = out.reduce((m, l) => Math.max(m, detour(l.points)), 1);
-  return out.map((l) => ({ ...l, points: fewerFar(ways, byId.get(l.source)!, byId.get(l.target)!, l.points, throughCost, limit) }));
+  return out.map((l) => {
+    const s = byId.get(l.source)!;
+    const t = byId.get(l.target)!;
+    const near = nearBoxes(ways, s, t);
+    const through = boxesThrough(ways, l.points, s, t, near);
+    // Most links go through no box, so they need no second way.
+    if (through.boxes.size === 0) return l;
+    return { ...l, points: clearWay(ways, s, t, through.far === 0 ? l.points : fewerFar(ways, s, t, l.points, throughCost, limit, near, through.far)) };
+  });
 }
 
 /** This function gives the length of the polyline divided by the distance between its ends, as the measure `worstDetour` gives it. */
@@ -170,7 +184,7 @@ function levelWays(nodes: readonly Node[], options: LevelLinkOptions): LevelWays
   const tightGraph = (): CornerGraph => (tight ??= new CornerGraph(nodes, obstacles, { margin: Math.min(margin, options.tightMargin ?? LEVEL_LINK_DEFAULTS.tightMargin), k, cones: true, joinWork }));
   let soft: SoftGraph | undefined;
   const softGraph = (): SoftGraph => (soft ??= new SoftGraph(nodes, obstacles, { margin, k }));
-  return { obstacles, corners, margin, out, tight: tightGraph, free: new Map(), soft: softGraph, size: size / Math.max(1, nodes.length) };
+  return { obstacles, corners, margin, out, tight: tightGraph, free: new Map(), soft: softGraph, spaces: new Map(), nodes, size: size / Math.max(1, nodes.length) };
 }
 
 /** This function gives the boxes that the polyline goes through, without the boxes of `s` and `t`, and the number of far boxes among them. */
@@ -205,11 +219,9 @@ function nearBoxes(ways: Ways, s: Node, t: Node): Set<Node> {
  * The way starts where the path leaves the box of `s` for the last time. It ends where the path then first enters the box of `t`.
  * The link keeps `way` when the new way goes out and back and `way` does not.
  * It also keeps `way` when the detour of the new way is longer than `limit`.
+ * The set `near` has the near boxes, and `before` is the count of the far boxes of `way`.
  */
-function fewerFar(ways: LevelWays, s: Node, t: Node, way: readonly Point[], cost: number, limit: number): readonly Point[] {
-  const near = nearBoxes(ways, s, t);
-  const before = boxesThrough(ways, way, s, t, near);
-  if (before.far === 0) return way;
+function fewerFar(ways: LevelWays, s: Node, t: Node, way: readonly Point[], cost: number, limit: number, near: ReadonlySet<Node>, before: number): readonly Point[] {
   const far = cost * ways.size;
   const path = ways.soft().path(center(s.box), center(t.box), (n) => (n === s || n === t ? 0 : near.has(n) ? ways.size : far));
   const clipped = clip(path, s.box, t.box);
@@ -218,7 +230,35 @@ function fewerFar(ways: LevelWays, s: Node, t: Node, way: readonly Point[], cost
   // A way that goes out and back is a new fault, so the link keeps the old way.
   if (goesOutAndBack(soft) && !goesOutAndBack(way)) return way;
   if (detour(soft) > limit) return way;
-  return boxesThrough(ways, soft, s, t, near).far < before.far ? soft : way;
+  return boxesThrough(ways, soft, s, t, near).far < before ? soft : way;
+}
+
+/**
+ * The most items of a level whose links can take a clear way. The table of `freeSpace` grows with the square of this number.
+ * At 500 made-up walls, one search takes approximately 50 ms on a local computer. The largest level of the corpus has 301 items.
+ */
+export const CLEAR_WAY_ITEMS = 500;
+
+/**
+ * This function gives a way through no box when `way` goes through one and a clear way exists (LEVEL-CROSSINGS). Else it gives `way`.
+ * The corner graphs join only near corners, so they can miss a clear way. The table of `freeSpace` is exact, so it misses none.
+ * A box that holds a whole end is a frame, and each way goes through it, so a frame does not count.
+ * The boxes of the two items must not overlap, and the level has at most `CLEAR_WAY_ITEMS` items. The way can be long, because a link through a wall shows a door that is not there.
+ */
+function clearWay(ways: LevelWays, s: Node, t: Node, way: readonly Point[]): readonly Point[] {
+  if (ways.nodes.length > CLEAR_WAY_ITEMS || boxesOverlap(s.box, t.box)) return way;
+  const isFrame = (n: Node): boolean => holdsBox(n.box, s.box) || holdsBox(n.box, t.box);
+  const isClear = (p: readonly Point[]): boolean => [...boxesThrough(ways, p, s, t, new Set()).boxes].every(isFrame);
+  if (isClear(way)) return way;
+  const frames = ways.nodes.filter((n) => n !== s && n !== t && isFrame(n));
+  const key = frames.map((n) => n.id).join("\n");
+  let space = ways.spaces.get(key);
+  if (space === undefined) ways.spaces.set(key, (space = freeSpace(ways.nodes.filter((n) => !frames.includes(n)).map((n) => n.box), 2 * ways.margin)));
+  const path = space.way(s.box, t.box, ways.margin);
+  if (path === undefined) return way;
+  const plug = (at: Point, next: Point): Plug => ({ point: at, normal: { x: Math.sign(next.x - at.x), y: Math.sign(next.y - at.y) } });
+  const clear = pulled(ways, plug(path[0]!, path[1]!), path.slice(1, -1), plug(path.at(-1)!, path.at(-2)!));
+  return isClear(clear) ? clear : way;
 }
 
 /** This function tells if the point is inside the box, not on its boundary. */
