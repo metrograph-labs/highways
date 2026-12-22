@@ -2,19 +2,45 @@ import { canonicalConfig, checkConfig, configId } from "@mark1russell7/layout-co
 import { describe, expect, it } from "vitest";
 import { exactBoard } from "./bench/screen/exact-set.ts";
 import { resultHash } from "./bench/screen/exercise.ts";
-import { MEMBER_FORMS, portfolioMember } from "./portfolio/members.ts";
+import { inputGraph } from "./bench/screen/forms.ts";
+import { SCREEN_V3, screenInputs } from "./bench/screen/set.ts";
+import { ambiguityGate } from "./highways/gates/ambiguity/index.ts";
+import { breakEvenGate } from "./highways/gates/breakeven/index.ts";
+import { gateStrategy } from "./highways/gates/model.ts";
+import { stretchGate } from "./highways/gates/stretch/index.ts";
+import type { Graph } from "./model.ts";
+import { MEMBER_FORMS, portfolioMember, type MemberForm } from "./portfolio/members.ts";
 import { configOfMember, MEMBER_MISFITS, routeConfig, routeSpace } from "./route-space.ts";
-import { asRouter } from "./strategies/model.ts";
+import { highwayStrategies, routerStrategies } from "./strategies/builtins.ts";
+import { asRouter, type Strategy } from "./strategies/model.ts";
+import { checkOptions, type OptionIssue } from "./strategies/options.ts";
+
+const GATES = { stretch: stretchGate, breakeven: breakEvenGate, ambiguity: ambiguityGate } as const;
+
+/** This function checks the options of a member form against the schema of the strategy that reads them. A form with no option gives no issue. */
+function formIssues(form: MemberForm): OptionIssue[] {
+  if (form[0] === "highway") return [];
+  if (form[0] === "gate") {
+    const gated = gateStrategy(highwayStrategies[form[1]] as Strategy<"highway", object>, GATES[form[2]] as Parameters<typeof gateStrategy>[1]);
+    return form[3] === undefined ? [] : checkOptions(gated, { budget: form[3] });
+  }
+  if (form[0] === "plan") return checkOptions(highwayStrategies[form[1]] as Strategy<"highway", object>, form[2]);
+  return checkOptions(routerStrategies[form[0]] as Strategy<"router", object>, form[1]);
+}
 
 // MEMBER-POINTS: the point of each member of the portfolio in `routeSpace`. Made-up boards only.
 
 const names = Object.keys(MEMBER_FORMS);
 const points = names.map((name) => [name, configOfMember(name)] as const);
 
+/** A small board of `screen-v3` where the gate `stretch` changes the plan of `cubu`. The 4 exact boards have no such plan. */
+const stretchBoard = (): Graph => inputGraph(screenInputs(SCREEN_V3).find((i) => i.id === "screen-v3/tiny-uniform/s1")!);
+
+const boards = [exactBoard("clustered", 10, 0), exactBoard("hubs", 18, 1), exactBoard("clustered", 30, 2), exactBoard("hubs", 40, 3), stretchBoard()];
+
 describe("configOfMember (MEMBER-POINTS)", () => {
-  // On the 2 smaller boards alone, 9 forms give the hash of their base. On all 4 boards, only `w3d:cubu+stretch` does.
-  it("gives the routes of the member of the same name, on four boards", { timeout: 300_000 }, () => {
-    const boards = [exactBoard("clustered", 10, 0), exactBoard("hubs", 18, 1), exactBoard("clustered", 30, 2), exactBoard("hubs", 40, 3)];
+  // On the 4 exact boards, `w3d:cubu+stretch` gives the hash of its base. On the fifth board, each gated form with a base member differs on 1 board or more.
+  it("gives the routes of the member of the same name, on five boards", { timeout: 300_000 }, () => {
     const differ: string[] = [];
     for (const [name, point] of points) {
       if (!point.ok) continue;
@@ -23,6 +49,20 @@ describe("configOfMember (MEMBER-POINTS)", () => {
       }
     }
     expect(differ).toEqual([]);
+  });
+
+  it("changes a route of the base member with each gate, on one of the boards or more", { timeout: 300_000 }, () => {
+    const same: string[] = [];
+    for (const [name, form] of Object.entries(MEMBER_FORMS)) {
+      const base = form[0] === "gate" ? portfolioMember(`hw:${form[1]}`) : undefined;
+      if (base === undefined) continue;
+      if (boards.every((g) => resultHash(asRouter(portfolioMember(name)!).route(g)) === resultHash(asRouter(base).route(g)))) same.push(name);
+    }
+    expect(same).toEqual([]);
+  });
+
+  it("has options in each form that the schema of its strategy accepts", () => {
+    expect(Object.entries(MEMBER_FORMS).flatMap(([name, form]) => formIssues(form).map((i) => `${name}: ${i.message}`))).toEqual([]);
   });
 
   it("has a row of MEMBER_MISFITS for each refused form, and no other row but portfolio", () => {

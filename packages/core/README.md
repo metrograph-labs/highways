@@ -966,6 +966,9 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 - `ROUTE_SPACE_MISFITS` gives each router of the table that is not a named point. The list is empty.
 - `configOfMember(name)` gives the point of a member of `MEMBER_FORMS`, or a reason. `routeConfig` of the point gives the routes of the member.
 - `MEMBER_MISFITS` gives each name with no point, with its reason.
+- Each form of `MEMBER_FORMS` is a point. The one name with a reason is `portfolio`.
+- A wider range of an option changes the digest of the space. A config from before the change keeps its id and its routes.
+- The seeded points of `grammar-points.ts` can change with the range, because a draw takes its value from the range.
 - The portfolio router is not in the space. It is a selector over the routers.
 
 ```ts
