@@ -1,4 +1,5 @@
 import { boundsOf, convexCorners, pointInRings, pointSegmentDistance, ringCentroid, segmentsCross, type Region, type Ring } from "@mark1russell7/layout-contract";
+import { roundCorners, tangentCorner } from "./discs.ts";
 import type { Box, Point } from "./geom.ts";
 import type { Node } from "./model.ts";
 
@@ -26,13 +27,18 @@ const SIGHT_EPS = 1e-6;
 /** The steps of the search of `boxInOutline`. */
 const HALVINGS = 24;
 
-/** This function gives the polygon around an ellipse whose `sides` sides touch the ellipse. The sides at the top, the right, the bottom and the left are on its bounding box. */
-function aroundEllipse(cx: number, cy: number, rx: number, ry: number, sides: number): Ring {
-  const reach = 1 / Math.cos(Math.PI / sides);
-  return Array.from({ length: sides }, (_, i) => {
-    const turn = ((2 * i + 1) * Math.PI) / sides;
-    return [cx + rx * reach * Math.cos(turn), cy + ry * reach * Math.sin(turn)] as const;
-  });
+/** The polygon that the sight tests read and the polygon of the corner graph, around the unit circle. */
+const ROUND_SIDES = roundCorners(ELLIPSE_SIDES);
+const ROUND_FRAME = roundCorners(ELLIPSE_CORNERS);
+
+/** This function gives the polygon around an ellipse from a polygon around the unit circle. Each side touches the ellipse. The sides at the top, the right, the bottom and the left are on its bounding box. */
+function aroundEllipse(cx: number, cy: number, rx: number, ry: number, round: readonly Point[]): Ring {
+  return round.map((c) => [cx + rx * c.x, cy + ry * c.y] as const);
+}
+
+/** This function gives the length of a vector. A square root gives the same bits on each platform, and `Math.hypot` does not. */
+function lengthOf(x: number, y: number): number {
+  return Math.sqrt(x * x + y * y);
 }
 
 /** This function gives two times the signed area of a ring. The sign tells the direction of its corners. */
@@ -74,7 +80,7 @@ export function outlineOf(n: Node): Outline | undefined {
   if (shape.kind === "ellipse") {
     const { rx, ry } = shape;
     const [cx, cy] = [x + shape.cx, y + shape.cy];
-    return { rings: [aroundEllipse(cx, cy, rx, ry, ELLIPSE_SIDES)], frame: [aroundEllipse(cx, cy, rx, ry, ELLIPSE_CORNERS)], convex: true, ellipse: { cx, cy, rx, ry } };
+    return { rings: [aroundEllipse(cx, cy, rx, ry, ROUND_SIDES)], frame: [aroundEllipse(cx, cy, rx, ry, ROUND_FRAME)], convex: true, ellipse: { cx, cy, rx, ry } };
   }
   const convex = convexCorners(shape);
   if (shape.kind === "rect") {
@@ -140,7 +146,7 @@ export function segmentThroughOutline(a: Point, b: Point, o: Outline, tolerance:
   const ux = (a.x - e.cx) / rx;
   const uy = (a.y - e.cy) / ry;
   const [t0, t1] = roots(ux, uy, (b.x - a.x) / rx, (b.y - a.y) / ry, 1);
-  return (Math.min(1, t1) - Math.max(0, t0)) * Math.hypot(b.x - a.x, b.y - a.y) > tolerance;
+  return (Math.min(1, t1) - Math.max(0, t0)) * lengthOf(b.x - a.x, b.y - a.y) > tolerance;
 }
 
 /** This function gives the two places where the line `u + t * v` crosses the circle of radius `r` around the origin. No crossing gives an empty range. */
@@ -161,7 +167,7 @@ function roots(ux: number, uy: number, vx: number, vy: number, r: number): reado
 function longestInside(a: Point, b: Point, rings: readonly Ring[], inset: number): number {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-  const length = Math.hypot(dx, dy);
+  const length = lengthOf(dx, dy);
   if (!(length > 0)) return 0;
   const cuts = [0, 1];
   const cut = (t: number): void => {
@@ -172,7 +178,7 @@ function longestInside(a: Point, b: Point, rings: readonly Ring[], inset: number
     const ey = d.y - c.y;
     const across = dx * ey - dy * ex;
     const off = (c.x - a.x) * ey - (c.y - a.y) * ex;
-    const wide = inset * Math.hypot(ex, ey);
+    const wide = inset * lengthOf(ex, ey);
     if (across !== 0) for (const w of [-wide, 0, wide]) cut((off + w) / across);
     for (const t of roots(a.x - d.x, a.y - d.y, dx, dy, inset)) cut(t);
     return false;
@@ -204,15 +210,25 @@ export function outlineCorners(o: Outline, margin: number): Point[] {
       const [px, py] = ring[(i + ring.length - 1) % ring.length]!;
       const [qx, qy] = ring[(i + 1) % ring.length]!;
       const [ax, ay, bx, by] = [x - px, y - py, qx - x, qy - y];
-      const turn = Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
-      if (!(turn > FIT)) return;
-      const count = Math.max(1, Math.ceil(turn / (Math.PI / 2) - FIT));
-      const reach = margin / Math.cos(turn / (2 * count));
-      const first = Math.atan2(-ax, ay);
-      for (let k = 0; k < count; k++) {
-        const angle = first + ((2 * k + 1) * turn) / (2 * count);
-        out.push({ x: x + reach * Math.cos(angle), y: y + reach * Math.sin(angle) });
+      // The directions out of the shape on the two sides of the corner, and the sine and the cosine of the turn between them.
+      const [la, lb] = [lengthOf(ax, ay), lengthOf(bx, by)];
+      const [u, v] = [{ x: ay / la, y: -ax / la }, { x: by / lb, y: -bx / lb }];
+      const sine = u.x * v.y - u.y * v.x;
+      const cosine = u.x * v.x + u.y * v.y;
+      if (cosine > 0 ? !(sine > FIT) : !(sine >= 0)) return;
+      const push = (from: Point, to: Point): void => {
+        const c = tangentCorner(from, to);
+        out.push({ x: x + margin * c.x, y: y + margin * c.y });
+      };
+      if (cosine >= -FIT) {
+        push(u, v);
+        return;
       }
+      // The direction in the middle is a quarter turn back from the line between the two ends. That line is long here, also for a turn of 180 degrees.
+      const [mx, my] = [v.y - u.y, u.x - v.x];
+      const middle = { x: mx / lengthOf(mx, my), y: my / lengthOf(mx, my) };
+      push(u, middle);
+      push(middle, v);
     });
   });
   return out;

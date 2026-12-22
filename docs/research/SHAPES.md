@@ -95,20 +95,20 @@ The script `packages/core/scripts/outline.ts` writes the record [`true-shape/out
 | Pack | Seed | Edges | Routes moved | Ink ratio | Detour, box | Detour, shape | Crossings, box | Crossings, shape | Through, box | Through, shape | Corner work ratio |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | loose | 1 | 198 | 147 | 0.992 | 1.108 | 1.054 | 467 | 473 | 0 | 0 | 1.11 |
-| loose | 2 | 198 | 164 | 1.025 | 1.116 | 1.054 | 496 | 631 | 0 | 0 | 1.07 |
-| loose | 3 | 198 | 155 | 0.992 | 1.115 | 1.057 | 471 | 557 | 0 | 0 | 1.06 |
+| loose | 2 | 198 | 164 | 1.026 | 1.116 | 1.054 | 496 | 634 | 0 | 0 | 1.07 |
+| loose | 3 | 198 | 155 | 0.991 | 1.115 | 1.057 | 471 | 558 | 0 | 0 | 1.06 |
 | loose | 4 | 198 | 156 | 1.023 | 1.123 | 1.058 | 451 | 519 | 0 | 0 | 0.99 |
 | loose | 5 | 198 | 157 | 1.026 | 1.108 | 1.052 | 490 | 605 | 0 | 0 | 1.07 |
 | diamonds | 1 | 198 | 176 | 1.058 | 1.019 | 1.280 | 322 | 370 | 127 | 1 | 49.49 |
 | diamonds | 2 | 198 | 175 | 1.069 | 1.009 | 1.241 | 436 | 477 | 150 | 0 | 87.85 |
-| diamonds | 3 | 198 | 173 | 1.060 | 1.014 | 1.273 | 361 | 423 | 140 | 1 | 99.62 |
+| diamonds | 3 | 198 | 173 | 1.060 | 1.014 | 1.273 | 361 | 424 | 140 | 1 | 99.62 |
 | diamonds | 4 | 198 | 174 | 1.063 | 1.013 | 1.298 | 366 | 380 | 139 | 1 | 70.55 |
 | diamonds | 5 | 198 | 176 | 1.108 | 1.006 | 1.275 | 372 | 458 | 146 | 1 | 220.40 |
 | ellipses | 1 | 198 | 181 | 0.964 | 1.016 | 1.525 | 353 | 505 | 127 | 0 | 52.70 |
-| ellipses | 2 | 198 | 178 | 0.850 | 1.089 | 1.481 | 497 | 528 | 142 | 0 | 27.91 |
-| ellipses | 3 | 198 | 177 | 0.923 | 1.018 | 1.473 | 386 | 491 | 140 | 0 | 77.86 |
-| ellipses | 4 | 198 | 177 | 0.903 | 1.021 | 1.445 | 395 | 496 | 137 | 0 | 49.31 |
-| ellipses | 5 | 198 | 179 | 1.036 | 1.052 | 1.561 | 405 | 641 | 143 | 0 | 122.58 |
+| ellipses | 2 | 198 | 178 | 0.850 | 1.089 | 1.481 | 497 | 527 | 142 | 0 | 27.91 |
+| ellipses | 3 | 198 | 177 | 0.923 | 1.018 | 1.473 | 386 | 491 | 140 | 0 | 77.88 |
+| ellipses | 4 | 198 | 177 | 0.903 | 1.021 | 1.445 | 395 | 494 | 137 | 0 | 49.31 |
+| ellipses | 5 | 198 | 179 | 1.036 | 1.052 | 1.561 | 405 | 641 | 143 | 0 | 122.59 |
 | rings | 1 | 160 | 160 | 1.036 | 1.000 | 1.053 | 30 | 48 | 32 | 0 | - |
 | rings | 2 | 160 | 160 | 1.034 | 1.000 | 1.053 | 22 | 48 | 32 | 0 | - |
 | rings | 3 | 160 | 160 | 1.035 | 1.000 | 1.053 | 25 | 48 | 32 | 0 | - |
@@ -127,7 +127,7 @@ The script `packages/core/scripts/outline.ts` writes the record [`true-shape/out
 - The misses 2, 3 and 5 have one cause. The boxes of a dense pack overlap, so the box graph has almost no free corner. The box routes give up: they are straight lines through the shapes, with a detour near 1 and almost no search.
 - So a dense pack compares routes that keep out of the shapes with routes that do not. The detour of 1.24 to 1.56 is the price of the true gaps.
 - The box routes on `rings` are straight lines too, because each end is inside the box of its frame.
-- On `loose`, the crossings go up by 1 % to 27 %, as for the circles.
+- On `loose`, the crossings go up by 1 % to 28 %, as for the circles.
 
 **Decision:** the box stays the default. Use `trueShapes: true` when the boxes overlap, or when a node is a frame with nodes in its hole.
 

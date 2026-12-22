@@ -15,13 +15,13 @@
     "sight": 312986
    },
    "disc": {
-    "ink": 35961.13892427786,
+    "ink": 36010.22914219803,
     "detour": 1.0707027281554942,
     "bends": 3.5555555555555554,
-    "crossings": 543,
+    "crossings": 542,
     "through": 0,
-    "corners": 19990,
-    "sight": 509634
+    "corners": 19988,
+    "sight": 509600
    }
   },
   {
@@ -38,13 +38,13 @@
     "sight": 336787
    },
    "disc": {
-    "ink": 39140.548296030924,
-    "detour": 1.065968597933981,
+    "ink": 39140.54829603092,
+    "detour": 1.0659685979339808,
     "bends": 3.7777777777777777,
     "crossings": 675,
     "through": 0,
     "corners": 22266,
-    "sight": 536852
+    "sight": 536838
    }
   },
   {
@@ -64,10 +64,10 @@
     "ink": 36684.66488087377,
     "detour": 1.0740052324715526,
     "bends": 3.6262626262626263,
-    "crossings": 581,
+    "crossings": 580,
     "through": 0,
     "corners": 20042,
-    "sight": 543504
+    "sight": 543494
    }
   },
   {
@@ -90,7 +90,7 @@
     "crossings": 550,
     "through": 0,
     "corners": 20450,
-    "sight": 534002
+    "sight": 533945
    }
   },
   {
@@ -113,7 +113,7 @@
     "crossings": 629,
     "through": 0,
     "corners": 19369,
-    "sight": 510599
+    "sight": 510562
    }
   },
   {
@@ -127,16 +127,16 @@
     "crossings": 644,
     "through": 18,
     "corners": 52576,
-    "sight": 1282412
+    "sight": 1257575
    },
    "disc": {
     "ink": 26294.078899897562,
     "detour": 1.5231904748863843,
     "bends": 5.429292929292929,
-    "crossings": 599,
+    "crossings": 598,
     "through": 1,
     "corners": 26921,
-    "sight": 3879354
+    "sight": 3879195
    }
   },
   {
@@ -150,16 +150,16 @@
     "crossings": 684,
     "through": 15,
     "corners": 37128,
-    "sight": 1462236
+    "sight": 1326913
    },
    "disc": {
-    "ink": 27345.118381584994,
-    "detour": 1.5926880128106917,
+    "ink": 27345.118381584987,
+    "detour": 1.5926880128106924,
     "bends": 6.045454545454546,
     "crossings": 643,
     "through": 1,
     "corners": 33068,
-    "sight": 4157280
+    "sight": 4157202
    }
   },
   {
@@ -173,16 +173,16 @@
     "crossings": 698,
     "through": 24,
     "corners": 45434,
-    "sight": 1337187
+    "sight": 1255782
    },
    "disc": {
     "ink": 24612.284306972546,
     "detour": 1.4651229474872463,
     "bends": 5.782828282828283,
-    "crossings": 519,
+    "crossings": 514,
     "through": 2,
     "corners": 28607,
-    "sight": 4303435
+    "sight": 4303270
    }
   },
   {
@@ -196,16 +196,16 @@
     "crossings": 755,
     "through": 33,
     "corners": 34167,
-    "sight": 1376032
+    "sight": 1268138
    },
    "disc": {
     "ink": 26548.14686296418,
-    "detour": 1.501286467303125,
+    "detour": 1.5012864673031252,
     "bends": 5.843434343434343,
     "crossings": 604,
     "through": 1,
-    "corners": 29009,
-    "sight": 4279178
+    "corners": 29011,
+    "sight": 4278977
    }
   },
   {
@@ -219,16 +219,16 @@
     "crossings": 663,
     "through": 20,
     "corners": 30364,
-    "sight": 1518046
+    "sight": 1357010
    },
    "disc": {
     "ink": 25852.087580812655,
-    "detour": 1.5411876468293755,
+    "detour": 1.541187646829376,
     "bends": 5.818181818181818,
-    "crossings": 611,
+    "crossings": 610,
     "through": 0,
     "corners": 30431,
-    "sight": 2073872
+    "sight": 2073747
    }
   }
  ]
