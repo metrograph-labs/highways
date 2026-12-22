@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as w3f from "../../../scripts/screens/build-w3f.ts";
 import { highwaysByName, isStrategy } from "../../../scripts/screens/meas2.ts";
+import { moves as screenMoves, SILENT as SCREENED, strategies as screenedStrategies } from "../../../scripts/screens/silent.ts";
 import { follow } from "../../highways/follow.ts";
 import { edgeLengths } from "../../highways/gates/model.ts";
 import { channelOverflows, LANES_DEFAULTS, lanesPlan } from "../../highways/lanes/index.ts";
@@ -9,10 +10,11 @@ import type { HighwayPlan } from "../../highways/model.ts";
 import type { Graph } from "../../model.ts";
 import type { Strategy } from "../../strategies/model.ts";
 import { exercised } from "./activation.ts";
-import { activationBase, planMoves, resultHash } from "./exercise.ts";
+import { activationBase, activationReport, planMoves, resultHash } from "./exercise.ts";
 import { formatInput, inputGraph, type LayoutInput } from "./forms.ts";
 import { documentHash } from "./hash.ts";
 import { MOVE_BOARDS, MOVES_V1, type MoveBoard } from "./moves-set.ts";
+import { screen } from "./screen.ts";
 import { corpusManifest, SCREEN_SETS, SCREEN_V1, screenInputs, type LayoutCorpus } from "./set.ts";
 
 /** The 15 strategies of the catalog that go to a rebuild (ACTIVATION). `hw:corridors+ids` and `w2a:shared-ways+ids` show their move on the edit screen. */
@@ -135,5 +137,18 @@ describe("the screen set moves-v1 (REBUILD-SILENT)", () => {
     }
     const manifest = JSON.parse(readFileSync(new URL("corpus.json", root), "utf8")) as LayoutCorpus;
     expect(manifest).toEqual(corpusManifest("moves-v1", inputs));
+  });
+
+  it("exercises each of the 15 silent strategies on its own board in a screen, with no break of a hard rule", () => {
+    expect([...SCREENED].sort()).toEqual([...SILENT].sort());
+    const { records } = screen("router", screenedStrategies, { set: MOVES_V1, moves: screenMoves, baseline: false });
+    expect(records.filter((r) => Object.values(r.hard).some((n) => n > 0)).map((r) => `${r.strategy} on ${r.input}`)).toEqual([]);
+    const rows = new Map(activationReport(records).rows.map((r) => [r.strategy, r]));
+    for (const { name, strategies: names } of MOVE_BOARDS)
+      for (const strategy of names) {
+        const row = rows.get(strategy)!;
+        expect(row.verdict, strategy).toBe("exercised");
+        expect([...row.moved, ...row.differs], strategy).toContain(`moves-v1/${name}/s0`);
+      }
   });
 });

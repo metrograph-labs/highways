@@ -278,6 +278,32 @@ For each of the 15 strategies, a small board shows the cause. The boards are in 
 - `w3b:lanes-corridors` is the only variant with this option. `hw:lanes`, `w3b:lanes-shared-ways` and `w3b:lanes-w16` keep the old rule, and the default output does not change.
 - No strategy of the 15 is in the default set. This item changes no gate, limit or floor, and it does not change the rule that counts a firing.
 
+#### The second screen of the silent strategies
+
+The module `scripts/screens/silent.ts` screens the 15 strategies again, on the 8 boards of `moves-v1`. Each strategy is exercised on its own board, and no route breaks a hard rule. A test runs this screen, so a strategy cannot become silent again without a red test.
+
+The table compares each strategy with its base on its own board. `B1` is the ink saved, `R5` is the median detour, and `R1` is the pair crossings.
+
+| Strategy | Base | `B1` | `R5` | `R1` pairs | The move does |
+|---|---|---|---|---|---|
+| `hw:power` | `hw:none` | 0 to 0.868 | 1.000 to 1.038 | 9 to 9 | A trunk joins the equal neighbours. |
+| `w3e:power-near` | `hw:none` | 0 to 0.932 | 1.000 to 1.102 | 100 to 100 | A trunk joins the near neighbours. |
+| `w3e:power-saved1` | `hw:none` | 0 to 0.483 | 1.000 to 1.026 | 0 to 0 | A trunk joins two leaves. |
+| `w3e:power+stretch` | `hw:power` | 0.831 to 0.004 | 1.171 to 1.001 | 9 to 9 | The gate removes the whole trunk. |
+| `hw:corridors+stretch`, `w2a:corridors+stretch-1.1`, `w2a:corridors+stretch-1.5` | `hw:corridors` | 0.087 to 0.116 | 1.994 to 1.270 | 0 to 0 | The gate removes a detour that costs ink. |
+| `w3f:consensus+stretch`, `w3f:link-communities+stretch`, `w3f:scale-space+stretch` | The finder | 0.090 to 0.116 | 1.956 to 1.270 | 0 to 0 | The gate removes a detour that costs ink. |
+| `w2c:flow-field+stretch` | `hw:flow-field` | 0.551 to 0.667 | 1.174 to 1.138 | 2 to 0 | The gate removes the field line. |
+| `hw:corridors+breakeven`, `w2a:corridors+breakeven-a0` | `hw:corridors` | 0.198 to 0.205 | 2.057 to 1.477 | 0 to 0 | The gate removes a highway that does not pay. |
+| `w2a:corridors+stretch+breakeven` | `hw:corridors+stretch` | 0.198 to 0.205 | 2.057 to 1.477 | 0 to 0 | The gate removes a highway that does not pay. |
+| `w3b:lanes-corridors` | `hw:corridors` | 0.324 to 0.257 | 1.068 to 1.068 | 4 to 10 | The split adds crossings and ink. |
+
+- 10 gates remove a detour that also costs ink, so they are better than their base on `B1` and `R5` on their board.
+- The gate of `w3e:power+stretch` is all or nothing. It removes a trunk that saves 83% of the ink to lower a median detour of 1.171.
+- The split of `w3b:lanes-corridors` removes the overflow, but it adds 6 pair crossings on its board.
+- `hw:power` and its variants lower only the painted crossings. The pair crossings stay equal, because each pair of routes still crosses.
+- The 8 boards make 4 output groups. `w2c:flow-field+stretch` gives the routes of `corners` on each board, because its gate removes the only highway that its base makes.
+- One board for each move shows that a move fires and what it does. It is not a verdict on the idea: that needs a set with many boards of this kind.
+
 ### Wave 4: the other new ideas (WILD)
 
 Wave 4 holds the other ideas of the note of new ideas, in the build order of that note. It also holds `RULE-021`, `RULE-049` and `EDA-049`, because their riders are WILD ideas.
