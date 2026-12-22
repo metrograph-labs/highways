@@ -5,6 +5,7 @@ import { freeRegions } from "./free-regions.ts";
 import { dist, inBox, inflate, segmentHitsBox, segmentHitsRect, type Box, type Point } from "./geom.ts";
 import { Grid } from "./grid.ts";
 import type { Node } from "./model.ts";
+import { boxInOutline, outlineCorners, outlineHolds, outlineOf, pointInOutline, segmentHitsOutline, segmentThroughOutline, type Outline } from "./outlines.ts";
 import { Shadows } from "./shadows.ts";
 import { STAMPS } from "./stamps.ts";
 import { WORK } from "./work.ts";
@@ -12,17 +13,19 @@ import { WORK } from "./work.ts";
 /** The options of the obstacles. */
 export interface ObstacleOptions {
   /**
-   * With `true`, a node with a circle as its `shape` is a disc, and each other node is its box. The default is `false`: each node is its box.
-   * Only a circle that lies inside its box counts.
+   * With `true`, a node with a `shape` is that shape: a circle, an ellipse, a polygon with its holes, or a rectangle in its box. The default is `false`: each node is its box.
+   * Only a shape that lies inside its box counts. Each other node is its box.
    */
   readonly trueShapes?: boolean;
 }
 
-/** The nodes as obstacles, with a grid for fast tests. Each node is its box. With `trueShapes`, a node with a circle as its shape is its disc. */
+/** The nodes as obstacles, with a grid for fast tests. Each node is its box. With `trueShapes`, a node with a shape is its shape. */
 export class Obstacles {
   readonly #grid: Grid<Node>;
   // The discs of the nodes with a circle as their shape. The map is undefined when each node is its box, so a board of boxes pays no look-up.
   readonly #discs: ReadonlyMap<Node, Disc> | undefined;
+  // The outlines of the nodes with a polygon, an ellipse or a part of the box as their shape, with the same rule.
+  readonly #outlines: ReadonlyMap<Node, Outline> | undefined;
 
   /** This constructor indexes the boxes of the nodes. */
   constructor(nodes: readonly Node[], cell: number, options: ObstacleOptions = {}) {
@@ -30,27 +33,49 @@ export class Obstacles {
     for (const n of nodes) this.#grid.add(n, n.box);
     if (options.trueShapes !== true) return;
     const discs = new Map<Node, Disc>();
+    const outlines = new Map<Node, Outline>();
     for (const n of nodes) {
+      if (n.shape === undefined) continue;
       const disc = discOf(n);
+      const outline = outlineOf(n);
       if (disc !== undefined) discs.set(n, disc);
+      if (outline !== undefined) outlines.set(n, outline);
     }
     if (discs.size > 0) this.#discs = discs;
+    if (outlines.size > 0) this.#outlines = outlines;
   }
 
-  /** This method gives the disc of a node, or `undefined` when the node is its box. */
+  /** This method gives the disc of a node, or `undefined` when the node is not a disc. */
   disc(n: Node): Disc | undefined {
     return this.#discs?.get(n);
+  }
+
+  /** This method gives the outline of a node, or `undefined` when the node is its box or a disc. */
+  outline(n: Node): Outline | undefined {
+    return this.#outlines?.get(n);
   }
 
   /** This method tells if the segment `ab` goes into the node, made larger by `pad`. */
   #hits(a: Point, b: Point, n: Node, pad: number): boolean {
     if (!hits(a, b, n, pad)) return false;
     const disc = this.#discs?.get(n);
-    return disc === undefined || segmentHitsDisc(a, b, disc, pad);
+    if (disc !== undefined) return segmentHitsDisc(a, b, disc, pad);
+    const outline = this.#outlines?.get(n);
+    return outline === undefined || segmentHitsOutline(a, b, outline, pad);
   }
 
-  /** This method tells if a segment that goes through the box of a node also goes through the node. A disc has the test of the measure `through`. */
+  /** This method tells if a point in the box of a node is also in its shape or on the wall of its shape. */
+  #holds(p: Point, n: Node): boolean {
+    const disc = this.#discs?.get(n);
+    if (disc !== undefined) return dist(p, disc) <= disc.r;
+    const outline = this.#outlines?.get(n);
+    return outline === undefined || outlineHolds(p, outline);
+  }
+
+  /** This method tells if a segment through the box of a node also goes through its shape, by the rule of the measure `through`. */
   #throughShape(a: Point, b: Point, n: Node): boolean {
+    const outline = this.#outlines?.get(n);
+    if (outline !== undefined) return segmentThroughOutline(a, b, outline, TOLERANCE);
     if (this.#discs?.has(n) !== true) return true;
     const box: LayoutBox = { id: n.id, ...n.box, shape: n.shape! };
     return segmentThroughShape(a, b, box, TOLERANCE);
@@ -120,7 +145,18 @@ export class Obstacles {
         hit = p.x > b.x - pad && p.x < b.x + b.w + pad && p.y > b.y - pad && p.y < b.y + b.h + pad;
         const disc = hit ? this.#discs?.get(n) : undefined;
         if (disc !== undefined) hit = dist(p, disc) < disc.r + pad;
+        const outline = hit ? this.#outlines?.get(n) : undefined;
+        if (outline !== undefined) hit = pointInOutline(p, outline, pad);
       }
+    });
+    return hit;
+  }
+
+  /** This method tells if the point is on a wall of a node or inside a node. The test is exact, with no tolerance. */
+  touches(p: Point): boolean {
+    let hit = false;
+    this.#grid.query({ x: p.x, y: p.y, w: 0, h: 0 }, (n) => {
+      hit ||= inBox(p, n.box) && this.#holds(p, n);
     });
     return hit;
   }
@@ -219,6 +255,8 @@ export class CornerGraph {
   readonly #pad: number;
   readonly #k: number;
   readonly #linkCost: number;
+  // The box inside each outline that the join asked for.
+  readonly #inner = new Map<Node, Box | undefined>();
   // The work arrays of A*, made once and cleared by a stamp. The value 0 is the stamp of no search.
   #g = new Float64Array(0);
   #parent = new Int32Array(0);
@@ -263,9 +301,12 @@ export class CornerGraph {
     for (const n of nodes) {
       const b = inflate(n.box, options.margin);
       const disc = obstacles.disc(n);
+      const outline = obstacles.outline(n);
       const corners: readonly Point[] =
         disc !== undefined
           ? discCorners(disc, options.margin)
+          : outline !== undefined
+          ? outlineCorners(outline, options.margin)
           : [
               { x: b.x, y: b.y },
               { x: b.x + b.w, y: b.y },
@@ -435,7 +476,7 @@ export class CornerGraph {
     return (i) => pools.get(labels[i]!)!;
   }
 
-  /** This method gives the boxes that the labels of the free regions read. A disc gives a box inside it, so the labels do not part two points that see each other. */
+  /** This method gives the boxes that the labels of the free regions read. A shape gives a box inside it, so the labels do not part two points that see each other. */
   #blocks(nodes: readonly Node[]): Box[] {
     const out: Box[] = [];
     for (const n of nodes) {
@@ -445,10 +486,15 @@ export class CornerGraph {
     return out;
   }
 
-  /** This method gives a box that lies inside a node: its box, or a box inside its disc. */
+  /** This method gives a box that lies inside a node: its box, or a box inside its shape. A shape with no such box gives `undefined`. */
   #solid(n: Node): Box | undefined {
     const disc = this.#obstacles.disc(n);
-    return disc === undefined ? n.box : boxInDisc(disc, this.#pad);
+    if (disc !== undefined) return boxInDisc(disc, this.#pad);
+    const outline = this.#obstacles.outline(n);
+    if (outline === undefined) return n.box;
+    // The box of an outline comes from a search, and the join asks for it one time for each wall that it finds.
+    if (!this.#inner.has(n)) this.#inner.set(n, boxInOutline(outline, this.#pad));
+    return this.#inner.get(n);
   }
 
   /**

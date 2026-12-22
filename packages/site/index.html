@@ -40,7 +40,7 @@
       <section class="demo" aria-label="Live demo">
         <div class="router-row" role="radiogroup" aria-label="Router" id="routers"></div>
         <div class="stage">
-          <div class="map-wrap">
+          <div class="map-wrap map-stay">
             <canvas id="map" tabindex="0" aria-label="The map of the routed graph"></canvas>
             <div class="map-tools">
               <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
@@ -76,9 +76,11 @@
             </div>
             <details class="cmp-options demo-options" id="demo-options">
               <summary>Options <span class="cmp-count" id="demo-option-count"></span></summary>
+              <p class="live-line" id="live-line" aria-label="The measures now"></p>
               <div class="cmp-option-grid" id="demo-option-body"></div>
               <button type="button" class="link" id="demo-reset">Reset each option</button>
             </details>
+            <p class="demo-link"><button type="button" class="link" id="copy-link">Copy the link to this setting</button> <span class="hint" id="copy-said" role="status"></span></p>
             <fieldset class="field" id="bundle-field">
               <legend>Bundles</legend>
               <div class="seg">

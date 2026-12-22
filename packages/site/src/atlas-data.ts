@@ -9,8 +9,22 @@ export const ATLAS_WEEK_FORMAT = "atlas-week/1";
 /** The days that one leader holds a region before the region is solved: 4 weeks. */
 export const SOLVED_DAYS = 28;
 
-/** The text of the bound of a region. The rule of the proven lower bound is a later slice, so no region has a bound. */
+/** The text of a region that has no row in the record of the bounds. */
 export const NO_BOUND = "no bound yet";
+
+/** The distance from the leader of a region to the proven bound of its measure. The module `atlas-bounds.ts` gives it. */
+export interface RegionBound {
+  /** The mean of the leader over the boards of the family. */
+  readonly value: number;
+  /** The limit of the mean for each routing of the same boards. */
+  readonly bound: number;
+  /** The distance from the leader to the bound. It is 0 or more. */
+  readonly gap: number;
+  /** This value is true when the gap is not larger than the smallest change that counts. */
+  readonly at: boolean;
+  /** The proof of the bound, in one line. */
+  readonly why: string;
+}
 
 /** The milliseconds of one day. */
 const DAY_MS = 86_400_000;
@@ -133,11 +147,14 @@ export function weekText(week: AtlasWeek): string {
   return `{\n  "format": ${JSON.stringify(week.format)},\n  "date": ${JSON.stringify(week.date)},\n  "regions": [\n${lines.join(",\n")}\n  ]\n}\n`;
 }
 
-/** The state of a region: `solved` when one leader holds for `SOLVED_DAYS` or more, or else `held`. */
+/** The state of a region: `solved` when one leader holds for `SOLVED_DAYS` or more or when the leader is at its bound, or else `held`. */
 export type RegionState = "solved" | "held";
 
 /** The states in the order of the page. */
 export const STATES: readonly RegionState[] = ["solved", "held"];
+
+/** The rules that can solve a region: the days of its leader, and the proven bound of its measure. */
+export type SolveRule = "time" | "bound";
 
 /** One region of the latest week, with the run of its leader. */
 export interface AtlasRegion extends WeekRegion {
@@ -146,14 +163,18 @@ export interface AtlasRegion extends WeekRegion {
   /** The days from `since` to the date of the latest record. A leader holds only on the dates of the records. */
   readonly days: number;
   readonly state: RegionState;
-  /** The bound of the region. It is `NO_BOUND` until the rule of the proven lower bound ships. */
-  readonly bound: string;
+  /** The rules that solve the region. A region that is held has none. */
+  readonly solvedBy: readonly SolveRule[];
+  /** The bound of the region, or `null` when the record of the bounds has no row for it. */
+  readonly bound: RegionBound | null;
 }
 
 /** The numbers at the top of the atlas page. */
 export interface AtlasSummary {
   readonly regions: number;
   readonly solved: number;
+  /** The count of the regions with a leader at its proven bound. No later leader can win these regions. */
+  readonly atBound: number;
   readonly weeks: number;
   /** The date of the latest record. It is empty when no record exists. */
   readonly latest: string;
@@ -192,11 +213,12 @@ export const addDays = (date: string, days: number): string => new Date(Date.par
  *
  * @param weeks - The weekly records, in any order.
  * @param today - The date of the reader, as `YYYY-MM-DD`. It gives the age of the latest record.
+ * @param boundOf - The function that gives the bound of a region. Without it, no region has a bound.
  */
-export function atlasData(weeks: readonly AtlasWeek[], today: string): AtlasView {
+export function atlasData(weeks: readonly AtlasWeek[], today: string, boundOf: (region: WeekRegion) => RegionBound | undefined = () => undefined): AtlasView {
   const ordered = [...weeks].sort((a, b) => byText(a.date, b.date));
   const latest = ordered.at(-1);
-  if (latest === undefined) return { summary: { regions: 0, solved: 0, weeks: 0, latest: "", age: 0, earliest: "" }, regions: [] };
+  if (latest === undefined) return { summary: { regions: 0, solved: 0, atBound: 0, weeks: 0, latest: "", age: 0, earliest: "" }, regions: [] };
   const byWeek = ordered.map((w) => new Map(w.regions.map((r) => [regionKey(r), r] as const)));
   const regions = latest.regions.map((r): AtlasRegion => {
     const key = regionKey(r);
@@ -204,13 +226,16 @@ export function atlasData(weeks: readonly AtlasWeek[], today: string): AtlasView
     while (first > 0 && byWeek[first - 1]!.get(key)?.leader.strategy === r.leader.strategy) first--;
     const since = ordered[first]!.date;
     const days = daysBetween(since, latest.date);
-    return { ...r, since, days, state: days >= SOLVED_DAYS ? "solved" : "held", bound: NO_BOUND };
+    const bound = boundOf(r) ?? null;
+    const solvedBy: SolveRule[] = [...(days >= SOLVED_DAYS ? (["time"] as const) : []), ...(bound?.at === true ? (["bound"] as const) : [])];
+    return { ...r, since, days, state: solvedBy.length > 0 ? "solved" : "held", solvedBy, bound };
   });
   const held = regions.filter((r) => r.state === "held").map((r) => r.since).sort(byText);
   return {
     summary: {
       regions: regions.length,
       solved: regions.filter((r) => r.state === "solved").length,
+      atBound: regions.filter((r) => r.bound?.at === true).length,
       weeks: ordered.length,
       latest: latest.date,
       age: Math.max(0, daysBetween(latest.date, today)),

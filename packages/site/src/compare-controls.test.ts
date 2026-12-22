@@ -33,6 +33,8 @@ const NO_EFFECT: Readonly<Record<string, string>> = {
   "corners-smooth.inner": "The boards of the compare page have no frames (INTERIOR-ROUTE), so they have no inner routes.",
   "corners.bendCost": "The boards of the compare page have no frames (INTERIOR-ROUTE), so they have no inner routes.",
   "corners-smooth.bendCost": "The boards of the compare page have no frames (INTERIOR-ROUTE), so they have no inner routes.",
+  "corners.trueShapes": "Each node of the boards of the compare page is its box, so no true shape differs from a box.",
+  "corners-smooth.trueShapes": "Each node of the boards of the compare page is its box, so no true shape differs from a box.",
   "corners.joinWork": "A route of these boards takes no link of the join (CORNER-REACH), so its limit changes no drawing.",
   "corners-smooth.joinWork": "A route of these boards takes no link of the join (CORNER-REACH), so its limit changes no drawing.",
   "corners.joinRegions": "The regions (JOIN-COST) skip only pairs that cannot link, so the drawing stays the same.",

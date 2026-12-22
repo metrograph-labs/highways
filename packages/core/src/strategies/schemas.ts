@@ -193,7 +193,7 @@ export const CORNERS_SCHEMA: OptionSchema<RouterPreset<CornersOptions>> = {
   ...WAY_SCHEMA,
   joinWork: { type: "integer", min: 0, max: 268435456, step: 1048576, default: JOIN_WORK, describe: "The limit of the work that joins the parts of the corner graph. 0 turns the join off." },
   joinRegions: { type: "boolean", default: true, describe: "With `true`, the join looks only at the free region of a corner. The links stay the same." },
-  trueShapes: { type: "boolean", default: false, describe: "With `true`, a way goes around the disc of a node with a circle as its shape. With `false`, it goes around the box." },
+  trueShapes: { type: "boolean", default: false, describe: "With `true`, a way goes around the true shape of a node: a circle, an ellipse or a polygon with its holes. With `false`, it goes around the box." },
   plugs: {
     type: "enum",
     values: ["facing", "side"],
@@ -264,6 +264,7 @@ export const TRUNKS_SCHEMA: OptionSchema<RouterPreset<TrunksOptions>> = {
 /** The declarations of the options of the router `shared` and of the highway strategy `shared-ways`. */
 export const SHARED_SCHEMA: OptionSchema<RouterPreset<SharedOptions>> = {
   ...WAY_SCHEMA,
+  smooth: { type: "boolean", default: false, describe: "With `true`, a way that shares nothing uses the inflection rule in clear view, and the own stretches of the other ways get round corners. A shared stretch keeps its corners." },
   rule: { ...EDGE_RULE, default: "collection", describe: "The edges with one key share their ways. With `collection`, the key is `data.collection`. With `all`, all edges share." },
   discount: {
     type: "number",

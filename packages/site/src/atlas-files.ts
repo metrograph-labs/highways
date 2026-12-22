@@ -3,6 +3,7 @@
 // They read the repository on disk. They do not use the network.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { parseBounds, type AtlasBounds } from "./atlas-bounds.ts";
 import { parseWeek, type AtlasWeek, type SnapshotFile } from "./atlas-data.ts";
 import { isSnapshotFile, parseSnapshot, type Snapshot } from "./results-data.ts";
 
@@ -12,6 +13,8 @@ export const ATLAS_FILES = {
   verdicts: "docs/research/verdicts",
   /** The weekly records `<date>.json`. */
   weeks: "docs/research/atlas",
+  /** The proven bounds of the regions. */
+  bounds: "docs/research/atlas/bounds.json",
   /** The text of the page. */
   text: "packages/site/content/atlas.md",
 } as const;
@@ -30,6 +33,9 @@ export function verdictFiles(root: string): SnapshotFile[] {
 
 /** This function gives the verdict snapshots of the repository on disk, in the order of the names of the files. */
 export const verdictSnapshots = (root: string): Snapshot[] => verdictFiles(root).map((f) => parseSnapshot(f.text, f.name));
+
+/** This function gives the record of the proven bounds of the repository. */
+export const atlasBounds = (root: string): AtlasBounds => parseBounds(readFileSync(join(root, ATLAS_FILES.bounds), "utf8"));
 
 /** This function gives the path of the weekly record of a date. */
 export const weekPath = (root: string, date: string): string => join(root, ATLAS_FILES.weeks, `${date}.json`);

@@ -545,6 +545,7 @@ OptionSchema: build/index.d.ts#OptionSchema
 OptionSetting: build/index.d.ts#OptionSetting
 OrderFragility: build/index.d.ts#OrderFragility
 OrderFragilityOptions: build/index.d.ts#OrderFragilityOptions
+type Outline: build/index.d.ts#Outline
 type OutputGroup: @mark1russell7/layout-contract#OutputGroup (external)
 type Outside: build/index.d.ts#Outside
 OverLimit: build/index.d.ts#OverLimit
@@ -4678,6 +4679,7 @@ export interface ObstacleOptions {
 export declare class Obstacles {
   constructor(nodes: readonly Node[], cell: number, options?: ObstacleOptions);
   disc(n: Node): Disc | undefined;
+  outline(n: Node): Outline | undefined;
   clear(a: Point, b: Point, pad: number, skip?: ReadonlySet<Node>): boolean;
   hit(a: Point, b: Point, pad: number, skip?: ReadonlySet<Node>): Node | undefined;
   clearPath(p: readonly Point[], pad: number, skip?: ReadonlySet<Node>): boolean;
@@ -4685,6 +4687,7 @@ export declare class Obstacles {
   across(a: Point, b: Point, visit: (n: Node) => void): void;
   query(box: Box, visit: (n: Node) => void): void;
   inside(p: Point, pad: number, skip?: Node): boolean;
+  touches(p: Point): boolean;
 }
 
 ### build/index.d.ts#OdCellOptions
@@ -4753,6 +4756,19 @@ export interface OrderFragilityOptions {
   readonly orders?: number;
   readonly seed?: number;
   readonly base?: Result;
+}
+
+### build/index.d.ts#Outline
+interface Outline {
+  readonly rings: readonly Ring[];
+  readonly frame: readonly Ring[];
+  readonly convex: boolean;
+  readonly ellipse?: {
+    readonly cx: number;
+    readonly cy: number;
+    readonly rx: number;
+    readonly ry: number;
+  };
 }
 
 ### build/index.d.ts#Outside
@@ -6858,6 +6874,8 @@ export declare class WayFinder {
   opens(p: Plug): boolean;
   way(from: Plug | Point, to: Plug | Point, ends?: ReadonlySet<Node>): Point[] | undefined;
   between(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[];
+  clearCurve(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[] | undefined;
+  rounded(poly: readonly Point[], ends: ReadonlySet<Node>): Point[];
   fromPlug(ps: Plug, to: Point): Point[] | undefined;
   toPlug(from: Point, pt: Plug): Point[] | undefined;
 }

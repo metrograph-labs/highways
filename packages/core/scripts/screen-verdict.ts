@@ -87,7 +87,7 @@ const ROUTER_GUARDS: readonly { readonly id: string; readonly name: string }[] =
  * A guard with a quantile or a limit, for example `R5` q0.95, uses the measure of that quantile or limit of each input.
  * The steps `plugs`, `levels` and `whole` run as routers in the screen, so they use the guards of the step `router`.
  */
-const GUARDS: Readonly<Record<string, readonly { readonly id: string; readonly name: string }[]>> = {
+export const GUARDS: Readonly<Record<string, readonly { readonly id: string; readonly name: string }[]>> = {
   router: ROUTER_GUARDS,
   plugs: ROUTER_GUARDS,
   levels: ROUTER_GUARDS,
@@ -139,7 +139,7 @@ function breadthOf(v: VerdictResult): Breadth {
 }
 
 /** This function gives the family of a record from its input id `<set>/<family>/s<seed>`, with the key `familyBy` of the manifest. */
-function familyOfRecord(r: LayoutRecord): string {
+export function familyOfRecord(r: LayoutRecord): string {
   const family = r.input.split("/")[1];
   if (family === undefined) throw new Error(`The input id "${r.input}" has no family.`);
   return familyOf(familyCell({ family }), SCREEN_FAMILY_BY);

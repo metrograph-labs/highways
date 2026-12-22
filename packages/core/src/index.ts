@@ -10,6 +10,7 @@ export { ringBreaks, withBoxMargins } from "./box-margins.ts";
 export * from "./curves.ts";
 export * from "./curves/index.ts";
 export type { Disc } from "./discs.ts";
+export type { Outline } from "./outlines.ts";
 export * from "./visibility.ts";
 export * from "./channels.ts";
 export * from "./ways.ts";

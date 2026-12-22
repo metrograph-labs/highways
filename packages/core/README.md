@@ -200,14 +200,23 @@ Each built-in router sets the field. The controls `straight` and `plugs` go thro
 - A margin is a preference, not a wall. When the whole margin gives no way, a router tries the steps of `OUT_STEPS`: one half, one quarter and one sixteenth of the margin (PLUG-OUT-BLOCKED).
 - The lowest step is above 0. Boxes that touch stay closed, so a route does not run along their seam. A route with no way says so in `through`.
 - A route of these steps can pass closer to a box than the margin. A route with a way at the whole margin keeps its bytes.
+- The first step from a plug has the length of the margin. When it ends on a wall of a box, the route takes the next step of `OUT_STEPS`.
 - The option `outSteps: false` keeps the whole margin, so a closed gap gives the straight line.
 - A router gives a straight line when it finds no way at any step. The field tells you that the line goes through a box.
 - The corner graph joins the parts that can see each other, so a way that exists stays in the graph. A limit of work bounds this join.
 - When the limit stops the join, the result has `joinStopped: true`. Then a route can miss a way that exists.
-- With `trueShapes: true`, the router `corners` goes around the disc of a node with a circle as its `shape`. Then `through` reads the disc too. [The true shapes](../../docs/research/SHAPES.md) gives the model and the read.
+- With `trueShapes: true`, the router `corners` goes around the true `shape` of a node: a circle, an ellipse, or a polygon with its holes. Then `through` reads the shape too. [The true shapes](../../docs/research/SHAPES.md) gives the model and the read.
 - The boxes at the ends of the edge do not count. The test is the rule `no-pass-through` of `checkProperties`.
 - A clean route does not have the field, so its bytes do not change.
 - `laneRoutes` keeps the field. The routers with the field are `corners`, `trunks`, `shared` and `sections`, and each plan that `follow` gives.
+
+A margin promises these things:
+
+- The corners of the graph stand one margin from their own box. The sight test uses half of the margin, so a leg between two corners keeps at least that half.
+- The first and the last leg have no such promise. A plug between two near boxes takes a shorter step, and the leg after it can pass closer.
+- A plug with no free corner in sight takes the corners that it sees with no clearance. Such a leg can touch a wall or a corner.
+- A touch is not a pass, so `through` does not name it. At a margin of 20 with 3 seeds of each family, 2 routes of `sections` outside `packed-grid` touch a box this way.
+- Give a margin below the least gap between two boxes when a route must keep a distance from each box.
 
 ### A session for many sets of edges
 

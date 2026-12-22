@@ -39,7 +39,7 @@ const DIGESTS: Readonly<Record<string, string>> = {
  * The routes through boxes go from 19 to 0, 66 to 0 and 5 to 0. The level links read the routes, so they change too.
  */
 const LADDER_DIGESTS: Readonly<Record<string, string>> = {
-  "case-dense-groups/site": "0f128edd32931703e0191dc193d44331872feded7f1dee2f28b95bb55a5720cc",
+  "case-dense-groups/site": "f5cdb1e911ece4b0406e2b99c0fdbea5d842c43c61a776056c758564aef84b0b",
   "case-many-groups/site": "ad3cc6391a9d0f9bbee939f6fed83677742138403b9e2aa1c6fb9b23273e7963",
   "small-clustered/site": "e401ccbe32944924ab7aa78a67530dad33de71d69ea2df167b89a9a4629dd805",
 };

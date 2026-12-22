@@ -1816,7 +1816,7 @@
       "view": "routes",
       "routes": 600,
       "marked": 0,
-      "flagged": 9,
+      "flagged": 0,
       "falseThrough": 0,
       "partFalse": 0,
       "unnamed": 0,
@@ -1843,18 +1843,7 @@
       "laneCrossings": 0,
       "fullCrossings": 0,
       "bySeed": [],
-      "classes": {
-        "wall": {
-          "routes": 9,
-          "sample": [
-            "0:e16",
-            "0:e23",
-            "0:e62"
-          ],
-          "leastDepth": 0,
-          "mostDepth": 0
-        }
-      },
+      "classes": {},
       "innerClasses": {},
       "unnamedClasses": {}
     },
@@ -1864,7 +1853,7 @@
       "view": "lanes",
       "routes": 600,
       "marked": 0,
-      "flagged": 9,
+      "flagged": 0,
       "falseThrough": 0,
       "partFalse": 0,
       "unnamed": 0,
@@ -1881,7 +1870,7 @@
       "innerBends": 0,
       "innerLength": 0,
       "crossings": 0,
-      "outOfRoom": 1,
+      "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
       "laneLength": 303220.194,
@@ -1967,26 +1956,7 @@
           "fullBundleEnds": 68
         }
       ],
-      "classes": {
-        "wall": {
-          "routes": 8,
-          "sample": [
-            "0:e16",
-            "0:e23",
-            "0:e62"
-          ],
-          "leastDepth": 0,
-          "mostDepth": 0
-        },
-        "band": {
-          "routes": 1,
-          "sample": [
-            "0:e186"
-          ],
-          "leastDepth": 0.4514302594119499,
-          "mostDepth": 0.4514302594119499
-        }
-      },
+      "classes": {},
       "innerClasses": {},
       "unnamedClasses": {}
     },
@@ -3136,7 +3106,7 @@
       "view": "routes",
       "routes": 900,
       "marked": 0,
-      "flagged": 6,
+      "flagged": 1,
       "falseThrough": 0,
       "partFalse": 0,
       "unnamed": 0,
@@ -3164,16 +3134,6 @@
       "fullCrossings": 0,
       "bySeed": [],
       "classes": {
-        "wall": {
-          "routes": 5,
-          "sample": [
-            "0:e10",
-            "2:e15",
-            "2:e66"
-          ],
-          "leastDepth": 0,
-          "mostDepth": 0
-        },
         "corner": {
           "routes": 1,
           "sample": [
@@ -3192,7 +3152,7 @@
       "view": "lanes",
       "routes": 900,
       "marked": 0,
-      "flagged": 6,
+      "flagged": 1,
       "falseThrough": 0,
       "partFalse": 0,
       "unnamed": 0,
@@ -3221,13 +3181,13 @@
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 6621,
-          "fullCrossings": 6556,
+          "laneCrossings": 6620,
+          "fullCrossings": 6555,
           "polyline": {
-            "points": 7666,
-            "beforePoints": 7625,
-            "pairs": 3908,
-            "beforePairs": 3905,
+            "points": 7665,
+            "beforePoints": 7624,
+            "pairs": 3907,
+            "beforePairs": 3904,
             "added": 5,
             "lost": 2
           },
@@ -3296,16 +3256,6 @@
         }
       ],
       "classes": {
-        "wall": {
-          "routes": 5,
-          "sample": [
-            "0:e10",
-            "2:e15",
-            "2:e66"
-          ],
-          "leastDepth": 0,
-          "mostDepth": 0
-        },
         "corner": {
           "routes": 1,
           "sample": [
@@ -16639,9 +16589,7 @@
         "wall": {
           "routes": 25,
           "sample": [
-            "0:e26",
-            "0:e28",
-            "0:e82"
+            "2:e122"
           ],
           "leastDepth": 0,
           "mostDepth": 0
@@ -16685,21 +16633,21 @@
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 910,
-          "fullCrossings": 910,
+          "laneCrossings": 640,
+          "fullCrossings": 640,
           "polyline": {
-            "points": 842,
-            "beforePoints": 842,
-            "pairs": 284,
-            "beforePairs": 284,
+            "points": 583,
+            "beforePoints": 583,
+            "pairs": 207,
+            "beforePairs": 207,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 614,
-            "beforePoints": 614,
-            "pairs": 217,
-            "beforePairs": 217,
+            "points": 408,
+            "beforePoints": 408,
+            "pairs": 157,
+            "beforePairs": 157,
             "added": 0,
             "lost": 0
           },
@@ -16763,9 +16711,7 @@
         "wall": {
           "routes": 25,
           "sample": [
-            "0:e26",
-            "0:e28",
-            "0:e82"
+            "2:e122"
           ],
           "leastDepth": 0,
           "mostDepth": 0

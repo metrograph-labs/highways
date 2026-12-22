@@ -37,7 +37,7 @@ export interface WayFinderOptions extends WayOptions {
   readonly joinWork?: number;
   /** With `false`, the join does not label the free regions. `CornerGraphOptions.joinRegions` tells more. */
   readonly joinRegions?: boolean;
-  /** With `true`, a way goes around the disc of a node with a circle as its shape, not around its box. The default is `false`. `ObstacleOptions.trueShapes` tells more. */
+  /** With `true`, a way goes around the true shape of a node, not around its box. The default is `false`. `ObstacleOptions.trueShapes` tells more. */
   readonly trueShapes?: boolean;
   /** With a box, each stop of a way stays in that box: the corners of each graph, and the first step from a plug. The room of a frame gives its bounds. */
   readonly bounds?: Box;
@@ -82,7 +82,7 @@ export class WayFinder {
 
   /**
    * This method gives the index in `OUT_STEPS` of the first step of a plug.
-   * A good step has a point in the bounds and out of each box. The step goes through no box, and the point sees a corner.
+   * A good step has a point in the bounds and out of each box, and off each wall. The step goes through no box, and the point sees a corner.
    * With no good step, the method gives 0, so the search finds no start.
    */
   outStep(p: Plug): number {
@@ -94,7 +94,7 @@ export class WayFinder {
   /** This method tells if a step of `OUT_STEPS` is a good first step of the plug. */
   #open(p: Plug, step: number): boolean {
     const q = this.#at(p, step);
-    return this.#fits(q) && !this.obstacles.inside(q, 0) && this.obstacles.clear(p.point, q, 0) && this.corners.sees(q);
+    return this.#fits(q) && !this.obstacles.touches(q) && this.obstacles.clear(p.point, q, 0) && this.corners.sees(q);
   }
 
   /** This method tells if a way can start at the plug. A step of `OUT_STEPS` then goes through no box, and its point sees a corner. */
@@ -105,6 +105,7 @@ export class WayFinder {
   /**
    * This method gives the points of a way between two ends, without the needless corners.
    * It searches first at the whole margin, so a route with a way there keeps its bytes.
+   * A first step that ends on a wall of a box is not a way at the whole margin. The two boxes then stand exactly one margin apart.
    * The corner graph at the margin can have no link between two free ends: boxes that stand closer than twice the margin close each gap.
    * Then the method tries the first step of `out`, and the graphs of the lower steps of `OUT_STEPS`. It makes each graph at the first search that needs it.
    * A straight line between the two ends that goes through no box stops the method, and it gives `undefined`. `ends` names boxes that the line can touch.
@@ -112,7 +113,7 @@ export class WayFinder {
    */
   way(from: Plug | Point, to: Plug | Point, ends?: ReadonlySet<Node>): Point[] | undefined {
     const whole = (e: Plug | Point): Point => ("normal" in e ? this.#at(e, 0) : e);
-    const open = (e: Plug | Point): boolean => !("normal" in e) || (this.#fits(this.#at(e, 0)) && this.obstacles.clear(e.point, this.#at(e, 0), 0));
+    const open = (e: Plug | Point): boolean => !("normal" in e) || (this.#fits(this.#at(e, 0)) && !this.obstacles.touches(this.#at(e, 0)) && this.obstacles.clear(e.point, this.#at(e, 0), 0));
     if (!this.outSteps || (open(from) && open(to))) {
       const first = this.corners.path(whole(from), whole(to));
       if (first) return this.corners.pull(first);
@@ -151,20 +152,31 @@ export class WayFinder {
 
   /** This method gives a way from plug to plug. Without a way in the graph, it gives the straight line. */
   between(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[] {
-    if (this.#smooth) {
-      const curve = inflectionCurve(ps.point, ps.normal, pt.point);
-      if (this.obstacles.clearPath(curve, this.margin / 2, ends)) return curve;
-    }
+    const curve = this.clearCurve(ps, pt, ends);
+    if (curve) return curve;
     const way = this.way(ps, pt, ends);
     if (!way) return [ps.point, pt.point];
     // A plug with no step lies on the way. A plug that faces it can step to the same point.
     const stops = ps.noStep || pt.noStep ? way.filter((p, i) => i === 0 || dist(p, way[i - 1]!) > 0) : way;
     const poly = [...(ps.noStep ? [] : [ps.point]), ...stops, ...(pt.noStep ? [] : [pt.point])];
-    if (this.#smooth) {
-      const round = roundCorners(poly, this.margin);
-      if (this.obstacles.clearPath(round, 0, ends)) return round;
-    }
-    return poly;
+    return this.rounded(poly, ends);
+  }
+
+  /** This method gives the curve of the inflection rule between two plugs in clear view. With `smooth` off, or with a box in the way, it gives `undefined`. */
+  clearCurve(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[] | undefined {
+    if (!this.#smooth) return undefined;
+    const curve = inflectionCurve(ps.point, ps.normal, pt.point);
+    return this.obstacles.clearPath(curve, this.margin / 2, ends) ? curve : undefined;
+  }
+
+  /**
+   * This method gives a polyline with round corners. The option `smooth` turns it on.
+   * The ends stay. A polyline whose round corners go into a box keeps its points, and so does each polyline with `smooth` off.
+   */
+  rounded(poly: readonly Point[], ends: ReadonlySet<Node>): Point[] {
+    if (!this.#smooth) return [...poly];
+    const round = roundCorners(poly, this.margin);
+    return this.obstacles.clearPath(round, 0, ends) ? round : [...poly];
   }
 
   /** This method gives a way from a plug to a free point, or `undefined` when the graph has none. */

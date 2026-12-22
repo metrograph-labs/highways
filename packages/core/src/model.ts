@@ -54,8 +54,8 @@ export interface Node {
   readonly parent?: string;
   /**
    * The true shape of the node, relative to the top-left corner of its box. It lies inside the box.
-   * The routers read only the box. The router `corners` with `trueShapes` also reads a circle: its ways go around the disc.
-   * The measure `through` reads the shape (`segmentThroughShape` of the contract).
+   * The routers read only the box. The router `corners` with `trueShapes` also reads the shape: its ways go around it.
+   * The measure `through` reads a circle (`segmentThroughShape` of the contract). It reads the box of each other shape.
    */
   readonly shape?: Region;
   /**

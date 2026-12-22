@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { inputGraph } from "./bench/screen/forms.ts";
 import { SCREEN_SETS, screenInputs } from "./bench/screen/index.ts";
+import { inBox } from "./geom.ts";
 import { highwaysRegistry } from "./families/index.ts";
 import type { Node } from "./model.ts";
 import type { Plug } from "./plugs.ts";
@@ -27,6 +28,24 @@ describe("the first step of a plug", () => {
     const q = ways.out(up(100, 100));
     expect(q.y).toBe(100 - 5 * OUT_STEPS[step]!);
     expect(ways.obstacles.inside(q, 0)).toBe(false);
+  });
+
+  it("takes a part of the margin when the point at the margin is on a wall", () => {
+    const ways = new WayFinder(board(5));
+    const at = { x: 100, y: 95 };
+    expect(ways.obstacles.inside(at, 0)).toBe(false);
+    expect(ways.obstacles.touches(at)).toBe(true);
+    expect(ways.outStep(up(100, 100))).toBe(1);
+    expect(ways.out(up(100, 100))).toEqual({ x: 100, y: 97.5 });
+  });
+
+  it("gives no stop on a wall when two boxes stand exactly one margin apart", () => {
+    const nodes = board(5);
+    const target: Plug = { point: { x: 300, y: 60 }, normal: { x: -1, y: 0 } };
+    const way = new WayFinder(nodes).between(up(100, 100), target, new Set<Node>([nodes[0]!, nodes[2]!]));
+    const lid = nodes[1]!.box;
+    expect(way.length).toBeGreaterThan(2);
+    expect(way.filter((p) => inBox(p, lid))).toEqual([]);
   });
 
   it("does not step past a box that is thinner than the margin", () => {
