@@ -1,9 +1,9 @@
 // The gate of the private names. The shared CI looks for private names in the files, in the commit messages and in the pull request.
 // It reads the names from two secrets. A caller that does not pass the secrets gets a check with no read, and the check stays green.
-// The tests start the check on a small repository with a made-up name.
+// The first test holds the pass of the secrets. The other tests start the check on a small repository with a made-up name.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -12,6 +12,19 @@ const ROOT = resolve(import.meta.dirname, "../..");
 const CLI = join(ROOT, "node_modules/@mark1russell7/conventions/build/cli.js");
 /** A made-up private name. The pattern has a space, so a plain word of the code does not match it. */
 const PATTERN = "Zorble Desk";
+const SECRETS = ["CONVENTIONS_PRIVATE_NAMES", "CONVENTIONS_PRIVATE_PATTERNS"];
+
+test("the CI passes the two secrets of the private names to the shared CI", () => {
+  const lines = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8").split(/\r?\n/);
+  const start = lines.indexOf("  ci:");
+  assert.ok(start >= 0, "ci.yml has the job ci");
+  const next = lines.findIndex((l, i) => i > start && /^ {2}\S/.test(l) && !l.startsWith("  #"));
+  const job = lines.slice(start, next < 0 ? undefined : next);
+  assert.ok(job.some((l) => l.includes("/reusable-ci.yml@")), "the job ci calls the shared CI");
+  const from = job.indexOf("    secrets:");
+  assert.ok(from >= 0, "the job ci has the key secrets");
+  for (const name of SECRETS) assert.ok(job.slice(from).includes(`      ${name}: \${{ secrets.${name} }}`), `the job ci passes ${name}`);
+});
 
 /** This function makes a small repository with one commit on main, and gives a function that starts git in it. */
 function repository(t: TestContext): { dir: string; git: (...args: string[]) => string; check: () => { status: number | null; text: string } } {

@@ -9,6 +9,11 @@ on:
   pull_request:
   # release.yml starts these gates before a release
   workflow_call:
+    secrets:
+      CONVENTIONS_PRIVATE_NAMES:
+        required: false
+      CONVENTIONS_PRIVATE_PATTERNS:
+        required: false
   # A person starts a run on a branch with no pull request: gh workflow run ci.yml --ref <branch>
   workflow_dispatch:
 
@@ -29,6 +34,11 @@ jobs:
     # The gate test of the atlas (atlas-history.test.ts) reads the commit that added the newest weekly record, so the checkout gets the whole history.
     with:
       fetch-depth: 0
+    # The private names that no file, no commit message and no pull request has. This repository is public (CLAUDE.md, "Scope").
+    # Without the secrets, the check shows "no read" and passes. The test scripts/gates/private-names.test.ts holds these lines.
+    secrets:
+      CONVENTIONS_PRIVATE_NAMES: ${{ secrets.CONVENTIONS_PRIVATE_NAMES }}
+      CONVENTIONS_PRIVATE_PATTERNS: ${{ secrets.CONVENTIONS_PRIVATE_PATTERNS }}
 
   # The heap gate (HEAP-GATE, packages/core/scripts/heap.ts). Each router of the joint bench routes the dense board in its own process,
   # with a heap cap from its measure in packages/core/scripts/data/heap/budgets.json. A memory regression of a router fails here.
@@ -57,6 +67,34 @@ jobs:
           path: ${{ runner.temp }}/heap.jsonl
           if-no-files-found: warn
 
+  # The fingerprints of the keyed routers (ENTRY-FINGERPRINT, packages/core/scripts/fingerprints.ts). Each router and highway entry routes the
+  # probe boards, and the check compares each fingerprint with the table src/fingerprint/table.ts. The release starts this file, so each release
+  # holds a table that the code gives. The artifact holds the read: the table, the hash of each probe and the time of each entry.
+  fingerprints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+      - name: Compare the fingerprints with the table
+        working-directory: packages/core
+        run: node scripts/fingerprints.ts --out "$RUNNER_TEMP/fingerprints"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: fingerprints
+          path: ${{ runner.temp }}/fingerprints/
+          if-no-files-found: warn
+
   # The site of .github/site.json: the build, the site check and the probe, with no deploy (CI.md of the
   # template, "The site config"). The Pages workflow deploys the same site from main.
   site:
@@ -72,7 +110,7 @@ jobs:
   ci-ok:
     name: CI OK
     if: ${{ !cancelled() }}
-    needs: [ci, heap, presets, site]
+    needs: [ci, heap, fingerprints, presets, site]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: {}
