@@ -89,7 +89,7 @@ On the fixtures from 400 to 1 000 nodes, `sections-tree` uses 37% to 50% less in
 
 `sections` uses the hubs only when that way is at most 2 times as long as the line. Else the edge goes directly around the nodes. Then the ink goes down by 28% to 39%, and `route.crossings` by 2.2 to 3 times. The routes are 20% to 32% longer. On the 75 boards of the table, `route.crossings.pairs` of `sections` is above `corners`.
 
-`sections-tree` is slower than in the core before `fa1dd82`. [At 10 000 nodes](docs/research/SCALE.md#the-h3-remeasure-after-the-fixes-sections-slow-step-4), it takes 1.93 to 2.31 times the old time on `main`. `sections` is not slower: 0.86 to 0.97 times. The open item SECTIONS-SLOW of the [roadmap](docs/ROADMAP.md) prices and fixes the rest.
+`sections-tree` is slower than in the core before `fa1dd82`. [At 10 000 nodes](docs/research/SCALE.md#the-h3-remeasure-after-the-fixes-sections-slow-step-4), it takes 1.93 to 2.31 times the old time on `main`. `sections` is not slower: 0.86 to 0.97 times. The rest is the [price of the links from box to box](docs/research/SCALE.md#the-price-of-the-links-from-box-to-box-sections-slow-step-5), which the old core did not draw.
 
 The metric `bends` counts each vertex of a curve, because a route is a polyline.
 

@@ -193,6 +193,7 @@ DetailOptions: build/index.d.ts#DetailOptions
 DetourSpread: build/index.d.ts#DetourSpread
 type DiffusionOptions: build/index.d.ts#DiffusionOptions
 type DimensionValues: @mark1russell7/layout-contract#DimensionValues (external)
+type Disc: build/index.d.ts#Disc
 type DividedOptions: build/index.d.ts#DividedOptions
 DrawnSegment: build/index.d.ts#DrawnSegment
 EDGE_DISTANCES: build/index.d.ts#EDGE_DISTANCES
@@ -501,6 +502,7 @@ OPT_IN_STRATEGIES: build/index.d.ts#OPT_IN_STRATEGIES
 OUTSIDE_SLACK: build/index.d.ts#OUTSIDE_SLACK
 OUT_STEPS: build/index.d.ts#OUT_STEPS
 Objective: build/index.d.ts#Objective
+ObstacleOptions: build/index.d.ts#ObstacleOptions
 Obstacles: build/index.d.ts#Obstacles
 type OdCellOptions: build/index.d.ts#OdCellOptions
 OpenLanes: build/index.d.ts#OpenLanes
@@ -2287,6 +2289,7 @@ export declare class CornerGraph {
   readonly points: Point[];
   joinStopped: boolean;
   joinLooks: number;
+  joinTests: number;
   joinCells: number;
   constructor(nodes: readonly Node[], obstacles: Obstacles, options: CornerGraphOptions);
   get linkCount(): number;
@@ -2317,6 +2320,7 @@ interface CornersOptions extends FrameOptions {
   readonly maxNodes?: number;
   readonly joinWork?: number;
   readonly joinRegions?: boolean;
+  readonly trueShapes?: boolean;
   readonly plugs?: PlugPlace;
   readonly plugGap?: number;
   readonly plug?: Strategy<"plugs">;
@@ -2654,6 +2658,13 @@ interface DiffusionOptions extends Pick<WayOptions, "margin" | "k"> {
   readonly lambda: number;
   readonly gamma: number;
   readonly minSize: number;
+}
+
+### build/index.d.ts#Disc
+interface Disc {
+  readonly x: number;
+  readonly y: number;
+  readonly r: number;
 }
 
 ### build/index.d.ts#DividedOptions
@@ -4391,9 +4402,15 @@ export interface Objective {
   readonly better: "min" | "max";
 }
 
+### build/index.d.ts#ObstacleOptions
+export interface ObstacleOptions {
+  readonly trueShapes?: boolean;
+}
+
 ### build/index.d.ts#Obstacles
 export declare class Obstacles {
-  constructor(nodes: readonly Node[], cell: number);
+  constructor(nodes: readonly Node[], cell: number, options?: ObstacleOptions);
+  disc(n: Node): Disc | undefined;
   clear(a: Point, b: Point, pad: number, skip?: ReadonlySet<Node>): boolean;
   hit(a: Point, b: Point, pad: number, skip?: ReadonlySet<Node>): Node | undefined;
   clearPath(p: readonly Point[], pad: number, skip?: ReadonlySet<Node>): boolean;
@@ -5587,6 +5604,7 @@ interface SectionsOptions extends LevelLinkOptions, SectionOptions {
   readonly stretch?: number;
   readonly stretchPad?: number;
   readonly hubSlack?: number;
+  readonly hubTest?: "line" | "direct";
   readonly group?: Strategy<"group">;
   readonly groupOptions?: object;
   readonly levels?: readonly number[];
@@ -6510,6 +6528,7 @@ export declare class WayFinder {
 export interface WayFinderOptions extends WayOptions {
   readonly joinWork?: number;
   readonly joinRegions?: boolean;
+  readonly trueShapes?: boolean;
   readonly bounds?: Box;
 }
 

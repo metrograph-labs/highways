@@ -23,6 +23,11 @@ export interface CornersOptions extends FrameOptions {
   /** With `false`, the join does not label the free regions. `CornerGraphOptions.joinRegions` tells more. */
   readonly joinRegions?: boolean;
   /**
+   * With `true`, a way goes around the disc of a node with a circle as its shape, not around its box. The default is `false`: each node is its box.
+   * The plugs stay on the sides of the box. A way can cut a corner of the box of a disc, so the field `through` reads the disc too.
+   */
+  readonly trueShapes?: boolean;
+  /**
    * The place of a free plug. The default is `facing`: the plug faces the other end (`placePlug`).
    * With `side`, the search starts from the whole free side, and the plug goes where the way leaves the side (`sidePlugs`, WILD-001).
    */

@@ -139,6 +139,7 @@ export const CORNERS_SCHEMA: OptionSchema<RouterPreset<CornersOptions>> = {
   ...WAY_SCHEMA,
   joinWork: { type: "integer", min: 0, max: 268435456, step: 1048576, default: JOIN_WORK, describe: "The limit of the work that joins the parts of the corner graph. 0 turns the join off." },
   joinRegions: { type: "boolean", default: true, describe: "With `true`, the join looks only at the free region of a corner. The links stay the same." },
+  trueShapes: { type: "boolean", default: false, describe: "With `true`, a way goes around the disc of a node with a circle as its shape. With `false`, it goes around the box." },
   plugs: {
     type: "enum",
     values: ["facing", "side"],
@@ -330,6 +331,12 @@ export const SECTIONS_SCHEMA: OptionSchema<RouterPreset<SectionsOptions>> = {
     marks: [0, 40, 80, 160, Infinity],
     default: 80,
     describe: "A way skips a hub that is this many units farther from the target than the way was before.",
+  },
+  hubTest: {
+    type: "enum",
+    values: ["line", "direct"],
+    default: "line",
+    describe: "The base of the hub limit. With `line`, a way through the hubs is measured on the straight line. With `direct`, it is also measured on the direct way around the nodes.",
   },
   tightMargin: { type: "number", min: 0, max: 5, step: 0.5, default: 1, describe: "The margin of the second corner graph of the level links." },
   plugInset: { type: "number", min: 0, max: 12, step: 1, default: 6, describe: "A plug of a level link stays this far from the corners of its side." },

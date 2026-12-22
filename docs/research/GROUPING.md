@@ -356,6 +356,40 @@ ROUTER=sections-tree FAMILIES=walled-level SEEDS=20 LARGE_SEEDS=4 node scripts/l
 
 On this family, the join removes crossings on the real router. The roadmap items JOIN-SHADOW and LEVEL-CROSSINGS use this family as a test.
 
+### The shadows of the join
+
+The join tests the sight from a corner to each corner of another part, nearest first. In a maze, a wall stops almost each test.
+Each box that stops a test also gives a shadow. A shadow is the range of directions from the corner to the box, with the chord between the two outer corners of the box. A corner behind the chord has no sight, so it gets no test.
+The boxes nearer than the next corner merge into one list of intervals. When the list closes the circle, the corner is done.
+
+The class `Shadows` (`packages/core/src/shadows.ts`) has the proof of the slack. A property test compares it with the sight test of each box, on 90 made-up boards and 2 mazes, with 0 errors in each direction.
+The shadows change no link, so the routes and the levels keep their bytes.
+
+| Boards | Count | Sight tests of the join before | Sight tests with the shadows | Sight work of `sections-tree` before | With the shadows |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `maze`, largest | 6 | 508 860 | 6398 | 24 963 251 | 13 146 403 |
+| `walled-level`, default | 20 | 6625 | 228 | 4 865 631 | 4 814 226 |
+| `walled-level`, largest | 4 | 70 276 | 644 | 24 190 924 | 23 049 888 |
+| `screen-v3`, each fifth board | 30 | 752 | 146 | 5 934 499 | 5 925 709 |
+
+With the shadows, `levelJoinWork: JOIN_WORK` adds 0.06 % of the sight work on the largest `maze` boards and 0.02 % on the largest `walled-level` boards. On the default `maze` boards, it adds 0.2 %. A test holds the limit of 1 %.
+It changes no level of the 150 boards of `screen-v3`. These counts are deterministic.
+
+The time comes from [a run of the workflow `Join cost`](https://github.com/metrograph-labs/highways/actions/runs/50962496969) on 2026-12-22, with `sections-tree` and the join of the routes in both arms. A ratio above 1 is a slower route with `levelJoinWork: JOIN_WORK`. The A/A band is 0.980 to 1.021.
+
+| Boards | Time with the join of the levels, against no join of the levels |
+| --- | ---: |
+| `screen-v3` | 1.006 |
+| `maze`, default | 1.018 |
+| `maze`, default, 6 seeds that no result chose | 1.023 |
+| `maze`, twice the default | 1.008 |
+| `maze`, 4 times the default | 1.000 |
+| `maze`, largest | 0.998 |
+| `walled-level`, default | 1.031 |
+| `walled-level`, largest | 1.022 |
+
+Three groups are above the band: the two groups of `walled-level` and the unpicked `maze` boards. So the cost is small, but it is not zero, and the default of `levelJoinWork` stays 0.
+
 ## Sources
 
 - <a id="abello06"></a>Abello, van Ham and Krishnan, 2006. [ASK-GraphView: a large scale graph visualization system](https://doi.org/10.1109/TVCG.2006.120). IEEE TVCG 12(5).

@@ -1,19 +1,59 @@
+import { segmentThroughShape, type LayoutBox } from "@mark1russell7/layout-contract";
 import { TOLERANCE } from "./bench/properties.ts";
+import { boxInDisc, discCorners, discOf, segmentHitsDisc, type Disc } from "./discs.ts";
 import { freeRegions } from "./free-regions.ts";
 import { dist, inBox, inflate, segmentHitsBox, segmentHitsRect, type Box, type Point } from "./geom.ts";
 import { Grid } from "./grid.ts";
 import type { Node } from "./model.ts";
+import { Shadows } from "./shadows.ts";
 import { STAMPS } from "./stamps.ts";
 import { WORK } from "./work.ts";
 
-/** The nodes as obstacles, with a grid for fast tests. */
+/** The options of the obstacles. */
+export interface ObstacleOptions {
+  /**
+   * With `true`, a node with a circle as its `shape` is a disc, and each other node is its box. The default is `false`: each node is its box.
+   * Only a circle that lies inside its box counts.
+   */
+  readonly trueShapes?: boolean;
+}
+
+/** The nodes as obstacles, with a grid for fast tests. Each node is its box. With `trueShapes`, a node with a circle as its shape is its disc. */
 export class Obstacles {
   readonly #grid: Grid<Node>;
+  // The discs of the nodes with a circle as their shape. The map is undefined when each node is its box, so a board of boxes pays no look-up.
+  readonly #discs: ReadonlyMap<Node, Disc> | undefined;
 
   /** This constructor indexes the boxes of the nodes. */
-  constructor(nodes: readonly Node[], cell: number) {
+  constructor(nodes: readonly Node[], cell: number, options: ObstacleOptions = {}) {
     this.#grid = new Grid<Node>(cell);
     for (const n of nodes) this.#grid.add(n, n.box);
+    if (options.trueShapes !== true) return;
+    const discs = new Map<Node, Disc>();
+    for (const n of nodes) {
+      const disc = discOf(n);
+      if (disc !== undefined) discs.set(n, disc);
+    }
+    if (discs.size > 0) this.#discs = discs;
+  }
+
+  /** This method gives the disc of a node, or `undefined` when the node is its box. */
+  disc(n: Node): Disc | undefined {
+    return this.#discs?.get(n);
+  }
+
+  /** This method tells if the segment `ab` goes into the node, made larger by `pad`. */
+  #hits(a: Point, b: Point, n: Node, pad: number): boolean {
+    if (!hits(a, b, n, pad)) return false;
+    const disc = this.#discs?.get(n);
+    return disc === undefined || segmentHitsDisc(a, b, disc, pad);
+  }
+
+  /** This method tells if a segment that goes through the box of a node also goes through the node. A disc has the test of the measure `through`. */
+  #throughShape(a: Point, b: Point, n: Node): boolean {
+    if (this.#discs?.has(n) !== true) return true;
+    const box: LayoutBox = { id: n.id, ...n.box, shape: n.shape! };
+    return segmentThroughShape(a, b, box, TOLERANCE);
   }
 
   /** This method tells if the segment `ab` stays out of each box, made larger by `pad`. The nodes in `skip` do not count. */
@@ -30,7 +70,7 @@ export class Obstacles {
     let tests = 0;
     this.#grid.someSegment(a, b, pad, (n) => {
       tests++;
-      if (skip?.has(n) || !hits(a, b, n, pad)) return false;
+      if (skip?.has(n) || !this.#hits(a, b, n, pad)) return false;
       found = n;
       return true;
     });
@@ -51,14 +91,14 @@ export class Obstacles {
    */
   through(a: Point, b: Point, visit: (n: Node) => void): void {
     this.#grid.querySegment(a, b, 0, (n) => {
-      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE), TOLERANCE)) visit(n);
+      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE), TOLERANCE) && this.#throughShape(a, b, n)) visit(n);
     });
   }
 
   /** This method gives each node whose box the segment `ab` goes through to `visit`, with the test of the rule `no-pass-through`. */
   across(a: Point, b: Point, visit: (n: Node) => void): void {
     this.#grid.querySegment(a, b, 0, (n) => {
-      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE))) visit(n);
+      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE)) && this.#throughShape(a, b, n)) visit(n);
     });
   }
 
@@ -74,6 +114,8 @@ export class Obstacles {
       if (!hit && n !== skip) {
         const b = n.box;
         hit = p.x > b.x - pad && p.x < b.x + b.w + pad && p.y > b.y - pad && p.y < b.y + b.h + pad;
+        const disc = hit ? this.#discs?.get(n) : undefined;
+        if (disc !== undefined) hit = dist(p, disc) < disc.r + pad;
       }
     });
     return hit;
@@ -122,8 +164,9 @@ export interface CornerGraphOptions {
    */
   readonly joinWork?: number;
   /**
-   * With `false`, the join does not label the free regions of the board, and it looks at each point (JOIN-COST). The default is true.
-   * The two settings give the same links, unless the limit stops the join without the labels. A test holds this.
+   * With `false`, the join does not label the free regions of the board, and it tests the sight of each point (JOIN-COST). The default is true.
+   * With the default, the join also skips each point in the shadow of a box (JOIN-SHADOW).
+   * The two settings give the same links, unless the limit stops the join with `false`. A test holds this.
    */
   readonly joinRegions?: boolean;
   /** With a box, the graph keeps only the points in that box. A way in this graph then stays in the box. */
@@ -151,8 +194,10 @@ export class CornerGraph {
   readonly points: Point[] = [];
   /** This flag is true when the limit of `joinWork` stopped the join, so a link between two parts can be missing. */
   joinStopped = false;
-  /** This count gives the points that the join looked at. It is 0 on a graph of one part. */
+  /** This count gives the work of the join: the points in the list of each corner, and the sight tests. It is 0 on a graph of one part. */
   joinLooks = 0;
+  /** This count gives the sight tests of the join. A point in the shadow of a box has no test. */
+  joinTests = 0;
   /** This count gives the cells of the table of free regions. It is 0 when the join did not label the regions. */
   joinCells = 0;
   readonly #adj: number[][] = [];
@@ -213,12 +258,17 @@ export class CornerGraph {
     const fits = (c: Point): boolean => options.bounds === undefined || inBox(c, options.bounds);
     for (const n of nodes) {
       const b = inflate(n.box, options.margin);
-      for (const c of [
-        { x: b.x, y: b.y },
-        { x: b.x + b.w, y: b.y },
-        { x: b.x + b.w, y: b.y + b.h },
-        { x: b.x, y: b.y + b.h },
-      ]) {
+      const disc = obstacles.disc(n);
+      const corners: readonly Point[] =
+        disc !== undefined
+          ? discCorners(disc, options.margin)
+          : [
+              { x: b.x, y: b.y },
+              { x: b.x + b.w, y: b.y },
+              { x: b.x + b.w, y: b.y + b.h },
+              { x: b.x, y: b.y + b.h },
+            ];
+      for (const c of corners) {
         if (fits(c) && !obstacles.inside(c, this.#pad)) this.#addPoint(c);
       }
     }
@@ -281,6 +331,8 @@ export class CornerGraph {
    * The order comes only from the indices of the corners and the sizes of the parts, and an equal distance goes to the lower index.
    * A graph with one part does not change. When the work reaches its limit, the method stops and sets `joinStopped`.
    * With `nodes`, a corner looks only at the corners of its free region (JOIN-COST). The other corners cannot be in its sight, so the links stay the same.
+   * Then each box that stops a sight test also gives a shadow (JOIN-SHADOW). A corner in a shadow has no sight, so it gets no test.
+   * The number of sight tests of a corner is thus at most the number of boxes that it can see, plus 1.
    */
   #joinParts(links: Set<number>[], work: number, nodes: readonly Node[] | undefined): void {
     if (work <= 0) return;
@@ -308,7 +360,9 @@ export class CornerGraph {
     const order = members.map((_, m) => m).sort((a, b) => members[b]!.length - members[a]!.length || a - b);
     const largest = order.shift()!;
     const poolOf = this.#joinPools(part, Math.min(work, count * (count - members[largest]!.length)), nodes);
-    const far = new Float64Array(count);
+    const near = new MinHeap();
+    let extent = 0;
+    if (nodes !== undefined) for (const p of this.points) extent = Math.max(extent, Math.abs(p.x), Math.abs(p.y));
     for (const m of order) {
       for (const i of members[m]!) {
         const pool = poolOf(i);
@@ -319,17 +373,31 @@ export class CornerGraph {
         }
         this.joinLooks += pool.length;
         const p = this.points[i]!;
-        const others: number[] = [];
+        near.clear();
         for (const j of pool) {
           if (part[j] === m) continue;
           const q = this.points[j]!;
-          far[j] = (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
-          others.push(j);
+          near.add((p.x - q.x) ** 2 + (p.y - q.y) ** 2, j);
         }
-        others.sort((a, b) => far[a]! - far[b]! || a - b);
-        for (const j of others) {
+        // The heap gives the nearest corner first, and equal distances by index.
+        near.build();
+        const shadows = nodes === undefined ? undefined : new Shadows(p, this.#pad, extent);
+        while (near.size > 0) {
+          const d = Math.sqrt(near.topKey);
+          const j = near.pop();
+          const q = this.points[j]!;
+          if (shadows?.hides(q, d) === true) {
+            if (shadows.closed) break;
+            continue;
+          }
           this.joinLooks++;
-          if (!this.#obstacles.clear(p, this.points[j]!, this.#pad)) continue;
+          this.joinTests++;
+          const wall = this.#obstacles.hit(p, q, this.#pad);
+          if (wall !== undefined) {
+            const box = this.#solid(wall);
+            if (box !== undefined) shadows?.add(box);
+            continue;
+          }
           links[i]!.add(j);
           links[j]!.add(i);
           break;
@@ -345,7 +413,7 @@ export class CornerGraph {
    */
   #joinPools(part: Int32Array, limit: number, nodes: readonly Node[] | undefined): (i: number) => readonly number[] {
     const all = part.reduce<number[]>((list, _, i) => (list.push(i), list), []);
-    const regions = nodes === undefined ? undefined : freeRegions(nodes.map((n) => n.box), this.#pad, this.points, limit);
+    const regions = nodes === undefined ? undefined : freeRegions(this.#blocks(nodes), this.#pad, this.points, limit);
     if (regions === undefined) return () => all;
     this.joinCells = regions.cells;
     const { labels } = regions;
@@ -361,6 +429,22 @@ export class CornerGraph {
       if (label !== 0) pools.set(label, list.some((j) => part[j] !== part[list[0]!]) ? [...list, ...free] : free);
     }
     return (i) => pools.get(labels[i]!)!;
+  }
+
+  /** This method gives the boxes that the labels of the free regions read. A disc gives a box inside it, so the labels do not part two points that see each other. */
+  #blocks(nodes: readonly Node[]): Box[] {
+    const out: Box[] = [];
+    for (const n of nodes) {
+      const box = this.#solid(n);
+      if (box !== undefined) out.push(box);
+    }
+    return out;
+  }
+
+  /** This method gives a box that lies inside a node: its box, or a box inside its disc. */
+  #solid(n: Node): Box | undefined {
+    const disc = this.#obstacles.disc(n);
+    return disc === undefined ? n.box : boxInDisc(disc, this.#pad);
   }
 
   /**

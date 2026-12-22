@@ -1,4 +1,4 @@
-import { BACKTRACK_MIN, goesOutAndBack } from "../bench/links.ts";
+import { BACKTRACK_MIN, BACKTRACK_SHARE, backtrackOf, goesOutAndBack } from "../bench/links.ts";
 import { center, dist, pointSegmentDistance, polylineLength, type Point } from "../geom.ts";
 import { LEVEL_LINK_DEFAULTS, type LevelLinkOptions } from "../levels.ts";
 import { depthLevels, type DepthLevelOptions } from "../levels/depths/index.ts";
@@ -36,6 +36,12 @@ export interface SectionsOptions extends LevelLinkOptions, SectionOptions {
    * The default is 80, two times `BACKTRACK_MIN`. The value `Infinity` keeps each hub.
    */
   readonly hubSlack?: number;
+  /**
+   * The base of the hub limit and of the test for out and back. With `line`, the default, a way through the hubs is measured on the line between its plugs.
+   * With `direct`, a way that fails on the line is measured again on the direct way around the nodes.
+   * In a maze, the direct way is many times as long as the line, so `line` refuses almost each way through the hubs.
+   */
+  readonly hubTest?: "line" | "direct";
   /**
    * The grouping rule: a strategy of the step `group` that makes the tree of sections. The hubs and the zoom levels come from this tree.
    * Without it, the router uses the quadtree of `buildSections` with the options `cap`, `maxDepth` and `collapse`.
@@ -207,9 +213,13 @@ export function sectionsRouter(options: SectionsOptions): Router {
         append(piece(chain[chain.length - 1]!.id, hub(chain[chain.length - 1]!), at(end), end, used));
         append([pt.point]);
         // A way through the hubs that is too long, or that goes out and back, gives way to the direct way.
+        // With `hubTest: "direct"`, the hub way stays when it is not too long for the direct way, and does not go farther back than that way.
         if (polylineLength(out) > stretch * dist(ps.point, pt.point) + stretchPad * ways.margin || goesOutAndBack(out)) {
-          routes.push({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([s, t])) });
-          continue;
+          const direct = ways.between(ps, pt, new Set<Node>([s, t]));
+          if (options.hubTest !== "direct" || !holdsAgainst(out, direct, stretch, stretchPad * ways.margin)) {
+            routes.push({ edge: e.id, points: direct });
+            continue;
+          }
         }
         // A way through the hubs that goes through a box gives way to a direct way that goes through none (SITE-HUB-THROUGH).
         // The way goes through a box when a piece has no way, or when a step from a plug goes into a box.
@@ -241,6 +251,16 @@ export function sectionsRouter(options: SectionsOptions): Router {
     },
   };
   return options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes };
+}
+
+/**
+ * This function tells if a way through the hubs holds against the direct way of its edge.
+ * The way is at most `stretch` times as long as the direct way, plus `pad`. Its `backtrackOf` passes that of the direct way by no more than the limits of `goesOutAndBack`.
+ */
+function holdsAgainst(way: readonly Point[], direct: readonly Point[], stretch: number, pad: number): boolean {
+  if (polylineLength(way) > stretch * polylineLength(direct) + pad) return false;
+  const span = dist(way[0]!, way[way.length - 1]!);
+  return backtrackOf(way) <= backtrackOf(direct) + Math.max(BACKTRACK_MIN, BACKTRACK_SHARE * span);
 }
 
 /** This function gives the tree of sections of the grouping rule. It examines the tree of a strategy (`checkSections`). */

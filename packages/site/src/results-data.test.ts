@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { absoluteLinks, ageText, compareReads, coverageView, keptRows, keylessTies, linkHtml, parseSnapshot, QUEUE_TOP, readCore, queueView, recordAge, shippedRows, SHIPPED_COUNT, splitVerdicts, stageCounts, stampSnapshots } from "./results-data.ts";
+import { absoluteLinks, ageText, baseWaysText, compareReads, coverageView, keptRows, keylessTies, linkHtml, parseSnapshot, QUEUE_TOP, readCore, queueView, recordAge, shippedRows, SHIPPED_COUNT, splitVerdicts, stageCounts, stampSnapshots } from "./results-data.ts";
 import type { VerdictTable } from "./results-data.ts";
 import { buildInfo, dataLineHtml, ideaRecords, readResults, snapshotFiles } from "./results-files.ts";
 
@@ -161,6 +161,16 @@ describe("the committed files of the results page", () => {
     expect(t.keyless).toHaveLength(12);
     const r1 = t.strategies.find((s) => s.name === "corners")!.cells.find((c) => c.guard === "R1")!;
     expect(r1).toMatchObject({ label: "worse", against: 0, of: 15, ties: 12, tiedByCause: 4 });
+  });
+
+  it("states the shared ways of the base of each snapshot, and `shared` has none on the families with no key", () => {
+    const { tables } = readResults(root);
+    for (const t of tables) {
+      expect(Object.keys(t.baseWays!.families).sort(), `${t.set} ${t.step}`).toEqual([...t.families].sort());
+      if (t.keyless !== undefined) expect(t.families.filter((f) => t.baseWays!.families[f] === 0), `${t.set} ${t.step}`).toEqual(t.keyless);
+    }
+    expect(baseWaysText(tables.find((t) => t.set === "screen-v3" && t.step === "router")!.baseWays)).toBe("The base has 2039 shared ways, on 24 of 150 boards. It has none on 12 of 15 families.");
+    expect(baseWaysText(undefined)).toBe("");
   });
 
   it("states on the page the counts of the list of the moved labels, and the list holds the labels of the snapshots", () => {

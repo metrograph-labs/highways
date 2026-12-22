@@ -198,6 +198,7 @@ Each built-in router sets the field. The controls `straight` and `plugs` go thro
 - A router gives a straight line when it finds no way at any step. The field tells you that the line goes through a box.
 - The corner graph joins the parts that can see each other, so a way that exists stays in the graph. A limit of work bounds this join.
 - When the limit stops the join, the result has `joinStopped: true`. Then a route can miss a way that exists.
+- With `trueShapes: true`, the router `corners` goes around the disc of a node with a circle as its `shape`. Then `through` reads the disc too. [The true shapes](../../docs/research/SHAPES.md) gives the model and the read.
 - The boxes at the ends of the edge do not count. The test is the rule `no-pass-through` of `checkProperties`.
 - A clean route does not have the field, so its bytes do not change.
 - `laneRoutes` keeps the field. The routers with the field are `corners`, `trunks`, `shared` and `sections`, and each plan that `follow` gives.
@@ -491,6 +492,7 @@ The router `sections` makes its hubs and its zoom levels from a tree of groups. 
 | `stretch` | 2 | `sectionsRouter` | The hub limit. A way through the hubs is at most this many times the straight line. `Infinity` keeps each such way. |
 | `stretchPad` | 4 | `sectionsRouter` | A way through the hubs can be this many margins longer than the hub limit. |
 | `hubSlack` | 80 | `sectionsRouter` | A way skips a hub that is this many units farther from the target than the way was before. |
+| `hubTest` | `line` | `sectionsRouter` | The base of the hub limit. With `direct`, a way that fails on the line is measured again on the direct way around the nodes. Use it for boards with closed walls. |
 | `hubs` | `Infinity` | `sectionsRouter` | The number of hubs on each side of the lowest common section that a way passes. |
 | `cap` | 8 | `buildSections` | The section limit. A section with more nodes splits in four. |
 | `maxDepth` | 16 | `buildSections` | The depth limit of the tree. |
@@ -1008,6 +1010,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 - A router that does not read a stage has `null` there. The constraints of the space keep the other options out.
 - An infinite limit is a `bool` param `limit<Key>` and a conditional param. An option without a default is a `bool` param `set<Key>` and a conditional param.
 - A list of other plans, for example the `generators` of `select`, is one `bool` param `<key>:<source>` for each source.
+- Each option declares `supports: { shape: ["rect"] }`, because each router reads a node as its box. `spaceShapeKinds(routeSpace)` gives `rect`, and a draw with `shapes: ["circle"]` gives an error.
 - `ROUTE_SPACE_LEFT_OUT` gives each option that the space does not hold, with its reason. The router gets the default of that option.
 - `ROUTE_SPACE_MISFITS` gives each router of the table that is not a named point. The list is empty.
 - `configOfMember(name)` gives the point of a member of `MEMBER_FORMS`, or a reason. `routeConfig` of the point gives the routes of the member.

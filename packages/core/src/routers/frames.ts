@@ -287,7 +287,9 @@ function roomNodes(
       if (rule === "throw") throw new RangeError(`The box of the node "${n.id}" is not inside the box of its frame "${left}". The option outside can skip or clamp it.`);
       if (rule === "skip") continue;
       const cut = cutBox(n.box, bounds);
-      if (cut) nodes.set(n.id, { ...n, box: cut, ...(n.ports ? { ports: n.ports.map((p) => (p.at ? { ...p, at: { x: p.at.x + n.box.x - cut.x, y: p.at.y + n.box.y - cut.y } } : p)) } : {}) });
+      // The shape of a node is relative to its whole box, so a cut box has no shape.
+      const { shape: _, ...plain } = n;
+      if (cut) nodes.set(n.id, { ...plain, box: cut, ...(n.ports ? { ports: n.ports.map((p) => (p.at ? { ...p, at: { x: p.at.x + n.box.x - cut.x, y: p.at.y + n.box.y - cut.y } } : p)) } : {}) });
     }
   }
   return nodes;
