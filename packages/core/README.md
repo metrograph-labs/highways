@@ -1101,7 +1101,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 |---|---|---|
 | `grouping` | `edge-key`, `quadtree`, `kd`, `cut`, `agglomerative`, `leiden`, `pack`, `data-keys` | `edge-key`: `trunks`, `shared`, `keys`, `shared-ways`, `soft-keys`. The other options: `sections`. |
 | `plugs` | `facing`, `side`, and `rule-<name>` for each plug strategy | `corners` |
-| `routing` | 6 routers and 61 highway plans | Each config |
+| `routing` | 6 routers, 10 opt-in routers and 61 highway plans | Each config |
 | `gate` | `breakeven`, `stretch`, `ambiguity`, `hysteresis`, `ids` | Each highway plan without the keys of the gate |
 | `lane-order` | `bundle`, `run`, `stretch` | `trunks`, `shared`, `sections`, `keys`, `shared-ways`. Only `shared` and `shared-ways` take `stretch`. |
 | `smoothing` | `smooth` | Each router with the option `smooth` |
@@ -1118,8 +1118,10 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 - `ROUTE_SPACE_LEFT_OUT` gives each option that the space does not hold, with its reason. The router gets the default of that option.
 - `ROUTE_SPACE_MISFITS` gives each router of the table that is not a named point. The list is empty.
 - `configOfMember(name)` gives the point of a member of `MEMBER_FORMS`, or a reason. `routeConfig` of the point gives the routes of the member.
-- `MEMBER_MISFITS` gives each name with no point, with its reason.
-- Each form of `MEMBER_FORMS` is a point. The one name with a reason is `portfolio`.
+- `routerOfConfig(config)` gives the `Router` of a config. Its name is the key of the named point, or the `configId`. It keeps the `maxNodes` of the strategy.
+- A name without a form gets its named point. Thus each opt-in router and the control `shared-ways-all` have a point.
+- `MEMBER_MISFITS` gives each name with no point, with its reason. The list is empty.
+- Each form of `MEMBER_FORMS` is a point. The name `portfolio` gives the point of the stage `combine`.
 - A wider range of an option changes the digest of the space. A config from before the change keeps its id and its routes.
 - The seeded points of `grammar-points.ts` can change with the range, because a draw takes its value from the range.
 - The portfolio router is the point `portfolio` of the stage `combine`, with the params `rule` and `cap`. It chooses its members from the size of the input, so its config has an empty list `members`.

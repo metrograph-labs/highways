@@ -8,6 +8,7 @@ const HOLDERS: readonly OptionHolder<object>[] = [...Object.values(KEYED_STRATEG
 
 /** The exported records of numbers that are not options of a caller, each with its reason. */
 const NOT_OPTIONS: Readonly<Record<string, string>> = {
+  FINGERPRINT_HASH: "The hash options of the published fingerprints. Another value gives hashes that no table holds. A host does not set them.",
   GAP_BOOTSTRAP: "The runs, the level and the seed of the interval of a published verdict. A host does not set them.",
 };
 

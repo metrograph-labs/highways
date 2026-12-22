@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { SHAPE_KIND_IDS, canonicalConfig, checkConfig, checkSpace, configId, enumerateSpace, spaceShapeKinds, spaceSize, type StrategySpace } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
 import { exactBoard } from "./bench/screen/exact-set.ts";
+import { sharedWaysAll } from "./highways/shared-ways-all/index.ts";
 import { CASES } from "./cases.ts";
 import { FIXTURES, makeFixture } from "./fixtures.ts";
 import { gateStrategy } from "./highways/gates/model.ts";
@@ -12,7 +13,8 @@ import type { Graph, Result } from "./model.ts";
 import { PORTFOLIO_CAPS, PORTFOLIO_RULES } from "./portfolio/bands.ts";
 import { portfolioStrategy, routePortfolio } from "./portfolio/router.ts";
 import { ROUTE_SPACE_LEFT_OUT, ROUTE_SPACE_MISFITS, routeConfig, routeSpace } from "./route-space.ts";
-import { ROUTERS } from "./routers/index.ts";
+import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ROUTERS, springsStrategy, tightStrategy } from "./routers/index.ts";
+import { seamsStrategy } from "./routers/seams/index.ts";
 import { laneRoutes, runKey, segmentsOf } from "./segments.ts";
 import { highwayStrategies } from "./strategies/builtins.ts";
 import { asRouter, type Strategy } from "./strategies/model.ts";
@@ -21,12 +23,16 @@ import { asRouter, type Strategy } from "./strategies/model.ts";
 
 const named = routeSpace.named!;
 
-/** The router table of today: the routers of `ROUTERS`, then each highway strategy through `follow`, then the opt-in routers `shared-stretch` and `portfolio`. */
+/** The router table of today: the routers of `ROUTERS`, then each highway strategy through `follow`, then the opt-in routers with `portfolio`, and the control `shared-ways-all`. */
 const TABLE: ReadonlyMap<string, (graph: Graph) => Result> = new Map([
   ...ROUTERS.map((r) => [r.name, (g: Graph) => r.route(g)] as const),
   ...Object.values(highwayStrategies).map((s) => [s.name, (g: Graph) => asRouter(highwayRouterStrategy(s as Strategy<"highway", object>)).route(g)] as const),
   [sharedStretchStrategy.name, (g: Graph) => asRouter(sharedStretchStrategy).route(g)] as const,
   [portfolioStrategy.name, (g: Graph) => asRouter(portfolioStrategy).route(g)] as const,
+  ...[adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, springsStrategy, tightStrategy, seamsStrategy].map(
+    (s) => [s.name, (g: Graph) => asRouter(s as Strategy<"router", object>).route(g)] as const,
+  ),
+  [sharedWaysAll.name, (g: Graph) => asRouter(highwayRouterStrategy(sharedWaysAll)).route(g)] as const,
 ]);
 
 const graphs: readonly (readonly [string, () => Graph])[] = [
