@@ -4978,6 +4978,7 @@ export interface RouterSession {
 export interface RowFit {
   readonly fit: number;
   readonly gap?: number;
+  readonly corner: number;
 }
 
 ### build/index.d.ts#RuleCount
@@ -8465,7 +8466,7 @@ export declare function spread(places: readonly number[], widths: readonly numbe
 export declare function spreadEnds(input: PlugInput, options?: SpreadOptions): PlugPair[];
 
 ### build/index.d.ts#spreadWith
-export declare function spreadWith(input: PlugInput, options?: SpreadOptions, leader?: WallLeader): PlugPair[];
+export declare function spreadWith(input: PlugInput, options?: SpreadOptions, leader?: WallLeader, clear?: boolean): PlugPair[];
 
 ### build/index.d.ts#springsRouter
 export declare function springsRouter(options: Partial<SpringsOptions> & {

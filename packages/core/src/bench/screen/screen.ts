@@ -313,6 +313,7 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     if (rows) {
       values["R18.fit"] = rows.fit;
       if (rows.gap !== undefined) values["R18.gap"] = rows.gap;
+      values["R18.corner"] = rows.corner;
     }
   }
   if ((givesRoutes(step) || step === "group") && row.result?.levels) {

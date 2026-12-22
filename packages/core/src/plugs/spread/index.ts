@@ -9,6 +9,7 @@ import type { PlugInput, PlugPair } from "../../strategies/model.ts";
 import { isotonic } from "../justify.ts";
 import { placeInIntervals, rangeInterval } from "../range.ts";
 import { alongOf, keyOf, pointAt, roomOf } from "../walls.ts";
+import { clearCorners, type CornerWall } from "./corners.ts";
 import { placeRows } from "./rows.ts";
 
 /** The options of the plug strategy `spread`. */
@@ -144,6 +145,7 @@ function placeWall(slots: readonly Slot[], fixed: readonly number[], lo: number,
  * This function gives the plugs of the plug strategy `spread`. A fixed plug stays at its point, and a plug with a side stays on that side.
  * Each free plug goes on the side that faces the other end (`sideToward`). Then the free plugs of each wall share its room with at least `plugGap` between two of them.
  * They keep the order of their far ends. The ends of one port share one plug.
+ * On a box with rows, the plugs near a corner then move apart when the rows of two walls overlap (`clearCorners`).
  *
  * The output has one entry for each edge with two known nodes, in the order of the edges.
  */
@@ -160,9 +162,9 @@ export type WallLeader = "po" | "opo";
 
 /**
  * This function does the work of `spreadEnds`, and of the strategy `leaders` with the argument `leader`.
- * Without `leader`, it gives the plugs of `spread`.
+ * Without `leader`, it gives the plugs of `spread`. With `clear` as `false`, the plugs near a corner stay where the rule of each wall puts them.
  */
-export function spreadWith(input: PlugInput, options: SpreadOptions = {}, leader?: WallLeader): PlugPair[] {
+export function spreadWith(input: PlugInput, options: SpreadOptions = {}, leader?: WallLeader, clear = true): PlugPair[] {
   const { graph } = input;
   const gap = options.plugGap ?? SPREAD_DEFAULTS.plugGap;
   const inset = options.inset ?? SPREAD_DEFAULTS.inset;
@@ -225,8 +227,12 @@ export function spreadWith(input: PlugInput, options: SpreadOptions = {}, leader
     const s = slots.get(p)!;
     return { point: pointAt(s.node.box, s.side, s.at), normal: SIDE_NORMAL[s.side] };
   };
+  // The nodes with a row on a port. Only their corners can have an overlap of rows.
+  const rowNodes = new Set(clear ? graph.nodes.filter((n) => n.ports?.some((p) => (p.rowHeight ?? 0) > 0)).map((n) => n.id) : []);
   // A pass sorts each wall by the places of the far ends as they are now, and places its plugs. A tie keeps the order of the last pass.
   const order = new Map<Slot, number>();
+  // The walls with rows, by node: each one can place its plugs again with a limit at each corner.
+  const corners = new Map<string, Map<Side, CornerWall>>();
   for (let round = 0; round <= rounds; round++) {
     for (const wall of walls.values()) {
       const [lo, hi] = roomOf(wall.node.box, wall.side, inset);
@@ -238,11 +244,42 @@ export function spreadWith(input: PlugInput, options: SpreadOptions = {}, leader
       // The even places: the plugs split the room into equal parts, so the plug spacing of the wall is the largest that it can be.
       const even = leader === "opo" ? new Map<Slot, number>(sorted.map((s, i) => [s, lo + ((i + 0.5) * (hi - lo)) / sorted.length])) : undefined;
       const idealOf = even ? (s: Slot): number => even.get(s)! : (s: Slot): number => s.ideal;
-      if (sorted.some((s) => s.row !== undefined) || [...wall.rows.values()].some((r) => r > 0)) {
-        const [start, end] = roomOf(wall.node.box, wall.side, 0);
-        placeRows(sorted, { start, end, lo, hi, gap, fixed: wall.rows }, idealOf);
-      } else placeWall(sorted, wall.fixed, lo, hi, gap, idealOf);
+      const [start, end] = roomOf(wall.node.box, wall.side, 0);
+      const ruled = sorted.some((s) => s.row !== undefined) || [...wall.rows.values()].some((r) => r > 0);
+      if (ruled) placeRows(sorted, { start, end, lo, hi, gap, fixed: wall.rows }, idealOf);
+      else placeWall(sorted, wall.fixed, lo, hi, gap, idealOf);
+      if (round < rounds || !rowNodes.has(wall.node.id)) continue;
+      const own: CornerWall = {
+        plugs: () => [
+          ...[...wall.rows].map(([v, row]) => ({ point: pointAt(wall.node.box, wall.side, v), row })),
+          ...sorted.map((s) => ({ point: pointAt(wall.node.box, wall.side, s.at), row: s.row ?? 0 })),
+        ],
+        place: (first, last) => {
+          const room = { start, end, lo: Math.max(lo, start + first), hi: Math.min(hi, end - last), gap, fixed: wall.rows };
+          if (room.lo <= room.hi) placeRows(sorted, room, idealOf);
+        },
+        misfits: () =>
+          sorted.filter((s) => {
+            const half = (s.row ?? 0) / 2;
+            return s.at - half < start - 1e-6 || s.at + half > end + 1e-6 || (s.range !== undefined && (s.at < s.range[0] - 1e-6 || s.at > s.range[1] + 1e-6));
+          }).length,
+        save: () => sorted.map((s) => s.at),
+        restore: (places) => sorted.forEach((s, i) => (s.at = places[i]!)),
+      };
+      let of = corners.get(wall.node.id);
+      if (!of) corners.set(wall.node.id, (of = new Map()));
+      of.set(wall.side, own);
     }
+  }
+  for (const [id, of] of corners) {
+    // A wall with only fixed plugs has no slot, but its rows can overlap the rows of the next wall.
+    for (const side of Object.keys(SIDE_NORMAL) as Side[]) {
+      if (of.has(side)) continue;
+      const { node, rows } = wallOf(byId.get(id)!, side);
+      const plugs = [...rows].map(([v, row]) => ({ point: pointAt(node.box, side, v), row }));
+      if (plugs.length > 0) of.set(side, { plugs: () => plugs, place: () => undefined, misfits: () => 0, save: () => [], restore: () => undefined });
+    }
+    if (of.size > 1) clearCorners(of);
   }
   return ends.map((x) => ({ edge: x.edge, source: resolve(x.source), target: resolve(x.target) }));
 }

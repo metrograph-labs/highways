@@ -30,9 +30,9 @@
   {
     "date": "2026-12-22",
     "core": "0.20.0",
-    "cells": 130801,
+    "cells": 131882,
     "fitted": 1077,
-    "value": 0.008233882003960214,
-    "reason": "Four options for the weight of the groups, one measure of the bundles and no new fit: the number of the cells went up."
+    "value": 0.00816639116786218,
+    "reason": "Four options for the weight of the groups, one measure of the bundles, one measure of the rows and no new fit: the number of the cells went up."
   }
 ]
