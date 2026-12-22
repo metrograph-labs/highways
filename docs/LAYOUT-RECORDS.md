@@ -655,6 +655,7 @@ The set `screen-v5` (COLLECTION-KEY) has the 150 boards of `screen-v3` under eac
 - Only the key changes. The boxes, the other fields of the edges and the seeds are those of `screen-v3`.
 - The name of a family is the name of its family of `screen-v3` and `.key-<edgeKey>`. The cell has the field `edgeKey`. A screen of one arm names its 15 families.
 - The generator of each input has the name `edge-key`, version 1. Its `params` hold `edgeKey` and the generator of the `screen-v3` board in `base`.
+- [The read of the arms](research/KEY-ARMS.md) tells what `shared` and `trunks` do with each value of the key.
 - The split file [`corpus/splits/screen-v5.82066dd4b30c5449.json`](../corpus/splits/screen-v5.82066dd4b30c5449.json) holds out the seeds 7 to 9 of each family.
 
 ### The screen set `screen-v6`

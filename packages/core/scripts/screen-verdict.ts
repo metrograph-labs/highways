@@ -108,7 +108,7 @@ interface Breadth {
 }
 
 /** One verdict of a strategy on a guard measure. */
-interface GuardVerdict {
+export interface GuardVerdict {
   readonly strategy: string;
   readonly guard: string;
   readonly measure: string;
@@ -125,6 +125,9 @@ interface GuardVerdict {
   /** The absolute count of the pass-throughs of the base over its records. */
   readonly baseThrough: number;
 }
+
+/** The measure of the count of the shared ways of a result. */
+const RUNS = "route.bundle.runs";
 
 /** This function gives the breadth of a verdict from its families, with the rule of `docs/VERDICT.md` of the contract. */
 function breadthOf(v: VerdictResult): Breadth {
@@ -144,6 +147,43 @@ function familyOfRecord(r: LayoutRecord): string {
 
 const mean = (values: readonly number[]): number => values.reduce((s, v) => s + v, 0) / values.length;
 
+/** The shared ways of the base over the records of a screen. On a family where the base has no way, a verdict compares with single routes. */
+export interface BaseWays {
+  /** The sum of the shared ways over the boards. */
+  readonly ways: number;
+  /** The count of the boards where the base has a way or more. */
+  readonly boards: number;
+  /** The count of the boards with a read of the ways. */
+  readonly of: number;
+  /** The shared ways of the base on each family, in the sequence of the records. */
+  readonly families: Readonly<Record<string, number>>;
+}
+
+/**
+ * This function gives the shared ways of the strategy `base` over its records, from the measure `route.bundle.runs` (B8).
+ * It gives `undefined` when no record of the base has the measure.
+ */
+export function baseWays(records: readonly LayoutRecord[], base: string): BaseWays | undefined {
+  const families: Record<string, number> = {};
+  let [ways, boards, of] = [0, 0, 0];
+  for (const r of records) {
+    const runs = r.strategy === base ? r.measures[RUNS] : undefined;
+    if (runs === undefined) continue;
+    const family = familyOfRecord(r);
+    families[family] = (families[family] ?? 0) + runs;
+    ways += runs;
+    boards += runs > 0 ? 1 : 0;
+    of++;
+  }
+  return of === 0 ? undefined : { ways, boards, of, families };
+}
+
+/** This function gives the statement of the ways of the base, for the summary of a verdict. */
+export function baseWaysLine(base: string, w: BaseWays): string {
+  const none = Object.values(w.families).filter((n) => n === 0).length;
+  return `The base \`${base}\` has ${w.ways} shared ways, on ${w.boards} of ${w.of} boards. It has none on ${none} of ${Object.keys(w.families).length} families.`;
+}
+
 /** This function gives the step of a screen. The screen of the step `highway` also has the records of the base routers, so a step other than `router` wins. */
 function stepOf(records: readonly LayoutRecord[]): string {
   const steps = new Set(records.map((r) => r.step));
@@ -154,7 +194,7 @@ function stepOf(records: readonly LayoutRecord[]): string {
 const written = new Set<string>();
 
 /** This function gives the verdicts of each strategy in `strategies` against the strategy `base`, on each guard measure of the step. */
-function screenVerdicts(records: readonly LayoutRecord[], base: string, strategies: readonly string[], measures?: readonly string[]): GuardVerdict[] {
+export function screenVerdicts(records: readonly LayoutRecord[], base: string, strategies: readonly string[], measures?: readonly string[]): GuardVerdict[] {
   const step = stepOf(records);
   const guards = measures === undefined ? GUARDS[step] : measures.map((name) => ({ id: name, name }));
   if (guards === undefined) throw new Error(`The step "${step}" has no guard measures in this script.`);
@@ -199,11 +239,15 @@ interface SnapshotHeader {
   readonly core: string;
   /** The commit of the checkout that ran this script, or null outside git. A snapshot from before VERDICT-RUN has no such field. */
   readonly script: string | null;
+  /** The shared ways of the base over the records. A screen without the measure has no such field. */
+  readonly baseWays?: BaseWays;
 }
 
 /** This function gives the JSON text of a snapshot, with one row on each line. Thus a diff shows each changed verdict. */
 function snapshotText(header: SnapshotHeader, rows: readonly GuardVerdict[], limits: readonly OverlapLimitRow[]): string {
-  const head = JSON.stringify(header, null, 2).replace(/\n}$/, ",");
+  // The field `baseWays` stays on one line, as a row.
+  const { baseWays: ways, ...fields } = header;
+  const head = `${JSON.stringify(fields, null, 2).replace(/\n}$/, ",")}${ways === undefined ? "" : `\n  "baseWays": ${JSON.stringify(ways)},`}`;
   const list = (key: string, items: readonly unknown[]): string => `  "${key}": [\n${items.map((r) => `    ${JSON.stringify(r)}`).join(",\n")}\n  ]`;
   // A snapshot with no router without lanes keeps its old form.
   return `${head}\n${[list("rows", rows), ...(limits.length > 0 ? [list("limits", limits)] : [])].join(",\n")}\n}\n`;
@@ -270,6 +314,7 @@ function main(): void {
   const set = records[0]?.set;
   const path = fromPath(file);
   const run = opt("--run");
+  const ways = baseWays(records, base);
   const header: SnapshotHeader = {
     set,
     step,
@@ -280,6 +325,7 @@ function main(): void {
     date: opt("--date") ?? new Date().toISOString().slice(0, 10),
     core: opt("--core") ?? (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version,
     script: headCommit(),
+    ...(ways === undefined ? {} : { baseWays: ways }),
   };
   const snapshot = args.includes("--snapshot") ? fileURLToPath(new URL(`../../../docs/research/verdicts/${set}-${step}.json`, import.meta.url)) : undefined;
   for (const out of [opt("--json"), snapshot]) if (out !== undefined) writeFileSync(out, snapshotText(header, rows, limits));
@@ -292,6 +338,7 @@ function main(): void {
   const families = rows[0]?.families.map((f) => f.family) ?? [];
   console.log(`## The verdicts of the step \`${step}\` on \`${records[0]?.set}\` against \`${base}\`\n`);
   console.log(`The level is ${LEVEL}. The families: ${families.map((f) => `\`${f}\``).join(", ")}. A positive mean tells that the strategy is better.\n`);
+  if (ways !== undefined) console.log(`${baseWaysLine(base, ways)}\n`);
   const power = signTestPower(families.length, LEVEL);
   console.log(
     power === undefined

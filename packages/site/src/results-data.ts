@@ -43,11 +43,30 @@ export interface VerifiedRead {
   readonly date: string;
 }
 
+/** The shared ways of the base of a snapshot over its boards. A verdict on a family with 0 ways compares with single routes. */
+export interface BaseWays {
+  readonly ways: number;
+  /** The count of the boards where the base has a way or more. */
+  readonly boards: number;
+  readonly of: number;
+  readonly families: Readonly<Record<string, number>>;
+}
+
+/** This function gives the statement of the page on the shared ways of a base. It gives an empty text for a snapshot with no such field. */
+export function baseWaysText(w: BaseWays | undefined): string {
+  if (w === undefined) return "";
+  const none = Object.values(w.families).filter((n) => n === 0).length;
+  const on = none === 0 ? "" : ` It has none on ${none} of ${Object.keys(w.families).length} families.`;
+  return `The base has ${w.ways} shared ways, on ${w.boards} of ${w.of} boards.${on}`;
+}
+
 /** A verdict snapshot: the header and the rows. */
 export interface Snapshot extends SnapshotHeader {
   readonly rows: readonly SnapshotRow[];
   /** The last read on a later core with the same rows. The rows stay those of the first run. */
   readonly verified?: VerifiedRead;
+  /** The shared ways of the base. */
+  readonly baseWays?: BaseWays;
 }
 
 /** The fields of a stamp with their types. */
@@ -185,6 +204,8 @@ export interface VerdictTable extends SnapshotHeader {
   readonly keyless?: readonly string[];
   /** The stamp of the last read on a later core, from the snapshot. */
   readonly verified?: VerifiedRead;
+  /** The shared ways of the base, from the snapshot. */
+  readonly baseWays?: BaseWays;
 }
 
 /** This function gives the verdict grid of a snapshot. It keeps only the fields that the page shows. */

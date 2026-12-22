@@ -5,6 +5,8 @@ Each file `<set>-<step>.json` holds the verdicts of one screen against the defau
 ## The fields
 
 - The header has `set`, `step`, `base`, `level`, `run`, `commit`, `date` and `core`. A snapshot from VERDICT-RUN on also has `script`, the commit of the script.
+- `baseWays` has the shared ways of the base: the sum, the count of boards with a way and the ways on each family. On a family with 0, the verdict compares with single routes ([the read](../KEY-ARMS.md)).
+- The 15 snapshots of 2026-11 got `baseWays` later, from a run of only the base on the core 0.20.0: `node packages/core/scripts/base-ways.ts <snapshot>`.
 - `run` is the id of the run of the workflow `Screen` that gave the records. `commit` is the commit of the records.
 - `core` is the version of `@mark1russell7/highways` at that commit.
 - Each line of `rows` is one verdict: a strategy on a guard measure, with its label, its families and its breadth.
