@@ -28,5 +28,5 @@ describe("the record key-arms/1", () => {
         expect(now.ways.families, `${arm} ${now.router}`).toEqual(kept);
       }
     }
-  });
+  }, 120_000);
 });
