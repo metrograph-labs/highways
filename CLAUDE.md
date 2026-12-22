@@ -9,7 +9,8 @@ Write all prose of this repository in the style of ASD-STE100 Simplified Technic
 - Do not use the modal verbs (`should`, `may`, `might`, `would`), semicolons or Latin abbreviations (`e.g.`, `i.e.`, `etc.`).
 - Use the active voice. Start each sentence of a doc comment with its subject: "This function returns the value", not "Returns the value".
 - Put code, file names and commands in code font. The linter counts each code span as one word.
-- Add a word to the glossary in `ste.config.json` only if it is a real technical term of the project.
+- Add a word to the glossary in `ste.config.json` only if it is a real technical term of the project. A test refuses a word that no prose uses.
+- The linter also reads the comments of the scripts.
 
 ## Packages
 
@@ -33,6 +34,7 @@ Write all prose of this repository in the style of ASD-STE100 Simplified Technic
 ## Scope
 
 - This repository is public. Do not name the private apps that use it, in code, prose or commit messages.
+- The CI looks for private names in each change. The names are in the secret `CONVENTIONS_PRIVATE_NAMES`, not in a file.
 - The core knows no renderer. It takes boxes and edges, and it gives polylines and zoom levels.
 - Each strategy of a step has its own folder, its tests and a row in the benchmark.
 - `pnpm --filter @mark1russell7/highways bench` races the routers. Start the large fixtures only in CI, with the workflow `Bench`.

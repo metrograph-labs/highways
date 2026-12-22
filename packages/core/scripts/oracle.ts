@@ -170,7 +170,7 @@ export function pairedBootstrap(a: readonly number[], b: readonly number[], o: {
   return { a: box(ma, a50), b: box(mb, b50), diff: box(md, a50 - b50) };
 }
 
-/** The guarded B1 of a screen: the ratio of B1 to the B1 of the baseline, and the strategies that pass the guard on each input. */
+/** The guarded B1 of a screen. It has the ratio of B1 to the B1 of the baseline, and the strategies that pass the guard on each input. */
 export interface GuardedB1 {
   /** The ratio of B1 to the B1 of the baseline when the run passes the guard, or 1 (the baseline) when it does not. */
   readonly ratio: Map<string, Map<string, number>>;
@@ -369,7 +369,7 @@ export function inputFeatures(setId: string): InputFeatures[] {
   );
 }
 
-/** This function gives the folds of a selector that chooses for each family: the first half of the seeds and the second half, in both directions. */
+/** This function gives the folds of a selector that chooses for each family. They are the first half of the seeds and the second half, in both directions. */
 export function halfFolds(inputs: readonly string[], seedOf: (input: string) => number): Fold[] {
   const families = [...new Set(inputs.map(familyOf))];
   const halves = families.map((family) => {

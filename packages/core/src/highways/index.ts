@@ -4,6 +4,7 @@ export { planOfResult } from "./result.ts";
 export { highwayRouter, highwayRouterStrategy } from "./router.ts";
 export { keysPlan, type KeysOptions } from "./keys/index.ts";
 export { sharedWaysPlan, type SharedWaysOptions } from "./shared-ways/index.ts";
+export { sharedWaysAll } from "./shared-ways-all/index.ts";
 export { BREAK_EVEN, CORRIDOR_DEFAULTS, corridorPlan, minHash, type CorridorOptions } from "./corridors/index.ts";
 export { basePlan, HIGHWAY_BASES, type HighwayBase } from "./base.ts";
 export { MEET_DEFAULTS, meetMember, meetPlan, type MeetOptions } from "./meet/index.ts";
@@ -28,6 +29,7 @@ export { NESTED_DEFAULTS, nestedGroups, nestedPlan, nestingViolations, type Nest
 export { channelOverflows, LANES_DEFAULTS, lanesPlan, type LanesOptions } from "./lanes/index.ts";
 export { GROWTH_DEFAULTS, growthPlan, type GrowthOptions, type GrowthOrder } from "./growth/index.ts";
 export { EDGE_PATH_DEFAULTS, edgePathPlan, edgePaths, type EdgePathOptions, type PathStep } from "./edge-paths/index.ts";
+export { groupFactor, groupWeightOf, type GroupWeightOptions } from "./group-weight.ts";
 export { SOFT_KEY_DEFAULTS, softDistance, softKeyClusters, softKeyPlan, type SoftKeyOptions } from "./soft-keys/index.ts";
 export { linePoint, snapPlan, spinePart, type SnapLine, type SnapMember, type SnapOptions } from "./snap.ts";
 export { HOUGH_DEFAULTS, houghLines, houghPeaks, houghPlan, type HoughOptions, type HoughPeak } from "./hough/index.ts";

@@ -1,7 +1,7 @@
 // The router settings of the screen of BUILD-W1B: the plug options of the router `corners` (WILD-001 and WILD-002).
 // Start: `pnpm screen --step router --strategy corners --module scripts/screens/build-w1b.ts`. The baseline is the router `corners`.
 import { nodeIndex, type Graph, type Node, type Result, type Route } from "../../src/model.ts";
-import { sidePlugs, type SidePlugOptions } from "../../src/plugs/side.ts";
+import { sidePlugs, type SidePlugOptions } from "../../src/plugs/side/index.ts";
 import { cornersRouter, type CornersOptions } from "../../src/routers/corners.ts";
 import { defineStrategy, type Strategy } from "../../src/strategies/model.ts";
 import { WayFinder } from "../../src/ways.ts";

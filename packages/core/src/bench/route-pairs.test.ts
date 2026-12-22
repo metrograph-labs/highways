@@ -324,18 +324,18 @@ describe("routePairCrossings", () => {
     const inside = runs.filter((r) => r.low <= full && full <= r.high).length;
     expect(runs.every((r) => r.low <= r.pairs && r.pairs <= r.high && r.low < r.high)).toBe(true);
     // The sample has 60 of the 120 routes. The Wilson interval of the measured coverage holds 0.95.
-    expect(inside).toBe(189);
+    expect(inside).toBe(192);
     const cover = wilson(inside, runs.length);
     expect(cover.low).toBeLessThanOrEqual(0.95);
     expect(cover.high).toBeGreaterThanOrEqual(0.95);
   });
 
-  // A small sample gives a narrow interval, as the TSDoc of `routePairCrossings` tells. These cells pin the measured coverage.
+  // The bootstrap of the versions before held 177, 174 and 181 of these samples, so its interval was too narrow. These cells pin the coverage of `uStatisticInterval`.
   it.each([
-    { cell: "40x8", routes: 40, extra: 20, part: 5, m: 8, inside: 177 },
-    { cell: "40x10", routes: 40, extra: 14, part: 4, m: 10, inside: 174 },
-    { cell: "60x12", routes: 60, extra: 16, part: 5, m: 12, inside: 181 },
-  ])("gives a known narrow interval at a small sample, cell $cell", ({ cell, routes: n, extra, part, m, inside }) => {
+    { cell: "40x8", routes: 40, extra: 20, part: 5, m: 8, inside: 192 },
+    { cell: "40x10", routes: 40, extra: 14, part: 4, m: 10, inside: 195 },
+    { cell: "60x12", routes: 60, extra: 16, part: 5, m: 12, inside: 192 },
+  ])("gives an interval that agrees with 95% at a small sample, cell $cell", ({ cell, routes: n, extra, part, m, inside }) => {
     const routes = walks(`route-pairs/limit/small/${cell}`, n, extra).map((w) => route(...w.points));
     const points = routes.reduce((sum, r) => sum + r.points.length, 0);
     const maxPoints = points / part;
@@ -345,8 +345,26 @@ describe("routePairCrossings", () => {
     const runs = Array.from({ length: 200 }, (_, seed) => routePairCrossings(routes, { maxPoints, seed }));
     const held = runs.filter((r) => r.low <= full && full <= r.high).length;
     expect(held).toBe(inside);
-    // The Wilson interval of the coverage is below 0.95. So the interval of a sample under 20 routes is too narrow.
-    expect(wilson(held, runs.length).high).toBeLessThan(0.95);
+    // The Wilson interval of the coverage is not below 0.95. So the interval of a small sample is not too narrow.
+    expect(wilson(held, runs.length).high).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it("claims no count of exactly 0 from a sample with no crossing", () => {
+    // Forty lines side by side, and one line across all of them. A sample without the last line has no crossing.
+    const routes = [...Array.from({ length: 40 }, (_, i) => route([i * 10, 0], [i * 10, 100])), route([-10, 50], [410, 50])];
+    const full = routePairCrossings(routes).pairs;
+    expect(full).toBe(40);
+    const empty = Array.from({ length: 40 }, (_, seed) => routePairCrossings(routes, { maxPoints: 16, seed })).filter((r) => r.pairs === 0);
+    expect(empty.length).toBeGreaterThan(0);
+    for (const r of empty) expect([r.low, r.high >= full]).toEqual([0, true]);
+  });
+
+  it("takes three routes or more, also at a limit of one point", () => {
+    const routes = walks("route-pairs/limit/least", 12).map((w) => route(...w.points));
+    const sample = routePairCrossings(routes, { maxPoints: 1 });
+    expect([sample.estimated, sample.low <= sample.pairs, sample.pairs <= sample.high]).toEqual([true, true, true]);
+    const three = routes.slice(0, 3);
+    expect(routePairCrossings(three, { maxPoints: 1 })).toEqual(routePairCrossings(three));
   });
 
   it.each([

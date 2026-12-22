@@ -50,7 +50,7 @@ export function requireInputs(name: string, expected: readonly string[] | number
 }
 
 /**
- * This function throws an `InputError` when the records do not fill the grid of strategies and inputs: each strategy needs a record on each input of the records.
+ * This function throws an `InputError` when the records do not fill the grid of strategies and inputs. Each strategy needs a record on each input of the records.
  * A record that a strategy skipped still has its strategy and its input, so it counts. No record is also an error.
  */
 export function requireGrid(name: string, records: readonly { readonly strategy: string; readonly input: string }[]): void {

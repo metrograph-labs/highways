@@ -92,6 +92,7 @@ type BsplineStrategyOptions: build/index.d.ts#BsplineStrategyOptions
 Bundle: build/index.d.ts#Bundle
 type BundleLine: build/index.d.ts#BundleLine
 type BundleOrder: build/index.d.ts#BundleOrder
+BundlePurity: build/index.d.ts#BundlePurity
 BundleStretch: build/index.d.ts#BundleStretch
 CANAL_DEFAULTS: build/index.d.ts#CANAL_DEFAULTS
 CANAL_SCHEMA: build/index.d.ts#CANAL_SCHEMA
@@ -266,6 +267,8 @@ type FillOptions: build/index.d.ts#FillOptions
 type FillWeight: build/index.d.ts#FillWeight
 FireflyOptions: build/index.d.ts#FireflyOptions
 FixPortsOptions: build/index.d.ts#FixPortsOptions
+FixedGraph: build/index.d.ts#FixedGraph
+FixedPlug: build/index.d.ts#FixedPlug
 FixtureKind: build/index.d.ts#FixtureKind
 FixtureSpec: build/index.d.ts#FixtureSpec
 type FlowClusterOptions: build/index.d.ts#FlowClusterOptions
@@ -314,6 +317,7 @@ GroupRule: build/index.d.ts#GroupRule
 GroupRun: build/index.d.ts#GroupRun
 type GroupScope: build/index.d.ts#GroupScope
 type GroupSpine: build/index.d.ts#GroupSpine
+type GroupWeightOptions: build/index.d.ts#GroupWeightOptions
 type GroupedOptions: build/index.d.ts#GroupedOptions
 Grouping: build/index.d.ts#Grouping
 type GrowthOptions: build/index.d.ts#GrowthOptions
@@ -1008,6 +1012,7 @@ breakEvenPlan: build/index.d.ts#breakEvenPlan
 bronchialPlan: build/index.d.ts#bronchialPlan
 bsplineCurve: build/index.d.ts#bsplineCurve
 buildSections: build/index.d.ts#buildSections
+bundlePurity: build/index.d.ts#bundlePurity
 bundleStretch: build/index.d.ts#bundleStretch
 bundledShare: build/index.d.ts#bundledShare
 byCollection: build/index.d.ts#byCollection
@@ -1212,11 +1217,13 @@ graphInput: build/index.d.ts#graphInput
 greedyBicliques: build/index.d.ts#greedyBicliques
 greedyCrossbars: build/index.d.ts#greedyCrossbars
 groupEdges: build/index.d.ts#groupEdges
+groupFactor: build/index.d.ts#groupFactor
 groupFill: build/index.d.ts#groupFill
 groupRun: build/index.d.ts#groupRun
 groupSettings: build/index.d.ts#groupSettings
 groupStability: build/index.d.ts#groupStability
 groupStrategies: build/index.d.ts#groupStrategies
+groupWeightOf: build/index.d.ts#groupWeightOf
 groupedPlan: build/index.d.ts#groupedPlan
 growthPlan: build/index.d.ts#growthPlan
 growthSettings: build/index.d.ts#growthSettings
@@ -2154,6 +2161,12 @@ type BundleLine = "routes" | "lines";
 ### build/index.d.ts#BundleOrder
 type BundleOrder = "input" | "length";
 
+### build/index.d.ts#BundlePurity
+export interface BundlePurity {
+  readonly value: number;
+  readonly length: number;
+}
+
 ### build/index.d.ts#BundleStretch
 export interface BundleStretch {
   readonly median: number;
@@ -3054,7 +3067,7 @@ export interface FalseJoins {
 }
 
 ### build/index.d.ts#FdebOptions
-interface FdebOptions extends Pick<WayOptions, "margin" | "k"> {
+interface FdebOptions extends Pick<WayOptions, "margin" | "k">, GroupWeightOptions {
   readonly compatibility: number;
   readonly spring: number;
   readonly cycles: number;
@@ -3096,6 +3109,20 @@ export interface FixPortsOptions {
   readonly ways?: WayOptions;
   readonly newPorts?: boolean;
   readonly ranges?: "keep" | "rule";
+  readonly plugs?: boolean;
+}
+
+### build/index.d.ts#FixedGraph
+export interface FixedGraph extends Graph {
+  readonly plugs?: readonly FixedPlug[];
+}
+
+### build/index.d.ts#FixedPlug
+export interface FixedPlug {
+  readonly node: string;
+  readonly port: string;
+  readonly point: Point;
+  readonly side: Side;
 }
 
 ### build/index.d.ts#FixtureKind
@@ -3366,6 +3393,11 @@ type GroupScope = "collection" | "all";
 ### build/index.d.ts#GroupSpine
 type GroupSpine = "shared" | "trunk";
 
+### build/index.d.ts#GroupWeightOptions
+interface GroupWeightOptions {
+  readonly groupWeight?: number;
+}
+
 ### build/index.d.ts#GroupedOptions
 interface GroupedOptions extends WayOptions {
   readonly spine: GroupSpine;
@@ -3448,7 +3480,7 @@ export declare const HUB_CHAIN: HighwaysFamily;
 export declare const HYSTERESIS_DEFAULTS: Readonly<HysteresisOptions>;
 
 ### build/index.d.ts#HdbscanOptions
-interface HdbscanOptions {
+interface HdbscanOptions extends GroupWeightOptions {
   readonly minClusterSize: number;
   readonly minSamples: number;
   readonly distance: EdgeDistance;
@@ -5457,6 +5489,7 @@ export interface RouterSession {
 export interface RowFit {
   readonly fit: number;
   readonly gap?: number;
+  readonly corner: number;
 }
 
 ### build/index.d.ts#RuleCount
@@ -6162,7 +6195,7 @@ export interface SpacingSample {
 }
 
 ### build/index.d.ts#SpectralOptions
-interface SpectralOptions {
+interface SpectralOptions extends GroupWeightOptions {
   readonly c0: number;
   readonly clusters: number;
   readonly kMax: number;
@@ -7162,6 +7195,9 @@ export declare function bsplineCurve(points: readonly Point[], options?: Bspline
 ### build/index.d.ts#buildSections
 export declare function buildSections(nodes: readonly Node[], options?: SectionOptions): Section;
 
+### build/index.d.ts#bundlePurity
+export declare function bundlePurity(graph: Graph, routes: readonly Route[], rule?: GroupRule): BundlePurity;
+
 ### build/index.d.ts#bundleStretch
 export declare function bundleStretch(routes: readonly Route[], base: readonly Route[]): BundleStretch;
 
@@ -7614,7 +7650,7 @@ export declare function firstLines(input: HighwayInput, finder: WayFinder, sourc
 export declare function fitPreferences(options?: Partial<PreferenceFit>): PreferenceModel;
 
 ### build/index.d.ts#fixPorts
-export declare function fixPorts(graph: Graph, rule: Strategy<"plugs"> | string, options?: FixPortsOptions): Graph;
+export declare function fixPorts(graph: Graph, rule: Strategy<"plugs"> | string, options?: FixPortsOptions): FixedGraph;
 
 ### build/index.d.ts#fixedPortPoint
 export declare function fixedPortPoint(node: Node, end: End): Point | undefined;
@@ -7799,6 +7835,9 @@ export declare function greedyCrossbars(crossings: readonly RouteCrossing[], rea
 ### build/index.d.ts#groupEdges
 export declare function groupEdges(edges: readonly Edge[], rule: GroupRule, minSize?: number): Map<string, Edge[]>;
 
+### build/index.d.ts#groupFactor
+export declare function groupFactor(edges: readonly Edge[], groupWeight: number | undefined): ((i: number, j: number) => number) | undefined;
+
 ### build/index.d.ts#groupFill
 export declare function groupFill(graph: Graph, level: Level): number | undefined;
 
@@ -7827,6 +7866,9 @@ export declare const groupStrategies: {
   readonly leiden: Strategy<"group", Required<LeidenOptions>>;
   readonly pack: Strategy<"group", Required<PackOptions>>;
 };
+
+### build/index.d.ts#groupWeightOf
+export declare function groupWeightOf(value: number | undefined): number;
 
 ### build/index.d.ts#groupedPlan
 export declare function groupedPlan(input: HighwayInput, groups: ReadonlyMap<string, EdgeGroup>, o: Readonly<GroupedOptions>): HighwayPlan;
@@ -9234,7 +9276,7 @@ export declare function spread(places: readonly number[], widths: readonly numbe
 export declare function spreadEnds(input: PlugInput, options?: SpreadOptions): PlugPair[];
 
 ### build/index.d.ts#spreadWith
-export declare function spreadWith(input: PlugInput, options?: SpreadOptions, leader?: WallLeader): PlugPair[];
+export declare function spreadWith(input: PlugInput, options?: SpreadOptions, leader?: WallLeader, clear?: boolean): PlugPair[];
 
 ### build/index.d.ts#springsRouter
 export declare function springsRouter(options: Partial<SpringsOptions> & {

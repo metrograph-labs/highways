@@ -97,8 +97,12 @@ A port can have a `range`: an interval of its side, from 0 to 1 as `along` (PORT
 A port can have a `rowHeight`: the height of its row on the card, along the wall (PLUG-ROW-GAP). The row is centered on the plug.
 
 - `spread` and `leaders` read it. Two neighbor plugs stay as far apart as the mean of their rows, or `plugGap` when that is more.
+- `assign` reads it too. The gap of the whole wall is at least the height of its tallest row. Each row stays on the wall when the room lets it.
+- The option `plugGap` stops at 24. For taller rows, give the `rowHeight` of the ports. On boards with rows of 55, it fits as many rows as a gap of 56, or more.
 - A free plug leaves the row of a fixed plug when the wall has the room. It goes past the fixed plug when the near part of the wall has no room.
 - When the wall has too little room, the distances shrink evenly. No plug drops.
+- Two rows on two walls can overlap near a corner of the box. Then the free plugs of one of the two walls move away from the corner.
+  - The move stays only when the wall has the room. Each row stays on its wall, and each plug stays in its range.
 - A port without a `rowHeight` gives the same plugs as before. The other plug rules do not read it.
 - `resolvePorts` throws a `RangeError` for a height that is negative or not finite.
 
@@ -121,6 +125,7 @@ A port can have a `rowHeight`: the height of its row on the card, along the wall
 - A fixed port keeps its values, and a port of no edge stays free. A port of several ends takes the plug of its first end.
 - An end without a port stays free. With `newPorts: true`, it gets a new fixed port with the id `<edge id>:source` or `<edge id>:target`.
 - The output is a new graph. The function does not change the input.
+- With `plugs: true`, the output also has the field `plugs`: the node, the port, the point and the side of each port that the call fixed. So you do not read them back from the ports.
 - The routes of `corners` on the output are the routes of `corners` with the option `plug` on the input.
 - The option `ranges` tells what to do with a plug out of the range of its port. With `keep`, the plug moves into its range.
   - With `rule`, the plug stays where the rule puts it. The default is `keep`, but `rule` for `assign`.
@@ -141,7 +146,8 @@ A node can name a frame node in `parent`. A frame is a node that holds other nod
 - The router `corners` routes each inner edge inside its frame. The route stays in the box of the frame, smaller by the option `frameInset`.
 - The route goes around the other nodes of the frame. It leaves the plug of the wall into the frame, along the normal of the wall.
 - Each inner route has the id of its frame in `Route.frame`. The inner routes come after the outer routes.
-- Each other router gives no route for an inner edge with a plug of a frame. To route both, use your outer router, then `corners` for the inner routes.
+- Each other router gives no route for an inner edge with a plug of a frame.
+- To route both in one call, use `withFrames(router, options)`. Your router then routes the outer edges, and `frameRoutes` routes each inner edge. Each edge gets one route at most.
 - An outer edge to a plug of the frame routes as before. The outer route and the inner route meet at the plug.
 - A sibling edge is an inner edge too (FRAME-SIBLINGS). It joins two nodes with the same `parent`, and no end is a plug of a frame.
   - The `InnerEdge` of a sibling edge has no `plug`. Its `frame` is the parent of the two nodes.
@@ -149,7 +155,7 @@ A node can name a frame node in `parent`. A frame is a node that holds other nod
   - A port of the node at an end is not a plug of a frame. The route uses that port.
   - The siblings of a frame in a frame stay in the inner frame.
   - Each other router gives a sibling edge an outer route, as before. `outerGraph` keeps the sibling edges.
-  - With your outer router and `corners`, a sibling edge gets two routes. Keep the inner route of `corners`.
+  - With `withFrames`, a sibling edge gets only its inner route.
   - A self-loop of a child is a sibling edge. In the mode `corners`, it gets the short stub out and back at one plug, as an outer self-loop does.
   - In the mode `gutter`, a self-loop goes out of one side of the node and comes back into a different side.
 - An edge at two depths is an inner edge too (INTERIOR-ROUTE slice 2). It joins two nodes with different `parent` values, and a frame holds the two nodes.
@@ -158,7 +164,7 @@ A node can name a frame node in `parent`. A frame is a node that holds other nod
   - The route enters each nested frame that holds an end. It goes around the other nodes and around each nested frame that holds no end.
   - A port of a frame that does not hold the other end is a port of a node. The route uses that port.
   - In a room with such an edge, the option `outside` also applies to a box out of the common frame.
-  - Each other router gives such an edge an outer route, as before. With your outer router and `corners`, the edge gets two routes. Keep the inner route of `corners`.
+  - Each other router gives such an edge an outer route, as before. With `withFrames`, the edge gets only its inner route.
   - An edge with no common frame stays an outer edge. An edge from a frame to a node in that frame, without a plug, stays an outer edge too.
 - The default of `frameInset` is the margin of the router.
 - A route takes its first stop on the bounds, and each other stop stays in them. A child closer to a wall than `frameInset` gives that wall half of its free strip.

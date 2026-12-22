@@ -1,11 +1,10 @@
 import { polylineLength } from "../../geom.ts";
 import { follow } from "../../highways/follow.ts";
-import type { HighwayInput, HighwayPlan } from "../../highways/model.ts";
-import { sharedWaysPlan } from "../../highways/shared-ways/index.ts";
+import { sharedWaysAll } from "../../highways/shared-ways-all/index.ts";
 import type { Graph, Result, Route } from "../../model.ts";
 import { byCollection } from "../../routers/trunks.ts";
 import { STRATEGIES } from "../../strategies/builtins.ts";
-import { asRouter, defineStrategy, getStrategy, type Strategy } from "../../strategies/model.ts";
+import { asRouter, getStrategy } from "../../strategies/model.ts";
 import { inkSaved } from "../measures/bundles.ts";
 import { quantile } from "../measures/stats.ts";
 import { exactStretch } from "../exact/index.ts";
@@ -133,17 +132,6 @@ export function maxStretch(routes: readonly Route[], base: readonly Route[]): nu
   }
   return max;
 }
-
-/** The highway strategy `shared-ways-all`: the plan of the router `shared` without a rule. It is the baseline of the rule `all`. */
-export const sharedWaysAll: Strategy<"highway", object> = defineStrategy({
-  step: "highway",
-  name: "shared-ways-all",
-  describe: "The plan of the router `shared` without a rule.",
-  defaults: {},
-  schema: {},
-  maxNodes: 10_000,
-  run: (input: HighwayInput): HighwayPlan => sharedWaysPlan(input, {}),
-});
 
 /** This function gives the B1 of the baseline of each rule on a graph. */
 export function gapBaselines(graph: Graph): Record<GapRule, number> {

@@ -1,5 +1,5 @@
 import { center, dist, type Box, type Point } from "../geom.ts";
-import { fixedPortPoint, nodeIndex, type Graph, type InnerEdge, type Node, type Route } from "../model.ts";
+import { fixedPortPoint, nodeIndex, resolvePorts, splitFrames, type Graph, type InnerEdge, type Node, type Result, type Route, type Router } from "../model.ts";
 import { placePlug, type Plug } from "../plugs.ts";
 import { predicateSink } from "../predicate-sink.ts";
 import { markRoute } from "../through.ts";
@@ -111,6 +111,26 @@ export function frameRoutes(graph: Graph, inner: readonly InnerEdge[], options: 
     routes.push(markRoute({ edge: edge.id, points, frame }, room.ways.obstacles, notCrossed(end.id)));
   }
   return routes;
+}
+
+/**
+ * This function gives a router that routes the outer edges with `router` and the inner edges with `frameRoutes`, in one call of `route`.
+ * The router `router` gets the graph without its inner edges (`splitFrames`), so each edge gets one route at most. The inner routes come after the outer routes.
+ * The other fields of the result, for example the runs and the bundles, are those of `router`. They hold only outer edges.
+ *
+ * A sibling edge and an edge at two depths get an inner route too. Without this function, a router other than `corners` gives them an outer route.
+ * The router keeps the name and the `maxNodes` of `router`. It has no `session`, so `routerSession` gives it one.
+ */
+export function withFrames(router: Router, options: FrameOptions = {}): Router {
+  return {
+    name: router.name,
+    ...(router.maxNodes === undefined ? {} : { maxNodes: router.maxNodes }),
+    route: (input: Graph): Result => {
+      const { graph, inner } = splitFrames(resolvePorts(input));
+      const result = router.route(graph);
+      return inner.length === 0 ? result : { ...result, routes: [...result.routes, ...frameRoutes(graph, inner, options)] };
+    },
+  };
 }
 
 /** This function gives the nodes between the frame and the far end, the nearest first. Each of them holds the far end, so it is not an obstacle. */

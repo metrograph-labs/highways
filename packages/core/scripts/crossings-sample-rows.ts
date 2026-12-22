@@ -88,7 +88,7 @@ export function sampleRow(cell: (typeof CELLS)[number]): SampleRow {
   };
 }
 
-/** One row for each screen set: the largest board, and the segments that one route needs to reach the limit. */
+/** One row for each screen set: the largest board, and the segments that take one route to the limit. */
 export interface SetRow {
   readonly set: string;
   readonly boards: number;

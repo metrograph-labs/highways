@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Route } from "../../model.ts";
-import { bundledShare, bundleStretch, mergeAngle } from "./bundles.ts";
+import type { Graph, Route } from "../../model.ts";
+import { bundledShare, bundlePurity, bundleStretch, mergeAngle } from "./bundles.ts";
 
 const route = (edge: string, ...points: [number, number][]): Route => ({ edge, points: points.map(([x, y]) => ({ x, y })) });
 
@@ -25,6 +25,34 @@ describe("bundledShare (B2)", () => {
 
   it("gives 0 for no routes", () => {
     expect(bundledShare({ routes: [] })).toBe(0);
+  });
+});
+
+describe("bundlePurity (B13)", () => {
+  const graph = (groups: Record<string, string | undefined>): Graph => ({
+    nodes: [],
+    edges: Object.entries(groups).map(([id, collection]) => ({ id, source: { node: "s" }, target: { node: "t" }, ...(collection === undefined ? {} : { data: { collection } }) })),
+  });
+
+  it("gives the share of the largest group, with the length of each shared segment as its weight", () => {
+    // The segment of length 10 has two groups of one edge. The segment of length 30 has one group.
+    const routes = [route("a", [0, 0], [10, 0], [40, 0]), route("b", [0, 0], [10, 0], [10, 9]), route("c", [40, 0], [10, 0])];
+    const got = bundlePurity(graph({ a: "p", b: "q", c: "p" }), routes);
+    expect(got.length).toBeCloseTo(40);
+    expect(got.value).toBeCloseTo((10 * 0.5 + 30 * 1) / 40);
+  });
+
+  it("does not count an edge without a group", () => {
+    const routes = [route("a", [0, 0], [10, 0]), route("b", [0, 0], [10, 0]), route("c", [0, 0], [10, 0])];
+    expect(bundlePurity(graph({ a: "p", b: "p", c: undefined }), routes)).toEqual({ value: 1, length: 10 });
+    expect(bundlePurity(graph({ a: "p", b: undefined, c: undefined }), routes)).toEqual({ value: 1, length: 0 });
+    expect(bundlePurity(graph({ a: "p", b: "p", c: "q" }), routes).value).toBeCloseTo(2 / 3);
+  });
+
+  it("takes a grouping rule, and gives 1 for routes with no shared segment", () => {
+    const routes = [route("a", [0, 0], [10, 0]), route("b", [0, 0], [10, 0])];
+    expect(bundlePurity(graph({ a: "p", b: "p" }), routes, (e) => e.id).value).toBe(0.5);
+    expect(bundlePurity(graph({ a: "p", b: "q" }), [route("a", [0, 0], [10, 0]), route("b", [0, 5], [10, 5])])).toEqual({ value: 1, length: 0 });
   });
 });
 

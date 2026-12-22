@@ -152,6 +152,7 @@ const ROWS: readonly Row[] = [
   // PLUG-ROW-GAP. R18 reads the `rowHeight` of the ports, so a board without rows has no value.
   ["R18.fit", "R18", "route.row.fit", "0 to 1", "higher", true, "The share of the rows of the ports that fit on their walls, with no overlap of another row or plug. More is better."],
   ["R18.gap", "R18", "route.row.gap", "no unit", "higher", true, "The least distance of two neighbor plugs of one wall, in the mean height of their rows. A value of 1 or more leaves room for each row."],
+  ["R18.corner", "R18", "route.row.corner", "count", "lower", true, "The pairs of rows that overlap near a corner of a box, one row on each of the two walls. A value of 0 is good."],
   ["ink", "R1", "route.ink", "units", "lower", true],
   // The bundles.
   ["B1.inkSaved", "B1", "route.bundle.ink-saved", "0 to 1", "higher", false],
@@ -161,6 +162,7 @@ const ROWS: readonly Row[] = [
   ["B4.reach", "B4", "route.bundle.reach", "0 to 1", "lower", false],
   // B2, B3 and B6 score the shared ways of the routes for a fixed placement, as B1 does. B3 compares with the routes of `corners` on the same input.
   ["B2.share", "B2", "route.bundle.share", "0 to 1", "higher", false],
+  ["B13.purity", "B13", "route.bundle.purity", "0 to 1", "higher", false, "The mean share of the largest group on a shared way, by length. A value of 1 tells that no shared way mixes two groups."],
   ["B3.median", "B3", "route.bundle.stretch.median", "ratio", "lower", false],
   ["B3.q95", "B3", "route.bundle.stretch.q95", "ratio", "lower", false],
   ["B6.max", "B6", "route.bundle.merge-angle.max", "degrees", "lower", false],

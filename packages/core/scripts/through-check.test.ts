@@ -5,7 +5,7 @@ import { CONTROLS, REGENERATE, SCORED, throughRecord, type Row } from "./through
 
 /** The record on disk. */
 const record = JSON.parse(readFileSync(new URL("./data/through-check/record.json", import.meta.url), "utf8")) as ReturnType<typeof throughRecord>;
-const STALE = `The record through-check/7 is stale. Write it again with: ${REGENERATE}`;
+const STALE = `The record through-check/8 is stale. Write it again with: ${REGENERATE}`;
 /**
  * The classes of the flagged routes of the site settings. A change of a count fails until this list changes too.
  * The class `wall` had 41 routes. On each one, the step from a plug ended on the wall of a box exactly one margin away. That step is now shorter.
@@ -43,7 +43,7 @@ function changed(fresh: readonly Row[], saved: readonly Row[]): string[] {
   return [...new Set([...a.keys(), ...b.keys()])].filter((key) => a.get(key) !== b.get(key));
 }
 
-describe("the gate through-check/7", () => {
+describe("the gate through-check/8", () => {
   let fresh: ReturnType<typeof throughRecord>;
   const families = HIGHWAYS_FAMILIES.map((f) => f.name);
 

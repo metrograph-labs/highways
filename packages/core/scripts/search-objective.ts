@@ -162,7 +162,7 @@ type Variant = { readonly name: string; readonly options: Readonly<SearchOptions
 
 /**
  * This function reads the variants: `name:key=value,key=value;name:...`, or the name of a list of `NAMED_VARIANTS`. The variant `default` is always the first.
- * A value that is not a number stays text, for an option such as `inkBase=first`.
+ * A value that is not a number stays text, for example the option `inkBase=first`.
  */
 function variants(text: string): Variant[] {
   const list: Variant[] = [{ name: "default", options: SEARCH_DEFAULTS }];

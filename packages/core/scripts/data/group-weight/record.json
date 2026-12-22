@@ -1,0 +1,136 @@
+{
+ "schema": "group-weight/1",
+ "inputs": [
+  "screen-v1/tiny-uniform/s0",
+  "screen-v1/tiny-uniform/s1",
+  "screen-v1/tiny-uniform/s2",
+  "screen-v1/small-clustered/s0",
+  "screen-v1/small-clustered/s1",
+  "screen-v1/small-clustered/s2",
+  "screen-v1/dense-groups/s0",
+  "screen-v1/dense-groups/s1",
+  "screen-v1/dense-groups/s2"
+ ],
+ "rows": [
+  {
+   "strategy": "fdeb",
+   "weight": 0,
+   "purity": 0.6334,
+   "ink": 1
+  },
+  {
+   "strategy": "fdeb",
+   "weight": 0.25,
+   "purity": 0.7145,
+   "ink": 1.0315
+  },
+  {
+   "strategy": "fdeb",
+   "weight": 0.5,
+   "purity": 0.7356,
+   "ink": 1.04
+  },
+  {
+   "strategy": "fdeb",
+   "weight": 0.75,
+   "purity": 0.7356,
+   "ink": 1.04
+  },
+  {
+   "strategy": "fdeb",
+   "weight": 1,
+   "purity": 0.7356,
+   "ink": 1.04
+  },
+  {
+   "strategy": "hdbscan",
+   "weight": 0,
+   "purity": 0.7282,
+   "ink": 1
+  },
+  {
+   "strategy": "hdbscan",
+   "weight": 0.25,
+   "purity": 0.7388,
+   "ink": 1.0164
+  },
+  {
+   "strategy": "hdbscan",
+   "weight": 0.5,
+   "purity": 0.7469,
+   "ink": 1.0032
+  },
+  {
+   "strategy": "hdbscan",
+   "weight": 0.75,
+   "purity": 0.8819,
+   "ink": 1.0852
+  },
+  {
+   "strategy": "hdbscan",
+   "weight": 1,
+   "purity": 0.9457,
+   "ink": 1.2041
+  },
+  {
+   "strategy": "spectral",
+   "weight": 0,
+   "purity": 0.6306,
+   "ink": 1
+  },
+  {
+   "strategy": "spectral",
+   "weight": 0.25,
+   "purity": 0.6365,
+   "ink": 1.0016
+  },
+  {
+   "strategy": "spectral",
+   "weight": 0.5,
+   "purity": 0.6403,
+   "ink": 1.0008
+  },
+  {
+   "strategy": "spectral",
+   "weight": 0.75,
+   "purity": 0.657,
+   "ink": 1.0073
+  },
+  {
+   "strategy": "spectral",
+   "weight": 1,
+   "purity": 0.9436,
+   "ink": 1.1384
+  },
+  {
+   "strategy": "resistance",
+   "weight": 0,
+   "purity": 0.6352,
+   "ink": 1
+  },
+  {
+   "strategy": "resistance",
+   "weight": 0.25,
+   "purity": 0.633,
+   "ink": 1.0073
+  },
+  {
+   "strategy": "resistance",
+   "weight": 0.5,
+   "purity": 0.6383,
+   "ink": 1.0125
+  },
+  {
+   "strategy": "resistance",
+   "weight": 0.75,
+   "purity": 0.6563,
+   "ink": 1.0067
+  },
+  {
+   "strategy": "resistance",
+   "weight": 1,
+   "purity": 0.9436,
+   "ink": 1.1382
+  }
+ ]
+}

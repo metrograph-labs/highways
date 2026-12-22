@@ -34,7 +34,7 @@ describe("the strategies and options that the pages show", () => {
       strategies: 141,
       leftByDemo: 14,
       leftByPages: 14,
-      controls: 804,
+      controls: 808,
       fixed: 43,
     });
   });

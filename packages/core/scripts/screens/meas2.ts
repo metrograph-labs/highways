@@ -3,7 +3,7 @@
 // A built-in highway strategy has the name `hw:<name>`, and an option of a wave has the name `<wave>:<name>`, because two waves use the name `quickbundles-t6`.
 // The exact strategies of W3B are not here: they are the reference.
 // Start: `pnpm screen --step router --set exact-v1 --module scripts/screens/meas2.ts`. Start it only in CI, with the workflow `Screen`.
-import { sharedWaysAll } from "../../src/bench/screen/gap.ts";
+import { sharedWaysAll } from "../../src/highways/shared-ways-all/index.ts";
 import { highwayRouterStrategy } from "../../src/highways/router.ts";
 import { highwayStrategies } from "../../src/strategies/builtins.ts";
 import { defineStrategy, type Strategy } from "../../src/strategies/model.ts";

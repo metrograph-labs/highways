@@ -31,6 +31,7 @@ export interface Port {
   /**
    * This length is the height of the row of the port on its card, along the wall (PLUG-ROW-GAP). The row is centered on the plug.
    * The plug rules `spread` and `leaders` read it. Two neighbor plugs stay as far apart as the mean of their rows, and a free plug leaves the row of a fixed plug.
+   * The plug rule `assign` uses the tallest row of a wall as the least gap of that wall.
    * When the wall has too little room, the distances shrink evenly. The other plug rules do not read it.
    * `resolvePorts` throws a `RangeError` for a bad height.
    */
