@@ -41,14 +41,25 @@ describe("the keys of the strategies (CATALOG-LOOKUP)", () => {
     expect(new Set(every.map(keyOfStrategy)).size).toBe(every.length);
   });
 
-  it("holds the built-in strategies and the 13 opt-in strategies, with no remainder", () => {
+  it("holds the built-in strategies, the opt-in strategies and the operators from the catalog, with no remainder", () => {
     const builtIn = STEPS.flatMap((step) => listStrategies(STRATEGIES, step) as readonly AnyStrategy[]);
     expect(builtIn).toHaveLength(109);
     const listed = [...builtIn, ...OPT_IN_STRATEGIES, ...BASELINE_STRATEGIES, ...UNSCREENED_STRATEGIES];
-    expect(listed).toHaveLength(124);
+    expect(listed).toHaveLength(133);
     expect(new Set(every)).toEqual(new Set(listed));
     expect(BASELINE_STRATEGIES.map(keyOfStrategy)).toEqual(["highway/shared-ways-all", "router/one-trunk", "router/perimeter"]);
-    expect(UNSCREENED_STRATEGIES.map(keyOfStrategy)).toEqual(["router/seams"]);
+    expect(UNSCREENED_STRATEGIES.map(keyOfStrategy)).toEqual([
+      "router/seams",
+      "plugs/spill",
+      "plugs/golden",
+      "group/lines",
+      "group/foam",
+      "group/sorting",
+      "levels/frontier",
+      "levels/ladder",
+      "room/fill",
+      "room/remodel",
+    ]);
   });
 
   it("has each strategy of the source, so a strategy on no list fails", () => {

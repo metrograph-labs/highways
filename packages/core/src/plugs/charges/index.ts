@@ -3,11 +3,9 @@
  * A spring pulls each plug to the place where it faces its far end.
  * The plugs move on the side by small steps of gradient descent, and they keep their order. The result has no hard gap: a crowded side gives plugs closer than `spacing`.
  */
-import { center, type Point } from "../../geom.ts";
-import { fixedPortPoint, nodeIndex, type Edge, type Node, type Port, type Side } from "../../model.ts";
-import { placePlug, type Plug } from "../../plugs.ts";
 import type { PlugInput, PlugPair } from "../../strategies/model.ts";
-import { alongAxis, portOfEnd, rangeInterval } from "../range.ts";
+import { facingPlugEnds, freeSides, movePlugs, plugPairs, plugPlaces, plugSpans } from "../free-ends.ts";
+import { alongOf } from "../walls.ts";
 
 /** The options of the plug strategy `charges`. */
 export interface ChargeOptions {
@@ -77,64 +75,26 @@ export function chargePlugs(ideal: readonly number[], lo: readonly number[], hi:
   return out;
 }
 
-/** This function gives the side of an outward normal. */
-function sideOfNormal(n: Point): Side {
-  if (n.x > 0) return "east";
-  if (n.x < 0) return "west";
-  return n.y > 0 ? "south" : "north";
-}
-
 /**
  * This function gives the plugs of the plug strategy `charges`: the plugs of `facing`, then `chargePlugs` on the free plugs of each side.
  * A fixed plug does not move. A plug of a port with a `range` stays in its range (PORT-RANGE).
  * The output has one entry for each edge with two known nodes, in the order of the edges.
  */
 export function chargeEnds(input: PlugInput, options: ChargeOptions = {}): PlugPair[] {
-  const { graph } = input;
   const inset = options.inset ?? CHARGE_DEFAULTS.inset;
-  const byId = nodeIndex(graph);
-  const ends: [Edge, Node, Node, Plug, Plug][] = [];
-  for (const e of graph.edges) {
-    const s = byId.get(e.source.node);
-    const t = byId.get(e.target.node);
-    if (!s || !t) continue;
-    ends.push([e, s, t, placePlug(s, e.source, center(t.box)), placePlug(t, e.target, center(s.box))]);
-  }
-  // The free plugs of each side: the index of the edge, the end (3 for the source, 4 for the target), the point of the other end and the port.
-  const sides = new Map<string, { node: Node; normal: Point; items: [number, 3 | 4, Point, Port | undefined][] }>();
-  ends.forEach(([e, s, t, ps, pt], i) => {
-    for (const [end, node, plug, other, k] of [
-      [e.source, s, ps, pt, 3],
-      [e.target, t, pt, ps, 4],
-    ] as const) {
-      if (fixedPortPoint(node, end) !== undefined) continue;
-      const key = JSON.stringify([node.id, plug.normal.x, plug.normal.y]);
-      let side = sides.get(key);
-      if (!side) sides.set(key, (side = { node, normal: plug.normal, items: [] }));
-      side.items.push([i, k, other.point, portOfEnd(node, end)]);
-    }
-  });
-  for (const { node, normal, items } of sides.values()) {
-    if (items.length < 2) continue;
-    const side = sideOfNormal(normal);
-    const along = alongAxis(side);
-    const b = node.box;
-    const start = along === "y" ? b.y : b.x;
-    const len = along === "y" ? b.h : b.w;
-    const m = Math.min(inset, len / 4);
-    const spans = items.map(([, , , port]): [number, number] => rangeInterval(b, side, port, inset) ?? [start + m, start + len - m]);
-    const ideal = items.map(([i, k]) => ends[i]![k].point[along]);
+  const ends = facingPlugEnds(input.graph);
+  for (const side of freeSides(ends)) {
+    if (side.plugs.length < 2) continue;
+    const spans = plugSpans(side, inset);
+    const along = alongOf(side.side);
     const placed = chargePlugs(
-      ideal,
+      plugPlaces(side),
       spans.map((r) => r[0]),
       spans.map((r) => r[1]),
       options,
-      (j) => items[j]![2][along],
+      (j) => side.plugs[j]!.far[along],
     );
-    items.forEach(([i, k], j) => {
-      const old = ends[i]![k];
-      ends[i]![k] = { point: along === "y" ? { x: old.point.x, y: placed[j]! } : { x: placed[j]!, y: old.point.y }, normal: old.normal };
-    });
+    movePlugs(side, placed);
   }
-  return ends.map(([e, , , source, target]) => ({ edge: e.id, source, target }));
+  return plugPairs(ends);
 }

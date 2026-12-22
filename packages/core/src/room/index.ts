@@ -347,6 +347,17 @@ function density(spans: readonly { from: number; to: number; w: number }[]): num
   return best;
 }
 
+/** This function gives the size of the board on an axis: from the first box edge to the last one. A board without boxes gives 0. */
+export function boardSpan(items: readonly Boxed[], axis: "x" | "y"): number {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  for (const i of items) {
+    x0 = Math.min(x0, lo(i.box, axis));
+    x1 = Math.max(x1, lo(i.box, axis) + len(i.box, axis));
+  }
+  return Math.max(0, x1 - x0);
+}
+
 /**
  * This function keeps the growth of the board on each axis at most `maxGrowth` times its size.
  * Each gap keeps its gutter. The lanes of all gaps of the axis share the rest of the growth in proportion.
@@ -355,13 +366,7 @@ function capGrowth(items: readonly Boxed[], gaps: Gap[], gutter: number, maxGrow
   if (!Number.isFinite(maxGrowth)) return gaps;
   const out = [...gaps];
   for (const axis of ["x", "y"] as const) {
-    let x0 = Infinity;
-    let x1 = -Infinity;
-    for (const i of items) {
-      x0 = Math.min(x0, lo(i.box, axis));
-      x1 = Math.max(x1, lo(i.box, axis) + len(i.box, axis));
-    }
-    const budget = Math.max(0, maxGrowth) * Math.max(0, x1 - x0);
+    const budget = Math.max(0, maxGrowth) * boardSpan(items, axis);
     let base = 0;
     let spare = 0;
     for (const g of gaps) {
