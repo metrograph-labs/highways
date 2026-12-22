@@ -19,12 +19,13 @@ function proseOf(file: string): string {
 
 /** This function gives each word that no text holds as a full word. It stops at the text that has the last of them. */
 function unusedWords(words: readonly string[], texts: Iterable<string>): string[] {
-  let left = words.map((word) => ({ word, at: new RegExp(`(?<![\\w-])${RegExp.escape(word)}(?![\\w-])`) }));
+  let left = [...words];
   for (const text of texts) {
     if (left.length === 0) break;
-    left = left.filter(({ at }) => !at.test(text));
+    const full = ` ${text.replace(/[^\w-]+/g, " ")} `;
+    left = left.filter((word) => !full.includes(` ${word} `));
   }
-  return left.map(({ word }) => word);
+  return left;
 }
 
 function* proses(): Generator<string> {
