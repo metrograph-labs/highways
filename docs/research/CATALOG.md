@@ -2424,6 +2424,66 @@ A positive number is a gain. `Families` counts the families with a gain and the 
 | `whole` | `moats`, `layers` | `build-w5-whole.ts`, `build-w6-whole.ts` |
 | `router` | `rip-up`, `angle-cross`, the hubs of `termites` | `build-w5-router.ts`, `build-w6-router.ts`, `build-w6-hubs.ts` |
 
+## Four trees of a fan
+
+A fan is the set of the edges from one node. These four ideas from the notes on nature make one tree for each fan, as `knee` and `bronchial` do.
+The six strategies share one shell (`fan-plan.ts`): the root, the test of the detour, and the stretches that become highways. The four new trees also share the way around the boxes (`fan-tree.ts`), and `branched` and `vascular` share the best place of a junction.
+The four strategies have a key and no place in `STRATEGIES`, so no default race, chooser or page offers them.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| NAT-011 | `highway/drainage` | The edges flow along the corner graph. A channel with the flow `Q` costs `Q^gamma` for each unit of length, so the flows merge | It accepts only moves that lower the energy. There is no annealing |
+| NAT-012 | `highway/branched` | Two neighbours around the root merge at the point where the pulls of the three links balance | It merges only neighbours in the order of the angle. There is no order by distance |
+| NAT-014 | `highway/vascular` | Each new target joins the segment where the split adds the least volume | The order of the targets does not change while the tree grows |
+| NAT-015 | `highway/colonies` | Each target pulls the nearest point of the tree, and the pulled points grow one step | There is no limit on the reach of a target, and no rule for a box. The corner graph repairs the links that hit a box |
+
+### The result on screen-v2
+
+The module `scripts/screens/build-w7.ts` starts the screen. This read has the 60 boards of `screen-v2` from 6 families, on one shared computer. It has no times.
+Each value is the median over the boards. The text in parentheses is the label of the verdict against `shared`.
+
+| Strategy | R1 | B1 | B3 q0.95 | B6 max |
+|---|---:|---:|---:|---:|
+| `shared` | 380.5 | 0.059 | 1.000 | 90.0 |
+| `trunks` | 502.0 | 0.064 | 1.000 | 90.0 |
+| `knee` | 460.0 (worse) | 0.121 (no verdict) | 1.012 (no verdict) | 90.0 (worse) |
+| `bronchial` | 495.5 (worse) | 0.102 (no verdict) | 1.076 (worse) | 117.8 (worse) |
+| `drainage` | 456.0 (worse) | 0.154 (no verdict) | 1.232 (worse) | 128.7 (worse) |
+| `branched` | 466.5 (worse) | 0.172 (better) | 1.104 (worse) | 130.7 (worse) |
+| `vascular` | 453.0 (worse) | 0.164 (better) | 1.068 (no verdict) | 124.1 (worse) |
+| `colonies` | 474.0 (worse) | 0.153 (better) | 1.121 (worse) | 144.5 (worse) |
+
+- Each new tree saves more ink than `knee` and `bronchial`. The median of B1 goes from 0.121 for `knee` to 0.172 for `branched`.
+- Each tree has more crossings than `shared` and larger merge angles. A tree sees only its own fan, so two trees can cross many times.
+- `vascular` pays the least for its ink: its median B3 is 1.068, and `branched` has 1.104.
+- With `sweeps` 0, `drainage` keeps the shortest ways. The sweeps then raise its median B1 from 0.100 to 0.154.
+- With `alpha` 0, `branched` makes the shortest tree. Its median B1 is 0.202, the highest of this read, and its median B3 is 1.196.
+
+### The test of each idea record
+
+Each idea record has its own test. The tests name other boards, so this read on `screen-v2` is only a first answer.
+
+| Idea | The test | This read |
+|---|---|---|
+| NAT-011 | The point (B1, B3) is on the front against `trunks` | Yes: more ink saved and a longer stretch |
+| NAT-012 | The largest merge angle is 60 degrees or less, and B1 is not below `trunks` | No for the angle (130.7), yes for B1 |
+| NAT-014 | B1 is higher than NAT-012 at an equal stretch | No: B1 is lower, and the stretch is lower too |
+| NAT-015 | B1 rises by 0.05 and B3 by 0.10 or less against `trunks`, with no break of a hard rule | No: B1 rises by 0.089, and B3 rises by 0.121. No break is added |
+
+### The predictions
+
+The predictions are in the module of the screen. They are older than the first run.
+
+| Claim | Result |
+|---|---|
+| 1. No strategy adds a break of a hard rule. | Met: 0 added breaks on the 74 boards of the two sets. |
+| 2. Each strategy reads B1 `better` than `shared` on `screen-v2`. | Not met: 3 of 4. `drainage` has no verdict. |
+| 3. Each strategy reads R1 `worse` than `shared` on `screen-v2`. | Met. |
+| 4. `vascular` has a lower median B1 than `branched` on `screen-v2`. | Met: 0.164 against 0.172. |
+| 5. `branched` has a lower median B6 max than `drainage` on `screen-v2`. | Not met: 130.7 against 128.7. |
+
+The snapshots of the verdicts have no row for these strategies, because the screen in CI did not run. The idea records hold the stage `screened`, as the nine operators of the catalog do.
+
 ## The snapshots of the step `plugs` on core 0.16.1
 
 Version 0.16.1 added the plug rule `charges`. The snapshots of the step `plugs` had no rows for it. Run 42582811615 is the read on release of 0.16.1. It gave 5 new rows on each set, so the job `stamps` did not stamp these snapshots. A snapshot with new rows needs a new snapshot.
