@@ -1,12 +1,12 @@
 {
   "schema": "outer-hook/1",
   "seeds": 3,
-  "boards": 84,
+  "boards": 93,
   "margin": 5,
   "rows": [
     {
       "router": "corners",
-      "routes": 6307,
+      "routes": 6556,
       "hooks": 25,
       "causes": {
         "fixed": 7,
@@ -25,7 +25,7 @@
     },
     {
       "router": "trunks",
-      "routes": 6307,
+      "routes": 6589,
       "hooks": 23,
       "causes": {
         "fixed": 5,
@@ -44,7 +44,7 @@
     },
     {
       "router": "shared",
-      "routes": 6307,
+      "routes": 6589,
       "hooks": 37,
       "causes": {
         "fixed": 5,
@@ -63,19 +63,19 @@
     },
     {
       "router": "sections",
-      "routes": 6307,
-      "hooks": 115,
+      "routes": 6589,
+      "hooks": 113,
       "causes": {
         "fixed": 5,
         "close": 13,
-        "shared-way": 96,
+        "shared-way": 94,
         "blocked": 1
       },
       "families": {
         "tiny-uniform": 3,
         "small-clustered": 18,
         "dense-groups": 21,
-        "packed-grid": 33,
+        "packed-grid": 25,
         "fan-out": 1,
         "two-hubs": 3,
         "uneven-sizes": 7,
@@ -85,24 +85,27 @@
         "parallel-edges": 6,
         "escape": 1,
         "rings": 1,
-        "layered": 3
+        "layered": 3,
+        "nested": 2,
+        "tree": 3,
+        "geometric": 1
       }
     },
     {
       "router": "sections-tree",
-      "routes": 6307,
-      "hooks": 218,
+      "routes": 6589,
+      "hooks": 222,
       "causes": {
         "fixed": 4,
         "close": 11,
-        "shared-way": 202,
+        "shared-way": 206,
         "blocked": 1
       },
       "families": {
         "tiny-uniform": 4,
         "small-clustered": 22,
         "dense-groups": 28,
-        "packed-grid": 103,
+        "packed-grid": 80,
         "pipeline": 1,
         "fan-out": 3,
         "two-hubs": 1,
@@ -115,12 +118,14 @@
         "escape": 2,
         "rings": 1,
         "layered": 4,
-        "lattice-x": 3
+        "nested": 24,
+        "tree": 5,
+        "geometric": 1
       }
     },
     {
       "router": "corners+turnHooks",
-      "routes": 6307,
+      "routes": 6556,
       "hooks": 2,
       "causes": {
         "fixed": 2,

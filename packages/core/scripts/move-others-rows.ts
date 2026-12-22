@@ -1,6 +1,6 @@
 /**
  * This module makes the record `move-others/1`.
- * When one box moves by one unit, the record tells if the routes of the other boxes stay (`Z11b.others`), and if the routes of the box follow it (`Z11b.own`).
+ * When one box moves by one unit, the record tells if the routes of the other boxes stay (`Z11b.others`). It also tells if the routes of the box follow it (`Z11b.own`).
  * Each router reads the same boards: the 15 families of `screen-v3`, in 5 sets of 10 members, as the screens of the physical routers.
  * For the physical routers and `shared`, the record also splits the crossings of R1. So it tells which part of the crossings each physical router adds.
  */

@@ -21,13 +21,13 @@ The table has the shared ways over the 150 boards and the count of boards with a
 | Router | Key | Shared ways | Boards | R1 crossings | R4 turn | R5 detour | R11 plugs | B1 ink saved |
 |---|---|---:|---:|---|---|---|---|---|
 | `shared` | `none` | 0 | 0 | no verdict | no verdict | no verdict | no verdict | no verdict |
-| `shared` | `random` | 5846 | 118 | better, +220 | worse, −0.202 | worse, −0.092 | no verdict | better, +0.170 |
-| `shared` | `cluster` | 3307 | 116 | better, +114 | worse, −0.107 | worse, −0.056 | no verdict | better, +0.096 |
-| `shared` | one key | 6213 | 123 | better, +317 | worse, −0.361 | worse, −0.154 | no verdict | better, +0.281 |
+| `shared` | `random` | 5842 | 118 | better, +219 | worse, −0.202 | worse, −0.092 | no verdict | better, +0.170 |
+| `shared` | `cluster` | 3305 | 116 | better, +111 | worse, −0.107 | worse, −0.056 | no verdict | better, +0.096 |
+| `shared` | one key | 6213 | 123 | better, +323 | worse, −0.361 | worse, −0.154 | no verdict | better, +0.281 |
 | `trunks` | `none` | 0 | 0 | no verdict | no verdict | no verdict | no verdict | no verdict |
-| `trunks` | `random` | 2602 | 148 | worse, −29 | worse, −0.081 | worse, −0.217 | worse, −0.027 | better, +0.052 |
-| `trunks` | `cluster` | 1500 | 142 | worse, −47 | worse, −0.056 | worse, −0.181 | worse, −0.027 | better, +0.033 |
-| `trunks` | one key | 4987 | 150 | better, +11 | worse, −0.167 | worse, −0.279 | no verdict | better, +0.106 |
+| `trunks` | `random` | 2601 | 148 | worse, −33 | worse, −0.079 | worse, −0.211 | worse, −0.028 | better, +0.051 |
+| `trunks` | `cluster` | 1499 | 142 | worse, −52 | worse, −0.055 | worse, −0.182 | worse, −0.027 | better, +0.033 |
+| `trunks` | one key | 4986 | 150 | better, +11 | worse, −0.162 | worse, −0.270 | no verdict | better, +0.105 |
 
 - **With no key, there is nothing to read.** Each router has 0 shared ways and no verdict on each measure. A verdict against the base `shared` is then a verdict against single routes.
 - **A random key gives the larger gain.** With `random`, `shared` saves more ink and more crossings than with `cluster`, and it also bends more and goes farther. One key for all edges gives the largest change of all.

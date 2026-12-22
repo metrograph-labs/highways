@@ -2,7 +2,7 @@
  * This module makes the record `arm-order/1` (ARM-ORDER).
  * Mode `fresh` of `gates/paired.ts` rotates the arms by round. With 3 arms, one arm of a pair goes first in 2 of 3 rounds.
  * This read asks if the order moves a ratio. It compares the rounds where each arm of a pair goes first, with a shuffle of those labels as the control.
- * A paired record with the field `order` states the mirrored order of the bench home, and this read takes the order of a record from that field.
+ * A paired record with the field `order` states the mirrored order of the bench home. This read takes the order of a record from that field.
  */
 import { armOrder as mirrored } from "@mark1russell7/rigor-bench";
 import { median, quantile } from "@mark1russell7/rigor-statistics";

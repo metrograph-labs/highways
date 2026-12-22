@@ -26,23 +26,24 @@ interface Counts {
  * `narrow` has no room and no step of the width: each way has its lanes 1 unit apart. So `narrow` is the count that the narrowness alone gives.
  * Without the room, `shared-all` has 35047 pairs, and its lanes go into the boxes. With the room, it has 934 pairs more.
  * The chain removes 266 of them, and 13 pairs are left over the count of `narrow`. The rest of the rise comes from the narrow lanes, and no rule for the steps can remove it.
+ * The families `nested`, `tree` and `geometric` then came to the list. They add 67 pairs to `shared`, and 26 marked lanes that go into a nested box.
  * `narrow` marks no lane, because its room is a value of this test and not the room of the board.
  */
 const COUNTS: Record<string, Record<View, Counts>> = {
   shared: {
-    room: { pairs: 32347, points: 35694, outOfRoom: 2, flagged: 301, gap: 3.845 },
-    chain: { pairs: 32352, points: 35583, outOfRoom: 2, flagged: 301, gap: 2.354 },
-    narrow: { pairs: 32340, points: 35489, outOfRoom: 0, flagged: 301, gap: 1 },
+    room: { pairs: 32414, points: 35761, outOfRoom: 2, flagged: 327, gap: 3.845 },
+    chain: { pairs: 32419, points: 35650, outOfRoom: 2, flagged: 327, gap: 2.354 },
+    narrow: { pairs: 32407, points: 35556, outOfRoom: 0, flagged: 327, gap: 1 },
   },
   sections: {
-    room: { pairs: 40352, points: 53909, outOfRoom: 22, flagged: 316, gap: 3.318 },
-    chain: { pairs: 40204, points: 53006, outOfRoom: 22, flagged: 316, gap: 2.357 },
-    narrow: { pairs: 40037, points: 52487, outOfRoom: 0, flagged: 316, gap: 1 },
+    room: { pairs: 40430, points: 53997, outOfRoom: 22, flagged: 341, gap: 3.32 },
+    chain: { pairs: 40282, points: 53094, outOfRoom: 22, flagged: 341, gap: 2.359 },
+    narrow: { pairs: 40116, points: 52576, outOfRoom: 0, flagged: 341, gap: 1 },
   },
   "shared-all": {
-    room: { pairs: 35981, points: 43038, outOfRoom: 724, flagged: 988, gap: 2.234 },
-    chain: { pairs: 35715, points: 41433, outOfRoom: 724, flagged: 988, gap: 1.191 },
-    narrow: { pairs: 35702, points: 41335, outOfRoom: 0, flagged: 988, gap: 0.983 },
+    room: { pairs: 36069, points: 43126, outOfRoom: 724, flagged: 1014, gap: 2.236 },
+    chain: { pairs: 35804, points: 41522, outOfRoom: 724, flagged: 1014, gap: 1.194 },
+    narrow: { pairs: 35791, points: 41424, outOfRoom: 0, flagged: 1014, gap: 0.983 },
   },
 };
 

@@ -69,7 +69,7 @@ function roomFor(from: Int32Array, size: number): Int32Array {
  * - Each route keeps its length, its stretch, its turns and the numbers of its drawn segments.
  * - A drawn segment keeps the set of its edges. The ambiguity counts again only the nodes at the segments with a change.
  * - The count of the crossings loses the pairs of the removed segments and gets the pairs of the new segments.
- *   A pair with an end of one segment on the other stays in a list, and the routes of each plan decide it by the rule of a shared run.
+ *   A pair with an end of one segment on the other stays in a list. The routes of each plan decide it by the rule of a shared run.
  * - With `crossingCount` `pairs`, the count reads the routes of each plan again.
  *
  * Each sum adds the same numbers in the same order as the full measures, so each score has the same bits as `searchScore`.

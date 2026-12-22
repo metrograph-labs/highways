@@ -14,7 +14,7 @@
     "onWays": 0,
     "ink": 5270.450405843131,
     "detour": 2.1280531591513956,
-    "crossings": 2,
+    "crossings": 3,
     "through": 0
    },
    "direct": {
@@ -23,7 +23,7 @@
     "onWays": 5,
     "ink": 5073.72344493527,
     "detour": 2.7817159460428447,
-    "crossings": 1,
+    "crossings": 4,
     "through": 0
    }
   },
@@ -40,7 +40,7 @@
     "onWays": 0,
     "ink": 5380.246730163653,
     "detour": 2.249945230197246,
-    "crossings": 2,
+    "crossings": 4,
     "through": 0
    },
    "direct": {
@@ -49,7 +49,7 @@
     "onWays": 5,
     "ink": 5073.72344493527,
     "detour": 2.7817159460428447,
-    "crossings": 1,
+    "crossings": 4,
     "through": 0
    }
   },
@@ -66,7 +66,7 @@
     "onWays": 0,
     "ink": 4926.316997616785,
     "detour": 1.650669163229004,
-    "crossings": 9,
+    "crossings": 15,
     "through": 0
    },
    "direct": {
@@ -75,7 +75,7 @@
     "onWays": 0,
     "ink": 4926.316997616785,
     "detour": 1.650669163229004,
-    "crossings": 9,
+    "crossings": 15,
     "through": 0
    }
   },
@@ -92,7 +92,7 @@
     "onWays": 0,
     "ink": 5641.213932212806,
     "detour": 1.8182041727965588,
-    "crossings": 8,
+    "crossings": 17,
     "through": 0
    },
    "direct": {
@@ -101,7 +101,7 @@
     "onWays": 0,
     "ink": 5641.213932212806,
     "detour": 1.8182041727965588,
-    "crossings": 8,
+    "crossings": 17,
     "through": 0
    }
   },
@@ -118,7 +118,7 @@
     "onWays": 0,
     "ink": 6466.778779042561,
     "detour": 2.6820705795923954,
-    "crossings": 1,
+    "crossings": 6,
     "through": 0
    },
    "direct": {
@@ -127,7 +127,7 @@
     "onWays": 4,
     "ink": 6824.96816595743,
     "detour": 2.91770175069754,
-    "crossings": 1,
+    "crossings": 5,
     "through": 0
    }
   },
@@ -144,7 +144,7 @@
     "onWays": 2,
     "ink": 6433.7289054017265,
     "detour": 2.7382491112601195,
-    "crossings": 0,
+    "crossings": 4,
     "through": 0
    },
    "direct": {
@@ -153,7 +153,7 @@
     "onWays": 4,
     "ink": 6824.96816595743,
     "detour": 2.91770175069754,
-    "crossings": 1,
+    "crossings": 5,
     "through": 0
    }
   },
@@ -170,7 +170,7 @@
     "onWays": 0,
     "ink": 7171.061284463267,
     "detour": 2.7417623530133177,
-    "crossings": 7,
+    "crossings": 11,
     "through": 0
    },
    "direct": {
@@ -179,7 +179,7 @@
     "onWays": 0,
     "ink": 7947.988429937795,
     "detour": 3.030034298250567,
-    "crossings": 10,
+    "crossings": 14,
     "through": 0
    }
   },
@@ -196,7 +196,7 @@
     "onWays": 0,
     "ink": 7681.74916221823,
     "detour": 2.8566550745252486,
-    "crossings": 8,
+    "crossings": 13,
     "through": 0
    },
    "direct": {
@@ -205,7 +205,7 @@
     "onWays": 0,
     "ink": 7947.988429937795,
     "detour": 3.030034298250567,
-    "crossings": 10,
+    "crossings": 14,
     "through": 0
    }
   },
@@ -231,7 +231,7 @@
     "onWays": 3,
     "ink": 8432.151585337962,
     "detour": 8.736229492811193,
-    "crossings": 8,
+    "crossings": 9,
     "through": 0
    }
   },
@@ -257,7 +257,7 @@
     "onWays": 3,
     "ink": 8432.151585337962,
     "detour": 8.736229492811193,
-    "crossings": 8,
+    "crossings": 9,
     "through": 0
    }
   },
@@ -274,7 +274,7 @@
     "onWays": 2,
     "ink": 7445.148214902653,
     "detour": 2.5501847786406104,
-    "crossings": 12,
+    "crossings": 16,
     "through": 0
    },
    "direct": {
@@ -283,7 +283,7 @@
     "onWays": 6,
     "ink": 7469.322240048214,
     "detour": 2.766873951847393,
-    "crossings": 7,
+    "crossings": 13,
     "through": 0
    }
   },
@@ -300,7 +300,7 @@
     "onWays": 3,
     "ink": 7615.842821014505,
     "detour": 2.73392164319255,
-    "crossings": 11,
+    "crossings": 16,
     "through": 0
    },
    "direct": {
@@ -309,7 +309,7 @@
     "onWays": 8,
     "ink": 6889.298511494837,
     "detour": 3.1528627194875143,
-    "crossings": 8,
+    "crossings": 16,
     "through": 0
    }
   },
@@ -326,7 +326,7 @@
     "onWays": 0,
     "ink": 60105.93190231938,
     "detour": 6.160780331150854,
-    "crossings": 49,
+    "crossings": 94,
     "through": 0
    },
    "direct": {
@@ -335,7 +335,7 @@
     "onWays": 53,
     "ink": 64066.49132688038,
     "detour": 7.032785075962446,
-    "crossings": 74,
+    "crossings": 154,
     "through": 0
    }
   },
@@ -352,7 +352,7 @@
     "onWays": 4,
     "ink": 61732.16322883659,
     "detour": 6.236370458946918,
-    "crossings": 76,
+    "crossings": 132,
     "through": 0
    },
    "direct": {
@@ -361,7 +361,7 @@
     "onWays": 65,
     "ink": 62206.85148000085,
     "detour": 7.756569533376445,
-    "crossings": 69,
+    "crossings": 147,
     "through": 0
    }
   },
@@ -376,18 +376,18 @@
     "hubRoutes": 1,
     "ways": 0,
     "onWays": 0,
-    "ink": 60422.56116502454,
-    "detour": 7.779393595456901,
-    "crossings": 77,
+    "ink": 59868.92275122649,
+    "detour": 7.777401686513404,
+    "crossings": 97,
     "through": 0
    },
    "direct": {
     "hubRoutes": 45,
     "ways": 31,
     "onWays": 39,
-    "ink": 64952.76185567795,
-    "detour": 8.574670231387357,
-    "crossings": 106,
+    "ink": 64369.75350963153,
+    "detour": 8.573209991905134,
+    "crossings": 149,
     "through": 0
    }
   },
@@ -402,18 +402,18 @@
     "hubRoutes": 6,
     "ways": 5,
     "onWays": 4,
-    "ink": 62893.17707051944,
-    "detour": 7.824832704795188,
-    "crossings": 97,
+    "ink": 62339.53865672139,
+    "detour": 7.822840795851691,
+    "crossings": 124,
     "through": 0
    },
    "direct": {
     "hubRoutes": 50,
     "ways": 33,
     "onWays": 44,
-    "ink": 65162.30061654176,
-    "detour": 10.200425111132772,
-    "crossings": 97,
+    "ink": 64579.29227049535,
+    "detour": 10.19896487165055,
+    "crossings": 141,
     "through": 0
    }
   },
@@ -430,7 +430,7 @@
     "onWays": 0,
     "ink": 57230.215901350006,
     "detour": 7.389255381333177,
-    "crossings": 126,
+    "crossings": 175,
     "through": 0
    },
    "direct": {
@@ -439,7 +439,7 @@
     "onWays": 37,
     "ink": 60572.175359944325,
     "detour": 8.142386721738909,
-    "crossings": 153,
+    "crossings": 237,
     "through": 0
    }
   },
@@ -456,7 +456,7 @@
     "onWays": 0,
     "ink": 58292.54778560941,
     "detour": 7.40638936151575,
-    "crossings": 131,
+    "crossings": 183,
     "through": 0
    },
    "direct": {
@@ -465,7 +465,7 @@
     "onWays": 52,
     "ink": 58815.83341401359,
     "detour": 9.040858961224432,
-    "crossings": 147,
+    "crossings": 231,
     "through": 0
    }
   },
@@ -482,7 +482,7 @@
     "onWays": 0,
     "ink": 56689.2390796812,
     "detour": 7.029208652229791,
-    "crossings": 53,
+    "crossings": 93,
     "through": 0
    },
    "direct": {
@@ -491,7 +491,7 @@
     "onWays": 48,
     "ink": 60601.338594968525,
     "detour": 8.10354029595565,
-    "crossings": 56,
+    "crossings": 127,
     "through": 0
    }
   },
@@ -508,7 +508,7 @@
     "onWays": 2,
     "ink": 57834.08239157586,
     "detour": 7.056578529689861,
-    "crossings": 60,
+    "crossings": 106,
     "through": 0
    },
    "direct": {
@@ -517,7 +517,7 @@
     "onWays": 57,
     "ink": 60125.60924162656,
     "detour": 9.228162661730643,
-    "crossings": 55,
+    "crossings": 126,
     "through": 0
    }
   },
@@ -534,7 +534,7 @@
     "onWays": 0,
     "ink": 55494.66208871952,
     "detour": 5.912869526160395,
-    "crossings": 59,
+    "crossings": 114,
     "through": 0
    },
    "direct": {
@@ -543,7 +543,7 @@
     "onWays": 45,
     "ink": 61843.683028019834,
     "detour": 6.717105760604506,
-    "crossings": 67,
+    "crossings": 140,
     "through": 0
    }
   },
@@ -560,7 +560,7 @@
     "onWays": 9,
     "ink": 58622.27113226487,
     "detour": 6.003587979068259,
-    "crossings": 66,
+    "crossings": 134,
     "through": 0
    },
    "direct": {
@@ -569,7 +569,7 @@
     "onWays": 58,
     "ink": 61660.50578779831,
     "detour": 7.5358532122131985,
-    "crossings": 59,
+    "crossings": 130,
     "through": 0
    }
   },
@@ -586,16 +586,16 @@
     "onWays": 0,
     "ink": 56125.48104335481,
     "detour": 5.623421071399585,
-    "crossings": 61,
+    "crossings": 96,
     "through": 0
    },
    "direct": {
-    "hubRoutes": 30,
-    "ways": 21,
-    "onWays": 21,
-    "ink": 71972.20108582311,
-    "detour": 6.099133323392634,
-    "crossings": 169,
+    "hubRoutes": 31,
+    "ways": 22,
+    "onWays": 22,
+    "ink": 59887.002983087055,
+    "detour": 6.112270114334998,
+    "crossings": 129,
     "through": 0
    }
   },
@@ -612,16 +612,16 @@
     "onWays": 0,
     "ink": 56006.32829978547,
     "detour": 5.626733462513662,
-    "crossings": 61,
+    "crossings": 99,
     "through": 0
    },
    "direct": {
-    "hubRoutes": 39,
-    "ways": 32,
-    "onWays": 33,
-    "ink": 73369.4559366862,
-    "detour": 6.632776147580338,
-    "crossings": 169,
+    "hubRoutes": 40,
+    "ways": 33,
+    "onWays": 34,
+    "ink": 61101.43156596209,
+    "detour": 6.645912938522702,
+    "crossings": 127,
     "through": 0
    }
   },
@@ -638,7 +638,7 @@
     "onWays": 4,
     "ink": 1990.7084141766532,
     "detour": 1.1551456438166956,
-    "crossings": 16,
+    "crossings": 20,
     "through": 0
    },
    "direct": {
@@ -647,7 +647,7 @@
     "onWays": 4,
     "ink": 1990.7084141766532,
     "detour": 1.1551456438166956,
-    "crossings": 16,
+    "crossings": 20,
     "through": 0
    }
   },
@@ -664,7 +664,7 @@
     "onWays": 5,
     "ink": 2118.8975519461505,
     "detour": 1.4331301500351066,
-    "crossings": 20,
+    "crossings": 22,
     "through": 0
    },
    "direct": {
@@ -673,7 +673,7 @@
     "onWays": 5,
     "ink": 2118.8975519461505,
     "detour": 1.4331301500351066,
-    "crossings": 20,
+    "crossings": 22,
     "through": 0
    }
   },
@@ -690,7 +690,7 @@
     "onWays": 3,
     "ink": 2220.92498127438,
     "detour": 1.3076370055982538,
-    "crossings": 14,
+    "crossings": 16,
     "through": 0
    },
    "direct": {
@@ -699,7 +699,7 @@
     "onWays": 3,
     "ink": 2220.92498127438,
     "detour": 1.3076370055982538,
-    "crossings": 14,
+    "crossings": 16,
     "through": 0
    }
   },
@@ -716,7 +716,7 @@
     "onWays": 3,
     "ink": 2220.92498127438,
     "detour": 1.3076370055982538,
-    "crossings": 14,
+    "crossings": 16,
     "through": 0
    },
    "direct": {
@@ -725,7 +725,7 @@
     "onWays": 3,
     "ink": 2220.92498127438,
     "detour": 1.3076370055982538,
-    "crossings": 14,
+    "crossings": 16,
     "through": 0
    }
   },
@@ -742,7 +742,7 @@
     "onWays": 2,
     "ink": 1943.996178237825,
     "detour": 1.2104811331698155,
-    "crossings": 11,
+    "crossings": 19,
     "through": 0
    },
    "direct": {
@@ -751,7 +751,7 @@
     "onWays": 6,
     "ink": 1891.193009549028,
     "detour": 1.3693494365665477,
-    "crossings": 8,
+    "crossings": 14,
     "through": 0
    }
   },
@@ -768,7 +768,7 @@
     "onWays": 7,
     "ink": 2009.9815345978118,
     "detour": 1.5755817034988155,
-    "crossings": 5,
+    "crossings": 9,
     "through": 0
    },
    "direct": {
@@ -777,7 +777,7 @@
     "onWays": 7,
     "ink": 2009.9815345978118,
     "detour": 1.5755817034988155,
-    "crossings": 5,
+    "crossings": 9,
     "through": 0
    }
   },
@@ -794,7 +794,7 @@
     "onWays": 47,
     "ink": 50362.954753426675,
     "detour": 1.2145404406878868,
-    "crossings": 706,
+    "crossings": 788,
     "through": 0
    },
    "direct": {
@@ -803,7 +803,7 @@
     "onWays": 47,
     "ink": 50476.84303259822,
     "detour": 1.2199451677973343,
-    "crossings": 712,
+    "crossings": 797,
     "through": 0
    }
   },
@@ -820,7 +820,7 @@
     "onWays": 81,
     "ink": 48698.592141489855,
     "detour": 1.4879614289184258,
-    "crossings": 526,
+    "crossings": 615,
     "through": 0
    },
    "direct": {
@@ -829,7 +829,7 @@
     "onWays": 82,
     "ink": 48779.29063229696,
     "detour": 1.4954951915775831,
-    "crossings": 526,
+    "crossings": 615,
     "through": 0
    }
   },
@@ -846,7 +846,7 @@
     "onWays": 45,
     "ink": 51705.55649028455,
     "detour": 1.2088504466506838,
-    "crossings": 615,
+    "crossings": 669,
     "through": 0
    },
    "direct": {
@@ -855,7 +855,7 @@
     "onWays": 46,
     "ink": 51310.09655199149,
     "detour": 1.2217501668394595,
-    "crossings": 602,
+    "crossings": 655,
     "through": 0
    }
   },
@@ -872,7 +872,7 @@
     "onWays": 79,
     "ink": 49799.03241132776,
     "detour": 1.4535521716230155,
-    "crossings": 531,
+    "crossings": 590,
     "through": 0
    },
    "direct": {
@@ -881,7 +881,7 @@
     "onWays": 79,
     "ink": 49799.03241132776,
     "detour": 1.4535521716230155,
-    "crossings": 531,
+    "crossings": 590,
     "through": 0
    }
   },
@@ -898,7 +898,7 @@
     "onWays": 56,
     "ink": 49139.51391369682,
     "detour": 1.2393926839548555,
-    "crossings": 690,
+    "crossings": 755,
     "through": 0
    },
    "direct": {
@@ -907,7 +907,7 @@
     "onWays": 58,
     "ink": 48951.87710789763,
     "detour": 1.2505024853410662,
-    "crossings": 681,
+    "crossings": 747,
     "through": 0
    }
   },
@@ -924,7 +924,7 @@
     "onWays": 71,
     "ink": 50420.59882014806,
     "detour": 1.4559943741110541,
-    "crossings": 687,
+    "crossings": 762,
     "through": 0
    },
    "direct": {
@@ -933,7 +933,7 @@
     "onWays": 72,
     "ink": 50362.35020718069,
     "detour": 1.4629598708817186,
-    "crossings": 687,
+    "crossings": 761,
     "through": 0
    }
   },
@@ -950,7 +950,7 @@
     "onWays": 61,
     "ink": 83464.1650314937,
     "detour": 1.1938088525771218,
-    "crossings": 1221,
+    "crossings": 1296,
     "through": 0
    },
    "direct": {
@@ -959,7 +959,7 @@
     "onWays": 62,
     "ink": 83848.2051930389,
     "detour": 1.2006909764530453,
-    "crossings": 1242,
+    "crossings": 1319,
     "through": 0
    }
   },
@@ -976,7 +976,7 @@
     "onWays": 95,
     "ink": 81801.05130694066,
     "detour": 1.4331057196705768,
-    "crossings": 1052,
+    "crossings": 1145,
     "through": 0
    },
    "direct": {
@@ -985,7 +985,7 @@
     "onWays": 95,
     "ink": 81801.05130694066,
     "detour": 1.4331057196705768,
-    "crossings": 1052,
+    "crossings": 1145,
     "through": 0
    }
   },
@@ -1002,7 +1002,7 @@
     "onWays": 77,
     "ink": 79758.4788228507,
     "detour": 1.204775298848097,
-    "crossings": 1121,
+    "crossings": 1203,
     "through": 0
    },
    "direct": {
@@ -1011,7 +1011,7 @@
     "onWays": 78,
     "ink": 79923.70468821701,
     "detour": 1.2083125924542992,
-    "crossings": 1125,
+    "crossings": 1207,
     "through": 0
    }
   },
@@ -1028,7 +1028,7 @@
     "onWays": 114,
     "ink": 79665.89855114142,
     "detour": 1.4705375747970846,
-    "crossings": 960,
+    "crossings": 1049,
     "through": 0
    },
    "direct": {
@@ -1037,7 +1037,7 @@
     "onWays": 114,
     "ink": 79665.89855114142,
     "detour": 1.4705375747970846,
-    "crossings": 960,
+    "crossings": 1049,
     "through": 0
    }
   },
@@ -1054,7 +1054,7 @@
     "onWays": 70,
     "ink": 85532.65284414729,
     "detour": 1.2024758695593376,
-    "crossings": 1433,
+    "crossings": 1514,
     "through": 0
    },
    "direct": {
@@ -1063,7 +1063,7 @@
     "onWays": 73,
     "ink": 85405.81797761214,
     "detour": 1.2098207378385004,
-    "crossings": 1423,
+    "crossings": 1501,
     "through": 0
    }
   },
@@ -1080,7 +1080,7 @@
     "onWays": 110,
     "ink": 83518.36406279603,
     "detour": 1.4904932561749387,
-    "crossings": 1214,
+    "crossings": 1306,
     "through": 0
    },
    "direct": {
@@ -1089,7 +1089,7 @@
     "onWays": 110,
     "ink": 83518.36406279603,
     "detour": 1.4904932561749387,
-    "crossings": 1214,
+    "crossings": 1306,
     "through": 0
    }
   },
@@ -1106,7 +1106,7 @@
     "onWays": 14,
     "ink": 37387.03058777089,
     "detour": 1.0682996228551336,
-    "crossings": 69,
+    "crossings": 130,
     "through": 0
    },
    "direct": {
@@ -1115,7 +1115,7 @@
     "onWays": 14,
     "ink": 37387.03058777089,
     "detour": 1.0682996228551336,
-    "crossings": 69,
+    "crossings": 130,
     "through": 0
    }
   },
@@ -1132,7 +1132,7 @@
     "onWays": 14,
     "ink": 38360.34975078306,
     "detour": 1.0823101117241627,
-    "crossings": 68,
+    "crossings": 131,
     "through": 0
    },
    "direct": {
@@ -1141,7 +1141,7 @@
     "onWays": 14,
     "ink": 38360.34975078306,
     "detour": 1.0823101117241627,
-    "crossings": 68,
+    "crossings": 131,
     "through": 0
    }
   },
@@ -1158,7 +1158,7 @@
     "onWays": 10,
     "ink": 32003.26945715549,
     "detour": 1.0414244605694416,
-    "crossings": 47,
+    "crossings": 85,
     "through": 0
    },
    "direct": {
@@ -1167,7 +1167,7 @@
     "onWays": 10,
     "ink": 32003.26945715549,
     "detour": 1.0414244605694416,
-    "crossings": 47,
+    "crossings": 85,
     "through": 0
    }
   },
@@ -1184,7 +1184,7 @@
     "onWays": 10,
     "ink": 32003.26945715549,
     "detour": 1.0414244605694416,
-    "crossings": 47,
+    "crossings": 85,
     "through": 0
    },
    "direct": {
@@ -1193,7 +1193,7 @@
     "onWays": 10,
     "ink": 32003.26945715549,
     "detour": 1.0414244605694416,
-    "crossings": 47,
+    "crossings": 85,
     "through": 0
    }
   },
@@ -1210,7 +1210,7 @@
     "onWays": 13,
     "ink": 28757.318072202066,
     "detour": 1.0457916809990668,
-    "crossings": 38,
+    "crossings": 80,
     "through": 0
    },
    "direct": {
@@ -1219,7 +1219,7 @@
     "onWays": 13,
     "ink": 28757.318072202066,
     "detour": 1.0457916809990668,
-    "crossings": 38,
+    "crossings": 80,
     "through": 0
    }
   },
@@ -1236,7 +1236,7 @@
     "onWays": 15,
     "ink": 28731.373297367718,
     "detour": 1.0567824275215676,
-    "crossings": 34,
+    "crossings": 74,
     "through": 0
    },
    "direct": {
@@ -1245,7 +1245,7 @@
     "onWays": 15,
     "ink": 28731.373297367718,
     "detour": 1.0567824275215676,
-    "crossings": 34,
+    "crossings": 74,
     "through": 0
    }
   },
@@ -1262,7 +1262,7 @@
     "onWays": 56,
     "ink": 33817.56025805632,
     "detour": 1.1973210218663983,
-    "crossings": 345,
+    "crossings": 445,
     "through": 0
    },
    "direct": {
@@ -1271,7 +1271,7 @@
     "onWays": 63,
     "ink": 33648.13682030874,
     "detour": 1.231876321621612,
-    "crossings": 290,
+    "crossings": 385,
     "through": 0
    }
   },
@@ -1288,7 +1288,7 @@
     "onWays": 67,
     "ink": 33323.888375261464,
     "detour": 1.29395621991057,
-    "crossings": 249,
+    "crossings": 338,
     "through": 0
    },
    "direct": {
@@ -1297,7 +1297,7 @@
     "onWays": 67,
     "ink": 33323.888375261464,
     "detour": 1.29395621991057,
-    "crossings": 249,
+    "crossings": 338,
     "through": 0
    }
   },
@@ -1314,7 +1314,7 @@
     "onWays": 41,
     "ink": 31317.973355128142,
     "detour": 1.1968609593412038,
-    "crossings": 350,
+    "crossings": 445,
     "through": 0
    },
    "direct": {
@@ -1323,7 +1323,7 @@
     "onWays": 44,
     "ink": 31408.456856266024,
     "detour": 1.2138780062513521,
-    "crossings": 347,
+    "crossings": 440,
     "through": 0
    }
   },
@@ -1340,7 +1340,7 @@
     "onWays": 51,
     "ink": 31539.84028815599,
     "detour": 1.3070732463698862,
-    "crossings": 302,
+    "crossings": 385,
     "through": 0
    },
    "direct": {
@@ -1349,7 +1349,7 @@
     "onWays": 51,
     "ink": 31539.84028815599,
     "detour": 1.3070732463698862,
-    "crossings": 302,
+    "crossings": 385,
     "through": 0
    }
   },
@@ -1366,7 +1366,7 @@
     "onWays": 49,
     "ink": 35039.634813098026,
     "detour": 1.1886968934417108,
-    "crossings": 382,
+    "crossings": 524,
     "through": 0
    },
    "direct": {
@@ -1375,7 +1375,7 @@
     "onWays": 56,
     "ink": 33519.361606062084,
     "detour": 1.2212446440700315,
-    "crossings": 324,
+    "crossings": 455,
     "through": 0
    }
   },
@@ -1392,7 +1392,7 @@
     "onWays": 65,
     "ink": 32575.866932583565,
     "detour": 1.3116367556499533,
-    "crossings": 235,
+    "crossings": 357,
     "through": 0
    },
    "direct": {
@@ -1401,7 +1401,7 @@
     "onWays": 65,
     "ink": 32575.866932583565,
     "detour": 1.3116367556499533,
-    "crossings": 235,
+    "crossings": 357,
     "through": 0
    }
   },
@@ -1413,22 +1413,22 @@
    "directBack": 0,
    "directStretch": 1,
    "line": {
-    "hubRoutes": 11,
+    "hubRoutes": 10,
     "ways": 0,
     "onWays": 0,
-    "ink": 31756.4111495015,
-    "detour": 1.0659023184194318,
-    "crossings": 230,
-    "through": 92
+    "ink": 33437.88276638112,
+    "detour": 1.0711270491654568,
+    "crossings": 213,
+    "through": 83
    },
    "direct": {
-    "hubRoutes": 11,
+    "hubRoutes": 10,
     "ways": 0,
     "onWays": 0,
-    "ink": 31756.4111495015,
-    "detour": 1.0659023184194318,
-    "crossings": 230,
-    "through": 92
+    "ink": 33437.88276638112,
+    "detour": 1.0711270491654568,
+    "crossings": 213,
+    "through": 83
    }
   },
   {
@@ -1439,74 +1439,74 @@
    "directBack": 0,
    "directStretch": 1,
    "line": {
-    "hubRoutes": 41,
-    "ways": 4,
-    "onWays": 7,
-    "ink": 45724.992578771875,
-    "detour": 1.5820910242438395,
-    "crossings": 222,
-    "through": 92
+    "hubRoutes": 35,
+    "ways": 3,
+    "onWays": 5,
+    "ink": 46904.246125508784,
+    "detour": 1.4822694559929566,
+    "crossings": 224,
+    "through": 83
    },
    "direct": {
-    "hubRoutes": 41,
-    "ways": 4,
-    "onWays": 7,
-    "ink": 45724.992578771875,
-    "detour": 1.5820910242438395,
-    "crossings": 222,
-    "through": 92
+    "hubRoutes": 35,
+    "ways": 3,
+    "onWays": 5,
+    "ink": 46904.246125508784,
+    "detour": 1.4822694559929566,
+    "crossings": 224,
+    "through": 83
    }
   },
   {
    "board": "packed-grid/1",
    "router": "sections",
    "edges": 131,
-   "directTooLong": 0,
-   "directBack": 0,
+   "directTooLong": 1,
+   "directBack": 1,
    "directStretch": 1,
    "line": {
-    "hubRoutes": 20,
-    "ways": 4,
-    "onWays": 10,
-    "ink": 36727.93260230473,
-    "detour": 1.0872849523498325,
-    "crossings": 252,
-    "through": 95
+    "hubRoutes": 12,
+    "ways": 3,
+    "onWays": 7,
+    "ink": 44528.73204728362,
+    "detour": 1.0932058376430007,
+    "crossings": 204,
+    "through": 73
    },
    "direct": {
-    "hubRoutes": 20,
-    "ways": 4,
-    "onWays": 10,
-    "ink": 36727.93260230473,
-    "detour": 1.0872849523498325,
-    "crossings": 252,
-    "through": 95
+    "hubRoutes": 12,
+    "ways": 3,
+    "onWays": 7,
+    "ink": 44528.73204728362,
+    "detour": 1.0932058376430007,
+    "crossings": 204,
+    "through": 73
    }
   },
   {
    "board": "packed-grid/1",
    "router": "sections-tree",
    "edges": 131,
-   "directTooLong": 0,
-   "directBack": 0,
+   "directTooLong": 1,
+   "directBack": 1,
    "directStretch": 1,
    "line": {
-    "hubRoutes": 43,
-    "ways": 6,
-    "onWays": 16,
-    "ink": 45815.4781115692,
-    "detour": 1.4262342427676247,
-    "crossings": 254,
-    "through": 95
+    "hubRoutes": 28,
+    "ways": 4,
+    "onWays": 12,
+    "ink": 49952.08584209942,
+    "detour": 1.31541870504454,
+    "crossings": 208,
+    "through": 73
    },
    "direct": {
-    "hubRoutes": 43,
-    "ways": 6,
-    "onWays": 16,
-    "ink": 45815.4781115692,
-    "detour": 1.4262342427676247,
-    "crossings": 254,
-    "through": 95
+    "hubRoutes": 28,
+    "ways": 4,
+    "onWays": 12,
+    "ink": 49952.08584209942,
+    "detour": 1.31541870504454,
+    "crossings": 208,
+    "through": 73
    }
   },
   {
@@ -1517,22 +1517,22 @@
    "directBack": 0,
    "directStretch": 1,
    "line": {
-    "hubRoutes": 16,
-    "ways": 3,
-    "onWays": 6,
-    "ink": 36263.84283393661,
-    "detour": 1.0971481145370503,
-    "crossings": 317,
-    "through": 105
+    "hubRoutes": 12,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 40805.653603817875,
+    "detour": 1.1074591195705425,
+    "crossings": 280,
+    "through": 90
    },
    "direct": {
-    "hubRoutes": 16,
-    "ways": 3,
-    "onWays": 6,
-    "ink": 36263.84283393661,
-    "detour": 1.0971481145370503,
-    "crossings": 317,
-    "through": 105
+    "hubRoutes": 12,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 40805.653603817875,
+    "detour": 1.1074591195705425,
+    "crossings": 280,
+    "through": 90
    }
   },
   {
@@ -1543,22 +1543,22 @@
    "directBack": 0,
    "directStretch": 1,
    "line": {
-    "hubRoutes": 40,
-    "ways": 7,
-    "onWays": 12,
-    "ink": 47689.127806372126,
-    "detour": 1.4798184538466244,
-    "crossings": 337,
-    "through": 105
+    "hubRoutes": 31,
+    "ways": 4,
+    "onWays": 7,
+    "ink": 51459.402566032426,
+    "detour": 1.3903015893134005,
+    "crossings": 332,
+    "through": 90
    },
    "direct": {
-    "hubRoutes": 40,
-    "ways": 7,
-    "onWays": 12,
-    "ink": 47689.127806372126,
-    "detour": 1.4798184538466244,
-    "crossings": 337,
-    "through": 105
+    "hubRoutes": 31,
+    "ways": 4,
+    "onWays": 7,
+    "ink": 51459.402566032426,
+    "detour": 1.3903015893134005,
+    "crossings": 332,
+    "through": 90
    }
   },
   {
@@ -1574,7 +1574,7 @@
     "onWays": 15,
     "ink": 10994.793214479721,
     "detour": 1.288674223050089,
-    "crossings": 36,
+    "crossings": 60,
     "through": 0
    },
    "direct": {
@@ -1583,7 +1583,7 @@
     "onWays": 18,
     "ink": 11157.000555261371,
     "detour": 1.3580316994357426,
-    "crossings": 33,
+    "crossings": 60,
     "through": 0
    }
   },
@@ -1600,7 +1600,7 @@
     "onWays": 22,
     "ink": 11250.756978112498,
     "detour": 1.7016350882513547,
-    "crossings": 18,
+    "crossings": 46,
     "through": 0
    },
    "direct": {
@@ -1609,7 +1609,7 @@
     "onWays": 22,
     "ink": 11250.756978112498,
     "detour": 1.7016350882513547,
-    "crossings": 18,
+    "crossings": 46,
     "through": 0
    }
   },
@@ -1626,7 +1626,7 @@
     "onWays": 14,
     "ink": 10159.373770456328,
     "detour": 1.2280907633534774,
-    "crossings": 35,
+    "crossings": 49,
     "through": 0
    },
    "direct": {
@@ -1635,7 +1635,7 @@
     "onWays": 14,
     "ink": 10159.373770456328,
     "detour": 1.2280907633534774,
-    "crossings": 35,
+    "crossings": 49,
     "through": 0
    }
   },
@@ -1652,7 +1652,7 @@
     "onWays": 23,
     "ink": 11134.966104576852,
     "detour": 1.546422194070206,
-    "crossings": 29,
+    "crossings": 50,
     "through": 0
    },
    "direct": {
@@ -1661,7 +1661,7 @@
     "onWays": 23,
     "ink": 11134.966104576852,
     "detour": 1.546422194070206,
-    "crossings": 29,
+    "crossings": 50,
     "through": 0
    }
   },
@@ -1678,7 +1678,7 @@
     "onWays": 14,
     "ink": 12135.140347264312,
     "detour": 1.2706267254220924,
-    "crossings": 47,
+    "crossings": 83,
     "through": 0
    },
    "direct": {
@@ -1687,7 +1687,7 @@
     "onWays": 16,
     "ink": 12665.524671564095,
     "detour": 1.3256952568165612,
-    "crossings": 47,
+    "crossings": 78,
     "through": 0
    }
   },
@@ -1704,7 +1704,7 @@
     "onWays": 19,
     "ink": 13386.348768725138,
     "detour": 1.4913656032683,
-    "crossings": 30,
+    "crossings": 67,
     "through": 0
    },
    "direct": {
@@ -1713,7 +1713,7 @@
     "onWays": 19,
     "ink": 13386.348768725138,
     "detour": 1.4913656032683,
-    "crossings": 30,
+    "crossings": 67,
     "through": 0
    }
   },
@@ -1782,7 +1782,7 @@
     "onWays": 0,
     "ink": 7518.777143342927,
     "detour": 1.0174233728742514,
-    "crossings": 4,
+    "crossings": 5,
     "through": 0
    },
    "direct": {
@@ -1791,7 +1791,7 @@
     "onWays": 0,
     "ink": 7518.777143342927,
     "detour": 1.0174233728742514,
-    "crossings": 4,
+    "crossings": 5,
     "through": 0
    }
   },
@@ -1808,7 +1808,7 @@
     "onWays": 0,
     "ink": 7918.926563689494,
     "detour": 1.038362641338227,
-    "crossings": 4,
+    "crossings": 5,
     "through": 0
    },
    "direct": {
@@ -1817,7 +1817,7 @@
     "onWays": 0,
     "ink": 7918.926563689494,
     "detour": 1.038362641338227,
-    "crossings": 4,
+    "crossings": 5,
     "through": 0
    }
   },
@@ -1886,7 +1886,7 @@
     "onWays": 46,
     "ink": 28609.976621466132,
     "detour": 1.270898447568976,
-    "crossings": 162,
+    "crossings": 170,
     "through": 0
    },
    "direct": {
@@ -1895,7 +1895,7 @@
     "onWays": 50,
     "ink": 28173.706428464327,
     "detour": 1.302332779147776,
-    "crossings": 172,
+    "crossings": 181,
     "through": 0
    }
   },
@@ -1912,7 +1912,7 @@
     "onWays": 64,
     "ink": 29162.939193892224,
     "detour": 1.6091965096749379,
-    "crossings": 201,
+    "crossings": 213,
     "through": 0
    },
    "direct": {
@@ -1921,7 +1921,7 @@
     "onWays": 64,
     "ink": 29162.939193892224,
     "detour": 1.6091965096749379,
-    "crossings": 201,
+    "crossings": 213,
     "through": 0
    }
   },
@@ -1938,7 +1938,7 @@
     "onWays": 43,
     "ink": 29291.909254630777,
     "detour": 1.2899082930400132,
-    "crossings": 172,
+    "crossings": 182,
     "through": 0
    },
    "direct": {
@@ -1947,7 +1947,7 @@
     "onWays": 44,
     "ink": 29553.75734312465,
     "detour": 1.2995132105360527,
-    "crossings": 174,
+    "crossings": 183,
     "through": 0
    }
   },
@@ -1964,7 +1964,7 @@
     "onWays": 61,
     "ink": 28177.573123846334,
     "detour": 1.5266521404412392,
-    "crossings": 169,
+    "crossings": 174,
     "through": 0
    },
    "direct": {
@@ -1973,7 +1973,7 @@
     "onWays": 61,
     "ink": 28177.573123846334,
     "detour": 1.5266521404412392,
-    "crossings": 169,
+    "crossings": 174,
     "through": 0
    }
   },
@@ -1990,7 +1990,7 @@
     "onWays": 42,
     "ink": 29904.921389329516,
     "detour": 1.2404648153822952,
-    "crossings": 236,
+    "crossings": 247,
     "through": 0
    },
    "direct": {
@@ -1999,7 +1999,7 @@
     "onWays": 49,
     "ink": 29232.257384256383,
     "detour": 1.2901213000491496,
-    "crossings": 209,
+    "crossings": 219,
     "through": 0
    }
   },
@@ -2016,7 +2016,7 @@
     "onWays": 64,
     "ink": 29988.132911808567,
     "detour": 1.566534564010306,
-    "crossings": 235,
+    "crossings": 248,
     "through": 0
    },
    "direct": {
@@ -2025,7 +2025,7 @@
     "onWays": 64,
     "ink": 29988.132911808567,
     "detour": 1.566534564010306,
-    "crossings": 235,
+    "crossings": 248,
     "through": 0
    }
   },
@@ -2042,7 +2042,7 @@
     "onWays": 27,
     "ink": 28474.777683329696,
     "detour": 1.2607330263179046,
-    "crossings": 316,
+    "crossings": 338,
     "through": 0
    },
    "direct": {
@@ -2051,7 +2051,7 @@
     "onWays": 34,
     "ink": 28107.665529174792,
     "detour": 1.3222766222273128,
-    "crossings": 309,
+    "crossings": 326,
     "through": 0
    }
   },
@@ -2068,7 +2068,7 @@
     "onWays": 49,
     "ink": 28519.321843526963,
     "detour": 1.5770852387431966,
-    "crossings": 393,
+    "crossings": 409,
     "through": 0
    },
    "direct": {
@@ -2077,7 +2077,7 @@
     "onWays": 50,
     "ink": 28700.294613910635,
     "detour": 1.6082410522887285,
-    "crossings": 393,
+    "crossings": 410,
     "through": 0
    }
   },
@@ -2094,7 +2094,7 @@
     "onWays": 28,
     "ink": 27026.27331914832,
     "detour": 1.2852530054077371,
-    "crossings": 176,
+    "crossings": 189,
     "through": 0
    },
    "direct": {
@@ -2103,7 +2103,7 @@
     "onWays": 36,
     "ink": 26511.52086059234,
     "detour": 1.3537762925013948,
-    "crossings": 165,
+    "crossings": 181,
     "through": 0
    }
   },
@@ -2120,7 +2120,7 @@
     "onWays": 58,
     "ink": 26721.527009084544,
     "detour": 1.654121465592389,
-    "crossings": 178,
+    "crossings": 194,
     "through": 0
    },
    "direct": {
@@ -2129,7 +2129,7 @@
     "onWays": 58,
     "ink": 26863.675759688736,
     "detour": 1.6696993723651552,
-    "crossings": 178,
+    "crossings": 196,
     "through": 0
    }
   },
@@ -2146,7 +2146,7 @@
     "onWays": 29,
     "ink": 25793.430449432093,
     "detour": 1.2909134132337867,
-    "crossings": 221,
+    "crossings": 250,
     "through": 0
    },
    "direct": {
@@ -2155,7 +2155,7 @@
     "onWays": 37,
     "ink": 26639.970117399196,
     "detour": 1.381970926378927,
-    "crossings": 246,
+    "crossings": 274,
     "through": 0
    }
   },
@@ -2172,7 +2172,7 @@
     "onWays": 54,
     "ink": 28595.001047286514,
     "detour": 1.6883873476815738,
-    "crossings": 257,
+    "crossings": 281,
     "through": 0
    },
    "direct": {
@@ -2181,7 +2181,7 @@
     "onWays": 56,
     "ink": 29197.555627883674,
     "detour": 1.7266883019936639,
-    "crossings": 259,
+    "crossings": 284,
     "through": 0
    }
   },
@@ -2198,7 +2198,7 @@
     "onWays": 57,
     "ink": 41228.634625051134,
     "detour": 1.3236626197104622,
-    "crossings": 529,
+    "crossings": 568,
     "through": 0
    },
    "direct": {
@@ -2207,7 +2207,7 @@
     "onWays": 66,
     "ink": 39997.01600334345,
     "detour": 1.3959045451159011,
-    "crossings": 455,
+    "crossings": 498,
     "through": 0
    }
   },
@@ -2224,7 +2224,7 @@
     "onWays": 83,
     "ink": 38564.11391681654,
     "detour": 1.6296089358038777,
-    "crossings": 338,
+    "crossings": 393,
     "through": 0
    },
    "direct": {
@@ -2233,7 +2233,7 @@
     "onWays": 83,
     "ink": 38564.11391681654,
     "detour": 1.6296089358038777,
-    "crossings": 338,
+    "crossings": 393,
     "through": 0
    }
   },
@@ -2250,7 +2250,7 @@
     "onWays": 48,
     "ink": 44909.45495017569,
     "detour": 1.2720876546840383,
-    "crossings": 597,
+    "crossings": 703,
     "through": 0
    },
    "direct": {
@@ -2259,7 +2259,7 @@
     "onWays": 57,
     "ink": 42867.099388882554,
     "detour": 1.3586252066818139,
-    "crossings": 486,
+    "crossings": 591,
     "through": 0
    }
   },
@@ -2276,7 +2276,7 @@
     "onWays": 78,
     "ink": 40089.973386456535,
     "detour": 1.7117389127366267,
-    "crossings": 313,
+    "crossings": 426,
     "through": 0
    },
    "direct": {
@@ -2285,7 +2285,7 @@
     "onWays": 78,
     "ink": 40089.973386456535,
     "detour": 1.7117389127366267,
-    "crossings": 313,
+    "crossings": 426,
     "through": 0
    }
   },
@@ -2302,7 +2302,7 @@
     "onWays": 49,
     "ink": 45354.44772246582,
     "detour": 1.2818779597253296,
-    "crossings": 654,
+    "crossings": 701,
     "through": 0
    },
    "direct": {
@@ -2311,7 +2311,7 @@
     "onWays": 56,
     "ink": 44889.44704542696,
     "detour": 1.3279107272551354,
-    "crossings": 605,
+    "crossings": 655,
     "through": 0
    }
   },
@@ -2328,7 +2328,7 @@
     "onWays": 81,
     "ink": 41029.4716912244,
     "detour": 1.6611961514066622,
-    "crossings": 390,
+    "crossings": 443,
     "through": 0
    },
    "direct": {
@@ -2337,7 +2337,7 @@
     "onWays": 81,
     "ink": 41029.4716912244,
     "detour": 1.6611961514066622,
-    "crossings": 390,
+    "crossings": 443,
     "through": 0
    }
   },
@@ -2354,7 +2354,7 @@
     "onWays": 14,
     "ink": 19999.212475135126,
     "detour": 1.5042602392959312,
-    "crossings": 42,
+    "crossings": 64,
     "through": 0
    },
    "direct": {
@@ -2363,7 +2363,7 @@
     "onWays": 14,
     "ink": 20258.095308196087,
     "detour": 1.550607013747224,
-    "crossings": 42,
+    "crossings": 64,
     "through": 0
    }
   },
@@ -2380,7 +2380,7 @@
     "onWays": 14,
     "ink": 20524.43987510131,
     "detour": 1.6129955874515562,
-    "crossings": 41,
+    "crossings": 63,
     "through": 0
    },
    "direct": {
@@ -2389,7 +2389,7 @@
     "onWays": 14,
     "ink": 21009.25480342053,
     "detour": 1.7347309253426368,
-    "crossings": 41,
+    "crossings": 63,
     "through": 0
    }
   },
@@ -2406,7 +2406,7 @@
     "onWays": 21,
     "ink": 20661.92200715466,
     "detour": 1.5312605742381866,
-    "crossings": 44,
+    "crossings": 57,
     "through": 0
    },
    "direct": {
@@ -2415,7 +2415,7 @@
     "onWays": 21,
     "ink": 20625.13133537549,
     "detour": 1.5444064501297061,
-    "crossings": 44,
+    "crossings": 58,
     "through": 0
    }
   },
@@ -2432,7 +2432,7 @@
     "onWays": 24,
     "ink": 20489.644147134375,
     "detour": 1.615449702843348,
-    "crossings": 44,
+    "crossings": 60,
     "through": 0
    },
    "direct": {
@@ -2441,7 +2441,7 @@
     "onWays": 24,
     "ink": 20578.80619101627,
     "detour": 1.6225205514443481,
-    "crossings": 44,
+    "crossings": 60,
     "through": 0
    }
   },
@@ -2458,7 +2458,7 @@
     "onWays": 10,
     "ink": 22050.62447826845,
     "detour": 1.3687004126219338,
-    "crossings": 58,
+    "crossings": 83,
     "through": 0
    },
    "direct": {
@@ -2467,7 +2467,7 @@
     "onWays": 11,
     "ink": 22617.407263404973,
     "detour": 1.4163628150120313,
-    "crossings": 67,
+    "crossings": 92,
     "through": 0
    }
   },
@@ -2484,7 +2484,7 @@
     "onWays": 18,
     "ink": 20785.20811993213,
     "detour": 1.682080690116613,
-    "crossings": 71,
+    "crossings": 96,
     "through": 0
    },
    "direct": {
@@ -2493,7 +2493,7 @@
     "onWays": 19,
     "ink": 20920.232930984665,
     "detour": 1.7076585688846633,
-    "crossings": 74,
+    "crossings": 99,
     "through": 0
    }
   },
@@ -2510,7 +2510,7 @@
     "onWays": 28,
     "ink": 52901.45338993943,
     "detour": 1.2957598490455677,
-    "crossings": 56,
+    "crossings": 58,
     "through": 0
    },
    "direct": {
@@ -2519,7 +2519,7 @@
     "onWays": 28,
     "ink": 52901.45338993943,
     "detour": 1.2957598490455677,
-    "crossings": 56,
+    "crossings": 58,
     "through": 0
    }
   },
@@ -2536,7 +2536,7 @@
     "onWays": 30,
     "ink": 51860.58559818809,
     "detour": 1.3365364221279148,
-    "crossings": 49,
+    "crossings": 51,
     "through": 0
    },
    "direct": {
@@ -2545,7 +2545,7 @@
     "onWays": 30,
     "ink": 51860.58559818809,
     "detour": 1.3365364221279148,
-    "crossings": 49,
+    "crossings": 51,
     "through": 0
    }
   },
@@ -2562,7 +2562,7 @@
     "onWays": 31,
     "ink": 46295.70956241561,
     "detour": 1.3728257649927378,
-    "crossings": 63,
+    "crossings": 65,
     "through": 0
    },
    "direct": {
@@ -2571,7 +2571,7 @@
     "onWays": 31,
     "ink": 46295.70956241561,
     "detour": 1.3728257649927378,
-    "crossings": 63,
+    "crossings": 65,
     "through": 0
    }
   },
@@ -2588,7 +2588,7 @@
     "onWays": 31,
     "ink": 47633.604496670414,
     "detour": 1.414714945053762,
-    "crossings": 66,
+    "crossings": 68,
     "through": 0
    },
    "direct": {
@@ -2597,7 +2597,7 @@
     "onWays": 31,
     "ink": 47633.604496670414,
     "detour": 1.414714945053762,
-    "crossings": 66,
+    "crossings": 68,
     "through": 0
    }
   },
@@ -2614,7 +2614,7 @@
     "onWays": 32,
     "ink": 42030.8568480889,
     "detour": 1.297642420796925,
-    "crossings": 46,
+    "crossings": 50,
     "through": 0
    },
    "direct": {
@@ -2623,7 +2623,7 @@
     "onWays": 32,
     "ink": 42030.8568480889,
     "detour": 1.297642420796925,
-    "crossings": 46,
+    "crossings": 50,
     "through": 0
    }
   },
@@ -2640,7 +2640,7 @@
     "onWays": 34,
     "ink": 42819.918885210696,
     "detour": 1.388145620887413,
-    "crossings": 34,
+    "crossings": 37,
     "through": 0
    },
    "direct": {
@@ -2649,7 +2649,7 @@
     "onWays": 34,
     "ink": 42819.918885210696,
     "detour": 1.388145620887413,
-    "crossings": 34,
+    "crossings": 37,
     "through": 0
    }
   },
@@ -2692,7 +2692,7 @@
     "onWays": 2,
     "ink": 6870.584332788746,
     "detour": 1.3505631372799274,
-    "crossings": 42,
+    "crossings": 51,
     "through": 0
    },
    "direct": {
@@ -2701,7 +2701,7 @@
     "onWays": 2,
     "ink": 6870.584332788746,
     "detour": 1.3505631372799274,
-    "crossings": 42,
+    "crossings": 51,
     "through": 0
    }
   },
@@ -2744,7 +2744,7 @@
     "onWays": 2,
     "ink": 6680.493685911296,
     "detour": 1.3724723624070752,
-    "crossings": 45,
+    "crossings": 52,
     "through": 0
    },
    "direct": {
@@ -2753,7 +2753,7 @@
     "onWays": 2,
     "ink": 6680.493685911296,
     "detour": 1.3724723624070752,
-    "crossings": 45,
+    "crossings": 52,
     "through": 0
    }
   },
@@ -2796,7 +2796,7 @@
     "onWays": 0,
     "ink": 7284.915009884668,
     "detour": 1.2886000849113728,
-    "crossings": 51,
+    "crossings": 59,
     "through": 0
    },
    "direct": {
@@ -2805,7 +2805,7 @@
     "onWays": 0,
     "ink": 7284.915009884668,
     "detour": 1.2886000849113728,
-    "crossings": 51,
+    "crossings": 59,
     "through": 0
    }
   },
@@ -2822,7 +2822,7 @@
     "onWays": 13,
     "ink": 20546.953851357477,
     "detour": 1.2013957196286627,
-    "crossings": 222,
+    "crossings": 231,
     "through": 0
    },
    "direct": {
@@ -2831,7 +2831,7 @@
     "onWays": 13,
     "ink": 20546.953851357477,
     "detour": 1.2013957196286627,
-    "crossings": 222,
+    "crossings": 231,
     "through": 0
    }
   },
@@ -2848,7 +2848,7 @@
     "onWays": 22,
     "ink": 21908.283892483512,
     "detour": 1.5012668134866403,
-    "crossings": 230,
+    "crossings": 239,
     "through": 0
    },
    "direct": {
@@ -2857,7 +2857,7 @@
     "onWays": 22,
     "ink": 21908.283892483512,
     "detour": 1.5012668134866403,
-    "crossings": 230,
+    "crossings": 239,
     "through": 0
    }
   },
@@ -2874,7 +2874,7 @@
     "onWays": 18,
     "ink": 21823.178596184673,
     "detour": 1.2140907374191192,
-    "crossings": 225,
+    "crossings": 249,
     "through": 0
    },
    "direct": {
@@ -2883,7 +2883,7 @@
     "onWays": 18,
     "ink": 21823.178596184673,
     "detour": 1.2140907374191192,
-    "crossings": 225,
+    "crossings": 249,
     "through": 0
    }
   },
@@ -2900,7 +2900,7 @@
     "onWays": 28,
     "ink": 22821.792932975797,
     "detour": 1.561420053787603,
-    "crossings": 239,
+    "crossings": 250,
     "through": 0
    },
    "direct": {
@@ -2909,7 +2909,7 @@
     "onWays": 28,
     "ink": 22821.792932975797,
     "detour": 1.561420053787603,
-    "crossings": 239,
+    "crossings": 250,
     "through": 0
    }
   },
@@ -2926,7 +2926,7 @@
     "onWays": 18,
     "ink": 20715.89123188025,
     "detour": 1.1709284426736106,
-    "crossings": 231,
+    "crossings": 241,
     "through": 0
    },
    "direct": {
@@ -2935,7 +2935,7 @@
     "onWays": 18,
     "ink": 20715.89123188025,
     "detour": 1.1709284426736106,
-    "crossings": 231,
+    "crossings": 241,
     "through": 0
    }
   },
@@ -2952,7 +2952,7 @@
     "onWays": 24,
     "ink": 21894.962115870494,
     "detour": 1.4434798266828708,
-    "crossings": 244,
+    "crossings": 254,
     "through": 0
    },
    "direct": {
@@ -2961,7 +2961,7 @@
     "onWays": 24,
     "ink": 21894.962115870494,
     "detour": 1.4434798266828708,
-    "crossings": 244,
+    "crossings": 254,
     "through": 0
    }
   },
@@ -2978,7 +2978,7 @@
     "onWays": 24,
     "ink": 14273.82541821763,
     "detour": 1.3536935126385963,
-    "crossings": 100,
+    "crossings": 116,
     "through": 0
    },
    "direct": {
@@ -2987,7 +2987,7 @@
     "onWays": 27,
     "ink": 13899.209423780456,
     "detour": 1.3928100552419993,
-    "crossings": 96,
+    "crossings": 108,
     "through": 0
    }
   },
@@ -3004,7 +3004,7 @@
     "onWays": 27,
     "ink": 13899.209423780456,
     "detour": 1.3928100552419993,
-    "crossings": 96,
+    "crossings": 108,
     "through": 0
    },
    "direct": {
@@ -3013,7 +3013,7 @@
     "onWays": 27,
     "ink": 13899.209423780456,
     "detour": 1.3928100552419993,
-    "crossings": 96,
+    "crossings": 108,
     "through": 0
    }
   },
@@ -3030,7 +3030,7 @@
     "onWays": 30,
     "ink": 12475.758172780912,
     "detour": 1.3645264893771236,
-    "crossings": 51,
+    "crossings": 73,
     "through": 0
    },
    "direct": {
@@ -3039,7 +3039,7 @@
     "onWays": 31,
     "ink": 13041.456744432138,
     "detour": 1.4357206740707094,
-    "crossings": 59,
+    "crossings": 85,
     "through": 0
    }
   },
@@ -3056,7 +3056,7 @@
     "onWays": 34,
     "ink": 12989.195621814513,
     "detour": 1.517503626097685,
-    "crossings": 68,
+    "crossings": 93,
     "through": 0
    },
    "direct": {
@@ -3065,7 +3065,7 @@
     "onWays": 34,
     "ink": 12989.195621814513,
     "detour": 1.517503626097685,
-    "crossings": 68,
+    "crossings": 93,
     "through": 0
    }
   },
@@ -3082,7 +3082,7 @@
     "onWays": 28,
     "ink": 11268.643934222257,
     "detour": 1.2054914054613195,
-    "crossings": 82,
+    "crossings": 92,
     "through": 0
    },
    "direct": {
@@ -3091,7 +3091,7 @@
     "onWays": 28,
     "ink": 11552.85795624969,
     "detour": 1.2287403076681072,
-    "crossings": 84,
+    "crossings": 94,
     "through": 0
    }
   },
@@ -3108,7 +3108,7 @@
     "onWays": 29,
     "ink": 11375.528834396302,
     "detour": 1.2556480391134797,
-    "crossings": 78,
+    "crossings": 88,
     "through": 0
    },
    "direct": {
@@ -3117,7 +3117,7 @@
     "onWays": 29,
     "ink": 11375.528834396302,
     "detour": 1.2556480391134797,
-    "crossings": 78,
+    "crossings": 88,
     "through": 0
    }
   },
@@ -3134,7 +3134,7 @@
     "onWays": 30,
     "ink": 10560.76427623985,
     "detour": 1.2004508310469175,
-    "crossings": 45,
+    "crossings": 52,
     "through": 0
    },
    "direct": {
@@ -3143,7 +3143,7 @@
     "onWays": 49,
     "ink": 10569.48542702004,
     "detour": 1.4252560637522158,
-    "crossings": 34,
+    "crossings": 42,
     "through": 0
    }
   },
@@ -3160,7 +3160,7 @@
     "onWays": 57,
     "ink": 10672.042795566094,
     "detour": 1.6223763520962462,
-    "crossings": 32,
+    "crossings": 40,
     "through": 0
    },
    "direct": {
@@ -3169,7 +3169,7 @@
     "onWays": 57,
     "ink": 10672.042795566094,
     "detour": 1.6223763520962462,
-    "crossings": 32,
+    "crossings": 40,
     "through": 0
    }
   },
@@ -3186,7 +3186,7 @@
     "onWays": 44,
     "ink": 12191.406391823262,
     "detour": 1.249443657729846,
-    "crossings": 66,
+    "crossings": 68,
     "through": 0
    },
    "direct": {
@@ -3195,7 +3195,7 @@
     "onWays": 44,
     "ink": 12191.406391823262,
     "detour": 1.249443657729846,
-    "crossings": 66,
+    "crossings": 68,
     "through": 0
    }
   },
@@ -3212,7 +3212,7 @@
     "onWays": 62,
     "ink": 11698.671738692383,
     "detour": 1.614633683282622,
-    "crossings": 38,
+    "crossings": 43,
     "through": 0
    },
    "direct": {
@@ -3221,7 +3221,7 @@
     "onWays": 62,
     "ink": 11698.671738692383,
     "detour": 1.614633683282622,
-    "crossings": 38,
+    "crossings": 43,
     "through": 0
    }
   },
@@ -3238,7 +3238,7 @@
     "onWays": 53,
     "ink": 11276.604170037797,
     "detour": 1.434531513481666,
-    "crossings": 61,
+    "crossings": 66,
     "through": 0
    },
    "direct": {
@@ -3247,7 +3247,7 @@
     "onWays": 56,
     "ink": 10811.163532892888,
     "detour": 1.4724514475642145,
-    "crossings": 47,
+    "crossings": 52,
     "through": 0
    }
   },
@@ -3264,7 +3264,7 @@
     "onWays": 61,
     "ink": 9858.800574563169,
     "detour": 1.5890635524882253,
-    "crossings": 26,
+    "crossings": 31,
     "through": 0
    },
    "direct": {
@@ -3273,7 +3273,7 @@
     "onWays": 61,
     "ink": 9858.800574563169,
     "detour": 1.5890635524882253,
-    "crossings": 26,
+    "crossings": 31,
     "through": 0
    }
   },
@@ -3290,7 +3290,7 @@
     "onWays": 10,
     "ink": 10492.604484896186,
     "detour": 1.4285440504832216,
-    "crossings": 39,
+    "crossings": 67,
     "through": 0
    },
    "direct": {
@@ -3299,7 +3299,7 @@
     "onWays": 10,
     "ink": 10492.604484896186,
     "detour": 1.4285440504832216,
-    "crossings": 39,
+    "crossings": 67,
     "through": 0
    }
   },
@@ -3316,7 +3316,7 @@
     "onWays": 13,
     "ink": 10229.849833154838,
     "detour": 1.5425693039604462,
-    "crossings": 23,
+    "crossings": 52,
     "through": 0
    },
    "direct": {
@@ -3325,7 +3325,7 @@
     "onWays": 13,
     "ink": 10229.849833154838,
     "detour": 1.5425693039604462,
-    "crossings": 23,
+    "crossings": 52,
     "through": 0
    }
   },
@@ -3342,7 +3342,7 @@
     "onWays": 8,
     "ink": 8892.497039994012,
     "detour": 1.293220439881776,
-    "crossings": 32,
+    "crossings": 61,
     "through": 0
    },
    "direct": {
@@ -3351,7 +3351,7 @@
     "onWays": 8,
     "ink": 8892.497039994012,
     "detour": 1.293220439881776,
-    "crossings": 32,
+    "crossings": 61,
     "through": 0
    }
   },
@@ -3368,7 +3368,7 @@
     "onWays": 10,
     "ink": 8613.75314909529,
     "detour": 1.4194179594647252,
-    "crossings": 22,
+    "crossings": 51,
     "through": 0
    },
    "direct": {
@@ -3377,7 +3377,7 @@
     "onWays": 10,
     "ink": 8613.75314909529,
     "detour": 1.4194179594647252,
-    "crossings": 22,
+    "crossings": 51,
     "through": 0
    }
   },
@@ -3394,7 +3394,7 @@
     "onWays": 13,
     "ink": 9367.82469179373,
     "detour": 1.410286596507917,
-    "crossings": 31,
+    "crossings": 61,
     "through": 0
    },
    "direct": {
@@ -3403,7 +3403,7 @@
     "onWays": 13,
     "ink": 9790.47480200472,
     "detour": 1.456712189194374,
-    "crossings": 30,
+    "crossings": 63,
     "through": 0
    }
   },
@@ -3420,7 +3420,7 @@
     "onWays": 13,
     "ink": 10269.281156283581,
     "detour": 1.560551610811145,
-    "crossings": 28,
+    "crossings": 65,
     "through": 0
    },
    "direct": {
@@ -3429,7 +3429,7 @@
     "onWays": 13,
     "ink": 10269.281156283581,
     "detour": 1.560551610811145,
-    "crossings": 28,
+    "crossings": 65,
     "through": 0
    }
   },
@@ -3446,7 +3446,7 @@
     "onWays": 0,
     "ink": 6697.040899287799,
     "detour": 2.6827802270228367,
-    "crossings": 0,
+    "crossings": 2,
     "through": 0
    },
    "direct": {
@@ -3455,7 +3455,7 @@
     "onWays": 6,
     "ink": 6328.985069829019,
     "detour": 2.937614506453007,
-    "crossings": 0,
+    "crossings": 1,
     "through": 0
    }
   },
@@ -3472,7 +3472,7 @@
     "onWays": 6,
     "ink": 6328.985069829019,
     "detour": 2.937614506453007,
-    "crossings": 0,
+    "crossings": 1,
     "through": 0
    },
    "direct": {
@@ -3481,7 +3481,7 @@
     "onWays": 6,
     "ink": 6328.985069829019,
     "detour": 2.937614506453007,
-    "crossings": 0,
+    "crossings": 1,
     "through": 0
    }
   },
@@ -3498,7 +3498,7 @@
     "onWays": 0,
     "ink": 6337.962151274227,
     "detour": 2.4831286071843994,
-    "crossings": 2,
+    "crossings": 5,
     "through": 0
    },
    "direct": {
@@ -3524,7 +3524,7 @@
     "onWays": 2,
     "ink": 5712.378894783698,
     "detour": 2.591958245099591,
-    "crossings": 0,
+    "crossings": 1,
     "through": 0
    },
    "direct": {
@@ -3550,7 +3550,7 @@
     "onWays": 0,
     "ink": 7181.969393087009,
     "detour": 2.581764092481516,
-    "crossings": 2,
+    "crossings": 4,
     "through": 0
    },
    "direct": {
@@ -3559,7 +3559,7 @@
     "onWays": 7,
     "ink": 5573.564438000395,
     "detour": 2.9191453573544237,
-    "crossings": 1,
+    "crossings": 3,
     "through": 0
    }
   },
@@ -3576,7 +3576,7 @@
     "onWays": 7,
     "ink": 5547.158928695591,
     "detour": 3.113978534815759,
-    "crossings": 0,
+    "crossings": 2,
     "through": 0
    },
    "direct": {
@@ -3585,7 +3585,7 @@
     "onWays": 8,
     "ink": 5581.564438000395,
     "detour": 3.2455327540863235,
-    "crossings": 0,
+    "crossings": 2,
     "through": 0
    }
   },
@@ -3654,7 +3654,7 @@
     "onWays": 0,
     "ink": 19501.439401542128,
     "detour": 6.406827103445864,
-    "crossings": 5,
+    "crossings": 6,
     "through": 0
    },
    "direct": {
@@ -3663,7 +3663,7 @@
     "onWays": 4,
     "ink": 18442.64498660163,
     "detour": 7.035569956445018,
-    "crossings": 1,
+    "crossings": 6,
     "through": 0
    }
   },
@@ -3680,7 +3680,7 @@
     "onWays": 0,
     "ink": 19419.692891022518,
     "detour": 6.461931747751053,
-    "crossings": 6,
+    "crossings": 7,
     "through": 0
    },
    "direct": {
@@ -3689,7 +3689,7 @@
     "onWays": 4,
     "ink": 18878.516314201883,
     "detour": 7.77330042044806,
-    "crossings": 2,
+    "crossings": 7,
     "through": 0
    }
   },
@@ -3706,7 +3706,7 @@
     "onWays": 0,
     "ink": 16457.977424235705,
     "detour": 8.60191572853209,
-    "crossings": 3,
+    "crossings": 4,
     "through": 0
    },
    "direct": {
@@ -3715,7 +3715,7 @@
     "onWays": 7,
     "ink": 16329.314521728686,
     "detour": 8.833836072130326,
-    "crossings": 3,
+    "crossings": 8,
     "through": 0
    }
   },
@@ -3732,7 +3732,7 @@
     "onWays": 0,
     "ink": 16967.76841333834,
     "detour": 8.671207065023784,
-    "crossings": 4,
+    "crossings": 6,
     "through": 0
    },
    "direct": {
@@ -3741,7 +3741,7 @@
     "onWays": 7,
     "ink": 16164.79414089075,
     "detour": 10.225773391057798,
-    "crossings": 3,
+    "crossings": 7,
     "through": 0
    }
   },
@@ -3758,7 +3758,7 @@
     "onWays": 12,
     "ink": 4817.032415600029,
     "detour": 1.4741232568877134,
-    "crossings": 3,
+    "crossings": 9,
     "through": 0
    },
    "direct": {
@@ -3767,7 +3767,7 @@
     "onWays": 12,
     "ink": 5036.6368963200575,
     "detour": 1.5427496571127224,
-    "crossings": 5,
+    "crossings": 9,
     "through": 0
    }
   },
@@ -3784,7 +3784,7 @@
     "onWays": 12,
     "ink": 5036.6368963200575,
     "detour": 1.5427496571127224,
-    "crossings": 5,
+    "crossings": 9,
     "through": 0
    },
    "direct": {
@@ -3793,7 +3793,7 @@
     "onWays": 12,
     "ink": 5036.6368963200575,
     "detour": 1.5427496571127224,
-    "crossings": 5,
+    "crossings": 9,
     "through": 0
    }
   },
@@ -3810,7 +3810,7 @@
     "onWays": 9,
     "ink": 3905.5971482960977,
     "detour": 1.474767287161862,
-    "crossings": 0,
+    "crossings": 6,
     "through": 0
    },
    "direct": {
@@ -3819,7 +3819,7 @@
     "onWays": 9,
     "ink": 3905.5971482960977,
     "detour": 1.474767287161862,
-    "crossings": 0,
+    "crossings": 6,
     "through": 0
    }
   },
@@ -3836,7 +3836,7 @@
     "onWays": 9,
     "ink": 3905.5971482960977,
     "detour": 1.474767287161862,
-    "crossings": 0,
+    "crossings": 6,
     "through": 0
    },
    "direct": {
@@ -3845,7 +3845,7 @@
     "onWays": 9,
     "ink": 3905.5971482960977,
     "detour": 1.474767287161862,
-    "crossings": 0,
+    "crossings": 6,
     "through": 0
    }
   },
@@ -3862,7 +3862,7 @@
     "onWays": 11,
     "ink": 4818.195069030387,
     "detour": 1.4557261200450102,
-    "crossings": 4,
+    "crossings": 11,
     "through": 0
    },
    "direct": {
@@ -3871,7 +3871,7 @@
     "onWays": 11,
     "ink": 4967.71926042653,
     "detour": 1.5336033030638354,
-    "crossings": 4,
+    "crossings": 11,
     "through": 0
    }
   },
@@ -3888,7 +3888,7 @@
     "onWays": 12,
     "ink": 5145.901078608347,
     "detour": 1.6396865232140538,
-    "crossings": 4,
+    "crossings": 9,
     "through": 0
    },
    "direct": {
@@ -3897,7 +3897,7 @@
     "onWays": 12,
     "ink": 5145.901078608347,
     "detour": 1.6396865232140538,
-    "crossings": 4,
+    "crossings": 9,
     "through": 0
    }
   },
@@ -3914,7 +3914,7 @@
     "onWays": 20,
     "ink": 9126.7946271089,
     "detour": 1.4676711982312936,
-    "crossings": 36,
+    "crossings": 47,
     "through": 0
    },
    "direct": {
@@ -3923,7 +3923,7 @@
     "onWays": 22,
     "ink": 8738.843409767383,
     "detour": 1.5389532513287016,
-    "crossings": 35,
+    "crossings": 45,
     "through": 0
    }
   },
@@ -3940,7 +3940,7 @@
     "onWays": 23,
     "ink": 8777.28013518463,
     "detour": 1.5800770721935358,
-    "crossings": 31,
+    "crossings": 39,
     "through": 0
    },
    "direct": {
@@ -3949,7 +3949,7 @@
     "onWays": 23,
     "ink": 8777.28013518463,
     "detour": 1.5800770721935358,
-    "crossings": 31,
+    "crossings": 39,
     "through": 0
    }
   },
@@ -3966,7 +3966,7 @@
     "onWays": 20,
     "ink": 8370.517480250397,
     "detour": 1.5417320666559091,
-    "crossings": 17,
+    "crossings": 22,
     "through": 0
    },
    "direct": {
@@ -3975,7 +3975,7 @@
     "onWays": 22,
     "ink": 8068.385171329035,
     "detour": 1.6101285899424373,
-    "crossings": 11,
+    "crossings": 14,
     "through": 0
    }
   },
@@ -3992,7 +3992,7 @@
     "onWays": 22,
     "ink": 8295.696205129176,
     "detour": 1.6519746953938843,
-    "crossings": 10,
+    "crossings": 13,
     "through": 0
    },
    "direct": {
@@ -4001,7 +4001,7 @@
     "onWays": 22,
     "ink": 8295.696205129176,
     "detour": 1.6519746953938843,
-    "crossings": 10,
+    "crossings": 13,
     "through": 0
    }
   },
@@ -4018,7 +4018,7 @@
     "onWays": 21,
     "ink": 8607.14784184911,
     "detour": 1.5226220894570524,
-    "crossings": 26,
+    "crossings": 33,
     "through": 0
    },
    "direct": {
@@ -4027,7 +4027,7 @@
     "onWays": 22,
     "ink": 8325.99325480082,
     "detour": 1.5552425708607092,
-    "crossings": 22,
+    "crossings": 27,
     "through": 0
    }
   },
@@ -4044,7 +4044,7 @@
     "onWays": 24,
     "ink": 8222.665999094446,
     "detour": 1.6574513806844713,
-    "crossings": 17,
+    "crossings": 21,
     "through": 0
    },
    "direct": {
@@ -4053,7 +4053,7 @@
     "onWays": 24,
     "ink": 8222.665999094446,
     "detour": 1.6574513806844713,
-    "crossings": 17,
+    "crossings": 21,
     "through": 0
    }
   },
@@ -4070,7 +4070,7 @@
     "onWays": 0,
     "ink": 9679.003968794239,
     "detour": 2.833496844235185,
-    "crossings": 5,
+    "crossings": 7,
     "through": 0
    },
    "direct": {
@@ -4079,7 +4079,7 @@
     "onWays": 0,
     "ink": 9828.365174428076,
     "detour": 3.1563796716930486,
-    "crossings": 9,
+    "crossings": 14,
     "through": 0
    }
   },
@@ -4096,7 +4096,7 @@
     "onWays": 0,
     "ink": 9862.783503277411,
     "detour": 2.921394012739478,
-    "crossings": 5,
+    "crossings": 8,
     "through": 0
    },
    "direct": {
@@ -4105,7 +4105,7 @@
     "onWays": 0,
     "ink": 9828.365174428076,
     "detour": 3.1563796716930486,
-    "crossings": 9,
+    "crossings": 14,
     "through": 0
    }
   },
@@ -4131,7 +4131,7 @@
     "onWays": 3,
     "ink": 7371.150834441668,
     "detour": 3.560629870559765,
-    "crossings": 2,
+    "crossings": 3,
     "through": 0
    }
   },
@@ -4148,7 +4148,7 @@
     "onWays": 3,
     "ink": 7371.150834441668,
     "detour": 3.560629870559765,
-    "crossings": 2,
+    "crossings": 3,
     "through": 0
    },
    "direct": {
@@ -4157,7 +4157,7 @@
     "onWays": 3,
     "ink": 7371.150834441668,
     "detour": 3.560629870559765,
-    "crossings": 2,
+    "crossings": 3,
     "through": 0
    }
   },
@@ -4174,7 +4174,7 @@
     "onWays": 0,
     "ink": 9705.646121981206,
     "detour": 4.153058080121577,
-    "crossings": 3,
+    "crossings": 4,
     "through": 0
    },
    "direct": {
@@ -4183,7 +4183,7 @@
     "onWays": 0,
     "ink": 10515.224390081412,
     "detour": 4.710526805057598,
-    "crossings": 8,
+    "crossings": 17,
     "through": 0
    }
   },
@@ -4200,7 +4200,7 @@
     "onWays": 0,
     "ink": 9705.646121981206,
     "detour": 4.153058080121577,
-    "crossings": 3,
+    "crossings": 4,
     "through": 0
    },
    "direct": {
@@ -4209,7 +4209,7 @@
     "onWays": 0,
     "ink": 10515.224390081412,
     "detour": 4.710526805057598,
-    "crossings": 8,
+    "crossings": 17,
     "through": 0
    }
   },
@@ -4226,7 +4226,7 @@
     "onWays": 0,
     "ink": 6405.15492655876,
     "detour": 4.17483168437017,
-    "crossings": 14,
+    "crossings": 17,
     "through": 0
    },
    "direct": {
@@ -4235,7 +4235,7 @@
     "onWays": 0,
     "ink": 6658.279067456613,
     "detour": 4.406070452736537,
-    "crossings": 21,
+    "crossings": 23,
     "through": 0
    }
   },
@@ -4252,7 +4252,7 @@
     "onWays": 0,
     "ink": 6744.832677702746,
     "detour": 4.470952732735095,
-    "crossings": 22,
+    "crossings": 25,
     "through": 0
    },
    "direct": {
@@ -4261,7 +4261,7 @@
     "onWays": 0,
     "ink": 7347.3248751957635,
     "detour": 5.532317419494986,
-    "crossings": 25,
+    "crossings": 26,
     "through": 0
    }
   },
@@ -4278,7 +4278,7 @@
     "onWays": 0,
     "ink": 6138.246438450098,
     "detour": 2.877373249305662,
-    "crossings": 11,
+    "crossings": 15,
     "through": 0
    },
    "direct": {
@@ -4287,7 +4287,7 @@
     "onWays": 8,
     "ink": 5441.8781397569555,
     "detour": 3.414472917353877,
-    "crossings": 4,
+    "crossings": 10,
     "through": 0
    }
   },
@@ -4304,7 +4304,7 @@
     "onWays": 0,
     "ink": 7021.843993248619,
     "detour": 3.090097089145428,
-    "crossings": 18,
+    "crossings": 23,
     "through": 0
    },
    "direct": {
@@ -4313,7 +4313,7 @@
     "onWays": 8,
     "ink": 5441.8781397569555,
     "detour": 3.414472917353877,
-    "crossings": 4,
+    "crossings": 10,
     "through": 0
    }
   },
@@ -4330,7 +4330,7 @@
     "onWays": 0,
     "ink": 7810.814238176812,
     "detour": 2.1182633706749487,
-    "crossings": 19,
+    "crossings": 20,
     "through": 0
    },
    "direct": {
@@ -4339,7 +4339,7 @@
     "onWays": 2,
     "ink": 8003.735025377049,
     "detour": 2.2456962820740416,
-    "crossings": 27,
+    "crossings": 30,
     "through": 0
    }
   },
@@ -4356,7 +4356,7 @@
     "onWays": 0,
     "ink": 8127.443566547149,
     "detour": 2.2158634813523252,
-    "crossings": 25,
+    "crossings": 28,
     "through": 0
    },
    "direct": {
@@ -4365,7 +4365,7 @@
     "onWays": 3,
     "ink": 8183.594989662697,
     "detour": 2.337338478319217,
-    "crossings": 33,
+    "crossings": 38,
     "through": 0
    }
   },
@@ -4382,7 +4382,7 @@
     "onWays": 6,
     "ink": 8963.654262315971,
     "detour": 1.1987880714897434,
-    "crossings": 33,
+    "crossings": 38,
     "through": 0
    },
    "direct": {
@@ -4391,7 +4391,7 @@
     "onWays": 6,
     "ink": 8963.654262315971,
     "detour": 1.1987880714897434,
-    "crossings": 33,
+    "crossings": 38,
     "through": 0
    }
   },
@@ -4408,7 +4408,7 @@
     "onWays": 8,
     "ink": 9058.059754181953,
     "detour": 1.4259557296893552,
-    "crossings": 31,
+    "crossings": 36,
     "through": 0
    },
    "direct": {
@@ -4417,7 +4417,7 @@
     "onWays": 8,
     "ink": 9058.059754181953,
     "detour": 1.4259557296893552,
-    "crossings": 31,
+    "crossings": 36,
     "through": 0
    }
   },
@@ -4434,7 +4434,7 @@
     "onWays": 11,
     "ink": 7456.136833573465,
     "detour": 1.242116964327106,
-    "crossings": 35,
+    "crossings": 40,
     "through": 0
    },
    "direct": {
@@ -4443,7 +4443,7 @@
     "onWays": 11,
     "ink": 7456.136833573465,
     "detour": 1.242116964327106,
-    "crossings": 35,
+    "crossings": 40,
     "through": 0
    }
   },
@@ -4460,7 +4460,7 @@
     "onWays": 13,
     "ink": 7283.218073648935,
     "detour": 1.341924629169874,
-    "crossings": 30,
+    "crossings": 33,
     "through": 0
    },
    "direct": {
@@ -4469,7 +4469,7 @@
     "onWays": 13,
     "ink": 7283.218073648935,
     "detour": 1.341924629169874,
-    "crossings": 30,
+    "crossings": 33,
     "through": 0
    }
   },
@@ -4486,7 +4486,7 @@
     "onWays": 9,
     "ink": 5355.340599664672,
     "detour": 1.2345111428066056,
-    "crossings": 15,
+    "crossings": 16,
     "through": 0
    },
    "direct": {
@@ -4495,7 +4495,7 @@
     "onWays": 9,
     "ink": 5355.340599664672,
     "detour": 1.2345111428066056,
-    "crossings": 15,
+    "crossings": 16,
     "through": 0
    }
   },
@@ -4512,7 +4512,7 @@
     "onWays": 11,
     "ink": 5063.714486765004,
     "detour": 1.3546024776869996,
-    "crossings": 8,
+    "crossings": 9,
     "through": 0
    },
    "direct": {
@@ -4521,7 +4521,7 @@
     "onWays": 11,
     "ink": 5063.714486765004,
     "detour": 1.3546024776869996,
-    "crossings": 8,
+    "crossings": 9,
     "through": 0
    }
   },
@@ -4559,21 +4559,21 @@
    "directBack": 0,
    "directStretch": 1.024628686526138,
    "line": {
-    "hubRoutes": 13,
+    "hubRoutes": 12,
     "ways": 3,
     "onWays": 6,
-    "ink": 6557.19822464863,
-    "detour": 1.4648924806293337,
-    "crossings": 26,
+    "ink": 6201.725640514362,
+    "detour": 1.3861309028234445,
+    "crossings": 21,
     "through": 0
    },
    "direct": {
-    "hubRoutes": 13,
+    "hubRoutes": 12,
     "ways": 3,
     "onWays": 6,
-    "ink": 6557.19822464863,
-    "detour": 1.4648924806293337,
-    "crossings": 26,
+    "ink": 6201.725640514362,
+    "detour": 1.3861309028234445,
+    "crossings": 21,
     "through": 0
    }
   },
@@ -4614,18 +4614,18 @@
     "hubRoutes": 11,
     "ways": 1,
     "onWays": 2,
-    "ink": 6494.648862976925,
-    "detour": 1.3905694549960337,
-    "crossings": 21,
+    "ink": 6369.125106539156,
+    "detour": 1.357064872894264,
+    "crossings": 18,
     "through": 0
    },
    "direct": {
     "hubRoutes": 11,
     "ways": 1,
     "onWays": 2,
-    "ink": 6494.648862976925,
-    "detour": 1.3905694549960337,
-    "crossings": 21,
+    "ink": 6369.125106539156,
+    "detour": 1.357064872894264,
+    "crossings": 18,
     "through": 0
    }
   },
@@ -4666,18 +4666,18 @@
     "hubRoutes": 6,
     "ways": 2,
     "onWays": 4,
-    "ink": 4862.321698426016,
-    "detour": 1.2367247009290647,
-    "crossings": 15,
+    "ink": 4815.1239416337685,
+    "detour": 1.2220867675961289,
+    "crossings": 14,
     "through": 0
    },
    "direct": {
     "hubRoutes": 6,
     "ways": 2,
     "onWays": 4,
-    "ink": 4862.321698426016,
-    "detour": 1.2367247009290647,
-    "crossings": 15,
+    "ink": 4815.1239416337685,
+    "detour": 1.2220867675961289,
+    "crossings": 14,
     "through": 0
    }
   },
@@ -4694,7 +4694,7 @@
     "onWays": 2,
     "ink": 5985.449191062693,
     "detour": 1.224721012400496,
-    "crossings": 8,
+    "crossings": 17,
     "through": 0
    },
    "direct": {
@@ -4703,7 +4703,7 @@
     "onWays": 2,
     "ink": 5985.449191062693,
     "detour": 1.224721012400496,
-    "crossings": 8,
+    "crossings": 17,
     "through": 0
    }
   },
@@ -4720,7 +4720,7 @@
     "onWays": 5,
     "ink": 7496.210332134449,
     "detour": 1.4953538475638113,
-    "crossings": 7,
+    "crossings": 22,
     "through": 0
    },
    "direct": {
@@ -4729,7 +4729,7 @@
     "onWays": 5,
     "ink": 7496.210332134449,
     "detour": 1.4953538475638113,
-    "crossings": 7,
+    "crossings": 22,
     "through": 0
    }
   },
@@ -4746,7 +4746,7 @@
     "onWays": 5,
     "ink": 4294.016037493205,
     "detour": 1.174139765843416,
-    "crossings": 5,
+    "crossings": 11,
     "through": 0
    },
    "direct": {
@@ -4755,7 +4755,7 @@
     "onWays": 5,
     "ink": 4294.016037493205,
     "detour": 1.174139765843416,
-    "crossings": 5,
+    "crossings": 11,
     "through": 0
    }
   },
@@ -4772,7 +4772,7 @@
     "onWays": 5,
     "ink": 5481.777178564959,
     "detour": 1.408849800582687,
-    "crossings": 5,
+    "crossings": 10,
     "through": 0
    },
    "direct": {
@@ -4781,7 +4781,7 @@
     "onWays": 5,
     "ink": 5481.777178564959,
     "detour": 1.408849800582687,
-    "crossings": 5,
+    "crossings": 10,
     "through": 0
    }
   },
@@ -4798,7 +4798,7 @@
     "onWays": 5,
     "ink": 6960.493755349703,
     "detour": 1.2357780319067153,
-    "crossings": 8,
+    "crossings": 25,
     "through": 0
    },
    "direct": {
@@ -4807,7 +4807,7 @@
     "onWays": 7,
     "ink": 6965.493755349704,
     "detour": 1.2823250020585755,
-    "crossings": 8,
+    "crossings": 26,
     "through": 0
    }
   },
@@ -4824,7 +4824,7 @@
     "onWays": 11,
     "ink": 7920.538319636713,
     "detour": 1.5482126782242651,
-    "crossings": 5,
+    "crossings": 21,
     "through": 0
    },
    "direct": {
@@ -4833,7 +4833,475 @@
     "onWays": 11,
     "ink": 7920.538319636713,
     "detour": 1.5482126782242651,
+    "crossings": 21,
+    "through": 0
+   }
+  },
+  {
+   "board": "nested/0",
+   "router": "sections",
+   "edges": 19,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 2,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 2961.5529542303934,
+    "detour": 1.077022379643762,
+    "crossings": 8,
+    "through": 8
+   },
+   "direct": {
+    "hubRoutes": 2,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 2961.5529542303934,
+    "detour": 1.077022379643762,
+    "crossings": 8,
+    "through": 8
+   }
+  },
+  {
+   "board": "nested/0",
+   "router": "sections-tree",
+   "edges": 19,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 9,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5005.481678418243,
+    "detour": 1.9085129659605788,
+    "crossings": 16,
+    "through": 8
+   },
+   "direct": {
+    "hubRoutes": 9,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5005.481678418243,
+    "detour": 1.9085129659605788,
+    "crossings": 16,
+    "through": 8
+   }
+  },
+  {
+   "board": "nested/1",
+   "router": "sections",
+   "edges": 17,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 2100.2083032601304,
+    "detour": 1.0400071533332216,
     "crossings": 5,
+    "through": 3
+   },
+   "direct": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 2100.2083032601304,
+    "detour": 1.0400071533332216,
+    "crossings": 5,
+    "through": 3
+   }
+  },
+  {
+   "board": "nested/1",
+   "router": "sections-tree",
+   "edges": 17,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 5,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 3214.2957942415665,
+    "detour": 1.4131146340232252,
+    "crossings": 6,
+    "through": 3
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 3214.2957942415665,
+    "detour": 1.4131146340232252,
+    "crossings": 6,
+    "through": 3
+   }
+  },
+  {
+   "board": "nested/2",
+   "router": "sections",
+   "edges": 21,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 3848.1773767251807,
+    "detour": 1.034452137304994,
+    "crossings": 16,
+    "through": 13
+   },
+   "direct": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 3848.1773767251807,
+    "detour": 1.034452137304994,
+    "crossings": 16,
+    "through": 13
+   }
+  },
+  {
+   "board": "nested/2",
+   "router": "sections-tree",
+   "edges": 21,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 12,
+    "ways": 1,
+    "onWays": 3,
+    "ink": 6808.771042308484,
+    "detour": 1.9431313260829204,
+    "crossings": 24,
+    "through": 11
+   },
+   "direct": {
+    "hubRoutes": 12,
+    "ways": 1,
+    "onWays": 3,
+    "ink": 6808.771042308484,
+    "detour": 1.9431313260829204,
+    "crossings": 24,
+    "through": 11
+   }
+  },
+  {
+   "board": "tree/0",
+   "router": "sections",
+   "edges": 4,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 265.0011102064764,
+    "detour": 1.000000656907058,
+    "crossings": 0,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 265.0011102064764,
+    "detour": 1.000000656907058,
+    "crossings": 0,
+    "through": 0
+   }
+  },
+  {
+   "board": "tree/0",
+   "router": "sections-tree",
+   "edges": 4,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 265.0011102064764,
+    "detour": 1.000000656907058,
+    "crossings": 0,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 265.0011102064764,
+    "detour": 1.000000656907058,
+    "crossings": 0,
+    "through": 0
+   }
+  },
+  {
+   "board": "tree/1",
+   "router": "sections",
+   "edges": 32,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0132776893284645,
+   "line": {
+    "hubRoutes": 5,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 5822.55542689278,
+    "detour": 1.0493242937182663,
+    "crossings": 16,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 5822.55542689278,
+    "detour": 1.0493242937182663,
+    "crossings": 16,
+    "through": 0
+   }
+  },
+  {
+   "board": "tree/1",
+   "router": "sections-tree",
+   "edges": 32,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0132776893284645,
+   "line": {
+    "hubRoutes": 10,
+    "ways": 3,
+    "onWays": 4,
+    "ink": 6308.592993298897,
+    "detour": 1.3265642421976294,
+    "crossings": 16,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 10,
+    "ways": 3,
+    "onWays": 4,
+    "ink": 6308.592993298897,
+    "detour": 1.3265642421976294,
+    "crossings": 16,
+    "through": 0
+   }
+  },
+  {
+   "board": "tree/2",
+   "router": "sections",
+   "edges": 40,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.015404719414683,
+   "line": {
+    "hubRoutes": 6,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7820.43716562173,
+    "detour": 1.067365575975797,
+    "crossings": 33,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7820.43716562173,
+    "detour": 1.067365575975797,
+    "crossings": 33,
+    "through": 0
+   }
+  },
+  {
+   "board": "tree/2",
+   "router": "sections-tree",
+   "edges": 40,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.015404719414683,
+   "line": {
+    "hubRoutes": 14,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 8842.692972100956,
+    "detour": 1.4551702371536046,
+    "crossings": 32,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 14,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 8842.692972100956,
+    "detour": 1.4551702371536046,
+    "crossings": 32,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/0",
+   "router": "sections",
+   "edges": 49,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0040194159696403,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4340.355038659187,
+    "detour": 1.0953891793736306,
+    "crossings": 0,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4506.3615563531675,
+    "detour": 1.1535870146641034,
+    "crossings": 0,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/0",
+   "router": "sections-tree",
+   "edges": 49,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0040194159696403,
+   "line": {
+    "hubRoutes": 10,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5213.8938091937935,
+    "detour": 1.3314953995668326,
+    "crossings": 9,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 10,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5213.8938091937935,
+    "detour": 1.3314953995668326,
+    "crossings": 9,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/1",
+   "router": "sections",
+   "edges": 51,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.004488453161493,
+   "line": {
+    "hubRoutes": 5,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4323.4351553581755,
+    "detour": 1.0908300059337572,
+    "crossings": 6,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4323.4351553581755,
+    "detour": 1.0908300059337572,
+    "crossings": 6,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/1",
+   "router": "sections-tree",
+   "edges": 51,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.004488453161493,
+   "line": {
+    "hubRoutes": 13,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5740.33651738808,
+    "detour": 1.4185844331410393,
+    "crossings": 19,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 13,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5740.33651738808,
+    "detour": 1.4185844331410393,
+    "crossings": 19,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/2",
+   "router": "sections",
+   "edges": 49,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0072722225619788,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4527.189556509759,
+    "detour": 1.0874657399989323,
+    "crossings": 4,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4604.843133505991,
+    "detour": 1.1144192337911123,
+    "crossings": 6,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/2",
+   "router": "sections-tree",
+   "edges": 49,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0072722225619788,
+   "line": {
+    "hubRoutes": 9,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5424.012359848422,
+    "detour": 1.2626437752877349,
+    "crossings": 11,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 9,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5424.012359848422,
+    "detour": 1.2626437752877349,
+    "crossings": 11,
     "through": 0
    }
   }

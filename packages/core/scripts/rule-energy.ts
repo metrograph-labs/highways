@@ -70,7 +70,7 @@ interface Row {
   keptRoutes: number;
   passBack: number;
   fixBack: number;
-  /** The routes that the guard `routes` sent back, its counts of the board, and the largest number of moved routes on one board before the guard. */
+  /** The routes that the guard `routes` sent back, its counts of the board, and the most moved routes on one board before the guard. */
   sentBack: number;
   counts: number;
   worstMoved: number;

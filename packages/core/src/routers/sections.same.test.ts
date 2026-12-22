@@ -37,9 +37,10 @@ const DIGESTS: Readonly<Record<string, string>> = {
 /**
  * The digests of the boards where the margin of 20 closes a gap that exists (PLUG-OUT-BLOCKED).
  * The routes through boxes go from 19 to 0, 66 to 0 and 5 to 0. The level links read the routes, so they change too.
+ * On `case-dense-groups`, the level links also read the pad of a box in the next bucket. So this digest holds both changes.
  */
 const LADDER_DIGESTS: Readonly<Record<string, string>> = {
-  "case-dense-groups/site": "f5cdb1e911ece4b0406e2b99c0fdbea5d842c43c61a776056c758564aef84b0b",
+  "case-dense-groups/site": "de73748ff75ab5ed194d0e75415a85b6d8d9afd437b6f383198ce63a2b655eaf",
   "case-many-groups/site": "ad3cc6391a9d0f9bbee939f6fed83677742138403b9e2aa1c6fb9b23273e7963",
   "small-clustered/site": "e401ccbe32944924ab7aa78a67530dad33de71d69ea2df167b89a9a4629dd805",
 };

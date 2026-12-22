@@ -136,7 +136,7 @@ export interface MarkedRoute {
   readonly segmentLength: number;
   /** This value is true when the segment starts or ends at a plug of the route. */
   readonly atPlug: boolean;
-  /** This value is true when the segment has two free ends: then it is a piece between two hubs or a free point, and no plug limits its ends. */
+  /** This value is true when the segment has two free ends. Then it is a piece between two hubs or a free point, and no plug limits its ends. */
   readonly betweenHubs: boolean;
   readonly ladder: readonly LadderStep[];
 }

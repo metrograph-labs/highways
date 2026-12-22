@@ -72,7 +72,7 @@ export const CONTROL_PARTNERS: Readonly<Record<(typeof CONTROLS)[number], Readon
  */
 export const THROUGH_PARTNERS = ["route.clearance.tight", "route.length"] as const;
 
-/** The two forms of the walker. `border-walk` keeps to the sides of the boxes, and `border-walk-short` takes the shortest way over their corners, so it is the harder test of a real router. */
+/** The two forms of the walker. `border-walk` keeps to the sides of the boxes. `border-walk-short` takes the shortest way over their corners, so it is the harder test of a real router. */
 const WALKERS: readonly Router[] = [borderWalkRouter({ name: "border-walk" }), borderWalkRouter({ name: "border-walk-short", leave: 1 })];
 
 /** This function gives the router of a name of `RACE`. */
@@ -160,7 +160,7 @@ function throughByFamily({ families, values }: BoardValues): Record<string, Reco
   return out;
 }
 
-/** The values of `route.through` and of its partners for one router on one family: the sums of the first and the last, and the median of the share. */
+/** The values of `route.through` and of its partners for one router on one family. The first and the last are sums, and the share is a median. */
 export interface FamilyPartners {
   readonly through: number;
   readonly tight: number;

@@ -12,7 +12,7 @@ import { packEdges, readArm, SIDE, type ShapeRead } from "./true-shape-rows.ts";
 export const OUTLINE_PACKS = ["loose", "diamonds", "ellipses", "rings"] as const;
 export type OutlinePack = (typeof OUTLINE_PACKS)[number];
 
-/** The number of frames of the pack `rings`, the side of a frame, the width of its wall, and the side of a box in it. */
+/** The sizes of the pack `rings`. They are the count of frames, the side of a frame, the width of its wall and the side of a box. */
 const [RINGS, OUTER, WALL, INNER] = [16, 240, 20, 30] as const;
 
 /** This function makes a pack of slim shapes in rows. Each second row has a shift of half a step, so its shapes stand in the gaps of the row above. */
@@ -30,7 +30,7 @@ function slimPack(seed: number, rowStep: number, shapeOf: (w: number, h: number,
   return { nodes, edges: packEdges(random) };
 }
 
-/** This function makes the pack of frames. The edges join the 5 boxes in one hole, each with each, so no edge has to go through a frame. */
+/** This function makes the pack of frames. The edges join the 5 boxes in one hole, each with each, so no edge must go through a frame. */
 function ringPack(seed: number): Graph {
   const random = rng(seed);
   const nodes: Node[] = [];

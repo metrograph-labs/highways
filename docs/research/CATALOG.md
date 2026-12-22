@@ -875,7 +875,9 @@ The labels against `shared` are the labels of `corners` against `shared`, except
 | Ambiguity of the bundles, median | 0 | 0.458 | 0 of 10 |
 | Shared length (B11), median | 0.039 | 0.887 | 0 of 10 |
 
-- The gain on crossings is not only overlap: the partner `route.crossings.pairs` also falls, by 18%.
+- The partner `route.crossings.pairs` also falls in this screen, by 18%.
+- The screen is older than the rule of the shared runs. The old count missed most of the crossings that lie in a seam.
+- With that rule and the routes of today, the ten boards have 1830 crossings for `seams` and 2189 for `corners`. The gain is 16%, and the pairs are 2202 and 2206.
 - Both limits of B11 break on 10 of 10 boards. The largest rise is 0.884 of the share and 7 routes of the peak.
 - So `seams` stays opt-in, for a board with boxes that touch. No default uses it.
 - The screen has no time that counts. A time needs a run of the workflow `Screen` in CI. The router stays on `UNSCREENED_STRATEGIES` until its note can give that time.

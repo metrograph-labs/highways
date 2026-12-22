@@ -30,9 +30,9 @@
   {
     "date": "2026-12-22",
     "core": "0.20.0",
-    "cells": 144270,
-    "fitted": 1077,
-    "value": 0.007465169473903098,
-    "reason": "Nine operators from the catalog have a key, and no fit reads them yet."
+    "cells": 193285,
+    "fitted": 1085,
+    "value": 0.0056134723336006415,
+    "reason": "The space has many new cells: opt-in routers, curves, grouping rules, plans, catalog operators and options. The drawn sweeps fit 8 more cells, and no fit reads the other new cells."
   }
 ]

@@ -179,7 +179,7 @@ export interface GuardedB1 {
 }
 
 /**
- * This function gives the guarded B1 of records. A run passes the guard when its B3 q95 is at most the B3 q95 of the baseline on the same input, or at most `floor`.
+ * This function gives the guarded B1 of records. A run passes the guard when its B3 q95 is at most that of the baseline on the same input, or at most `floor`.
  * A difference of `RECORD_EPS` or less is a tie, so it passes. With `hard`, each hard count of the run must also be at most the count of the baseline.
  * A run that does not pass falls back to the baseline: its ratio is 1. An input where the baseline has a B1 of 0 has no ratio.
  */

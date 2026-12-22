@@ -130,6 +130,8 @@ export interface GuardVerdict {
 
 /** The measure of the count of the shared ways of a result. */
 const RUNS = "route.bundle.runs";
+/** The measure B1. Each record of a bundled result has it, also a record with no shared way. */
+const SAVED = "route.bundle.ink-saved";
 
 /** This function gives the breadth of a verdict from its families, with the rule of `docs/VERDICT.md` of the contract. */
 function breadthOf(v: VerdictResult): Breadth {
@@ -163,13 +165,15 @@ export interface BaseWays {
 
 /**
  * This function gives the shared ways of the strategy `base` over its records, from the measure `route.bundle.runs` (B8).
- * It gives `undefined` when no record of the base has the measure.
+ * A result without a shared way has no value of B8, but it has the value of B1 (`route.bundle.ink-saved`). Such a record counts as 0 ways.
+ * It gives `undefined` when no record of the base has one of the two measures.
  */
 export function baseWays(records: readonly LayoutRecord[], base: string): BaseWays | undefined {
   const families: Record<string, number> = {};
   let [ways, boards, of] = [0, 0, 0];
   for (const r of records) {
-    const runs = r.strategy === base ? r.measures[RUNS] : undefined;
+    if (r.strategy !== base) continue;
+    const runs = r.measures[RUNS] ?? (r.measures[SAVED] === undefined ? undefined : 0);
     if (runs === undefined) continue;
     const family = familyOfRecord(r);
     families[family] = (families[family] ?? 0) + runs;

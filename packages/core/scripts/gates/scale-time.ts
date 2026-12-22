@@ -12,7 +12,7 @@ export const SCALE_MARGIN = Math.log(1.05);
 /**
  * This function gives the records of a list in turn: one with the arm `a` first, then one with the arm `b` first.
  * The arms of the screen rotate, so one order has 2 of 3 rounds. The verdict takes the first records of a list and pairs equal orders.
- * Without this step, the first records never have the same orders as those of the A/A arm, and no count of rounds gives a read.
+ * Without this step, the first records do not have the orders of the A/A arm. Then no count of rounds gives a read.
  */
 export function inTurn(records: readonly PairedTime[]): PairedTime[] {
   const [a, b] = [records.filter((r) => r.first === "a"), records.filter((r) => r.first !== "a")];

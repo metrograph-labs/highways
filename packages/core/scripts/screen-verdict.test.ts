@@ -70,6 +70,11 @@ describe("baseWays", () => {
     expect(baseWaysLine("shared", ways)).toBe("The base `shared` has 3 shared ways, on 1 of 3 boards. It has none on 1 of 2 families.");
   });
 
+  it("counts a record with B1 and no B8 as a board with no shared way", () => {
+    const none = { strategy: "shared", input: "v/plain/s0", measures: { "route.bundle.ink-saved": 0 } } as unknown as LayoutRecord;
+    expect(baseWays([record("shared", "v/keyed/s0", 3), none], "shared")).toEqual({ ways: 3, boards: 1, of: 2, families: { keyed: 3, plain: 0 } });
+  });
+
   it("gives no read when no record of the base has the measure", () => {
     expect(baseWays([record("shared", "v/plain/s0"), record("trunks", "v/plain/s0", 2)], "shared")).toBeUndefined();
   });

@@ -341,6 +341,8 @@ A claim on `route.through` on a family needs a win over a walker on that family,
 - **The target on `packed-grid`.** On the new seeds 3 to 23, with 2,784 links, `seams` reads 0 through at a length of 859,220.33. `border-walk-short` reads the same length. `corners` reads 663,901.35, so the ratio is 1.2942. The seen seeds 0 to 2 read 1.3176, and they carry no claim.
 - **`seams` has no through win on `packed-grid`.** A read by hand on seeds 0 and 1 gives the same bytes for `seams` and `border-walk-short` on each route, with `packages/core/scripts/_walk-equal.ts`. So on that family the real router is the control. This read is local, and only the sum of lengths comes from the record.
 - **The 4 of `sections-site`.** `sections-site` reads 296, and 4 of them are off `packed-grid`: 2 on `thin-bars` and 2 on `comb`. Each step of the ladder finds no way, so the router draws a straight piece through the box. These are real faults. The item SITE-LADDER-END holds them.
+- **The read of 93 boards.** The record of 2026-12-22 also has the families `nested`, `tree` and `geometric`. The routers read 246 on `packed-grid`, because more routes go around the board. The 4 of `sections-site` are gone.
+- **The family `nested`.** Here a box can hold other boxes. Each walker reads 21, `corners` reads 0, and `shared` reads 25. So the floor of 0 does not apply to this family.
 - **A long way in narrow rooms.** On `maze`, `comb`, `spiral`, `rings` and `walled-level`, a walk with no clearance reads 0.32 to 0.54 of the length of `corners`. So the length of `corners` on these families is partly the price of its clearance. The item MAZE-WAYS reads the ways on `maze`.
 
 ### The exact forms of MEAS3A

@@ -1,32 +1,32 @@
 {
  "schema": "space-size/1",
  "space": "highways",
- "digest": "4a5104ce7bb0c19fddf50941f327d4a4fa90d0f5703e9998f4cfc8ffe7ce7d00",
+ "digest": "89359d113c5286b20358d85c4321df46dfdfb94e92c08d9e5dbb374c781ead34",
  "levels": 3,
  "stages": [
   {
    "name": "grouping",
    "optional": true,
    "options": 8,
-   "params": 33
+   "params": 34
   },
   {
    "name": "plugs",
    "optional": true,
-   "options": 10,
-   "params": 23
+   "options": 11,
+   "params": 28
   },
   {
    "name": "routing",
    "optional": false,
-   "options": 67,
-   "params": 481
+   "options": 84,
+   "params": 587
   },
   {
    "name": "gate",
    "optional": true,
-   "options": 5,
-   "params": 8
+   "options": 6,
+   "params": 18
   },
   {
    "name": "lane-order",
@@ -53,12 +53,12 @@
    "params": 2
   }
  ],
- "constraints": 360,
- "base": "3045481711706",
- "meta": "0",
+ "constraints": 473,
+ "base": "89808228136184",
+ "meta": "6",
  "seconds": 0,
  "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
- "date": "2026-12-22T03:39:43.807Z",
+ "date": "2026-12-22T05:31:45.745Z",
  "run": null,
  "commit": null
 }

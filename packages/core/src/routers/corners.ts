@@ -165,7 +165,7 @@ function plugsByEdge(list: readonly PlugPair[]): Map<string, PlugPair[]> {
   return out;
 }
 
-/** The way of the edge `e` from the plug `ps` of `s` to the plug `pt` of `t`, with the rules of the options for the plugs. */
+/** The way of the edge `e` from the plug `ps` of `s` to the plug `pt` of `t`. The options give the rules for the plugs. */
 type WayOf = (ways: WayFinder, e: Edge, s: Node, t: Node, ps: Plug, pt: Plug) => Point[];
 
 /** The ends of an edge between frames, and the top node that holds each end. An end at the top level is its own top node. */

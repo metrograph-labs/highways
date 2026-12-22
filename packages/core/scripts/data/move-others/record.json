@@ -222,24 +222,24 @@
   {
    "router": "repel",
    "others": {
-    "mean": 0.10725,
-    "sd": 0.011638
+    "mean": 0.107559,
+    "sd": 0.011684
    },
    "othersClustered": {
-    "mean": 0.122814,
-    "sd": 0.003803
+    "mean": 0.121935,
+    "sd": 0.004308
    },
    "own": {
-    "mean": 1.387682,
-    "sd": 0.107545
+    "mean": 1.394179,
+    "sd": 0.112402
    },
    "spillClustered": {
-    "mean": 0.151568,
-    "sd": 0.011601
+    "mean": 0.151024,
+    "sd": 0.012349
    },
    "gain": {
-    "mean": 6.87997,
-    "sd": 0.69888
+    "mean": 6.883008,
+    "sd": 0.692513
    },
    "still": 0.131667
   },
@@ -295,31 +295,31 @@
  "parts": [
   {
    "router": "shared",
-   "painted": 243934,
-   "pairs": 467832,
-   "repeats": 13828,
+   "painted": 261046,
+   "pairs": 467808,
+   "repeats": 13832,
    "backup": 0
   },
   {
    "router": "repel",
-   "painted": 425717,
-   "pairs": 435588,
-   "repeats": 19969,
-   "backup": 113766
+   "painted": 426174,
+   "pairs": 435616,
+   "repeats": 19958,
+   "backup": 113501
   },
   {
    "router": "springs",
-   "painted": 756509,
-   "pairs": 765643,
-   "repeats": 310101,
+   "painted": 756466,
+   "pairs": 765619,
+   "repeats": 310087,
    "backup": 689
   },
   {
    "router": "nudge",
-   "painted": 307786,
-   "pairs": 493652,
-   "repeats": 28553,
-   "backup": 333057
+   "painted": 317621,
+   "pairs": 493606,
+   "repeats": 28539,
+   "backup": 333328
   }
  ],
  "slice": {
@@ -616,7 +616,7 @@
   "parts": [
    {
     "router": "shared",
-    "painted": 1325,
+    "painted": 1401,
     "pairs": 2964,
     "repeats": 73,
     "backup": 0
@@ -637,7 +637,7 @@
    },
    {
     "router": "nudge",
-    "painted": 1737,
+    "painted": 1767,
     "pairs": 3064,
     "repeats": 139,
     "backup": 2258

@@ -74,7 +74,7 @@ function run(graph: Graph, evaluations: number, full = true): { ms: number; coun
 
 const hashOf = (text: string): string => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
-/** The record of one input of gate (c). The hash of `full` and of `kept` covers the score bits, the routes and the runs of each plan, the work and the plan of the result. */
+/** The record of one input of gate (c). The hash of `full` and of `kept` covers the score bits, the routes and the runs of each plan. It also covers the work and the plan of the result. */
 interface KeptRecord {
   input: string;
   edges: number;

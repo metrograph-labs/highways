@@ -290,7 +290,7 @@ export function paintedCrossings(
   return runs.visit(visit, cross);
 }
 
-/** This function gives the contact of two segments on the grid `EPS`: a shared end (`vertex`), an end of one on the other (`touch`), or none. */
+/** This function gives the contact of two segments on the grid `EPS`. The contact is a shared end (`vertex`), an end of one on the other (`touch`), or none. */
 export function segmentContact(a: Point, b: Point, c: Point, d: Point): "vertex" | "touch" | undefined {
   return contactOf(Float64Array.from([a, b, c, d].flatMap((p) => [Math.round(p.x * EPS_STEPS), Math.round(p.y * EPS_STEPS)])), 0, 4);
 }

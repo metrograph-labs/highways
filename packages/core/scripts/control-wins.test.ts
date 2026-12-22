@@ -29,10 +29,11 @@ describe("the record control-wins/1", () => {
     for (const name of shared) expect(controlWins(byName.get(name)!, "one-trunk"), `one-trunk on ${name}`).toBe(true);
   });
 
-  it("gives a walker 0 on route.through, and it loses a partner of that measure to corners on the whole read", () => {
-    const through = byName.get("route.through")!;
+  // On `nested`, a box can hold other boxes, and the ends of a link can lie in a box. There a walker has no free side to follow, so its count is not 0.
+  it("gives a walker 0 on route.through off the family `nested`, and it loses a partner of that measure to corners on the whole read", () => {
     for (const walker of ["border-walk", "border-walk-short"]) {
-      expect(through.sums[walker], walker).toBe(0);
+      const bought = Object.entries(saved.throughByFamily).filter(([, routers]) => routers[walker]! > 0);
+      expect(bought, walker).toEqual([["nested", expect.objectContaining({ [walker]: 21 })]]);
       expect(THROUGH_PARTNERS.some((name) => readsWorse(byName.get(name)!, walker)), `${walker} loses no partner`).toBe(true);
       expect(readsWorse(byName.get("route.clearance.tight")!, walker), walker).toBe(true);
     }

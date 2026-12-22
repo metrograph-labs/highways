@@ -122,7 +122,7 @@ export function readCrossings(segs: readonly (readonly [Point, Point])[], option
   return full(budget) ?? (reader.read === undefined ? estimate : sample());
 }
 
-/** This function gives the count of `readCrossings`, and a flag that is true for an estimate from a sample or for a count from the signs. */
+/** This function gives the count of `readCrossings`, and a flag. The flag is true for an estimate from a sample or for a count from the signs. */
 export function countCrossings(segs: readonly (readonly [Point, Point])[], options: CountCrossingsOptions = {}): [number, boolean] {
   const { crossings, method, signs } = readCrossings(segs, options);
   return [crossings, method === "sample" || signs === true];
