@@ -93,6 +93,8 @@ A port can have a `range`: an interval of its side, from 0 to 1 as `along` (PORT
 A port can have a `rowHeight`: the height of its row on the card, along the wall (PLUG-ROW-GAP). The row is centered on the plug.
 
 - `spread` and `leaders` read it. Two neighbor plugs stay as far apart as the mean of their rows, or `plugGap` when that is more.
+- `assign` reads it too. The gap of the whole wall is at least the height of its tallest row. Each row stays on the wall when the room lets it.
+- The option `plugGap` stops at 24. For taller rows, give the `rowHeight` of the ports. On boards with rows of 55, it fits as many rows as a gap of 56, or more.
 - A free plug leaves the row of a fixed plug when the wall has the room. It goes past the fixed plug when the near part of the wall has no room.
 - When the wall has too little room, the distances shrink evenly. No plug drops.
 - Two rows on two walls can overlap near a corner of the box. Then the free plugs of one of the two walls move away from the corner.
