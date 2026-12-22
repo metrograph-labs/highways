@@ -1,4 +1,4 @@
-import { frechet, inflate, type Box } from "../../geom.ts";
+import { dist, frechet, inflate, type Box } from "../../geom.ts";
 import { rng } from "../../fixtures.ts";
 import type { Edge, Graph, Node, Result } from "../../model.ts";
 import { measureStability } from "../quality.ts";
@@ -129,7 +129,7 @@ export interface MoveResponse {
 /** This function gives the distance that the box of a node moves between two graphs. It gives 0 when a graph does not have the node. */
 function boxStep(before: Graph, after: Graph, node: string): number {
   const [a, b] = [before, after].map((g) => g.nodes.find((n) => n.id === node)?.box);
-  return a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
+  return a && b ? dist(a, b) : 0;
 }
 
 /**

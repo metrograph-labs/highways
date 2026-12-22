@@ -35,26 +35,31 @@ export interface Rung {
   readonly links: number;
 }
 
-/** The most candidates of the dynamic program. A longer list keeps this many candidates, spread evenly over the logarithm of their counts. */
+/** The most candidates that the dynamic program takes as they are. A longer list keeps only the candidates of `LADDER_GROWTH`. */
 export const LADDER_CAP = 600;
+
+/** In a long list, each candidate that stays has at least this many times the items of the one before it. */
+const LADDER_GROWTH = 1.02;
 
 /**
  * This function picks the levels of a ladder from its candidates, which go up in their item counts. It gives the indices of the best path from the first to the last candidate.
- * The cost of a step from `a` to `b` items is `(log(b / a) - log(ratio))^2`. A level over the budget adds `over`. The last candidate is always in the ladder, so its budget does not count.
+ * A step from `a` to `b` items has the error `x = b / (a * ratio)`, and it costs `((x - 1 / x) / 2)^2`. This is the square of `log(x)` for a small error, and a step that is too long costs as much as one that is too short.
+ * It has no logarithm, so the choice is the same on each platform. A level over the budget adds `over`. The last candidate is always in the ladder, so its budget does not count.
  */
 export function pickRungs(rungs: readonly Rung[], options: Partial<LadderOptions> = {}): number[] {
   const o = { ...LADDER_DEFAULTS, ...options };
   const n = rungs.length;
   if (n === 0) return [];
-  const log = rungs.map((r) => Math.log(Math.max(1, r.items)));
-  const step = Math.log(o.ratio);
+  const size = rungs.map((r) => Math.max(1, r.items));
   const cost = new Array<number>(n).fill(Infinity);
   const from = new Array<number>(n).fill(-1);
   cost[0] = 0;
   for (let j = 1; j < n; j++) {
     const extra = j < n - 1 && rungs[j]!.items + rungs[j]!.links > o.budget ? o.over : 0;
     for (let i = 0; i < j; i++) {
-      const c = cost[i]! + (log[j]! - log[i]! - step) ** 2 + extra;
+      const x = size[j]! / (size[i]! * o.ratio);
+      const error = (x - 1 / x) / 2;
+      const c = cost[i]! + error * error + extra;
       if (c < cost[j]! - 1e-12) {
         cost[j] = c;
         from[j] = i;
@@ -66,12 +71,11 @@ export function pickRungs(rungs: readonly Rung[], options: Partial<LadderOptions
   return path.reverse();
 }
 
-/** This function gives the indices of the candidates to keep: each one, or `LADDER_CAP` of them, with the first and the last. */
+/** This function gives the indices of the candidates to keep: each one, or the ones of `LADDER_GROWTH` in a long list. The first and the last always stay. */
 function thin(rungs: readonly Rung[]): number[] {
   if (rungs.length <= LADDER_CAP) return rungs.map((_, i) => i);
-  const top = Math.log(rungs[rungs.length - 1]!.items);
   const keep: number[] = [0];
-  for (let i = 1; i < rungs.length - 1; i++) if (Math.log(rungs[i]!.items) >= (top * keep.length) / (LADDER_CAP - 1)) keep.push(i);
+  for (let i = 1; i < rungs.length - 1; i++) if (rungs[i]!.items >= rungs[keep[keep.length - 1]!]!.items * LADDER_GROWTH) keep.push(i);
   return [...keep, rungs.length - 1];
 }
 
