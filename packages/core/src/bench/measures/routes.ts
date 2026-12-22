@@ -7,6 +7,7 @@ import { nodeIndex, resolvePorts, splitFrames, type Graph, type Route } from "..
 import { nearestSide, placePlug } from "../../plugs.ts";
 import { WayFinder } from "../../ways.ts";
 import { TOLERANCE } from "../properties.ts";
+import { EXACT_CROSSINGS } from "./sample.ts";
 import { quantile } from "./stats.ts";
 
 /** A drawn segment: a pair of points. */
@@ -104,7 +105,6 @@ export interface CrossingAngles {
   readonly min: number;
 }
 
-const EXACT_CROSSINGS = 20_000;
 const SAMPLE = 2_000;
 
 /** This function gives the angle between two segments, in degrees from 0 to 90. */

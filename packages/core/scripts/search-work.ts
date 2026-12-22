@@ -6,7 +6,11 @@
 // A window with fewer edges than `--scale-edges` multiplies the counts of evaluations, so that its extra time is well above the noise.
 // It fits the extra time against the units of `workUnits`, and it writes the R² and the slope of each window. Gate (a) needs R² ≥ 0.95 and each slope within ±20%.
 // It also fits the weights of the counters with no negative weight, and it writes the gate with those weights.
-// The lane steps of one evaluation are the size of the pair loop of the lane order. INCREMENTAL-SEARCH takes them as its baseline.
+// The lane steps of one evaluation are the size of the pair loop of the lane order.
+// The fit times the search with `full`, which routes and scores all the edges of each plan. The units count the steps of that search.
+// Then it times the same search with kept routes, in pairs with `full`, and it writes the speedup and the number of the units of each window.
+// Gate (c): on each input of `--sets`, the search with kept routes gives the same scores, routes, runs, work and plan as the search with `full`. A difference ends the script with an error.
+// With `--kept <file>`, it runs only gate (c) and writes one record for each input: `node scripts/search-work.ts --kept <file> [--sets <name,name>]`.
 // Each point gets `env`, the computer and the mode of its time (MEASURE-ISOLATE). The fit uses the times of one arm only, so it is not a paired comparison.
 // The workflow `Search work` (.github/workflows/search-work.yml) starts it. Times run in CI only, not on a local machine.
 import { createHash } from "node:crypto";
@@ -15,7 +19,9 @@ import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { gateLine, jobModels, writeGateLine, type CaseRead } from "@mark1russell7/rigor-bench";
-import { SEARCH_DEFAULTS, searchRun, type Graph } from "../src/index.ts";
+import { inputGraph } from "../src/bench/screen/forms.ts";
+import { SCREEN_SETS, screenInputs } from "../src/bench/screen/set.ts";
+import { SEARCH_DEFAULTS, searchRun, type Graph, type SearchOptions } from "../src/index.ts";
 import { WORK_WEIGHTS, workCounts, workUnits, type WorkCounts } from "../src/work.ts";
 import { envOf, type RecordEnv } from "./gates/paired.ts";
 
@@ -26,6 +32,8 @@ const opt = (name: string): string | undefined => {
 const numbers = (text: string): number[] => text.split(",").map((x) => Number(x.trim()));
 const fixture = opt("--fixture") ?? fileURLToPath(new URL("./data/scale/route-scale-fixture.json.gz", import.meta.url));
 const stops = opt("--stops");
+const kept = opt("--kept");
+const sets = (opt("--sets") ?? "screen-v1").split(",").map((x) => x.trim());
 const sizes = numbers(opt("--sizes") ?? (stops ? "60,125,250,500" : "60,125,250,500,1000"));
 const counts = numbers(opt("--evaluations") ?? "2,4,8");
 const budgets = numbers(opt("--budgets") ?? "1,10,100,1000");
@@ -43,14 +51,14 @@ function window(graph: Graph, size: number): Graph {
 const minus = (a: WorkCounts, b: WorkCounts): WorkCounts => ({ lane: a.lane - b.lane, corner: a.corner - b.corner, sight: a.sight - b.sight, score: a.score - b.score, route: a.route - b.route });
 
 /** This function gives the median time in ms of `searchRun` with a count of evaluations, and the counts of one run. It repeats the run up to `minMs` in all, at most 9 times. */
-function run(graph: Graph, evaluations: number): { ms: number; counts: WorkCounts } {
+function run(graph: Graph, evaluations: number, full = true): { ms: number; counts: WorkCounts } {
   const times: number[] = [];
   let counts: WorkCounts | undefined;
   let spent = 0;
   while (times.length === 0 || (spent < minMs && times.length < 9)) {
     const from = workCounts();
     const t0 = performance.now();
-    searchRun({ graph }, { ...SEARCH_DEFAULTS, evaluations });
+    searchRun({ graph }, { ...SEARCH_DEFAULTS, evaluations }, undefined, { full });
     const ms = performance.now() - t0;
     counts = minus(workCounts(), from);
     times.push(ms);
@@ -58,6 +66,59 @@ function run(graph: Graph, evaluations: number): { ms: number; counts: WorkCount
   }
   times.sort((a, b) => a - b);
   return { ms: times[times.length >> 1]!, counts: counts! };
+}
+
+const hashOf = (text: string): string => createHash("sha256").update(text).digest("hex").slice(0, 16);
+
+/** The record of one input of gate (c). The hash of `full` and of `kept` covers the score bits, the routes and the runs of each plan, the work and the plan of the result. */
+interface KeptRecord {
+  input: string;
+  edges: number;
+  options: string;
+  evaluations: number;
+  full: string;
+  kept: string;
+}
+
+/** The options of gate (c): the defaults, and each opt-in term on. */
+const KEPT_OPTIONS: Readonly<Record<string, SearchOptions>> = { default: SEARCH_DEFAULTS, terms: { ...SEARCH_DEFAULTS, crossingWeight: 0.3, turnWeight: 1, inkBase: "first" } };
+
+/** This function gives the records of gate (c): each input of the sets, with each set of options. */
+function keptRecords(names: readonly string[]): KeptRecord[] {
+  const out: KeptRecord[] = [];
+  for (const name of names) {
+    const set = SCREEN_SETS[name];
+    if (set === undefined) throw new Error(`No screen set has the name ${name}`);
+    for (const input of screenInputs(set)) {
+      const graph = inputGraph(input);
+      for (const [options, o] of Object.entries(KEPT_OPTIONS)) {
+        const hash = (full: boolean): { evaluations: number; hash: string } => {
+          const steps: string[] = [];
+          const r = searchRun({ graph }, o, (s) => steps.push(hashOf(JSON.stringify([s.score, s.accepted, s.result]))), { full });
+          return { evaluations: r.evaluations, hash: hashOf(JSON.stringify([steps, r])) };
+        };
+        const a = hash(true);
+        out.push({ input: input.id, edges: graph.edges.length, options, evaluations: a.evaluations, full: a.hash, kept: hash(false).hash });
+        console.error(JSON.stringify(out[out.length - 1]));
+      }
+    }
+  }
+  return out;
+}
+
+/** This function gives the line of gate (c). FAIL-CLOSED: with no record, the gate fails. */
+function keptLine(records: readonly KeptRecord[]): { pass: boolean; line: string } {
+  const bad = records.filter((r) => r.full !== r.kept);
+  const pass = records.length > 0 && bad.length === 0;
+  return { pass, line: `Gate (c): ${records.length - bad.length} of ${records.length} searches with kept routes are equal to the search with \`full\`: ${pass ? "pass" : "fail"}.${bad.map((r) => ` ${r.input} (${r.options})`).join(",")}` };
+}
+
+if (kept) {
+  const records = keptRecords(sets);
+  writeFileSync(kept, records.map((r) => JSON.stringify(r)).join("\n") + "\n");
+  const { pass, line } = keptLine(records);
+  console.log(line);
+  process.exit(pass ? 0 : 1);
 }
 
 const bytes = readFileSync(fixture);
@@ -70,7 +131,7 @@ if (stops) {
     const graph = window(doc.graph, size);
     for (const work of budgets) {
       const r = searchRun({ graph }, { ...SEARCH_DEFAULTS, work });
-      const hash = createHash("sha256").update(JSON.stringify(r.plan)).digest("hex").slice(0, 16);
+      const hash = hashOf(JSON.stringify(r.plan));
       lines.push(JSON.stringify({ nodes: graph.nodes.length, edges: graph.edges.length, budget: work, evaluations: r.evaluations, work: r.work, plan: hash }));
       console.error(lines[lines.length - 1]);
     }
@@ -92,6 +153,8 @@ interface Point {
 }
 const env = envOf("process");
 const points: Point[] = [];
+/** The times of the search with `full` and with kept routes, with the default count of evaluations. */
+const speeds: { nodes: number; edges: number; evaluations: number; units: number; base: number; full: number; kept: number }[] = [];
 const loop: { nodes: number; edges: number; lane: number; corner: number; sight: number; score: number; route: number }[] = [];
 for (const size of sizes) {
   const graph = window(doc.graph, size);
@@ -107,6 +170,20 @@ for (const size of sizes) {
     if (out) appendFileSync(out, JSON.stringify(point) + "\n");
     console.error(JSON.stringify(point));
   }
+  // The two arms take turns, so a drift of the machine touches both.
+  const arms = { full: [] as number[], kept: [] as number[] };
+  let units = 0;
+  for (let round = 0; round < 3; round++) {
+    for (const arm of round % 2 === 0 ? (["full", "kept"] as const) : (["kept", "full"] as const)) {
+      const t0 = performance.now();
+      const r = searchRun({ graph }, SEARCH_DEFAULTS, undefined, { full: arm === "full" });
+      arms[arm].push(performance.now() - t0);
+      units = r.work;
+    }
+  }
+  const median = (xs: number[]): number => xs.sort((a, b) => a - b)[xs.length >> 1]!;
+  speeds.push({ nodes: graph.nodes.length, edges: graph.edges.length, evaluations: SEARCH_DEFAULTS.evaluations, units, base: base.ms, full: median(arms.full), kept: median(arms.kept) });
+  console.error(JSON.stringify(speeds[speeds.length - 1]));
   const last = points[points.length - 1]!;
   const per = Math.max(1, last.evaluations - 1);
   loop.push({ nodes: last.nodes, edges: last.edges, lane: last.counts.lane / per, corner: last.counts.corner / per, sight: last.counts.sight / per, score: last.counts.score / per, route: last.counts.route / per });
@@ -187,6 +264,7 @@ const table = (g: ReturnType<typeof gate>): string[] => [
   ...g.windows.map((w) => `| ${w.nodes} | ${w.edges} | ${(1e6 * w.slope).toFixed(4)} | ${(100 * w.off).toFixed(1)}% |`),
 ];
 const weights = (w: Readonly<WorkCounts>): string => KEYS.map((k) => `${k} ${w[k].toPrecision(4)}`).join(", ");
+const keptGate = keptLine(keptRecords(sets));
 const lines = [
   "## The unit of the work budget of search",
   "",
@@ -203,6 +281,16 @@ const lines = [
   "| Boxes | Edges | lane | corner | sight | score | route |",
   "|---:|---:|---:|---:|---:|---:|---:|",
   ...loop.map((l) => `| ${l.nodes} | ${l.edges} | ${Math.round(l.lane)} | ${Math.round(l.corner)} | ${Math.round(l.sight)} | ${Math.round(l.score)} | ${Math.round(l.route)} |`),
+  "",
+  "### The search with kept routes",
+  "",
+  "One evaluation is the start plan, and it routes each edge. The last column compares the time of the plans after it.",
+  "",
+  "| Boxes | Edges | Evaluations | Units / 1e6 | One evaluation, ms | `full`, ms | Kept, ms | Speedup | Speedup after the start plan |",
+  "|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+  ...speeds.map((s) => `| ${s.nodes} | ${s.edges} | ${s.evaluations} | ${Math.round(s.units / 1e6)} | ${Math.round(s.base)} | ${Math.round(s.full)} | ${Math.round(s.kept)} | ${(s.full / s.kept).toFixed(2)} | ${((s.full - s.base) / Math.max(1, s.kept - s.base)).toFixed(1)} |`),
+  "",
+  keptGate.line,
   "",
   "### The points",
   "",
@@ -223,3 +311,5 @@ const reads: CaseRead[] =
 const off = now.windows.filter((w) => Math.abs(w.off) > 0.2).map((w) => `${w.nodes} boxes ${(100 * w.off).toFixed(1)}%`);
 const why = points.length === 0 ? "The fit has no point" : `R² ${now.r2.toFixed(4)} with the limit 0.95${off.length === 0 ? "" : `, and the windows off the slope by more than 20%: ${off.join(", ")}`}`;
 writeGateLine(gateLine(reads, { title: "Search work, gate (a)", enforced: false, reason: why, models: jobModels([env]) }), { log: (l) => console.error(l) });
+// Gate (c) protects the routes, so it fails the job.
+if (!keptGate.pass) process.exitCode = 1;

@@ -16,6 +16,7 @@ import { rng } from "../fixtures.ts";
 import { Grid } from "../grid.ts";
 import { nodeIndex, type Graph, type Node, type Result } from "../model.ts";
 import { predicateSink } from "../predicate-sink.ts";
+import { EXACT_CROSSINGS } from "./measures/sample.ts";
 import { PAIR_BASE, PairIds } from "./pair-ids.ts";
 
 /** The quality of a result. Lower is better for each value except `clearance`. */
@@ -43,7 +44,6 @@ export interface Quality {
 /** The clearance stops at this distance. */
 export const CLEARANCE_CAP = 40;
 const TIGHT = 4;
-const EXACT_CROSSINGS = 20_000;
 const SAMPLE = 2_000;
 
 /** This function gives the painted segments, one for each distinct pair of ends, and the numbers of the routes that draw each one. */

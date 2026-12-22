@@ -1666,7 +1666,7 @@ The option `work` of `search` stops the search after a counted work, not after a
 
 ### The size of the pair loop
 
-These counts of one evaluation are the baseline of INCREMENTAL-SEARCH.
+These counts of one evaluation are the baseline of the search with kept routes.
 
 | Boxes | Edges | `lane` | `score` | `route` |
 |---:|---:|---:|---:|---:|
@@ -1677,6 +1677,36 @@ These counts of one evaluation are the baseline of INCREMENTAL-SEARCH.
 | 1000 | 4000 | 3094883932 | 535904365 | 5000 |
 
 The screen of the first unit found that `search` with 0 evaluations is nearly as good as the default. SEARCH-OBJECTIVE examines this result.
+
+### The search with kept routes
+
+A move changes a few highways, but each plan routed and scored all the edges. The search keeps the parts that a move does not change:
+
+- One corner graph serves all plans. An edge keeps its route when the points of its spine pieces stay the same.
+- A run keeps its lane order when its points and the routes on it stay the same. `searchPlan` with no work budget orders no lanes, because the score does not read them.
+- A route keeps its length, its turns and its drawn segments. A drawn segment keeps the set of its edges.
+- The ambiguity counts again only the nodes at a segment with a change. The crossings lose the pairs of the old segments and get the pairs of the new segments.
+- Each sum adds the same numbers in the same order as the full measures. Thus the scores have equal bits.
+
+A kept part adds the counts of its first calculation to the work counters. Thus each work budget stops at the same plan as before. The time for one million units is lower than the fit gives, so the budget stays a bound of the worst case.
+
+Gate (c) of `scripts/search-work.ts` runs each input with kept routes and with `full`. It compares the score bits, the routes, the runs, the work and the plan. The opt-in terms have their own run.
+
+| Inputs | Searches | Equal |
+|---|---:|---:|
+| `screen-v1` | 28 | 28 |
+| `screen-v2` to `screen-v6` | 1480 | 1480 |
+
+The gate finds a fault: a compare of only half of the numbers of a spine piece leaves 11 of 28 searches equal.
+
+These times are from one shared computer (2026-12-22), so they only show the size. The workflow `Search work` gives the times on a runner.
+
+| Boxes | Edges | `searchPlan` before | With kept routes | Only the start plan |
+|---:|---:|---:|---:|---:|
+| 250 | 620 | 3.4 s | 1.0 s | |
+| 500 | 1588 | 27.3 s | 9.1 s | 7.0 s |
+
+On 1588 edges, the 15 plans after the start plan take 2.0 s of the 9.1 s. Before, they took approximately 20 s. The start plan and the pool of highways are the largest cost at this time.
 
 ### The prediction of SEARCH-BUDGET
 
