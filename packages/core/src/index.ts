@@ -65,6 +65,7 @@ export { exactStretch, exactStretches } from "./bench/exact/index.ts";
 export * from "./highways/index.ts";
 export * from "./order/index.ts";
 export * from "./repair/index.ts";
+export * from "./variants/index.ts";
 export * from "./portfolio/index.ts";
 // One lane order for each stretch of runs (LANE-STRETCH), and its opt-in router `shared-stretch`.
 export * from "./lane-orders/stretch/index.ts";

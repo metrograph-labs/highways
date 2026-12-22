@@ -4,7 +4,7 @@ import { levelCut, treeDepth, type LevelCut } from "../../sections.ts";
 import type { LevelInput } from "../../strategies/model.ts";
 
 /** The options of the level strategy `depths`: the limits of the level links, and the depths that get a level with groups. */
-export interface DepthLevelOptions extends Omit<LevelLinkOptions, "smooth"> {
+export interface DepthLevelOptions extends Omit<LevelLinkOptions, "smooth" | "linkCost"> {
   /**
    * The depths of the tree that get a zoom level with groups. The last level, with each node alone, always comes after them.
    * The default is each depth, from 0 to the depth of the deepest section.

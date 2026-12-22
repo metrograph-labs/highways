@@ -102,6 +102,7 @@ const WAY_SCHEMA: OptionSchema<WayOptions> = {
   k: { type: "integer", min: 2, max: 16, step: 1, default: 8, describe: "The number of visible neighbours of each corner." },
   smooth: { type: "boolean", default: false, describe: "With `true`, a way in clear view uses the inflection rule, and the other ways get round corners." },
   outSteps: { type: "boolean", default: true, describe: "With `false`, a way keeps the whole margin, so a closed gap gives the straight line." },
+  linkCost: { type: "number", min: 0, max: 60, step: 5, marks: [20], default: 0, describe: "The cost of each link between two corners of a way, on top of its length. A larger value gives fewer corners." },
 };
 
 /** The declarations of the options of the stretch order (LANE-STRETCH): the method and the passes of `sifting`. A generator can list each value. */
