@@ -1,7 +1,7 @@
 {
  "schema": "space-size/1",
  "space": "highways",
- "digest": "89359d113c5286b20358d85c4321df46dfdfb94e92c08d9e5dbb374c781ead34",
+ "digest": "aae8f77de6a1ed9de449fc333c28b1ef4c36069321ab6f2e5e7aa4a39b1455f5",
  "levels": 3,
  "stages": [
   {
@@ -54,11 +54,11 @@
   }
  ],
  "constraints": 473,
- "base": "89808228136184",
+ "base": "89808228143960",
  "meta": "6",
  "seconds": 0,
  "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
- "date": "2026-12-22T05:31:45.745Z",
+ "date": "2026-12-22T14:11:14.554Z",
  "run": null,
  "commit": null
 }
