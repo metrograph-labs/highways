@@ -2149,6 +2149,24 @@ Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule. Its idea keeps t
 
 The module `scripts/screens/catalog-operators.ts` holds the 13 predictions. They are from before the first run. The workflow `Screen` runs it for each step.
 
+### The first numbers of the thirteen
+
+The table comes from a short run on 6 boards of the families `tiny-uniform` and `small-clustered`. Each value is a median over the boards. It shows the direction only, and the screen in CI decides.
+
+| Operator | Measure | Baseline | Operator |
+|---|---|---:|---:|
+| `diagonal` | mean turn | 0.548 | 0.469 |
+| | crossings for each edge | 3.140 | 3.175 |
+| `vote` | share of the cut edges (G2) | 0.512 (`cut`) | 0.383 |
+| `corridors` | share of the cut edges (G2) | 0.512 (`cut`) | 0.379 |
+| `pegs` | bending (C3, median) | 20.8 (`arc`) | 22.3 |
+| `rod` | bending (C3, median) | 32.9 (`smooth`) | 39.1 |
+| `schematic` | bending (C3, median) | 20.8 (`arc`) | 90.0 |
+| `pick` | bending (C3, median) | 20.8 (`arc`) | 20.8 |
+
+- `rod` bends more than `smooth` here, against its prediction.
+- `rudy` does not hold the keep rule of its idea on 7 boards. Its ranks agree with the lanes of the routes at 0.17 to 0.70, and the rule asks 0.8.
+
 ### The ideas with no operator yet
 
 - WILD-019 (squeeze) is the room strategy `routes` with a spacing at the floor. A new part needs a field for the lane spacing on `Gap`.
@@ -2174,35 +2192,35 @@ A strategy gets no variant when its schema refuses the value.
 
 ### The counts on screen-v1
 
-The script `scripts/variants.ts` writes the record `scripts/data/variants/record.json`. The gate reads the hashes of the 14 boards of `screen-v1` for the 120 strategies with a key in these steps.
+The script `scripts/variants.ts` writes the record `scripts/data/variants/record.json`. The gate reads the hashes of the 14 boards of `screen-v1` for the 144 strategies with a key in these steps.
 
 | Step | Operators | Variants | Distinct | Duplicates | Same as an operator |
 |---|---:|---:|---:|---:|---:|
-| `group` | 7 | 42 | 15 | 0 | 27 |
-| `plugs` | 10 | 30 | 22 | 1 | 7 |
-| `router` | 23 | 118 | 47 | 4 | 67 |
-| `highway` | 67 | 269 | 114 | 4 | 151 |
-| `levels` | 5 | 16 | 1 | 0 | 15 |
-| `whole` | 8 | 32 | 11 | 0 | 21 |
-| All | 120 | 507 | 210 | 9 | 288 |
+| `group` | 13 | 78 | 31 | 2 | 45 |
+| `plugs` | 12 | 36 | 25 | 1 | 10 |
+| `router` | 28 | 140 | 57 | 4 | 79 |
+| `highway` | 74 | 304 | 132 | 6 | 166 |
+| `levels` | 7 | 22 | 4 | 0 | 18 |
+| `whole` | 10 | 40 | 12 | 1 | 27 |
+| All | 144 | 620 | 261 | 14 | 345 |
 
 | Kind | Variants | Distinct | Duplicates | Same as an operator |
 |---|---:|---:|---:|---:|
-| `metric` | 14 | 12 | 0 | 2 |
-| `neighbors` | 92 | 82 | 6 | 4 |
-| `edge-order` | 360 | 78 | 1 | 281 |
-| `repair` | 31 | 29 | 1 | 1 |
+| `metric` | 26 | 22 | 2 | 2 |
+| `neighbors` | 114 | 99 | 8 | 7 |
+| `edge-order` | 432 | 97 | 1 | 334 |
+| `repair` | 38 | 34 | 2 | 2 |
 | `cost-term` | 10 | 9 | 1 | 0 |
 
-- Most strategies do not read the order of the edges, so 281 of 360 variants of that kind change nothing. No grouping rule and no level rule reads it.
-- The plug rules read it most: 22 of their 30 variants are distinct.
+- Most strategies do not read the order of the edges, so 334 of 432 variants of that kind change nothing. Only `leiden` reads it in the step `group`, and only `medoid` in the step `levels`.
+- The plug rules read it most: 25 of their 36 variants are distinct.
 - A repair step changes something on 3 boards of 14 for the typical strategy. On the other boards it finds no break to correct, or no correction.
-- The count of near corners changes the output of each router and highway plan that has the option. The variants `k4` and `k16` give 78 of the 210 distinct ones.
+- The count of near corners changes the output of each router and highway plan that has the option. The variants `k4` and `k16` give 92 of the 261 distinct ones.
 
 ### The limits of the count
 
 - Distinct means different. It does not mean better, and no screen or gain test of the variants ran.
-- One board of 14 is enough. Eight distinct variants differ from their own operator on one board only.
+- One board of 14 is enough. Eleven distinct variants differ from their own operator on one board only.
 - The gate compares a hash of rounded values. A small move of one route is a new output.
 - The steps `curve` and `room` have no transform.
 
