@@ -26,5 +26,13 @@
     "cells": 129240,
     "fitted": 1077,
     "value": 0.008333333333333333
+  },
+  {
+    "date": "2026-12-22",
+    "core": "0.20.0",
+    "cells": 130680,
+    "fitted": 1077,
+    "value": 0.008241505968778696,
+    "reason": "The space got one more strategy, router/image, with its options. The sweeps have no fit of it."
   }
 ]
