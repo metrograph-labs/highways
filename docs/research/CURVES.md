@@ -304,7 +304,7 @@ The tangent at the point `i` is `m_i = (P_i - P_(i-1)) / Δ_(i-1) - (P_(i+1) - P
 [Hobby 1986][hobby86] gives the curves of METAFONT and MetaPost. The method chooses the angles of the tangents at the points so that a "mock curvature" is continuous. Each leg is then one cubic segment.
 
 - Let `ψ_i` be the turn of the polyline at the point `i`, and `d_i` the length of the leg `i`. The unknowns are `θ_i`, the angle of the tangent out of the point `i` from its leg, and `φ_i`, the angle into the point `i`.
-- At each inner point, `θ_i + φ_i + ψ_i = 0`. With a tension of 1, the mock curvature is the same on the two sides: `(θ_(i-1) + 2 φ_i) / d_(i-1) = (2 θ_i + φ_(i+1)) / d_i`.
+- At each inner point, `θ_i + φ_i + ψ_i = 0`. With a tension of 1, the mock curvature is the same on the two sides: `(2 φ_i - θ_(i-1)) / d_(i-1) = (2 θ_i - φ_(i+1)) / d_i`.
 - The system is tridiagonal, so one pass solves it in `O(k)`. The option `curl` sets the curvature at the open ends.
 - The control points of a leg are `P_i + d_i ρ(θ, φ) / τ` along the tangent, with the velocity function `ρ(θ, φ) = (2 + sqrt(2) (sin θ - sin(φ)/16) (sin φ - sin(θ)/16) (cos θ - cos φ)) / (3 (1 + ((sqrt(5) - 1)/2) cos θ + ((3 - sqrt(5))/2) cos φ))`.
 
@@ -592,7 +592,7 @@ A merge or a split is an S that shifts one lane. The S curves of the lanes are n
 
 ## The build order for CURV2
 
-Each step is a strategy of the step `curve`, with its folder, its tests, its row in the benchmark and its declarations in `schema`. The defaults of the types of today do not change.
+Each step is a strategy of the step `curve`, with its folder, its tests, its row in the benchmark and its declarations in `schema`. The defaults of the types of today do not change. The strategies `hobby`, `bspline`, `biarc` and `superellipse` are in the registry. They are not types of `curveOf`.
 
 The targets use the measures of MEAS0. A target with a rule name is that rule of MEAS0. The baseline of each target is `arc` with the same radius on the same fixtures.
 

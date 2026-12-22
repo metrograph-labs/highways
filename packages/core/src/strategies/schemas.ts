@@ -23,7 +23,11 @@ import type { TwoWayOptions } from "../highways/two-way/index.ts";
 import type { GlobalOrderOptions } from "../highways/global-order/index.ts";
 import type { ApprovalOptions } from "../highways/approval/index.ts";
 import type { EscapeOptions } from "../plugs/escape/index.ts";
+import type { BiarcStrategyOptions } from "../curves/biarc/index.ts";
+import type { BsplineStrategyOptions } from "../curves/bspline/index.ts";
 import type { ElasticStrategyOptions } from "../curves/elastic/index.ts";
+import type { HobbyStrategyOptions } from "../curves/hobby/index.ts";
+import type { SuperellipseStrategyOptions } from "../curves/superellipse/index.ts";
 import type { ChargeOptions } from "../plugs/charges/index.ts";
 import type { CropOptions } from "../whole/crops/index.ts";
 import type { ChoiceOptions } from "../whole/choice/index.ts";
@@ -392,6 +396,31 @@ export const ELASTIC_SCHEMA: OptionSchema<ElasticStrategyOptions> = {
   rounds: { type: "integer", min: 0, max: 200, step: 10, marks: [0, 20, 40, 100], default: 40, describe: "The steps of the relaxation. The value 0 gives the polyline." },
   clearance: { type: "number", min: 0, max: 32, step: 1, marks: [0, 6, 12, 24], default: 12, describe: "The distance from a box at which the push of the box starts." },
   lead: { type: "number", min: 0, max: 32, step: 1, marks: [0, 6, 12, 24], default: 12, describe: "The length of the band at each end that stays on the polyline." },
+};
+
+/** The declarations of the options of the curve `hobby`. */
+export const HOBBY_SCHEMA: OptionSchema<HobbyStrategyOptions> = {
+  tension: { type: "number", min: 0.75, max: 4, scale: "log", marks: [0.75, 1, 1.5, 2, 4], default: 1, describe: "The tension of each piece. A larger tension pulls the curve toward the polyline." },
+  curl: { type: "number", min: 0, max: 4, step: 0.25, default: 1, describe: "The curl at an end without a normal. The value 0 gives an end with no curvature." },
+};
+
+/** The declarations of the options of the curve `bspline`. */
+export const BSPLINE_SCHEMA: OptionSchema<BsplineStrategyOptions> = {
+  degree: { type: "integer", min: 2, max: 3, step: 1, default: 3, describe: "The degree of the spline. With the degree 3, the curvature has no jump." },
+  corner: { type: "number", min: 0, max: 48, step: 1, default: 12, describe: "The distance from a vertex to its two added control points. The value 0 adds no point, so a corner grows with its legs." },
+  weight: { type: "number", min: 0.25, max: 4, scale: "log", marks: [0.25, 0.5, 1, 2, 4], default: 1, describe: "The weight of each vertex. A larger weight pulls the curve to the vertex." },
+};
+
+/** The declarations of the options of the curve `biarc`. */
+export const BIARC_SCHEMA: OptionSchema<BiarcStrategyOptions> = {
+  ...RADIUS_SCHEMA,
+  joint: { type: "enum", values: ["equal", "incenter"], default: "equal", describe: "The joint of the two arcs: equal tangent lengths, or the incenter of the corner triangle." },
+};
+
+/** The declarations of the options of the curve `superellipse`. */
+export const SUPERELLIPSE_SCHEMA: OptionSchema<SuperellipseStrategyOptions> = {
+  radius: { type: "number", min: 0, max: 48, step: 1, default: 12, describe: "The distance from the vertex to each end of a corner." },
+  exponent: { type: "number", min: 2, max: 8, step: 0.5, default: 4, describe: "The exponent of the superellipse. The value 2 gives an arc of an ellipse, and 4 gives a squircle." },
 };
 
 /** The declarations of the options of the room strategies: the options of `roomDemand`, without the method. */

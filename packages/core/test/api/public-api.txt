@@ -49,6 +49,7 @@ BACKTRACK_SHARE: build/index.d.ts#BACKTRACK_SHARE
 BALANCE_DEFAULTS: build/index.d.ts#BALANCE_DEFAULTS
 BALANCE_ENDS: build/index.d.ts#BALANCE_ENDS
 BASELINE_STRATEGIES: build/index.d.ts#BASELINE_STRATEGIES
+BIARC_DEFAULTS: build/index.d.ts#BIARC_DEFAULTS
 BIPARTITE: build/index.d.ts#BIPARTITE
 BIPARTITE_LAYOUTS: build/index.d.ts#BIPARTITE_LAYOUTS
 BOARD_PORTFOLIO_DEFAULTS: build/index.d.ts#BOARD_PORTFOLIO_DEFAULTS
@@ -59,6 +60,7 @@ BREAK_EVEN: build/index.d.ts#BREAK_EVEN
 BREAK_EVEN_DEFAULTS: build/index.d.ts#BREAK_EVEN_DEFAULTS
 BRONCHIAL_DEFAULTS: build/index.d.ts#BRONCHIAL_DEFAULTS
 BRONCHIAL_SPLITS: build/index.d.ts#BRONCHIAL_SPLITS
+BSPLINE_DEFAULTS: build/index.d.ts#BSPLINE_DEFAULTS
 BUILT_IN_STRATEGIES: build/index.d.ts#BUILT_IN_STRATEGIES
 BUNDLE_COUNTER: build/index.d.ts#BUNDLE_COUNTER
 type BalanceEnd: build/index.d.ts#BalanceEnd
@@ -67,6 +69,9 @@ BenchOptions: build/index.d.ts#BenchOptions
 BenchRow: build/index.d.ts#BenchRow
 BenchRun: build/index.d.ts#BenchRun
 BendRoomRow: build/index.d.ts#BendRoomRow
+type BiarcJoint: build/index.d.ts#BiarcJoint
+type BiarcOptions: build/index.d.ts#BiarcOptions
+type BiarcStrategyOptions: build/index.d.ts#BiarcStrategyOptions
 type Biclique: build/index.d.ts#Biclique
 BoardPortfolioOptions: build/index.d.ts#BoardPortfolioOptions
 BoardPortfolioRun: build/index.d.ts#BoardPortfolioRun
@@ -79,6 +84,8 @@ Boxed: build/index.d.ts#Boxed
 type BreakEvenOptions: build/index.d.ts#BreakEvenOptions
 type BronchialOptions: build/index.d.ts#BronchialOptions
 type BronchialSplit: build/index.d.ts#BronchialSplit
+type BsplineOptions: build/index.d.ts#BsplineOptions
+type BsplineStrategyOptions: build/index.d.ts#BsplineStrategyOptions
 Bundle: build/index.d.ts#Bundle
 type BundleLine: build/index.d.ts#BundleLine
 type BundleOrder: build/index.d.ts#BundleOrder
@@ -292,6 +299,7 @@ HIGHWAYS_ENGINE: build/index.d.ts#HIGHWAYS_ENGINE
 HIGHWAYS_FAMILIES: build/index.d.ts#HIGHWAYS_FAMILIES
 HIGHWAY_BASES: build/index.d.ts#HIGHWAY_BASES
 HIGHWAY_BASE_ROUTERS: build/index.d.ts#HIGHWAY_BASE_ROUTERS
+HOBBY_DEFAULTS: build/index.d.ts#HOBBY_DEFAULTS
 HOUGH_DEFAULTS: build/index.d.ts#HOUGH_DEFAULTS
 HUB_ALLOCATIONS: build/index.d.ts#HUB_ALLOCATIONS
 HUB_ARC_DEFAULTS: build/index.d.ts#HUB_ARC_DEFAULTS
@@ -317,6 +325,8 @@ type HighwayPlan: build/index.d.ts#HighwayPlan
 HighwayStrategyOptions: build/index.d.ts#HighwayStrategyOptions
 HighwaysBoard: build/index.d.ts#HighwaysBoard
 HighwaysFamily: build/index.d.ts#HighwaysFamily
+type HobbyOptions: build/index.d.ts#HobbyOptions
+type HobbyStrategyOptions: build/index.d.ts#HobbyStrategyOptions
 type HoughOptions: build/index.d.ts#HoughOptions
 type HoughPeak: build/index.d.ts#HoughPeak
 type HubAllocation: build/index.d.ts#HubAllocation
@@ -676,6 +686,7 @@ STRETCH_DEFAULTS: build/index.d.ts#STRETCH_DEFAULTS
 STRETCH_SWEEP: build/index.d.ts#STRETCH_SWEEP
 STUB_DEFAULTS: build/index.d.ts#STUB_DEFAULTS
 SUITE_COLUMNS: build/index.d.ts#SUITE_COLUMNS
+SUPERELLIPSE_DEFAULTS: build/index.d.ts#SUPERELLIPSE_DEFAULTS
 SWARM_SEARCHES: build/index.d.ts#SWARM_SEARCHES
 SWITCHBOX: build/index.d.ts#SWITCHBOX
 type SbebOptions: build/index.d.ts#SbebOptions
@@ -772,6 +783,8 @@ SuiteOptions: build/index.d.ts#SuiteOptions
 SuiteReport: build/index.d.ts#SuiteReport
 SuiteRow: build/index.d.ts#SuiteRow
 SuiteSummary: build/index.d.ts#SuiteSummary
+type SuperellipseOptions: build/index.d.ts#SuperellipseOptions
+type SuperellipseStrategyOptions: build/index.d.ts#SuperellipseStrategyOptions
 SwarmEntry: build/index.d.ts#SwarmEntry
 SwarmRun: build/index.d.ts#SwarmRun
 SwarmSearch: build/index.d.ts#SwarmSearch
@@ -890,6 +903,8 @@ benchRun: build/index.d.ts#benchRun
 benchTracks: build/index.d.ts#benchTracks
 bendCount: build/index.d.ts#bendCount
 bendingEnergy: build/index.d.ts#bendingEnergy
+biarc: build/index.d.ts#biarc
+biarcCurve: build/index.d.ts#biarcCurve
 bicliqueGroups: build/index.d.ts#bicliqueGroups
 bigGroups: build/index.d.ts#bigGroups
 boardFeatures: build/index.d.ts#boardFeatures
@@ -908,6 +923,7 @@ boxesOverlap: build/index.d.ts#boxesOverlap
 breakEvenGate: build/index.d.ts#breakEvenGate
 breakEvenPlan: build/index.d.ts#breakEvenPlan
 bronchialPlan: build/index.d.ts#bronchialPlan
+bsplineCurve: build/index.d.ts#bsplineCurve
 buildSections: build/index.d.ts#buildSections
 bundleStretch: build/index.d.ts#bundleStretch
 bundledShare: build/index.d.ts#bundledShare
@@ -1130,6 +1146,8 @@ highwayRouters: build/index.d.ts#highwayRouters
 highwayStrategies: build/index.d.ts#highwayStrategies
 highwaysRegistry: build/index.d.ts#highwaysRegistry
 hilbertRank: build/index.d.ts#hilbertRank
+hobbyCurve: build/index.d.ts#hobbyCurve
+hobbyVelocity: build/index.d.ts#hobbyVelocity
 houghLines: build/index.d.ts#houghLines
 houghPeaks: build/index.d.ts#houghPeaks
 houghPlan: build/index.d.ts#houghPlan
@@ -1511,6 +1529,8 @@ sumFaults: build/index.d.ts#sumFaults
 summarize: build/index.d.ts#summarize
 summarizeGap: build/index.d.ts#summarizeGap
 summarizeRows: build/index.d.ts#summarizeRows
+superellipseCorner: build/index.d.ts#superellipseCorner
+superellipseCurve: build/index.d.ts#superellipseCurve
 swarmScore: build/index.d.ts#swarmScore
 sweepGrid: build/index.d.ts#sweepGrid
 sweepOf: build/index.d.ts#sweepOf
@@ -1775,6 +1795,9 @@ export declare const BALANCE_ENDS: readonly BalanceEnd[];
 ### build/index.d.ts#BASELINE_STRATEGIES
 export declare const BASELINE_STRATEGIES: readonly AnyStrategy[];
 
+### build/index.d.ts#BIARC_DEFAULTS
+export declare const BIARC_DEFAULTS: Readonly<BiarcStrategyOptions>;
+
 ### build/index.d.ts#BIPARTITE
 export declare const BIPARTITE: HighwaysFamily;
 
@@ -1804,6 +1827,9 @@ export declare const BRONCHIAL_DEFAULTS: Readonly<BronchialOptions>;
 
 ### build/index.d.ts#BRONCHIAL_SPLITS
 export declare const BRONCHIAL_SPLITS: readonly BronchialSplit[];
+
+### build/index.d.ts#BSPLINE_DEFAULTS
+export declare const BSPLINE_DEFAULTS: Readonly<BsplineStrategyOptions>;
 
 ### build/index.d.ts#BUILT_IN_STRATEGIES
 export declare const BUILT_IN_STRATEGIES: readonly AnyStrategy[];
@@ -1859,6 +1885,19 @@ export interface BendRoomRow extends HighwayMeasures {
   readonly board: "room" | "room + bends";
   readonly area: number;
 }
+
+### build/index.d.ts#BiarcJoint
+type BiarcJoint = "equal" | "incenter";
+
+### build/index.d.ts#BiarcOptions
+interface BiarcOptions {
+  readonly radius?: number;
+  readonly joint?: BiarcJoint;
+  readonly space?: CurveSpace;
+}
+
+### build/index.d.ts#BiarcStrategyOptions
+type BiarcStrategyOptions = Required<Pick<BiarcOptions, "radius" | "joint">>;
 
 ### build/index.d.ts#Biclique
 interface Biclique {
@@ -1937,6 +1976,17 @@ interface BronchialOptions {
 
 ### build/index.d.ts#BronchialSplit
 type BronchialSplit = "count" | "weight" | "gap";
+
+### build/index.d.ts#BsplineOptions
+interface BsplineOptions {
+  readonly degree?: number;
+  readonly corner?: number;
+  readonly weight?: number;
+  readonly space?: CurveSpace;
+}
+
+### build/index.d.ts#BsplineStrategyOptions
+type BsplineStrategyOptions = Required<Pick<BsplineOptions, "degree" | "corner" | "weight">>;
 
 ### build/index.d.ts#Bundle
 export interface Bundle {
@@ -3108,6 +3158,9 @@ export declare const HIGHWAY_BASES: readonly HighwayBase[];
 ### build/index.d.ts#HIGHWAY_BASE_ROUTERS
 export declare const HIGHWAY_BASE_ROUTERS: readonly string[];
 
+### build/index.d.ts#HOBBY_DEFAULTS
+export declare const HOBBY_DEFAULTS: Readonly<HobbyStrategyOptions>;
+
 ### build/index.d.ts#HOUGH_DEFAULTS
 export declare const HOUGH_DEFAULTS: Readonly<Required<Omit<HoughOptions, "margin" | "k">>>;
 
@@ -3275,6 +3328,18 @@ export interface HighwaysBoard {
 
 ### build/index.d.ts#HighwaysFamily
 export type HighwaysFamily = CorpusFamily$1<HighwaysBoard>;
+
+### build/index.d.ts#HobbyOptions
+interface HobbyOptions {
+  readonly tension?: number;
+  readonly curl?: number;
+  readonly startNormal?: Point;
+  readonly endNormal?: Point;
+  readonly space?: CurveSpace;
+}
+
+### build/index.d.ts#HobbyStrategyOptions
+type HobbyStrategyOptions = Required<Pick<HobbyOptions, "tension" | "curl">>;
 
 ### build/index.d.ts#HoughOptions
 interface HoughOptions extends Pick<WayOptions, "margin" | "k"> {
@@ -5151,6 +5216,9 @@ export declare const STUB_DEFAULTS: Readonly<StubOptions>;
 ### build/index.d.ts#SUITE_COLUMNS
 export declare const SUITE_COLUMNS: Readonly<Record<Step, readonly string[]>>;
 
+### build/index.d.ts#SUPERELLIPSE_DEFAULTS
+export declare const SUPERELLIPSE_DEFAULTS: Readonly<SuperellipseStrategyOptions>;
+
 ### build/index.d.ts#SWARM_SEARCHES
 export declare const SWARM_SEARCHES: readonly SwarmSearch[];
 
@@ -5923,6 +5991,16 @@ export interface SuiteSummary {
   readonly measures: Readonly<Record<string, Spread>>;
 }
 
+### build/index.d.ts#SuperellipseOptions
+interface SuperellipseOptions {
+  readonly radius?: number;
+  readonly exponent?: number;
+  readonly space?: CurveSpace;
+}
+
+### build/index.d.ts#SuperellipseStrategyOptions
+type SuperellipseStrategyOptions = Required<Pick<SuperellipseOptions, "radius" | "exponent">>;
+
 ### build/index.d.ts#SwarmEntry
 export interface SwarmEntry {
   readonly setting: SwarmSetting;
@@ -6456,6 +6534,12 @@ export declare function bendCount(p: readonly Point[], minTurn?: number): number
 ### build/index.d.ts#bendingEnergy
 export declare function bendingEnergy(points: readonly Point[], tolerance?: number): number;
 
+### build/index.d.ts#biarc
+export declare function biarc(a: Point, t0: Point, b: Point, t1: Point, joint?: BiarcJoint): [CurveSegment, CurveSegment];
+
+### build/index.d.ts#biarcCurve
+export declare function biarcCurve(points: readonly Point[], options?: BiarcOptions): CurveSegment[];
+
 ### build/index.d.ts#bicliqueGroups
 export declare function bicliqueGroups(graph: Graph, scope: NodeLinks, bicliques: readonly Biclique[], prefix: string, into: Map<string, EdgeGroup>): void;
 
@@ -6519,6 +6603,9 @@ export declare function breakEvenPlan(input: HighwayInput, plan: HighwayPlan, op
 
 ### build/index.d.ts#bronchialPlan
 export declare function bronchialPlan(input: HighwayInput, o: Readonly<BronchialOptions>): HighwayPlan;
+
+### build/index.d.ts#bsplineCurve
+export declare function bsplineCurve(points: readonly Point[], options?: BsplineOptions): CurveSegment[];
 
 ### build/index.d.ts#buildSections
 export declare function buildSections(nodes: readonly Node[], options?: SectionOptions): Section;
@@ -6764,6 +6851,10 @@ export declare const curveStrategies: {
   readonly clothoid: Strategy<"curve", ClothoidStrategyOptions>;
   readonly highway: Strategy<"curve", HighwayStrategyOptions>;
   readonly elastic: Strategy<"curve", ElasticStrategyOptions>;
+  readonly hobby: Strategy<"curve", HobbyStrategyOptions>;
+  readonly bspline: Strategy<"curve", BsplineStrategyOptions>;
+  readonly biarc: Strategy<"curve", BiarcStrategyOptions>;
+  readonly superellipse: Strategy<"curve", SuperellipseStrategyOptions>;
 };
 
 ### build/index.d.ts#curvesHash
@@ -7274,6 +7365,12 @@ export declare function highwaysRegistry(): FamilyRegistry$1<HighwaysBoard>;
 
 ### build/index.d.ts#hilbertRank
 export declare function hilbertRank(x: number, y: number): number;
+
+### build/index.d.ts#hobbyCurve
+export declare function hobbyCurve(points: readonly Point[], options?: HobbyOptions): CurveSegment[];
+
+### build/index.d.ts#hobbyVelocity
+export declare function hobbyVelocity(theta: number, phi: number): number;
 
 ### build/index.d.ts#houghLines
 export declare function houghLines(input: HighwayInput, o: Readonly<HoughOptions>): SnapLine[];
@@ -8516,6 +8613,12 @@ export declare function summarizeGap(records: readonly {
 
 ### build/index.d.ts#summarizeRows
 export declare function summarizeRows(rows: readonly SuiteRow[]): SuiteSummary[];
+
+### build/index.d.ts#superellipseCorner
+export declare function superellipseCorner(a: Point, v: Point, b: Point, exponent: number): CurveSegment[];
+
+### build/index.d.ts#superellipseCurve
+export declare function superellipseCurve(points: readonly Point[], options?: SuperellipseOptions): CurveSegment[];
 
 ### build/index.d.ts#swarmScore
 export declare function swarmScore(output: WholeOutput): number;
