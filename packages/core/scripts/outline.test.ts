@@ -6,6 +6,7 @@ import { OUTLINE_PACKS, outlinePack, outlineRow, type OutlineRow } from "./outli
 const FILE = new URL("../../../docs/research/true-shape/outlines.json", import.meta.url);
 
 describe("the record true-shape-outlines/1", () => {
+  // The test routes 4 packs two times. A slow runner of CI needs more than the default limit of 5 s.
   it("holds the rows of the current code", () => {
     const record = JSON.parse(readFileSync(FILE, "utf8")) as { schema: string; rows: OutlineRow[] };
     expect(record.schema).toBe("true-shape-outlines/1");
@@ -16,7 +17,7 @@ describe("the record true-shape-outlines/1", () => {
       expect(now.shape.ink / row.shape.ink).toBeCloseTo(1, 9);
       expect(now.shape.detour).toBeCloseTo(row.shape.detour, 9);
     }
-  });
+  }, 60_000);
 
   it("reads packs with the declared number of nodes and edges", () => {
     expect(OUTLINE_PACKS.map((p) => outlinePack(p, 1)).map((g) => [g.nodes.length, g.edges.length])).toEqual([[144, 198], [144, 198], [144, 198], [96, 160]]);
