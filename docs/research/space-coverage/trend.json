@@ -30,9 +30,9 @@
   {
     "date": "2026-12-22",
     "core": "0.20.0",
-    "cells": 143010,
+    "cells": 144270,
     "fitted": 1077,
-    "value": 0.007530941892175372,
+    "value": 0.007465169473903098,
     "reason": "Nine operators from the catalog have a key, and no fit reads them yet."
   }
 ]

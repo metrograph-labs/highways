@@ -48,6 +48,7 @@ export * from "./whole/choice/table.ts";
 export * from "./bench/properties.ts";
 export * from "./bench/quality.ts";
 export * from "./bench/choice.ts";
+export * from "./bench/crossings.ts";
 export * from "./bench/links.ts";
 export * from "./bench/run.ts";
 export * from "./bench/curves.ts";

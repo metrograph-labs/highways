@@ -93,7 +93,7 @@ export function metricNodes(nodes: readonly Node[], metric: VariantMetric): Node
   return place(ranks(at.map((p) => p.x)), ranks(at.map((p) => p.y)));
 }
 
-/** This function gives the tree with the bounding box of the nodes as the cell of each section, because a cell in other coordinates has no place on the board. */
+/** This function gives the tree with the bounding box of the nodes as the cell of each section. A cell in other coordinates has no place on the board. */
 function onBoard(root: Section, nodes: readonly Node[]): Section {
   return { ...root, cell: nodeBounds(root.nodes.map((i) => nodes[i]!)), children: root.children.map((c) => onBoard(c, nodes)) };
 }
