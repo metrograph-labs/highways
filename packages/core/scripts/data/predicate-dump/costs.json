@@ -1,0 +1,25 @@
+{
+  "about": "The seconds of each strategy in the predicate dump of a set, from one local run for each strategy with the recorder. A run with stopped true ended at the limit of the probe, so its full time is larger. The plan of the cells reads these times.",
+  "sets": {
+    "dense-board": [
+      {"strategy": "highway/corridors", "seconds": 201.3, "stopped": true},
+      {"strategy": "highway/flow-clusters", "seconds": 19.1, "stopped": false},
+      {"strategy": "highway/flow-field", "seconds": 72.1, "stopped": true},
+      {"strategy": "highway/keys", "seconds": 46.2, "stopped": false},
+      {"strategy": "highway/level-links", "seconds": 60.1, "stopped": true},
+      {"strategy": "highway/meet", "seconds": 180, "stopped": true},
+      {"strategy": "highway/mingle", "seconds": 60.4, "stopped": true},
+      {"strategy": "highway/od-cells", "seconds": 25.1, "stopped": false},
+      {"strategy": "highway/quickbundles", "seconds": 60, "stopped": true},
+      {"strategy": "highway/road-classes", "seconds": 83, "stopped": true},
+      {"strategy": "highway/select", "seconds": 88.4, "stopped": true},
+      {"strategy": "highway/shared-ways", "seconds": 187.5, "stopped": true},
+      {"strategy": "highway/spiral", "seconds": 23.1, "stopped": false},
+      {"strategy": "highway/stubs", "seconds": 67.9, "stopped": true},
+      {"strategy": "highway/traclus", "seconds": 45, "stopped": false},
+      {"strategy": "highway/weiszfeld", "seconds": 75.5, "stopped": true},
+      {"strategy": "highway/wspd", "seconds": 23.2, "stopped": false},
+      {"strategy": "highway/zipper", "seconds": 65.4, "stopped": true}
+    ]
+  }
+}

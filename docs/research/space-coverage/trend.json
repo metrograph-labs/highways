@@ -32,6 +32,7 @@
     "core": "0.20.0",
     "cells": 129480,
     "fitted": 1077,
-    "value": 0.008317886932344764, "reason": "The space has 240 more cells, from the option `turnHooks` and the stage `combine`. No study fits a law to them, so the fitted cells stay 1,077."
+    "value": 0.008317886932344764,
+    "reason": "The space has 240 more cells, from the option `turnHooks` and the stage `combine`. No study fits a law to them, so the fitted cells stay 1,077."
   }
 ]
