@@ -18,7 +18,7 @@
 // The workflow `Search objective` (.github/workflows/search-objective.yml) starts it. The runs go in CI, not on a local machine.
 // SEARCH-CROSS: `--variants search-cross` gives the candidate scores of `SEARCH_CROSS_VARIANTS`. Each record of a run has the work of each opt-in term.
 // The report splits B1 into the drawn ink and the length of the routes, and it gives the median ρ of each term for each variant.
-import { holm as homeHolm, quantile as homeQuantile, signTest, spearman as homeSpearman } from "@mark1russell7/rigor-statistics";
+import { holm, quantile as homeQuantile, signTest, spearman as homeSpearman } from "@mark1russell7/rigor-statistics";
 import { readFileSync, writeFileSync, writeSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
@@ -100,9 +100,6 @@ function finiteQuantile(xs: readonly number[], q: number): number {
   const s = xs.filter(Number.isFinite);
   return s.length === 0 ? NaN : homeQuantile(s, q);
 }
-
-/** This function gives the Holm-adjusted p values, in the order of the input. */
-const holmAdjusted = (ps: readonly number[]): number[] => homeHolm(ps).map((h) => h.adjusted);
 
 /** The options of one variant of the score: the default options with other weights. */
 type Variant = { readonly name: string; readonly options: Readonly<SearchOptions> };
@@ -345,7 +342,7 @@ for (const v of VARIANTS.slice(1)) {
   const own = new Map(byVariant.get(v.name)!.map((r) => [r.id, r] as const));
   for (const m of MEASURES) tests.push(compare(v.name, m, base.map((r) => [bestValues(own.get(r.id)!, m), bestValues(r, m)] as const)));
 }
-const adjusted = holmAdjusted(tests.map((t) => t.p));
+const adjusted = holm(tests.map((t) => t.p)).map((h) => h.adjusted);
 report.push("", "### Part 2: each variant against the default", "");
 report.push("A gain is a mean over the seeds lower than the mean of the default by more than 2 sd (the larger sd). The effect is the ratio of the means, lower is better.", "");
 report.push("| Against the default | Measure | Gains | Drops | Within the floor | Effect median | p10 | p90 | Sign p | Holm p |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|");

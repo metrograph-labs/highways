@@ -11,7 +11,7 @@
 // The script reads files and does no layout, so it is a quick local check.
 import { readFileSync, writeFileSync } from "node:fs";
 import { compareMeasure, mulberry32, verdict, type VerdictResult } from "@mark1russell7/layout-contract";
-import { holm as homeHolm, median as homeMedian, quantile as homeQuantile, signTest } from "@mark1russell7/rigor-statistics";
+import { holm, median as homeMedian, quantile as homeQuantile, signTest } from "@mark1russell7/rigor-statistics";
 import { compareSpec, MEASURES, sameKind, withoutMixedKinds, type MeasureInfo } from "../src/bench/screen/measures.ts";
 import { parseLines } from "../src/bench/screen/index.ts";
 import { writeGateLine } from "@mark1russell7/rigor-bench";
@@ -130,9 +130,6 @@ function bootstrap(xs: readonly number[], seed = 1): { lo: number; hi: number } 
   return { lo: quantileOrNaN(meds, a), hi: quantileOrNaN(meds, 1 - a) };
 }
 
-/** This function gives the Holm-adjusted p of each p, in the order of the input. */
-const holmAdjusted = (ps: readonly number[]): number[] => homeHolm(ps).map((h) => h.adjusted);
-
 interface GuardRow {
   readonly key: string;
   readonly n: number;
@@ -192,7 +189,7 @@ function winTest(ps: readonly Pair[], reading: "literal" | "exercised"): WinTest
     }
     return { m, rs, wins, losses, p: signTest(wins, losses) };
   }).filter((x) => x.rs.length > 0);
-  const adjusted = holmAdjusted(raw.map((x) => x.p));
+  const adjusted = holm(raw.map((x) => x.p)).map((h) => h.adjusted);
   const gain = raw
     .map((x, i): GainRow | undefined => {
       const med = medianOrNaN(x.rs);
@@ -240,7 +237,7 @@ function verdicts(records: readonly Rec[]): VerdictRow[] {
     writeGateLine(droppedLine(recs, kept, m.name, `Promotion ${candidate} on ${m.name}`), { log: (l) => console.error(l) });
     return { m, result: verdict(kept, { by: "family", family: (r) => familyOf(r.input), measure: { id: m.name, direction: compareSpec(m).direction }, a: baseline, b: candidate, tie: m.minEffect ?? 0, level: P.level, runs: 2000 }) };
   });
-  const adjusted = holmAdjusted(rows.map((r) => r.result.permutation.p));
+  const adjusted = holm(rows.map((r) => r.result.permutation.p)).map((h) => h.adjusted);
   const measured = new Map(
     rows.map((r, i): [string, VerdictRow] => {
       const res = r.result;
