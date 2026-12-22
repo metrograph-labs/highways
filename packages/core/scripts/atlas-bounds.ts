@@ -5,6 +5,7 @@
 // The default output is `docs/research/atlas/bounds.json`, the record that the site reads. The README of that folder tells the proof of each bound.
 import { realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { mean } from "@mark1russell7/rigor-statistics";
 import { polylineLength, type Box } from "../src/geom.ts";
 import { nodeIndex, type Graph, type Route } from "../src/model.ts";
 import { quantile } from "../src/bench/measures/stats.ts";
@@ -84,7 +85,7 @@ export function stretchBound(graph: Graph, corners: readonly Route[]): number {
 }
 
 /** This function gives the mean with 9 digits, so the last bits of a sum do not change the record. */
-const mean = (values: readonly number[]): number => Number((values.reduce((sum, v) => sum + v, 0) / values.length).toPrecision(9));
+const mean9 = (values: readonly number[]): number => Number(mean(values).toPrecision(9));
 
 /** What `boundRows` reads: a set, its steps and its families. */
 export interface BoundOptions {
@@ -125,9 +126,9 @@ export function boundRows(setId: string, options: BoundOptions = {}): BoundRow[]
       for (const { id, name } of guards) {
         const read = of.filter((r) => r.measures[name] !== undefined);
         if (read.length === 0) continue;
-        const bound = FIXED_BOUNDS[name]?.bound ?? (name === "route.bundle.stretch.q95" ? mean(read.map((r) => stretchOf(byId.get(r.input)!))) : undefined);
+        const bound = FIXED_BOUNDS[name]?.bound ?? (name === "route.bundle.stretch.q95" ? mean9(read.map((r) => stretchOf(byId.get(r.input)!))) : undefined);
         if (bound === undefined) throw new Error(`The measure ${name} has no bound.`);
-        rows.push({ set: setId, step, base, guard: id, measure: name, family, n: read.length, mean: mean(read.map((r) => r.measures[name]!)), bound });
+        rows.push({ set: setId, step, base, guard: id, measure: name, family, n: read.length, mean: mean9(read.map((r) => r.measures[name]!)), bound });
       }
     }
   }
