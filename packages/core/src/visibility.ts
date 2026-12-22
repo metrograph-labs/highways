@@ -3,7 +3,7 @@ import { TOLERANCE } from "./bench/properties.ts";
 import { boxInDisc, discCorners, discOf, segmentHitsDisc, type Disc } from "./discs.ts";
 import { freeRegions } from "./free-regions.ts";
 import { dist, inBox, inflate, segmentBoxDistance, segmentHitsRect, type Box, type Point } from "./geom.ts";
-import { Grid } from "./grid.ts";
+import { Grid, nodeGrid } from "./grid.ts";
 import type { Node } from "./model.ts";
 import { boxInOutline, outlineCorners, outlineHolds, outlineOf, pointInOutline, segmentHitsOutline, segmentThroughOutline, type Outline } from "./outlines.ts";
 import { Shadows } from "./shadows.ts";
@@ -27,10 +27,9 @@ export class Obstacles {
   // The outlines of the nodes with a polygon, an ellipse or a part of the box as their shape, with the same rule.
   readonly #outlines: ReadonlyMap<Node, Outline> | undefined;
 
-  /** This constructor indexes the boxes of the nodes. */
+  /** This constructor indexes the boxes of the nodes. The value `cell` is the least side of a bucket, and large boxes get larger buckets (`gridCell`). */
   constructor(nodes: readonly Node[], cell: number, options: ObstacleOptions = {}) {
-    this.#grid = new Grid<Node>(cell);
-    for (const n of nodes) this.#grid.add(n, n.box);
+    this.#grid = nodeGrid(nodes, cell);
     if (options.trueShapes !== true) return;
     const discs = new Map<Node, Disc>();
     const outlines = new Map<Node, Outline>();

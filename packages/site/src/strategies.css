@@ -83,6 +83,13 @@
 .sc-st-dropped { --st: var(--lab-worse); --lab: var(--lab-worse); }
 .sc-st-built { --st: var(--lab-none); --lab: var(--lab-none); }
 
+.sc-rank {
+  padding: 6px 10px;
+  border-left: 4px solid var(--sign);
+  background: var(--map);
+  font-size: 0.9rem;
+}
+
 .sc-ideas,
 .sc-verdicts,
 .sc-sources {

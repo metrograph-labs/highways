@@ -15,6 +15,7 @@ export const PORTFOLIO_KS_API: readonly (3 | 5 | 8)[] = [3, 5, 8];
 
 /** One size band of the inputs. Each band has its own greedy sets. */
 export interface PortfolioBand {
+  /** The name of the band, for example `n13-24`. */
   readonly id: string;
   /** The largest node count of the band. An input with more nodes than the last band uses the last band. */
   readonly maxNodes: number;

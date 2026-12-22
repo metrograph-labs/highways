@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { rng } from "./fixtures.ts";
 import { segmentBoxDistance, segmentHitsBox, type Box, type Point } from "./geom.ts";
-import { Grid } from "./grid.ts";
+import { Grid, gridCell, nodeGrid, NODE_CELL, pointCell } from "./grid.ts";
 import { STAMP_END, STAMPS } from "./stamps.ts";
 import { WORK } from "./work.ts";
 
@@ -343,6 +343,62 @@ describe("the walk of the grid (SECTIONS-SLOW step 3)", () => {
       const s1 = WORK.sight;
       new ReferenceGrid<number>(cell).querySegment(a, b, 0, () => undefined);
       expect(s1 - s0).toBe(WORK.sight - s1);
+    }
+  });
+});
+
+describe("the side of the buckets of a board", () => {
+  /** This function gives the boxes of a random board, with each coordinate multiplied by `scale`. */
+  function boxesOf(seed: number, scale: number, count = 40): Box[] {
+    const R = rng(seed);
+    return Array.from({ length: count }, () => ({ x: R() * 1600 * scale, y: R() * 1000 * scale, w: (40 + R() * 200) * scale, h: (30 + R() * 90) * scale }));
+  }
+
+  /** This function gives the count of buckets that the boxes fill. */
+  function filled(boxes: readonly Box[], cell: number): number {
+    return boxes.reduce((sum, b) => sum + (Math.floor((b.x + b.w) / cell) - Math.floor(b.x / cell) + 1) * (Math.floor((b.y + b.h) / cell) - Math.floor(b.y / cell) + 1), 0);
+  }
+
+  it("keeps the least side on a board of an ordinary size", () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const boxes = boxesOf(seed, 1);
+      expect(gridCell(boxes, NODE_CELL)).toBe(NODE_CELL);
+      expect(pointCell(boxes, 40)).toBe(40);
+    }
+    expect(gridCell([], NODE_CELL)).toBe(NODE_CELL);
+    expect(gridCell([{ x: 5, y: 5, w: 0, h: 0 }], NODE_CELL)).toBe(NODE_CELL);
+    expect(gridCell([{ x: 0, y: 0, w: Infinity, h: 1 }], NODE_CELL)).toBe(NODE_CELL);
+  });
+
+  it("gives a count of buckets with a limit at each scale", () => {
+    for (const scale of [1, 10, 1000, 1e6, 1e12]) {
+      const boxes = boxesOf(7, scale);
+      const cell = gridCell(boxes, NODE_CELL);
+      // The limit is 4096 + 64 * 40 by the areas of the boxes. A box can touch one more row and one more column.
+      expect(filled(boxes, cell)).toBeLessThan(2 * (4096 + 64 * boxes.length));
+      expect((1840 * scale) / cell).toBeLessThanOrEqual(2 * (256 + 2 * boxes.length));
+    }
+  });
+
+  it("limits the buckets of many large boxes that lie on each other", () => {
+    const boxes = Array.from({ length: 500 }, (_, i) => ({ x: i, y: i, w: 180 * 200, h: 180 * 200 }));
+    expect(filled(boxes, NODE_CELL)).toBeGreaterThan(1e7);
+    expect(filled(boxes, gridCell(boxes, NODE_CELL))).toBeLessThan(2 * (4096 + 64 * 500));
+  });
+
+  it("gives the same nodes near a segment as a test of each node, at each scale (property)", () => {
+    const R = rng(5);
+    for (let k = 0; k < 300; k++) {
+      const scale = [1, 30, 1000, 1e6][k % 4]!;
+      const nodes = boxesOf(100 + k, scale, 25).map((box, i) => ({ id: i, box }));
+      const grid = nodeGrid(nodes);
+      const a: Point = { x: R() * 1600 * scale, y: R() * 1000 * scale };
+      const b: Point = { x: R() * 1600 * scale, y: R() * 1000 * scale };
+      const found = new Set<number>();
+      grid.querySegment(a, b, 0, (n) => {
+        if (segmentHitsBox(a, b, n.box)) found.add(n.id);
+      });
+      expect([...found].sort((i, j) => i - j)).toEqual(nodes.filter((n) => segmentHitsBox(a, b, n.box)).map((n) => n.id));
     }
   });
 });

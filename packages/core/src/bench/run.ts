@@ -9,9 +9,13 @@ const now = (): number => (globalThis as { performance?: { now(): number } }).pe
 
 /** One row of the benchmark: one router on one fixture. */
 export interface BenchRow {
+  /** The name of the router. */
   readonly router: string;
+  /** The name of the fixture. */
   readonly fixture: string;
+  /** The number of nodes of the fixture. */
   readonly nodes: number;
+  /** The number of edges of the fixture. */
   readonly edges: number;
   /** The median time of one run, in milliseconds. */
   readonly ms: number;
@@ -20,9 +24,11 @@ export interface BenchRow {
    * It is null when the cell limit stopped the cell after one run. Then no second result exists, and the row makes no claim (BENCH-ONE-RUN).
    */
   readonly deterministic: boolean | null;
+  /** The number of violations of the hard rules. */
   readonly violations: number;
   /** The first violations, for the report. */
   readonly sample: readonly Violation[];
+  /** The quality measures of the result. */
   readonly quality: Quality;
   /** The faults of the routes of the edges (`measureRouteFaults`). */
   readonly faults: LinkFaults;
@@ -256,8 +262,11 @@ export function formatFaults(rows: readonly BenchRow[]): string {
 
 /** A row with the faults of each zoom level, as `formatLevels` reads it: a router or a setting on one fixture. */
 export interface LevelRow {
+  /** The name of the router. */
   readonly router: string;
+  /** The name of the fixture. */
   readonly fixture: string;
+  /** The faults of the links of each zoom level. */
   readonly levelFaults: readonly LevelFaults[];
 }
 

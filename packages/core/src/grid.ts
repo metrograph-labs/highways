@@ -100,6 +100,7 @@ export class Grid<T> {
         if (s === 0) {
           this.#keys[h] = key;
           this.#lists.push([id]);
+          STAMPS.gridBuckets++;
           this.#slots[h] = this.#lists.length;
           if (2 * this.#lists.length > this.#slots.length) this.#grow();
         } else {
@@ -247,6 +248,87 @@ function steps(dx: number, dy: number, half: number): number {
     if (n - q > near && q - (n - 1) > near) return Math.max(1, n);
   }
   return Math.max(1, Math.ceil(Math.hypot(dx, dy) / half));
+}
+
+/** The mean count of buckets that a box of a grid can fill, before the buckets grow. */
+const BUCKETS_EACH = 64;
+
+/** The count of buckets that the boxes of each grid can fill, on top of `BUCKETS_EACH` for each box. A small board with large frames keeps its buckets. */
+const BUCKETS_FREE = 4096;
+
+/** The count of buckets along the longer side of a board, before the buckets grow. Each box adds 2, so a long row of boxes keeps its buckets. */
+const STEPS_FREE = 256;
+
+/**
+ * This function gives the side of the buckets of a grid for `boxes`: `least`, or `least` doubled until two limits hold.
+ * The first limit is the count of buckets that the boxes fill. Thus the memory of a grid grows with the count of the boxes, and not with their area.
+ * The second limit is the count of buckets along the board, so a walk along a segment has a limit too.
+ * With a fixed side, a board with coordinates 1000 times larger fills a million times more buckets.
+ * The side changes no answer of a grid, because each test of a box is exact. It changes the work, and the order of the items of a query.
+ */
+export function gridCell(boxes: readonly Box[], least: number): number {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const b of boxes) {
+    x0 = Math.min(x0, b.x);
+    y0 = Math.min(y0, b.y);
+    x1 = Math.max(x1, b.x + b.w);
+    y1 = Math.max(y1, b.y + b.h);
+  }
+  const span = Math.max(x1 - x0, y1 - y0);
+  let cell = spanCell(span, boxes.length, least);
+  if (!(span > 0 && span < Infinity)) return cell;
+  const most = BUCKETS_FREE + BUCKETS_EACH * boxes.length;
+  while (bucketsOf(boxes, cell, most) > most) cell *= 2;
+  return cell;
+}
+
+/**
+ * This function gives the side of the buckets for `count` items on a board with the longer side `span`. It doubles `least` until a walk along the board has a limit.
+ * A board with no item, or with a side that is not a finite number, keeps the least side.
+ */
+function spanCell(span: number, count: number, least: number): number {
+  let cell = Math.max(1e-9, least);
+  if (!(span > 0 && span < Infinity)) return cell;
+  while (span / cell > STEPS_FREE + 2 * count) cell *= 2;
+  return cell;
+}
+
+/** This function gives the side of the buckets of a grid for segments or points with these ends. It has only the limit of a walk of `gridCell`. */
+export function pointCell(points: readonly Point[], least: number): number {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const p of points) {
+    x0 = Math.min(x0, p.x);
+    y0 = Math.min(y0, p.y);
+    x1 = Math.max(x1, p.x);
+    y1 = Math.max(y1, p.y);
+  }
+  return spanCell(Math.max(x1 - x0, y1 - y0), points.length, least);
+}
+
+/** This function gives the count of buckets of side `cell` that the boxes fill. It stops at the first count above `most`. */
+function bucketsOf(boxes: readonly Box[], cell: number, most: number): number {
+  let count = 0;
+  for (const b of boxes) {
+    count += (b.w / cell + 1) * (b.h / cell + 1);
+    if (count > most) break;
+  }
+  return count;
+}
+
+/** The least side of the buckets of a grid of nodes, in units of length. */
+export const NODE_CELL = 180;
+
+/** This function gives a grid of the boxes of the nodes, with the buckets of `gridCell`. */
+export function nodeGrid<N extends { readonly box: Box }>(nodes: readonly N[], least: number = NODE_CELL): Grid<N> {
+  const grid = new Grid<N>(gridCell(nodes.map((n) => n.box), least));
+  for (const n of nodes) grid.add(n, n.box);
+  return grid;
 }
 
 /** This function gives the bounding box of the segment `ab`. */

@@ -1,6 +1,6 @@
 import { boardUnit, segmentKey } from "../../bench/measures/routes.ts";
-import { dist, type Point } from "../../geom.ts";
-import { Grid, segmentBounds } from "../../grid.ts";
+import { dist, inflate, type Point } from "../../geom.ts";
+import { Grid, gridCell, segmentBounds } from "../../grid.ts";
 import { WayFinder } from "../../ways.ts";
 import { basePlan, orderAlongRoutes, planRoutes, routeIndex, tidyPlan, type HighwayBase } from "../base.ts";
 import { memberAt, type Highway, type HighwayInput, type HighwayPlan } from "../model.ts";
@@ -135,11 +135,9 @@ export function zipperPlan(input: HighwayInput, o: Readonly<ZipperOptions>): Hig
         if (k === undefined || (users.get(k) ?? 0) > 1 || len < limits.minOverlap) continue;
         legs.push({ edge: r.edge, a, b, len });
       }
-    const grid = new Grid<number>(Math.max(32, 4 * limits.near));
-    legs.forEach((l, i) => {
-      const bx = segmentBounds(l.a, l.b);
-      grid.add(i, { x: bx.x - limits.near, y: bx.y - limits.near, w: bx.w + 2 * limits.near, h: bx.h + 2 * limits.near });
-    });
+    const bounds = legs.map((l) => inflate(segmentBounds(l.a, l.b), limits.near));
+    const grid = new Grid<number>(gridCell(bounds, Math.max(32, 4 * limits.near)));
+    bounds.forEach((b, i) => grid.add(i, b));
     const found: { i: number; j: number; zip: Zip }[] = [];
     legs.forEach((l, i) => {
       grid.query(segmentBounds(l.a, l.b), (j) => {

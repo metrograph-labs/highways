@@ -98,8 +98,11 @@ export interface SuiteOptions {
 
 /** A family of packed boards for the step `room`: `packedGridBoard` with a seed for each member. */
 export interface RoomFamily {
+  /** The name of the family. */
   readonly name: string;
+  /** The number of columns of boxes. */
   readonly cols: number;
+  /** The number of rows of boxes. */
   readonly rows: number;
   /** The number of long links. */
   readonly long: number;
@@ -113,13 +116,17 @@ export const ROOM_FAMILIES: readonly RoomFamily[] = [
 
 /** One row of the suite: one strategy of one step on one member of a fixture family. */
 export interface SuiteRow {
+  /** The step that the strategy implements. */
   readonly step: Step;
   /** The name of the fixture family. */
   readonly fixture: string;
   /** The index of the seed in the family, from 0. */
   readonly seed: number;
+  /** The name of the strategy. */
   readonly strategy: string;
+  /** The number of nodes of the fixture. */
   readonly nodes: number;
+  /** The number of edges of the fixture. */
   readonly edges: number;
   /**
    * The violations of the hard rules of today. The step `router` checks `checkProperties` and "same twice".
@@ -144,8 +151,11 @@ export interface SuiteRow {
 
 /** A cell that the suite did not route, because the fixture is larger than the cap of the strategy (`SuiteOptions.caps`). */
 export interface CappedCell {
+  /** The step that the strategy implements. */
   readonly step: Step;
+  /** The name of the strategy. */
   readonly strategy: string;
+  /** The name of the fixture family. */
   readonly fixture: string;
   /** The nodes of the fixture. */
   readonly nodes: number;
@@ -155,21 +165,31 @@ export interface CappedCell {
 
 /** The spread of each measure of one strategy on one fixture family, over the seeds. */
 export interface SuiteSummary {
+  /** The step that the strategy implements. */
   readonly step: Step;
+  /** The name of the fixture family. */
   readonly fixture: string;
+  /** The name of the strategy. */
   readonly strategy: string;
+  /** The number of nodes of the fixture. */
   readonly nodes: number;
+  /** The number of seeds of the summary. */
   readonly seeds: number;
   /** The sum of the violations over the seeds. */
   readonly violations: number;
+  /** The spread of each measure, by its key. */
   readonly measures: Readonly<Record<string, Spread>>;
 }
 
 /** The Pareto front of one step on one fixture family, over the medians of the seeds. */
 export interface SuiteFront {
+  /** The step that the strategies implement. */
   readonly step: Step;
+  /** The name of the fixture family. */
   readonly fixture: string;
+  /** The number of nodes of the fixture. */
   readonly nodes: number;
+  /** The axes of the front. */
   readonly objectives: readonly Objective[];
   /** The strategies on the front, in the order of the registry. */
   readonly front: readonly string[];
@@ -181,14 +201,19 @@ export interface SuiteFront {
 
 /** The count of one proposed hard rule for one strategy, over each fixture and each seed. */
 export interface RuleCount {
+  /** The step that the strategy implements. */
   readonly step: Step;
+  /** The name of the strategy. */
   readonly strategy: string;
+  /** The name of the proposed rule. */
   readonly rule: string;
+  /** The number of times that the strategy broke the rule. */
   readonly count: number;
 }
 
 /** The report of the suite. The workflow `Bench` keeps it as an artifact. */
 export interface SuiteReport {
+  /** The options of the run, with the defaults filled in. */
   readonly options: {
     readonly max: number;
     readonly seeds: number;
@@ -198,9 +223,13 @@ export interface SuiteReport {
     readonly curveMax: number;
     readonly curveRouter: string;
   };
+  /** One row for each strategy, fixture and seed. */
   readonly rows: readonly SuiteRow[];
+  /** The spread of each measure over the seeds. */
   readonly summaries: readonly SuiteSummary[];
+  /** The Pareto front of each step on each fixture family. */
   readonly fronts: readonly SuiteFront[];
+  /** The counts of the proposed hard rules. */
   readonly rules: readonly RuleCount[];
   /** The cells over the cap of their strategy, one for each strategy and fixture. A report with no cap has no such field. */
   readonly capped?: readonly CappedCell[];
@@ -513,7 +542,12 @@ export function fixtureGroupOptions(strategy: string, graph: Graph): object {
  * This function starts the measure suite of MEAS1. The suite measures each strategy of each step on each seed of each fixture family.
  * The step `router` keeps the rows of today in `bench` for the first seed, so the tables of the benchmark stay the same.
  */
-export function runSuite(options: SuiteOptions = {}): { report: SuiteReport; bench: BenchRow[] } {
+export function runSuite(options: SuiteOptions = {}): {
+  /** The report of the suite. */
+  report: SuiteReport;
+  /** The rows of the step `router` for the first seed. */
+  bench: BenchRow[];
+} {
   const max = options.max ?? 1000;
   const seeds = Math.max(1, Math.floor(options.seeds ?? 5));
   const seedsMaxNodes = options.seedsMaxNodes ?? 1000;

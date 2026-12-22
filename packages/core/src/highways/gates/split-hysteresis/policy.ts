@@ -106,7 +106,9 @@ export interface Decision {
 
 /** The result of one evaluation. */
 export interface Evaluation {
+  /** The memory for the next evaluation. */
   readonly memory: SplitMemory;
+  /** The links that split and the links that merged. */
   readonly decision: Decision;
 }
 

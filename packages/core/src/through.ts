@@ -1,4 +1,5 @@
-import { NEAR_WIDTH, nodeIndex, type Graph, type Node, type Route, type Result } from "./model.ts";
+import { holdsBox } from "./free-space.ts";
+import { NEAR_WIDTH, nodeIndex, type Graph, type LevelLink, type Node, type Route, type Result } from "./model.ts";
 import { Obstacles } from "./visibility.ts";
 import type { WayFinder } from "./ways.ts";
 
@@ -93,5 +94,39 @@ export function keepThrough(source: Result, routes: Route[]): Route[] {
   return routes.map((r) => {
     const fields = marked.get(r.edge);
     return fields === undefined ? r : { ...r, ...fields };
+  });
+}
+
+/**
+ * This function gives the level link with the field `through`, when it goes through an item (LEVEL-THROUGH). An end does not count, and a frame of an end does not count.
+ * A clean link has no such field. A link whose field is already right stays the same object, so it keeps its bytes.
+ */
+export function markLink(link: LevelLink, s: Node, t: Node, obstacles: Obstacles): LevelLink {
+  let ids: string[] | undefined;
+  for (let i = 1; i < link.points.length; i++)
+    obstacles.through(link.points[i - 1]!, link.points[i]!, (n) => {
+      if (n.id !== s.id && n.id !== t.id && !holdsBox(n.box, s.box) && !holdsBox(n.box, t.box)) (ids ??= []).push(n.id);
+    });
+  if (ids !== undefined) return { ...link, through: sortedOnce(ids) };
+  if (link.through === undefined) return link;
+  const { through: _, ...clean } = link;
+  return clean;
+}
+
+/**
+ * This function gives the links of `moved` with the right field `through`. Only a link that is not the same object as in `before` gets the test.
+ * A step that moves the links of a level uses it. A move can put a link through an item, or take it out of one.
+ */
+export function markMoved(items: readonly Node[], before: readonly LevelLink[], moved: readonly LevelLink[]): LevelLink[] {
+  if (moved.every((l, i) => l === before[i])) return [...moved];
+  let size = 0;
+  for (const n of items) size += Math.max(n.box.w, n.box.h);
+  const nodes = items.map((n): Node => ({ id: n.id, box: n.box }));
+  const byId = new Map(nodes.map((n) => [n.id, n] as const));
+  const obstacles = new Obstacles(nodes, Math.max(180, (2 * size) / Math.max(1, nodes.length)));
+  return moved.map((l, i) => {
+    const s = byId.get(l.source);
+    const t = byId.get(l.target);
+    return l === before[i] || !s || !t ? l : markLink(l, s, t, obstacles);
   });
 }

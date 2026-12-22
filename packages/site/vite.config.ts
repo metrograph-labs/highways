@@ -11,6 +11,8 @@ import { ATLAS_WEEKS_FILE } from "./src/atlas-weeks.ts";
 import type { BenchMeta } from "./src/bench-label.ts";
 import { SWEEP_DIR } from "./src/explorer-data.ts";
 import { explorerPage } from "./src/explorer-files.ts";
+import { TUNE_PATH } from "./src/objective.ts";
+import { readTune } from "./src/objective-files.ts";
 import { kpiFacts } from "./src/kpi-files.ts";
 import { siteKpiInput } from "./src/kpi.ts";
 import { buildInfo, dataLineHtml, readResults, RESULT_FILES, snapshotFiles, textSections } from "./src/results-files.ts";
@@ -74,8 +76,9 @@ function committedResults(): Plugin {
         // The committed records and the derived records give the leaders. The page reads the date of the viewer for the age of the latest record.
         this.addWatchFile(join(root, ATLAS_FILES.weeks));
         this.addWatchFile(join(root, ATLAS_FILES.text));
+        this.addWatchFile(join(root, TUNE_PATH));
         const h = weeks();
-        const atlas: AtlasPage = { view: atlasData(h.weeks, info.date, boundOf(atlasBounds(root))), text: textSections(readFileSync(join(root, ATLAS_FILES.text), "utf8")), core: info.core, sources: h.file.weeks, skipped: h.file.skipped };
+        const atlas: AtlasPage = { view: atlasData(h.weeks, info.date, boundOf(atlasBounds(root))), text: textSections(readFileSync(join(root, ATLAS_FILES.text), "utf8")), core: info.core, sources: h.file.weeks, skipped: h.file.skipped, tune: readTune(root) };
         return `export default ${JSON.stringify(atlas)};`;
       }
       if (id === `\0${EXPLORER_ID}`) {
@@ -85,7 +88,7 @@ function committedResults(): Plugin {
       }
       if (id === `\0${STRATEGIES_ID}`) {
         // The cards come from the registry of the core and the committed files, so a new strategy gets a card with no change to the page.
-        for (const f of [...Object.values(RESULT_FILES), BUILT_FILE]) this.addWatchFile(join(root, f));
+        for (const f of [...Object.values(RESULT_FILES), BUILT_FILE, TUNE_PATH]) this.addWatchFile(join(root, f));
         return `export default ${JSON.stringify(readStrategies(root))};`;
       }
       if (id !== `\0${RESULTS_ID}`) return undefined;

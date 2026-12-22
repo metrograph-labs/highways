@@ -40,8 +40,10 @@ import { WIN_ARMS, WIN_PAIR, winRecords, winTimes, type WinArm } from "./win-fix
 export const SCHEMA = "gate-flip/2";
 /** The router of the flip of the heap gate. */
 export const HEAP_ROUTER = "corners";
-/** The fault of the heap gate, in MB. The budget of `corners` is 221 MB, and its peak is 147 MB. */
+/** The fault of the peak RSS in the heap gate, in MB. It is above the spread of the peak of `corners` and above one step of the limit. */
 export const HEAP_FAULT_MB = 150;
+/** The fault of the allocation count in the heap gate, as a share of the count of `corners`. The limit is one step above the worst run, and one step is 5%. */
+export const HEAP_CHURN_SHARE = 0.1;
 /**
  * The fault of the sections gate: the spin as a share of the route time. The check against the fixed base must decide `beyond` on a noisy run too.
  * A replay of 14 gate runs of CI (2026-11-17 and 18) gives the floor of that check with no fault. The lowest floor is 0.754, and the spread (p90 - p10) is 0.106.
@@ -206,10 +208,13 @@ function heapFlip(dir: string): FlipArm[] {
     return runNode([here("../heap.ts"), "--budgets", file, "--out", join(dir, `heap-${id}.jsonl`)], env);
   };
   const real = budgets.routers[HEAP_ROUTER];
-  const fault = { ...process.env, NODE_OPTIONS: `--import=${pathToFileURL(here("./flip-memory.ts")).href}`, FLIP_ALLOCATE_MB: String(HEAP_FAULT_MB) };
+  const fault = (size: Record<string, string>): NodeJS.ProcessEnv => ({ ...process.env, NODE_OPTIONS: `--import=${pathToFileURL(here("./flip-memory.ts")).href}`, ...size });
+  // The churn is a share of the count of the clean arm, so the size of the fault follows the router.
+  const churn = (): string => String(Math.ceil(HEAP_CHURN_SHARE * (JSON.parse(readFileSync(join(dir, "heap-clean.jsonl"), "utf8").trim()) as { allocMb: number }).allocMb));
   return [
     judge({ id: "clean", fault: null, ...gate("clean", real) }, { exit: 0, reason: ", pass." }),
-    judge({ id: "memory", fault: `${HEAP_FAULT_MB} MB held in the process`, ...gate("memory", real, fault) }, { exit: 1, reason: "fail: the peak RSS is above the budget" }),
+    judge({ id: "memory", fault: `${HEAP_FAULT_MB} MB held in the process`, ...gate("memory", real, fault({ FLIP_ALLOCATE_MB: String(HEAP_FAULT_MB) })) }, { exit: 1, reason: "fail: the peak RSS" }),
+    judge({ id: "churn", fault: `${HEAP_CHURN_SHARE * 100}% more bytes allocated and dropped`, ...gate("churn", real, fault({ FLIP_CHURN_MB: churn() })) }, { exit: 1, reason: "the allocation count" }),
     judge({ id: "no-budget", fault: "the budget of the router is null", ...gate("no-budget", null) }, { exit: 1, reason: "fail: no read" }),
   ];
 }

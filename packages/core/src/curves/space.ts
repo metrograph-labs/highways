@@ -1,6 +1,6 @@
 import { TOLERANCE } from "../bench/properties.ts";
 import { inflate, segmentHitsBox, type Box, type Point } from "../geom.ts";
-import { Grid } from "../grid.ts";
+import { Grid, gridCell } from "../grid.ts";
 import type { CurveSegment } from "./model.ts";
 import { sampleCurve } from "./sample.ts";
 
@@ -35,7 +35,7 @@ export function curveSpace(boxes: readonly Box[], tolerance = 0.25): CurveSpace 
   let size = 0;
   for (const b of boxes) size += Math.max(b.w, b.h);
   // The buckets grow with the boxes, as the buckets of `measureLinks` do.
-  const grid = new Grid<number>(Math.max(180, (2 * size) / Math.max(1, boxes.length)));
+  const grid = new Grid<number>(gridCell(inner, Math.max(180, (2 * size) / Math.max(1, boxes.length))));
   inner.forEach((b, i) => grid.add(i, b));
   const hits = (p: readonly Point[]): Set<number> => {
     const out = new Set<number>();

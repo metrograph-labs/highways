@@ -2005,6 +2005,21 @@ pre code {
   background: var(--lab);
 }
 
+.atl-order td {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.atl-order td:nth-child(3) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 10rem;
+}
+
+.atl-order :is(td, thead th):nth-child(n + 4) {
+  text-align: right;
+}
+
 .atl-facts {
   display: grid;
   grid-template-columns: auto 1fr;

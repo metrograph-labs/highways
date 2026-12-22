@@ -2174,6 +2174,41 @@ The table comes from a short run on 6 boards of the families `tiny-uniform` and 
 - WILD-041 and WILD-043 need a change of the ribbons in `highwayCurves`. WILD-010 needs the groups of the drawing before it.
 - The other records with the stage `cataloged` wait. `pnpm ideas` gives their count.
 
+## Two physical operators
+
+The steps `router` and `room` had no operator for two physical ideas: stress on the bends and springs on the gaps. They are in `UNSCREENED_STRATEGIES`, as the nine operators above.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| RULE-008 | `router/stress` | The bends of `shared` move by stress majorization. Each route pulls toward its straight line, and two near bends push apart | It moves one bend at a time, with no sparse solve. A pair has no target to a box corner. The router refuses a move that brings a leg too near to a box |
+| RULE-055 | `room/springs` | Each gap pushes for the room of its lanes, and one spring on each axis pulls the board together | None |
+
+- No pass of `stress` raises the stress, because the router refuses each move that does. The bends of many routes at one point move as one bend, so a shared way stays shared.
+- The target distances are 0.75 of the distances on the straight line. With the full distances, the stress of a nearly straight route is almost flat. The bends then stop far from the line.
+- `springs` has no limit of the growth. The option `tension` is the price of the area: the stiffness of the board against that of one lane. `fill` and `remodel` take a limit of the area in its place.
+
+### The result on two families
+
+The module `scripts/screens/catalog-operators.ts` starts the screen. Each value is the sum over the 6 boards of `tiny-uniform` and `small-clustered` in `screen-v1`. The other 8 boards wait for a run in CI.
+
+| Operator | Measure | Baseline → operator |
+|---|---|---|
+| `stress` against `shared` | crossings (R1) | 2072 → 2071 |
+| | total turn (R4) | 3.802 → 2.357 |
+| | worst detour (R6) | 8.491 → 7.690 |
+| | median detour (R5) | 6.175 → 6.068 |
+| | tight share (R8) | 0.210 → 2.535 |
+| | ink saved (B1) | 0.744 → 0.720 |
+| `springs` against `routes` at the area 1.25 | area (M1) | 7.218 → 8.451 |
+| | lanes through a box (M4) | 339 → 290 |
+| `springs` with the tension 4 | area (M1) | 7.218 → 7.334 |
+| | lanes through a box (M4) | 339 → 323 |
+
+- `stress` has 38% less turn and a 9% smaller worst detour, with the crossings of `shared`. It breaks no hard rule, and it is on the front of each of the 6 boards.
+- Its cost is the clearance. The legs go to the distance `clearance` of a box, so more of the length is near a box.
+- The rule of RULE-008 asks for the family `mid-clustered`, so it has no verdict yet.
+- `springs` buys fewer lanes in a box with more area. With the tension 4, it has 5% fewer of them for 2% more area.
+
 ## Variants through the distinctness gate
 
 A variant is a strategy with one change. The module `src/variants` makes the variants, and `variantsOf(strategy)` gives them. A variant is not an operator of its own.
@@ -2409,6 +2444,122 @@ node scripts/screen-verdict.ts read.jsonl --default approval --measures route.cr
 
 - The table of `choice` is empty, so the screen has no value for the learned choice of WILD-046.
 - B5 is 0 at the median for `shared`, `two-way` and `global-order`, and for `facing` and `escape`. Half of the inputs or more have no lane crossing.
+
+## Two waves of twelve ideas, before their screen
+
+These twelve ideas have code, tests and a key. The six rows from WILD-035 to EDA-010 are the first wave, and the other six rows are the second wave.
+The screens in CI did not run yet, so no verdict snapshot has these strategies. The queue shows them as `built` or `building`.
+
+| Idea | Key | What it does |
+|---|---|---|
+| WILD-035 | `highway/cut-streets` | A grouping cuts the board with lines. The free pieces of the lines become streets, and the edges between groups ride them |
+| EDA-032 | `highway/concave-convex` | A link gets cheaper as it fills, up to its lane capacity. After that, it gets more expensive |
+| RULE-051 | `highway/currents` | The edges of one direction drive a current through the free space, and their ways follow it |
+| WILD-003 | `plugs/auction` | The edges of a box bid for the slots of its sides, and no two edges share a slot |
+| WILD-054 | `whole/moats` | The pipeline tries a fixed list of settings, and the setting with the largest share of the most ink to save wins |
+| EDA-010 | `router/rip-up` | Each round removes the worst routes and finds a new way for them |
+| WILD-033 | `highway/savings` | The two bundles that save the most ink merge first, and each edge gets a fair share of the gain |
+| NAT-037 | `highway/current-corridors` | A current flows from each source to its target over all ways, and the links with a high total are the corridors |
+| NAT-034 | `highway/grassfire` | The free space burns from its walls, and the ridges where two fires meet are the corridors |
+| NAT-010 | `group/termites` | The straight lines drop material on a grid, and the hub of a section goes to the strongest peak in it |
+| WILD-025 | `router/angle-cross` | A crossing at a small angle costs more than a crossing at a right angle |
+| RULE-017 | `whole/layers` | The hard rules go first. Then each rule holds its value within a slack while the next rule picks |
+
+### The first read on screen-v1
+
+This read has the 14 small boards of `screen-v1` from 6 families, on one shared computer. It has no times. A verdict needs the larger sets, so these labels are only a first look.
+A positive number is a gain. `Families` counts the families with a gain and the families with a loss.
+
+| Idea | Strategy | Baseline | Added breaks | R1 | Families | B1 | Families |
+|---|---|---|---:|---|---:|---|---:|
+| WILD-035 | `cut-streets` | `shared` | 0 | no verdict, -167.4 | 2 / 2 | no verdict, -0.003 | 2 / 2 |
+| EDA-032 | `concave-convex` | `shared` | 0 | better, +333.4 | 4 / 0 | better, +0.312 | 5 / 0 |
+| RULE-051 | `currents` | `shared` | 0 | depends on the mix, +40.7 | 2 / 2 | no verdict, +0.110 | 2 / 2 |
+| WILD-003 | `auction` | `facing` | 19 | no verdict, -17.2 | 2 / 4 | worse, -0.015 | 0 / 5 |
+| WILD-054 | `moats` | `pipeline` | 0 | better, +260.4 | 4 / 1 | better, +0.217 | 5 / 0 |
+| EDA-010 | `rip-up` | `shared` | 0 | worse, -61.7 | 0 / 4 | worse, -0.038 | 0 / 4 |
+| WILD-033 | `savings` | `shared` | 0 | depends on the mix, +0.5 | 2 / 2 | no verdict, +0.113 | 3 / 2 |
+| NAT-037 | `current-corridors` | `shared` | 0 | better, +298.3 | 5 / 0 | better, +0.235 | 5 / 0 |
+| NAT-034 | `grassfire` | `shared` | 0 | worse, -240.8 | 1 / 2 | worse, -0.074 | 0 / 3 |
+| NAT-010 | `sections-termites` | `sections` | 0 | better, +78.1 | 6 / 0 | better, +0.023 | 6 / 0 |
+| WILD-025 | `angle-cross` | `shared` | 0 | no verdict, +107.5 | 4 / 0 | depends on the mix, +0.055 | 2 / 2 |
+| RULE-017 | `layers` | `pipeline` | 0 | better, +330.7 | 5 / 0 | better, +0.175 | 5 / 0 |
+
+- `concave-convex` and `current-corridors` have fewer crossings and save more ink. The bundle stretch q0.95 (B3) of `concave-convex` is worse by 0.276.
+- `auction` adds 19 breaks of `no-pass-through`, all on the three boards of `packed-grid`. A hard rule is a guard, so the default options do not pass. With `slots` 10, 7 added breaks stay.
+- `rip-up` has more crossings and saves less ink than `shared` on 4 of the 6 families, and it gains on none.
+- `moats` and `layers` gain ink and lose detour. The median detour (R4) is worse by 0.534 for `moats` and by 0.240 for `layers`.
+- `termites` keeps the tree of `quadtree` and moves only the hubs. In the step `group`, only the link agreement (Z9) thus reads a difference, and that screen cannot give a verdict on the hubs.
+  The module `scripts/screens/build-w6-hubs.ts` puts the same hubs into the router `sections`. There, the crossings and the ink are better in each of the 6 families.
+
+### The screens that wait
+
+| Step | Strategies | Modules |
+|---|---|---|
+| `highway` | `cut-streets`, `concave-convex`, `currents`, `savings`, `current-corridors`, `grassfire` | `build-w5.ts`, `build-w6.ts` |
+| `plugs` | `auction` | `build-w5-plugs.ts` |
+| `whole` | `moats`, `layers` | `build-w5-whole.ts`, `build-w6-whole.ts` |
+| `router` | `rip-up`, `angle-cross`, the hubs of `termites` | `build-w5-router.ts`, `build-w6-router.ts`, `build-w6-hubs.ts` |
+
+## Four trees of a fan
+
+A fan is the set of the edges from one node. These four ideas from the notes on nature make one tree for each fan, as `knee` and `bronchial` do.
+The six strategies share one shell (`fan-plan.ts`): the root, the test of the detour, and the stretches that become highways. The four new trees also share the way around the boxes (`fan-tree.ts`), and `branched` and `vascular` share the best place of a junction.
+The four strategies have a key and no place in `STRATEGIES`, so no default race, chooser or page offers them.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| NAT-011 | `highway/drainage` | The edges flow along the corner graph. A channel with the flow `Q` costs `Q^gamma` for each unit of length, so the flows merge | It accepts only moves that lower the energy. There is no annealing |
+| NAT-012 | `highway/branched` | Two neighbours around the root merge at the point where the pulls of the three links balance | It merges only neighbours in the order of the angle. There is no order by distance |
+| NAT-014 | `highway/vascular` | Each new target joins the segment where the split adds the least volume | The order of the targets does not change while the tree grows |
+| NAT-015 | `highway/colonies` | Each target pulls the nearest point of the tree, and the pulled points grow one step | There is no limit on the reach of a target, and no rule for a box. The corner graph repairs the links that hit a box |
+
+### The result on screen-v2
+
+The module `scripts/screens/build-w7.ts` starts the screen. This read has the 60 boards of `screen-v2` from 6 families, on one shared computer. It has no times.
+Each value is the median over the boards. The text in parentheses is the label of the verdict against `shared`.
+
+| Strategy | R1 | B1 | B3 q0.95 | B6 max |
+|---|---:|---:|---:|---:|
+| `shared` | 380.5 | 0.059 | 1.000 | 90.0 |
+| `trunks` | 502.0 | 0.064 | 1.000 | 90.0 |
+| `knee` | 460.0 (worse) | 0.121 (no verdict) | 1.012 (no verdict) | 90.0 (worse) |
+| `bronchial` | 495.5 (worse) | 0.102 (no verdict) | 1.076 (worse) | 117.8 (worse) |
+| `drainage` | 456.0 (worse) | 0.154 (no verdict) | 1.232 (worse) | 128.7 (worse) |
+| `branched` | 466.5 (worse) | 0.172 (better) | 1.104 (worse) | 130.7 (worse) |
+| `vascular` | 453.0 (worse) | 0.164 (better) | 1.068 (no verdict) | 124.1 (worse) |
+| `colonies` | 474.0 (worse) | 0.153 (better) | 1.121 (worse) | 144.5 (worse) |
+
+- Each new tree saves more ink than `knee` and `bronchial`. The median of B1 goes from 0.121 for `knee` to 0.172 for `branched`.
+- Each tree has more crossings than `shared` and larger merge angles. A tree sees only its own fan, so two trees can cross many times.
+- `vascular` pays the least for its ink: its median B3 is 1.068, and `branched` has 1.104.
+- With `sweeps` 0, `drainage` keeps the shortest ways. The sweeps then raise its median B1 from 0.100 to 0.154.
+- With `alpha` 0, `branched` makes the shortest tree. Its median B1 is 0.202, the highest of this read, and its median B3 is 1.196.
+
+### The test of each idea record
+
+Each idea record has its own test. The tests name other boards, so this read on `screen-v2` is only a first answer.
+
+| Idea | The test | This read |
+|---|---|---|
+| NAT-011 | The point (B1, B3) is on the front against `trunks` | Yes: more ink saved and a longer stretch |
+| NAT-012 | The largest merge angle is 60 degrees or less, and B1 is not below `trunks` | No for the angle (130.7), yes for B1 |
+| NAT-014 | B1 is higher than NAT-012 at an equal stretch | No: B1 is lower, and the stretch is lower too |
+| NAT-015 | B1 rises by 0.05 and B3 by 0.10 or less against `trunks`, with no break of a hard rule | No: B1 rises by 0.089, and B3 rises by 0.121. No break is added |
+
+### The predictions
+
+The predictions are in the module of the screen. They are older than the first run.
+
+| Claim | Result |
+|---|---|
+| 1. No strategy adds a break of a hard rule. | Met: 0 added breaks on the 74 boards of the two sets. |
+| 2. Each strategy reads B1 `better` than `shared` on `screen-v2`. | Not met: 3 of 4. `drainage` has no verdict. |
+| 3. Each strategy reads R1 `worse` than `shared` on `screen-v2`. | Met. |
+| 4. `vascular` has a lower median B1 than `branched` on `screen-v2`. | Met: 0.164 against 0.172. |
+| 5. `branched` has a lower median B6 max than `drainage` on `screen-v2`. | Not met: 130.7 against 128.7. |
+
+The snapshots of the verdicts have no row for these strategies, because the screen in CI did not run. The idea records hold the stage `screened`, as the nine operators of the catalog do.
 
 ## The snapshots of the step `plugs` on core 0.16.1
 

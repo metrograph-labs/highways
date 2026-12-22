@@ -79,7 +79,9 @@ export function cutLines(root: Section, levels: number): CutLine[] {
 
 /** The graph of the streets: the points of its nodes, the links of each node, and the street of each link. */
 export interface StreetGraph {
+  /** The points of the nodes. */
   readonly points: readonly Point[];
+  /** The indices of the neighbor nodes of each node. */
   readonly adj: readonly (readonly number[])[];
   /** The free pieces of the cut lines. */
   readonly streets: readonly FreeLine[];

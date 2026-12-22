@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ALL_STRATEGIES, listStrategies, STEPS, type Registry } from "@mark1russell7/highways";
 import { strategyIdeas } from "@mark1russell7/highways/strategy-ideas";
+import { readTune } from "./objective-files.ts";
 import { parseSnapshot } from "./results-data.ts";
 import { ideaRecords, RESULT_FILES, snapshotFiles } from "./results-files.ts";
 import { strategiesData, type BuiltMap, type CardRecord, type StrategiesData, type StrategyInput } from "./strategies-data.ts";
@@ -46,6 +47,7 @@ export function readStrategies(root: string, registry: Registry = ALL_STRATEGIES
     snapshots: snapshotFiles(root).map((f) => parseSnapshot(f.text, f.name)),
     bench: JSON.parse(readFileSync(join(bench, "bench.json"), "utf8")) as StrategiesDataBench,
     benchMeta: JSON.parse(readFileSync(join(bench, "bench-meta.json"), "utf8")) as { run?: number; date?: string },
+    tune: readTune(root),
   });
 }
 

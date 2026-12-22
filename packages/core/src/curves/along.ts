@@ -4,6 +4,7 @@ import { cubicAt } from "./sample.ts";
 
 /** The point at a place along a line, and the direction of the line at that point. */
 export interface PointAlong {
+  /** The point on the line. */
   readonly point: Point;
   /** The unit vector of the direction of travel at the point. A line of length 0 gives the vector (0, 0). */
   readonly tangent: Point;

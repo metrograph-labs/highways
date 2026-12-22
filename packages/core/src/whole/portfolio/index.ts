@@ -105,6 +105,13 @@ export function boardPortfolio(graph: Graph, list: readonly PortfolioSetting[], 
 }
 
 /** This function gives the three measures of the score of one output: the crossings, the median detour and the ink saved. The value `kind` picks the count of the crossings. */
-export function portfolioMeasures(graph: Graph, result: Result, kind: CrossingCountKind = "drawn"): { crossings: number; detour: number; ink: number } {
+export function portfolioMeasures(graph: Graph, result: Result, kind: CrossingCountKind = "drawn"): {
+  /** The number of crossings. */
+  crossings: number;
+  /** The median detour of the routes. */
+  detour: number;
+  /** The share of the ink that the shared ways save. */
+  ink: number;
+} {
   return { crossings: choiceCrossings(graph, result.routes, kind), detour: detourSpread(result.routes).median, ink: inkSaved(result.routes) };
 }

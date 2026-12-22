@@ -10,6 +10,7 @@ export type Side = "north" | "east" | "south" | "west";
  * Another plug is free: the router places it.
  */
 export interface Port {
+  /** The id of the plug. An end of an edge names it. */
   readonly id: string;
   /** This point is the fixed place of the plug, relative to the top-left corner of the node box. */
   readonly at?: Point;
@@ -40,8 +41,11 @@ export interface Port {
 
 /** A node: a box that routes must not go through. */
 export interface Node {
+  /** The id of the node. */
   readonly id: string;
+  /** The box of the node, in absolute coordinates. */
   readonly box: Box;
+  /** The plugs of the node. */
   readonly ports?: readonly Port[];
   /** This data is free for the grouping rules of the nodes. The rule `keys` reads the string `data.group` by default. */
   readonly data?: Readonly<Record<string, unknown>>;
@@ -69,15 +73,21 @@ export interface Node {
 
 /** One end of an edge: a node, and optionally one plug of that node. */
 export interface End {
+  /** The id of the node. */
   readonly node: string;
+  /** The id of the plug. Without it, the router places the end. */
   readonly port?: string;
 }
 
 /** An edge between two nodes. `data` is free for the grouping rules. */
 export interface Edge {
+  /** The id of the edge. */
   readonly id: string;
+  /** The end where the edge starts. */
   readonly source: End;
+  /** The end where the edge stops. */
   readonly target: End;
+  /** The free data of the edge. The grouping rules read it. */
   readonly data?: Readonly<Record<string, unknown>>;
 }
 
@@ -89,13 +99,17 @@ export const NEAR_WIDTH = 1.1;
 
 /** The input of a router. */
 export interface Graph {
+  /** The nodes of the graph. */
   readonly nodes: readonly Node[];
+  /** The edges between the nodes. */
   readonly edges: readonly Edge[];
 }
 
 /** The route of one edge: a polyline from the source plug to the target plug, in absolute coordinates. */
 export interface Route {
+  /** The id of the edge. */
   readonly edge: string;
+  /** The points of the polyline, from the source plug to the target plug. */
   readonly points: readonly Point[];
   /** The ids of the boxes that this route goes through, sorted. A route with no way gets this field. A clean route does not have it. An inner route reads the boxes of its room. */
   readonly through?: readonly string[];
@@ -112,7 +126,9 @@ export interface Route {
 
 /** The free room beside a shared way, in units of the board. Left is on the left of the way, from its first point to its last. The y axis points down. */
 export interface LaneRoom {
+  /** The free room on the left of the way. */
   readonly left: number;
+  /** The free room on the right of the way. */
   readonly right: number;
 }
 
@@ -121,30 +137,48 @@ export interface LaneRoom {
  * Each link joins two shown items and carries the count of the edges that it stands for.
  */
 export interface Level {
+  /** The depth of the level in the tree of sections. The root has the depth 0. */
   readonly depth: number;
+  /** The shown items of the level. */
   readonly items: readonly LevelItem[];
+  /** The links between the shown items. */
   readonly links: readonly LevelLink[];
 }
 
 /** A shown item of a level: one node, or a group that stands for its nodes. */
 export interface LevelItem {
+  /** The id of the item: the id of its node or of its group. */
   readonly id: string;
+  /** The box that the item takes. */
   readonly box: Box;
+  /** The ids of the nodes that the item stands for. */
   readonly nodes: readonly string[];
 }
 
 /** A link of a level: the edges between two shown items, drawn as one path. */
 export interface LevelLink {
+  /** The id of the item where the link starts. */
   readonly source: string;
+  /** The id of the item where the link stops. */
   readonly target: string;
+  /** The number of edges that the link stands for. */
   readonly count: number;
+  /** The points of the path of the link. */
   readonly points: readonly Point[];
+  /**
+   * The ids of the items of the level that this link goes through, sorted. A clean link does not have the field.
+   * The two ends do not count. An item whose box holds a whole end does not count either, because each way goes through it.
+   */
+  readonly through?: readonly string[];
 }
 
 /** The output of a router. `levels` is present when the router makes zoom levels. */
 export interface Result {
+  /** The route of each edge. */
   readonly routes: readonly Route[];
+  /** The zoom levels, if the router makes them. */
   readonly levels?: readonly Level[];
+  /** The bundles of edges, if the router makes them. */
   readonly bundles?: readonly Bundle[];
   /** The stretches of way that several routes share, if the router gives them. */
   readonly runs?: readonly SharedRun[];
@@ -157,6 +191,7 @@ export interface Result {
  * A renderer draws a bundle as one fat edge with a count, or as one lane for each edge.
  */
 export interface Bundle {
+  /** The id of the bundle. */
   readonly id: string;
   /** The key that the grouping rule gave each edge of the bundle. */
   readonly key: string;
@@ -175,9 +210,11 @@ export interface Bundle {
  * in this order or in the reverse order. A renderer draws a run as one fat line, or as one lane for each edge.
  */
 export interface SharedRun {
+  /** The id of the run. */
   readonly id: string;
   /** The key of the grouping rule of the edges. */
   readonly key: string;
+  /** The points of the shared way. */
   readonly points: readonly Point[];
   /** The edges in lane order. Lane 0 is on the left of the run, from its first point to its last. The y axis points down. */
   readonly edges: readonly string[];
@@ -190,7 +227,7 @@ export type GroupRule = (edge: Edge) => string | undefined;
 
 /**
  * A session of a router on the nodes of one graph. It routes many sets of edges among the same nodes.
- * The session holds a snapshot of the nodes. A change of a node, for example of its box, needs a new session.
+ * The session holds a snapshot of the nodes. After a change of a node, for example of its box, give the new nodes to `update`.
  */
 export interface RouterSession {
   /**
@@ -198,12 +235,22 @@ export interface RouterSession {
    * The routes, their points and the notes of the result are the same. After `dispose`, the method throws an `Error`.
    */
   route(edges: readonly Edge[]): Result;
+  /**
+   * This method gives the session new nodes: the whole list, with the nodes that moved, the new nodes and no node that went away.
+   * Each later `route` gives the result of a new session on these nodes. The method keeps the work of before when no node is different.
+   * For bad nodes, a session with kept work throws here and keeps the nodes of before. A session with no kept work throws at the next `route`.
+   * After `dispose`, the method throws an `Error`.
+   *
+   * `edgesToReroute` tells which edges need a new route after the update.
+   */
+  update(nodes: readonly Node[]): void;
   /** This method releases the data that the session holds. A second call does nothing. */
   dispose(): void;
 }
 
 /** A router: a strategy with a name. The same input must give the same result. */
 export interface Router {
+  /** The name of the router. */
   readonly name: string;
   /** The benchmark skips a fixture with more nodes than this. Without it, the router takes each fixture. */
   readonly maxNodes?: number;
@@ -212,7 +259,7 @@ export interface Router {
    * This method makes a session on the nodes of `graph`. The session keeps the work that depends only on the nodes.
    * `session.route(edges)` gives the same result as `route({ ...graph, edges })`. The session does not read the edges of `graph`.
    *
-   * The session holds a snapshot of the nodes. A change of a node needs a new session.
+   * The session holds a snapshot of the nodes. `session.update(nodes)` gives it a new one.
    * The method throws the error that `route` throws for the nodes, for example a `RangeError` for a bad plug.
    *
    * A router without this method gets a session from `routerSession`.
@@ -305,8 +352,11 @@ export function fixedPortPoint(node: Node, end: End): Point | undefined {
  * `plug` tells which end of the edge is the plug of the frame. A sibling edge and an edge at two depths have no `plug`.
  */
 export interface InnerEdge {
+  /** The edge. */
   readonly edge: Edge;
+  /** The id of the frame node. */
   readonly frame: string;
+  /** The end of the edge that is a plug of the frame. */
   readonly plug?: "source" | "target";
 }
 
@@ -360,7 +410,12 @@ function commonFrame(byId: ReadonlyMap<string, Node>, a: string, b: string): str
  *
  * The graph that it gives keeps each node and the other edges. A graph without `parent` comes back as the same object, with no inner edge.
  */
-export function splitFrames(graph: Graph): { readonly graph: Graph; readonly inner: readonly InnerEdge[] } {
+export function splitFrames(graph: Graph): {
+  /** The graph with its outer edges only. */
+  readonly graph: Graph;
+  /** The inner edges, each with its frame. */
+  readonly inner: readonly InnerEdge[];
+} {
   if (!graph.nodes.some((n) => n.parent !== undefined)) return { graph, inner: [] };
   const byId = nodeIndex(graph);
   checkParents(graph, byId);

@@ -16,6 +16,8 @@
 // - diagonal: the angle of the plugs (R4) falls by 10%, and the tight share (R8) does not rise.
 // - simplify: the level links through a box (Z3) do not rise.
 // - medoid: the link agreement (Z9) falls by 50% against depths, and Z3 does not rise.
+// The step `router` (`--strategy shared,springs`), and the steps `group` (`--strategy quadtree,kd,cut`), `levels` (`--strategy depths`) and `whole` (`--strategy pipeline`) start the same way.
+// The screen has no step `room`, so each room strategy runs in the whole strategy `pipeline`. The arms share one growth of each axis: the area 1.25.
 import { STRATEGIES } from "../../src/strategies/builtins.ts";
 import { defineStrategy, getStrategy, type AnyStrategy, type Strategy } from "../../src/strategies/model.ts";
 import { CATALOG_OPERATORS, catalogOperators } from "../../src/strategies/unscreened.ts";
@@ -39,4 +41,7 @@ export const strategies: readonly AnyStrategy[] = [
   roomArm("room-fill", catalogOperators.fill as unknown as Strategy<"room", never>, { maxGrowth: GROWTH }),
   ...(["rudy", "desire", "sandpile", "prices"] as const).map((name) => roomArm(`room-${name}`, catalogOperators[name] as unknown as Strategy<"room", never>, name === "rudy" || name === "sandpile" ? { maxGrowth: GROWTH } : { area: 1.25 })),
   roomArm("room-remodel", catalogOperators.remodel as unknown as Strategy<"room", never>, { area: 1.25 }),
+  // The strategy `springs` has no limit of the growth, so its arms show the area that the tension gives.
+  roomArm("room-springs", catalogOperators.springs as unknown as Strategy<"room", never>, {}),
+  roomArm("room-springs-t4", catalogOperators.springs as unknown as Strategy<"room", never>, { tension: 4 }),
 ];

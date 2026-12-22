@@ -6,7 +6,9 @@ import { keepThrough } from "./through.ts";
 
 /** A piece of drawn way. A shared segment carries several edges, in lane order. A private segment carries one edge. */
 export interface Segment {
+  /** The id of the segment. */
   readonly id: string;
+  /** The points of the segment. */
   readonly points: readonly Point[];
   /** The edges in lane order. Lane 0 is on the left of the segment, from its first point to its last. The y axis points down. */
   readonly edges: readonly string[];
@@ -18,21 +20,27 @@ export interface Segment {
 
 /** One step of a path: a segment, the way through it, and the lane of the edge in it. */
 export interface SegmentRef {
+  /** The id of the segment. */
   readonly segment: string;
   /** This value is true when the edge goes from the last point of the segment to its first point. */
   readonly reverse: boolean;
+  /** The index of the lane of the edge in the segment, from 0. */
   readonly lane: number;
 }
 
 /** The route of one edge as a list of segments. */
 export interface Path {
+  /** The id of the edge. */
   readonly edge: string;
+  /** The segments of the route, from the source to the target. */
   readonly segments: readonly SegmentRef[];
 }
 
 /** The routes of a result as shared geometry. A renderer can draw each segment one time, with a count. */
 export interface SegmentGraph {
+  /** Each segment one time. */
   readonly segments: readonly Segment[];
+  /** The path of each edge through the segments. */
   readonly paths: readonly Path[];
 }
 
@@ -178,7 +186,12 @@ export function laneRoutes(source: Result | SegmentGraph, open: ReadonlySet<stri
  * This function gives the offset of a lane from its segment, as one rule for the polylines and the curves of the lanes.
  * It tells if the lane stays outside the room of the segment.
  */
-export function laneOffset(s: Segment, lane: number, spacing: number, least: number = LANE_LEAST): { readonly offset: number; readonly out: boolean } {
+export function laneOffset(s: Segment, lane: number, spacing: number, least: number = LANE_LEAST): {
+  /** The distance of the lane from the middle of its segment. */
+  readonly offset: number;
+  /** This value is `true` when the lane stays outside the room of the segment. */
+  readonly out: boolean;
+} {
   const full = ((s.count - 1) / 2 - lane) * spacing;
   if (s.room === undefined || full === 0) return { offset: full, out: false };
   const room = full > 0 ? s.room.left : s.room.right;

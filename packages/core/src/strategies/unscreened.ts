@@ -11,6 +11,10 @@ import { foamGroups, FOAM_DEFAULTS, FOAM_SCHEMA, type FoamOptions } from "../gro
 import { LINE_GROUP_DEFAULTS, LINE_GROUP_SCHEMA, lineGroups, type LineGroupOptions } from "../groups/lines/index.ts";
 import { SORTING_DEFAULTS, SORTING_SCHEMA, sortingGroups, type SortingOptions } from "../groups/sorting/index.ts";
 import { VOTE_DEFAULTS, VOTE_SCHEMA, voteGroups, type VoteOptions } from "../groups/vote/index.ts";
+import { BRANCHED_DEFAULTS, BRANCHED_SCHEMA, branchedPlan, type BranchedOptions } from "../highways/branched/index.ts";
+import { COLONY_DEFAULTS, COLONY_SCHEMA, colonyPlan, type ColonyOptions } from "../highways/colonies/index.ts";
+import { DRAINAGE_DEFAULTS, DRAINAGE_SCHEMA, drainagePlan, type DrainageOptions } from "../highways/drainage/index.ts";
+import { VASCULAR_DEFAULTS, VASCULAR_SCHEMA, vascularPlan, type VascularOptions } from "../highways/vascular/index.ts";
 import { FRONTIER_DEFAULTS, FRONTIER_SCHEMA, frontierLevels, type FrontierOptions } from "../levels/frontier/index.ts";
 import { LADDER_DEFAULTS, LADDER_SCHEMA, ladderLevels, type LadderOptions } from "../levels/ladder/index.ts";
 import { MEDOID_DEFAULTS, MEDOID_SCHEMA, medoidLevels, type MedoidOptions } from "../levels/medoid/index.ts";
@@ -24,6 +28,8 @@ import { PRICES_DEFAULTS, PRICES_OWN_SCHEMA, pricesRoom, type PricesOptions } fr
 import { REMODEL_DEFAULTS, REMODEL_OWN_SCHEMA, remodelRoom, type RemodelOptions } from "../room/remodel/index.ts";
 import { RUDY_DEFAULTS, RUDY_OWN_SCHEMA, rudyRoom, type RudyOptions } from "../room/rudy/index.ts";
 import { SANDPILE_DEFAULTS, SANDPILE_OWN_SCHEMA, sandpileRoom, type SandpileOptions } from "../room/sandpile/index.ts";
+import { ROOM_SPRING_DEFAULTS, ROOM_SPRING_OWN_SCHEMA, springRoom, type RoomSpringOptions } from "../room/springs/index.ts";
+import { stressStrategy, type StressOptions } from "../routers/stress/index.ts";
 import { defineStrategy, type AnyStrategy, type CurveInput, type Strategy } from "./model.ts";
 import { ROOM_SCHEMA } from "./schemas.ts";
 
@@ -36,11 +42,16 @@ function curveContext({ startNormal, endNormal, space }: CurveInput): Pick<Curve
 
 /** The operators from the catalog without recorded numbers, one record for each step. */
 export const catalogOperators: {
+  readonly stress: Strategy<"router", StressOptions>;
   readonly spill: Strategy<"plugs", SpillOptions>;
   readonly golden: Strategy<"plugs", GoldenOptions>;
   readonly lines: Strategy<"group", LineGroupOptions>;
   readonly foam: Strategy<"group", FoamOptions>;
   readonly sorting: Strategy<"group", SortingOptions>;
+  readonly drainage: Strategy<"highway", DrainageOptions>;
+  readonly branched: Strategy<"highway", BranchedOptions>;
+  readonly vascular: Strategy<"highway", VascularOptions>;
+  readonly colonies: Strategy<"highway", ColonyOptions>;
   readonly frontier: Strategy<"levels", FrontierOptions>;
   readonly ladder: Strategy<"levels", LadderOptions>;
   readonly fill: Strategy<"room", FillOptions>;
@@ -58,7 +69,9 @@ export const catalogOperators: {
   readonly diagonal: Strategy<"plugs", DiagonalOptions>;
   readonly simplify: Strategy<"levels", SimplifyOptions>;
   readonly medoid: Strategy<"levels", MedoidOptions>;
+  readonly springs: Strategy<"room", RoomSpringOptions>;
 } = Object.freeze({
+  stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
     step: "plugs",
     name: "spill",
@@ -99,6 +112,42 @@ export const catalogOperators: {
     schema: SORTING_SCHEMA,
     maxNodes: 2000,
     run: (graph, o) => sortingGroups(graph, o),
+  }),
+  drainage: defineStrategy<"highway", DrainageOptions>({
+    step: "highway",
+    name: "drainage",
+    describe: "The edges of a node drain through the corner graph as a river basin does (NAT-011). A channel costs less for each edge when more edges share it, so the flows merge into trunks.",
+    defaults: { ...DRAINAGE_DEFAULTS },
+    schema: DRAINAGE_SCHEMA,
+    maxNodes: 10_000,
+    run: (input, o) => drainagePlan(input, o),
+  }),
+  branched: defineStrategy<"highway", BranchedOptions>({
+    step: "highway",
+    name: "branched",
+    describe: "The edges of a node merge into Y junctions (NAT-012). The cost of a way grows slower than its load, and each junction is the point where the pulls of its links balance.",
+    defaults: { ...BRANCHED_DEFAULTS },
+    schema: BRANCHED_SCHEMA,
+    maxNodes: 10_000,
+    run: (input, o) => branchedPlan(input, o),
+  }),
+  vascular: defineStrategy<"highway", VascularOptions>({
+    step: "highway",
+    name: "vascular",
+    describe: "The tree of a node grows one target at a time, as the arteries of an organ do (NAT-014). Each target joins the segment where the new split adds the least volume.",
+    defaults: { ...VASCULAR_DEFAULTS },
+    schema: VASCULAR_SCHEMA,
+    maxNodes: 10_000,
+    run: (input, o) => vascularPlan(input, o),
+  }),
+  colonies: defineStrategy<"highway", ColonyOptions>({
+    step: "highway",
+    name: "colonies",
+    describe: "The targets of a node pull a tree toward them in small steps, as the veins of a leaf grow (NAT-015). A target joins the tree when a point of the tree comes near it.",
+    defaults: { ...COLONY_DEFAULTS },
+    schema: COLONY_SCHEMA,
+    maxNodes: 10_000,
+    run: (input, o) => colonyPlan(input, o),
   }),
   frontier: defineStrategy<"levels", FrontierOptions>({
     step: "levels",
@@ -239,6 +288,14 @@ export const catalogOperators: {
     defaults: { ...MEDOID_DEFAULTS },
     schema: MEDOID_SCHEMA,
     run: (input, o) => medoidLevels(input, o),
+  }),
+  springs: defineStrategy<"room", RoomSpringOptions>({
+    step: "room",
+    name: "springs",
+    describe: "Each gap is a spring that pushes for the room of its lanes, and one spring on each axis pulls the board together (RULE-055). The gaps with many lanes grow the most.",
+    defaults: { ...ROOM_SPRING_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, passes, bends, ...ROOM_SPRING_OWN_SCHEMA } as Strategy<"room", RoomSpringOptions>["schema"] & object,
+    run: (input, o) => springRoom(input.items, input.links, o),
   }),
 });
 

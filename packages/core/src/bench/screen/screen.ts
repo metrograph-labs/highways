@@ -138,6 +138,7 @@ export interface ScreenOptions {
 
 /** The summary of one strategy over the inputs of a screen. */
 export interface ScreenStrategySummary {
+  /** The name of the strategy. */
   readonly strategy: string;
   /** This value is `true` for a strategy of the call, and `false` for a built-in strategy of the baseline. */
   readonly candidate: boolean;
@@ -170,6 +171,7 @@ export interface ScreenStrategySummary {
 
 /** A prediction with the measured value. */
 export interface PredictionCheck extends LayoutPrediction {
+  /** The comparison of the prediction, with the default filled in. */
   readonly op: PredictionOp;
   /** The measured value: the value of the record of the input, or the median over the set. It is absent when no record has the measure. */
   readonly measured?: number;
@@ -179,7 +181,9 @@ export interface PredictionCheck extends LayoutPrediction {
 
 /** The summary of a screen. */
 export interface ScreenSummary {
+  /** The id of the screen set. */
   readonly set: string;
+  /** The step that the screen ran. */
   readonly step: ScreenStep;
   /** The number of inputs. */
   readonly inputs: number;
@@ -193,6 +197,7 @@ export interface ScreenSummary {
   readonly excluded: readonly string[];
   /** The number of strategies with no run on any input. Their `deterministic` is `null`. */
   readonly noRun: number;
+  /** Each prediction with its measured value. */
   readonly predictions: readonly PredictionCheck[];
   /** The gap closed of each strategy and rule, when the screen has optima. */
   readonly gap?: readonly GapSummary[];
@@ -202,7 +207,9 @@ export interface ScreenSummary {
 
 /** The result of `screen`: one record for each strategy and input, and the summary. */
 export interface ScreenReport {
+  /** One record for each strategy and input. */
   readonly records: readonly LayoutRecord[];
+  /** The summary over the inputs. */
   readonly summary: ScreenSummary;
 }
 
@@ -337,6 +344,7 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     const balance = routeBalance(routes);
     values["R16.cv"] = balance.cv;
     values["R16.low"] = balance.low;
+    values["R16.gap"] = balance.gap;
     values["R17.noGraph"] = noGraphRoutes(graph, routes);
     values["B5.crossings"] = laneCrossings(open.graph);
     const breaks = laneBreaks(open.graph, routes);

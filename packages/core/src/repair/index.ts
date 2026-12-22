@@ -1,9 +1,10 @@
 import { TOLERANCE } from "../bench/properties.ts";
 import { center, dist, inflate, pointBoxDistance, segmentHitsBox, type Box, type Point } from "../geom.ts";
-import { Grid } from "../grid.ts";
+import { nodeGrid } from "../grid.ts";
 import { fixedPortPoint, nodeIndex, type Bundle, type Edge, type Graph, type Level, type Node, type Result, type Route, type Router, type SharedRun } from "../model.ts";
 import { nearestSide, placePlug, SIDE_NORMAL } from "../plugs.ts";
 import { defineStrategy, type Strategy } from "../strategies/model.ts";
+import { markMoved } from "../through.ts";
 import { WayFinder } from "../ways.ts";
 import { BoundaryWalk, nearestOnBoundary } from "./walk.ts";
 
@@ -53,7 +54,9 @@ export interface RepairCounts {
 
 /** The result of `repairResult`: the repaired result and the counts. */
 export interface RepairReport {
+  /** The result with its faulty routes repaired. */
   readonly result: Result;
+  /** The counts of the repairs. */
   readonly counts: RepairCounts;
 }
 
@@ -103,8 +106,7 @@ export function repairResult(graph: Graph, result: Result, options: RepairOption
   const doReroute = options.reroute ?? true;
   const doWalk = options.walk ?? true;
   const byId = nodeIndex(graph);
-  const grid = new Grid<Node>(180);
-  for (const n of graph.nodes) grid.add(n, n.box);
+  const grid = nodeGrid(graph.nodes);
   let ways: WayFinder | undefined;
   let walker: BoundaryWalk | undefined;
   const walkerOf = (): BoundaryWalk => (walker ??= new BoundaryWalk(graph.nodes, grid));
@@ -346,7 +348,7 @@ export function repairResult(graph: Graph, result: Result, options: RepairOption
         if (b) points[points.length - 1] = b;
         return { ...l, points };
       });
-      return touched ? { ...level, links } : level;
+      return touched ? { ...level, links: markMoved(level.items, level.links, links) } : level;
     });
   }
   return {

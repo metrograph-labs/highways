@@ -16,6 +16,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./strategy-ideas": "./scripts/strategy-ideas.ts",
+    "./tune": "./scripts/tune-rows.ts",
     "./package.json": "./package.json"
   },
   "files": [
