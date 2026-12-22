@@ -54,11 +54,11 @@
    "cornersDiffer": 71,
    "moved": [
     395,
-    482
+    485
    ],
    "pairs": [
     40507,
-    47300
+    47091
    ],
    "signFlips": 0,
    "gapChange": 70
@@ -77,7 +77,7 @@
    ],
    "pairs": [
     39542,
-    48384
+    48129
    ],
    "signFlips": 0,
    "gapChange": 24
@@ -92,11 +92,11 @@
    "cornersDiffer": 66,
    "moved": [
     13,
-    482
+    485
    ],
    "pairs": [
     36243,
-    47300
+    47091
    ],
    "signFlips": 0,
    "gapChange": 30
@@ -115,7 +115,7 @@
    ],
    "pairs": [
     39419,
-    48384
+    48129
    ],
    "signFlips": 0,
    "gapChange": 46
@@ -306,81 +306,81 @@
    "router": "sections-site",
    "kind": "painted",
    "vector": "shift-a",
-   "moved": 395,
-   "points": 83959,
-   "share": 0.0047046772829595395
+   "moved": 401,
+   "points": 83053,
+   "share": 0.00482824220678362
   },
   {
    "router": "sections-site",
    "kind": "painted",
    "vector": "shift-b",
    "moved": 1370,
-   "points": 83959,
-   "share": 0.01631748829785967
+   "points": 83053,
+   "share": 0.01649549083115601
   },
   {
    "router": "sections-site",
    "kind": "painted",
    "vector": "shift-c",
-   "moved": 1548,
-   "points": 83959,
-   "share": 0.018437570719041438
+   "moved": 1553,
+   "points": 83053,
+   "share": 0.01869890311006225
   },
   {
    "router": "sections-site",
    "kind": "painted",
    "vector": "shift-d",
-   "moved": 1194,
-   "points": 83959,
-   "share": 0.014221227027477697
+   "moved": 1191,
+   "points": 83053,
+   "share": 0.014340240569275041
   },
   {
    "router": "sections-site",
    "kind": "painted",
    "vector": "shift-e",
-   "moved": 1609,
-   "points": 83959,
-   "share": 0.01916411581843519
+   "moved": 1612,
+   "points": 83053,
+   "share": 0.019409292861185028
   },
   {
    "router": "sections-site",
    "kind": "polyline",
    "vector": "shift-a",
    "moved": 366,
-   "points": 96791,
-   "share": 0.003781343306712401
+   "points": 95706,
+   "share": 0.0038242116481725283
   },
   {
    "router": "sections-site",
    "kind": "polyline",
    "vector": "shift-b",
-   "moved": 1299,
-   "points": 96791,
-   "share": 0.01342066927710221
+   "moved": 1298,
+   "points": 95706,
+   "share": 0.01356236808559547
   },
   {
    "router": "sections-site",
    "kind": "polyline",
    "vector": "shift-c",
-   "moved": 1396,
-   "points": 96791,
-   "share": 0.01442282856877189
+   "moved": 1394,
+   "points": 95706,
+   "share": 0.014565439993312853
   },
   {
    "router": "sections-site",
    "kind": "polyline",
    "vector": "shift-d",
-   "moved": 1091,
-   "points": 96791,
-   "share": 0.011271709146511556
+   "moved": 1090,
+   "points": 95706,
+   "share": 0.01138904561887447
   },
   {
    "router": "sections-site",
    "kind": "polyline",
    "vector": "shift-e",
-   "moved": 1444,
-   "points": 96791,
-   "share": 0.014918742445062042
+   "moved": 1443,
+   "points": 95706,
+   "share": 0.015077424612876936
   }
  ],
  "rates": [
@@ -388,48 +388,48 @@
    "kind": "painted",
    "move": 1e-12,
    "moved": 0,
-   "crossingsUnderGrid": 7595,
-   "pairsUnderGrid": 89640,
+   "crossingsUnderGrid": 7580,
+   "pairsUnderGrid": 89545,
    "rateOfCrossings": 0,
    "rateOfPairs": 0,
-   "low": 5.421010862427522e-20,
-   "high": 0.00050553217112261,
+   "low": 0,
+   "high": 0.0005065320578697173,
    "formula": 0.0000014546000589616598
   },
   {
    "kind": "painted",
    "move": 1e-10,
    "moved": 9,
-   "crossingsUnderGrid": 7595,
-   "pairsUnderGrid": 89640,
-   "rateOfCrossings": 0.001184990125082291,
-   "rateOfPairs": 0.00010040160642570282,
-   "low": 0.0006235669836245664,
-   "high": 0.002250747336401242,
+   "crossingsUnderGrid": 7580,
+   "pairsUnderGrid": 89545,
+   "rateOfCrossings": 0.001187335092348285,
+   "rateOfPairs": 0.00010050812440672287,
+   "low": 0.0006248011947582876,
+   "high": 0.002255198201232584,
    "formula": 0.00014982915515545755
   },
   {
    "kind": "painted",
    "move": 1e-8,
    "moved": 500,
-   "crossingsUnderGrid": 7595,
-   "pairsUnderGrid": 89640,
-   "rateOfCrossings": 0.06583278472679395,
-   "rateOfPairs": 0.005577867023650156,
-   "low": 0.060472143832482055,
-   "high": 0.07163239661104048,
+   "crossingsUnderGrid": 7580,
+   "pairsUnderGrid": 89545,
+   "rateOfCrossings": 0.06596306068601583,
+   "rateOfPairs": 0.005583784689262382,
+   "low": 0.060592140124117365,
+   "high": 0.07177368849603868,
    "formula": 0.016036978301359344
   },
   {
    "kind": "painted",
    "move": 1e-7,
-   "moved": 4720,
-   "crossingsUnderGrid": 7595,
-   "pairsUnderGrid": 89640,
-   "rateOfCrossings": 0.6214614878209348,
-   "rateOfPairs": 0.052655064703257475,
-   "low": 0.6104946391967867,
-   "high": 0.632305531065791,
+   "moved": 4732,
+   "crossingsUnderGrid": 7580,
+   "pairsUnderGrid": 89545,
+   "rateOfCrossings": 0.6242744063324538,
+   "rateOfPairs": 0.05284493829917918,
+   "low": 0.6133112724518929,
+   "high": 0.6351116422714546,
    "formula": 0.1514481009845622
   },
   {
@@ -437,7 +437,7 @@
    "move": 1e-12,
    "moved": 0,
    "crossingsUnderGrid": 7440,
-   "pairsUnderGrid": 16070,
+   "pairsUnderGrid": 16065,
    "rateOfCrossings": 0,
    "rateOfPairs": 0,
    "low": 0,
@@ -449,9 +449,9 @@
    "move": 1e-10,
    "moved": 12,
    "crossingsUnderGrid": 7440,
-   "pairsUnderGrid": 16070,
+   "pairsUnderGrid": 16065,
    "rateOfCrossings": 0.0016129032258064516,
-   "rateOfPairs": 0.00074673304293715,
+   "rateOfPairs": 0.0007469654528478057,
    "low": 0.000922914659109384,
    "high": 0.002817285743426455,
    "formula": 0.00014982915515545755
@@ -461,9 +461,9 @@
    "move": 1e-8,
    "moved": 576,
    "crossingsUnderGrid": 7440,
-   "pairsUnderGrid": 16070,
+   "pairsUnderGrid": 16065,
    "rateOfCrossings": 0.07741935483870968,
-   "rateOfPairs": 0.0358431860609832,
+   "rateOfPairs": 0.035854341736694675,
    "low": 0.07156228880275721,
    "high": 0.08371257367447384,
    "formula": 0.016036978301359344
@@ -473,9 +473,9 @@
    "move": 1e-7,
    "moved": 6340,
    "crossingsUnderGrid": 7440,
-   "pairsUnderGrid": 16070,
+   "pairsUnderGrid": 16065,
    "rateOfCrossings": 0.8521505376344086,
-   "rateOfPairs": 0.39452395768512755,
+   "rateOfPairs": 0.39464674758792406,
    "low": 0.8439033714530253,
    "high": 0.8600342431492822,
    "formula": 0.1514481009845622
@@ -3737,16 +3737,16 @@
   {
    "router": "sections-site",
    "kind": "painted",
-   "floatPoints": 84361,
-   "snapPoints": 83959,
-   "exactPoints": 84361,
-   "anchoredPoints": 83978,
-   "framedPoints": 83976,
-   "floatPairs": 47326,
-   "snapPairs": 47298,
-   "exactPairs": 47326,
-   "anchoredPairs": 47297,
-   "framedPairs": 47300,
+   "floatPoints": 83456,
+   "snapPoints": 83053,
+   "exactPoints": 83456,
+   "anchoredPoints": 83077,
+   "framedPoints": 83070,
+   "floatPairs": 47118,
+   "snapPairs": 47089,
+   "exactPairs": 47118,
+   "anchoredPairs": 47088,
+   "framedPairs": 47091,
    "lost": {
     "count": 1742,
     "widest": 2.1869434618841006e-8,
@@ -3754,7 +3754,7 @@
     "overGrid": 0,
     "under1e9": 1741,
     "under1e6": 1742,
-    "farFromEnd": 606,
+    "farFromEnd": 605,
     "widestFarSine": 4.315891810432604e-13,
     "farWithAngle": 0,
     "farWidest": [
@@ -3830,12 +3830,12 @@
     ]
    },
    "added": {
-    "count": 1340,
+    "count": 1339,
     "widest": 2.1869434618841006e-8,
     "widestToEnd": 9993.60324960657,
     "overGrid": 0,
-    "under1e9": 1339,
-    "under1e6": 1340,
+    "under1e9": 1338,
+    "under1e6": 1339,
     "farFromEnd": 259,
     "widestFarSine": 1.1004300930050837e-12,
     "farWithAngle": 0,
@@ -3935,8 +3935,8 @@
     "farWithAngle": 0,
     "farWidest": []
    },
-   "near": 9569,
-   "nearCrossings": 862,
+   "near": 9550,
+   "nearCrossings": 859,
    "shifts": [
     {
      "move": 1e-12,
@@ -4033,7 +4033,7 @@
      "vector": "shift-e",
      "form": "rooms",
      "meanMove": 1e-12,
-     "floatMoved": 101,
+     "floatMoved": 100,
      "snapMoved": 0,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -4153,7 +4153,7 @@
      "vector": "shift-a",
      "form": "rooms",
      "meanMove": 1e-8,
-     "floatMoved": 103,
+     "floatMoved": 102,
      "snapMoved": 1,
      "anchoredMoved": 1,
      "framedMoved": 1
@@ -4193,7 +4193,7 @@
      "vector": "shift-c",
      "form": "rooms",
      "meanMove": 1e-8,
-     "floatMoved": 90,
+     "floatMoved": 89,
      "snapMoved": 0,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -4213,7 +4213,7 @@
      "vector": "shift-d",
      "form": "rooms",
      "meanMove": 1e-8,
-     "floatMoved": 111,
+     "floatMoved": 110,
      "snapMoved": 0,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -4244,7 +4244,7 @@
      "form": "lines",
      "meanMove": 8.024749835021793e-8,
      "floatMoved": 31,
-     "snapMoved": 534,
+     "snapMoved": 537,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4264,7 +4264,7 @@
      "form": "lines",
      "meanMove": 7.866211563814431e-8,
      "floatMoved": 36,
-     "snapMoved": 575,
+     "snapMoved": 581,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4273,7 +4273,7 @@
      "vector": "shift-b",
      "form": "rooms",
      "meanMove": 1e-7,
-     "floatMoved": 117,
+     "floatMoved": 116,
      "snapMoved": 12,
      "anchoredMoved": 9,
      "framedMoved": 12
@@ -4313,7 +4313,7 @@
      "vector": "shift-d",
      "form": "rooms",
      "meanMove": 1e-7,
-     "floatMoved": 122,
+     "floatMoved": 121,
      "snapMoved": 6,
      "anchoredMoved": 11,
      "framedMoved": 6
@@ -4324,7 +4324,7 @@
      "form": "lines",
      "meanMove": 6.16489604988601e-8,
      "floatMoved": 11,
-     "snapMoved": 407,
+     "snapMoved": 410,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4344,7 +4344,7 @@
      "form": "lines",
      "meanMove": 0.3035272725392133,
      "floatMoved": 0,
-     "snapMoved": 1337,
+     "snapMoved": 1340,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4354,7 +4354,7 @@
      "form": "lines",
      "meanMove": 0.3671150855370797,
      "floatMoved": 2,
-     "snapMoved": 1440,
+     "snapMoved": 1443,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4364,7 +4364,7 @@
      "form": "lines",
      "meanMove": 0.353822036908241,
      "floatMoved": 2,
-     "snapMoved": 1549,
+     "snapMoved": 1552,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4374,7 +4374,7 @@
      "form": "lines",
      "meanMove": 0.2947108348016627,
      "floatMoved": 0,
-     "snapMoved": 973,
+     "snapMoved": 977,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4384,7 +4384,7 @@
      "form": "lines",
      "meanMove": 0.49327552583417855,
      "floatMoved": 0,
-     "snapMoved": 1111,
+     "snapMoved": 1113,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4394,7 +4394,7 @@
      "form": "lines",
      "meanMove": 0.2114434436545707,
      "floatMoved": 28,
-     "snapMoved": 395,
+     "snapMoved": 401,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4414,7 +4414,7 @@
      "form": "lines",
      "meanMove": 0.20951690531219355,
      "floatMoved": 3,
-     "snapMoved": 1548,
+     "snapMoved": 1553,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4424,7 +4424,7 @@
      "form": "lines",
      "meanMove": 0.2338216556876432,
      "floatMoved": 3,
-     "snapMoved": 1194,
+     "snapMoved": 1191,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4434,7 +4434,7 @@
      "form": "lines",
      "meanMove": 0.26969458544044755,
      "floatMoved": 0,
-     "snapMoved": 1609,
+     "snapMoved": 1612,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -4515,7 +4515,7 @@
      "meanMove": 0.19395822903024962,
      "floatMoved": 0,
      "snapMoved": 0,
-     "anchoredMoved": 1378,
+     "anchoredMoved": 1377,
      "framedMoved": 0
     },
     {
@@ -4526,7 +4526,7 @@
      "floatMoved": 0,
      "snapMoved": 0,
      "anchoredMoved": 0,
-     "framedMoved": 1310
+     "framedMoved": 1313
     },
     {
      "move": 0.3,
@@ -4535,7 +4535,7 @@
      "meanMove": 0.20951690531219355,
      "floatMoved": 0,
      "snapMoved": 0,
-     "anchoredMoved": 1535,
+     "anchoredMoved": 1538,
      "framedMoved": 0
     },
     {
@@ -4546,7 +4546,7 @@
      "floatMoved": 0,
      "snapMoved": 0,
      "anchoredMoved": 0,
-     "framedMoved": 1515
+     "framedMoved": 1518
     },
     {
      "move": 0.3,
@@ -4555,7 +4555,7 @@
      "meanMove": 0.2338216556876432,
      "floatMoved": 0,
      "snapMoved": 0,
-     "anchoredMoved": 1233,
+     "anchoredMoved": 1234,
      "framedMoved": 0
     },
     {
@@ -4566,7 +4566,7 @@
      "floatMoved": 0,
      "snapMoved": 0,
      "anchoredMoved": 0,
-     "framedMoved": 1287
+     "framedMoved": 1290
     },
     {
      "move": 0.3,
@@ -4575,7 +4575,7 @@
      "meanMove": 0.26969458544044755,
      "floatMoved": 0,
      "snapMoved": 0,
-     "anchoredMoved": 1588,
+     "anchoredMoved": 1584,
      "framedMoved": 0
     },
     {
@@ -4586,23 +4586,23 @@
      "floatMoved": 0,
      "snapMoved": 0,
      "anchoredMoved": 0,
-     "framedMoved": 1523
+     "framedMoved": 1524
     }
    ]
   },
   {
    "router": "sections-site",
    "kind": "polyline",
-   "floatPoints": 96699,
-   "snapPoints": 96791,
-   "exactPoints": 96699,
-   "anchoredPoints": 96879,
-   "framedPoints": 96778,
-   "floatPairs": 48375,
-   "snapPairs": 48386,
-   "exactPairs": 48375,
-   "anchoredPairs": 48388,
-   "framedPairs": 48384,
+   "floatPoints": 95614,
+   "snapPoints": 95706,
+   "exactPoints": 95614,
+   "anchoredPoints": 95794,
+   "framedPoints": 95693,
+   "floatPairs": 48120,
+   "snapPairs": 48131,
+   "exactPairs": 48120,
+   "anchoredPairs": 48133,
+   "framedPairs": 48129,
    "lost": {
     "count": 995,
     "widest": 2.3437142008433856e-13,
@@ -4791,7 +4791,7 @@
     "farWithAngle": 0,
     "farWidest": []
    },
-   "near": 906,
+   "near": 905,
    "nearCrossings": 402,
    "shifts": [
     {
@@ -4799,7 +4799,7 @@
      "vector": "shift-a",
      "form": "lines",
      "meanMove": 6.41460852115415e-13,
-     "floatMoved": 50,
+     "floatMoved": 49,
      "snapMoved": 0,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -4819,7 +4819,7 @@
      "vector": "shift-b",
      "form": "lines",
      "meanMove": 6.035800299141556e-13,
-     "floatMoved": 17,
+     "floatMoved": 16,
      "snapMoved": 0,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -4839,7 +4839,7 @@
      "vector": "shift-c",
      "form": "lines",
      "meanMove": 7.090400782180949e-13,
-     "floatMoved": 22,
+     "floatMoved": 21,
      "snapMoved": 0,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -4899,7 +4899,7 @@
      "vector": "shift-a",
      "form": "lines",
      "meanMove": 6.800273273256608e-11,
-     "floatMoved": 22,
+     "floatMoved": 21,
      "snapMoved": 0,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -4919,7 +4919,7 @@
      "vector": "shift-b",
      "form": "lines",
      "meanMove": 7.497796991374343e-11,
-     "floatMoved": 26,
+     "floatMoved": 25,
      "snapMoved": 0,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -4959,7 +4959,7 @@
      "vector": "shift-d",
      "form": "lines",
      "meanMove": 7.732763380045071e-11,
-     "floatMoved": 33,
+     "floatMoved": 32,
      "snapMoved": 0,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -4999,7 +4999,7 @@
      "vector": "shift-a",
      "form": "lines",
      "meanMove": 7.608067183755338e-9,
-     "floatMoved": 5,
+     "floatMoved": 4,
      "snapMoved": 22,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -5019,7 +5019,7 @@
      "vector": "shift-b",
      "form": "lines",
      "meanMove": 7.297261950443499e-9,
-     "floatMoved": 22,
+     "floatMoved": 21,
      "snapMoved": 31,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -5039,7 +5039,7 @@
      "vector": "shift-c",
      "form": "lines",
      "meanMove": 9.100245509762317e-9,
-     "floatMoved": 26,
+     "floatMoved": 25,
      "snapMoved": 37,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -5059,7 +5059,7 @@
      "vector": "shift-d",
      "form": "lines",
      "meanMove": 8.89773343282286e-9,
-     "floatMoved": 7,
+     "floatMoved": 6,
      "snapMoved": 25,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -5099,7 +5099,7 @@
      "vector": "shift-a",
      "form": "lines",
      "meanMove": 8.024749835021793e-8,
-     "floatMoved": 24,
+     "floatMoved": 23,
      "snapMoved": 365,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -5119,7 +5119,7 @@
      "vector": "shift-b",
      "form": "lines",
      "meanMove": 7.866211563814431e-8,
-     "floatMoved": 31,
+     "floatMoved": 30,
      "snapMoved": 416,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -5139,7 +5139,7 @@
      "vector": "shift-c",
      "form": "lines",
      "meanMove": 7.335534832673147e-8,
-     "floatMoved": 18,
+     "floatMoved": 17,
      "snapMoved": 381,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -5159,7 +5159,7 @@
      "vector": "shift-d",
      "form": "lines",
      "meanMove": 8.470632964745162e-8,
-     "floatMoved": 16,
+     "floatMoved": 15,
      "snapMoved": 482,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -5200,7 +5200,7 @@
      "form": "lines",
      "meanMove": 0.3035272725392133,
      "floatMoved": 1,
-     "snapMoved": 1187,
+     "snapMoved": 1186,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -5210,7 +5210,7 @@
      "form": "lines",
      "meanMove": 0.3671150855370797,
      "floatMoved": 0,
-     "snapMoved": 1335,
+     "snapMoved": 1333,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -5220,7 +5220,7 @@
      "form": "lines",
      "meanMove": 0.353822036908241,
      "floatMoved": 1,
-     "snapMoved": 1505,
+     "snapMoved": 1503,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -5230,7 +5230,7 @@
      "form": "lines",
      "meanMove": 0.2947108348016627,
      "floatMoved": 1,
-     "snapMoved": 1016,
+     "snapMoved": 1014,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -5240,7 +5240,7 @@
      "form": "lines",
      "meanMove": 0.49327552583417855,
      "floatMoved": 1,
-     "snapMoved": 1144,
+     "snapMoved": 1143,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -5249,7 +5249,7 @@
      "vector": "shift-a",
      "form": "lines",
      "meanMove": 0.2114434436545707,
-     "floatMoved": 32,
+     "floatMoved": 31,
      "snapMoved": 366,
      "anchoredMoved": 0,
      "framedMoved": 0
@@ -5259,8 +5259,8 @@
      "vector": "shift-b",
      "form": "lines",
      "meanMove": 0.19395822903024962,
-     "floatMoved": 32,
-     "snapMoved": 1299,
+     "floatMoved": 31,
+     "snapMoved": 1298,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -5269,8 +5269,8 @@
      "vector": "shift-c",
      "form": "lines",
      "meanMove": 0.20951690531219355,
-     "floatMoved": 15,
-     "snapMoved": 1396,
+     "floatMoved": 14,
+     "snapMoved": 1394,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -5279,8 +5279,8 @@
      "vector": "shift-d",
      "form": "lines",
      "meanMove": 0.2338216556876432,
-     "floatMoved": 15,
-     "snapMoved": 1091,
+     "floatMoved": 14,
+     "snapMoved": 1090,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -5290,7 +5290,7 @@
      "form": "lines",
      "meanMove": 0.26969458544044755,
      "floatMoved": 0,
-     "snapMoved": 1444,
+     "snapMoved": 1443,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -5351,7 +5351,7 @@
      "meanMove": 0.2114434436545707,
      "floatMoved": 0,
      "snapMoved": 0,
-     "anchoredMoved": 495,
+     "anchoredMoved": 493,
      "framedMoved": 0
     },
     {
@@ -5362,7 +5362,7 @@
      "floatMoved": 0,
      "snapMoved": 0,
      "anchoredMoved": 0,
-     "framedMoved": 434
+     "framedMoved": 432
     },
     {
      "move": 0.3,
@@ -5371,7 +5371,7 @@
      "meanMove": 0.19395822903024962,
      "floatMoved": 0,
      "snapMoved": 0,
-     "anchoredMoved": 1337,
+     "anchoredMoved": 1336,
      "framedMoved": 0
     },
     {
@@ -5382,7 +5382,7 @@
      "floatMoved": 0,
      "snapMoved": 0,
      "anchoredMoved": 0,
-     "framedMoved": 1246
+     "framedMoved": 1244
     },
     {
      "move": 0.3,
@@ -5391,7 +5391,7 @@
      "meanMove": 0.20951690531219355,
      "floatMoved": 0,
      "snapMoved": 0,
-     "anchoredMoved": 1429,
+     "anchoredMoved": 1427,
      "framedMoved": 0
     },
     {
@@ -5402,7 +5402,7 @@
      "floatMoved": 0,
      "snapMoved": 0,
      "anchoredMoved": 0,
-     "framedMoved": 1502
+     "framedMoved": 1501
     },
     {
      "move": 0.3,
@@ -5411,7 +5411,7 @@
      "meanMove": 0.2338216556876432,
      "floatMoved": 0,
      "snapMoved": 0,
-     "anchoredMoved": 1220,
+     "anchoredMoved": 1219,
      "framedMoved": 0
     },
     {
@@ -5422,7 +5422,7 @@
      "floatMoved": 0,
      "snapMoved": 0,
      "anchoredMoved": 0,
-     "framedMoved": 1121
+     "framedMoved": 1119
     },
     {
      "move": 0.3,
@@ -5431,7 +5431,7 @@
      "meanMove": 0.26969458544044755,
      "floatMoved": 0,
      "snapMoved": 0,
-     "anchoredMoved": 1522,
+     "anchoredMoved": 1520,
      "framedMoved": 0
     },
     {
@@ -5442,7 +5442,7 @@
      "floatMoved": 0,
      "snapMoved": 0,
      "anchoredMoved": 0,
-     "framedMoved": 1538
+     "framedMoved": 1536
     }
    ]
   }
@@ -8455,16 +8455,16 @@
   {
    "router": "sections-site",
    "kind": "painted",
-   "floatPoints": 3507,
-   "snapPoints": 3511,
-   "exactPoints": 3507,
-   "anchoredPoints": 3506,
-   "framedPoints": 3511,
-   "floatPairs": 2088,
-   "snapPairs": 2088,
-   "exactPairs": 2088,
-   "anchoredPairs": 2088,
-   "framedPairs": 2088,
+   "floatPoints": 3499,
+   "snapPoints": 3505,
+   "exactPoints": 3499,
+   "anchoredPoints": 3500,
+   "framedPoints": 3505,
+   "floatPairs": 2089,
+   "snapPairs": 2089,
+   "exactPairs": 2089,
+   "anchoredPairs": 2089,
+   "framedPairs": 2089,
    "lost": {
     "count": 90,
     "widest": 1.1368683772161603e-13,
@@ -8548,12 +8548,12 @@
     ]
    },
    "added": {
-    "count": 94,
+    "count": 96,
     "widest": 2.2737367544323206e-13,
     "widestToEnd": 1372.8240794773,
     "overGrid": 0,
-    "under1e9": 94,
-    "under1e6": 94,
+    "under1e9": 96,
+    "under1e6": 96,
     "farFromEnd": 18,
     "widestFarSine": 2.8835448978742366e-15,
     "farWithAngle": 0,
@@ -8653,7 +8653,7 @@
     "farWithAngle": 0,
     "farWidest": []
    },
-   "near": 362,
+   "near": 363,
    "nearCrossings": 35,
    "shifts": [
     {
@@ -9132,7 +9132,7 @@
      "form": "lines",
      "meanMove": 0.20951690531219355,
      "floatMoved": 0,
-     "snapMoved": 98,
+     "snapMoved": 100,
      "anchoredMoved": 0,
      "framedMoved": 0
     },
@@ -9253,7 +9253,7 @@
      "meanMove": 0.20951690531219355,
      "floatMoved": 0,
      "snapMoved": 0,
-     "anchoredMoved": 109,
+     "anchoredMoved": 111,
      "framedMoved": 0
     },
     {
@@ -9311,16 +9311,16 @@
   {
    "router": "sections-site",
    "kind": "polyline",
-   "floatPoints": 3934,
-   "snapPoints": 3927,
-   "exactPoints": 3934,
-   "anchoredPoints": 3942,
-   "framedPoints": 3929,
-   "floatPairs": 2097,
-   "snapPairs": 2097,
-   "exactPairs": 2097,
-   "anchoredPairs": 2101,
-   "framedPairs": 2097,
+   "floatPoints": 3931,
+   "snapPoints": 3924,
+   "exactPoints": 3931,
+   "anchoredPoints": 3939,
+   "framedPoints": 3926,
+   "floatPairs": 2099,
+   "snapPairs": 2099,
+   "exactPairs": 2099,
+   "anchoredPairs": 2103,
+   "framedPairs": 2099,
    "lost": {
     "count": 32,
     "widest": 1.1368683772161603e-13,
