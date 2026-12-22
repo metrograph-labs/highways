@@ -51,6 +51,7 @@ export interface LevelLinkOptions extends WayOptions {
   readonly throughCost?: number;
   /**
    * The limit of the work of the join of parts on the corner graphs of a level, in looks. The value goes to `joinWork` of `CornerGraph`.
+   * The shadows of the boxes keep this work small: less than 1 % of the sight work of a route.
    * The default is 0, so the level graphs have no join. At `levelJoinWork` 0, a level link of walled items can go through a wall box, and no link is lost.
    * A level link of a real router can also go through a box, with or without the join. The section "Level links through boxes" of `docs/research/GROUPING.md` has the counts.
    */

@@ -1,4 +1,5 @@
 import type { Box, Point } from "./geom.ts";
+import { sightSlack } from "./shadows.ts";
 
 /** The labels of a set of points, and the number of cells that the labeling looked at. */
 export interface FreeRegions {
@@ -7,9 +8,6 @@ export interface FreeRegions {
   /** The number of cells of the table. Each cell costs one pass of the marks and one pass of the flood. */
   readonly cells: number;
 }
-
-/** The length of a segment inside a box that the sight test forgives. This is the default `eps` of `segmentHitsRect`. */
-const SIGHT_EPS = 1e-6;
 
 /** This function gives the distinct values in ascending order. */
 function sortedUnique(values: readonly number[]): Float64Array {
@@ -47,7 +45,7 @@ export function freeRegions(boxes: readonly Box[], pad: number, points: readonly
   let extent = 0;
   for (const b of boxes) extent = Math.max(extent, Math.abs(b.x) + b.w + pad, Math.abs(b.y) + b.h + pad);
   if (!Number.isFinite(extent)) return undefined;
-  const slack = Math.max(2 * SIGHT_EPS, extent * 1e-12);
+  const slack = sightSlack(extent);
   const rects: (readonly [number, number, number, number])[] = [];
   const xValues: number[] = [];
   const yValues: number[] = [];

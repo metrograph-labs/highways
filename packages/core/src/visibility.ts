@@ -5,6 +5,7 @@ import { freeRegions } from "./free-regions.ts";
 import { dist, inBox, inflate, segmentHitsBox, segmentHitsRect, type Box, type Point } from "./geom.ts";
 import { Grid } from "./grid.ts";
 import type { Node } from "./model.ts";
+import { Shadows } from "./shadows.ts";
 import { STAMPS } from "./stamps.ts";
 import { WORK } from "./work.ts";
 
@@ -163,8 +164,9 @@ export interface CornerGraphOptions {
    */
   readonly joinWork?: number;
   /**
-   * With `false`, the join does not label the free regions of the board, and it looks at each point (JOIN-COST). The default is true.
-   * The two settings give the same links, unless the limit stops the join without the labels. A test holds this.
+   * With `false`, the join does not label the free regions of the board, and it tests the sight of each point (JOIN-COST). The default is true.
+   * With the default, the join also skips each point in the shadow of a box (JOIN-SHADOW).
+   * The two settings give the same links, unless the limit stops the join with `false`. A test holds this.
    */
   readonly joinRegions?: boolean;
   /** With a box, the graph keeps only the points in that box. A way in this graph then stays in the box. */
@@ -187,8 +189,10 @@ export class CornerGraph {
   readonly points: Point[] = [];
   /** This flag is true when the limit of `joinWork` stopped the join, so a link between two parts can be missing. */
   joinStopped = false;
-  /** This count gives the points that the join looked at. It is 0 on a graph of one part. */
+  /** This count gives the work of the join: the points in the list of each corner, and the sight tests. It is 0 on a graph of one part. */
   joinLooks = 0;
+  /** This count gives the sight tests of the join. A point in the shadow of a box has no test. */
+  joinTests = 0;
   /** This count gives the cells of the table of free regions. It is 0 when the join did not label the regions. */
   joinCells = 0;
   readonly #adj: number[][] = [];
@@ -320,6 +324,8 @@ export class CornerGraph {
    * The order comes only from the indices of the corners and the sizes of the parts, and an equal distance goes to the lower index.
    * A graph with one part does not change. When the work reaches its limit, the method stops and sets `joinStopped`.
    * With `nodes`, a corner looks only at the corners of its free region (JOIN-COST). The other corners cannot be in its sight, so the links stay the same.
+   * Then each box that stops a sight test also gives a shadow (JOIN-SHADOW). A corner in a shadow has no sight, so it gets no test.
+   * The number of sight tests of a corner is thus at most the number of boxes that it can see, plus 1.
    */
   #joinParts(links: Set<number>[], work: number, nodes: readonly Node[] | undefined): void {
     if (work <= 0) return;
@@ -347,7 +353,9 @@ export class CornerGraph {
     const order = members.map((_, m) => m).sort((a, b) => members[b]!.length - members[a]!.length || a - b);
     const largest = order.shift()!;
     const poolOf = this.#joinPools(part, Math.min(work, count * (count - members[largest]!.length)), nodes);
-    const far = new Float64Array(count);
+    const near = new MinHeap();
+    let extent = 0;
+    if (nodes !== undefined) for (const p of this.points) extent = Math.max(extent, Math.abs(p.x), Math.abs(p.y));
     for (const m of order) {
       for (const i of members[m]!) {
         const pool = poolOf(i);
@@ -358,17 +366,31 @@ export class CornerGraph {
         }
         this.joinLooks += pool.length;
         const p = this.points[i]!;
-        const others: number[] = [];
+        near.clear();
         for (const j of pool) {
           if (part[j] === m) continue;
           const q = this.points[j]!;
-          far[j] = (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
-          others.push(j);
+          near.add((p.x - q.x) ** 2 + (p.y - q.y) ** 2, j);
         }
-        others.sort((a, b) => far[a]! - far[b]! || a - b);
-        for (const j of others) {
+        // The heap gives the nearest corner first, and equal distances by index.
+        near.build();
+        const shadows = nodes === undefined ? undefined : new Shadows(p, this.#pad, extent);
+        while (near.size > 0) {
+          const d = Math.sqrt(near.topKey);
+          const j = near.pop();
+          const q = this.points[j]!;
+          if (shadows?.hides(q, d) === true) {
+            if (shadows.closed) break;
+            continue;
+          }
           this.joinLooks++;
-          if (!this.#obstacles.clear(p, this.points[j]!, this.#pad)) continue;
+          this.joinTests++;
+          const wall = this.#obstacles.hit(p, q, this.#pad);
+          if (wall !== undefined) {
+            const box = this.#solid(wall);
+            if (box !== undefined) shadows?.add(box);
+            continue;
+          }
           links[i]!.add(j);
           links[j]!.add(i);
           break;
@@ -406,11 +428,16 @@ export class CornerGraph {
   #blocks(nodes: readonly Node[]): Box[] {
     const out: Box[] = [];
     for (const n of nodes) {
-      const disc = this.#obstacles.disc(n);
-      const box = disc === undefined ? n.box : boxInDisc(disc, this.#pad);
+      const box = this.#solid(n);
       if (box !== undefined) out.push(box);
     }
     return out;
+  }
+
+  /** This method gives a box that lies inside a node: its box, or a box inside its disc. */
+  #solid(n: Node): Box | undefined {
+    const disc = this.#obstacles.disc(n);
+    return disc === undefined ? n.box : boxInDisc(disc, this.#pad);
   }
 
   /**

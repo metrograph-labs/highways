@@ -2209,6 +2209,7 @@ export declare class CornerGraph {
   readonly points: Point[];
   joinStopped: boolean;
   joinLooks: number;
+  joinTests: number;
   joinCells: number;
   constructor(nodes: readonly Node[], obstacles: Obstacles, options: CornerGraphOptions);
   get linkCount(): number;
