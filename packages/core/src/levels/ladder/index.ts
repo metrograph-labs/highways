@@ -1,5 +1,5 @@
 /**
- * The level strategy `ladder` (WILD-011): a dynamic program picks the item counts of the zoom levels, as Knuth and Plass pick the line breaks of a paragraph.
+ * The level strategy `ladder` (WILD-011): a dynamic program picks the item counts of the zoom levels. Knuth and Plass pick the line breaks of a paragraph in the same way.
  */
 import type { LevelLinkOptions } from "../../levels.ts";
 import type { Level } from "../../model.ts";

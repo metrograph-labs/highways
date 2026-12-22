@@ -29,14 +29,14 @@ export const FRONTIER_SCHEMA: OptionSchema<FrontierOptions> = {
   nodes: { type: "number", min: 0, max: 1, step: 0.1, default: 0.5, describe: "The weight of the nodes in the gain, against the edges that a section shows when it opens." },
 };
 
-/** This function gives the gain of a section for each new element: the edges that it shows and its weighted nodes, over its new items and links. */
+/** This function gives the gain of a section for each new element. The gain is the edges that it shows and its weighted nodes, over its new items and links. */
 export function openGain(f: OpenFacts, nodes: number): number {
   return (f.edges + nodes * f.section.nodes.length) / Math.max(1, f.added + f.links);
 }
 
 /**
  * This function gives the zoom levels of the level strategy `frontier`. One greedy order opens the sections by `openGain`.
- * A level is the longest prefix of the order with at most its budget of items and links, so each level refines the level before it.
+ * A level is the longest prefix of the order with at most its budget of items and links. Thus each level refines the level before it.
  * The first level is always there. A level that opens nothing new is not in the result. The last level has each node alone, with no limit.
  */
 export function frontierLevels(input: LevelInput, options: Partial<FrontierOptions> & Omit<LevelLinkOptions, "smooth"> = {}): Level[] {

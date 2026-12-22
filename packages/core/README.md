@@ -590,12 +590,33 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 - `createRegistry(strategies)` makes a registry. Two strategies with one step and one name are an error.
 - `register(registry, ...strategies)` gives a new registry. It does not change the registry before it.
 - `listStrategies(registry, step)` gives the strategies of a step, in order. `findStrategy` and `getStrategy` give one strategy by its name.
-- `keyOfStrategy(strategy)` gives the key of a strategy: its step, a slash and its name, for example `router/adam`. `strategyOfKey(key)` gives the strategy of a key, or a reason. It reads `KEYED_STRATEGIES`, which holds each built-in and each opt-in strategy. `BASELINE_STRATEGIES` gives the strategies of that registry that no chooser offers. `UNSCREENED_STRATEGIES` gives the opt-in strategies that wait for their screen.
+- `keyOfStrategy(strategy)` gives the key of a strategy: its step, a slash and its name, for example `router/adam`. `strategyOfKey(key)` gives the strategy of a key, or a reason. It reads `KEYED_STRATEGIES`, which holds each built-in and each opt-in strategy. `BASELINE_STRATEGIES` gives the strategies of that registry that no chooser offers. `UNSCREENED_STRATEGIES` gives the opt-in strategies that wait for their gain test.
 - `asRouter(strategy, options?)` gives a `Router`, and `routersOf(registry)` gives the routers of a registry.
 - `OPT_IN_STRATEGIES` lists the 11 opt-in routers. `STRATEGIES` does not hold them, so the default race and the screens do not change.
 - `ALL_STRATEGIES` is the registry of `STRATEGIES` and `OPT_IN_STRATEGIES`. A page that shows each strategy reads it.
 - `STEP_DEFAULTS` gives the default strategy of each step. The steps `highway` and `curve` have no default.
 - `STRATEGIES` is the registry of `BUILT_IN_STRATEGIES`. The records `groupStrategies`, `plugStrategies`, `routerStrategies`, `highwayStrategies`, `levelStrategies`, `curveStrategies`, `roomStrategies` and `wholeStrategies` give each built-in strategy with its typed options.
+
+### Operators by key
+
+Nine strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has their first numbers.
+
+- `plugs/golden` puts the plugs of a side on the places of the golden ratio. A new edge moves no old plug.
+- `plugs/spill` moves the plugs of a full side to the next side.
+- `group/lines` breaks a Hilbert curve through the nodes into groups, as a text breaks into lines.
+- `group/foam` makes groups of equal size with compact shapes.
+- `group/sorting` puts linked neighbours in one group.
+- `levels/ladder` picks the depths that give even steps between the zoom levels.
+- `levels/frontier` opens the most useful groups of each level, up to a budget of items.
+- `room/fill` gives the free growth to the lowest gaps first.
+- `room/remodel` grows the gaps with a high load and shrinks the gaps with a low load, inside a fixed area.
+
+```ts
+import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";
+
+const result = sectionsRouter({ name: "even", level: catalogOperators.ladder }).route(graph);
+```
 
 ### The steps `plugs`, `levels` and `whole`
 

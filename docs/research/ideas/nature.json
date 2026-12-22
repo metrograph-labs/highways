@@ -2933,12 +2933,47 @@
     "placementDependent": false,
     "screen": "small-clustered and case-hub-chain, one seeded added edge. Keep if the moved share of Z10 drops by 30% with R11 q05 >= 0.35.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-031",
       "WILD-002"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/facing@909723c",
+        "screen-v1/*/golden@909723c"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against facing": {
+          "base": {
+            "all": 11484
+          },
+          "new": {
+            "all": 12725
+          }
+        },
+        "R11 q05, sum over screen-v1, against facing": {
+          "base": {
+            "all": 2.338
+          },
+          "new": {
+            "all": 7.267
+          }
+        },
+        "R10, sum over screen-v1, against facing": {
+          "base": {
+            "all": 83.508
+          },
+          "new": {
+            "all": 111.583
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `golden` of the step `plugs`. The spacing of the plugs rises on each board, and the crossings rise on each board too. No gain test ran."
+    }
   },
   {
     "id": "NAT-033",
@@ -2987,13 +3022,48 @@
     "placementDependent": true,
     "screen": "Against kd on the 10 boards of GRP-R at the same k. Keep if G4 rises by 0.05 and G5 is not worse.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-029",
       "NAT-039",
       "NAT-040"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/kd@909723c",
+        "screen-v1/*/foam@909723c"
+      ],
+      "measures": {
+        "G4, sum over screen-v1, against kd": {
+          "base": {
+            "all": 4.45
+          },
+          "new": {
+            "all": 4.412
+          }
+        },
+        "G2, sum over screen-v1, against kd": {
+          "base": {
+            "all": 6.828
+          },
+          "new": {
+            "all": 7.05
+          }
+        },
+        "G5, sum over screen-v1, against kd": {
+          "base": {
+            "all": 143
+          },
+          "new": {
+            "all": 236
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `foam` of the step `group`. The silhouette is not better than `kd`, and the groups overlap more. No gain test ran."
+    }
   },
   {
     "id": "NAT-034",
@@ -3440,12 +3510,47 @@
     "placementDependent": true,
     "screen": "Against cut on the 10 boards of GRP-R at the same k. Keep if G2 at the far view is lower on 6 of 10 with G5 not worse.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-033",
       "NAT-029"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/cut@909723c",
+        "screen-v1/*/sorting@909723c"
+      ],
+      "measures": {
+        "G2, sum over screen-v1, against cut": {
+          "base": {
+            "all": 5.896
+          },
+          "new": {
+            "all": 5.688
+          }
+        },
+        "G1, sum over screen-v1, against cut": {
+          "base": {
+            "all": 4.203
+          },
+          "new": {
+            "all": 4.185
+          }
+        },
+        "G5, sum over screen-v1, against cut": {
+          "base": {
+            "all": 190
+          },
+          "new": {
+            "all": 363
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `sorting` of the step `group`, at the temperature 0. G2 is lower than `cut` on 7 of 14 boards, and the groups overlap more. No gain test ran."
+    }
   },
   {
     "id": "NAT-040",
@@ -3574,14 +3679,49 @@
     "placementDependent": true,
     "screen": "packedGridBoard: M4 at M1 1.25 against roomDemand with maxGrowth 0.25 (ROOM-A: 2 lane routes through a box at 1.46). Keep if M4 is 0 at M1 1.35 or less.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-006",
       "NAT-013",
       "WILD-049",
       "EDA-051"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/room-routes@909723c",
+        "screen-v1/*/room-remodel@909723c"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 17.774
+          },
+          "new": {
+            "all": 16.525
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 1222
+          },
+          "new": {
+            "all": 1392
+          }
+        },
+        "M3, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 77.642
+          },
+          "new": {
+            "all": 52.325
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `remodel` of the step `room`, in the pipeline with `corners`. It takes less area than `routes` and has more lanes through a box. It has fewer crossings on 9 of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "NAT-043",

@@ -57,8 +57,8 @@ export function foamEnergy(points: readonly Point[], label: readonly number[], k
 }
 
 /**
- * This function gives the group of each point, from `equalRuns`. In each round, two groups swap a pair of points when the swap lowers the energy, and then each center moves to the mean of its group.
- * A swap keeps the count of each group, and the energy never goes up.
+ * This function gives the group of each point, from `equalRuns`. In each round, two groups swap a pair of points when the swap lowers the energy. Then each center moves to the mean of its group.
+ * A swap keeps the count of each group, and the energy does not go up.
  */
 export function foamLabels(points: readonly Point[], k: number, rounds: number): number[] {
   const label = equalRuns(points, k);
@@ -84,7 +84,7 @@ export function foamLabels(points: readonly Point[], k: number, rounds: number):
   return label;
 }
 
-/** This function makes a tree of sections from a rule that gives the group of each node of a section: a number from 0 to `k - 1`. */
+/** This function makes a tree of sections from a rule. The rule gives the group of each node of a section: a number from 0 to `k - 1`. */
 export function labelSections(graph: Graph, cap: number, maxDepth: number, k: number, labels: (list: readonly number[]) => readonly number[]): Section {
   return growSections(graph.nodes, cap, maxDepth, (list) => {
     const label = labels(list);

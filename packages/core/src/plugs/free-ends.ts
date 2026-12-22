@@ -1,5 +1,5 @@
 /**
- * The free plugs of each side: the plug strategies that start from the plugs of `facing` and then move the free plugs of one side share this code.
+ * The free plugs of each side. The plug strategies that start from the plugs of `facing` and then move the free plugs of one side share this code.
  */
 import { center, type Point } from "../geom.ts";
 import { fixedPortPoint, nodeIndex, type Edge, type End, type Graph, type Node, type Port, type Side } from "../model.ts";
@@ -71,7 +71,7 @@ export function freeSides(list: readonly PlugEnds[]): FreeSide[] {
   return [...sides.values()];
 }
 
-/** This function gives the interval of each free plug on the axis along its side: the range of its port, or the side without its corner insets. */
+/** This function gives the interval of each free plug on the axis along its side. The interval is the range of its port, or the side without its corner insets. */
 export function plugSpans(side: FreeSide, inset: number): [number, number][] {
   return side.plugs.map((p) => rangeInterval(side.node.box, side.side, p.port, inset) ?? roomOf(side.node.box, side.side, inset));
 }

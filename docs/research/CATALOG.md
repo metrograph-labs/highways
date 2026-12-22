@@ -1945,6 +1945,64 @@ The module `scripts/screens/chooser-count.ts` runs each chooser with the two cou
 - The score with `drawn` holds a hidden weight for shared lines. A caller that wants the drawn count with a smaller reward sets the option `ink` of `board-portfolio` below 1.
 - These sums come from one set of 14 boards. They tell what the choosers do. They are not a gain test, so no verdict changes.
 
+## Nine operators from the catalog
+
+These nine ideas had no code. Each one has an operator of its step, by its key. `UNSCREENED_STRATEGIES` holds them, so no default race, chooser or page offers them.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| WILD-004 | `plugs/spill` | A side holds a limited number of plugs. The plugs with the lowest cost move to the next side | None |
+| NAT-032 | `plugs/golden` | The plugs of a side take the places of the golden ratio, in the order of their arrival | The default is the order of the arrival, so a new edge moves no old plug. The option `order: "angle"` sorts by the angle |
+| WILD-008 | `group/lines` | The nodes go along a Hilbert curve, and the best line breaks make the groups | It makes the tree from the leaves up, with one pass of line breaks for each level |
+| NAT-033 | `group/foam` | The cells of equal size relax to their centers, as the cells of a foam do | The capacity has no tolerance, and the cost has no term for the edges |
+| NAT-039 | `group/sorting` | A node takes the label of its neighbours when that lowers the adhesion energy | It accepts only moves that lower the energy (the temperature 0) |
+| WILD-011 | `levels/ladder` | The line breaks pick the depths whose sizes make an even ladder of scales | The number of levels is free, and the budget is a cost of each level |
+| WILD-013 | `levels/frontier` | Each level opens the most useful groups until its budget is empty | The budgets grow by a fixed ratio |
+| WILD-017 | `room/fill` | The free growth fills the lowest gaps first, as water does | None |
+| NAT-042 | `room/remodel` | A gap with a high load grows, and a gap with a low load shrinks | It uses the whole budget of the area |
+
+### The result on screen-v1
+
+The module `scripts/screens/catalog-operators.ts` starts the screen. Each value is the sum over the 14 boards. The columns `higher` and `lower` count the boards against the baseline.
+
+| Operator | Baseline | Measure | Baseline → operator | Higher | Lower |
+|---|---|---|---|---:|---:|
+| `spill` | `facing` | crossings (R1) | 11484 → 11588 | 5 | 1 |
+| | | plug spacing q0.05 (R11) | 2.338 → 2.475 | 9 | 0 |
+| `golden` | `facing` | crossings (R1) | 11484 → 12725 | 14 | 0 |
+| | | plug spacing q0.05 (R11) | 2.338 → 7.267 | 14 | 0 |
+| | | plug angle (R10) | 83.508 → 111.583 | 3 | 0 |
+| `lines` | `quadtree` | share of the cut edges (G2) | 6.579 → 6.903 | 8 | 6 |
+| | | overlaps of the groups | 142 → 122 | 5 | 8 |
+| `foam` | `kd` | silhouette (G4) | 4.450 → 4.412 | 6 | 6 |
+| | | overlaps of the groups | 143 → 236 | 7 | 4 |
+| `sorting` | `cut` | share of the cut edges (G2) | 5.896 → 5.688 | 6 | 7 |
+| | | overlaps of the groups | 190 → 363 | 11 | 1 |
+| `ladder` | `depths` | spread of the level ratio (Z5) | 4.338 → 2.578 | 1 | 8 |
+| | | link agreement (Z9) | 89.219 → 112.301 | 6 | 3 |
+| `frontier` | `depths` | spread of the level ratio (Z5) | 4.338 → 5.036 | 9 | 5 |
+| | | level links through a box (Z3) | 14 → 79 | 3 | 1 |
+| `fill` | `routes` (room) | area (M1) | 17.774 → 16.268 | 0 | 8 |
+| | | lanes through a box (M4) | 1222 → 1320 | 7 | 2 |
+| `remodel` | `routes` (room) | area (M1) | 17.774 → 16.525 | 4 | 7 |
+| | | lanes through a box (M4) | 1222 → 1392 | 5 | 3 |
+
+- `ladder` has the clearest gain: the steps between the zoom levels are more even on 8 boards. Its level links agree less with the routes.
+- `golden` does what it promises for the spacing. The plugs then sit in an order that does not follow the edges, so more routes cross on each board.
+- `spill` changes few sides, because few sides of these boards are full. A board with large fans is the correct test for it.
+- `foam` and `sorting` overlap more than their baselines. `sorting` cuts fewer edges than `cut` on 7 boards and more on 6.
+- `frontier` opens the groups at different depths, so its ladder is less even and more level links go through a box.
+- `fill` and `remodel` take less area than `routes` at the same limit. They then leave more lanes in a box.
+- The three room arms move the boxes. The rule `ends-at-plugs` compares the routes with the input board, so it reports a break for each moved plug. The arms compare with each other only.
+
+No operator gets a verdict here. The sums come from one set of 14 boards, and no gain test ran. The idea records hold the stage `screened`.
+
+### The ideas with no operator yet
+
+- WILD-019 (squeeze) is the room strategy `routes` with a spacing at the floor. A new part needs a field for the lane spacing on `Gap`.
+- WILD-009 (vote), WILD-003 (auction) and NAT-006 (desire) have a full rule in their records, and no code.
+- The other records with the stage `cataloged` wait. `pnpm ideas` gives their count.
+
 ## Wave 4D (BUILD-W4D)
 
 Wave 4D builds the next six ideas of the queue. Each one is a strategy of its step:

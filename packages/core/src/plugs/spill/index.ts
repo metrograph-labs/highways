@@ -1,5 +1,5 @@
 /**
- * The plug strategy `spill` (WILD-004): a side has room for a number of plugs, and the ends that do not fit go to the next side.
+ * The plug strategy `spill` (WILD-004): a side has room for some plugs only, and the ends that do not fit go to the next side.
  * A register allocator spills values in the same way: it has a fixed number of registers, and the cheapest values leave first.
  */
 import { center, type Point } from "../../geom.ts";

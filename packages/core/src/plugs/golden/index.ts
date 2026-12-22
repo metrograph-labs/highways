@@ -48,7 +48,7 @@ export function goldenSlots(count: number, offset: number = GOLDEN_DEFAULTS.offs
 }
 
 /**
- * This function gives the plugs of the plug strategy `golden`: the sides of `facing`, and the golden slots of each side with 2 free plugs or more.
+ * This function gives the plugs of the plug strategy `golden`. The sides come from `facing`, and each side with 2 free plugs or more uses the golden slots.
  * A side with one free plug keeps the plug of `facing`. A fixed plug does not move, and a plug of a port with a `range` gets its slot in its range.
  */
 export function goldenEnds(input: PlugInput, options: Partial<GoldenOptions> = {}): PlugPair[] {

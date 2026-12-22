@@ -1,5 +1,5 @@
 /**
- * The grouping rule `lines` (WILD-008): the nodes go along a Hilbert curve, and the curve breaks into groups as Knuth and Plass break a paragraph into lines.
+ * The grouping rule `lines` (WILD-008): the nodes go along a Hilbert curve, and the curve breaks into groups. Knuth and Plass break a paragraph into lines in the same way.
  */
 import { center, type Point } from "../../geom.ts";
 import { hilbertRank } from "../../highways/global-order/index.ts";
