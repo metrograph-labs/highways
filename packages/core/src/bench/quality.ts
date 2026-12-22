@@ -22,7 +22,7 @@ export interface Quality {
   readonly ink: number;
   /** The number of points where two drawn segments cross. A route that joins another route and leaves it on the other side crosses it one time. */
   readonly crossings: number;
-  /** This value is true when `crossings` is an estimate from a sample of the segments. */
+  /** This value is true when `crossings` is an estimate. It comes from a sample of the segments, or from the signs when the pairs of routes are too many (`RUN_PAIRS`). */
   readonly crossingsEstimated: boolean;
   /** The mean number of bends of a route. */
   readonly bends: number;
@@ -201,8 +201,8 @@ export function countCrossings(segs: readonly (readonly [Point, Point])[], optio
   const exact = segs.length <= (options.limit ?? EXACT_CROSSINGS);
   if (exact && options.routes !== undefined) {
     let painted = 0;
-    paintedCrossings(segs, options.routes, () => painted++);
-    return [painted, false];
+    const read = paintedCrossings(segs, options.routes, () => painted++);
+    return [painted, !read];
   }
   const R = rng(options.seed ?? segs.length);
   const pick = exact ? segs.map((_, i) => i) : Array.from({ length: SAMPLE }, () => Math.floor(R() * segs.length));
@@ -222,6 +222,12 @@ export function countCrossings(segs: readonly (readonly [Point, Point])[], optio
 /** The most routes of one segment that the rule of a shared run reads. A bundle of more routes gives its first routes. */
 const RUN_ROUTES = 32;
 
+/**
+ * The most pairs of routes that the rule of a shared run reads. No board of `exact-v1` or `screen-v1` has more.
+ * A dense board of 4 000 routes has 1.9 million pairs. The rule then takes minutes and more than 1 GB, so the float signs give the count.
+ */
+export const RUN_PAIRS = 20_000;
+
 /** The test of two segments that cross. A caller can give a test that also writes a record of each call. */
 export type SegmentTest = (a: Point, b: Point, c: Point, d: Point) => boolean;
 
@@ -236,20 +242,25 @@ export type SegmentTest = (a: Point, b: Point, c: Point, d: Point) => boolean;
  *
  * Two routes that share each end of the run as a vertex have no such end. `routePairCrossings` counts their crossing, and this function does not.
  * An end of a route on its own line keeps the test `cross`, because one route has no side of itself.
+ *
+ * With more than `RUN_PAIRS` pairs of routes to read, `cross` decides each contact and the function gives `false`. In each other case it gives `true`.
  */
 export function paintedCrossings(
   segs: readonly (readonly [Point, Point])[],
   routes: readonly { readonly points: readonly Point[] }[],
   visit: (a: Point, b: Point, c: Point, d: Point) => void,
   cross: SegmentTest = segmentsCross,
-): void {
-  if (segs.length < 2) return;
+): boolean {
+  if (segs.length < 2) return true;
   const grid = new Grid<number>(Math.max(20, segs.reduce((s, [a, b]) => s + dist(a, b), 0) / segs.length));
   segs.forEach(([a, b], i) => grid.addSegment(i, a, b));
   const steps = new Float64Array(segs.length * 4);
   segs.forEach(([a, b], i) => steps.set([Math.round(a.x * EPS_STEPS), Math.round(a.y * EPS_STEPS), Math.round(b.x * EPS_STEPS), Math.round(b.y * EPS_STEPS)], i * 4));
   let owners: Map<string, number[]> | undefined;
-  const pairs = new Map<number, readonly [number, number]>();
+  // The two routes of a pair, as one number: the lower route times the count of the routes, plus the other route.
+  const pairs = new Set<number>();
+  // The contacts that the routes decide. The test `cross` reads them only when the pairs are too many.
+  const touches: (readonly [Point, Point, Point, Point])[] = [];
   segs.forEach(([a, b], i) => {
     grid.querySegment(a, b, 0, (j) => {
       if (j <= i) return;
@@ -260,16 +271,23 @@ export function paintedCrossings(
         owners ??= segmentOwners(routes);
         const [p, q] = [owners.get(segmentKeyOf(a, b)) ?? [], owners.get(segmentKeyOf(c, d)) ?? []];
         if (p.length > 1 || q.length > 1 || p[0] !== q[0]) {
-          for (const m of p.slice(0, RUN_ROUTES)) for (const n of q.slice(0, RUN_ROUTES)) if (m !== n) pairs.set(Math.min(m, n) * routes.length + Math.max(m, n), [Math.min(m, n), Math.max(m, n)]);
+          touches.push([a, b, c, d]);
+          if (pairs.size > RUN_PAIRS) return;
+          for (const m of p.slice(0, RUN_ROUTES)) for (const n of q.slice(0, RUN_ROUTES)) if (m !== n) pairs.add(Math.min(m, n) * routes.length + Math.max(m, n));
           return;
         }
       }
       if (cross(a, b, c, d)) visit(a, b, c, d);
     });
   });
+  if (pairs.size > RUN_PAIRS) {
+    for (const [a, b, c, d] of touches) if (cross(a, b, c, d)) visit(a, b, c, d);
+    return false;
+  }
   const runs = new Map<string, readonly RunEnd[]>();
-  for (const [m, n] of pairs.values()) for (const ends of crossedRuns(routes[m]!, routes[n]!)) runs.set(ends.map((e) => e.id).join(" "), ends);
+  for (const pair of pairs) for (const ends of crossedRuns(routes[Math.floor(pair / routes.length)]!, routes[pair % routes.length]!)) runs.set(ends.map((e) => e.id).join(" "), ends);
   for (const { w, out, along } of coverRuns([...runs.values()])) visit(w, out, w, along);
+  return true;
 }
 
 /**

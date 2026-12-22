@@ -2,7 +2,7 @@ import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";
 import { wilson } from "@mark1russell7/rigor-statistics";
 import { describe, expect, it } from "vitest";
 import { crossingAngles, drawnSegments } from "./measures/routes.ts";
-import { countCrossings, paintedOutsidePairs, routePairCrossings } from "./quality.ts";
+import { countCrossings, paintedOutsidePairs, routePairCrossings, RUN_PAIRS } from "./quality.ts";
 
 type Xy = readonly [number, number];
 const route = (...points: readonly Xy[]) => ({ points: points.map(([x, y]) => ({ x, y })) });
@@ -109,6 +109,23 @@ describe("the rule of a shared run in the painted count", () => {
     const across: readonly Xy[] = [[10, 20], [30, 0], [80, -20]];
     expect(painted(across, line).count).toBe(1);
     expect(painted(across, across, line, line).count).toBe(1);
+  });
+
+  it("gives the count of the signs, marked as an estimate, when the routes have too many pairs to read", () => {
+    // Each fan of 32 routes ends on the line of 32 other routes, so one fan gives 1 024 pairs.
+    const fans = Math.ceil(RUN_PAIRS / 1024) + 1;
+    const board = (n: number) =>
+      Array.from({ length: n }, (_, f) => [
+        ...Array.from({ length: 32 }, (_, i) => route([f * 100, 0], [f * 100 + 50, 0], [f * 100 + 60, 40 + i])),
+        ...Array.from({ length: 32 }, (_, i) => route([f * 100 + 10, -20], [f * 100 + 25, 0], [f * 100 + 40, 60 + i])),
+      ]).flat();
+    const read = (routes: ReturnType<typeof board>): readonly [number, boolean] => countCrossings(drawnSegments(routes.map((r, i) => ({ edge: `e${i}`, ...r }))), { routes });
+    const [many, few] = [board(fans), board(2)];
+    expect(read(few)[1]).toBe(false);
+    expect(read(many)[1]).toBe(true);
+    const segs = drawnSegments(many.map((r, i) => ({ edge: `e${i}`, ...r })));
+    expect(read(many)[0]).toBe(countCrossings(segs)[0]);
+    expect(crossingAngles(segs, many.map((r, i) => ({ edge: `e${i}`, ...r })))).toMatchObject({ crossings: read(many)[0], estimated: true });
   });
 
   it("leaves a run with two shared vertices to the pair count", () => {

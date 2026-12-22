@@ -142,7 +142,8 @@ export function crossingAngles(segs: readonly DrawnSegment[], routes?: readonly 
     sum += t;
     min = Math.min(min, t);
   };
-  if (exact && routes !== undefined) paintedCrossings(segs, routes, add, segmentsCrossInside);
+  let read = true;
+  if (exact && routes !== undefined) read = paintedCrossings(segs, routes, add, segmentsCrossInside);
   else for (const i of pick) {
     const [a, b] = segs[i]!;
     grid.querySegment(a, b, 0, (j) => {
@@ -153,7 +154,7 @@ export function crossingAngles(segs: readonly DrawnSegment[], routes?: readonly 
     });
   }
   const crossings = exact ? count : Math.round((count * segs.length) / (2 * pick.length));
-  return { crossings, estimated: !exact, mean: count ? sum / count / 90 : 1, min: count ? min : 90 };
+  return { crossings, estimated: !exact || !read, mean: count ? sum / count / 90 : 1, min: count ? min : 90 };
 }
 
 /** This test is the test of `segmentsCross` of the home, so the count of `crossingAngles` is the count of `countCrossings`. The census has its own name here. */
