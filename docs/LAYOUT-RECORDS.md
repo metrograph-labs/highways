@@ -409,6 +409,17 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.bundle.lane-fidelity.max` | B9 | `B9.max` | ratio | lower | no |
 | `route.lane.area` | M1 | `M1.area` | ratio | lower | no |
 | `route.lane.through` | M4 | `M4.laneThrough` | count | lower | yes |
+| `route.lane.area.open-gaps` | M1 | `M1.openGaps` | ratio | lower | yes |
+| `route.lane.through.lanes-only` | M4 | `M4.laneOnly` | count | lower | yes |
+| `route.ink.floor-ratio` | W1 | `W1.ratio` | ratio | lower | no |
+| `route.tracing.median` | W4 | `W4.median` | no unit | lower | yes |
+| `route.tracing.q95` | W4 | `W4.q95` | no unit | lower | yes |
+| `route.ink.hot-spots` | W5 | `W5.peak` | ratio | lower | no |
+| `route.monotone` | W6 | `W6.share` | 0 to 1 | higher | no |
+| `route.bundle.badge-overlaps` | P1 | `P1.overlaps` | count | lower | yes |
+| `route.bundle.loops` | P2 | `P2.loops` | count | higher | no |
+| `route.bundle.loop-share` | P2 | `P2.tolerance` | 0 to 1 | higher | no |
+| `route.alignment` | P3 | `P3.share` | 0 to 1 | lower | no |
 | `route.room.order` | M2 | `M2.order` | count | lower | no |
 | `route.room.displacement` | M3 | `M3.displacement` | no unit | lower | no |
 | `route.room.distortion` | M5 | `M5.stress` | 0 to 1 | lower | no |
@@ -440,6 +451,8 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.level.counts-sum` | Z1 | `Z1.countsSum` | count | lower | no |
 | `route.level.ratio.max` | Z5 | `Z5.max` | ratio | lower | yes |
 | `route.level.ratio.spread` | Z5 | `Z5.spread` | no unit | lower | yes |
+| `route.level.thin-lanes` | W7 | `W7.thin` | 0 to 1 | lower | yes |
+| `route.level.wide-link-growth` | P4 | `P4.growth` | no unit | lower | yes |
 | `route.group.modularity` | G1 | `G1.modularity` | -0.5 to 1 | higher | yes |
 | `route.group.cut` | G2 | `G2.cut` | 0 to 1 | lower | yes |
 | `route.group.balance` | G6 | `G6.balance` | 0 to 1 | higher | yes |
@@ -456,6 +469,8 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.curve.c3.q95` | C3 | `C3.q95` | no unit | lower | no |
 | `route.curve.c4.median` | C4 | `C4.median` | no unit | lower | no |
 | `route.curve.c4.q95` | C4 | `C4.q95` | no unit | lower | no |
+| `route.curve.c11.mean` | C11 | `C11.mean` | count for each route | lower | no |
+| `route.curve.c11.max` | C11 | `C11.max` | count | lower | no |
 | `route.curve.c8.median` | C8 | `C8.median` | no unit | lower | no |
 | `route.curve.c8.max` | C8 | `C8.max` | no unit | lower | no |
 | `route.curve.c5.peak` | C5 | `C5.peak` | curvature times the unit of the board | lower | no |
@@ -493,6 +508,14 @@ Since SCREEN-MEASURES, the screen adds 11 more measures. `docs/research/MEASURES
 - `route.level.counts-sum` (Z1) is the count of the hard rule `counts-sum`, as Z2. `route.level.ratio.*` (Z5) needs 2 levels or more.
 - `route.symmetry` (H3) is the share of the routes that a mirror or a half turn of the board sends onto a route. Each record with routes gets it.
 - `route.room.*` (M2, M3 and M5) compare the board of the output of a whole strategy with the input board. Only the step `whole` writes them.
+
+Since MEAS3, the screen adds the measures that the research notes ask for. `docs/research/MEASURES.md` gives their exact forms.
+
+- Each record with routes gets `route.ink.floor-ratio` (W1), `route.tracing.*` (W4), `route.ink.hot-spots` (W5), `route.monotone` (W6) and `route.alignment` (P3).
+- `route.bundle.loops` and `route.bundle.loop-share` (P2) need one shared segment. `route.bundle.badge-overlaps` (P1) needs two.
+- `route.level.thin-lanes` (W7) and `route.level.wide-link-growth` (P4) need zoom levels with links of two edges or more.
+- `route.lane.area.open-gaps` is M1 after each gap opens to its lanes. `route.lane.through.lanes-only` counts the faults of M4 that the routes do not have.
+- `route.curve.c11.*` (C11) counts the curvature extrema of each curve. The step `curve` writes it.
 
 **The inactive measures.** The field `inactive` of a row of `MEASURES` gives the reason why each correct output has the same value. A record keeps the value. A guard refuses such a measure, and the promotion does not test it.
 

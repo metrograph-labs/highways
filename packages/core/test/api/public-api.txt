@@ -46,6 +46,7 @@ AssignOptions: build/index.d.ts#AssignOptions
 type AttractionOptions: build/index.d.ts#AttractionOptions
 BACKTRACK_MIN: build/index.d.ts#BACKTRACK_MIN
 BACKTRACK_SHARE: build/index.d.ts#BACKTRACK_SHARE
+BADGE_SIZE: build/index.d.ts#BADGE_SIZE
 BALANCE_DEFAULTS: build/index.d.ts#BALANCE_DEFAULTS
 BALANCE_ENDS: build/index.d.ts#BALANCE_ENDS
 BASELINE_STRATEGIES: build/index.d.ts#BASELINE_STRATEGIES
@@ -293,6 +294,7 @@ HIGHWAYS_ENGINE: build/index.d.ts#HIGHWAYS_ENGINE
 HIGHWAYS_FAMILIES: build/index.d.ts#HIGHWAYS_FAMILIES
 HIGHWAY_BASES: build/index.d.ts#HIGHWAY_BASES
 HIGHWAY_BASE_ROUTERS: build/index.d.ts#HIGHWAY_BASE_ROUTERS
+HOT_SPOT_CELL: build/index.d.ts#HOT_SPOT_CELL
 HOUGH_DEFAULTS: build/index.d.ts#HOUGH_DEFAULTS
 HUB_ALLOCATIONS: build/index.d.ts#HUB_ALLOCATIONS
 HUB_ARC_DEFAULTS: build/index.d.ts#HUB_ARC_DEFAULTS
@@ -325,6 +327,7 @@ type HubArcOptions: build/index.d.ts#HubArcOptions
 type HubCandidates: build/index.d.ts#HubCandidates
 HubChainOptions: build/index.d.ts#HubChainOptions
 type HysteresisOptions: build/index.d.ts#HysteresisOptions
+INK_FLOOR_MAX_ENDS: build/index.d.ts#INK_FLOOR_MAX_ENDS
 INTERCHANGE_BASES: build/index.d.ts#INTERCHANGE_BASES
 INTERCHANGE_DEFAULTS: build/index.d.ts#INTERCHANGE_DEFAULTS
 InflectionOptions: build/index.d.ts#InflectionOptions
@@ -437,6 +440,7 @@ MIN_EFFECTS: build/index.d.ts#MIN_EFFECTS
 MLSEB_DEFAULTS: build/index.d.ts#MLSEB_DEFAULTS
 MLS_FITS: build/index.d.ts#MLS_FITS
 MODULE_RULES: build/index.d.ts#MODULE_RULES
+MONOTONE_SLACK: build/index.d.ts#MONOTONE_SLACK
 MOVES_V1: build/index.d.ts#MOVES_V1
 MOVE_BOARDS: build/index.d.ts#MOVE_BOARDS
 MOVE_NAMES: build/index.d.ts#MOVE_NAMES
@@ -468,6 +472,7 @@ NESTED_DEFAULTS: build/index.d.ts#NESTED_DEFAULTS
 NUDGE_DEFAULTS: build/index.d.ts#NUDGE_DEFAULTS
 NUDGE_SCHEMA: build/index.d.ts#NUDGE_SCHEMA
 type NestedOptions: build/index.d.ts#NestedOptions
+NetworkLoops: build/index.d.ts#NetworkLoops
 Node: build/index.d.ts#Node
 type NodeKey: build/index.d.ts#NodeKey
 type NodeLinks: build/index.d.ts#NodeLinks
@@ -805,6 +810,7 @@ TensionOptions: build/index.d.ts#TensionOptions
 Terminal: build/index.d.ts#Terminal
 type TerritoryOptions: build/index.d.ts#TerritoryOptions
 type TerritoryPoints: build/index.d.ts#TerritoryPoints
+ThinLaneOptions: build/index.d.ts#ThinLaneOptions
 type TightFirst: build/index.d.ts#TightFirst
 type TightOptions: build/index.d.ts#TightOptions
 type TightTies: build/index.d.ts#TightTies
@@ -883,6 +889,7 @@ attractionRouter: build/index.d.ts#attractionRouter
 attractionStrategy: build/index.d.ts#attractionStrategy
 backboneLinks: build/index.d.ts#backboneLinks
 backtrackOf: build/index.d.ts#backtrackOf
+badgeOverlaps: build/index.d.ts#badgeOverlaps
 balance: build/index.d.ts#balance
 balanceOf: build/index.d.ts#balanceOf
 balancePlan: build/index.d.ts#balancePlan
@@ -986,6 +993,7 @@ crossingPoint: build/index.d.ts#crossingPoint
 cubicAt: build/index.d.ts#cubicAt
 cubuPlan: build/index.d.ts#cubuPlan
 curriculum: build/index.d.ts#curriculum
+curvatureExtrema: build/index.d.ts#curvatureExtrema
 curvatureVariation: build/index.d.ts#curvatureVariation
 curveAgreement: build/index.d.ts#curveAgreement
 curveDeviation: build/index.d.ts#curveDeviation
@@ -1139,6 +1147,7 @@ highwayRouters: build/index.d.ts#highwayRouters
 highwayStrategies: build/index.d.ts#highwayStrategies
 highwaysRegistry: build/index.d.ts#highwaysRegistry
 hilbertRank: build/index.d.ts#hilbertRank
+hotSpots: build/index.d.ts#hotSpots
 houghLines: build/index.d.ts#houghLines
 houghPeaks: build/index.d.ts#houghPeaks
 houghPlan: build/index.d.ts#houghPlan
@@ -1152,6 +1161,8 @@ inflate: build/index.d.ts#inflate
 inflectionCount: build/index.d.ts#inflectionCount
 inflectionCurve: build/index.d.ts#inflectionCurve
 inflectionSector: build/index.d.ts#inflectionSector
+inkFloor: build/index.d.ts#inkFloor
+inkOverFloor: build/index.d.ts#inkOverFloor
 inkSaved: build/index.d.ts#inkSaved
 innerPoints: build/index.d.ts#innerPoints
 inputGraph: build/index.d.ts#inputGraph
@@ -1191,10 +1202,12 @@ laneRoutes: build/index.d.ts#laneRoutes
 laneSeparation: build/index.d.ts#laneSeparation
 laneSettings: build/index.d.ts#laneSettings
 laneStretches: build/index.d.ts#laneStretches
+lanesOnlyThrough: build/index.d.ts#lanesOnlyThrough
 lanesPlan: build/index.d.ts#lanesPlan
 lanesThrough: build/index.d.ts#lanesThrough
 leaderEnds: build/index.d.ts#leaderEnds
 leafGroups: build/index.d.ts#leafGroups
+legAlignment: build/index.d.ts#legAlignment
 lengthBetween: build/index.d.ts#lengthBetween
 levelCut: build/index.d.ts#levelCut
 levelGrouping: build/index.d.ts#levelGrouping
@@ -1255,6 +1268,7 @@ mlsebLines: build/index.d.ts#mlsebLines
 mlsebPlan: build/index.d.ts#mlsebPlan
 modularity: build/index.d.ts#modularity
 modulesOf: build/index.d.ts#modulesOf
+monotoneShare: build/index.d.ts#monotoneShare
 moveResponse: build/index.d.ts#moveResponse
 mulberry32: @mark1russell7/rigor-generators#mulberry32 (external)
 namedObjectives: build/index.d.ts#namedObjectives
@@ -1268,6 +1282,7 @@ nestedGroups: build/index.d.ts#nestedGroups
 nestedPlan: build/index.d.ts#nestedPlan
 nestingFaults: build/index.d.ts#nestingFaults
 nestingViolations: build/index.d.ts#nestingViolations
+networkLoops: build/index.d.ts#networkLoops
 nextRow: build/index.d.ts#nextRow
 noGraphRoutes: build/index.d.ts#noGraphRoutes
 nodeAmbiguity: build/index.d.ts#nodeAmbiguity
@@ -1287,6 +1302,7 @@ oneSteiner: build/index.d.ts#oneSteiner
 oneTrunkRouter: build/index.d.ts#oneTrunkRouter
 oneTrunkStrategy: build/index.d.ts#oneTrunkStrategy
 openGaps: build/index.d.ts#openGaps
+openGapsArea: build/index.d.ts#openGapsArea
 openLanes: build/index.d.ts#openLanes
 optimaFile: build/index.d.ts#optimaFile
 optimumKey: build/index.d.ts#optimumKey
@@ -1399,6 +1415,7 @@ roundedCurve: build/index.d.ts#roundedCurve
 routeBalance: build/index.d.ts#routeBalance
 routeConfig: build/index.d.ts#routeConfig
 routeCrossings: build/index.d.ts#routeCrossings
+routeGaps: build/index.d.ts#routeGaps
 routeInStableOrder: build/index.d.ts#routeInStableOrder
 routeMeasures: build/index.d.ts#routeMeasures
 routePairCrossings: build/index.d.ts#routePairCrossings
@@ -1529,6 +1546,7 @@ sweepSections: build/index.d.ts#sweepSections
 sweepValues: build/index.d.ts#sweepValues
 symmetricEigen: build/index.d.ts#symmetricEigen
 territoryPlan: build/index.d.ts#territoryPlan
+thinLanes: build/index.d.ts#thinLanes
 tightRouter: build/index.d.ts#tightRouter
 tightStrategy: build/index.d.ts#tightStrategy
 toSvgPath: build/index.d.ts#toSvgPath
@@ -1554,6 +1572,7 @@ weberPoint: build/index.d.ts#weberPoint
 weiszfeldPlan: build/index.d.ts#weiszfeldPlan
 wholeBoard: build/index.d.ts#wholeBoard
 wholeStrategies: build/index.d.ts#wholeStrategies
+wideLinkGrowth: build/index.d.ts#wideLinkGrowth
 withBends: build/index.d.ts#withBends
 withLaneRoom: build/index.d.ts#withLaneRoom
 withRepair: build/index.d.ts#withRepair
@@ -1775,6 +1794,9 @@ export declare const BACKTRACK_MIN = 40;
 
 ### build/index.d.ts#BACKTRACK_SHARE
 export declare const BACKTRACK_SHARE = .25;
+
+### build/index.d.ts#BADGE_SIZE
+export declare const BADGE_SIZE = 16;
 
 ### build/index.d.ts#BALANCE_DEFAULTS
 export declare const BALANCE_DEFAULTS: Readonly<BalanceOptions>;
@@ -3121,6 +3143,9 @@ export declare const HIGHWAY_BASES: readonly HighwayBase[];
 ### build/index.d.ts#HIGHWAY_BASE_ROUTERS
 export declare const HIGHWAY_BASE_ROUTERS: readonly string[];
 
+### build/index.d.ts#HOT_SPOT_CELL
+export declare const HOT_SPOT_CELL = 4;
+
 ### build/index.d.ts#HOUGH_DEFAULTS
 export declare const HOUGH_DEFAULTS: Readonly<Required<Omit<HoughOptions, "margin" | "k">>>;
 
@@ -3333,6 +3358,9 @@ interface HysteresisOptions {
   readonly kOn: number;
   readonly kOff: number;
 }
+
+### build/index.d.ts#INK_FLOOR_MAX_ENDS
+export declare const INK_FLOOR_MAX_ENDS = 512;
 
 ### build/index.d.ts#INTERCHANGE_BASES
 export declare const INTERCHANGE_BASES: readonly InterchangeBase[];
@@ -3920,6 +3948,7 @@ interface LinkEdge {
 export interface LinkFaultOptions {
   readonly slack?: number;
   readonly shapes?: ReadonlyMap<string, Region$1>;
+  readonly onThrough?: (link: MeasuredLink) => void;
 }
 
 ### build/index.d.ts#LinkFaults
@@ -3984,6 +4013,9 @@ export declare const MLS_FITS: readonly MlsFit[];
 ### build/index.d.ts#MODULE_RULES
 export declare const MODULE_RULES: readonly ModuleRule[];
 
+### build/index.d.ts#MONOTONE_SLACK
+export declare const MONOTONE_SLACK = .5;
+
 ### build/index.d.ts#MOVES_V1
 export declare const MOVES_V1: ScreenSet;
 
@@ -4033,6 +4065,7 @@ export interface MeasureInfo {
 
 ### build/index.d.ts#MeasuredLink
 export interface MeasuredLink {
+  readonly id?: string;
   readonly source: string;
   readonly target: string;
   readonly points: readonly Point[];
@@ -4160,6 +4193,12 @@ interface NestedOptions {
   readonly order: BundleOrder;
   readonly minSize: number;
   readonly spine: GroupSpine;
+}
+
+### build/index.d.ts#NetworkLoops
+export interface NetworkLoops {
+  readonly loops: number;
+  readonly tolerance: number;
 }
 
 ### build/index.d.ts#Node
@@ -6062,6 +6101,12 @@ interface TerritoryOptions {
 ### build/index.d.ts#TerritoryPoints
 type TerritoryPoints = "plugs" | "bends" | "both";
 
+### build/index.d.ts#ThinLaneOptions
+export interface ThinLaneOptions extends Partial<PickOptions> {
+  readonly width?: number;
+  readonly pixels?: number;
+}
+
 ### build/index.d.ts#TightFirst
 type TightFirst = "tight" | "loose";
 
@@ -6452,6 +6497,9 @@ export declare function backboneLinks(points: readonly Point[], backbone: Venati
 ### build/index.d.ts#backtrackOf
 export declare function backtrackOf(p: readonly Point[]): number;
 
+### build/index.d.ts#badgeOverlaps
+export declare function badgeOverlaps(graph: SegmentGraph, size?: number): number | undefined;
+
 ### build/index.d.ts#balance
 export declare function balance(level: Level): number;
 
@@ -6770,6 +6818,9 @@ export declare function cubuPlan(input: HighwayInput, o: Readonly<CubuOptions>):
 
 ### build/index.d.ts#curriculum
 export declare function curriculum(graph: Graph, list: readonly PortfolioSetting[], options?: Partial<CurriculumOptions>): WholeOutput;
+
+### build/index.d.ts#curvatureExtrema
+export declare function curvatureExtrema(points: readonly Point[], tolerance?: number, noise?: number): number;
 
 ### build/index.d.ts#curvatureVariation
 export declare function curvatureVariation(points: readonly Point[], tolerance?: number): number;
@@ -7319,6 +7370,9 @@ export declare function highwaysRegistry(): FamilyRegistry$1<HighwaysBoard>;
 ### build/index.d.ts#hilbertRank
 export declare function hilbertRank(x: number, y: number): number;
 
+### build/index.d.ts#hotSpots
+export declare function hotSpots(routes: readonly Route[], unit: number, cell?: number): number | undefined;
+
 ### build/index.d.ts#houghLines
 export declare function houghLines(input: HighwayInput, o: Readonly<HoughOptions>): SnapLine[];
 
@@ -7361,6 +7415,12 @@ export declare function inflectionCurve(p0: Point, normal: Point, target: Point,
 
 ### build/index.d.ts#inflectionSector
 export declare function inflectionSector(angle: number, tol?: number): 0 | 1 | 2;
+
+### build/index.d.ts#inkFloor
+export declare function inkFloor(routes: readonly Route[], maxEnds?: number): number | undefined;
+
+### build/index.d.ts#inkOverFloor
+export declare function inkOverFloor(routes: readonly Route[], maxEnds?: number): number | undefined;
 
 ### build/index.d.ts#inkSaved
 export declare function inkSaved(routes: readonly Route[], base?: number): number;
@@ -7491,6 +7551,9 @@ export declare function laneSettings(spacings?: readonly number[], orders?: read
 ### build/index.d.ts#laneStretches
 export declare function laneStretches(runs: readonly LaneRun[], options?: Partial<LaneStretchOptions>): LaneStretch[];
 
+### build/index.d.ts#lanesOnlyThrough
+export declare function lanesOnlyThrough(graph: Graph, open: OpenLanes, routes: readonly Route[]): number;
+
 ### build/index.d.ts#lanesPlan
 export declare function lanesPlan(input: HighwayInput, o: Readonly<LanesOptions>): HighwayPlan;
 
@@ -7502,6 +7565,9 @@ export declare function leaderEnds(input: PlugInput, options?: Partial<LeaderOpt
 
 ### build/index.d.ts#leafGroups
 export declare function leafGroups(root: Section, count: number): string[];
+
+### build/index.d.ts#legAlignment
+export declare function legAlignment(routes: readonly Route[], snap?: number, maxAngle?: number): number | undefined;
 
 ### build/index.d.ts#lengthBetween
 export declare function lengthBetween(line: readonly Point[], from: number, to: number): number;
@@ -7696,6 +7762,9 @@ export declare function modularity(graph: Graph, groups: Grouping): number;
 ### build/index.d.ts#modulesOf
 export declare function modulesOf(links: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>, rule: ModuleRule, jaccard: number): string[][];
 
+### build/index.d.ts#monotoneShare
+export declare function monotoneShare(routes: readonly Route[], slack?: number): number;
+
 ### build/index.d.ts#moveResponse
 export declare function moveResponse(graph: Graph, change: GraphChange, before: Result, after: Result, options?: RouteStabilityOptions): MoveResponse | undefined;
 
@@ -7731,6 +7800,9 @@ export declare function nestingFaults(levels: readonly Level[]): number;
 
 ### build/index.d.ts#nestingViolations
 export declare function nestingViolations(coarse: ReadonlyMap<string, EdgeGroup>, fine: ReadonlyMap<string, EdgeGroup>): number;
+
+### build/index.d.ts#networkLoops
+export declare function networkLoops(graph: SegmentGraph): NetworkLoops | undefined;
 
 ### build/index.d.ts#nextRow
 export declare function nextRow(prev: Row, pj: Point, q: readonly Point[], eps: number): number[];
@@ -7794,6 +7866,9 @@ export declare const oneTrunkStrategy: Strategy<"router", object>;
 
 ### build/index.d.ts#openGaps
 export declare function openGaps<T extends Boxed>(items: readonly T[], gaps: readonly Gap[], snap?: number): T[];
+
+### build/index.d.ts#openGapsArea
+export declare function openGapsArea(graph: Graph, routes: readonly Route[], width?: number): number;
 
 ### build/index.d.ts#openLanes
 export declare function openLanes(result: Result, width?: number): OpenLanes;
@@ -8149,6 +8224,9 @@ export declare function routeCrossings(routes: readonly {
   readonly edge: string;
   readonly points: readonly Point[];
 }[]): RouteCrossing[];
+
+### build/index.d.ts#routeGaps
+export declare function routeGaps(items: readonly Boxed[], ways: readonly (readonly Point[])[], options?: Pick<RoomOptions, "gutter" | "spacing" | "snap">): Gap[];
 
 ### build/index.d.ts#routeInStableOrder
 export declare function routeInStableOrder(graph: Graph, route: (graph: Graph) => Result): Result;
@@ -8591,6 +8669,9 @@ export declare function symmetricEigen(n: number, a: Float64Array): {
 ### build/index.d.ts#territoryPlan
 export declare function territoryPlan(input: HighwayInput, o: Readonly<TerritoryOptions>): HighwayPlan;
 
+### build/index.d.ts#thinLanes
+export declare function thinLanes(levels: readonly Level[], options?: ThinLaneOptions): number | undefined;
+
 ### build/index.d.ts#tightRouter
 export declare function tightRouter(options: Partial<TightOptions> & {
   readonly name: string;
@@ -8678,6 +8759,9 @@ export declare const wholeStrategies: {
   readonly crops: Strategy<"whole", CropOptions>;
   readonly choice: Strategy<"whole", ChoiceOptions>;
 };
+
+### build/index.d.ts#wideLinkGrowth
+export declare function wideLinkGrowth(levels: readonly Level[]): number | undefined;
 
 ### build/index.d.ts#withBends
 export declare function withBends(items: readonly Boxed[], links: readonly RoomLink[], gaps: readonly Gap[], bends: RoomBends, snap?: number): Gap[];

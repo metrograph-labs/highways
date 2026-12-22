@@ -262,14 +262,30 @@ function routeLanes(
     let grow = 0;
     for (const h of probeGaps) if (h.axis === g.axis && h.at <= g.at + snap) grow += h.need - h.width;
     const hi = g.at + grow;
-    const lo = hi - g.need;
-    const spans: { from: number; to: number; w: number }[] = [];
-    ways.forEach((points, i) => {
-      const along = alongSpans(points, g.axis, lo, hi);
-      for (const [from, to] of merge(along)) spans.push({ from, to, w: weight(links[i]!) });
-    });
-    return density(spans);
+    return lanesAlong(ways, g.axis, hi - g.need, hi, (i) => weight(links[i]!));
   });
+}
+
+/**
+ * This function gives the need of each gap of a board for routes that are already there. It routes nothing and moves nothing.
+ * A gap with a route that goes along it needs `gutter + lanes × spacing`, and not less than its width. Another gap needs its width.
+ */
+export function routeGaps(items: readonly Boxed[], ways: readonly (readonly Point[])[], options: Pick<RoomOptions, "gutter" | "spacing" | "snap"> = {}): Gap[] {
+  const gutter = options.gutter ?? DEFAULT_GUTTER;
+  const spacing = options.spacing ?? DEFAULT_SPACING;
+  return boardGaps(items, options.snap ?? DEFAULT_SNAP).map((g) => {
+    const lanes = lanesAlong(ways, g.axis, g.at - g.width, g.at, () => 1);
+    return { ...g, lanes, need: lanes > 0 ? Math.max(g.width, gutter + lanes * spacing) : g.width };
+  });
+}
+
+/** This function gives the largest sum of the weights of the ways that go along the channel from `lo` to `hi` at one place. */
+function lanesAlong(ways: readonly (readonly Point[])[], axis: Axis, lo: number, hi: number, weight: (i: number) => number): number {
+  const spans: { from: number; to: number; w: number }[] = [];
+  ways.forEach((points, i) => {
+    for (const [from, to] of merge(alongSpans(points, axis, lo, hi))) spans.push({ from, to, w: weight(i) });
+  });
+  return density(spans);
 }
 
 /** This function gives the points of the way of each link on the probe board, in the order of the links. */

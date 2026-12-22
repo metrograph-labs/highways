@@ -183,6 +183,19 @@ const ROWS: readonly Row[] = [
   // The step `room` of `runSuite` gives the same keys for the boards that a room strategy opens.
   ["M1.area", "M1", "route.lane.area", "ratio", "lower", false],
   ["M4.laneThrough", "M4", "route.lane.through", "count", "lower", true],
+  // MEAS3: M1 after the gaps between the boxes open, and the part of M4 that the lanes add to R9.
+  ["M1.openGaps", "M1", "route.lane.area.open-gaps", "ratio", "lower", true, "The area of the board after each gap opens to the lanes of its routes, divided by the area of the board. A value of 1 needs no more room."],
+  ["M4.laneOnly", "M4", "route.lane.through.lanes-only", "count", "lower", true, "The number of edges whose lane goes through a box although the route of the edge does not. 0 is correct."],
+  // MEAS3: the measures of the research notes on the ink, the eye and the network of the shared segments.
+  ["W1.ratio", "W1", "route.ink.floor-ratio", "ratio", "lower", false, "The ink of the routes, divided by a floor of the ink of each drawing that joins the same ends. A value of 1 is the least possible ink."],
+  ["W4.median", "W4", "route.tracing.median", "no unit", "lower", true, "The median work of the eye to follow one route: its length, its turns, and the crossings and forks on its way."],
+  ["W4.q95", "W4", "route.tracing.q95", "no unit", "lower", true, "The 0.95 quantile of the work of the eye to follow one route. It shows the hardest routes."],
+  ["W5.peak", "W5", "route.ink.hot-spots", "ratio", "lower", false, "The 0.95 quantile of the ink in a cell of the board, divided by the same quantile for straight lines. A small value is even ink."],
+  ["W6.share", "W6", "route.monotone", "0 to 1", "higher", false, "The share of the routes that do not go away from their target on an axis at any time. The plug stubs do not count."],
+  ["P1.overlaps", "P1", "route.bundle.badge-overlaps", "count", "lower", true, "The number of pairs of count badges that overlap, with one badge at the middle of each shared segment. 0 is correct."],
+  ["P2.loops", "P2", "route.bundle.loops", "count", "higher", false, "The independent loops of the network of the shared segments. A tree has 0. It is good or bad only in context."],
+  ["P2.tolerance", "P2", "route.bundle.loop-share", "0 to 1", "higher", false, "The share of the length of the shared segments that is on a loop. A cut of such a piece keeps the network in one part."],
+  ["P3.share", "P3", "route.alignment", "0 to 1", "lower", false, "The distinct coordinates of the axis-parallel legs, divided by the number of these legs. A small value puts many legs on few lines."],
   // SCREEN-MEASURES: M2, M3 and M5 of the step `whole` compare the board of the output with the input board. A whole strategy without a room strategy gives 0.
   ["M2.order", "M2", "route.room.order", "count", "lower", false, "The number of pairs of boxes whose order or alignment on an axis changes when the boxes move. 0 is correct."],
   ["M3.displacement", "M3", "route.room.displacement", "no unit", "lower", false, "The mean distance that the center of a box moves, divided by the unit of the board."],
@@ -235,6 +248,9 @@ const ROWS: readonly Row[] = [
     true,
     "The standard deviation of the log of the ratios of the item counts of the levels. 0 is a zoom with steps of equal size.",
   ],
+  // MEAS3: the lanes that a reader can tell apart at each zoom, and the growth of the wide links with the zoom.
+  ["W7.thin", "W7", "route.level.thin-lanes", "0 to 1", "lower", true, "The share of the wide links whose lanes are thinner than one pixel at the smallest scale that shows their level."],
+  ["P4.growth", "P4", "route.level.wide-link-growth", "no unit", "lower", true, "How fast the number of wide links grows from level to level, compared with the number of items. A value of 1 is equal growth."],
   ["G1.modularity", "G1", "route.group.modularity", "-0.5 to 1", "higher", true],
   ["G2.cut", "G2", "route.group.cut", "0 to 1", "lower", true],
   ["G6.balance", "G6", "route.group.balance", "0 to 1", "higher", true],
@@ -262,6 +278,9 @@ const ROWS: readonly Row[] = [
   // SCREEN-MEASURES: C4 is the change of the curvature along a curve. C8 is the distance of a curve from its route.
   ["C4.median", "C4", "route.curve.c4.median", "no unit", "lower", false, "The median curvature variation of the curves, without a unit. A circle or a straight line is 0. A sudden change of the curvature is large."],
   ["C4.q95", "C4", "route.curve.c4.q95", "no unit", "lower", false, "The 0.95 quantile of the curvature variation of the curves. It shows the worst curves."],
+  // MEAS3: C11 counts the places where the curvature turns. It tells how many separate bends a reader sees.
+  ["C11.mean", "C11", "route.curve.c11.mean", "count for each route", "lower", false, "The mean number of the curvature extrema and of the changes of side of a curve. A straight line and an arc have 0."],
+  ["C11.max", "C11", "route.curve.c11.max", "count", "lower", false, "The largest number of the curvature extrema and of the changes of side of one curve."],
   ["C8.median", "C8", "route.curve.c8.median", "no unit", "lower", false, "The median Fréchet distance of a curve from the polyline of its route, divided by the unit of the board."],
   ["C8.max", "C8", "route.curve.c8.max", "no unit", "lower", false, "The largest Fréchet distance of a curve from the polyline of its route, divided by the unit of the board."],
   ["C5.peak", "C5", "route.curve.c5.peak", "curvature times the unit of the board", "lower", false],

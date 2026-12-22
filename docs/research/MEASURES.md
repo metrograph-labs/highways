@@ -326,6 +326,28 @@ SCREEN-MEASURES adds 11 measures to the screen: C4, C8, G4, G5, G7, H3, M2, M3, 
 - M5: The pairs are each box and its 4 nearest boxes on the input board.
 - M2: The records use M2 in two ways. `RULE-016` uses it for the order of the edges at a station. Five records use the order of the boxes, as this file does. The screen uses the order of the boxes.
 
+### The exact forms of MEAS3
+
+MEAS3 adds the measures that the research notes ask for: W1, W4 to W7, P1 to P4 and C11. It also adds a second form of M1 and M4. The code is in [`network.ts`](../../packages/core/src/bench/measures/network.ts), [`zoom.ts`](../../packages/core/src/bench/measures/zoom.ts), [`lanes.ts`](../../packages/core/src/bench/measures/lanes.ts) and [`curves.ts`](../../packages/core/src/bench/measures/curves.ts).
+
+- W1: `W1.ratio = ink(S) / floor`. A disc grows around each end while a pair is not joined, and discs that touch become one component. The floor is the sum of the growth. It is the dual of the [Agrawal, Klein and Ravi](https://doi.org/10.1137/S0097539792236237) method, so no drawing has less ink.
+- W1: The floor does not know the boxes, so a ratio of 1 is not always possible. Above 512 distinct ends, the measure has no value.
+- W4: `W4.median` and `W4.q95` read the tracing load of `tracingLoads` with its default weights. A crossing with a small angle costs more than a right angle.
+- W5: The cells have the side `4u` from the origin. The value is the 0.95 quantile of the ink in a cell, divided by the same quantile for the straight lines. Only cells with ink count.
+- W6: Each leg between the plug stubs must go toward the target on both axes, with a tolerance of 0.5 units.
+- W7: The smallest scale of a level is the first scale at which `pickLevel` shows it. A lane has the width 4. A link counts as thin when its lanes are narrower than one pixel there.
+- W7: The first level has no smallest scale, and the last level shows the routes, so the two do not count.
+- P1: Each shared segment has a square badge with a side of 16 at half of its length.
+- P2: `P2.loops = pieces - junctions + parts` of the network of the shared segments. `P2.tolerance` is the share of the length on no bridge.
+- P2 is good or bad only in context: a loop costs ink, and it gives a second way.
+- P3: The distinct coordinates of the axis-parallel legs, divided by the count of the legs. Two coordinates nearer than 0.5 units are one.
+- P4: The mean of `log(links ratio) / log(items ratio)` over each two levels in sequence, for the links of two edges or more. It ties the count of the highways to the zoom.
+- C11: The local extrema of the curvature `κ` of C4, and its changes of sign. A change below 10% of the largest `κ` does not count. The step `curve` gives `C11.mean` and `C11.max`.
+- M1: `M1.openGaps` opens each gap with `openGaps` to a gutter of 8 and a width of 4 for each route along it. The value is the area of the opened board over the area of the board.
+- M4: `M4.laneOnly` counts the edges whose lane goes through a box although their route does not.
+- W2 has no key. B10 gives the gap of the ink to the exact answer, and no other measure has an exact answer.
+- The note WILD-038 names a braid lower bound for the crossings, but it gives no exact form. No measure has it.
+
 ## Routes
 
 The evidence for routes is strong. [Purchase 1997][purchase97] found that the number of crossings has the largest effect on the understanding of a drawing. Bends and symmetry had a smaller effect. [Ware 2002][ware02] found that the path length has the largest effect on a path task, before the continuity of the path and the crossings. [Huang 2014][huang14] found that a crossing at a large angle costs less than a crossing at a small angle. [Wybrow 2009][wybrow09] routes for length and bends first, then moves the parallel legs apart.
