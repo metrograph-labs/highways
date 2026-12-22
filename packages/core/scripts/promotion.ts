@@ -11,7 +11,7 @@
 // The script reads files and does no layout, so it is a quick local check.
 import { readFileSync, writeFileSync } from "node:fs";
 import { compareMeasure, mulberry32, verdict, type VerdictResult } from "@mark1russell7/layout-contract";
-import { median as homeMedian } from "@mark1russell7/rigor-statistics";
+import { holm as homeHolm, median as homeMedian, quantile as homeQuantile, signTest } from "@mark1russell7/rigor-statistics";
 import { compareSpec, MEASURES, sameKind, withoutMixedKinds, type MeasureInfo } from "../src/bench/screen/measures.ts";
 import { parseLines } from "../src/bench/screen/index.ts";
 import { writeGateLine } from "@mark1russell7/rigor-bench";
@@ -94,11 +94,7 @@ function pairs(records: readonly Rec[]): Pair[] {
 }
 
 const medianOrNaN = (xs: readonly number[]): number => (xs.length === 0 ? NaN : homeMedian(xs));
-const quantile = (xs: readonly number[], q: number): number => {
-  if (xs.length === 0) return NaN;
-  const s = [...xs].sort((x, y) => x - y);
-  return s[Math.min(s.length - 1, Math.max(0, Math.ceil(q * s.length) - 1))]!;
-};
+const quantile = (xs: readonly number[], q: number): number => (xs.length === 0 ? NaN : homeQuantile(xs, q, "nearest-rank"));
 
 /** This function gives the worse-ratio of a measure on a pair, with the floor rule. A ratio above 1 is worse. `undefined` tells that a value is missing. */
 function ratio(m: MeasureInfo, p: Pair): number | undefined {
@@ -118,20 +114,10 @@ function ratio(m: MeasureInfo, p: Pair): number | undefined {
 
 const ratios = (m: MeasureInfo, ps: readonly Pair[]): number[] => ps.map((p) => ratio(m, p)).filter((r): r is number => r !== undefined);
 
-/** The one-sided exact sign test: the p of `wins` or more wins in `wins + losses` fair draws. */
-function signP(wins: number, losses: number): number {
-  const n = wins + losses;
-  if (n === 0) return 1;
-  let p = 0;
-  let c = 1;
-  for (let k = 0; k <= n; k++) {
-    if (k >= wins) p += c;
-    c = (c * (n - k)) / (k + 1);
-  }
-  return Math.min(1, p / 2 ** n);
-}
-
-/** The bootstrap interval of the median of the ratios, from a fixed seed. */
+/**
+ * The bootstrap interval of the median of the ratios, from a fixed seed.
+ * This copy stays. `bootstrapMedian` of the home drops an infinite median, and the promotion policy keeps it at the nearest rank.
+ */
 function bootstrap(xs: readonly number[], seed = 1): { lo: number; hi: number } {
   const rand = mulberry32(seed);
   const meds: number[] = [];
@@ -145,16 +131,7 @@ function bootstrap(xs: readonly number[], seed = 1): { lo: number; hi: number } 
 }
 
 /** This function gives the Holm-adjusted p of each p, in the order of the input. */
-function holm(ps: readonly number[]): number[] {
-  const order = ps.map((p, i) => [p, i] as const).sort((x, y) => x[0] - y[0]);
-  const out = new Array<number>(ps.length);
-  let run = 0;
-  order.forEach(([p, i], j) => {
-    run = Math.max(run, Math.min(1, (ps.length - j) * p));
-    out[i] = run;
-  });
-  return out;
-}
+const holm = (ps: readonly number[]): number[] => homeHolm(ps).map((h) => h.adjusted);
 
 interface GuardRow {
   readonly key: string;
@@ -213,7 +190,7 @@ function winTest(ps: readonly Pair[], reading: "literal" | "exercised"): WinTest
       if (k === "better") wins++;
       else if (k === "worse") losses++;
     }
-    return { m, rs, wins, losses, p: signP(wins, losses) };
+    return { m, rs, wins, losses, p: signTest(wins, losses) };
   }).filter((x) => x.rs.length > 0);
   const adjusted = holm(raw.map((x) => x.p));
   const gain = raw

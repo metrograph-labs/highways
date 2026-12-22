@@ -18,6 +18,7 @@
 // The workflow `Search objective` (.github/workflows/search-objective.yml) starts it. The runs go in CI, not on a local machine.
 // SEARCH-CROSS: `--variants search-cross` gives the candidate scores of `SEARCH_CROSS_VARIANTS`. Each record of a run has the work of each opt-in term.
 // The report splits B1 into the drawn ink and the length of the routes, and it gives the median ρ of each term for each variant.
+import { holm as homeHolm, quantile as homeQuantile, signTest, spearman as homeSpearman } from "@mark1russell7/rigor-statistics";
 import { readFileSync, writeFileSync, writeSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
@@ -88,68 +89,20 @@ function window(graph: Graph, size: number): Graph {
   return { ...graph, nodes: graph.nodes.filter((n) => keep.has(n.id)), edges: graph.edges.filter((e) => keep.has(e.source.node) && keep.has(e.target.node)) };
 }
 
-/** This function gives the Spearman rank correlation of two lists, with the mean rank for ties. A list with no spread gives `NaN`. */
+/** This function gives the Spearman rank correlation of two lists, with the mean rank for ties. A list with no spread, or with a value that is not a number, gives `NaN`. */
 function spearman(a: readonly number[], b: readonly number[]): number {
-  const ranks = (xs: readonly number[]): number[] => {
-    const idx = xs.map((x, i) => [x, i] as const).sort((p, q) => p[0] - q[0]);
-    const r = new Array<number>(xs.length);
-    for (let i = 0; i < idx.length; ) {
-      let j = i;
-      while (j + 1 < idx.length && idx[j + 1]![0] === idx[i]![0]) j++;
-      for (let k = i; k <= j; k++) r[idx[k]![1]] = (i + j) / 2 + 1;
-      i = j + 1;
-    }
-    return r;
-  };
-  const ra = ranks(a);
-  const rb = ranks(b);
-  const mean = (xs: readonly number[]): number => xs.reduce((s, x) => s + x, 0) / xs.length;
-  const ma = mean(ra);
-  const mb = mean(rb);
-  let num = 0;
-  let da = 0;
-  let db = 0;
-  for (let i = 0; i < ra.length; i++) {
-    num += (ra[i]! - ma) * (rb[i]! - mb);
-    da += (ra[i]! - ma) ** 2;
-    db += (rb[i]! - mb) ** 2;
-  }
-  return da > 0 && db > 0 ? num / Math.sqrt(da * db) : NaN;
+  const spread = (xs: readonly number[]): boolean => !xs.some(Number.isNaN) && new Set(xs).size > 1;
+  return spread(a) && spread(b) ? homeSpearman(a, b) : NaN;
 }
 
 /** This function gives the quantile `q` of the finite values, or `NaN` for no value. */
 function quantile(xs: readonly number[], q: number): number {
-  const s = xs.filter(Number.isFinite).sort((a, b) => a - b);
-  if (s.length === 0) return NaN;
-  const at = (s.length - 1) * q;
-  const lo = Math.floor(at);
-  return s[lo]! + (s[Math.min(lo + 1, s.length - 1)]! - s[lo]!) * (at - lo);
-}
-
-/** This function gives the two-sided p of the exact sign test for `k` wins and `m` losses. */
-function signP(k: number, m: number): number {
-  const n = k + m;
-  if (n === 0) return 1;
-  let tail = 0;
-  let c = 1;
-  for (let i = 0; i <= Math.min(k, m); i++) {
-    tail += c;
-    c = (c * (n - i)) / (i + 1);
-  }
-  return Math.min(1, (2 * tail) / 2 ** n);
+  const s = xs.filter(Number.isFinite);
+  return s.length === 0 ? NaN : homeQuantile(s, q);
 }
 
 /** This function gives the Holm-adjusted p values, in the order of the input. */
-function holm(ps: readonly number[]): number[] {
-  const order = ps.map((p, i) => [p, i] as const).sort((a, b) => a[0] - b[0]);
-  const adj = new Array<number>(ps.length);
-  let run = 0;
-  order.forEach(([p, i], r) => {
-    run = Math.max(run, Math.min(1, (ps.length - r) * p));
-    adj[i] = run;
-  });
-  return adj;
-}
+const holm = (ps: readonly number[]): number[] => homeHolm(ps).map((h) => h.adjusted);
 
 /** The options of one variant of the score: the default options with other weights. */
 type Variant = { readonly name: string; readonly options: Readonly<SearchOptions> };
@@ -317,7 +270,7 @@ function compare(label: string, m: MeasureKey, pairs: readonly (readonly [readon
     else if (mean(a) > mean(b) + floor + 1e-9) drops++;
     if (mean(b) > 0) effects.push(mean(a) / mean(b));
   }
-  return { label, m, gains, drops, within: pairs.length - gains - drops, effects, p: signP(gains, drops) };
+  return { label, m, gains, drops, within: pairs.length - gains - drops, effects, p: signTest(gains, drops, 2) };
 }
 
 const base = byVariant.get("default")!;

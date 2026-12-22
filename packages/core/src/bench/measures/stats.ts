@@ -1,4 +1,4 @@
-import { rng } from "../../fixtures.ts";
+import { KENDALL_EXACT, kendallTau as homeKendallTau } from "@mark1russell7/rigor-statistics";
 
 /**
  * This function gives the `p` quantile of the values, with a linear step between two ranks (type 7 of Hyndman and Fan).
@@ -48,9 +48,7 @@ export function summarize(values: readonly number[]): Spread {
   };
 }
 
-/** The largest number of values for which `kendallTau` examines each pair. Above it, the function examines a seeded sample of pairs. */
-export const KENDALL_EXACT = 1500;
-const KENDALL_SAMPLE = 200_000;
+export { KENDALL_EXACT };
 
 /**
  * This function gives the Kendall tau-b of two lists of the same length (Kendall, 1938).
@@ -59,32 +57,7 @@ const KENDALL_SAMPLE = 200_000;
  */
 export function kendallTau(a: readonly number[], b: readonly number[], seed = 1): number {
   const n = Math.min(a.length, b.length);
-  if (n < 2) return 1;
-  let concordant = 0;
-  let discordant = 0;
-  let tieA = 0;
-  let tieB = 0;
-  const visit = (i: number, j: number): void => {
-    const da = Math.sign(a[i]! - a[j]!);
-    const db = Math.sign(b[i]! - b[j]!);
-    if (da === 0 && db === 0) return;
-    if (da === 0) tieA++;
-    else if (db === 0) tieB++;
-    else if (da === db) concordant++;
-    else discordant++;
-  };
-  if (n <= KENDALL_EXACT) {
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) visit(i, j);
-  } else {
-    const R = rng(seed);
-    for (let k = 0; k < KENDALL_SAMPLE; k++) {
-      const i = Math.floor(R() * n);
-      const j = Math.floor(R() * n);
-      if (i !== j) visit(i, j);
-    }
-  }
-  const den = Math.sqrt((concordant + discordant + tieA) * (concordant + discordant + tieB));
-  return den === 0 ? 1 : (concordant - discordant) / den;
+  return homeKendallTau(a.slice(0, n), b.slice(0, n), seed);
 }
 
 const pairs = (k: number): number => (k * (k - 1)) / 2;

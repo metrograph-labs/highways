@@ -169,24 +169,12 @@ export const SCREEN_V3: ScreenSet = {
 };
 
 /**
- * This function gives the power of the sign test over `families` families at the level `level`.
+ * This function gives the power of the sign test over a count of families at a level (0.05 by default).
  * The power is the least count of families on one side that passes.
- * A family set without ties and with that count or more on one side passes the two-sided exact sign test, with the p below `level`.
+ * A family set without ties and with that count or more on one side passes the two-sided exact sign test, with the p below the level.
  * The function gives `undefined` when no count passes, for example for 5 families or fewer at the level 0.05.
  */
-export function signTestPower(families: number, level = 0.05): number | undefined {
-  for (let k = Math.ceil(families / 2); k <= families; k++) {
-    // The two-sided p of k wins and families - k losses: two times the tail of the smaller count.
-    let tail = 0;
-    let c = 1;
-    for (let i = 0; i <= families - k; i++) {
-      tail += c;
-      c = (c * (families - i)) / (i + 1);
-    }
-    if (Math.min(1, (2 * tail) / 2 ** families) < level) return k;
-  }
-  return undefined;
-}
+export { signTestPower } from "@mark1russell7/rigor-statistics";
 
 /** The room of each board of `screen-v4`: the options of `makeRoom`. They have the values of the defaults of `makeRoom`. */
 export const SCREEN_V4_ROOM: Readonly<{ gutter: number; spacing: number }> = Object.freeze({ gutter: 8, spacing: 4 });

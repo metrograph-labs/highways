@@ -338,7 +338,7 @@ JogMeasures: build/index.d.ts#JogMeasures
 type JogStyle: build/index.d.ts#JogStyle
 KDEEB_DEFAULTS: build/index.d.ts#KDEEB_DEFAULTS
 KD_DEFAULTS: build/index.d.ts#KD_DEFAULTS
-KENDALL_EXACT: build/index.d.ts#KENDALL_EXACT
+KENDALL_EXACT: @mark1russell7/rigor-statistics#KENDALL_EXACT (external)
 KEYED_FAMILIES: build/index.d.ts#KEYED_FAMILIES
 KEYED_STRATEGIES: build/index.d.ts#KEYED_STRATEGIES
 KNEE_DEFAULTS: build/index.d.ts#KNEE_DEFAULTS
@@ -1454,7 +1454,7 @@ shuffleEdges: build/index.d.ts#shuffleEdges
 sideAngle: build/index.d.ts#sideAngle
 sideToward: build/index.d.ts#sideToward
 sift: build/index.d.ts#sift
-signTestPower: build/index.d.ts#signTestPower
+signTestPower: @mark1russell7/rigor-statistics#signTestPower (external)
 silhouette: build/index.d.ts#silhouette
 simplify: build/index.d.ts#simplify
 skeletonGroups: build/index.d.ts#skeletonGroups
@@ -3387,9 +3387,6 @@ export declare const KDEEB_DEFAULTS: Readonly<Required<Omit<KdeebOptions, "margi
 
 ### build/index.d.ts#KD_DEFAULTS
 export declare const KD_DEFAULTS: Readonly<Required<KdOptions>>;
-
-### build/index.d.ts#KENDALL_EXACT
-export declare const KENDALL_EXACT = 1500;
 
 ### build/index.d.ts#KEYED_FAMILIES
 export declare const KEYED_FAMILIES: readonly string[];
@@ -8265,9 +8262,6 @@ export declare function sideToward(box: Box, toward: Point): Side;
 
 ### build/index.d.ts#sift
 export declare function sift(w: PairWeights, order: readonly string[], passes: number): string[];
-
-### build/index.d.ts#signTestPower
-export declare function signTestPower(families: number, level?: number): number | undefined;
 
 ### build/index.d.ts#silhouette
 export declare function silhouette(graph: Graph, level: Level): number | undefined;
