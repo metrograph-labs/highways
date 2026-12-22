@@ -198,3 +198,6 @@ export function moveRows(sets: readonly SetReads[]): { readonly rows: MoveRow[];
   });
   return { rows, parts };
 }
+
+/** This function reads two small families of the first set. The record holds these rows, so a test compares them with a fresh read in seconds. */
+export const sliceRows = (): ReturnType<typeof moveRows> => moveRows([readSet([0, 1], ["tiny-uniform", "small-clustered"])]);

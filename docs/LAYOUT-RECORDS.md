@@ -424,6 +424,8 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.stability.mean` | Z10 | `Z10.mean` | units of the board | lower | no |
 | `route.stability.max` | Z10 | `Z10.max` | units of the board | lower | no |
 | `route.stability.moved` | Z10 | `Z10.moved` | 0 to 1 | lower | no |
+| `route.stability.move.others` | Z11b | `Z11b.others` | units of the board | lower | no |
+| `route.stability.move.own` | Z11b | `Z11b.own` | no unit | lower | no |
 | `route.stability.base.mean` | Z10 | `Z10.base.mean` | units of the board | lower | no |
 | `route.stability.base.max` | Z10 | `Z10.base.max` | units of the board | lower | no |
 | `route.stability.base.moved` | Z10 | `Z10.base.moved` | 0 to 1 | lower | no |

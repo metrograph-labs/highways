@@ -1,0 +1,647 @@
+{
+ "schema": "move-others/1",
+ "boards": 600,
+ "sets": 5,
+ "rows": [
+  {
+   "router": "straight",
+   "others": {
+    "mean": 0,
+    "sd": 0
+   },
+   "othersClustered": {
+    "mean": 0,
+    "sd": 0
+   },
+   "own": {
+    "mean": 0.961684,
+    "sd": 0.002089
+   },
+   "spillClustered": {
+    "mean": 0,
+    "sd": 0
+   },
+   "gain": {
+    "mean": 0.959785,
+    "sd": 0.001014
+   },
+   "still": 1
+  },
+  {
+   "router": "plugs",
+   "others": {
+    "mean": 0,
+    "sd": 0
+   },
+   "othersClustered": {
+    "mean": 0,
+    "sd": 0
+   },
+   "own": {
+    "mean": 0.996124,
+    "sd": 0.008667
+   },
+   "spillClustered": {
+    "mean": 0,
+    "sd": 0
+   },
+   "gain": {
+    "mean": 0.995462,
+    "sd": 0.008665
+   },
+   "still": 1
+  },
+  {
+   "router": "corners",
+   "others": {
+    "mean": 0.047608,
+    "sd": 0.003463
+   },
+   "othersClustered": {
+    "mean": 0.11058,
+    "sd": 0.02407
+   },
+   "own": {
+    "mean": 1.000009,
+    "sd": 0.000012
+   },
+   "spillClustered": {
+    "mean": 0.031108,
+    "sd": 0.008953
+   },
+   "gain": {
+    "mean": 3.962116,
+    "sd": 0.247846
+   },
+   "still": 0.225
+  },
+  {
+   "router": "corners-smooth",
+   "others": {
+    "mean": 0.047432,
+    "sd": 0.003369
+   },
+   "othersClustered": {
+    "mean": 0.109125,
+    "sd": 0.025015
+   },
+   "own": {
+    "mean": 1.023286,
+    "sd": 0.031956
+   },
+   "spillClustered": {
+    "mean": 0.031369,
+    "sd": 0.008988
+   },
+   "gain": {
+    "mean": 3.868709,
+    "sd": 0.242098
+   },
+   "still": 0.261667
+  },
+  {
+   "router": "trunks",
+   "others": {
+    "mean": 0.048293,
+    "sd": 0.004006
+   },
+   "othersClustered": {
+    "mean": 0.099882,
+    "sd": 0.017257
+   },
+   "own": {
+    "mean": 1.000058,
+    "sd": 0.000095
+   },
+   "spillClustered": {
+    "mean": 0.033277,
+    "sd": 0.007765
+   },
+   "gain": {
+    "mean": 3.955545,
+    "sd": 0.251693
+   },
+   "still": 0.203333
+  },
+  {
+   "router": "shared",
+   "others": {
+    "mean": 0.051937,
+    "sd": 0.008284
+   },
+   "othersClustered": {
+    "mean": 0.139516,
+    "sd": 0.028291
+   },
+   "own": {
+    "mean": 1.000133,
+    "sd": 0.000258
+   },
+   "spillClustered": {
+    "mean": 0.044508,
+    "sd": 0.007261
+   },
+   "gain": {
+    "mean": 3.972998,
+    "sd": 0.257466
+   },
+   "still": 0.21
+  },
+  {
+   "router": "shared-all",
+   "others": {
+    "mean": 0.069142,
+    "sd": 0.007275
+   },
+   "othersClustered": {
+    "mean": 0.130106,
+    "sd": 0.043367
+   },
+   "own": {
+    "mean": 1.051892,
+    "sd": 0.09263
+   },
+   "spillClustered": {
+    "mean": 0.073928,
+    "sd": 0.038897
+   },
+   "gain": {
+    "mean": 4.992029,
+    "sd": 0.626571
+   },
+   "still": 0.21
+  },
+  {
+   "router": "sections",
+   "others": {
+    "mean": 0.077398,
+    "sd": 0.016759
+   },
+   "othersClustered": {
+    "mean": 0.174853,
+    "sd": 0.050378
+   },
+   "own": {
+    "mean": 1.027923,
+    "sd": 0.035817
+   },
+   "spillClustered": {
+    "mean": 0.057166,
+    "sd": 0.00991
+   },
+   "gain": {
+    "mean": 5.480358,
+    "sd": 0.467033
+   },
+   "still": 0.251667
+  },
+  {
+   "router": "sections-tree",
+   "others": {
+    "mean": 0.095336,
+    "sd": 0.02878
+   },
+   "othersClustered": {
+    "mean": 0.24306,
+    "sd": 0.077806
+   },
+   "own": {
+    "mean": 1.080414,
+    "sd": 0.093713
+   },
+   "spillClustered": {
+    "mean": 0.07504,
+    "sd": 0.009659
+   },
+   "gain": {
+    "mean": 6.047168,
+    "sd": 1.036543
+   },
+   "still": 0.248333
+  },
+  {
+   "router": "repel",
+   "others": {
+    "mean": 0.10725,
+    "sd": 0.011638
+   },
+   "othersClustered": {
+    "mean": 0.122814,
+    "sd": 0.003803
+   },
+   "own": {
+    "mean": 1.387682,
+    "sd": 0.107545
+   },
+   "spillClustered": {
+    "mean": 0.151568,
+    "sd": 0.011601
+   },
+   "gain": {
+    "mean": 6.87997,
+    "sd": 0.69888
+   },
+   "still": 0.131667
+  },
+  {
+   "router": "springs",
+   "others": {
+    "mean": 0.055407,
+    "sd": 0.010828
+   },
+   "othersClustered": {
+    "mean": 0.170327,
+    "sd": 0.026427
+   },
+   "own": {
+    "mean": 1.062652,
+    "sd": 0.087113
+   },
+   "spillClustered": {
+    "mean": 0.058586,
+    "sd": 0.007372
+   },
+   "gain": {
+    "mean": 4.198195,
+    "sd": 0.42552
+   },
+   "still": 0.19
+  },
+  {
+   "router": "nudge",
+   "others": {
+    "mean": 0.065166,
+    "sd": 0.012973
+   },
+   "othersClustered": {
+    "mean": 0.156685,
+    "sd": 0.032473
+   },
+   "own": {
+    "mean": 1.031741,
+    "sd": 0.058248
+   },
+   "spillClustered": {
+    "mean": 0.119906,
+    "sd": 0.025277
+   },
+   "gain": {
+    "mean": 4.458212,
+    "sd": 0.58089
+   },
+   "still": 0.155
+  }
+ ],
+ "parts": [
+  {
+   "router": "shared",
+   "painted": 243934,
+   "pairs": 467832,
+   "repeats": 13828,
+   "backup": 0
+  },
+  {
+   "router": "repel",
+   "painted": 425717,
+   "pairs": 435588,
+   "repeats": 19969,
+   "backup": 113766
+  },
+  {
+   "router": "springs",
+   "painted": 756509,
+   "pairs": 765643,
+   "repeats": 310101,
+   "backup": 689
+  },
+  {
+   "router": "nudge",
+   "painted": 307786,
+   "pairs": 493652,
+   "repeats": 28553,
+   "backup": 333057
+  }
+ ],
+ "slice": {
+  "rows": [
+   {
+    "router": "straight",
+    "others": {
+     "mean": 0,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0,
+     "sd": 0
+    },
+    "own": {
+     "mean": 0.954158,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 0.954158,
+     "sd": 0
+    },
+    "still": 1
+   },
+   {
+    "router": "plugs",
+    "others": {
+     "mean": 0,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0,
+     "sd": 0
+    },
+    "own": {
+     "mean": 0.972164,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 0.972164,
+     "sd": 0
+    },
+    "still": 1
+   },
+   {
+    "router": "corners",
+    "others": {
+     "mean": 0.104588,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0.104588,
+     "sd": 0
+    },
+    "own": {
+     "mean": 1.446424,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0.022959,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 2.995259,
+     "sd": 0
+    },
+    "still": 0.25
+   },
+   {
+    "router": "corners-smooth",
+    "others": {
+     "mean": 0.110146,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0.110146,
+     "sd": 0
+    },
+    "own": {
+     "mean": 1.304411,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0.022959,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 3.012969,
+     "sd": 0
+    },
+    "still": 0.25
+   },
+   {
+    "router": "trunks",
+    "others": {
+     "mean": 0.061275,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0.061275,
+     "sd": 0
+    },
+    "own": {
+     "mean": 1.446424,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0.020408,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 2.812403,
+     "sd": 0
+    },
+    "still": 0.25
+   },
+   {
+    "router": "shared",
+    "others": {
+     "mean": 0.159971,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0.192953,
+     "sd": 0
+    },
+    "own": {
+     "mean": 1.446424,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0.058673,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 4.672057,
+     "sd": 0
+    },
+    "still": 0.25
+   },
+   {
+    "router": "shared-all",
+    "others": {
+     "mean": 0.196046,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0.222712,
+     "sd": 0
+    },
+    "own": {
+     "mean": 1.389591,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0.063776,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 6.146127,
+     "sd": 0
+    },
+    "still": 0.25
+   },
+   {
+    "router": "sections",
+    "others": {
+     "mean": 0.147473,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0.147473,
+     "sd": 0
+    },
+    "own": {
+     "mean": 1.695212,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0.040816,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 5.856586,
+     "sd": 0
+    },
+    "still": 0.25
+   },
+   {
+    "router": "sections-tree",
+    "others": {
+     "mean": 0.187651,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0.187651,
+     "sd": 0
+    },
+    "own": {
+     "mean": 2.314576,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0.045918,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 6.756956,
+     "sd": 0
+    },
+    "still": 0.25
+   },
+   {
+    "router": "repel",
+    "others": {
+     "mean": 0.140478,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0.140478,
+     "sd": 0
+    },
+    "own": {
+     "mean": 1.396759,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0.119898,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 5.121354,
+     "sd": 0
+    },
+    "still": 0
+   },
+   {
+    "router": "springs",
+    "others": {
+     "mean": 0.155421,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0.203294,
+     "sd": 0
+    },
+    "own": {
+     "mean": 1.527019,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0.058673,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 4.713165,
+     "sd": 0
+    },
+    "still": 0.25
+   },
+   {
+    "router": "nudge",
+    "others": {
+     "mean": 0.161109,
+     "sd": 0
+    },
+    "othersClustered": {
+     "mean": 0.22137,
+     "sd": 0
+    },
+    "own": {
+     "mean": 1.446424,
+     "sd": 0
+    },
+    "spillClustered": {
+     "mean": 0.170918,
+     "sd": 0
+    },
+    "gain": {
+     "mean": 4.722817,
+     "sd": 0
+    },
+    "still": 0
+   }
+  ],
+  "parts": [
+   {
+    "router": "shared",
+    "painted": 1325,
+    "pairs": 2964,
+    "repeats": 73,
+    "backup": 0
+   },
+   {
+    "router": "repel",
+    "painted": 2590,
+    "pairs": 2591,
+    "repeats": 51,
+    "backup": 380
+   },
+   {
+    "router": "springs",
+    "painted": 4821,
+    "pairs": 4886,
+    "repeats": 2024,
+    "backup": 0
+   },
+   {
+    "router": "nudge",
+    "painted": 1737,
+    "pairs": 3064,
+    "repeats": 139,
+    "backup": 2258
+   }
+  ]
+ }
+}

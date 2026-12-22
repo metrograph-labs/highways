@@ -1667,7 +1667,7 @@ This prediction was written before the runs, on 2026-10-29. The results are of r
 
 ### Do the other routes stay when one box moves?
 
-Z11 adds the moves of all the routes, so it cannot tell a route that follows its box from a route that jumps for no reason. Z11b gives two values. Z11 and the results above stay as they are.
+Z11 adds the moves of all the routes. It cannot tell a route that follows its box from a route that jumps for no reason. Z11b gives two values. Z11 and the results above stay as they are.
 
 - `route.stability.move.others` is the mean move of the routes with no end on the moved box. 0 is a board where they all stay.
 - `route.stability.move.own` is the mean move of the routes of the moved box, for each unit that the box moves. 1 or less is a route that follows its box.
@@ -1676,19 +1676,60 @@ The record is `packages/core/scripts/data/move-others/record.json`, from `script
 
 #### The prediction of the read
 
-This prediction was written before the run of the 750 boards, on 2026-12-22. The author saw a trial of 3 boards first.
+This prediction was written before the run of the 50 boards of each family, on 2026-12-22. The author saw a trial of 3 boards first.
 
 | Claim | Confidence | Result |
 |---|---|---|
-| 1. `straight` and `plugs`: each other route stays on each board, and `own` is 1 or less. | 0.97 | |
-| 2. `corners`: on the clustered families, `others` is below `shared`. | 0.8 | |
-| 3. `sections-tree` has the largest `others` of the built-in routers on the clustered families. | 0.7 | |
-| 4. `nudge` has the largest `others` of the physical routers on the clustered families. | 0.65 | |
-| 5. `springs`: `others` on the clustered families is within 25% of `shared`. | 0.7 | |
-| 6. `repel`: `own` is above 1.2. | 0.6 | |
-| 7. `springs` adds painted crossings mostly by repeated crossings of a pair: they are more than half of its added pair crossings. | 0.7 | |
-| 8. `repel` has fewer pair crossings than `shared`, so its loss on R1 is the ink that it does not share. | 0.7 | |
-| 9. `nudge` changes the pair crossings by less than 10%, so its loss on R1 is split trunks. | 0.7 | |
+| 1. `straight` and `plugs`: each other route stays on each board, and `own` is 1 or less. | 0.97 | Met. `straight` and `plugs` stay on 600 of 600 boards. `own` is 0.962 and 0.996. |
+| 2. `corners`: on the clustered families, `others` is below `shared`. | 0.8 | Met: 0.111 against 0.140. The gap is near one SD of the sets. |
+| 3. `sections-tree` has the largest `others` of the built-in routers on the clustered families. | 0.7 | Met: 0.243. |
+| 4. `nudge` has the largest `others` of the physical routers on the clustered families. | 0.65 | Not met. `springs` has 0.170, `nudge` 0.157 and `repel` 0.123. |
+| 5. `springs`: `others` on the clustered families is within 25% of `shared`. | 0.7 | Met: 0.170 against 0.140 is 21% more. |
+| 6. `repel`: `own` is above 1.2. | 0.6 | Met: 1.388. |
+| 7. `springs` adds painted crossings mostly by repeated crossings of a pair: they are more than half of its added pair crossings. | 0.7 | Met: 99% of the added pair crossings. |
+| 8. `repel` has fewer pair crossings than `shared`, so its loss on R1 is the ink that it does not share. | 0.7 | Met: 435,588 against 467,832, which is 6.9% fewer. |
+| 9. `nudge` changes the pair crossings by less than 10%, so its loss on R1 is split trunks. | 0.7 | Met: 5.5% more pair crossings. |
+
+#### The other routes do not stay
+
+The read has 600 boards. The boxes of `packed-grid`, `frame-rows` and `local-mesh` have no free place, so a move has no read on their 150 boards.
+Each value is the mean and the SD over the 5 sets of the median of a set. The last column is the share of the boards where each other route stays.
+
+| Router | Others | Others, clustered | Own | `spill`, clustered | `gain` | Boards with no move |
+|---|---:|---:|---:|---:|---:|---:|
+| `straight` | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.962 ± 0.002 | 0.000 ± 0.000 | 0.960 ± 0.001 | 100% |
+| `plugs` | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.996 ± 0.009 | 0.000 ± 0.000 | 0.995 ± 0.009 | 100% |
+| `corners` | 0.048 ± 0.003 | 0.111 ± 0.024 | 1.000 ± 0.000 | 0.031 ± 0.009 | 3.962 ± 0.248 | 22% |
+| `corners-smooth` | 0.047 ± 0.003 | 0.109 ± 0.025 | 1.023 ± 0.032 | 0.031 ± 0.009 | 3.869 ± 0.242 | 26% |
+| `trunks` | 0.048 ± 0.004 | 0.100 ± 0.017 | 1.000 ± 0.000 | 0.033 ± 0.008 | 3.956 ± 0.252 | 20% |
+| `shared` | 0.052 ± 0.008 | 0.140 ± 0.028 | 1.000 ± 0.000 | 0.045 ± 0.007 | 3.973 ± 0.257 | 21% |
+| `shared-all` | 0.069 ± 0.007 | 0.130 ± 0.043 | 1.052 ± 0.093 | 0.074 ± 0.039 | 4.992 ± 0.627 | 21% |
+| `sections` | 0.077 ± 0.017 | 0.175 ± 0.050 | 1.028 ± 0.036 | 0.057 ± 0.010 | 5.480 ± 0.467 | 25% |
+| `sections-tree` | 0.095 ± 0.029 | 0.243 ± 0.078 | 1.080 ± 0.094 | 0.075 ± 0.010 | 6.047 ± 1.037 | 25% |
+| `repel` | 0.107 ± 0.012 | 0.123 ± 0.004 | 1.388 ± 0.108 | 0.152 ± 0.012 | 6.880 ± 0.699 | 13% |
+| `springs` | 0.055 ± 0.011 | 0.170 ± 0.026 | 1.063 ± 0.087 | 0.059 ± 0.007 | 4.198 ± 0.426 | 19% |
+| `nudge` | 0.065 ± 0.013 | 0.157 ± 0.032 | 1.032 ± 0.058 | 0.120 ± 0.025 | 4.458 ± 0.581 | 16% |
+
+- **Only `straight` and `plugs` keep each other route.** They read no other route and no box between the ends. Each router that goes around boxes or shares ink moves some other route on 74% of the boards or more.
+- **The move is small at the median.** The mean move of the other routes is 0.05 to 0.11 units for a box that moves by one unit. On the clustered families it is 0.10 to 0.24.
+- **The routes of the box follow it.** `own` is 1.08 or less for each router except `repel`. Thus a high Z11 of a built-in router comes from the other routes and from the number of edges. The own routes do not jump.
+- **`corners` moves other routes too.** It shares no ink on purpose, but its routes turn at the corners of the boxes. A moved box moves the corner.
+
+#### Which part of R1 the physical routers break
+
+`route.crossings` counts drawn ink. The table splits the sum over the 600 boards. The last column has the pair crossings with a route that equals a route of the backup router. The backup is `corners` for `repel`, and `shared` for the two others.
+
+| Router | Drawn crossings | Pair crossings | Repeated crossings of a pair | With a route of the backup |
+|---|---:|---:|---:|---:|
+| `shared` | 243,934 | 467,832 | 13,828 | 0 |
+| `repel` | 425,717 | 435,588 | 19,969 | 113,766 |
+| `springs` | 756,509 | 765,643 | 310,101 | 689 |
+| `nudge` | 307,786 | 493,652 | 28,553 | 333,057 |
+
+- **`repel` breaks the shared ink.** It has 7% fewer pair crossings than `shared`, but 75% more drawn crossings. Its loss on R1 is the ink that its routes do not share.
+- **`springs` breaks the one crossing of a pair.** 99% of its added pair crossings are repeated crossings of a pair that crossed before. Its routes wave across each other. A pass that removes a double crossing is the repair for it.
+- **`nudge` breaks the shared ink.** It has 5.5% more pair crossings and 26% more drawn crossings. It moves routes of one trunk apart, and each crossing of the trunk counts again.
+- The backup column of `nudge` also has the routes of `shared` that `nudge` leaves as they are. It is no count of failed routes.
 
 ## The work budget of search (SEARCH-BUDGET)
 
