@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { addDays, atlasData, NO_BOUND, parseWeek, regionKey, SOLVED_DAYS, weekLeaders, weekText, type AtlasWeek, type WeekRegion } from "./atlas-data.ts";
+import { addDays, atlasData, parseWeek, regionKey, SOLVED_DAYS, weekLeaders, weekText, type AtlasWeek, type WeekRegion } from "./atlas-data.ts";
 import { atlasWeeks, verdictSnapshots, weekPath } from "./atlas-files.ts";
 import type { Snapshot, SnapshotRow } from "./results-data.ts";
 
@@ -100,7 +100,7 @@ describe("atlasData", () => {
 
   it("holds a region for 27 days, and solves it at 28 days", () => {
     const at27 = atlasData([week("2026-11-07", { f: "beta" }), week(addDays("2026-11-07", 27), { f: "beta" })], today).regions[0]!;
-    expect(at27).toMatchObject({ since: "2026-11-07", days: 27, state: "held", bound: NO_BOUND });
+    expect(at27).toMatchObject({ since: "2026-11-07", days: 27, state: "held", solvedBy: [], bound: null });
     const at28 = atlasData([week("2026-11-07", { f: "beta" }), week(addDays("2026-11-07", 28), { f: "beta" })], today);
     expect(at28.regions[0]).toMatchObject({ since: "2026-11-07", days: SOLVED_DAYS, state: "solved" });
     expect(at28.summary).toMatchObject({ regions: 1, solved: 1, earliest: "" });
@@ -125,11 +125,11 @@ describe("atlasData", () => {
 
   it("gives the counts, the age and the earliest date of a solve", () => {
     const view = atlasData([week("2026-11-07", { f: "beta", g: "gamma" })], "2026-11-09");
-    expect(view.summary).toEqual({ regions: 2, solved: 0, weeks: 1, latest: "2026-11-07", age: 2, earliest: "2026-12-05" });
+    expect(view.summary).toEqual({ regions: 2, solved: 0, atBound: 0, weeks: 1, latest: "2026-11-07", age: 2, earliest: "2026-12-05" });
   });
 
   it("gives an empty view with no record", () => {
-    expect(atlasData([], today)).toEqual({ summary: { regions: 0, solved: 0, weeks: 0, latest: "", age: 0, earliest: "" }, regions: [] });
+    expect(atlasData([], today)).toEqual({ summary: { regions: 0, solved: 0, atBound: 0, weeks: 0, latest: "", age: 0, earliest: "" }, regions: [] });
   });
 });
 
