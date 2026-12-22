@@ -3,6 +3,7 @@
 // It reads the records of one artifact of the workflow `Screen`. For each strategy of the step against the default, it gives the verdict of each guard measure.
 // The rows of a snapshot are the built-in strategies of the step at the checkout, without the base (VERDICT-RUN). The option `--all-json` writes the rows of each strategy of the records.
 // The default base of a step is in `STEP_BASE`. The option `--default` changes it.
+// The records are a `.jsonl` file or a `.jsonl.gz` file. The folder `docs/research/verdicts/records` keeps the records of each snapshot (`verdict-records.ts`).
 // The option `--check` reads the rows of a snapshot again from these records. A label that moved or a row that is missing gives the exit code 1.
 // The guard measures are the measures of the step in `docs/PROMOTION.md`. The tie is the `minEffect` of the measure, and the level is 0.05.
 // The script also gives the old verdict: the mean of the inputs, as the screen gives it today.
@@ -13,6 +14,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import { compareMeasure, familyOf, verdict, type FamilyVerdict, type VerdictLabel, type VerdictResult } from "@mark1russell7/layout-contract";
 import { writeGateLine } from "@mark1russell7/rigor-bench";
 import { overlapLimitRows, type OverlapLimitRow } from "../src/bench/measures/overlap.ts";
@@ -87,7 +89,7 @@ const ROUTER_GUARDS: readonly { readonly id: string; readonly name: string }[] =
  * A guard with a quantile or a limit, for example `R5` q0.95, uses the measure of that quantile or limit of each input.
  * The steps `plugs`, `levels` and `whole` run as routers in the screen, so they use the guards of the step `router`.
  */
-const GUARDS: Readonly<Record<string, readonly { readonly id: string; readonly name: string }[]>> = {
+export const GUARDS: Readonly<Record<string, readonly { readonly id: string; readonly name: string }[]>> = {
   router: ROUTER_GUARDS,
   plugs: ROUTER_GUARDS,
   levels: ROUTER_GUARDS,
@@ -108,7 +110,7 @@ interface Breadth {
 }
 
 /** One verdict of a strategy on a guard measure. */
-interface GuardVerdict {
+export interface GuardVerdict {
   readonly strategy: string;
   readonly guard: string;
   readonly measure: string;
@@ -183,6 +185,31 @@ function screenVerdicts(records: readonly LayoutRecord[], base: string, strategi
   return out;
 }
 
+/** The fields of a committed snapshot that a new read of its records needs. */
+export interface StoredSnapshot {
+  readonly set: string;
+  readonly step: string;
+  readonly base: string;
+  readonly run: number;
+  readonly rows: readonly CheckRow[];
+}
+
+/**
+ * This function reads the rows of a snapshot again from its records.
+ * It reads the strategies of the snapshot, so a built-in strategy that was added or removed later does not move a row.
+ */
+export function snapshotRows(records: readonly LayoutRecord[], stored: Pick<StoredSnapshot, "base" | "rows">): GuardVerdict[] {
+  const step = stepOf(records);
+  const inRecords = new Set(records.filter((r) => r.step === step).map((r) => r.strategy));
+  return screenVerdicts(records, stored.base, [...new Set(stored.rows.map((r) => r.strategy))].filter((s) => inRecords.has(s)));
+}
+
+/** This function gives the text of a file of records. A name that ends with `.gz` is a gzip file. */
+export function recordsText(file: string): string {
+  const bytes = readFileSync(file);
+  return (file.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("utf8");
+}
+
 /** The header of a verdict snapshot. The rows follow it. */
 interface SnapshotHeader {
   readonly set: string | undefined;
@@ -242,7 +269,7 @@ function main(): void {
     );
     process.exit(2);
   }
-  const records = parseLines<LayoutRecord>(readFileSync(file, "utf8"));
+  const records = parseLines<LayoutRecord>(recordsText(file));
   // FAIL-CLOSED: a verdict needs records, and each strategy needs a record on each input. A file of a failed run holds fewer.
   requireGrid(`screen-verdict ${file}`, records);
   const step = stepOf(records);

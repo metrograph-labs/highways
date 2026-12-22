@@ -29,6 +29,17 @@ To make a snapshot by hand:
 - `--all-json <file>` writes the rows of each strategy of the records, also the opt-in strategies.
 - `--check <snapshot>` reads the rows of a snapshot again from these records. A moved label or a missing row gives the exit code 1.
 
+## The records of a snapshot
+
+GitHub keeps the artifact of a run for 90 days. The folder [`records/`](records/) keeps the records of each snapshot with no time limit.
+
+- The name of a file is `<run>-<set>-<step>.jsonl.gz`, from the header of the snapshot.
+- A line has only the fields that a verdict reads. The 33 files have 1.2 MB in total.
+- Each new snapshot needs its file. In `packages/core`, start `node scripts/verdict-records.ts <screen.jsonl> --for <snapshot>`.
+- The script reads the rows from the full records and from the small records. A difference stops it.
+- A test reads the snapshots again from these files, except the step `highway`. The workflow `Verdict check` reads all of them.
+- To read other measures of an old screen, start the screen again. The small records do not have them.
+
 ## How to read a snapshot on a later core
 
 A new release can leave the verdicts as they are. A read on the new core tells if they changed.
@@ -64,6 +75,8 @@ An item that screens an idea also starts `pnpm queue` and commits `docs/research
 ## The full rows
 
 The folder [`all/`](all/) holds the rows of each strategy of the 15 screens of the page, 1,500 rows. Each file has the run and the commit of its snapshot.
+
+In the 6 files of `router` and `plugs`, the rows of the opt-in strategies come from an older run than the header tells. The folder `records` also keeps the records of these runs.
 
 ## The opt-in strategies
 
