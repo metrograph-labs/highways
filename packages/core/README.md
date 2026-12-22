@@ -666,7 +666,7 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 
 ### Operators by key
 
-Nine strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+Thirteen strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
 They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has their first numbers.
 
 - `plugs/golden` puts the plugs of a side on the places of the golden ratio. A new edge moves no old plug.
@@ -674,6 +674,10 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `group/lines` breaks a Hilbert curve through the nodes into groups, as a text breaks into lines.
 - `group/foam` makes groups of equal size with compact shapes.
 - `group/sorting` puts linked neighbours in one group.
+- `highway/drainage` merges the edges of a node into trunks along the gaps, as a river basin does.
+- `highway/branched` merges the edges of a node at Y junctions, where the pulls of the links balance.
+- `highway/vascular` grows the tree of a node one target at a time, as an artery does.
+- `highway/colonies` grows the tree of a node toward its targets in small steps, as the veins of a leaf do.
 - `levels/ladder` picks the depths that give even steps between the zoom levels.
 - `levels/frontier` opens the most useful groups of each level, up to a budget of items.
 - `room/fill` gives the free growth to the lowest gaps first.

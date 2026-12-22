@@ -1,10 +1,7 @@
-import { dist, polylineLength, type Point } from "../../geom.ts";
+import { dist, type Point } from "../../geom.ts";
 import { balancedFan, fanPath, type Fan } from "../../routers/fan.ts";
-import { WayFinder } from "../../ways.ts";
-import { firstRoutes } from "../base.ts";
+import { fanPlan, type FanOptions } from "../fan-plan.ts";
 import type { HighwayInput, HighwayPlan } from "../model.ts";
-import { edgePlugs, sharedStretches, type KeyedWay } from "../stretches.ts";
-import { rootOf } from "./root.ts";
 
 /** The rule that picks one tree on the front: the knee of the chord, or the least weighted sum. */
 export type KneeRule = "chord" | "weights";
@@ -13,17 +10,13 @@ export type KneeRule = "chord" | "weights";
 export const KNEE_RULES: readonly KneeRule[] = Object.freeze(["chord", "weights"]);
 
 /** The options of the highway strategy `knee` (NAT-018 of the nature notes, on the trees of NAT-017). */
-export interface KneeOptions {
+export interface KneeOptions extends FanOptions {
   /** The number of points of the sweep of the balancing factor, from 5 to 21. The default is 11. */
   readonly sweep: number;
   /** The rule that picks one tree on the front. The default is `chord`. */
   readonly rule: KneeRule;
   /** The weight of the ink in the rule `weights`, from 0 to 1. The rest of the weight goes to the path length. The default is 0.5. */
   readonly ink: number;
-  /** An edge rides the tree only when its path in the tree is this many times its first route or less. The default is 1.5. */
-  readonly detour: number;
-  /** A stretch of a tree with fewer edges than this number is not a highway. The default is 2. */
-  readonly minSize: number;
 }
 
 /** The default options of the strategy `knee`. */
@@ -105,25 +98,8 @@ export function kneeOf(trees: readonly Pick<KneeTree, "ink" | "paths">[], rule: 
  * The stretches of the tree that two edges or more share become highways.
  */
 export function kneePlan(input: HighwayInput, o: Readonly<KneeOptions>): HighwayPlan {
-  const finder = new WayFinder(input.graph.nodes);
-  const first = firstRoutes(input);
-  const groups = new Map<string, { edge: string; key: string; s: Point; t: Point; base: number }[]>();
-  for (const p of edgePlugs(input.graph)) {
-    const s = finder.out(p.ps);
-    const t = finder.out(p.pt);
-    const route = first.get(p.edge.id);
-    const group = p.edge.source.node;
-    const list = groups.get(group) ?? [];
-    list.push({ edge: p.edge.id, key: p.edge.source.node, s, t, base: route ? polylineLength(route) : dist(s, t) });
-    groups.set(group, list);
-  }
   const sweep = Math.min(21, Math.max(2, Math.floor(o.sweep)));
-  const ways: KeyedWay[] = [];
-  for (const group of [...groups.keys()].sort()) {
-    const list = groups.get(group)!;
-    if (list.length < 2) continue;
-    const goals = list.map((e) => e.t);
-    const { root, leads } = rootOf(finder, list.map((e) => e.s), goals);
+  return fanPlan(input, o, ({ finder, root, goals }) => {
     const lost = new Set<number>();
     const branch = (from: Point, t: number): Point[] => {
       const way = finder.corners.path(from, goals[t]!);
@@ -142,13 +118,6 @@ export function kneePlan(input: HighwayInput, o: Readonly<KneeOptions>): Highway
       trees.push({ bf, ink: fanInk(fan), paths, fan });
     }
     const pick = trees[kneeOf(trees, o.rule, o.ink)]!;
-    list.forEach((e, t) => {
-      const lead = leads[t];
-      if (lost.has(t) || !lead) return;
-      const points = [...lead, ...fanPath(pick.fan, pick.fan.leaf[t]!).slice(1)];
-      if (points.length < 2 || polylineLength(points) > o.detour * e.base) return;
-      ways.push({ edge: e.edge, key: e.key, points });
-    });
-  }
-  return sharedStretches(ways, { minSize: Math.max(2, Math.floor(o.minSize)) });
+    return goals.map((_, t) => (lost.has(t) ? undefined : fanPath(pick.fan, pick.fan.leaf[t]!)));
+  });
 }

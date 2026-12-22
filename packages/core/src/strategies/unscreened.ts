@@ -5,6 +5,10 @@
 import { foamGroups, FOAM_DEFAULTS, FOAM_SCHEMA, type FoamOptions } from "../groups/foam/index.ts";
 import { LINE_GROUP_DEFAULTS, LINE_GROUP_SCHEMA, lineGroups, type LineGroupOptions } from "../groups/lines/index.ts";
 import { SORTING_DEFAULTS, SORTING_SCHEMA, sortingGroups, type SortingOptions } from "../groups/sorting/index.ts";
+import { BRANCHED_DEFAULTS, BRANCHED_SCHEMA, branchedPlan, type BranchedOptions } from "../highways/branched/index.ts";
+import { COLONY_DEFAULTS, COLONY_SCHEMA, colonyPlan, type ColonyOptions } from "../highways/colonies/index.ts";
+import { DRAINAGE_DEFAULTS, DRAINAGE_SCHEMA, drainagePlan, type DrainageOptions } from "../highways/drainage/index.ts";
+import { VASCULAR_DEFAULTS, VASCULAR_SCHEMA, vascularPlan, type VascularOptions } from "../highways/vascular/index.ts";
 import { FRONTIER_DEFAULTS, FRONTIER_SCHEMA, frontierLevels, type FrontierOptions } from "../levels/frontier/index.ts";
 import { LADDER_DEFAULTS, LADDER_SCHEMA, ladderLevels, type LadderOptions } from "../levels/ladder/index.ts";
 import { GOLDEN_DEFAULTS, GOLDEN_SCHEMA, goldenEnds, type GoldenOptions } from "../plugs/golden/index.ts";
@@ -23,6 +27,10 @@ export const catalogOperators: {
   readonly lines: Strategy<"group", LineGroupOptions>;
   readonly foam: Strategy<"group", FoamOptions>;
   readonly sorting: Strategy<"group", SortingOptions>;
+  readonly drainage: Strategy<"highway", DrainageOptions>;
+  readonly branched: Strategy<"highway", BranchedOptions>;
+  readonly vascular: Strategy<"highway", VascularOptions>;
+  readonly colonies: Strategy<"highway", ColonyOptions>;
   readonly frontier: Strategy<"levels", FrontierOptions>;
   readonly ladder: Strategy<"levels", LadderOptions>;
   readonly fill: Strategy<"room", FillOptions>;
@@ -68,6 +76,42 @@ export const catalogOperators: {
     schema: SORTING_SCHEMA,
     maxNodes: 2000,
     run: (graph, o) => sortingGroups(graph, o),
+  }),
+  drainage: defineStrategy<"highway", DrainageOptions>({
+    step: "highway",
+    name: "drainage",
+    describe: "The edges of a node drain through the corner graph as a river basin does (NAT-011). A channel costs less for each edge when more edges share it, so the flows merge into trunks.",
+    defaults: { ...DRAINAGE_DEFAULTS },
+    schema: DRAINAGE_SCHEMA,
+    maxNodes: 10_000,
+    run: (input, o) => drainagePlan(input, o),
+  }),
+  branched: defineStrategy<"highway", BranchedOptions>({
+    step: "highway",
+    name: "branched",
+    describe: "The edges of a node merge into Y junctions (NAT-012). The cost of a way grows slower than its load, and each junction is the point where the pulls of its links balance.",
+    defaults: { ...BRANCHED_DEFAULTS },
+    schema: BRANCHED_SCHEMA,
+    maxNodes: 10_000,
+    run: (input, o) => branchedPlan(input, o),
+  }),
+  vascular: defineStrategy<"highway", VascularOptions>({
+    step: "highway",
+    name: "vascular",
+    describe: "The tree of a node grows one target at a time, as the arteries of an organ do (NAT-014). Each target joins the segment where the new split adds the least volume.",
+    defaults: { ...VASCULAR_DEFAULTS },
+    schema: VASCULAR_SCHEMA,
+    maxNodes: 10_000,
+    run: (input, o) => vascularPlan(input, o),
+  }),
+  colonies: defineStrategy<"highway", ColonyOptions>({
+    step: "highway",
+    name: "colonies",
+    describe: "The targets of a node pull a tree toward them in small steps, as the veins of a leaf grow (NAT-015). A target joins the tree when a point of the tree comes near it.",
+    defaults: { ...COLONY_DEFAULTS },
+    schema: COLONY_SCHEMA,
+    maxNodes: 10_000,
+    run: (input, o) => colonyPlan(input, o),
   }),
   frontier: defineStrategy<"levels", FrontierOptions>({
     step: "levels",
