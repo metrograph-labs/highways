@@ -4,7 +4,7 @@ import { repairStrategy } from "../../repair/index.ts";
 import { STRATEGIES } from "../../strategies/builtins.ts";
 import { asRouter, createRegistry, getStrategy, listStrategies, register, STEPS, type AnyStrategy, type Registry, type Strategy } from "../../strategies/model.ts";
 import { compareStep, highwayRouters, isRoutedStep, stepRouters, wholeBoard, type CompareRow, type CompareStep, type RoutedStep, type StepComparison } from "../compare.ts";
-import { bundledShare, bundleStretch, mergeAngle } from "../measures/bundles.ts";
+import { bundledShare, bundlePurity, bundleStretch, mergeAngle } from "../measures/bundles.ts";
 import { highwayEdits } from "../measures/highways.ts";
 import { laneArea, laneCrossings, laneFidelity, lanesThrough, occupiedArea, openLanes, orthogonality, routeBalance, routeSeparation, runProfile } from "../measures/lanes.ts";
 import { farLevel, groupFill, itemOverlaps, silhouette } from "../measures/groups.ts";
@@ -281,6 +281,7 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     values["R10.plugAngle"] = q.plugAngle;
     values["R15.inflections"] = q.inflections;
     values["B2.share"] = bundledShare(row.result);
+    values["B13.purity"] = bundlePurity(graph, row.result.routes).value;
     const st = bundleStretch(row.result.routes, base());
     values["B3.median"] = st.median;
     values["B3.q95"] = st.q95;

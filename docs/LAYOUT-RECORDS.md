@@ -390,6 +390,7 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.bundle.ink-saved` | B1 | `B1.inkSaved` | 0 to 1 | higher | no |
 | `route.bundle.ambiguity` | B4 | `B4.ambiguity` | 0 to 1 | lower | no |
 | `route.bundle.share` | B2 | `B2.share` | 0 to 1 | higher | no |
+| `route.bundle.purity` | B13 | `B13.purity` | 0 to 1 | higher | no |
 | `route.bundle.stretch.median` | B3 | `B3.median` | ratio | lower | no |
 | `route.bundle.stretch.q95` | B3 | `B3.q95` | ratio | lower | no |
 | `route.bundle.merge-angle.max` | B6 | `B6.max` | degrees | lower | no |
@@ -472,6 +473,7 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 The screen adds the bundle measures for each router record:
 
 - `route.bundle.share` (B2) is the share of the edges that share a way. Such an edge is in a run, in a bundle of two edges or more, or on a shared segment.
+- `route.bundle.purity` (B13) is the mean share of the largest group on a shared segment, by length. An edge without a group does not count.
 - `route.bundle.stretch.*` (B3) is the length of each route divided by the length of the route of `corners` on the same input. The record gives the median and the `0.95` quantile.
 - `route.bundle.merge-angle.max` (B6) is the largest turn of a route where it joins or leaves a shared segment, in degrees.
 

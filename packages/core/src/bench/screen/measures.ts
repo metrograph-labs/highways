@@ -135,6 +135,7 @@ const ROWS: readonly Row[] = [
   ["B4.reach", "B4", "route.bundle.reach", "0 to 1", "lower", false],
   // B2, B3 and B6 score the shared ways of the routes for a fixed placement, as B1 does. B3 compares with the routes of `corners` on the same input.
   ["B2.share", "B2", "route.bundle.share", "0 to 1", "higher", false],
+  ["B13.purity", "B13", "route.bundle.purity", "0 to 1", "higher", false, "The mean share of the largest group on a shared way, by length. A value of 1 tells that no shared way mixes two groups."],
   ["B3.median", "B3", "route.bundle.stretch.median", "ratio", "lower", false],
   ["B3.q95", "B3", "route.bundle.stretch.q95", "ratio", "lower", false],
   ["B6.max", "B6", "route.bundle.merge-angle.max", "degrees", "lower", false],

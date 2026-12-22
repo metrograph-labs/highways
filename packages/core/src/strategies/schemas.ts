@@ -694,12 +694,24 @@ export const RIDGE_SCHEMA: OptionSchema<RidgeOptions> = {
   minSize: { type: "integer", min: 2, max: 16, step: 1, default: 2, describe: "A ridge with this number of edges or more gets a highway." },
 };
 
+/** The declaration of the group term of the strategies with the compatibility of FDEB. */
+const GROUP_WEIGHT: NumberOption = {
+  type: "number",
+  min: 0,
+  max: 1,
+  step: 0.1,
+  marks: [0.5, 1],
+  default: 0,
+  describe: "The weight of the groups. The compatibility of two edges with two values of `data.collection` gets the factor 1 less this weight.",
+};
+
 /** The declarations of the options of the highway strategy `hdbscan` (HWY-028). */
 export const HDBSCAN_SCHEMA: OptionSchema<HdbscanOptions> = {
   minClusterSize: { type: "integer", min: 2, max: 16, step: 1, default: 3, describe: "A cluster has this number of edges or more." },
   minSamples: { type: "integer", min: 1, max: 16, step: 1, default: 3, describe: "The core distance of an edge is the distance to its neighbour of this rank." },
   distance: { type: "enum", values: ["compatibility", "flow"], default: "compatibility", describe: "The distance of two edges: 1 less their compatibility, or the flow distance of the ends." },
   spine: { ...GROUP_SPINE, default: "trunk" },
+  groupWeight: GROUP_WEIGHT,
 };
 
 /** The declarations of the options of the highway strategy `hub-arcs` (HWY-042). */
@@ -764,6 +776,7 @@ export const FDEB_SCHEMA: OptionSchema<FdebOptions> = {
   },
   snap: { type: "number", min: 0, max: 32, step: 2, marks: [8, 16], default: 8, describe: "The side of the grid that the points of the edges snap to, in units of the board." },
   minSize: { type: "integer", min: 2, max: 16, step: 1, default: 2, describe: "A highway has this number of edges or more." },
+  groupWeight: GROUP_WEIGHT,
 };
 
 /** The declarations of the options of the highway strategy `mesh` (HWY-004). */
@@ -913,6 +926,7 @@ export const SPECTRAL_SCHEMA: OptionSchema<SpectralOptions> = {
   kMax: { type: "integer", min: 2, max: 32, step: 1, marks: [8, 16], default: 16, describe: "The eigengap chooses at most this number of clusters in each part of the graph." },
   minSize: { type: "integer", min: 2, max: 16, step: 1, default: 2, describe: "A cluster with this number of edges or more gets highways." },
   spine: { ...GROUP_SPINE, default: "trunk" },
+  groupWeight: GROUP_WEIGHT,
 };
 
 /** The declarations of the options of the highway strategy `resistance` (HWY-021). */

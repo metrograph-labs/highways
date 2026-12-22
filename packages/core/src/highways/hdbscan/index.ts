@@ -1,5 +1,6 @@
 import { dist, type Point } from "../../geom.ts";
 import { flowDistance } from "../flow-clusters/index.ts";
+import { groupFactor, groupWeightOf, type GroupWeightOptions } from "../group-weight.ts";
 import { groupedPlan, type EdgeGroup, type GroupSpine } from "../grouped.ts";
 import type { HighwayInput, HighwayPlan } from "../model.ts";
 import { edgePlugs } from "../stretches.ts";
@@ -11,7 +12,7 @@ export type EdgeDistance = "compatibility" | "flow";
 export const EDGE_DISTANCES: readonly EdgeDistance[] = Object.freeze(["compatibility", "flow"]);
 
 /** The options of the highway strategy `hdbscan` (HWY-028 of the note on highways). */
-export interface HdbscanOptions {
+export interface HdbscanOptions extends GroupWeightOptions {
   /** A cluster has this number of edges or more. The default is 3. */
   readonly minClusterSize: number;
   /** The core distance of an edge is the distance to its neighbour of this rank. The default is 3. */
@@ -23,7 +24,7 @@ export interface HdbscanOptions {
 }
 
 /** The default options of the strategy `hdbscan`. */
-export const HDBSCAN_DEFAULTS: Readonly<HdbscanOptions> = Object.freeze({ minClusterSize: 3, minSamples: 3, distance: "compatibility", spine: "trunk" });
+export const HDBSCAN_DEFAULTS: Readonly<HdbscanOptions> = Object.freeze({ minClusterSize: 3, minSamples: 3, distance: "compatibility", spine: "trunk", groupWeight: 0 });
 
 /** The largest number of edges in one distance matrix. A larger graph splits into blocks of edges in the order of their sources. */
 const BLOCK = 2500;
@@ -210,20 +211,26 @@ export function hdbscanLabels(n: number, d: Float64Array, minClusterSize: number
 /**
  * This function gives the HDBSCAN clusters of the edges (HWY-028). The edges that are noise get no group.
  * Each edge of a cluster gets `flip` when it goes opposite to the first edge of the cluster.
+ * With the distance `compatibility`, the group term scales the compatibility of two edges of two groups. With `flow`, it adds `groupWeight` to their distance.
  */
 export function hdbscanClusters(input: HighwayInput, o: Readonly<HdbscanOptions>): Map<string, EdgeGroup> {
-  const ends = edgePlugs(input.graph).map(({ edge, ps, pt }) => ({ edge: edge.id, s: ps.point, t: pt.point }));
+  const ends = edgePlugs(input.graph).map(({ edge, ps, pt }) => ({ edge: edge.id, own: edge, s: ps.point, t: pt.point }));
   const groups = new Map<string, EdgeGroup>();
   const order = ends.length > BLOCK ? [...ends].sort((a, b) => a.s.x - b.s.x || a.s.y - b.s.y || (a.edge < b.edge ? -1 : 1)) : ends;
-  const between = (a: (typeof ends)[number], b: (typeof ends)[number]): number =>
-    o.distance === "flow" ? flowDistance(a.s, a.t, b.s, b.t, false).d : 1 - compatibility(a.s, a.t, b.s, b.t);
+  const weight = groupWeightOf(o.groupWeight);
+  const between = (a: (typeof ends)[number], b: (typeof ends)[number], factor: number): number =>
+    o.distance === "flow" ? flowDistance(a.s, a.t, b.s, b.t, false).d + (factor === 1 ? 0 : weight) : 1 - compatibility(a.s, a.t, b.s, b.t) * factor;
   for (let from = 0; from < order.length; from += BLOCK) {
     const block = order.slice(from, from + BLOCK);
     const n = block.length;
+    const factor = groupFactor(
+      block.map((e) => e.own),
+      weight,
+    );
     const d = new Float64Array(n * n);
     for (let i = 0; i < n; i++)
       for (let j = i + 1; j < n; j++) {
-        const v = between(block[i]!, block[j]!);
+        const v = between(block[i]!, block[j]!, factor ? factor(i, j) : 1);
         d[i * n + j] = v;
         d[j * n + i] = v;
       }

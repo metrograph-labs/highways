@@ -2,7 +2,7 @@ import { rng } from "../../fixtures.ts";
 import type { Graph } from "../../model.ts";
 import { groupedPlan, type EdgeGroup } from "../grouped.ts";
 import type { HighwayInput, HighwayPlan } from "../model.ts";
-import { compatibilityMatrix, edgeBlocks, edgeEnds, labelGroups, spectralLabels, type SpectralOptions } from "../spectral/index.ts";
+import { blockFactor, compatibilityMatrix, edgeBlocks, edgeEnds, labelGroups, spectralLabels, type SpectralOptions } from "../spectral/index.ts";
 
 /** The options of the highway strategy `resistance` (HWY-021 of the note on highways). */
 export interface ResistanceOptions extends SpectralOptions {
@@ -24,6 +24,7 @@ export const RESISTANCE_DEFAULTS: Readonly<ResistanceOptions> = Object.freeze({
   projections: 16,
   weight: 0.5,
   sparsify: false,
+  groupWeight: 0,
 });
 
 /** The seed of the random projections. One seed gives the same estimate each time. */
@@ -135,7 +136,7 @@ export function edgeResistance(graph: Graph, projections: number): Map<string, n
 
 /**
  * This function gives the clusters of the edges with the compatibility scaled by the resistance (HWY-021).
- * The compatibility of a pair is `C (1 - weight R_e R_f)`. A pair of two bridges thus gets a lower value. Then the spectral clusters of `spectral` apply.
+ * The compatibility of a pair is `C (1 - weight R_e R_f)`. A pair of two bridges thus gets a lower value. The group term is one more factor. Then the spectral clusters of `spectral` apply.
  */
 export function resistanceClusters(input: HighwayInput, o: Readonly<ResistanceOptions>): Map<string, EdgeGroup> {
   const resistance = edgeResistance(input.graph, o.projections);
@@ -143,7 +144,8 @@ export function resistanceClusters(input: HighwayInput, o: Readonly<ResistanceOp
   const groups = new Map<string, EdgeGroup>();
   edgeBlocks(edgeEnds(input)).forEach((block, b) => {
     const r = block.map((e) => resistance.get(e.edge) ?? 0);
-    const scale = (i: number, j: number): number => (o.sparsify && (r[i]! >= BRIDGE || r[j]! >= BRIDGE) ? 0 : 1 - weight * r[i]! * r[j]!);
+    const factor = blockFactor(input, block, o.groupWeight);
+    const scale = (i: number, j: number): number => (o.sparsify && (r[i]! >= BRIDGE || r[j]! >= BRIDGE) ? 0 : (1 - weight * r[i]! * r[j]!) * (factor ? factor(i, j) : 1));
     const labels = spectralLabels(block.length, compatibilityMatrix(block, o.c0, scale), o);
     labelGroups(block, labels, `p${b}:`, groups);
   });
