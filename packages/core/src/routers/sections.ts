@@ -249,7 +249,9 @@ export function sectionsRouter(options: SectionsOptions): Router {
         if (list.length < 2 || p.length < 2) continue;
         runs.push({ id: `r${runs.length}`, key, points: p, edges: orderLanes(p, list.map((id) => routeOf.get(id)!), options.laneOrder) });
       }
-      return { routes: markThrough(graph, routes, ways.obstacles), runs: withLaneRoom(runs, ways.obstacles), levels: makeLevels(graph, root, routes, options), ...joinNote(ways) };
+      // The levels read the marked routes, so a link of the last level states the boxes of its route.
+      const marked = markThrough(graph, routes, ways.obstacles);
+      return { routes: marked, runs: withLaneRoom(runs, ways.obstacles), levels: makeLevels(graph, root, marked, options), ...joinNote(ways) };
     },
   };
   return withBoxMargins(options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes });

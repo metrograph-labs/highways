@@ -2,6 +2,7 @@ import { boxesOverlap, goesOutAndBack } from "./bench/links.ts";
 import { freeSpace, holdsBox, type FreeSpace } from "./free-space.ts";
 import { center, dist, polylineLength, type Box, type Point } from "./geom.ts";
 import type { LevelItem, LevelLink, Node, Side } from "./model.ts";
+import { markLink } from "./through.ts";
 import { pointOnSide, SIDE_NORMAL, sideToward, type Plug } from "./plugs.ts";
 import { CornerGraph, Obstacles, SoftGraph } from "./visibility.ts";
 import { predicateSink } from "./predicate-sink.ts";
@@ -131,7 +132,8 @@ export function levelLinks(items: readonly LevelItem[], pairs: readonly ItemPair
     points ??= sideWay(ways, s, t, inset);
     out.push({ source: p.source, target: p.target, count: p.count, points });
   }
-  if (throughCost <= 0) return out;
+  const marked = (l: LevelLink): LevelLink => markLink(l, byId.get(l.source)!, byId.get(l.target)!, ways.obstacles);
+  if (throughCost <= 0) return out.map(marked);
   // The second way never makes the worst detour of the level longer.
   const limit = out.reduce((m, l) => Math.max(m, detour(l.points)), 1);
   return out.map((l) => {
@@ -141,7 +143,7 @@ export function levelLinks(items: readonly LevelItem[], pairs: readonly ItemPair
     const through = boxesThrough(ways, l.points, s, t, near);
     // Most links go through no box, so they need no second way.
     if (through.boxes.size === 0) return l;
-    return { ...l, points: clearWay(ways, s, t, through.far === 0 ? l.points : fewerFar(ways, s, t, l.points, throughCost, limit, near, through.far)) };
+    return marked({ ...l, points: clearWay(ways, s, t, through.far === 0 ? l.points : fewerFar(ways, s, t, l.points, throughCost, limit, near, through.far)) });
   });
 }
 

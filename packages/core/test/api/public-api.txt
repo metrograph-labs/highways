@@ -4809,6 +4809,7 @@ export interface LevelLink {
   readonly target: string;
   readonly count: number;
   readonly points: readonly Point[];
+  readonly through?: readonly string[];
 }
 
 ### build/index.d.ts#LevelPickOptions

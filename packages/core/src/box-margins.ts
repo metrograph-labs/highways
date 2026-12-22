@@ -5,7 +5,7 @@ import { Grid } from "./grid.ts";
 import { fixedPortPoint, nodeIndex, resolvePorts, type Bundle, type Edge, type End, type Graph, type Level, type Node, type Port, type Result, type Route, type Router, type RouterSession, type SharedRun, type Side } from "./model.ts";
 import { nearestSide, SIDE_NORMAL } from "./plugs.ts";
 import { DISPOSED, plainSession, routerSession } from "./session.ts";
-import { markBoard, markRoute } from "./through.ts";
+import { markBoard, markMoved, markRoute } from "./through.ts";
 import { Obstacles } from "./visibility.ts";
 
 /** The side of a margin for each side of a box. */
@@ -292,10 +292,11 @@ function levelOf(level: Level, nodes: ReadonlyMap<string, Node>, rings: Readonly
     const stub = stubOf(n, ringOf.get(n.id)!.box, rings.get(n.id)!, { node: n.id }, points[0]!, points[1], clear, false);
     return [...stub.points, ...(stub.drop ? points.slice(1) : points)];
   };
+  const items = level.items.map((i) => (single.has(i.id) ? { ...i, box: single.get(i.id)!.box } : i));
   return {
     ...level,
-    items: level.items.map((i) => (single.has(i.id) ? { ...i, box: single.get(i.id)!.box } : i)),
-    links: level.links.map((l) => ({ ...l, points: [...extend(l.target, [...extend(l.source, l.points)].reverse())].reverse() })),
+    items,
+    links: markMoved(items, level.links, level.links.map((l) => ({ ...l, points: [...extend(l.target, [...extend(l.source, l.points)].reverse())].reverse() }))),
   };
 }
 

@@ -1,6 +1,7 @@
 import { segmentHitsBox, type Box, type Point } from "../geom.ts";
 import { Grid } from "../grid.ts";
 import type { LevelLink } from "../model.ts";
+import { markMoved } from "../through.ts";
 import { boardGaps, type Boxed } from "./index.ts";
 
 /**
@@ -134,7 +135,8 @@ function laneGaps(items: readonly Boxed[], links: readonly LevelLink[], options:
   }
   const boxes = new Grid<Box>(Math.max(20, meanSide(items)));
   for (const i of items) boxes.add(i.box, i.box);
-  return { links: links.map((l, i) => (hits(boxes, moved[i]!) > hits(boxes, l.points) ? l : { ...l, points: moved[i]! })), counts };
+  const lanes = links.map((l, i) => (hits(boxes, moved[i]!) > hits(boxes, l.points) ? l : { ...l, points: moved[i]! }));
+  return { links: markMoved(items, links, lanes), counts };
 }
 
 /** This function gives the lanes of the rule `stack`. A piece goes one lane past each piece before it in the order that it overlaps. */

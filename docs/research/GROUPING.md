@@ -382,6 +382,10 @@ SEEDS=20 LARGE_SEEDS=4 SAMPLES=3 ROUTER=sections-tree node scripts/level-crossin
 
 **The last level.** The links of the last level are the routes of the edges, and the function `levelLinks` does not make them. The field `leaf` of the record counts them apart. On `packed-grid`, 1566 of 2662 routes go through a box, and none has a clear way. On `nested`, 135 of 406 routes of `sections-tree` go through a sibling box while a clear way exists, and 158 of 406 routes of `sections`. That is a fault of the routes on nested boards. It stays open.
 
+**The field.** A level link has the field `through` when it goes through a box: the sorted ids of those items. A clean link has no such field, so its bytes stay.
+The two ends do not count, and a frame of an end does not count. A test compares the field with the measure `levelCrossings` on each family and with each level strategy.
+On 477 of 620 default boards of the 31 families, no link has the field. The other 143 boards are from `packed-grid`, `two-hubs`, `nested` and the five wall families. So most records keep their bytes.
+
 **The time.** A paired read on a busy local computer gives a ratio of 1.02 to 1.05 for `sections-tree` on the wall families. On a board with no crossed link, the router makes no table. The read is rough, and no CI run confirms it yet.
 
 **The older records.** The records `crossings.json` and `walled-level-*.json` show the counts before the clear way. They also count a frame and the last level.
