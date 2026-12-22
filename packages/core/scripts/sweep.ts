@@ -1,5 +1,5 @@
 // The command line of the sweep (EXPLORER-1): `node scripts/sweep.ts [--step router|room|...] [--strategy <name,...>] [--families <a,b>] [--set screen-v1]
-// [--values <n>] [--draw <n>] [--seed <s>] [--name <text>] [--fit no] [--out sweep.json]`.
+// [--values <n>] [--draw <n>] [--seed <s>] [--name <text>] [--options no] [--fit no] [--out sweep.json]`.
 // The sweep changes one number option of a strategy at a time. The other options keep their defaults.
 // The default strategies are `corners`, `trunks` and `shared`. Without `--families`, the sweep takes each family of the set.
 // The values of an option come from its declaration: its marks, else `--values` values on its range (5 by default). The default value is also a value.
@@ -19,6 +19,7 @@
 // Thus a model can explain a raw measure by the size and the density of the input, and the folds of 10 inputs or more hold out whole inputs.
 // The registry of the names is `KEYED_STRATEGIES`, so an opt-in router, for example `springs`, also has a sweep.
 // With `--fit no`, the record has its points and no model, and a strategy with no number option keeps its point at the defaults. The script `tune.ts` reads these records.
+// With `--options no`, each strategy runs only at its defaults. Use it with `--fit no` for a strategy that needs minutes for one setting.
 // The workflow `Sweep` starts it in CI. Locally, start it only on one or two small families, for example `--families tiny-uniform`.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -106,6 +107,9 @@ if (!Number.isInteger(drawSeed)) throw new Error(`The value of --seed is not a w
 
 /** This value is `false` with `--fit no`. Then the record has no model, and each strategy has its point at the defaults. */
 const fits = opt("--fit") !== "no";
+/** This value is `false` with `--options no`. Then each strategy runs only at its defaults. */
+const sweeps = opt("--options") !== "no";
+if (!sweeps && fits) throw new Error("A sweep with --options no has no curve to fit. Add --fit no.");
 
 const isNumber = (d: AnyOption): d is NumberOption => d.type === "number" || d.type === "integer";
 const inRange = (d: NumberOption, v: number): boolean => Number.isFinite(v) && v >= d.min && v <= d.max;
@@ -138,7 +142,7 @@ function sweptOptions(strategy: Strategy<Step, object>): SweptOption[] {
 const strategies: SweptStrategy[] = [];
 for (const name of names) {
   const strategy = getStrategy(KEYED_STRATEGIES, step, name) as Strategy<Step, object>;
-  const options = sweptOptions(strategy);
+  const options = sweeps ? sweptOptions(strategy) : [];
   if (options.length === 0 && fits) {
     warn(`The sweep skips the strategy ${name}: it has no number option to sweep.`);
     continue;
