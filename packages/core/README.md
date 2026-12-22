@@ -492,6 +492,7 @@ The router `sections` makes its hubs and its zoom levels from a tree of groups. 
 | `stretch` | 2 | `sectionsRouter` | The hub limit. A way through the hubs is at most this many times the straight line. `Infinity` keeps each such way. |
 | `stretchPad` | 4 | `sectionsRouter` | A way through the hubs can be this many margins longer than the hub limit. |
 | `hubSlack` | 80 | `sectionsRouter` | A way skips a hub that is this many units farther from the target than the way was before. |
+| `hubTest` | `line` | `sectionsRouter` | The base of the hub limit. With `direct`, a way that fails on the line is measured again on the direct way around the nodes. Use it for boards with closed walls. |
 | `hubs` | `Infinity` | `sectionsRouter` | The number of hubs on each side of the lowest common section that a way passes. |
 | `cap` | 8 | `buildSections` | The section limit. A section with more nodes splits in four. |
 | `maxDepth` | 16 | `buildSections` | The depth limit of the tree. |

@@ -331,6 +331,12 @@ export const SECTIONS_SCHEMA: OptionSchema<RouterPreset<SectionsOptions>> = {
     default: 80,
     describe: "A way skips a hub that is this many units farther from the target than the way was before.",
   },
+  hubTest: {
+    type: "enum",
+    values: ["line", "direct"],
+    default: "line",
+    describe: "The base of the hub limit. With `line`, a way through the hubs is measured on the straight line. With `direct`, it is also measured on the direct way around the nodes.",
+  },
   tightMargin: { type: "number", min: 0, max: 5, step: 0.5, default: 1, describe: "The margin of the second corner graph of the level links." },
   plugInset: { type: "number", min: 0, max: 12, step: 1, default: 6, describe: "A plug of a level link stays this far from the corners of its side." },
   throughCost: {

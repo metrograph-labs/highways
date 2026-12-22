@@ -5386,6 +5386,7 @@ interface SectionsOptions extends LevelLinkOptions, SectionOptions {
   readonly stretch?: number;
   readonly stretchPad?: number;
   readonly hubSlack?: number;
+  readonly hubTest?: "line" | "direct";
   readonly group?: Strategy<"group">;
   readonly groupOptions?: object;
   readonly levels?: readonly number[];

@@ -92,7 +92,7 @@ describe("routeSpace (STAGE-DATA)", () => {
   });
 
   it("lists the options that the space does not hold, with a reason", () => {
-    expect(Object.keys(ROUTE_SPACE_LEFT_OUT).sort()).toEqual(["corners.trueShapes", "keys.key", "keys.split", "soft-keys.attributes"]);
+    expect(Object.keys(ROUTE_SPACE_LEFT_OUT).sort()).toEqual(["corners.trueShapes", "keys.key", "keys.split", "sections.hubTest", "soft-keys.attributes"]);
   });
 
   it("gives the route hash of the router of today for each named point and each board", { timeout: 600_000 }, () => {
