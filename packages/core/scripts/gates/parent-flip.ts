@@ -120,7 +120,7 @@ export function replayChanges(record: GateRecord, replay: GateRecord): string[] 
 export interface ParentFlip {
   readonly clean: ArmRead;
   readonly slower: ArmRead;
-  /** The factor of the head times of the slower arm: e to the power of the margin of the check against the parent in the fixture. */
+  /** The factor of the head times of the slower arm. It is e to the power of the margin of the check against the parent in the fixture. */
   readonly factor: number;
 }
 

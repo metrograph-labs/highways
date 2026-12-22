@@ -120,9 +120,17 @@ export function bendingEnergy(points: readonly Point[], tolerance = 0.25): numbe
  * The value has no unit, and lower is better. A straight line and an arc of a circle give 0. Fewer than 4 points give 0. The cost is linear.
  */
 export function curvatureVariation(points: readonly Point[], tolerance = 0.25): number {
+  const { q, kappa } = curvatures(points, tolerance);
+  let sum = 0;
+  for (let i = 0; i + 1 < kappa.length; i++) sum += (kappa[i + 1]! - kappa[i]!) ** 2 / dist(q[i + 1]!, q[i + 2]!);
+  return kappa.length < 2 ? 0 : polylineLength(q) ** 3 * sum;
+}
+
+/** This function gives the distinct points of a sampled curve, and the curvature with its sign at each inner point. */
+function curvatures(points: readonly Point[], tolerance: number): { readonly q: readonly Point[]; readonly kappa: readonly number[] } {
   const q: Point[] = [];
   for (const v of points) if (q.length === 0 || dist(q[q.length - 1]!, v) > EPS) q.push(v);
-  if (q.length < 4) return 0;
+  if (q.length < 3) return { q, kappa: [] };
   const phi = turns(q);
   const kappa: number[] = [];
   for (let i = 1; i + 1 < q.length; i++) {
@@ -130,9 +138,38 @@ export function curvatureVariation(points: readonly Point[], tolerance = 0.25): 
     const l = Math.min((dist(q[i - 1]!, q[i]!) + dist(q[i]!, q[i + 1]!)) / 2, (8 * tolerance) / Math.max(EPS, Math.abs(t)));
     kappa.push(Math.abs(t) < EPS ? 0 : t / l);
   }
-  let sum = 0;
-  for (let i = 0; i + 1 < kappa.length; i++) sum += (kappa[i + 1]! - kappa[i]!) ** 2 / dist(q[i + 1]!, q[i + 2]!);
-  return polylineLength(q) ** 3 * sum;
+  return { q, kappa };
+}
+
+/**
+ * This function counts the curvature extrema of a sampled curve (C11 of MEAS0, Levien 2009): the local extrema of the curvature, and its changes of sign.
+ * The curvature is the one of `curvatureVariation`. A change below `noise` of the largest curvature does not count, because the samples of an arc are not exact.
+ * The two ends of the curve are not extrema. A straight line and an arc of a circle give 0, and lower is better. The cost is linear.
+ */
+export function curvatureExtrema(points: readonly Point[], tolerance = 0.25, noise = 0.1): number {
+  const { kappa } = curvatures(points, tolerance);
+  const limit = noise * kappa.reduce((m, k) => Math.max(m, Math.abs(k)), 0);
+  if (limit <= 0) return 0;
+  let extrema = 0;
+  let signs = 0;
+  let sign = 0;
+  // The walk keeps the last extreme value. A step back of more than `limit` from it makes it an extremum.
+  let up = 0;
+  let last = kappa[0]!;
+  for (const k of kappa) {
+    if (Math.abs(k) > limit) {
+      if (sign !== 0 && Math.sign(k) !== sign) signs++;
+      sign = Math.sign(k);
+    }
+    if (up === 0) {
+      if (Math.abs(k - last) > limit) [up, last] = [Math.sign(k - last), k];
+    } else if ((k - last) * up >= 0) last = k;
+    else if (Math.abs(k - last) > limit) {
+      extrema++;
+      [up, last] = [-up, k];
+    }
+  }
+  return extrema + signs;
 }
 
 /** This function gives the points of a polyline with no leg longer than `step`. It keeps each vertex. */

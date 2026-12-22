@@ -245,7 +245,7 @@ What the run shows:
 
 ## The build order for GRP2
 
-Each rule is a strategy of the step `group`, with its folder, its tests, its `schema` and a row of `groupSettings` in the benchmark. Each rule passes `checkSections` and the proposed rule `level-nesting` on each fixture. The order puts a low cost and a clear gain first.
+Each rule is a strategy of the step `group`, with its folder, its tests, its `schema` and a row of `groupSettings` in the benchmark. Each rule passes `checkSections` and the proposed rule `level-nesting` on each fixture. The order puts a low cost and a clear gain first. All five rules are in the registry.
 
 | Order | Rule | Why at this place |
 |---|---|---|
@@ -269,11 +269,12 @@ Each rule is a strategy of the step `group`, with its folder, its tests, its `sc
 | `cut` | `objective` | `ratio`, `normalized`, `sparsest` | 3 values | `ratio` | The cost of a line: `cut / min(abs(A), abs(B))`, the normalized cut or `cut / (abs(A) · abs(B))` |
 | `cut` | `pull` | number | 0 to 4 | 0.5 | The cost of a line also grows by `pull` times its distance from the middle, as a share of the cell. |
 | `cut` | `guard` | boolean | 2 values | `true` | It also tests the quadtree split, and keeps the split with the lower cut. |
+| `cut` | `boxCost` | number | 0 to 8 | 0 | The cost of a box that a line goes through, in edges. The section [The lines through boxes](#the-lines-through-boxes) gives its effect. |
 | `cut` | `refine` | integer | 0 to 8 | 0 | The number of passes of the move step of Fiduccia and Mattheyses. With 0, the parts stay rectangles. |
 | `cut` | `band` | number | 0 to 4 | 1 | A move of `refine` stays within this many units `u` of the line. |
 | `agglomerative` | `linkage` | `ward`, `average`, `single`, `complete` | 4 values | `ward` | The distance between two groups |
 | `agglomerative` | `alpha` (`α`) | number | 0 to 1 | 0 | The weight of the edges in the distance. With 0, it reads the positions only. |
-| `agglomerative` | `neighbours` | `delaunay`, or an integer `κ` from 4 to 16 | 2 kinds | `delaunay` | The graph of neighbours. Only two groups that touch in it merge. |
+| `agglomerative` | `neighbours` (`κ`) | integer | 0 to 16 | 0 | The graph of neighbours. With 0, it is the Delaunay graph of the centers. Only two groups that touch in it merge. |
 | `agglomerative` | `ratio` (`r`) | number | 2 to 8 | 4 | The level ratio: each level has `r` times fewer items than the level below. |
 | `leiden` | `resolution` (`γ`) | number, log scale | 0.1 to 4 | 1 | A larger value gives smaller groups. |
 | `leiden` | `spatial` | number | 0 to 1 | 0.3 | The weight of the proximity edges against the edges of the graph |
@@ -305,6 +306,44 @@ Each rule is a strategy of the step `group`, with its folder, its tests, its `sc
 - For `cut`, the first sweep is `balance` against `pull`. A large `pull` gives the quadtree, so the front shows the gain of each step away from it.
 - For `leiden`, the first sweep is `resolution` against `spatial`. For `agglomerative`, it is `alpha` against `linkage`.
 - The measures G1, G2 and G8 are `linear`. G9 needs an extra run for each change, so TUNE measures it only on the front.
+
+### What the rules do in another way than the articles
+
+- `agglomerative` with `average` and `ward` uses the squared distances. Then the sums of a group give the distance in `O(1)`.
+- `agglomerative` with `single` reads only the pairs of neighbours. The Delaunay graph holds the shortest link between two groups that touch.
+- `leiden` takes the best merge in its refine step, and [Traag 2019][traag19] takes a random one. Thus one seed gives one result with no exponential function.
+- `leiden` keeps a level only when it has two times fewer groups than the level below it.
+- `cut` with `refine` lets a node of the band move at most one time in each pass. The pass keeps its best prefix, and that prefix cuts no more edges than the start.
+
+### The lines through boxes
+
+The rule `cut` raises the level through on three boards against the quadtree. A line of `cut` goes between two centers, and it does not look at the boxes. On `grid-400`, the centers of one column differ by the rounding alone. Thus a line divides a column, and the boxes of two groups overlap. An item that overlaps others has walls around it, and its links go through a box.
+
+The option `boxCost` counts each box on a line as edges. This table gives the level through and, after the slash, the pairs of items that overlap. The counts are deterministic sums over all levels.
+
+| Board | `quadtree` | `cut` | `boxCost` 1 | `boxCost` 2 | `refine` 2 | `refine` 2, `band` 2 |
+|---|---:|---:|---:|---:|---:|---:|
+| `case-dense-groups` | 0 / 30 | 15 / 47 | 0 / 22 | 0 / 12 | 17 / 44 | 23 / 55 |
+| `grid-400` | 0 / 0 | 11 / 54 | 0 / 0 | 0 / 0 | 12 / 61 | 248 / 218 |
+| `nested-grid` | 42 / 0 | 211 / 0 | 211 / 0 | 211 / 0 | 112 / 147 | 255 / 194 |
+| `small-clustered` | 0 / 22 | 0 / 18 | 0 / 1 | 0 / 0 | 0 / 18 | 0 / 29 |
+
+- With `boxCost` 1, the raised level through is gone on `case-dense-groups` and on `grid-400`. Fewer items overlap on the three boards of the table with an overlap.
+- On `nested-grid`, the boxes touch each other, so no level has room between its items. No line through a box is the cause there, and `boxCost` changes nothing.
+- A refinement makes parts that are not rectangles, so more items overlap. A wide band makes this much worse on a grid.
+- The default of `boxCost` stays 0, so the trees of a caller do not change. A screen of `boxCost` 1 can make it the default.
+
+The same run gives the other new rules. Their groups have any shape, so their items overlap more.
+
+| Board | `agglomerative` | `leiden` | `pack` |
+|---|---:|---:|---:|
+| `case-dense-groups` | 0 / 15 | 120 / 131 | 0 / 29 |
+| `grid-400` | 32 / 90 | 313 / 321 | 37 / 99 |
+| `nested-grid` | 42 / 0 | 49 / 72 | 35 / 25 |
+| `small-clustered` | 0 / 15 | 24 / 59 | 0 / 16 |
+
+- `leiden` is a rule for a host that draws the groups in another way than as boxes. Its items overlap on most boards, so its level links go through boxes.
+- On a board where the edges do not follow the places, `leiden` with `contiguous` makes many small regions. There, use `contiguous` off, or use `agglomerative`.
 
 ## Level links through boxes
 
@@ -355,6 +394,40 @@ ROUTER=sections-tree FAMILIES=walled-level SEEDS=20 LARGE_SEEDS=4 node scripts/l
 | largest | 4 | 2414 | 2545 | 2545 | 0 | 0 | 0 | 1 | 1 |
 
 On this family, the join removes crossings on the real router. The roadmap items JOIN-SHADOW and LEVEL-CROSSINGS use this family as a test.
+
+### The shadows of the join
+
+The join tests the sight from a corner to each corner of another part, nearest first. In a maze, a wall stops almost each test.
+Each box that stops a test also gives a shadow. A shadow is the range of directions from the corner to the box, with the chord between the two outer corners of the box. A corner behind the chord has no sight, so it gets no test.
+The boxes nearer than the next corner merge into one list of intervals. When the list closes the circle, the corner is done.
+
+The class `Shadows` (`packages/core/src/shadows.ts`) has the proof of the slack. A property test compares it with the sight test of each box, on 90 made-up boards and 2 mazes, with 0 errors in each direction.
+The shadows change no link, so the routes and the levels keep their bytes.
+
+| Boards | Count | Sight tests of the join before | Sight tests with the shadows | Sight work of `sections-tree` before | With the shadows |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `maze`, largest | 6 | 508 860 | 6398 | 24 963 251 | 13 146 403 |
+| `walled-level`, default | 20 | 6625 | 228 | 4 865 631 | 4 814 226 |
+| `walled-level`, largest | 4 | 70 276 | 644 | 24 190 924 | 23 049 888 |
+| `screen-v3`, each fifth board | 30 | 752 | 146 | 5 934 499 | 5 925 709 |
+
+With the shadows, `levelJoinWork: JOIN_WORK` adds 0.06 % of the sight work on the largest `maze` boards and 0.02 % on the largest `walled-level` boards. On the default `maze` boards, it adds 0.2 %. A test holds the limit of 1 %.
+It changes no level of the 150 boards of `screen-v3`. These counts are deterministic.
+
+The time comes from [a run of the workflow `Join cost`](https://github.com/metrograph-labs/highways/actions/runs/50962496969) on 2026-12-22, with `sections-tree` and the join of the routes in both arms. A ratio above 1 is a slower route with `levelJoinWork: JOIN_WORK`. The A/A band is 0.980 to 1.021.
+
+| Boards | Time with the join of the levels, against no join of the levels |
+| --- | ---: |
+| `screen-v3` | 1.006 |
+| `maze`, default | 1.018 |
+| `maze`, default, 6 seeds that no result chose | 1.023 |
+| `maze`, twice the default | 1.008 |
+| `maze`, 4 times the default | 1.000 |
+| `maze`, largest | 0.998 |
+| `walled-level`, default | 1.031 |
+| `walled-level`, largest | 1.022 |
+
+Three groups are above the band: the two groups of `walled-level` and the unpicked `maze` boards. So the cost is small, but it is not zero, and the default of `levelJoinWork` stays 0.
 
 ## Sources
 

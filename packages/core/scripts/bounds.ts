@@ -105,7 +105,7 @@ export function checkClaims(cells: readonly BoundsCell[]): Claim[] {
 
 /**
  * This function counts the runs of `exact-v1` where the gap closed of the screen and the gap closed of the bounds agree.
- * At a proven optimum, the interval has a width of 0, and its value at the cap of the run is the value of the screen.
+ * At a proven optimum, the interval has a width of 0. Its value at the cap of the run is the value of the screen.
  */
 export function agreement(records: readonly OracleRecord[], optima: readonly ExactOptimum[]): { readonly runs: number; readonly agree: number } {
   const runs = boundsRuns(records);

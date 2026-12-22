@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { absoluteLinks, ageText, compareReads, coverageView, keptRows, keylessTies, linkHtml, parseSnapshot, QUEUE_TOP, readCore, queueView, recordAge, shippedRows, SHIPPED_COUNT, splitVerdicts, stageCounts, stampSnapshots } from "./results-data.ts";
+import { absoluteLinks, ageText, baseWaysText, compareReads, coverageView, keptRows, keylessTies, linkHtml, parseSnapshot, QUEUE_TOP, rangeText, readCore, queueView, recordAge, shippedRows, SHIPPED_COUNT, splitVerdicts, stageCounts, stampFault, stampSnapshots, stampText } from "./results-data.ts";
 import type { VerdictTable } from "./results-data.ts";
 import { buildInfo, dataLineHtml, ideaRecords, readResults, snapshotFiles } from "./results-files.ts";
 
@@ -93,6 +93,26 @@ describe("results data", () => {
     expect(out[1]).toMatchObject({ status: "differ", diffs: [{ key: "a R1 route.crossings", fields: ["label"] }] });
   });
 
+  it("lets a stamped snapshot land only when no other line differs", () => {
+    const text = `{\n  "set": "s",\n  "step": "router",\n  "base": "shared",\n  "level": 0.05,\n  "run": 1,\n  "commit": "c",\n  "date": "2026-11-05",\n  "core": "0.9.2",\n  "rows": [\n    ${JSON.stringify(ROW)}\n  ]\n}\n`;
+    const read = (run: number) => ({ core: "0.16.0", run, commit: "f", date: "2026-11-08" });
+    const stamped = stampText(text, parseSnapshot(text), read(9));
+    expect(stampFault(text, stamped)).toBeUndefined();
+    expect(stampFault(stamped, stamped)).toBeUndefined();
+    expect(stampFault(text, text)).toBe("it has no stamp");
+    expect(stampFault(text, stamped.replace('"mean":-2', '"mean":-3'))).toMatch(/not the stamp differs/);
+    expect(stampFault(stampText(text, parseSnapshot(text), read(10)), stamped)).toMatch(/later run 10/);
+  });
+
+  it("finds that the stamp of each committed snapshot leaves its rows as they are", () => {
+    for (const { name, text } of snapshotFiles(root)) {
+      const s = parseSnapshot(text, name);
+      const next = stampText(text, s, { core: "99.0.0", run: Number.MAX_SAFE_INTEGER, commit: "f", date: "2099-01-01" });
+      expect(stampFault(text, next), name).toBeUndefined();
+      expect(parseSnapshot(next).rows, name).toEqual(s.rows);
+    }
+  });
+
   it("counts the stages in the sequence of the page", () => {
     expect(stageCounts([{ stage: "cataloged" }, { stage: "kept" }, { stage: "cataloged" }] as never)).toEqual([
       { stage: "kept", count: 1 },
@@ -161,6 +181,16 @@ describe("the committed files of the results page", () => {
     expect(t.keyless).toHaveLength(12);
     const r1 = t.strategies.find((s) => s.name === "corners")!.cells.find((c) => c.guard === "R1")!;
     expect(r1).toMatchObject({ label: "worse", against: 0, of: 15, ties: 12, tiedByCause: 4 });
+  });
+
+  it("states the shared ways of the base of each snapshot, and `shared` has none on the families with no key", () => {
+    const { tables } = readResults(root);
+    for (const t of tables) {
+      expect(Object.keys(t.baseWays!.families).sort(), `${t.set} ${t.step}`).toEqual([...t.families].sort());
+      if (t.keyless !== undefined) expect(t.families.filter((f) => t.baseWays!.families[f] === 0), `${t.set} ${t.step}`).toEqual(t.keyless);
+    }
+    expect(baseWaysText(tables.find((t) => t.set === "screen-v3" && t.step === "router")!.baseWays)).toBe("The base has 2039 shared ways, on 24 of 150 boards. It has none on 12 of 15 families.");
+    expect(baseWaysText(undefined)).toBe("");
   });
 
   it("states on the page the counts of the list of the moved labels, and the list holds the labels of the snapshots", () => {
@@ -249,6 +279,13 @@ describe("the committed files of the results page", () => {
       const rows = data.measures.filter((m) => m.id === id && m.definition !== "");
       expect(rows.length, id).toBeGreaterThan(0);
     }
+  });
+
+  it("writes the range of each measure as text (MEASURE-RANGES)", () => {
+    expect([rangeText(0, 1), rangeText(1, Infinity), rangeText(-Infinity, 0), rangeText(-Infinity, Infinity), rangeText(-0.5, 1)]).toEqual(["0 to 1", "1 or more", "0 or less", "any value", "-0.5 to 1"]);
+    const rows = readResults(root).measures;
+    expect(rows.every((m) => m.range !== "")).toBe(true);
+    expect(rows.find((m) => m.name === "route.crossings")?.range).toBe("0 or more");
   });
 
   it("shows the top of the idea queue and the count of each status", () => {

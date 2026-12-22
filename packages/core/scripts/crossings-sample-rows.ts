@@ -1,19 +1,19 @@
 /**
- * This module makes the rows of the record `crossings-sample/1` (CROSSINGS-SAMPLE).
- * Above 20 000 segments, `route.crossings` reads a sample of 2 000 segments. So a ratio can compare an estimate with a full count.
- * Each row reads one estimate of the benchmark against the full count of the same segments.
+ * This module makes the rows of the record `crossings-sample/2` (CROSSINGS-SAMPLE).
+ * Above 20 000 segments, `route.crossings` was an estimate from a sample of 2 000 segments in the first record. The sample stays only past the budget of `readCrossings`.
+ * Each row reads one estimate of the benchmark of that time against the full count of the same segments.
  */
 import { deriveSeed, fnv1a32 } from "@mark1russell7/rigor-generators";
-import { countCrossings } from "../src/bench/quality.ts";
+import { countCrossings, readCrossings } from "../src/bench/quality.ts";
 import { drawnSegments } from "../src/bench/measures/routes.ts";
 import { SCREEN_SETS } from "../src/bench/screen/set.ts";
 import { FIXTURES, makeFixture } from "../src/fixtures.ts";
 import { ROUTERS } from "../src/routers/index.ts";
 
-export const SCHEMA = "crossings-sample/1";
+export const SCHEMA = "crossings-sample/2";
 export const REGENERATE = "node packages/core/scripts/crossings-sample.ts packages/core/scripts/data/crossings-sample/record.json";
 
-/** The limit of the full count of `countCrossings`, in segments. */
+/** The largest set of segments that always gets a full count. The rows read the sample above it, also where the default of `countCrossings` is a full count. */
 export const SAMPLE_LIMIT = 20_000;
 
 /** The names of the draws of the sample. */
@@ -27,17 +27,20 @@ export const CELLS: readonly { readonly board: string; readonly router: string }
   { board: "large-clustered", router: "plugs" },
 ];
 
+/** The seeds that read the coverage of the interval. */
+export const INTERVAL_SEEDS = 40;
+
 /** One row of the record. */
 export interface SampleRow {
   readonly board: string;
   readonly router: string;
   readonly nodes: number;
   readonly edges: number;
-  /** The drawn segments. Above `SAMPLE_LIMIT`, the measure reads a sample. */
+  /** The drawn segments. Each row is above `SAMPLE_LIMIT`. */
   readonly segments: number;
   /** The count of each crossing of the drawn segments. */
   readonly full: number;
-  /** The estimate of the measure, as the benchmark reads it. */
+  /** The estimate from the sample with the default seed. */
   readonly estimate: number;
   /** The absolute difference of the estimate and the full count, over the full count. */
   readonly error: number;
@@ -48,6 +51,10 @@ export interface SampleRow {
   readonly high: number;
   /** The largest error of a draw. */
   readonly worstDraw: number;
+  /** The 95% interval of the sample with the default seed. */
+  readonly interval: readonly [low: number, high: number];
+  /** The number of the seeds from 1 to `INTERVAL_SEEDS` whose interval holds the full count. */
+  readonly held: number;
 }
 
 /** This function rounds a value, so the record reads the same on each machine. */
@@ -59,8 +66,10 @@ export function sampleRow(cell: (typeof CELLS)[number]): SampleRow {
   const router = ROUTERS.find((r) => r.name === cell.router)!;
   const segments = drawnSegments(router.route(graph).routes);
   const [full] = countCrossings(segments, { limit: Infinity });
-  const [estimate] = countCrossings(segments);
-  const draws = DRAWS.map((name) => countCrossings(segments, { seed: deriveSeed(fnv1a32(`${cell.board}/${cell.router}`), name) })[0]);
+  const [estimate] = countCrossings(segments, { limit: SAMPLE_LIMIT });
+  const draws = DRAWS.map((name) => countCrossings(segments, { limit: SAMPLE_LIMIT, seed: deriveSeed(fnv1a32(`${cell.board}/${cell.router}`), name) })[0]);
+  const own = readCrossings(segments, { limit: SAMPLE_LIMIT });
+  const seeds = Array.from({ length: INTERVAL_SEEDS }, (_, k) => readCrossings(segments, { limit: SAMPLE_LIMIT, seed: k + 1 }));
   return {
     board: cell.board,
     router: cell.router,
@@ -74,10 +83,12 @@ export function sampleRow(cell: (typeof CELLS)[number]): SampleRow {
     low: Math.min(...draws),
     high: Math.max(...draws),
     worstDraw: round(Math.max(...draws.map((d) => Math.abs(d - full) / full))),
+    interval: [own.low, own.high],
+    held: seeds.filter((s) => s.low <= full && full <= s.high).length,
   };
 }
 
-/** One row for each screen set: the largest board, and the segments that one route needs to reach the limit. */
+/** One row for each screen set: the largest board, and the segments that take one route to the limit. */
 export interface SetRow {
   readonly set: string;
   readonly boards: number;

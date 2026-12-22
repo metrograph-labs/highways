@@ -3,8 +3,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { siteKpi, siteStamps } from "@mark1russell7/site-pages/vite";
 import { defineConfig, type Plugin } from "vite";
+import { boundOf } from "./src/atlas-bounds.ts";
 import { atlasData, type AtlasPage } from "./src/atlas-data.ts";
-import { ATLAS_FILES } from "./src/atlas-files.ts";
+import { atlasBounds, ATLAS_FILES } from "./src/atlas-files.ts";
 import { atlasHistory, liveGate, type AtlasHistory } from "./src/atlas-history.ts";
 import { ATLAS_WEEKS_FILE } from "./src/atlas-weeks.ts";
 import type { BenchMeta } from "./src/bench-label.ts";
@@ -74,7 +75,7 @@ function committedResults(): Plugin {
         this.addWatchFile(join(root, ATLAS_FILES.weeks));
         this.addWatchFile(join(root, ATLAS_FILES.text));
         const h = weeks();
-        const atlas: AtlasPage = { view: atlasData(h.weeks, info.date), text: textSections(readFileSync(join(root, ATLAS_FILES.text), "utf8")), core: info.core, sources: h.file.weeks, skipped: h.file.skipped };
+        const atlas: AtlasPage = { view: atlasData(h.weeks, info.date, boundOf(atlasBounds(root))), text: textSections(readFileSync(join(root, ATLAS_FILES.text), "utf8")), core: info.core, sources: h.file.weeks, skipped: h.file.skipped };
         return `export default ${JSON.stringify(atlas)};`;
       }
       if (id === `\0${EXPLORER_ID}`) {

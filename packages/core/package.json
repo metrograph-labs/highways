@@ -32,6 +32,7 @@
         "types": "./build/index.d.ts",
         "default": "./build/index.js"
       },
+      "./strategy-catalog.json": "./build/strategy-catalog.json",
       "./package.json": "./package.json"
     }
   },
@@ -45,6 +46,7 @@
     "profile": "node scripts/profile.ts",
     "levels": "node scripts/levels.ts",
     "screen": "node scripts/screen.ts",
+    "fingerprints": "node scripts/fingerprints.ts",
     "promotion": "node scripts/promotion.ts",
     "exact": "node scripts/exact.ts",
     "oracle": "node scripts/oracle.ts",
@@ -63,7 +65,7 @@
     "@mark1russell7/layout-contract": "^0.12.0",
     "@mark1russell7/predicates": "^0.1.0",
     "@mark1russell7/rigor-generators": "^0.2.0",
-    "@mark1russell7/rigor-statistics": "^0.2.10"
+    "@mark1russell7/rigor-statistics": "^0.2.45"
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.1.5",

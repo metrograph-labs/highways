@@ -17,7 +17,7 @@ import { measureLevelFaults, sumFaults } from "./links.ts";
 import { routePairCrossings } from "./quality.ts";
 import { checkLevels } from "./properties.ts";
 import { ambiguity, inkSaved } from "./measures/bundles.ts";
-import { bendingEnergy, curvatureVariation, curveDeviation, curveFaults, g1Defect, g2Defect } from "./measures/curves.ts";
+import { bendingEnergy, curvatureExtrema, curvatureVariation, curveDeviation, curveFaults, g1Defect, g2Defect } from "./measures/curves.ts";
 import { balance, cutShare, farLevel, groupStability, levelGrouping, modularity, treeCost } from "./measures/groups.ts";
 import { nestingFaults, orderStability, positionStability } from "./measures/levels.ts";
 import { paretoFront, type Objective } from "./measures/pareto.ts";
@@ -275,7 +275,7 @@ export function levelMeasures(graph: Graph, result: Result): Record<string, numb
 export function routeMeasures(graph: Graph, result: Result, row: BenchRow): Record<string, number> {
   const routes = result.routes;
   const m = Math.max(1, graph.edges.length);
-  const ca = crossingAngles(drawnSegments(routes));
+  const ca = crossingAngles(drawnSegments(routes), { routes });
   const turn = totalTurn(routes);
   const detour = detourSpread(routes);
   const plugs = plugSpacing(graph, routes);
@@ -286,6 +286,8 @@ export function routeMeasures(graph: Graph, result: Result, row: BenchRow): Reco
     "R1.crossings": row.quality.crossings,
     "R1.perEdge": row.quality.crossings / m,
     "R1.estimated": row.quality.crossingsEstimated ? 1 : 0,
+    "R1.low": row.quality.crossingsLow ?? row.quality.crossings,
+    "R1.high": row.quality.crossingsHigh ?? row.quality.crossings,
     "R1.pairs": pairs.pairs,
     "R1.pairsEstimated": pairs.estimated ? 1 : 0,
     "R1.pairsLow": pairs.low,
@@ -301,9 +303,12 @@ export function routeMeasures(graph: Graph, result: Result, row: BenchRow): Reco
     "R5.median": detour.median,
     "R5.q95": detour.q95,
     "R5.mean": detour.mean,
+    "R5.length": routes.reduce((sum, r) => sum + polylineLength(r.points), 0),
     "R6.worstDetour": row.faults.worstDetour,
-    "R7.backtrack": row.faults.backtrack / m,
+    "R7.backtrack": row.faults.backtrack / Math.max(m, row.faults.links),
     "R9.through": row.faults.through,
+    "R8.clearance": row.quality.clearance,
+    "R8.tight": row.quality.tight,
     "R13.outside": row.faults.outside,
     "R11.min": plugs.min,
     "R11.q05": plugs.q05,
@@ -386,6 +391,7 @@ export function curveRuns(graph: Graph, result: Result, curves: readonly Strateg
     const g2: number[] = [];
     const energy: number[] = [];
     const variation: number[] = [];
+    const extrema: number[] = [];
     const deviation: number[] = [];
     const rules = { "curve-clear": 0, "curve-ends": 0, "curve-g1": 0, "curve-simple": 0 };
     let length = 0;
@@ -396,6 +402,7 @@ export function curveRuns(graph: Graph, result: Result, curves: readonly Strateg
       g2.push(g2Defect(segments, u));
       energy.push(bendingEnergy(s, 0.25));
       variation.push(curvatureVariation(s, 0.25));
+      extrema.push(curvatureExtrema(s, 0.25));
       deviation.push(curveDeviation(s, r.points, u / 4) / u);
       length += polylineLength(s);
       const normals = options.normals.has(curve.name) || curve.curveRules?.normals === true;
@@ -422,6 +429,8 @@ export function curveRuns(graph: Graph, result: Result, curves: readonly Strateg
       "C3.q95": quantile(energy, 0.95) || 0,
       "C4.median": quantile(variation, 0.5) || 0,
       "C4.q95": quantile(variation, 0.95) || 0,
+      "C11.mean": extrema.reduce((m, x) => m + x, 0) / n,
+      "C11.max": extrema.reduce((m, x) => Math.max(m, x), 0),
       "C8.median": quantile(deviation, 0.5) || 0,
       "C8.max": deviation.reduce((m, x) => Math.max(m, x), 0),
       "C6.length": ink > 0 ? length / ink : 1,
@@ -585,7 +594,7 @@ export function runSuite(options: SuiteOptions = {}): { report: SuiteReport; ben
           strategy: strategy.name,
           nodes: row.nodes,
           edges: row.edges,
-          violations: row.violations + (row.deterministic ? 0 : 1),
+          violations: row.violations + (row.deterministic === false ? 1 : 0),
           ms,
           measureMs,
           extraMs,
@@ -624,7 +633,7 @@ export function runSuite(options: SuiteOptions = {}): { report: SuiteReport; ben
           strategy: strategy.name,
           nodes: row.nodes,
           edges: row.edges,
-          violations: row.violations + (row.deterministic ? 0 : 1),
+          violations: row.violations + (row.deterministic === false ? 1 : 0),
           ms,
           measureMs,
           extraMs,

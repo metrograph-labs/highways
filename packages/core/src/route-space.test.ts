@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
-import { canonicalConfig, checkConfig, checkSpace, configId } from "@mark1russell7/layout-contract";
+import { SHAPE_KIND_IDS, canonicalConfig, checkConfig, checkSpace, configId, enumerateSpace, spaceShapeKinds, spaceSize, type StrategySpace } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
+import { exactBoard } from "./bench/screen/exact-set.ts";
+import { sharedWaysAll } from "./highways/shared-ways-all/index.ts";
 import { CASES } from "./cases.ts";
 import { FIXTURES, makeFixture } from "./fixtures.ts";
 import { gateStrategy } from "./highways/gates/model.ts";
@@ -8,8 +10,11 @@ import { stretchGate } from "./highways/gates/stretch/index.ts";
 import { highwayRouterStrategy } from "./highways/router.ts";
 import { sharedStretchStrategy } from "./lane-orders/stretch/router.ts";
 import type { Graph, Result } from "./model.ts";
+import { PORTFOLIO_CAPS, PORTFOLIO_RULES } from "./portfolio/bands.ts";
+import { portfolioStrategy, routePortfolio } from "./portfolio/router.ts";
 import { ROUTE_SPACE_LEFT_OUT, ROUTE_SPACE_MISFITS, routeConfig, routeSpace } from "./route-space.ts";
-import { ROUTERS } from "./routers/index.ts";
+import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ROUTERS, rulesStrategy, springsStrategy, tightStrategy } from "./routers/index.ts";
+import { seamsStrategy } from "./routers/seams/index.ts";
 import { laneRoutes, runKey, segmentsOf } from "./segments.ts";
 import { highwayStrategies } from "./strategies/builtins.ts";
 import { asRouter, type Strategy } from "./strategies/model.ts";
@@ -18,11 +23,16 @@ import { asRouter, type Strategy } from "./strategies/model.ts";
 
 const named = routeSpace.named!;
 
-/** The router table of today: the routers of `ROUTERS`, then each highway strategy through `follow`, then the opt-in router `shared-stretch`. */
+/** The router table of today: the routers of `ROUTERS`, then each highway strategy through `follow`, then the opt-in routers with `portfolio`, and the control `shared-ways-all`. */
 const TABLE: ReadonlyMap<string, (graph: Graph) => Result> = new Map([
   ...ROUTERS.map((r) => [r.name, (g: Graph) => r.route(g)] as const),
   ...Object.values(highwayStrategies).map((s) => [s.name, (g: Graph) => asRouter(highwayRouterStrategy(s as Strategy<"highway", object>)).route(g)] as const),
   [sharedStretchStrategy.name, (g: Graph) => asRouter(sharedStretchStrategy).route(g)] as const,
+  [portfolioStrategy.name, (g: Graph) => asRouter(portfolioStrategy).route(g)] as const,
+  ...[adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, rulesStrategy, springsStrategy, tightStrategy, seamsStrategy].map(
+    (s) => [s.name, (g: Graph) => asRouter(s as Strategy<"router", object>).route(g)] as const,
+  ),
+  [sharedWaysAll.name, (g: Graph) => asRouter(highwayRouterStrategy(sharedWaysAll)).route(g)] as const,
 ]);
 
 const graphs: readonly (readonly [string, () => Graph])[] = [
@@ -39,14 +49,14 @@ function digest(result: Result): string {
 }
 
 describe("routeSpace (STAGE-DATA)", () => {
-  it("is a good space with 7 stages, and checkConfig accepts each named point", () => {
+  it("is a good space with 8 stages, and checkConfig accepts each named point", () => {
     expect(checkSpace(routeSpace)).toEqual([]);
     expect(Object.isFrozen(routeSpace)).toBe(true);
-    expect(routeSpace.stages.map((s) => s.name)).toEqual(["grouping", "plugs", "routing", "gate", "lane-order", "smoothing", "levels"]);
+    expect(routeSpace.stages.map((s) => s.name)).toEqual(["grouping", "plugs", "routing", "gate", "lane-order", "smoothing", "levels", "combine"]);
     for (const [name, config] of Object.entries(named)) expect(checkConfig(routeSpace, config), name).toEqual([]);
   });
 
-  it("has each row of the router table as a named point or a misfit, and no portfolio", () => {
+  it("has each row of the router table as a named point or a misfit, and no portfolio in the stage `routing`", () => {
     const rows = [...TABLE.keys()];
     expect(rows.filter((r) => !(r in named) && !(r in ROUTE_SPACE_MISFITS))).toEqual([]);
     expect(Object.keys(named).filter((n) => !TABLE.has(n))).toEqual([]);
@@ -77,8 +87,58 @@ describe("routeSpace (STAGE-DATA)", () => {
     expect(digest(routeConfig(CASES[0]!.make(), gated))).toBe(digest(asRouter(highwayRouterStrategy(gateStrategy(highwayStrategies["shared-ways"], stretchGate))).route(CASES[0]!.make())));
   });
 
+  // SHAPE-SUPPORTS: each router reads a node as its box.
+  it("declares that each option supports only boxes", () => {
+    for (const stage of routeSpace.stages) for (const o of stage.options) expect(o.supports, `${stage.name}/${o.id}`).toEqual({ shape: ["rect"] });
+    expect(checkSpace(routeSpace, { kinds: SHAPE_KIND_IDS })).toEqual([]);
+    expect(spaceShapeKinds(routeSpace, { kinds: SHAPE_KIND_IDS })).toEqual(["rect"]);
+  });
+
+  it("draws the same configs for boxes as with no shape, and none for circles", () => {
+    const draw = { mode: "sample", n: 40, seed: 7, draw: "walk" } as const;
+    expect(enumerateSpace(routeSpace, { ...draw, shapes: ["rect"] })).toEqual(enumerateSpace(routeSpace, draw));
+    expect(spaceSize(routeSpace, { levels: 1, shapes: ["rect"] })).toEqual(spaceSize(routeSpace, { levels: 1 }));
+    expect(() => enumerateSpace(routeSpace, { ...draw, shapes: ["circle"] })).toThrow(RangeError);
+  });
+
   it("lists the options that the space does not hold, with a reason", () => {
-    expect(Object.keys(ROUTE_SPACE_LEFT_OUT).sort()).toEqual(["keys.key", "keys.split", "soft-keys.attributes"]);
+    expect(Object.keys(ROUTE_SPACE_LEFT_OUT).sort()).toEqual(["corners.trueShapes", "keys.key", "keys.split", "portfolio.budgetMs", "portfolio.hashes", "portfolio.k", "portfolio.maxMembers", "sections.hubTest", "soft-keys.attributes"]);
+  });
+
+  it("routes the point `portfolio` with each rule and each cap as the portfolio router", { timeout: 120_000 }, () => {
+    // The 6 pairs of a rule and a cap give 6 different outputs on this board.
+    const make = (): Graph => exactBoard("hubs", 18, 1);
+    const ids = new Set<string>();
+    const digests = new Set<string>();
+    for (const rule of PORTFOLIO_RULES) {
+      for (const cap of PORTFOLIO_CAPS) {
+        const config = { space: "highways", stages: { combine: { option: "portfolio", params: { rule, cap }, members: [] } } };
+        expect(checkConfig(routeSpace, config)).toEqual([]);
+        const own = digest(routeConfig(make(), config));
+        expect(own).toBe(digest(routePortfolio(make(), { rule, cap }).result));
+        digests.add(own);
+        ids.add(configId(routeSpace, config));
+      }
+    }
+    expect(ids.size).toBe(PORTFOLIO_RULES.length * PORTFOLIO_CAPS.length);
+    // Each pair has its own routes, so a decoder that drops a param fails here.
+    expect(digests.size).toBe(PORTFOLIO_RULES.length * PORTFOLIO_CAPS.length);
+  });
+
+  it("refuses a portfolio with a list of members, or with another stage", () => {
+    const refused = (stages: Record<string, unknown>): string[] => checkConfig(routeSpace, { space: "highways", stages } as never).map((b) => b.claim);
+    const combine = { option: "portfolio", members: [] };
+    expect(refused({ combine: { option: "portfolio", members: [named["shared"]!] } })).toContain("members");
+    expect(refused({ combine, routing: { option: "shared" } })).toContain("meta");
+    expect(refused({ combine: { ...combine, params: { cap: 1.3 } } })).toContain("param");
+  });
+
+  it("keeps the id of each config of version 1 of the space, and the default sample has no portfolio", () => {
+    const before: StrategySpace = { ...routeSpace, version: "1", stages: routeSpace.stages.filter((s) => s.name !== "combine"), named: Object.fromEntries(Object.entries(named).filter(([n]) => n !== "portfolio")) };
+    for (const [name, config] of Object.entries(before.named!)) expect(configId(routeSpace, config), name).toBe(configId(before, config));
+    const drawn = [...enumerateSpace(routeSpace, { mode: "sample", n: 40, seed: 1, draw: "walk" })];
+    expect(drawn).toHaveLength(40);
+    expect(drawn.filter((c) => c.stages["combine"] != null)).toEqual([]);
   });
 
   it("gives the route hash of the router of today for each named point and each board", { timeout: 600_000 }, () => {

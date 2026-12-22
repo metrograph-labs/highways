@@ -1,12 +1,15 @@
-import { sharedWaysAll } from "../bench/screen/gap.ts";
+import { sharedWaysAll } from "../highways/shared-ways-all/index.ts";
 import { sharedStretchStrategy } from "../lane-orders/stretch/router.ts";
 import { portfolioStrategy } from "../portfolio/router.ts";
-import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, springsStrategy, tightStrategy } from "../routers/index.ts";
+import { adamStrategy, angleCrossStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ripUpStrategy, rulesStrategy, springsStrategy, tightStrategy } from "../routers/index.ts";
+import { imageStrategy } from "../routers/image/index.ts";
 import { oneTrunkStrategy } from "../routers/one-trunk/index.ts";
+import { borderWalkStrategy } from "../routers/border-walk/index.ts";
 import { perimeterStrategy } from "../routers/perimeter/index.ts";
 import { seamsStrategy } from "../routers/seams/index.ts";
 import { STRATEGIES } from "./builtins.ts";
 import { findStrategy, register, STEPS, type AnyStrategy, type Registry, type Step } from "./model.ts";
+import { CATALOG_OPERATORS } from "./unscreened.ts";
 
 /**
  * The opt-in strategies, in the order of their names. Each one is a router with its own recorded numbers, and no default uses it.
@@ -21,6 +24,7 @@ export const OPT_IN_STRATEGIES: readonly AnyStrategy[] = [
   portfolioStrategy,
   repelStrategy,
   rerouteStrategy,
+  rulesStrategy,
   sharedStretchStrategy,
   springsStrategy,
   tightStrategy,
@@ -30,10 +34,10 @@ export const OPT_IN_STRATEGIES: readonly AnyStrategy[] = [
 export const ALL_STRATEGIES: Registry = register(STRATEGIES, ...OPT_IN_STRATEGIES);
 
 /** The baselines and the controls: a screen or a benchmark compares a strategy with them, and no chooser offers them. */
-export const BASELINE_STRATEGIES: readonly AnyStrategy[] = [sharedWaysAll, oneTrunkStrategy, perimeterStrategy];
+export const BASELINE_STRATEGIES: readonly AnyStrategy[] = [sharedWaysAll, oneTrunkStrategy, perimeterStrategy, borderWalkStrategy];
 
 /** The opt-in strategies with no recorded numbers. Each one moves to `OPT_IN_STRATEGIES`, with its note on the compare page, after its screen. */
-export const UNSCREENED_STRATEGIES: readonly AnyStrategy[] = [seamsStrategy];
+export const UNSCREENED_STRATEGIES: readonly AnyStrategy[] = [imageStrategy, ripUpStrategy, angleCrossStrategy, seamsStrategy, ...CATALOG_OPERATORS];
 
 /** The registry of each strategy that has a key: `ALL_STRATEGIES`, `BASELINE_STRATEGIES` and `UNSCREENED_STRATEGIES`. A test holds that no strategy of the source is outside it. */
 export const KEYED_STRATEGIES: Registry = register(ALL_STRATEGIES, ...BASELINE_STRATEGIES, ...UNSCREENED_STRATEGIES);

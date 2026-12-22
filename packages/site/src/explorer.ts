@@ -47,4 +47,4 @@ mountExplorer($("explorer"), data.record, first === undefined ? {} : { initial: 
 $("sources").innerHTML =
   data.others.length === 0
     ? `The folder <code>${SWEEP_DIR}</code> has 1 record.`
-    : `The folder <code>${SWEEP_DIR}</code> also has ${data.others.map(fileLink).join(", ")}. The page shows the newest record.`;
+    : `The folder <code>${SWEEP_DIR}</code> also has ${data.others.map(fileLink).join(", ")}. The page shows the newest record that is small enough for a page.`;

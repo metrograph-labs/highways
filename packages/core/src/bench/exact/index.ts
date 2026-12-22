@@ -4,6 +4,7 @@ import type { HighwayPlan } from "../../highways/model.ts";
 import type { Edge, Graph, Route } from "../../model.ts";
 import { byCollection } from "../../routers/trunks.ts";
 import { WayFinder, type WayOptions } from "../../ways.ts";
+import { PairSearch } from "./pair-search.ts";
 
 /** The edges that can share a link: all the edges, or only the edges of one collection, as with the rule `byCollection`. */
 export type ExactRule = "all" | "collection";
@@ -219,101 +220,6 @@ export function exactModel(graph: Graph, o: Readonly<ExactOptions>): ExactModel 
   return { lp, columns: binaries.length, rows: rows.length, edges: arcsOf.length, lengths, decode };
 }
 
-/** A binary heap of node indexes by a key, smallest first. A node can be in the heap more than one time. The search skips an old entry. */
-class NodeHeap {
-  #key: Float64Array = new Float64Array(64);
-  #node: Int32Array = new Int32Array(64);
-  size = 0;
-
-  push(key: number, node: number): void {
-    if (this.size === this.#key.length) {
-      const k = new Float64Array(2 * this.size);
-      k.set(this.#key);
-      this.#key = k;
-      const n = new Int32Array(2 * this.size);
-      n.set(this.#node);
-      this.#node = n;
-    }
-    const keys = this.#key;
-    const nodes = this.#node;
-    let i = this.size++;
-    while (i > 0) {
-      const up = (i - 1) >> 1;
-      if (keys[up]! <= key) break;
-      keys[i] = keys[up]!;
-      nodes[i] = nodes[up]!;
-      i = up;
-    }
-    keys[i] = key;
-    nodes[i] = node;
-  }
-
-  /** This method removes the node with the smallest key, and gives it. */
-  pop(): number {
-    const keys = this.#key;
-    const nodes = this.#node;
-    const top = nodes[0]!;
-    const n = --this.size;
-    const key = keys[n]!;
-    const node = nodes[n]!;
-    let i = 0;
-    for (;;) {
-      let c = 2 * i + 1;
-      if (c >= n) break;
-      if (c + 1 < n && keys[c + 1]! < keys[c]!) c++;
-      if (keys[c]! >= key) break;
-      keys[i] = keys[c]!;
-      nodes[i] = nodes[c]!;
-      i = c;
-    }
-    keys[i] = key;
-    nodes[i] = node;
-    return top;
-  }
-}
-
-/**
- * This function gives the shortest distance from `start` to each node of `targets` (A*). The search stops when it has each target.
- * The guide is the straight distance to the nearest target. Each link is a straight line, so the guide is not above the true distance at any time.
- * Thus the distances are the distances of Dijkstra. Only the order of the search changes.
- * A target that the search cannot reach gets `Infinity`.
- */
-function distancesTo(points: readonly Point[], adj: readonly (readonly { to: number; len: number }[])[], start: number, targets: readonly number[]): Map<number, number> {
-  const d = new Float64Array(adj.length).fill(Infinity);
-  const done = new Uint8Array(adj.length);
-  const goal = new Set(targets);
-  const ends = targets.map((t) => points[t]!);
-  // A node can go in the heap more than one time. Each node gets its guide one time (ROUTE-SCALE), so a search to many targets stays fast.
-  const guides = new Float64Array(adj.length).fill(-1);
-  const guide = (v: number): number => {
-    if (guides[v]! >= 0) return guides[v]!;
-    let h = Infinity;
-    for (const t of ends) h = Math.min(h, dist(points[v]!, t));
-    guides[v] = h;
-    return h;
-  };
-  const heap = new NodeHeap();
-  d[start] = 0;
-  heap.push(guide(start), start);
-  let left = goal.size;
-  while (heap.size > 0 && left > 0) {
-    const u = heap.pop();
-    if (done[u]) continue;
-    done[u] = 1;
-    if (goal.has(u)) left--;
-    for (const { to, len } of adj[u]!) {
-      const nd = d[u]! + len;
-      if (nd < d[to]!) {
-        d[to] = nd;
-        // A rounding error can make the guide a little too large. Then a node opens again, so its distance stays the least.
-        done[to] = 0;
-        heap.push(nd + guide(to), to);
-      }
-    }
-  }
-  return new Map(targets.map((t) => [t, d[t]!]));
-}
-
 /**
  * This function gives the shortest distance in the network between the two end points of each edge, by the pair `a,b` of the end points.
  * The distance does not depend on the direction, so one search serves each edge between the same two points.
@@ -338,14 +244,17 @@ function pairDistances(network: ExactNetwork): Map<string, number> {
   }
   const out = new Map<string, number>();
   const order = [...partners.keys()].sort((u, v) => partners.get(v)!.size - partners.get(u)!.size || u - v);
+  // Each search serves one open pair or more, so the open pairs limit the number of searches.
+  const search = new PairSearch(network.points, network.links, { searches: Math.min(order.length, open.size) });
   for (const u of order) {
     const targets = [...partners.get(u)!].filter((v) => open.has(pairKey(u, v)));
     if (targets.length === 0) continue;
-    for (const [v, len] of distancesTo(network.points, network.adj, u, targets)) {
+    const found = search.distances(u, targets);
+    targets.forEach((v, i) => {
       const k = pairKey(u, v);
-      out.set(k, len);
+      out.set(k, found[i]!);
       open.delete(k);
-    }
+    });
   }
   return out;
 }
@@ -370,7 +279,7 @@ function stretchesOf(network: ExactNetwork, best: (e: ExactNetwork["ends"][numbe
  * This function gives the stretch of each route as the exact model counts it, by the edge id.
  * The stretch of a route is its length without its two plug ends, divided by the shortest way in the network of the model.
  * The function builds the network one time. The result function then measures each list of routes of the graph, so a portfolio pays for the network once.
- * The first call finds the shortest ways with one A* search for each end point with edges (PORTFOLIO-SPEED). The later calls use them again.
+ * The first call finds the shortest ways with one A* search for each end point with edges (`PairSearch`). The later calls use them again.
  * An edge without a route or without a way in the network has no value.
  */
 export function exactStretches(graph: Graph, o: Readonly<WayOptions> = {}): (routes: readonly Route[]) => Map<string, number> {

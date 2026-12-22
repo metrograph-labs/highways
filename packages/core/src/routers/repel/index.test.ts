@@ -4,7 +4,7 @@ import { pointSegmentDistance } from "../../geom.ts";
 import { clustered, hub } from "../../highways/fixtures.test-util.ts";
 import type { Graph } from "../../model.ts";
 import { checkOptions } from "../../strategies/options.ts";
-import { resample, simplify } from "../physics.ts";
+import { resample, sideOfLine, simplify } from "../physics.ts";
 import { REPEL_DEFAULTS, REPEL_SCHEMA, repelStrategy } from "./index.ts";
 
 /** Two nodes with a third node on the straight line between them. The center of the third node is below the line. */
@@ -51,6 +51,17 @@ describe("the helpers of the forces (PHYSICAL)", () => {
   it("resamples a polyline to legs of equal length, with the same ends", () => {
     const p = resample([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }], 4);
     expect(p).toEqual([{ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 5 }, { x: 10, y: 10 }]);
+  });
+
+  it("gives the exact side of a point against a line", () => {
+    const at = (x: number, y: number) => ({ x, y });
+    // The float cross product of this point is 0, and the point is not on the line.
+    const [a, b, p] = [at(12, 12), at(24, 24), at(0.5, 0.5 + 2 ** -53)];
+    expect((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)).toBe(0);
+    expect(sideOfLine(a, b, p)).toBe(1);
+    expect(sideOfLine(b, a, p)).toBe(-1);
+    expect(sideOfLine(a, b, at(0.5, 0.5))).toBe(0);
+    expect(sideOfLine(a, b, at(Number.NaN, 1))).toBe(0);
   });
 
   it("removes the points near the line of their neighbors", () => {

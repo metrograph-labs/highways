@@ -19,10 +19,42 @@ No person writes the weekly record. The build of the site derives each week afte
 - The leader is the strategy with the greatest family mean among the rows with the sign 1. An equal mean goes to the name that comes first in text order.
 - When no row has the sign 1, the base is the leader.
 - The runner-up is the next entry in that order. After a single win, the base is the runner-up. When the base leads, the runner-up is the strategy with the greatest mean.
-- A region is `solved` when one leader holds it for 28 days or more. Else it is `held`.
+- A region is `solved` when one leader holds it for 28 days or more, or when its leader is at the proven bound. Else it is `held`.
 - The days count from the first record of the latest unbroken run with the same leader, to the latest record.
 - A region that is not in a record starts a new run after that record.
-- The rule of the proven lower bound is a later slice. Each region tells "no bound yet".
+
+## The proven bounds
+
+The file `bounds.json` holds a bound for each region. No routing of the same boards can pass it. The format is `atlas-bounds/1`.
+
+- Each row has `set`, `step`, `base`, `guard`, `measure`, `family`, `n`, `mean` and `bound`. `mean` is the mean of the base of the step over the `n` boards of the family.
+- A weekly record keeps only the difference of the leader against the base. So the mean of the leader is `mean` of the row, plus or minus that difference.
+- The gap is the distance from the mean of the leader to the bound. The leader is at the bound when `compareMeasure` calls the two values a tie, with the minimum effect of the measure.
+- A row applies only to a region with the same base and the same count of boards. Each other region tells "no bound yet".
+
+| Guard | Bound | Proof |
+|---|---|---|
+| `R1` crossings | 0 | A count is 0 or more. |
+| `R4` mean turn | 0 | A sum of absolute angles is 0 or more. |
+| `R5` q0.95 detour | 1 | A route is not shorter than the straight line between its two ends. |
+| `R11` smallest spacing of the plugs | 1 | The measure limits the spacing of each side to 1. |
+| `B1` ink saved | 1 | The drawn ink is not below 0. |
+| `B3` q0.95 stretch | one for each board | See below. |
+| `B6` largest merge angle | 0 | A turn is 0 degrees or more. |
+
+The measure `B3` divides the length of each route by the length of the route of `corners` on the same edge. A route starts and ends on its two boxes. So its length is at least the distance between the boxes, and that distance gives a limit for each ratio. The 0.95 quantile of these limits is a limit of the quantile of the measure.
+
+- The bounds are safe, but most are not tight. A gap does not tell that a better routing exists.
+- The bound of `B1` is far from each leader. A longer route also saves more ink, so no tighter limit has a proof.
+- On the snapshots of 2026-12-19, 89 of 648 leaders are at their bound. Of these, 66 are on `R4` and `R5`, and 13 are on `B3`. There are 4 on `R11`, 4 on `B6` and 2 on `R1`.
+
+The script reads the mean of the base from the kept records of the snapshot (`docs/research/verdicts/records/`). A snapshot holds only differences against its base. So the mean and the differences must come from one run. The script routes only `corners`, for the bound of `B3`:
+
+```sh
+node packages/core/scripts/atlas-bounds.ts
+```
+
+Write the record again after a new snapshot, or after a change of `corners` or a corpus. The test `atlas-bounds.test.ts` makes one family again from the records, and it fails when the record is old. The weekly check of the snapshots finds a change of a base.
 
 ## The derived weeks
 

@@ -5,9 +5,9 @@
  * - Each run routes 2 edges of the board with the router `corners`. Run `n` of each arm on a board routes the same 2 edges, and each run routes other edges.
  * - The arm `plain` is `router.route({ ...graph, edges })`. The arm `session` is `session.route(edges)` on a session from before the timing.
  * - The arms run in one process, in turn on each board, with the order reversed in odd rounds (`measureIsolated`, MEASURE-ISOLATE).
- * - The A/A arm is a second arm `plain` with its own count of runs, so that it routes the edges of the arm `plain` in each round.
+ * - The A/A arm is a second arm `plain` with its own count of runs. Thus it routes the edges of the arm `plain` in each round.
  *
- * The record also has the time to make one session, and it compares the bytes of the results of the two arms on 8 sets of edges.
+ * The record also has the time to make one session. It compares the bytes of the results of the two arms on 8 sets of edges.
  * This run only reports: it is not a gate. A time on a shared machine is not a result, so the workflow `Records` starts the script.
  *
  * The first argument is the out file. The variable `ROUNDS` sets the rounds, and its default is 15.

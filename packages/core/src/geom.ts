@@ -1,4 +1,5 @@
 import { EPS, pointSegmentDistance, segmentsCross as crossInside } from "@mark1russell7/layout-contract";
+import { orient2dSign } from "@mark1russell7/predicates";
 import { predicateSink } from "./predicate-sink.ts";
 
 /** A point in the plane. */
@@ -101,7 +102,30 @@ export function segmentHitsRect(a: Point, b: Point, x0: number, y0: number, x1: 
   return answer;
 }
 
-/** This function is the clip test of `segmentHitsRect`, without the hook of the predicate sink. */
+/**
+ * The bound on the rounding of the clipped share of a segment: 16 times the unit roundoff `2^-53`.
+ * Each share has a difference and a division, so its relative error is at most 4 unit roundoffs. The shares that decide are at most 1.
+ * So the error of the difference of two shares is less than 9 unit roundoffs, and a larger share has the correct sign.
+ */
+const SHARE_BOUND = 2 ** -49;
+
+/**
+ * This function tells if the segment `ab` meets the inside of the box from (`x0`, `y0`) to (`x1`, `y1`), with no rounding.
+ * The ranges of `x` and `y` of the segment must meet the inside. Its line must have opposite corners of the box on its two sides.
+ * A touch of a side or a corner is not a hit. A segment with no length has no line, so it is not a hit.
+ */
+function meetsInside(a: Point, b: Point, x0: number, y0: number, x1: number, y1: number): boolean {
+  if (Math.max(a.x, b.x) <= x0 || Math.min(a.x, b.x) >= x1 || Math.max(a.y, b.y) <= y0 || Math.min(a.y, b.y) >= y1) return false;
+  // The two corners that are farthest from the line are on the diagonal across the direction of the segment.
+  const rises = b.x > a.x === b.y > a.y;
+  const left = orient2dSign(a.x, a.y, b.x, b.y, x0, rises ? y1 : y0);
+  return left !== 0 && left === -orient2dSign(a.x, a.y, b.x, b.y, x1, rises ? y0 : y1);
+}
+
+/**
+ * This function is the clip test of `segmentHitsRect`, without the hook of the predicate sink.
+ * The float shares answer first. A share within `SHARE_BOUND` of 0 can have the wrong sign, so the exact sign of the orientation answers it.
+ */
 function hitsRect(a: Point, b: Point, x0: number, y0: number, x1: number, y1: number, eps: number): boolean {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -114,7 +138,7 @@ function hitsRect(a: Point, b: Point, x0: number, y0: number, x1: number, y1: nu
     const tb = (x1 - a.x) / dx;
     t0 = Math.max(t0, Math.min(ta, tb));
     t1 = Math.min(t1, Math.max(ta, tb));
-    if (t0 > t1) return false;
+    if (t0 - t1 > SHARE_BOUND) return false;
   }
   if (dy === 0) {
     if (a.y <= y0 || a.y >= y1) return false;
@@ -123,9 +147,15 @@ function hitsRect(a: Point, b: Point, x0: number, y0: number, x1: number, y1: nu
     const tb = (y1 - a.y) / dy;
     t0 = Math.max(t0, Math.min(ta, tb));
     t1 = Math.min(t1, Math.max(ta, tb));
-    if (t0 > t1) return false;
+    if (t0 - t1 > SHARE_BOUND) return false;
   }
-  return (t1 - t0) * Math.sqrt(dx * dx + dy * dy) > eps;
+  const share = t1 - t0;
+  if (Math.abs(share) <= SHARE_BOUND) {
+    if (!meetsInside(a, b, x0, y0, x1, y1)) return false;
+    // With no tolerance, each part inside the box is a hit, also a part that the float share does not show.
+    if (eps === 0) return true;
+  }
+  return share * Math.sqrt(dx * dx + dy * dy) > eps;
 }
 
 /** This function gives the distance from a point to a box. The distance is 0 when the point is in the box. */
@@ -166,6 +196,29 @@ export function turns(p: readonly Point[], eps = 1e-9): number[] {
     out.push(Math.atan2(cr, dt));
   }
   return out;
+}
+
+/**
+ * This function removes each repeated point of a polyline, and each inner stop on a straight line between its two neighbours.
+ * Such a stop is not a bend, so the drawn line does not change. A turn back stays, and the first and the last point stay.
+ * The test of a straight line is relative to the lengths of the two legs, so it does not depend on the scale.
+ * A polyline of two points or more keeps two points, so a route of zero length keeps an end on each node.
+ */
+export function dropStraightStops(points: readonly Point[]): Point[] {
+  const out: Point[] = [];
+  for (const p of points) {
+    if (out.length > 0 && dist(p, out[out.length - 1]!) === 0) continue;
+    if (out.length >= 2) {
+      const a = out[out.length - 2]!;
+      const b = out[out.length - 1]!;
+      const [ux, uy, vx, vy] = [b.x - a.x, b.y - a.y, p.x - b.x, p.y - b.y];
+      // The test |u × v| ≤ 1e-9·|u|·|v| with squares on both sides, so it needs no square root.
+      const cross = ux * vy - uy * vx;
+      if (cross * cross <= 1e-18 * (ux * ux + uy * uy) * (vx * vx + vy * vy) && ux * vx + uy * vy > 0) out.pop();
+    }
+    out.push(p);
+  }
+  return out.length === 1 && points.length > 1 ? [points[0]!, points[points.length - 1]!] : out;
 }
 
 /** This function counts the vertices of a polyline where the direction changes by more than `minTurn` radians. */

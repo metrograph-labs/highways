@@ -2,6 +2,7 @@
  * Fixed ports from a plug rule (FIX-PORTS): the plugs of the rule become the fixed `at` of the ports.
  * Then each router takes each plug rule, because each router keeps a fixed plug at its point.
  */
+import type { Point } from "../geom.ts";
 import { nearestSide, SIDE_NORMAL, type Plug } from "../plugs.ts";
 import { nodeIndex, outerGraph, portOffset, type Edge, type End, type Graph, type Node, type Port, type Side } from "../model.ts";
 import { STRATEGIES } from "../strategies/builtins.ts";
@@ -27,6 +28,26 @@ export interface FixPortsOptions {
    * With `rule`, each plug stays where the rule puts it. The default is `keep`, but `rule` for the rule `assign`: its plugs out of their ranges are on purpose.
    */
   readonly ranges?: "keep" | "rule";
+  /** With `true`, the output has the field `plugs`: the plug of each port that the call fixed. The default is `false`, and then the output has only the fields of a graph. */
+  readonly plugs?: boolean;
+}
+
+/** The plug of one port that `fixPorts` fixed. */
+export interface FixedPlug {
+  readonly node: string;
+  readonly port: string;
+  /** The place of the plug on the board. It is the box of the node plus the `at` of the port. */
+  readonly point: Point;
+  readonly side: Side;
+}
+
+/** The output of `fixPorts`: the graph with the fixed ports, and the plugs of these ports when the option `plugs` asks for them. */
+export interface FixedGraph extends Graph {
+  /**
+   * The plugs that the call chose, in the order of the nodes and then of their ports. Each new port of `newPorts` has a plug too.
+   * A port that was fixed before the call has no plug here. The places are those after the option `ranges`.
+   */
+  readonly plugs?: readonly FixedPlug[];
 }
 
 /** This function gives the side of a plug from its normal. */
@@ -88,9 +109,10 @@ function freeId(taken: Set<string>, base: string): string {
  * The rule sees the graph of `outerGraph`: the plugs of `resolvePorts`, without the inner edges with a plug of a frame.
  * The rule is a strategy of the step `plugs`, or the name of one in the registry.
  * A new fixed port with a `range` is in its range (PORT-RANGE). When the rule gives a plug out of the range, the new plugs of that side move into their ranges.
+ * With the option `plugs`, the output also gives the chosen plugs as data, so a caller does not read them back from the ports.
  * The output is a new graph. The function does not change the input.
  */
-export function fixPorts(graph: Graph, rule: Strategy<"plugs"> | string, options: FixPortsOptions = {}): Graph {
+export function fixPorts(graph: Graph, rule: Strategy<"plugs"> | string, options: FixPortsOptions = {}): FixedGraph {
   const strategy = typeof rule === "string" ? getStrategy(options.registry ?? STRATEGIES, "plugs", rule) : rule;
   const outer = outerGraph(graph);
   const pairs = strategy.run({ graph: outer, ways: new WayFinder(outer.nodes, options.ways) }, options.plugOptions);
@@ -163,5 +185,10 @@ export function fixPorts(graph: Graph, rule: Strategy<"plugs"> | string, options
     const ports = (n.ports ?? []).map((p) => m?.get(p.id) ?? p);
     return { ...n, ports: more ? [...ports, ...more] : ports };
   });
-  return { ...graph, nodes, edges };
+  if (!options.plugs) return { ...graph, nodes, edges };
+  const plugs = nodes.flatMap((n): FixedPlug[] => {
+    const own = new Set([...(fixed.get(n.id)?.keys() ?? []), ...(added.get(n.id) ?? []).map((p) => p.id)]);
+    return (n.ports ?? []).filter((p) => own.has(p.id)).map((p) => ({ node: n.id, port: p.id, point: { x: n.box.x + p.at!.x, y: n.box.y + p.at!.y }, side: p.side! }));
+  });
+  return { ...graph, nodes, edges, plugs };
 }

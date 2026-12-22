@@ -1,6 +1,6 @@
 // The atlas page (SOLVED-ATLAS). The build gives all its data from the committed records, so the page reads no network.
 import data from "virtual:atlas";
-import { addDays, SOLVED_DAYS, STATES, type AtlasRegion, type RegionEntry, type RegionState } from "./atlas-data.ts";
+import { addDays, NO_BOUND, SOLVED_DAYS, STATES, type AtlasRegion, type RegionEntry, type RegionState } from "./atlas-data.ts";
 import { ageText } from "./results-data.ts";
 import { cardId } from "./strategies-data.ts";
 import { escapeAttribute as esc } from "@mark1russell7/text";
@@ -20,6 +20,9 @@ const daysFrom = (from: string, to: string): number => Math.round((Date.parse(to
 
 /** The mark of each state. The page does not show a state by its color only. */
 const GLYPH: Readonly<Record<RegionState, string>> = { solved: "●", held: "◔" };
+/** The mark of a region with its leader at the proven bound. It is solved for all time, so it has its own mark. */
+const AT_BOUND = "■";
+const glyphOf = (r: AtlasRegion): string => (r.bound?.at === true ? AT_BOUND : GLYPH[r.state]);
 /** The class of each state. */
 const CLS: Readonly<Record<RegionState, string>> = { solved: "lab-better", held: "lab-mix" };
 /** The steps in the sequence of the pipeline. A step that is not in this list comes after them. */
@@ -55,6 +58,7 @@ $("weeks-body").innerHTML = data.text["The weekly records"] ?? "";
 function tiles(): void {
   const items: [string, string, string][] = [
     [String(summary.solved), "solved regions", "#map"],
+    [String(summary.atBound), "regions with the leader at a proven bound", "#rules"],
     [summary.regions.toLocaleString("en-US"), "regions in the latest record", "#map"],
     [String(summary.weeks), summary.weeks === 1 ? "week of records" : "weeks of records", "#weeks"],
     [esc(summary.earliest === "" ? "-" : summary.earliest), "earliest date that a region can be solved", "#rules"],
@@ -109,7 +113,7 @@ function controls(): void {
 /** This function gives the text of a cell for a screen reader. */
 function cellLabel(r: AtlasRegion): string {
   const who = r.leader.strategy === r.base ? `${r.leader.strategy}, the base` : r.leader.strategy;
-  return `${r.family}, ${r.guard}: ${who}, ${r.state}, ${r.days} of ${SOLVED_DAYS} days`;
+  return `${r.family}, ${r.guard}: ${who}, ${r.state}, ${r.days} of ${SOLVED_DAYS} days${r.bound?.at === true ? ", at the proven bound" : ""}`;
 }
 
 /** This function gives one cell of a grid as HTML. */
@@ -119,7 +123,7 @@ function cell(r: AtlasRegion): string {
   const picked = state.pick === key;
   const isBase = r.leader.strategy === r.base;
   const fill = Math.min(1, r.days / SOLVED_DAYS);
-  return `<td><button type="button" class="res-cell atl-cell ${CLS[r.state]}${isBase ? " atl-base" : ""}${on ? "" : " off"}${picked ? " picked" : ""}" data-k="${esc(key)}" aria-pressed="${picked}" aria-label="${esc(cellLabel(r))}" title="${esc(r.leader.strategy)}"><span class="res-lab"><b aria-hidden="true">${GLYPH[r.state]}</b> ${esc(short(r.leader.strategy))}</span><span class="res-breadth">${isBase ? "base" : `+${num(r.leader.mean)}`}</span><span class="atl-days" aria-hidden="true"><i style="width:${(fill * 100).toFixed(1)}%"></i></span></button></td>`;
+  return `<td><button type="button" class="res-cell atl-cell ${CLS[r.state]}${isBase ? " atl-base" : ""}${on ? "" : " off"}${picked ? " picked" : ""}" data-k="${esc(key)}" aria-pressed="${picked}" aria-label="${esc(cellLabel(r))}" title="${esc(r.leader.strategy)}"><span class="res-lab"><b aria-hidden="true">${glyphOf(r)}</b> ${esc(short(r.leader.strategy))}</span><span class="res-breadth">${isBase ? "base" : `+${num(r.leader.mean)}`}</span><span class="atl-days" aria-hidden="true"><i style="width:${(fill * 100).toFixed(1)}%"></i></span></button></td>`;
 }
 
 // The grids: for each step, the family rows and the guard columns.
@@ -131,7 +135,7 @@ function grids(): void {
   const leaders = shown.filter((r) => r.leader.strategy !== r.base).length;
   $("summary").innerHTML = `${shown.length} regions of <code>${esc(state.set)}</code>${state.step === ALL ? ` over ${steps.length} steps` : ` on the step <code>${esc(state.step)}</code>`}. ${counts
     .map(([s, n]) => `<span class="res-count ${CLS[s]}"><b aria-hidden="true">${GLYPH[s]}</b> ${n} ${s}</span>`)
-    .join(" ")} ${leaders} with a leader that is not the base.`;
+    .join(" ")} <b aria-hidden="true">${AT_BOUND}</b> ${shown.filter((r) => r.bound?.at === true).length} at the proven bound. ${leaders} with a leader that is not the base.`;
   $("grids").innerHTML = steps
     .map((step) => {
       const of = inSet.filter((r) => r.step === step);
@@ -164,6 +168,16 @@ function entry(r: AtlasRegion, e: RegionEntry): string {
   return `${link}, mean ${e.mean > 0 ? "+" : ""}${num(e.mean)} on ${e.n} ${e.n === 1 ? "board" : "boards"}`;
 }
 
+/** This function gives the bound of a region as HTML: the mean of the leader, the limit, the gap and the proof. */
+function boundText(r: AtlasRegion): string {
+  if (r.bound === null) return NO_BOUND;
+  const { value, bound, gap, at, why } = r.bound;
+  return `${at ? `<b aria-hidden="true">${AT_BOUND}</b> at the bound` : `a gap of ${num(gap)}`}: the leader has the mean ${num(value)}, and the limit of each routing is ${num(bound)}. <small>${esc(why).replace(/`([^`]+)`/g, "<code>$1</code>")}</small>`;
+}
+
+/** This function gives the rules that solve a region, as text. */
+const solvedText = (r: AtlasRegion): string => r.solvedBy.map((rule) => (rule === "time" ? `one leader for ${SOLVED_DAYS} days` : "the proven bound")).join(" and ");
+
 // The detail of the selected region.
 function detail(): void {
   const r = regions.find((x) => keyOf(x) === state.pick);
@@ -177,8 +191,8 @@ function detail(): void {
     ["Runner-up", r.runnerUp === null ? "none" : entry(r, r.runnerUp)],
     ["Since", esc(r.since)],
     ["Days held", `${r.days} of ${SOLVED_DAYS}`],
-    ["State", `<span class="res-count ${CLS[r.state]}"><b aria-hidden="true">${GLYPH[r.state]}</b> ${r.state}</span>${r.state === "held" ? ` <small>until ${esc(solveOn)} at the earliest</small>` : ""}`],
-    ["Bound", esc(r.bound)],
+    ["State", `<span class="res-count ${CLS[r.state]}"><b aria-hidden="true">${GLYPH[r.state]}</b> ${r.state}</span>${r.state === "held" ? ` <small>until ${esc(solveOn)} at the earliest</small>` : ` <small>by ${solvedText(r)}</small>`}`],
+    ["Bound", boundText(r)],
     ["Source run", `<a href="${REPO}/actions/runs/${r.run}">${r.run}</a>`],
     ["Core", `<code>${esc(r.core)}</code>`],
   ];

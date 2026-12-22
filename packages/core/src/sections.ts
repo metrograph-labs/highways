@@ -1,15 +1,20 @@
-import { center, type Box } from "./geom.ts";
+import { center, type Box, type Point } from "./geom.ts";
 import type { LevelItem, Node } from "./model.ts";
 
 /** A section of the plane: a cell of a quadtree, with the nodes whose centers are in it. */
 export interface Section {
-  /** The path from the root: "s", then one digit from 0 to 3 for each step down. */
+  /**
+   * The path from the root: "s", then one digit from 0 to 3 for each step down. A grouping rule can have more children for a section.
+   * Such a rule puts a separator before the number of each child.
+   */
   readonly id: string;
   readonly depth: number;
   readonly cell: Box;
   /** The indices of the nodes, in the order of the graph. */
   readonly nodes: readonly number[];
   readonly children: readonly Section[];
+  /** The place of the hub of the section. The router `sections` takes the corner nearest to it. Without it, the router uses the mean of the centers of the nodes. */
+  readonly hub?: Point;
 }
 
 /** The options of the tree of sections. */
@@ -138,6 +143,14 @@ export interface LevelCut {
  * A depth past the depth of the deepest section gives each node alone.
  */
 export function levelCut(nodes: readonly Pick<Node, "id" | "box">[], root: Section, depth: number): LevelCut {
+  return openCut(nodes, root, (s) => s.depth < depth);
+}
+
+/**
+ * This function gives the items of a zoom level that opens some sections of the tree. A section that is not open is one item, with the bounding box of its nodes.
+ * An open section shows its children, and an open leaf shows each of its nodes alone. The function `open` gets a section only when each section above it is open.
+ */
+export function openCut(nodes: readonly Pick<Node, "id" | "box">[], root: Section, open: (s: Section) => boolean): LevelCut {
   const items: LevelItem[] = [];
   const owner: number[] = [];
   const boxOf = (list: readonly number[]): Box => {
@@ -155,7 +168,7 @@ export function levelCut(nodes: readonly Pick<Node, "id" | "box">[], root: Secti
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   };
   const visit = (s: Section): void => {
-    if (s.depth >= depth) {
+    if (!open(s)) {
       for (const i of s.nodes) owner[i] = items.length;
       items.push({ id: s.id, box: boxOf(s.nodes), nodes: s.nodes.map((i) => nodes[i]!.id) });
     } else if (s.children.length > 0) for (const c of s.children) visit(c);

@@ -1,7 +1,8 @@
 import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";
 import { wilson } from "@mark1russell7/rigor-statistics";
 import { describe, expect, it } from "vitest";
-import { countCrossings, paintedOutsidePairs, routePairCrossings } from "./quality.ts";
+import { crossingAngles, drawnSegments } from "./measures/routes.ts";
+import { countCrossings, paintedOutsidePairs, routePairCrossings, RUN_PAIRS } from "./quality.ts";
 
 type Xy = readonly [number, number];
 const route = (...points: readonly Xy[]) => ({ points: points.map(([x, y]) => ({ x, y })) });
@@ -26,11 +27,12 @@ describe("paintedOutsidePairs", () => {
     expect(count(loop, [[0, 0], [10, 10]]).pairs).toBeGreaterThan(0);
   });
 
-  it("reads a route that ends on another route, up to rounding, in the class `touch`, and the pair count leaves it out", () => {
-    // The float test reads a strict crossing, because the end lies 1e-9 past the line. The grid `EPS` reads the end on the line.
+  it("reads no crossing in a route that ends on another route, up to rounding, as the pair count", () => {
+    // The sign alone reads a strict crossing, because the end lies 1e-9 past the line. The grid `EPS` reads the end on the line.
     const ending = [[0, 0], [10 + 1e-9, 5]] as const;
     const line = [[10, 0], [10, 10]] as const;
-    expect(read(ending, line)).toEqual({ crossings: 1, self: 0, touch: 1 });
+    expect(countCrossings([[route(...ending).points[0]!, route(...ending).points[1]!], [route(...line).points[0]!, route(...line).points[1]!]])[0]).toBe(1);
+    expect(read(ending, line)).toEqual({ crossings: 0, self: 0, touch: 0 });
     expect(count(ending, line).pairs).toBe(0);
   });
 
@@ -57,6 +59,79 @@ describe("paintedOutsidePairs", () => {
       expect(outside.crossings).toBe(countCrossings(distinct)[0]);
       expect(outside.crossings - outside.self - outside.touch).toBeLessThanOrEqual(routePairCrossings(routes).pairs);
     }
+  });
+});
+
+describe("the rule of a shared run in the painted count", () => {
+  // The routes e3 and e7 of the strategy `ridges` on the board exact-v1/clustered/s4. The end of e3 at (55.98, 173.59) lies on a segment of e7, below one ulp.
+  const e3: readonly Xy[] = [[9.621755947500066, 53], [9.621755947500066, 58], [46.099485368109455, 106.62833272037768], [52.513525345190686, 150.06887620151872], [55.9876242377924, 173.598000519594], [69, 184.75], [74, 184.75]];
+  const e7: readonly Xy[] = [[42, 35.25], [37, 35.25], [37, 45], [46.099485368109455, 106.62833272037768], [52.513525345190686, 150.06887620151872], [59, 194], [59, 228], [31.003204840551536, 231], [31.003204840551536, 236]];
+  const painted = (...paths: readonly (readonly Xy[])[]) => {
+    const routes = paths.map((p, i) => ({ edge: `e${i}`, ...route(...p) }));
+    const segs = drawnSegments(routes);
+    const angles = crossingAngles(segs, { routes });
+    expect(angles.crossings).toBe(countCrossings(segs, { routes })[0]);
+    return { count: angles.crossings, bySign: countCrossings(segs)[0], min: angles.min };
+  };
+
+  it("counts one crossing of a route that joins a run from one side and leaves it on the other side", () => {
+    expect(painted(e3, e7).count).toBe(1);
+    expect(painted(e7, [...e3].reverse()).count).toBe(1);
+    // The angle is the angle of the exit: 40.6 degrees from the axis against 81.6 degrees.
+    expect(painted(e3, e7).min).toBeCloseTo(41, 0);
+  });
+
+  it("gives the same count on each mirror, turn and shift, where the sign of the rounded end does not", () => {
+    const random = mulberry32(seedOf("shared-run"));
+    const signs = new Set<number>();
+    for (let round = 0; round < 60; round++) {
+      const [dx, dy, flip, turn] = [random() * 1000, random() * 1000, random() < 0.5, random() < 0.5];
+      const move = ([x, y]: Xy): Xy => {
+        const [u, v] = [(flip ? -x : x) + dx, y + dy];
+        return turn ? [v, u] : [u, v];
+      };
+      const read = painted(e3.map(move), e7.map(move));
+      expect(read.count).toBe(1);
+      signs.add(read.bySign);
+    }
+    expect([...signs].sort()).toEqual([0, 1]);
+  });
+
+  it("counts no crossing of a route that leaves on the side where it joined, or that ends on the run", () => {
+    const line: readonly Xy[] = [[0, 0], [100, 0]];
+    expect(painted([[10, 20], [30, 0], [60, 0], [80, 20]], line).count).toBe(0);
+    expect(painted([[10, 20], [30, 0], [60, 0]], line).count).toBe(0);
+    expect(painted([[10, 20], [30, 0], [60, 0], [80, -20]], line).count).toBe(1);
+  });
+
+  it("counts a bend on a line one time, and a bundle of equal routes one time", () => {
+    const line: readonly Xy[] = [[0, 0], [100, 0]];
+    const across: readonly Xy[] = [[10, 20], [30, 0], [80, -20]];
+    expect(painted(across, line).count).toBe(1);
+    expect(painted(across, across, line, line).count).toBe(1);
+  });
+
+  it("gives the count of the signs, marked as an estimate, when the routes have too many pairs to read", () => {
+    // Each fan of 32 routes ends on the line of 32 other routes, so one fan gives 1 024 pairs.
+    const fans = Math.ceil(RUN_PAIRS / 1024) + 1;
+    const board = (n: number) =>
+      Array.from({ length: n }, (_, f) => [
+        ...Array.from({ length: 32 }, (_, i) => route([f * 100, 0], [f * 100 + 50, 0], [f * 100 + 60, 40 + i])),
+        ...Array.from({ length: 32 }, (_, i) => route([f * 100 + 10, -20], [f * 100 + 25, 0], [f * 100 + 40, 60 + i])),
+      ]).flat();
+    const read = (routes: ReturnType<typeof board>): readonly [number, boolean] => countCrossings(drawnSegments(routes.map((r, i) => ({ edge: `e${i}`, ...r }))), { routes });
+    const [many, few] = [board(fans), board(2)];
+    expect(read(few)[1]).toBe(false);
+    expect(read(many)[1]).toBe(true);
+    const segs = drawnSegments(many.map((r, i) => ({ edge: `e${i}`, ...r })));
+    expect(read(many)[0]).toBe(countCrossings(segs)[0]);
+    expect(crossingAngles(segs, { routes: many })).toMatchObject({ crossings: read(many)[0], estimated: true });
+  });
+
+  it("leaves a run with two shared vertices to the pair count", () => {
+    const [up, down]: [readonly Xy[], readonly Xy[]] = [[[0, 10], [10, 0], [20, 0], [30, -10]], [[0, -10], [10, 0], [20, 0], [30, 10]]];
+    expect(painted(up, down).count).toBe(0);
+    expect(count(up, down).pairs).toBe(1);
   });
 });
 
@@ -249,18 +324,18 @@ describe("routePairCrossings", () => {
     const inside = runs.filter((r) => r.low <= full && full <= r.high).length;
     expect(runs.every((r) => r.low <= r.pairs && r.pairs <= r.high && r.low < r.high)).toBe(true);
     // The sample has 60 of the 120 routes. The Wilson interval of the measured coverage holds 0.95.
-    expect(inside).toBe(189);
+    expect(inside).toBe(192);
     const cover = wilson(inside, runs.length);
     expect(cover.low).toBeLessThanOrEqual(0.95);
     expect(cover.high).toBeGreaterThanOrEqual(0.95);
   });
 
-  // A small sample gives a narrow interval, as the TSDoc of `routePairCrossings` tells. These cells pin the measured coverage.
+  // The bootstrap of the versions before held 177, 174 and 181 of these samples, so its interval was too narrow. These cells pin the coverage of `uStatisticInterval`.
   it.each([
-    { cell: "40x8", routes: 40, extra: 20, part: 5, m: 8, inside: 177 },
-    { cell: "40x10", routes: 40, extra: 14, part: 4, m: 10, inside: 174 },
-    { cell: "60x12", routes: 60, extra: 16, part: 5, m: 12, inside: 181 },
-  ])("gives a known narrow interval at a small sample, cell $cell", ({ cell, routes: n, extra, part, m, inside }) => {
+    { cell: "40x8", routes: 40, extra: 20, part: 5, m: 8, inside: 192 },
+    { cell: "40x10", routes: 40, extra: 14, part: 4, m: 10, inside: 195 },
+    { cell: "60x12", routes: 60, extra: 16, part: 5, m: 12, inside: 192 },
+  ])("gives an interval that agrees with 95% at a small sample, cell $cell", ({ cell, routes: n, extra, part, m, inside }) => {
     const routes = walks(`route-pairs/limit/small/${cell}`, n, extra).map((w) => route(...w.points));
     const points = routes.reduce((sum, r) => sum + r.points.length, 0);
     const maxPoints = points / part;
@@ -270,8 +345,26 @@ describe("routePairCrossings", () => {
     const runs = Array.from({ length: 200 }, (_, seed) => routePairCrossings(routes, { maxPoints, seed }));
     const held = runs.filter((r) => r.low <= full && full <= r.high).length;
     expect(held).toBe(inside);
-    // The Wilson interval of the coverage is below 0.95. So the interval of a sample under 20 routes is too narrow.
-    expect(wilson(held, runs.length).high).toBeLessThan(0.95);
+    // The Wilson interval of the coverage is not below 0.95. So the interval of a small sample is not too narrow.
+    expect(wilson(held, runs.length).high).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it("claims no count of exactly 0 from a sample with no crossing", () => {
+    // Forty lines side by side, and one line across all of them. A sample without the last line has no crossing.
+    const routes = [...Array.from({ length: 40 }, (_, i) => route([i * 10, 0], [i * 10, 100])), route([-10, 50], [410, 50])];
+    const full = routePairCrossings(routes).pairs;
+    expect(full).toBe(40);
+    const empty = Array.from({ length: 40 }, (_, seed) => routePairCrossings(routes, { maxPoints: 16, seed })).filter((r) => r.pairs === 0);
+    expect(empty.length).toBeGreaterThan(0);
+    for (const r of empty) expect([r.low, r.high >= full]).toEqual([0, true]);
+  });
+
+  it("takes three routes or more, also at a limit of one point", () => {
+    const routes = walks("route-pairs/limit/least", 12).map((w) => route(...w.points));
+    const sample = routePairCrossings(routes, { maxPoints: 1 });
+    expect([sample.estimated, sample.low <= sample.pairs, sample.pairs <= sample.high]).toEqual([true, true, true]);
+    const three = routes.slice(0, 3);
+    expect(routePairCrossings(three, { maxPoints: 1 })).toEqual(routePairCrossings(three));
   });
 
   it.each([

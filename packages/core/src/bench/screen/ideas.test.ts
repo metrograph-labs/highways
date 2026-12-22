@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildIndex, checkIdeas, FAMILIES, indexText, INDEX_URL, loadIdeas, loadMeas3, loadSchema, validate, type Idea } from "../../../scripts/ideas.ts";
+import { strategyIdeas } from "../../../scripts/strategy-ideas.ts";
 
 const ideas = loadIdeas();
 const schema = loadSchema();
@@ -19,6 +20,21 @@ describe("the idea catalog (IDEA0)", () => {
   it("has an index that is current", () => {
     const old = readFileSync(INDEX_URL, "utf8").replace(/\r\n/g, "\n");
     expect(old === indexText(buildIndex(ideas, meas3)), "index.json is old. Run `pnpm ideas`.").toBe(true);
+  });
+
+  it("has a guarantee on each idea that a strategy builds", () => {
+    const built = new Set(strategyIdeas().flatMap((s) => [...s.ideas, ...Object.values(s.options ?? {}).flat()]));
+    expect(ideas.filter((r) => built.has(r.id) && r.guarantee === undefined).map((r) => r.id)).toEqual([]);
+  });
+
+  it("finds a guarantee that is not correct", () => {
+    const { guarantee: _, ...base } = ideas.find((r) => r.id === "HWY-001")!;
+    const faultsOf = (guarantee: unknown): string[] => checkIdeas([...ideas, { ...base, id: "HWY-999", guarantee } as Idea], schema, meas3);
+    expect(faultsOf({ kind: "none" })).toEqual([]);
+    expect(faultsOf({ kind: "ratio", text: "x" }).join()).toContain('the field "value" is missing');
+    expect(faultsOf({ kind: "bound" }).join()).toContain('the field "text" is missing');
+    expect(faultsOf({ kind: "bound", text: "x", value: 2 }).join()).toContain("a guarantee of the kind bound has a value");
+    expect(faultsOf({ kind: "bound", text: "x", source: "https://example.com" }).join()).toContain("is not in the sources of the record");
   });
 
   it("finds the faults that it must find", () => {

@@ -199,6 +199,9 @@
     "mechanism": "In a leaf, every cell makes auxin and the stalk drains it. Channels that carry flux get more conductive, so the flow gathers into veins. In each section, make each member node a source and the hub the sink. The routes to the hub merge into one feeder tree.",
     "math": "phi_ij = D_ij (c_i - c_j) / L_ij; sum_j phi_ij = s_i with s_i = 1 for each member and -(members) at the hub; dD_ij/dt = |phi_ij|^mu - r D_ij, mu > 1 gives a tree. One solve per step, as NAT-001 with many sources and one sink.",
     "cost": "One small solve per step per section. 100 nodes: about 50 ms. 1000 nodes: 0.5 to 1 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "mu 1 to 3, default 2",
       "steps 30 to 150, default 60",
@@ -327,6 +330,9 @@
     "mechanism": "Route all edges in passes. Each route leaves footprints that make the ground more comfortable, and comfort fades back. In the next pass a link costs less near comfortable ground. Routes gather on shared trails, between a direct way system and a minimal way system.",
     "math": "dG/dt = (G0 - G) / T + I (1 - G / Gmax) sum_a delta(r - r_a); V_tr(r) = integral exp(-|r - r'| / sigma) G(r') d2r'; heading e_a = (d_a - r_a + grad V_tr) / norm. kappa = I T / sigma^2: small kappa gives direct ways, large kappa a minimal way system.",
     "cost": "P passes times the time of the router shared, plus a blur of the comfort grid per pass. P = 4: about 4 times shared. 100 nodes: about 0.4 s. 1000 nodes: a few seconds, CI only.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "kappa 0.1 to 10, default 1",
       "sigma 0.5u to 4u, default 1u",
@@ -695,6 +701,9 @@
     "mechanism": "On army-ant trails, outbound ants take the outer lanes and returning ants the middle lane. Walkers in a counterflow form lanes by direction. In each run, sort the lanes by direction first (keep right), then by the bundle order, so edges that go one way stay side by side.",
     "math": "Lane key = (direction class relative to the run, then the bundle order). Keep right: lanes along the run direction on its right side. Variant outer: two outer lanes for one direction, the middle for the other.",
     "cost": "O(sum over runs of k log k). Negligible at 100 and 1000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "side: right | left | outer",
       "weight against the bundle order 0 to 1, default 1"
@@ -802,6 +811,9 @@
     "mechanism": "Termites drop material where the scent of fresh material is strong, so deposits grow into evenly spaced pillars. Let each straight edge line drop material on a grid. The scent spreads and fades, the peaks grow and space out. Put the hubs of the sections at the peaks.",
     "math": "dP/dt = Phi - k1 P + D_P lap(P) - g div(P grad H); dC/dt = k1 P - k2 C; dH/dt = k2 C - k4 H + D_H lap(H). Simplified: C <- C + k C blur(C) - decay C, then local maxima with suppression radius r.",
     "cost": "O(T G) plus O(m len) to drop the material. A 128 x 128 grid and 50 steps: under 50 ms at 100 and 1000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "suppression radius r 2u to 10u",
       "steps 10 to 100",
@@ -1128,6 +1140,11 @@
     "mechanism": "In closed venation, a vein grows to a source from each node in its relative neighbourhood, which makes loops. At a zoom level, link the items by their relative neighbourhood graph and route each level link along it, so the far view shows a calm network with a few loops.",
     "math": "Relative neighbourhood graph: p-q is a link if no r has max(d(p, r), d(q, r)) < d(p, q). Each level link takes the cheapest way on that graph with cost L (1 - discount if shared).",
     "cost": "O(k log k) through the Delaunay graph, or O(k^2) for k items. Under 10 ms for up to 1000 items.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "The relative neighbourhood graph connects all the items, and its links do not cross.",
+      "source": "https://doi.org/10.1016/0031-3203(80)90066-7"
+    },
     "params": [
       "backbone: rng | gabriel | delaunay",
       "discount 0 to 0.8, default 0.4"
@@ -1260,6 +1277,9 @@
     "mechanism": "Dendrites follow one rule: grow a minimum spanning tree where each new point joins the tree at the place that makes its wire length plus bf times its path length to the root least. bf 0 gives the least wire, a large bf gives direct paths. One knob trades ink against detour.",
     "math": "Greedy (Prim with a changed cost): add t* = argmin over t not in T, v in T of d(t, v) + bf PL(v), with PL(v) the path length from the root to v. Joining at segments (not only nodes) adds Steiner points.",
     "cost": "O(k^2) per fan, or O(k) A* searches with corner-graph distances. Under 10 ms at 100 nodes, under 100 ms at 1000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "bf 0 to 1, default 0.4",
       "join at: nodes | segments"
@@ -1441,6 +1461,9 @@
     "mechanism": "Plant shoots sit on the Pareto front of total length against the path length to the root, at a place that depends on their conditions. Compute the front of each fan by a sweep of the weight, and give each fan its own knee point, not one global knob.",
     "math": "cost_a(T) = a L(T) + (1 - a) sum_t PL(t); front by a in {0, 0.1, ..., 1} with the greedy tree of NAT-017; knee = the point farthest from the chord of the normalized front.",
     "cost": "11 times NAT-017. Under 0.1 s at 100 nodes, under 1 s at 1000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "sweep points 5 to 21, default 11",
       "knee rule: chord | host weights"
@@ -1561,6 +1584,9 @@
     "mechanism": "The airway tree splits its region in two, gives each child the flow of its half, and points each child toward the center of its half. For a trunk, split the targets in two by a line through the tip, branch toward the center of each half, and repeat until one target is left.",
     "math": "Flow ratio r = Q1 / Q0. Child direction: toward the centroid of its subset. Angles from r with Murray's exponent: cos(theta1) = (1 + r^(4/3) - (1 - r)^(4/3)) / (2 r^(2/3)). Branch length: a share of the distance to the centroid.",
     "cost": "O(k log^2 k) per fan. Under 10 ms at 100 and 1000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "split: count | weight | widest angle gap",
       "branch length share 0.3 to 0.7, default 0.5",
@@ -1820,6 +1846,9 @@
     "mechanism": "Axons that touch at a small angle zip together: adhesion pulls them into one bundle and tension resists. After any router, find pairs of legs that run near and almost parallel. Zip them onto one shared line when the shared length gain beats the cost of extra length and turn.",
     "math": "Zip if a overlap - tension dL > 0, with angle <= theta_max and distance <= d_max. Zipped line: length-weighted mean of the two legs. Our reading of the zipper vertex balance: cos(theta/2) = 1 - Gamma / (2 T), adhesion Gamma, tension T.",
     "cost": "O(S log S) for the pairs with the bucket grid, a few passes. About 5 ms at 100 nodes, 50 to 100 ms at 1000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "d_max 0.5u to 3u, default 1u",
       "theta_max 5 to 30 degrees, default 15",
@@ -2199,6 +2228,9 @@
     "mechanism": "Pioneer axons grow first and later axons follow them. In the routers with shared ways, the order of the edges decides which ways become shared. Route the pioneers first: the edges with the longest span, or with the most edges between their two sections. The followers then get the discount.",
     "math": "Order key = -span(e), or -load(e) with load the number of edges between the same two sections, ties by edge id. Then the router shared runs as today.",
     "cost": "O(m log m) on top of shared. No change in time class.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "order: input | span-desc | span-asc | load",
       "pioneer share 0 to 1, default 1"
@@ -2418,6 +2450,9 @@
     "mechanism": "A soap film in two dimensions is a shortest line, and a rubber band tightens until it touches its pegs. Treat each route as an elastic band. Tension shortens and smooths it, and a soft push from the boxes keeps clearance. Run a fixed number of steps.",
     "math": "x_i <- x_i + k_c (x_(i-1) + x_(i+1) - 2 x_i) + k_r sum_b grad(rho_b(x_i)), rho_b = max(0, d0 - dist(x, b)). Curve-shortening flow: dx/dt = kappa N.",
     "cost": "O(P iterations) with the bucket grid. About 10 ms at 100 nodes, about 100 ms at 1000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "tension k_c 0.1 to 0.5, default 0.25",
       "clearance d0 0.5u to 3u, default 1u",
@@ -2503,7 +2538,7 @@
             "many-groups": {
               "smooth": 0.9914,
               "spline": 1.0068,
-              "elastic": 1.0,
+              "elastic": 1,
               "elastic-springs": 0.9821,
               "elastic-step4": 1.0117,
               "elastic-r100": 0.9973
@@ -2520,13 +2555,13 @@
         },
         "C10 curve.rule.ends": {
           "base": {
-            "smooth": 0.0
+            "smooth": 0
           },
           "new": {
-            "elastic": 0.0,
-            "elastic-springs": 0.0,
-            "elastic-step4": 0.0,
-            "elastic-r100": 0.0
+            "elastic": 0,
+            "elastic-springs": 0,
+            "elastic-step4": 0,
+            "elastic-r100": 0
           },
           "byFamily": {
             "many-groups": {
@@ -2783,6 +2818,11 @@
     "mechanism": "Sand ripples settle at an even spacing through a short-range push. On each side of a box, treat the plugs as beads: each is pulled toward the place that faces its other end and pushed from its neighbours. Keep the order of the targets. The exact answer is an isotonic fit with a gap.",
     "math": "Minimize sum_i (x_i - t_i)^2 subject to x_(i+1) - x_i >= s and the side limits, with the plugs in the order of their target angles. Substitute y_i = x_i - i s and run pool-adjacent-violators: exact, O(k).",
     "cost": "O(k log k) per side for the sort. Negligible at 100 and 1000 nodes.",
+    "guarantee": {
+      "kind": "ratio",
+      "value": 1,
+      "text": "The pool of adjacent violators gives the exact least squares optimum of one side."
+    },
     "params": [
       "gap s 4 to 16 units, default 8",
       "inset 2 to 12 units, default 6"
@@ -2933,12 +2973,47 @@
     "placementDependent": false,
     "screen": "small-clustered and case-hub-chain, one seeded added edge. Keep if the moved share of Z10 drops by 30% with R11 q05 >= 0.35.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-031",
       "WILD-002"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/facing@909723c",
+        "screen-v1/*/golden@909723c"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against facing": {
+          "base": {
+            "all": 11484
+          },
+          "new": {
+            "all": 12725
+          }
+        },
+        "R11 q05, sum over screen-v1, against facing": {
+          "base": {
+            "all": 2.338
+          },
+          "new": {
+            "all": 7.267
+          }
+        },
+        "R10, sum over screen-v1, against facing": {
+          "base": {
+            "all": 83.508
+          },
+          "new": {
+            "all": 111.583
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `golden` of the step `plugs`. The spacing of the plugs rises on each board, and the crossings rise on each board too. No gain test ran."
+    }
   },
   {
     "id": "NAT-033",
@@ -2987,13 +3062,48 @@
     "placementDependent": true,
     "screen": "Against kd on the 10 boards of GRP-R at the same k. Keep if G4 rises by 0.05 and G5 is not worse.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-029",
       "NAT-039",
       "NAT-040"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/kd@909723c",
+        "screen-v1/*/foam@909723c"
+      ],
+      "measures": {
+        "G4, sum over screen-v1, against kd": {
+          "base": {
+            "all": 4.45
+          },
+          "new": {
+            "all": 4.412
+          }
+        },
+        "G2, sum over screen-v1, against kd": {
+          "base": {
+            "all": 6.828
+          },
+          "new": {
+            "all": 7.05
+          }
+        },
+        "G5, sum over screen-v1, against kd": {
+          "base": {
+            "all": 143
+          },
+          "new": {
+            "all": 236
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `foam` of the step `group`. The silhouette is not better than `kd`, and the groups overlap more. No gain test ran."
+    }
   },
   {
     "id": "NAT-034",
@@ -3018,6 +3128,9 @@
     "mechanism": "A grass fire lit at all box edges burns inward. The fronts meet on the medial axis, the line farthest from all boxes. Use the medial axis of the free space as the road graph. Highways then run down the middle of the gaps with the most clearance, and short spurs join the plugs.",
     "math": "Medial axis = the Voronoi diagram of the box sides (or a grid distance transform and its ridges). Link cost L (1 + lambda / clearance). Spurs: the shortest clear segment from a plug to the axis.",
     "cost": "O(n log n) for the segment Voronoi diagram, or O(G) on a grid. About 50 ms at 1000 nodes, then routing as shared.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "lambda 0 to 4, default 1",
       "spur max length 1u to 5u",
@@ -3067,6 +3180,11 @@
     "mechanism": "Light bends where it enters a faster medium. If a highway costs d < 1 per unit, the cheapest way to join it arrives at the angle acos(d) to the highway, not at a right angle. Put each merge and exit point where the route meets the highway at that angle.",
     "math": "Minimize sqrt(h^2 + x^2) + d (X - x): the optimum has cos(theta) = d. The merge point lies h d / sqrt(1 - d^2) before the foot of the perpendicular. Scratch check: d 0.25, 0.5, 0.75 give 75.5, 60.0, 41.4 degrees.",
     "cost": "O(1) per merge and exit. Negligible.",
+    "guarantee": {
+      "kind": "ratio",
+      "value": 1,
+      "text": "The merge angle is the exact optimum of the length cost of one merge. The boxes are not in the proof."
+    },
     "params": [
       "discount d 0.3 to 0.9 (the discount of shared)",
       "smallest angle 20 to 60 degrees",
@@ -3316,6 +3434,9 @@
     "mechanism": "Put one unit of current in at each source and take it out at its target. The current spreads over all ways, more on the short ones. Add the absolute currents of all edges on each link of the corner graph. Links with a high total are the corridors for highways. The other edges route alone.",
     "math": "L p = b_e for each edge (or each source group); I_link = sum_e |c_ij (p_i - p_j)|; a corridor is a link with I >= the q quantile. Then shared with the discount on corridor links. Faster: a seeded sketch with O(log m) random +1/-1 right sides.",
     "cost": "One Laplacian solve per source group. 100 nodes: about 0.1 s. 1000 nodes: 1 to 3 s, or under 0.5 s with a sketch of 16 solves.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "quantile q 0.5 to 0.95, default 0.8",
       "discount 0.3 to 0.8, default 0.5",
@@ -3440,12 +3561,47 @@
     "placementDependent": true,
     "screen": "Against cut on the 10 boards of GRP-R at the same k. Keep if G2 at the far view is lower on 6 of 10 with G5 not worse.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-033",
       "NAT-029"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/cut@909723c",
+        "screen-v1/*/sorting@909723c"
+      ],
+      "measures": {
+        "G2, sum over screen-v1, against cut": {
+          "base": {
+            "all": 5.896
+          },
+          "new": {
+            "all": 5.688
+          }
+        },
+        "G1, sum over screen-v1, against cut": {
+          "base": {
+            "all": 4.203
+          },
+          "new": {
+            "all": 4.185
+          }
+        },
+        "G5, sum over screen-v1, against cut": {
+          "base": {
+            "all": 190
+          },
+          "new": {
+            "all": 363
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `sorting` of the step `group`, at the temperature 0. G2 is lower than `cut` on 7 of 14 boards, and the groups overlap more. No gain test ran."
+    }
   },
   {
     "id": "NAT-040",
@@ -3574,14 +3730,49 @@
     "placementDependent": true,
     "screen": "packedGridBoard: M4 at M1 1.25 against roomDemand with maxGrowth 0.25 (ROOM-A: 2 lane routes through a box at 1.46). Keep if M4 is 0 at M1 1.35 or less.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-006",
       "NAT-013",
       "WILD-049",
       "EDA-051"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/room-routes@909723c",
+        "screen-v1/*/room-remodel@909723c"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 17.774
+          },
+          "new": {
+            "all": 16.525
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 1222
+          },
+          "new": {
+            "all": 1392
+          }
+        },
+        "M3, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 77.642
+          },
+          "new": {
+            "all": 52.325
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `remodel` of the step `room`, in the pipeline with `corners`. It takes less area than `routes` and has more lanes through a box. It has fewer crossings on 9 of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "NAT-043",
@@ -3807,6 +3998,9 @@
     "mechanism": "Fireflies move toward brighter ones with an attraction that fades with distance, so the swarm splits over several peaks. A bee colony sends more bees to rich sites and scouts to new ones. Both find several distinct good settings. They are close cousins of particle swarms.",
     "math": "Firefly: x_i <- x_i + beta0 exp(-gamma r_ij^2) (x_j - x_i) + alpha (rand - 0.5). ABC: v_ij = x_ij + phi (x_ij - x_kj), phi in [-1, 1]; onlookers pick i with p_i = fit_i / sum fit; a scout replaces a site after limit failures.",
     "cost": "As NAT-046.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "gamma 0.01 to 10",
       "beta0 1",

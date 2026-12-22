@@ -1,5 +1,19 @@
 [
   {
+    "id": "EDA-010",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W5",
+    "strategy": "rip-up",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 34,
+      "uncertainty": 0.7,
+      "cost": 1,
+      "score": 23.8,
+      "rank": 1
+    }
+  },
+  {
     "id": "EDA-017",
     "takenAt": "2026-10-29",
     "by": "BUILD-W4B",
@@ -24,6 +38,20 @@
       "uncertainty": 0.7,
       "cost": 1,
       "score": 23.8,
+      "rank": 3
+    }
+  },
+  {
+    "id": "EDA-032",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W5",
+    "strategy": "concave-convex",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 41.5,
+      "uncertainty": 1,
+      "cost": 2,
+      "score": 20.75,
       "rank": 3
     }
   },
@@ -70,6 +98,20 @@
     }
   },
   {
+    "id": "NAT-010",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W6",
+    "strategy": "termites",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 42.5,
+      "uncertainty": 0.85,
+      "cost": 2,
+      "score": 18.063,
+      "rank": 9
+    }
+  },
+  {
     "id": "NAT-016",
     "takenAt": "2026-10-29",
     "by": "BUILD-W4A",
@@ -112,6 +154,34 @@
     }
   },
   {
+    "id": "NAT-034",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W6",
+    "strategy": "grassfire",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 42,
+      "uncertainty": 0.85,
+      "cost": 2,
+      "score": 17.85,
+      "rank": 10
+    }
+  },
+  {
+    "id": "NAT-037",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W6",
+    "strategy": "current-corridors",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 43,
+      "uncertainty": 0.85,
+      "cost": 2,
+      "score": 18.275,
+      "rank": 8
+    }
+  },
+  {
     "id": "NAT-047",
     "takenAt": "2026-10-29",
     "by": "BUILD-W4C",
@@ -123,6 +193,20 @@
       "cost": 1,
       "score": 30.24,
       "rank": 4
+    }
+  },
+  {
+    "id": "RULE-017",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W6",
+    "strategy": "layers",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 33,
+      "uncertainty": 1,
+      "cost": 2,
+      "score": 16.5,
+      "rank": 13
     }
   },
   {
@@ -210,6 +294,34 @@
     }
   },
   {
+    "id": "RULE-051",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W5",
+    "strategy": "currents",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 41.5,
+      "uncertainty": 1,
+      "cost": 2,
+      "score": 20.75,
+      "rank": 4
+    }
+  },
+  {
+    "id": "WILD-003",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W5",
+    "strategy": "auction",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 40,
+      "uncertainty": 1,
+      "cost": 2,
+      "score": 20,
+      "rank": 6
+    }
+  },
+  {
     "id": "WILD-016",
     "takenAt": "2026-10-29",
     "by": "BUILD-W4B",
@@ -238,6 +350,20 @@
     }
   },
   {
+    "id": "WILD-025",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W6",
+    "strategy": "angle-cross",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 33,
+      "uncertainty": 1.02,
+      "cost": 2,
+      "score": 16.83,
+      "rank": 11
+    }
+  },
+  {
     "id": "WILD-031",
     "takenAt": "2026-10-29",
     "by": "BUILD-W4D",
@@ -249,6 +375,34 @@
       "cost": 2,
       "score": 21.75,
       "rank": 6
+    }
+  },
+  {
+    "id": "WILD-033",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W6",
+    "strategy": "savings",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 46.5,
+      "uncertainty": 0.85,
+      "cost": 2,
+      "score": 19.763,
+      "rank": 7
+    }
+  },
+  {
+    "id": "WILD-035",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W5",
+    "strategy": "cut-streets",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 42,
+      "uncertainty": 1,
+      "cost": 2,
+      "score": 21,
+      "rank": 2
     }
   },
   {
@@ -319,6 +473,20 @@
       "cost": 2,
       "score": 23.4,
       "rank": 4
+    }
+  },
+  {
+    "id": "WILD-054",
+    "takenAt": "2026-11-03",
+    "by": "BUILD-W5",
+    "strategy": "moats",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 40.5,
+      "uncertainty": 1,
+      "cost": 2,
+      "score": 20.25,
+      "rank": 5
     }
   },
   {

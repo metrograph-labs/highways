@@ -8,7 +8,7 @@ import { nodeIndex, portOffset, type End, type Node, type Side } from "../../mod
 import { nearestSide, placePlug, SIDE_NORMAL, sideToward, type Plug } from "../../plugs.ts";
 import type { PlugInput, PlugPair } from "../../strategies/model.ts";
 import { placeInIntervals, rangeInterval } from "../range.ts";
-import { alongOf, keyOf, pointAt, roomOf } from "../walls.ts";
+import { alongOf, keyOf, pointAt, rowedWall } from "../walls.ts";
 
 /** The options of the plug strategy `assign`. */
 export interface AssignOptions {
@@ -591,10 +591,20 @@ interface Slot {
   at: number;
 }
 
+/** One side of one node with its free slots, the places of its fixed plugs and the height of its tallest row. */
+interface AssignSide {
+  readonly node: Node;
+  readonly side: Side;
+  readonly slots: Slot[];
+  readonly fixed: number[];
+  row: number;
+}
+
 /**
  * This function gives the plugs of the plug strategy `assign` (PLUG-ASSIGN). A fixed plug stays at its point, and a plug with a side stays on that side.
  * Each free plug goes on the side that faces the other end (`sideToward`). Each end of a wall has an interval: the range of its port, or the room of the wall.
  * Then `assignWall` places the plugs of each wall, with at least `plugGap` between two of them. The ends of one port share one plug.
+ * On a wall with rows, the gap is at least the height of the tallest row (`rowedWall`).
  *
  * The output has one entry for each edge with two known nodes, in the order of the edges.
  */
@@ -602,22 +612,25 @@ export function assignEnds(input: PlugInput, options: AssignOptions = {}): PlugP
   const { graph } = input;
   const gap = options.plugGap ?? ASSIGN_DEFAULTS.plugGap;
   const inset = options.inset ?? ASSIGN_DEFAULTS.inset;
-  const leastGap = gap * (options.rangeShrink ?? ASSIGN_DEFAULTS.rangeShrink);
+  const shrink = options.rangeShrink ?? ASSIGN_DEFAULTS.rangeShrink;
   const byId = nodeIndex(graph);
   const slots = new Map<string, Slot>();
-  const walls = new Map<string, { node: Node; side: Side; slots: Slot[]; fixed: number[] }>();
-  const wallOf = (node: Node, side: Side): { node: Node; side: Side; slots: Slot[]; fixed: number[] } => {
+  const walls = new Map<string, AssignSide>();
+  const wallOf = (node: Node, side: Side): AssignSide => {
     const key = JSON.stringify([node.id, side]);
     let wall = walls.get(key);
     if (!wall) {
       const fixed: number[] = [];
+      let row = 0;
       for (const p of node.ports ?? []) {
         const at = portOffset(node.box, p);
         if (at === undefined) continue;
         const point = { x: node.box.x + at.x, y: node.box.y + at.y };
-        if ((p.side ?? nearestSide(node.box, point)) === side) fixed.push(point[alongOf(side)]);
+        if ((p.side ?? nearestSide(node.box, point)) !== side) continue;
+        fixed.push(point[alongOf(side)]);
+        row = Math.max(row, p.rowHeight ?? 0);
       }
-      walls.set(key, (wall = { node, side, slots: [], fixed }));
+      walls.set(key, (wall = { node, side, slots: [], fixed, row }));
     }
     return wall;
   };
@@ -632,7 +645,9 @@ export function assignEnds(input: PlugInput, options: AssignOptions = {}): PlugP
     const range = rangeInterval(node.box, side, port, inset);
     const slot: Slot = { node, side, ideal, at: ideal, ...(range ? { range } : {}) };
     slots.set(key, slot);
-    wallOf(node, side).slots.push(slot);
+    const wall = wallOf(node, side);
+    wall.slots.push(slot);
+    wall.row = Math.max(wall.row, port?.rowHeight ?? 0);
     return key;
   };
   const ends: { edge: string; source: Plug | string; target: Plug | string }[] = [];
@@ -659,9 +674,10 @@ export function assignEnds(input: PlugInput, options: AssignOptions = {}): PlugP
     return pointAt(f.node.box, f.side, f.ideal);
   };
   for (const wall of walls.values()) {
-    const room = roomOf(wall.node.box, wall.side, inset);
+    const ranges = wall.slots.flatMap((s) => (s.range ? [s.range] : []));
+    const { room, gap: wallGap } = rowedWall(wall.node.box, wall.side, inset, gap, wall.row, wall.slots.length + wall.fixed.length, ranges);
     const list = wall.slots.map((s) => ({ lo: s.range?.[0] ?? room[0], hi: s.range?.[1] ?? room[1], ideal: s.ideal, key: keyOf(wall.node.box, wall.side, farPoint(s)) }));
-    const plan = assignWall(list, room, gap, wall.fixed, "auto", leastGap);
+    const plan = assignWall(list, room, wallGap, wall.fixed, "auto", wallGap * shrink);
     wall.slots.forEach((s, i) => {
       s.at = plan.at[i]!;
     });

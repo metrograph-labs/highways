@@ -1,6 +1,6 @@
 /**
  * This module makes the rows of the record `route-pairs/2` (ROUTE-PAIRS).
- * Each row reads one board and one router: the ink crossings `R1`, the crossings between pairs of routes, and the moves of that count under small shifts.
+ * Each row reads one board and one router. It has the ink crossings `R1`, the crossings between pairs of routes, and the moves of that count under small shifts.
  * The script `route-pairs.ts` writes the record, and the gate `route-pairs.test.ts` compares a part of it with fresh rows.
  */
 import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";

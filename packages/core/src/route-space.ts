@@ -5,6 +5,7 @@
 import {
   canonicalConfig,
   checkConfig,
+  configId,
   paramValue,
   STRATEGY_SPACE_SCHEMA,
   type ParamValue,
@@ -12,6 +13,7 @@ import {
   type SpaceParam,
   type SpaceStage,
   type StageChoice,
+  type OptionSupports,
   type StageOption,
   type StrategyConfig,
   type StrategySpace,
@@ -21,12 +23,16 @@ import { breakEvenGate } from "./highways/gates/breakeven/index.ts";
 import { hysteresisGate } from "./highways/gates/hysteresis/index.ts";
 import { stableIdGate } from "./highways/gates/ids/index.ts";
 import { gateStrategy, type Gate } from "./highways/gates/model.ts";
+import { splitHysteresisGate } from "./highways/gates/split-hysteresis/index.ts";
 import { stretchGate } from "./highways/gates/stretch/index.ts";
 import { ARC_SOURCES } from "./highways/hub-arcs/index.ts";
 import { highwayRouterStrategy } from "./highways/router.ts";
 import { CANDIDATE_SOURCES } from "./highways/select/index.ts";
-import type { Graph, Result } from "./model.ts";
+import type { Graph, Result, Router } from "./model.ts";
 import { MEMBER_FORMS, type MemberForm } from "./portfolio/members.ts";
+import { portfolioStrategy } from "./portfolio/router.ts";
+import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, rulesStrategy, springsStrategy, tightStrategy } from "./routers/index.ts";
+import { seamsStrategy } from "./routers/seams/index.ts";
 import { byCollection } from "./routers/trunks.ts";
 import { groupStrategies, highwayStrategies, levelStrategies, plugStrategies, routerStrategies } from "./strategies/builtins.ts";
 import type { Step, Strategy } from "./strategies/model.ts";
@@ -67,6 +73,12 @@ const LIST_SOURCES: Readonly<Record<string, readonly string[]>> = Object.freeze(
   "hub-arcs.generators": ARC_SOURCES,
 });
 
+/** The options that are not a param, by `<strategy>.<option>`, with the reason of each. So the ids of the configs stay the same. */
+const NO_PARAM: Readonly<Record<string, string>> = Object.freeze({
+  "corners.trueShapes": "It reads the shapes of the nodes. Each option of the space supports only nodes with the shape `rect`, and there it changes no route.",
+  "sections.hubTest": "It is an option for boards with closed walls, and the screen sets have no such board.",
+});
+
 /** The name of the param of one source of a list option. */
 const sourceParam = (key: string, source: string): string => `${key}:${source}`;
 
@@ -99,6 +111,10 @@ function codecsOf(strategy: Strategy<Step, object>, skip: ReadonlySet<string>, l
   const codecs: Codec[] = [];
   for (const [key, d] of Object.entries(schema)) {
     if (skip.has(key)) continue;
+    if (`${strategy.name}.${key}` in NO_PARAM) {
+      left.push(`${strategy.name}.${key}`);
+      continue;
+    }
     const v = defaults[key];
     if (d.type === "number" || d.type === "integer") {
       if (d.values !== undefined) {
@@ -213,10 +229,13 @@ function readsOf(s: Strategy<Step, object>): Set<string> {
 /** The options of `routeSpace` that the space does not hold, by `<strategy>.<option>`. `ROUTE_SPACE_LEFT_OUT` gives the reason of each. */
 const left: string[] = [];
 
-/** The routers of the stage `routing`: the routers of `routerStrategies` without a preset, then each highway plan without a gate. */
+/** The opt-in routers with their own point: each router of `OPT_IN_STRATEGIES` but `portfolio` and `shared-stretch`, then the unscreened router `seams`. */
+const OPT_IN_ROUTERS = [adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, rulesStrategy, springsStrategy, tightStrategy, seamsStrategy] as const;
+
+/** The routers of the stage `routing`: the routers of `routerStrategies` without a preset, then the opt-in routers, then each highway plan without a gate. */
 const ROUTING: ReadonlyMap<string, RoutingEntry> = (() => {
   const out = new Map<string, RoutingEntry>();
-  const routers = [routerStrategies.straight, routerStrategies.plugs, routerStrategies.corners, routerStrategies.trunks, routerStrategies.shared, routerStrategies.sections];
+  const routers = [routerStrategies.straight, routerStrategies.plugs, routerStrategies.corners, routerStrategies.trunks, routerStrategies.shared, routerStrategies.sections, ...OPT_IN_ROUTERS];
   const plans = Object.values(highwayStrategies).filter((s) => !s.name.includes("+"));
   for (const s of [...routers, ...plans] as (Strategy<"router", object> | Strategy<"highway", object>)[]) {
     const reads = readsOf(s);
@@ -237,6 +256,9 @@ const QUADTREE: Coded = codecsOf(
 const GROUPS: ReadonlyMap<string, { readonly strategy: Strategy<"group", object>; readonly coded: Coded }> = new Map([
   ["kd", { strategy: groupStrategies.kd as Strategy<"group", object>, coded: codecsOf(groupStrategies.kd, new Set(), left) }],
   ["cut", { strategy: groupStrategies.cut as Strategy<"group", object>, coded: codecsOf(groupStrategies.cut, new Set(), left) }],
+  ["agglomerative", { strategy: groupStrategies.agglomerative as Strategy<"group", object>, coded: codecsOf(groupStrategies.agglomerative, new Set(), left) }],
+  ["leiden", { strategy: groupStrategies.leiden as Strategy<"group", object>, coded: codecsOf(groupStrategies.leiden, new Set(), left) }],
+  ["pack", { strategy: groupStrategies.pack as Strategy<"group", object>, coded: codecsOf(groupStrategies.pack, new Set(), left) }],
   ["data-keys", { strategy: groupStrategies.keys as Strategy<"group", object>, coded: codecsOf(groupStrategies.keys, new Set(), left) }],
 ]);
 
@@ -258,11 +280,22 @@ const LEVELS: ReadonlyMap<string, { readonly strategy: Strategy<"levels", object
 
 /** The gates of the stage `gate`: a gate after a highway plan (`gateStrategy`). */
 const GATES: ReadonlyMap<string, { readonly gate: Gate<object>; readonly coded: Coded }> = new Map(
-  ([breakEvenGate, stretchGate, ambiguityGate, hysteresisGate, stableIdGate] as Gate<object>[]).map((g) => {
+  ([breakEvenGate, stretchGate, ambiguityGate, hysteresisGate, stableIdGate, splitHysteresisGate] as Gate<object>[]).map((g) => {
     const s = { step: "highway", name: g.name, describe: g.describe, defaults: g.defaults, schema: g.schema } as unknown as Strategy<"highway", object>;
     return [g.name, { gate: g, coded: codecsOf(s, new Set(), left) }];
   }),
 );
+
+/** The options of the portfolio router that the space does not hold, with the reason of each. The point `portfolio` gets the default of each one. */
+const PORTFOLIO_LEFT_OUT: Readonly<Record<string, string>> = Object.freeze({
+  k: "It is the size of the older member sets. The point uses the fit of the size band, the default of the router.",
+  budgetMs: "It is a time limit. A cut by it makes the routes depend on the machine, so a config does not name one output.",
+  maxMembers: "It is a limit of the cost. The fit gives the count of the members of each size band.",
+  hashes: "It changes the trace only. The routes stay the same.",
+});
+
+/** The params `rule` and `cap` of the option `portfolio` of the stage `combine`, from the declarations of the portfolio router. */
+const PORTFOLIO: Coded = codecsOf(portfolioStrategy, new Set(Object.keys(PORTFOLIO_LEFT_OUT)), []);
 
 /** The params of the lane order `stretch` (LANE-STRETCH): the order of each stretch of runs, and the passes of `sifting`. */
 const STRETCH_PARAMS: readonly SpaceParam[] = [
@@ -270,8 +303,11 @@ const STRETCH_PARAMS: readonly SpaceParam[] = [
   { name: "siftPasses", kind: "int", min: 1, max: 4, default: 2, when: { param: "order", in: ["sifting"] } },
 ];
 
-/** This function gives a stage option from its id and its params. */
-const option = (id: string, params: readonly SpaceParam[] = []): StageOption => ({ id, params });
+/** The inputs that each option of `routeSpace` supports. Each router reads a node as its box, so a node with another shape is not a supported input. */
+const SUPPORTS: OptionSupports = Object.freeze({ shape: Object.freeze(["rect"]) });
+
+/** This function gives a stage option from its id and its params, with the inputs that it supports. */
+const option = (id: string, params: readonly SpaceParam[] = []): StageOption => ({ id, params, supports: SUPPORTS });
 
 /** The stages of `routeSpace`, in the order of the pipeline. */
 const STAGES: readonly SpaceStage[] = [
@@ -290,6 +326,9 @@ const STAGES: readonly SpaceStage[] = [
   { name: "lane-order", optional: true, options: [option("bundle"), option("run"), option("stretch", STRETCH_PARAMS)] },
   { name: "smoothing", optional: true, options: [option("smooth")] },
   { name: "levels", optional: true, options: [...LEVELS].map(([id, l]) => option(id, l.coded.params)) },
+  // The option chooses its members from the size of the input, so a config lists none. It replaces the other stages, so no constraint names it.
+  // With `omitUnused`, each config without this stage keeps the id that it had in version 1 of the space.
+  { name: "combine", optional: true, omitUnused: true, options: [{ ...option("portfolio", PORTFOLIO.params), members: { min: 0, max: 0, ordered: false, chooses: true } }] },
 ];
 
 /** The options of a stage, with `null` for an optional stage without an option. */
@@ -330,7 +369,7 @@ const CONSTRAINTS: readonly SpaceConstraint[] = (() => {
   const out: SpaceConstraint[] = [];
   for (const [id, r] of ROUTING) {
     for (const stage of STAGES) {
-      if (stage.name === "routing") continue;
+      if (stage.name === "routing" || stage.name === "combine") continue;
       const ok = permitted(id, r, stage);
       const at = { stage: "routing", option: id };
       if (ok.length === 1 && ok[0] === null) {
@@ -366,8 +405,9 @@ function pointOf(id: string, routing: Readonly<Record<string, ParamValue>> = {},
 }
 
 /**
- * The named points of `routeSpace`: each row of the router table of today, then the opt-in router `shared-stretch`.
+ * The named points of `routeSpace`: each row of the router table of today, then the opt-in routers with `portfolio`, and the control `shared-ways-all`.
  * The rows are the routers of `routerStrategies`, then each highway strategy of `highwayStrategies`.
+ * `shared-stretch` is `shared` with the lane order `stretch`, and `shared-ways-all` is `shared-ways` with the key `all`.
  */
 const NAMED: Readonly<Record<string, StrategyConfig>> = (() => {
   const out: Record<string, StrategyConfig> = {
@@ -386,14 +426,17 @@ const NAMED: Readonly<Record<string, StrategyConfig>> = (() => {
     out[s.name] = pointOf(plan, {}, gate === undefined ? {} : { gate: choice(gate) });
   }
   out["shared-stretch"] = pointOf("shared", {}, { "lane-order": choice("stretch", { order: "sifting" }) });
+  out["portfolio"] = { space: ENGINE, stages: { combine: { option: "portfolio", members: [] } } };
+  for (const s of OPT_IN_ROUTERS) out[s.name] = pointOf(s.name);
+  out["shared-ways-all"] = pointOf("shared-ways", {}, { grouping: choice("edge-key", { rule: "all" }) });
   return out;
 })();
 
 /**
- * The strategy space of `highways`, schema `strategy-space/1`. It has 7 stages: `grouping`, `plugs`, `routing`, `gate`, `lane-order`, `smoothing` and `levels`.
+ * The strategy space of `highways`, schema `strategy-space/1`. It has 8 stages: `grouping`, `plugs`, `routing`, `gate`, `lane-order`, `smoothing`, `levels` and `combine`.
  * Each row of the router table is a named point, and `routeConfig` of the point gives the routes of that router.
  *
- * - `routing` holds the 6 routers without a preset and the 61 highway plans without a gate. Each option of a router is a param, or a param of another stage.
+ * - `routing` holds the 6 routers without a preset, 11 opt-in routers and the 67 highway plans without a gate. Each option of a router is a param, or a param of another stage.
  * - `grouping` holds the key of the edges of `trunks`, `shared`, `keys`, `shared-ways` and `soft-keys`. It also holds the tree of sections of `sections`.
  * - `plugs` holds the plugs of `corners`: the places `facing` and `side`, and each plug strategy as `rule-<name>`.
  * - `gate` holds a gate after a highway plan. A gate goes with each plan whose options do not have the keys of the gate.
@@ -402,12 +445,14 @@ const NAMED: Readonly<Record<string, StrategyConfig>> = (() => {
  * - A router that does not read a stage has `null` there. The constraints keep the other options out.
  * - An infinite limit is a `bool` param `limit<Key>` and a conditional param. An option without a default is a `bool` param `set<Key>` and a conditional param.
  * - A list of other plans is one `bool` param `<key>:<source>` for each source, in the order of the sources.
- * - `portfolio` is not in the space. It is a selector over the routers.
+ * - `combine` holds `portfolio`, a selector over the routers, with the params `rule` and `cap`. It replaces the other stages, and its list of members is empty.
+ *   The router chooses the members from the size of the input. So a count or a sample without the meta options does not hold it.
+ * - Each option declares `supports: { shape: ["rect"] }`. So `spaceShapeKinds` gives `rect` only, and a draw for boards with circles gets no config.
  */
 export const routeSpace: StrategySpace = Object.freeze({
   schema: STRATEGY_SPACE_SCHEMA,
   engine: ENGINE,
-  version: "1",
+  version: "2",
   stages: STAGES,
   constraints: CONSTRAINTS,
   named: NAMED,
@@ -417,16 +462,19 @@ export const routeSpace: StrategySpace = Object.freeze({
  * The options that `routeSpace` does not hold, by `<strategy>.<option>`, with the reason of each. The router gets the default of each one.
  * The options of a stage that a router reads (`rule`, `group`, `plug`, `level`, `laneOrder` and `smooth`) are params of that stage, so they are not in this list.
  */
-export const ROUTE_SPACE_LEFT_OUT: Readonly<Record<string, string>> = Object.freeze(
-  Object.fromEntries(
+export const ROUTE_SPACE_LEFT_OUT: Readonly<Record<string, string>> = Object.freeze({
+  ...Object.fromEntries(
     [...new Set(left)].map((key) => {
       if (key === "soft-keys.attributes") return [key, "It is a list of the names of the number fields of the data of an edge. It is data of the input, not a choice."];
       if (key === "keys.split") return [key, "It is an object: the split of a key of the data into parts. It is data of the input, not a choice."];
       if (key === "keys.key") return [key, "It is a function of the caller. The option `data-keys` uses the default key, `byDataGroup`."];
+      const reason = NO_PARAM[key];
+      if (reason !== undefined) return [key, reason];
       return [key, "It is an object or a function of the caller, without a list of named values."];
     }),
   ),
-);
+  ...Object.fromEntries(Object.entries(PORTFOLIO_LEFT_OUT).map(([key, reason]) => [`portfolio.${key}`, reason])),
+});
 
 /**
  * The routers of the router table that are not a named point of `routeSpace`, with the reason of each. The list is empty: each router fits.
@@ -437,9 +485,13 @@ export const ROUTE_SPACE_MISFITS: Readonly<Record<string, string>> = Object.free
 /** This function gives the params of a canonical choice, or an empty record. */
 const paramsOf = (c: StageChoice | null | undefined): Readonly<Record<string, ParamValue>> => c?.params ?? {};
 
-/** This function gives the strategy of the stage `routing` of a canonical config, with the options of each stage, as a router strategy. */
+/**
+ * This function gives the strategy of the stage `routing` of a canonical config, with the options of each stage, as a router strategy.
+ * A config with the stage `combine` gives the portfolio router.
+ */
 function routerOf(config: StrategyConfig): { readonly router: Strategy<"router", object>; readonly options: Options } {
   const s = config.stages;
+  if (s["combine"]) return { router: portfolioStrategy as Strategy<"router", object>, options: decode(PORTFOLIO.codecs, paramsOf(s["combine"])) };
   const id = s["routing"]!.option;
   const r = ROUTING.get(id)!;
   const options: Options = decode(r.coded.codecs, paramsOf(s["routing"]));
@@ -490,10 +542,36 @@ function routerOf(config: StrategyConfig): { readonly router: Strategy<"router",
  * - The routes of each named point are equal to the routes of the router of that name.
  */
 export function routeConfig(graph: Graph, config: StrategyConfig): Result {
+  return routerOfConfig(config).route(graph);
+}
+
+/** The name of each named point of `routeSpace`, by its `configId`. The function `nameOfConfig` makes it at its first call. */
+let namedById: Map<string, string> | undefined;
+
+/** This function gives the key of the named point with the config, or the `configId` of the config. */
+function nameOfConfig(config: StrategyConfig): string {
+  namedById ??= new Map(Object.entries(NAMED).map(([name, point]) => [configId(routeSpace, point), name]));
+  const id = configId(routeSpace, config);
+  return namedById.get(id) ?? id;
+}
+
+/**
+ * This function gives the `Router` of a config of `routeSpace`. The function `route` of the router gives the routes of `routeConfig`.
+ *
+ * - The function checks the config with `checkConfig`. A config with a break causes a `RangeError` with the details of each break.
+ * - The name is the key of the named point with the same canonical config. Without a named point, the name is the `configId`.
+ * - The router keeps the `maxNodes` of the strategy of the stage `routing`. A plan keeps the `maxNodes` of its `follow` router.
+ */
+export function routerOfConfig(config: StrategyConfig): Router {
   const breaks = checkConfig(routeSpace, config);
   if (breaks.length > 0) throw new RangeError(`The config is not a config of the space highways: ${breaks.map((b) => b.detail).join("; ")}.`);
-  const { router, options } = routerOf(canonicalConfig(routeSpace, config));
-  return router.run(graph, options);
+  const canonical = canonicalConfig(routeSpace, config);
+  const { router, options } = routerOf(canonical);
+  return {
+    name: nameOfConfig(canonical),
+    ...(router.maxNodes === undefined ? {} : { maxNodes: router.maxNodes }),
+    route: (graph: Graph): Result => router.run(graph, options),
+  };
 }
 
 /** The point of a member in `routeSpace`: its config, or the reason that it has no config. */
@@ -501,11 +579,8 @@ export type MemberPoint = { readonly ok: true; readonly config: StrategyConfig }
 
 /**
  * The names with no point in `routeSpace`, with the reason of each. Each refused form of `MEMBER_FORMS` has a row here.
- * The name `portfolio` is not a form. It has a row because a consumer can ask for it.
  */
 export const MEMBER_MISFITS: Readonly<Record<string, string>> = Object.freeze({
-  portfolio: "It is a selector, not a router. One route for each board comes from a choice among the members, and the stage `routing` holds one router.",
-  "w3a:diffusion-l3": "Its option `lambda` is 3, and the schema of `diffusion` stops at 2. The space takes its ranges from the schemas, so the value is not in the space.",
 });
 
 /** This function gives the params of the options of a strategy, the reverse of `decode`, or a reason for an option with no param. */
@@ -538,7 +613,7 @@ function routerPoint(id: string, options: Options): MemberPoint {
 function formPoint(form: MemberForm): MemberPoint {
   switch (form[0]) {
     case "highway":
-      return { ok: true, config: form[1] === "shared-ways-all" ? pointOf("shared-ways", {}, { grouping: choice("edge-key", { rule: "all" }) }) : NAMED[form[1]]! };
+      return { ok: true, config: NAMED[form[1]]! };
     case "gate":
       return ROUTING.has(form[1])
         ? { ok: true, config: pointOf(form[1], {}, { gate: choice(form[2], form[3] === undefined ? {} : { budget: form[3] }) }) }
@@ -553,13 +628,18 @@ function formPoint(form: MemberForm): MemberPoint {
 /**
  * This function gives the canonical point in `routeSpace` of a member of `MEMBER_FORMS`. `routeConfig` of the point gives the routes of the member.
  *
- * - A name without a form gets a reason in place of a config. An option with no param and a break of `checkConfig` also give a reason.
+ * - The name `portfolio` gives the point `portfolio` of the stage `combine`, and that point cannot be a member of another point.
+ * - A name without a form gets the named point of that name, for example `springs` or `shared-ways-all`. Another name gets a reason in place of a config.
+ * - An option with no param and a break of `checkConfig` also give a reason.
  * - The reason is the row of `MEMBER_MISFITS` when the name has a row. The function examines the form first, so a test finds a row that is out of date.
  */
 export function configOfMember(name: string): MemberPoint {
   const row = MEMBER_MISFITS[name];
   const form = MEMBER_FORMS[name];
-  if (form === undefined) return { ok: false, reason: row ?? `The name ${name} is not a member of MEMBER_FORMS.` };
+  if (form === undefined) {
+    const point = row === undefined ? NAMED[name] : undefined;
+    return point === undefined ? { ok: false, reason: row ?? `The name ${name} is not a member of MEMBER_FORMS or a named point.` } : { ok: true, config: canonicalConfig(routeSpace, point) };
+  }
   const raw = formPoint(form);
   if (!raw.ok) return { ok: false, reason: row ?? raw.reason };
   const breaks = checkConfig(routeSpace, raw.config);

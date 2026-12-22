@@ -1,4 +1,4 @@
-import type { Region } from "@mark1russell7/layout-contract";
+import { boundsOf, type Margin, type Region, type RunEnv } from "@mark1russell7/layout-contract";
 import type { Edge, Graph, Node, Port, Side } from "../../model.ts";
 import { documentHash, round3 } from "./hash.ts";
 
@@ -25,6 +25,9 @@ export type RegionPoint = readonly [number, number];
  * The router reads only the bounding box of a region. The measure `through` reads the true shape of a node.
  */
 export type { Region };
+
+/** The facts of the computer of a run: the type `RunEnv` of the contract. */
+export type { RunEnv };
 
 /** An area that the boxes and the routes must not use. The router uses the bounding box of its region as a box without edges. */
 export interface LayoutObstacle {
@@ -53,6 +56,10 @@ export interface LayoutBox {
   readonly ports?: readonly LayoutPort[];
   /** The shape of the box, relative to the top-left corner of the box. The router ignores it and uses `w` and `h` as the bounding box. */
   readonly shape?: Region;
+  /** The ring around the box: a number, or `top`, `right`, `bottom` and `left`. No box and no route goes into it, apart from the stub of a plug (`Node.margin`). */
+  readonly margin?: Margin;
+  /** With `true`, the packer can turn the box by 90 degrees. The file holds the turned box, so the router ignores it. */
+  readonly turnable?: boolean;
   /** The free data of the node. The grouping rule `keys` reads `data.group`. */
   readonly data?: Readonly<Record<string, unknown>>;
 }
@@ -98,6 +105,8 @@ export interface LayoutCell {
   readonly ports?: "free" | "sides" | "fixed";
   /** The key of each edge in `data.collection`, as the dimension `edgeKey` of the contract gives it. */
   readonly edgeKey?: "none" | "random" | "cluster";
+  /** The shape kinds of the boxes: one kind, or `mixed` for more kinds. Without it, each box is a `rect`. */
+  readonly itemShape?: "rect" | "polygon" | "circle" | "free" | "mixed";
 }
 
 /** The outer rectangle of a packing. The router ignores it. */
@@ -110,6 +119,10 @@ export interface LayoutContainer {
   readonly aspect?: number;
   /** The shape of the container. */
   readonly shape?: Region;
+  /** The free space between the container and the boxes. Only the packer reads it. */
+  readonly inset?: number;
+  /** The weight of the `aspect` for the packer. */
+  readonly aspectWeight?: number;
 }
 
 /** The identity of an input in a set: the set, the family, the seed, and the base of a variant. */
@@ -181,8 +194,10 @@ export interface LayoutRecord {
   readonly deterministic: boolean | null;
   /** The id of the prediction of this run, from the predictions file. */
   readonly prediction?: string;
-  /** The time of the run, in milliseconds. Only the times of CI compare. */
+  /** The time of the run, in milliseconds. With `msRuns`, it is their median, or the larger middle time of an even count. Only the times of CI compare. */
   readonly ms: number;
+  /** The time of each timed repeat, in milliseconds, in the order of the runs. A record of one timed run has no such list. */
+  readonly msRuns?: readonly number[];
   /** The commit of the code that made the record. */
   readonly commit?: string;
   /** The reason when the strategy did not run, for example an input over its `maxNodes`. Then the record has no measures. */
@@ -192,6 +207,8 @@ export interface LayoutRecord {
    * Two records with the same hash have the same output, at the precision `RECORD_EPS`.
    */
   readonly outputHash?: string;
+  /** The facts of the computer of the run. A skipped record has none, because nothing ran. */
+  readonly env?: RunEnv;
   /** The facts of the stages of the run. The trace measures `move.<name>` count the own move of the strategy (ACTIVATION). */
   readonly trace?: readonly RecordTrace[];
 }
@@ -261,9 +278,13 @@ function portToModel(p: LayoutPort): Port {
 /**
  * This function writes a graph as an input file of the form `layout-input/1`, with its hash.
  * A fixed plug gets `x`, `y` and the side that holds it. A plug with `along` keeps its `side` and `along`. `inputGraph` reads the file back.
+ *
+ * `obstacles` names the nodes that go into the field `obstacles`, with their shape or their box as the region. Without it, each node is a box.
+ * `inputGraph` puts the obstacles after the boxes. Thus a graph with its obstacles last comes back in the same order.
  */
-export function graphInput(graph: Graph, head: LayoutInputHead): LayoutInput {
-  const boxes = graph.nodes.map(
+export function graphInput(graph: Graph, head: LayoutInputHead, obstacles: readonly string[] = []): LayoutInput {
+  const blocked = new Set(obstacles);
+  const boxes = graph.nodes.filter((n) => !blocked.has(n.id)).map(
     (n): LayoutBox => ({
       id: n.id,
       w: num(n.box.w),
@@ -272,9 +293,16 @@ export function graphInput(graph: Graph, head: LayoutInputHead): LayoutInput {
       y: num(n.box.y),
       ...(n.parent !== undefined ? { parent: n.parent } : {}),
       ...(n.ports ? { ports: n.ports.map((p) => portToFile(p, n)) } : {}),
+      ...(n.shape !== undefined ? { shape: n.shape } : {}),
+      ...(n.margin !== undefined ? { margin: n.margin } : {}),
       ...(n.data ? { data: n.data } : {}),
     }),
   );
+  const areas = graph.nodes.filter((n) => blocked.has(n.id)).map((n): LayoutObstacle => {
+    const x = num(n.box.x);
+    const y = num(n.box.y);
+    return { id: n.id, region: n.shape !== undefined ? shiftRegion(n.shape, x, y) : { kind: "rect", x, y, w: num(n.box.w), h: num(n.box.h) } };
+  });
   const edges = graph.edges.map(
     (e): LayoutEdge => ({
       id: e.id,
@@ -297,6 +325,7 @@ export function graphInput(graph: Graph, head: LayoutInputHead): LayoutInput {
     source: head.source ?? "made-up",
     generator: head.generator ?? null,
     ...(head.cell !== undefined ? { cell: head.cell } : {}),
+    ...(areas.length > 0 ? { obstacles: areas } : {}),
     boxes,
     edges,
   };
@@ -315,14 +344,7 @@ function shiftRegion(region: Region, dx: number, dy: number): Region {
  * This function gives the bounding box of a region: the smallest box that holds it.
  */
 export function regionBounds(region: Region): { x: number; y: number; w: number; h: number } {
-  if (region.kind === "rect") return { x: region.x, y: region.y, w: region.w, h: region.h };
-  if (region.kind === "circle") return { x: region.cx - region.r, y: region.cy - region.r, w: 2 * region.r, h: 2 * region.r };
-  if (region.kind === "ellipse") return { x: region.cx - region.rx, y: region.cy - region.ry, w: 2 * region.rx, h: 2 * region.ry };
-  const xs = region.points.map((p) => p[0]);
-  const ys = region.points.map((p) => p[1]);
-  const x = Math.min(...xs);
-  const y = Math.min(...ys);
-  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+  return boundsOf(region);
 }
 
 /**
@@ -332,7 +354,7 @@ export function regionBounds(region: Region): { x: number; y: number; w: number;
 export type RouteInput = Pick<LayoutInput, "id" | "boxes" | "obstacles"> & { readonly edges?: LayoutInput["edges"] };
 
 /**
- * This function reads the graph of the router from an input file. The router reads the positions, the ports, the parents, the edges and the data.
+ * This function reads the graph of the router from an input file. The router reads the positions, the margins, the ports, the parents, the edges and the data.
  * Each obstacle becomes a node without edges, with the bounding box of its region, after the boxes.
  * The router ignores the other fields of the packer: `container`, `gap`, `locked`, `rank`, the `shape` of a box and the `move` of an obstacle.
  * A box without `x` and `y` is an error.
@@ -347,6 +369,7 @@ export function inputGraph(input: RouteInput): Graph {
       ...(b.data ? { data: b.data } : {}),
       ...(b.parent !== undefined ? { parent: b.parent } : {}),
       ...(b.shape !== undefined ? { shape: b.shape } : {}),
+      ...(b.margin !== undefined ? { margin: b.margin } : {}),
     };
   });
   for (const o of input.obstacles ?? []) {

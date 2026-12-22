@@ -4,6 +4,7 @@
 import type { Point } from "../../geom.ts";
 import { portOffset, type Graph, type Node, type Route, type Side } from "../../model.ts";
 import { nearestSide } from "../../plugs.ts";
+import { cornerClashes, type RowPlug } from "../../plugs/spread/corners.ts";
 import { alongOf, roomOf } from "../../plugs/walls.ts";
 
 const EPS = 1e-6;
@@ -14,12 +15,16 @@ export interface RowFit {
   readonly fit: number;
   /** The least distance of two neighbor plugs of one wall, in the mean height of their rows. A wall with one plug gives no value. */
   readonly gap?: number;
+  /**
+   * The number of pairs of overlapping plugs near a corner, one plug on each of the two walls. Lower is better.
+   * The row of a plug is a square around it, with the row height as its side. The field `fit` reads one wall, so it does not see such a pair.
+   */
+  readonly corner: number;
 }
 
 /** A plug of a wall: its place on the axis along the wall and the height of its row, or 0. */
-interface WallPlug {
+interface WallPlug extends RowPlug {
   readonly at: number;
-  readonly row: number;
 }
 
 /**
@@ -36,7 +41,7 @@ export function rowFit(graph: Graph, routes: readonly Route[]): RowFit | undefin
     const id = JSON.stringify([node.id, side]);
     let wall = walls.get(id);
     if (!wall) walls.set(id, (wall = { node, side, plugs: new Map() }));
-    wall.plugs.set(key, { at: point[alongOf(side)], row });
+    wall.plugs.set(key, { at: point[alongOf(side)], point, row });
   };
   for (const node of graph.nodes)
     for (const port of node.ports ?? []) {
@@ -74,5 +79,7 @@ export function rowFit(graph: Graph, routes: readonly Route[]): RowFit | undefin
       if (inWall && list.every((q, j) => j === i || Math.abs(q.at - p.at) >= (q.row + p.row) / 2 - EPS)) fit++;
     });
   }
-  return { fit: rows > 0 ? fit / rows : 1, ...(gap < Infinity ? { gap } : {}) };
+  let corner = 0;
+  for (const node of graph.nodes) corner += cornerClashes((side) => [...(walls.get(JSON.stringify([node.id, side]))?.plugs.values() ?? [])]);
+  return { fit: rows > 0 ? fit / rows : 1, ...(gap < Infinity ? { gap } : {}), corner };
 }

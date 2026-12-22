@@ -1,4 +1,4 @@
-import { portPoint, type Region } from "@mark1russell7/layout-contract";
+import { portPoint, type Margin, type Region } from "@mark1russell7/layout-contract";
 import type { Box, Point } from "./geom.ts";
 
 /** A side of a node box. */
@@ -31,6 +31,7 @@ export interface Port {
   /**
    * This length is the height of the row of the port on its card, along the wall (PLUG-ROW-GAP). The row is centered on the plug.
    * The plug rules `spread` and `leaders` read it. Two neighbor plugs stay as far apart as the mean of their rows, and a free plug leaves the row of a fixed plug.
+   * The plug rule `assign` uses the tallest row of a wall as the least gap of that wall.
    * When the wall has too little room, the distances shrink evenly. The other plug rules do not read it.
    * `resolvePorts` throws a `RangeError` for a bad height.
    */
@@ -54,9 +55,16 @@ export interface Node {
   readonly parent?: string;
   /**
    * The true shape of the node, relative to the top-left corner of its box. It lies inside the box.
-   * The routers read only the box. The measure `through` reads the shape (`segmentThroughShape` of the contract).
+   * The routers read only the box. The router `corners` with `trueShapes` also reads the shape: its ways go around it.
+   * The measure `through` reads a circle (`segmentThroughShape` of the contract). It reads the box of each other shape.
    */
   readonly shape?: Region;
+  /**
+   * The ring around the box: one distance, or a distance for each side (`top`, `right`, `bottom`, `left`). No route goes into it, apart from the stub of a plug.
+   * The stub leaves the box at a right angle. The `margin` of the options of a router counts from the ring. The default is 0.
+   * A ring gives way to a box: when the rings of near boxes close each way, they shrink until a lane fits (`routeRings`).
+   */
+  readonly margin?: Margin;
 }
 
 /** One end of an edge: a node, and optionally one plug of that node. */
@@ -73,6 +81,12 @@ export interface Edge {
   readonly data?: Readonly<Record<string, unknown>>;
 }
 
+/**
+ * The width of a drawn route, in units of the board, for the field `Route.near` (THIN-GAP).
+ * A renderer draws a route in screen pixels at each zoom. So this width is a stated unit, not the drawn pixel.
+ */
+export const NEAR_WIDTH = 1.1;
+
 /** The input of a router. */
 export interface Graph {
   readonly nodes: readonly Node[];
@@ -85,6 +99,11 @@ export interface Route {
   readonly points: readonly Point[];
   /** The ids of the boxes that this route goes through, sorted. A route with no way gets this field. A clean route does not have it. An inner route reads the boxes of its room. */
   readonly through?: readonly string[];
+  /**
+   * The ids of the boxes that this route passes nearer than `NEAR_WIDTH` to, sorted (THIN-GAP). Only a route with no `through` gets this field.
+   * Such a route goes through no box, but its drawn line can cover the wall of a box. A route with room does not have the field.
+   */
+  readonly near?: readonly string[];
   /** This id names the frame of an inner route: the route stays inside the box of that node. An outer route has no frame. */
   readonly frame?: string;
   /** This flag marks a lane that stays outside the room of its shared way, because the room cannot hold the lanes at the smallest distance. `laneRoutes` and `pullApart` give it. */
@@ -305,6 +324,16 @@ export function checkParents(graph: Graph, byId: ReadonlyMap<string, Node> = nod
     }
     for (const id of seen) done.add(id);
   }
+}
+
+/**
+ * This function gives the ids of the frames that hold the node `id`, at any depth, the nearest first. A node does not hold itself.
+ * A parent that names no node ends the list, and so does a cycle of parents.
+ */
+export function framesOf(byId: ReadonlyMap<string, Node>, id: string): string[] {
+  const out: string[] = [];
+  for (let p = byId.get(id)?.parent; p !== undefined && p !== id && !out.includes(p); p = byId.get(p)?.parent) out.push(p);
+  return out;
 }
 
 /** This function tells if the node `frame` holds the node `id`, at any depth. A node does not hold itself. */

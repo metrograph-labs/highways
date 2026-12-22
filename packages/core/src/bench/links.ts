@@ -1,7 +1,7 @@
 import { overlapOf, segmentThroughShape, shapesOverlap, type LayoutBox, type Region } from "@mark1russell7/layout-contract";
 import { dist, inflate, pointSegmentDistance, polylineLength, segmentHitsBox, type Box, type Point } from "../geom.ts";
 import { Grid } from "../grid.ts";
-import type { Graph, Level, Result } from "../model.ts";
+import { framesOf, nodeIndex, type Graph, type Level, type Result } from "../model.ts";
 import { TOLERANCE } from "./properties.ts";
 
 /**
@@ -58,6 +58,8 @@ export interface LinkFaultOptions {
    * Two boxes with a shape overlap only when `shapesOverlap` of the contract says so.
    */
   readonly shapes?: ReadonlyMap<string, Region>;
+  /** The measure calls this function one time for each link of `through`, in the order of the links. */
+  readonly onThrough?: (link: MeasuredLink) => void;
 }
 
 /** A link goes out and back when its distance to its target grows by more than this share of the distance between its ends. */
@@ -69,9 +71,13 @@ export const OUTSIDE_SLACK = 24;
 
 /** A link from one box to another box, as `measureLinks` sees it. */
 export interface MeasuredLink {
+  /** The id of the link. `measureRouteFaults` gives the id of the edge. */
+  readonly id?: string;
   readonly source: string;
   readonly target: string;
   readonly points: readonly Point[];
+  /** The ids of the boxes that do not count for this link. They are the frames that hold an end: a route from a node in a frame must leave that frame. */
+  readonly skip?: readonly string[];
 }
 
 /**
@@ -140,7 +146,7 @@ export function measureLinks(boxes: ReadonlyMap<string, Box>, links: readonly Me
       const a = p[i - 1]!;
       const b = p[i]!;
       grid.querySegment(a, b, 0, (id) => {
-        if (far || id === l.source || id === l.target) return;
+        if (far || id === l.source || id === l.target || l.skip?.includes(id)) return;
         const box = boxes.get(id)!;
         if (!segmentHitsBox(a, b, inflate(box, -TOLERANCE), TOLERANCE)) return;
         // The box test comes first. A shape lies inside its box, so a route that misses the box misses the shape.
@@ -150,7 +156,10 @@ export function measureLinks(boxes: ReadonlyMap<string, Box>, links: readonly Me
         if (!ends.some((e) => endsOverlap(e, box, shape))) far = true;
       });
     }
-    if (hit) through++;
+    if (hit) {
+      through++;
+      options.onThrough?.(l);
+    }
     if (far) avoidable++;
     if (goesOutAndBack(p)) backtrack++;
     const span = dist(p[0]!, p[p.length - 1]!);
@@ -174,15 +183,19 @@ function shapedBox(id: string, box: Box, shape: Region | undefined): LayoutBox {
 /**
  * This function measures the faults of the routes of a result. The ends of a route are the nodes of its edge.
  * The `shape` of each node goes to `measureLinks`, unless the options give `shapes`.
+ * A frame that holds an end does not count.
  */
 export function measureRouteFaults(graph: Graph, result: Result, options: LinkFaultOptions = {}): LinkFaults {
   const boxes = new Map(graph.nodes.map((n) => [n.id, n.box]));
   const shapes = options.shapes ?? new Map(graph.nodes.flatMap((n) => (n.shape !== undefined ? [[n.id, n.shape] as const] : [])));
   const edges = new Map(graph.edges.map((e) => [e.id, e]));
+  const byId = nodeIndex(graph);
   const links: MeasuredLink[] = [];
   for (const r of result.routes) {
     const e = edges.get(r.edge);
-    if (e) links.push({ source: e.source.node, target: e.target.node, points: r.points });
+    if (!e) continue;
+    const skip = [...framesOf(byId, e.source.node), ...framesOf(byId, e.target.node)];
+    links.push({ id: r.edge, source: e.source.node, target: e.target.node, points: r.points, ...(skip.length > 0 ? { skip } : {}) });
   }
   return measureLinks(boxes, links, { ...options, shapes });
 }

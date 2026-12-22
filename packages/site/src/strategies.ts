@@ -1,7 +1,7 @@
 // The strategies page (STRATEGY-CARDS). The build gives all its data from the registry and the committed files, so the page reads no network.
 import data from "virtual:strategies";
 import type { VerdictLabel } from "./results-data.ts";
-import { cardId, STATUSES, SWEEPS_LINE, type CardIdea, type CardStatus, type StrategyCard } from "./strategies-data.ts";
+import { cardId, guaranteeText, STATUSES, SWEEPS_LINE, type CardIdea, type CardStatus, type StrategyCard } from "./strategies-data.ts";
 import { escapeAttribute as esc } from "@mark1russell7/text";
 import "./style.css";
 import "./strategies.css";
@@ -65,7 +65,9 @@ function idea(id: string, via: string): string {
   const r: CardIdea | undefined = data.ideas[id];
   if (r === undefined) return `<li><code>${esc(id)}</code></li>`;
   const sources = r.sources.length === 0 ? "<p>No source paper. The idea comes from this project.</p>" : `<ul class="sc-sources">${r.sources.map((s) => `<li><a href="${esc(s.url)}">${esc(s.title)}</a>. ${esc(s.authors)}, ${s.year}.</li>`).join("")}</ul>`;
-  const guarantee = r.guarantee.length === 0 ? "none stated" : r.guarantee.map(esc).join(" ");
+  const g = r.guarantee;
+  const short = guaranteeText(g);
+  const guarantee = `${esc(short.charAt(0).toUpperCase() + short.slice(1))}.${g?.text === undefined ? "" : ` ${code(g.text)}`}${g?.source === undefined ? "" : ` <a href="${esc(g.source)}">The proof</a>`}`;
   return `<li><details><summary><code>${esc(r.id)}</code> ${esc(r.name)} <span class="sc-stage">${esc(r.stage)}</span>${via}</summary>
     ${sources}
     <dl class="sc-facts"><dt>Mechanism</dt><dd>${code(r.mechanism)}</dd><dt>Math</dt><dd>${code(r.math)}</dd><dt>Complexity</dt><dd>${code(r.cost)}</dd><dt>Guarantee</dt><dd>${guarantee}</dd>${r.verdict ? `<dt>Screen</dt><dd>${code(r.verdict)}</dd>` : ""}</dl>
@@ -80,9 +82,9 @@ function ideasPart(c: StrategyCard): string {
     return keys.length === 0 ? "" : ` <span class="sc-via">option ${keys.join(", ")}</span>`;
   };
   const all = [...c.ideas, ...c.optionIdeas];
-  const stated = all.filter((id) => (data.ideas[id]?.guarantee.length ?? 0) > 0);
+  const stated = all.filter((id) => (data.ideas[id]?.guarantee?.kind ?? "none") !== "none");
   return `<h4>Ideas</h4><ul class="sc-ideas">${all.map((id) => idea(id, c.ideas.includes(id) ? "" : optionOf(id))).join("")}</ul>
-    <p class="sc-guarantee">Guarantee: ${stated.length === 0 ? "none stated" : `stated in ${stated.map((id) => `<code>${esc(id)}</code>`).join(", ")}`}.</p>`;
+    <p class="sc-guarantee">Guarantee: ${stated.length === 0 ? "none" : stated.map((id) => `${esc(guaranteeText(data.ideas[id]?.guarantee))} (<code>${esc(id)}</code>)`).join(", ")}.</p>`;
 }
 
 /** This function gives the options part of a card: the name, the type, the range and the default of each option. */

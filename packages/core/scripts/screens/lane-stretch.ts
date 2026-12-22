@@ -1,12 +1,11 @@
 // The variants of the screen of LANE-STRETCH: the router `shared` and `shared-all` with each stretch order.
 // Start: `pnpm screen --step router --strategy shared,shared-all --module scripts/screens/lane-stretch.ts` in `packages/core`. The baselines are `shared` and `shared-all`.
-// At the exit, the script writes an audit of the set `screen-v1` for each variant: the lane crossings (B5), the broken pairs, their total and the route time.
+// At the exit, the script writes an audit of the set `screen-v1` for each variant: the lane crossings (B5), the broken pairs, their sum, the lane crossings with the ends of each way (B5b) and the route time.
 // A broken pair is a pair of lanes of a run in the order against the relation `bundle`. Its lanes cross at an end of the run, and B5 does not count it.
 import { median as homeMedian } from "@mark1russell7/rigor-statistics";
-import { laneCrossings } from "../../src/bench/measures/lanes.ts";
+import { laneBreaks, laneCrossings } from "../../src/bench/measures/lanes.ts";
 import { inputGraph } from "../../src/bench/screen/forms.ts";
 import { SCREEN_V1, screenInputs } from "../../src/bench/screen/set.ts";
-import { byBundle, placeRoutes } from "../../src/lane-order.ts";
 import { laneStretches, type LaneRun, type LaneStretchOrder } from "../../src/lane-orders/stretch/index.ts";
 import type { Graph, Result } from "../../src/model.ts";
 import { sharedRouter, type SharedOptions } from "../../src/routers/shared.ts";
@@ -33,35 +32,10 @@ export const sharedAllConsensus = variant("shared-all-stretch-consensus", true, 
 export const sharedAllPeriphery = variant("shared-all-stretch-periphery", true, "periphery");
 export const sharedAllSifting = variant("shared-all-stretch-sifting", true, "sifting");
 
-/** This function gives the runs of a result with their routes, and the lane order of each run. */
-function runsOf(result: Result): { runs: LaneRun[]; orders: (readonly string[])[] } {
+/** This function gives the runs of a result with their routes. */
+function runsOf(result: Result): LaneRun[] {
   const byEdge = new Map(result.routes.map((r) => [r.edge, r] as const));
-  const runs = (result.runs ?? []).map((run) => ({ points: run.points, routes: run.edges.map((e) => byEdge.get(e)!) }));
-  return { runs, orders: (result.runs ?? []).map((run) => run.edges) };
-}
-
-/**
- * This function counts the pairs of lanes of each run in the order against the relation `bundle`. It also gives the distinct pairs of edges of these pairs.
- * A distinct pair counts one time on a board, as B5 counts a pair.
- */
-function brokenPairs(runs: readonly LaneRun[], orders: readonly (readonly string[])[]): { readonly count: number; readonly distinct: number } {
-  let count = 0;
-  const distinct = new Set<string>();
-  runs.forEach((run, i) => {
-    const { placed } = placeRoutes(run.points, run.routes);
-    const lane = new Map(orders[i]!.map((e, k) => [e, k] as const));
-    for (let x = 0; x < placed.length; x++)
-      for (let y = x + 1; y < placed.length; y++) {
-        const a = placed[x]!;
-        const b = placed[y]!;
-        const left = byBundle(a, b) > 0 ? b : a;
-        const right = left === a ? b : a;
-        if (lane.get(left.edge)! < lane.get(right.edge)!) continue;
-        count++;
-        distinct.add(a.edge < b.edge ? `${a.edge}\u0000${b.edge}` : `${b.edge}\u0000${a.edge}`);
-      }
-  });
-  return { count, distinct: distinct.size };
+  return (result.runs ?? []).map((run) => ({ points: run.points, routes: run.edges.map((e) => byEdge.get(e)!) }));
 }
 
 /** The audit of one variant on the set: the sums over the inputs, and the route time of each input. */
@@ -70,6 +44,7 @@ interface Audit {
   laneCrossings: number;
   brokenPairs: number;
   brokenDistinct: number;
+  crossings: number;
   stretches: number;
   joinedRuns: number;
   ms: number[];
@@ -86,7 +61,7 @@ function audit(): { totals: Record<string, Omit<Audit, "ms"> & { total: number; 
   for (const all of [false, true]) {
     for (const method of ["none", "consensus", "periphery", "sifting"] as const) {
       const name = `${all ? "shared-all" : "shared"}${method === "none" ? "" : `-stretch-${method}`}`;
-      const a: Audit = { inputs: 0, laneCrossings: 0, brokenPairs: 0, brokenDistinct: 0, stretches: 0, joinedRuns: 0, ms: [] };
+      const a: Audit = { inputs: 0, laneCrossings: 0, brokenPairs: 0, brokenDistinct: 0, crossings: 0, stretches: 0, joinedRuns: 0, ms: [] };
       for (const { id, graph } of inputs) {
         const router = sharedRouter(optionsOf(name, all, method));
         router.route(graph);
@@ -97,13 +72,15 @@ function audit(): { totals: Record<string, Omit<Audit, "ms"> & { total: number; 
           result = router.route(graph);
           times.push(performance.now() - t0);
         }
-        const { runs, orders } = runsOf(result!);
-        const b5 = laneCrossings(segmentsOf(result!));
+        const runs = runsOf(result!);
+        const segments = segmentsOf(result!);
+        const b5 = laneCrossings(segments);
         a.inputs++;
         a.laneCrossings += b5;
-        const broken = brokenPairs(runs, orders);
+        const broken = laneBreaks(segments, result!.routes);
         a.brokenPairs += broken.count;
-        a.brokenDistinct += broken.distinct;
+        a.brokenDistinct += broken.breaks;
+        a.crossings += broken.crossings;
         for (const s of laneStretches(runs, { method: method === "none" ? "consensus" : method })) {
           if (s.runs.length < 2) continue;
           a.stretches++;
@@ -112,7 +89,7 @@ function audit(): { totals: Record<string, Omit<Audit, "ms"> & { total: number; 
         a.ms.push(medianOrZero(times));
         (perInput[id] ??= {})[name] = b5;
       }
-      totals[name] = { inputs: a.inputs, laneCrossings: a.laneCrossings, brokenPairs: a.brokenPairs, brokenDistinct: a.brokenDistinct, total: a.laneCrossings + a.brokenDistinct, stretches: a.stretches, joinedRuns: a.joinedRuns, msMedian: medianOrZero(a.ms), msSum: a.ms.reduce((x, y) => x + y, 0) };
+      totals[name] = { inputs: a.inputs, laneCrossings: a.laneCrossings, brokenPairs: a.brokenPairs, brokenDistinct: a.brokenDistinct, crossings: a.crossings, total: a.laneCrossings + a.brokenDistinct, stretches: a.stretches, joinedRuns: a.joinedRuns, msMedian: medianOrZero(a.ms), msSum: a.ms.reduce((x, y) => x + y, 0) };
     }
   }
   return { totals, perInput };

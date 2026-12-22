@@ -17,6 +17,7 @@
 // The router `sections-tree` is the route that users run, so it gets a third paired run with its own A/A arm, and the goal reads that run too.
 // That run also times the board `large-clustered` of the gate of the sections, because its level graphs do the most work. The goal reads that group at 1.10.
 // The arm `levels` turns on `levelJoinWork`. It is a report row: it shows the cost that the default of 0 avoids.
+// The groups `walled` and `walled-largest` have walls as the items of a level. The row of `levels` over `on` is the cost of the join of the levels alone (JOIN-SHADOW).
 // `node packages/core/scripts/join-cost.ts --rounds 15` writes `out/join-cost.json` and `out/join-cost.md`.
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -135,13 +136,19 @@ const treeOff = sectionsRouter({ ...tree, joinWork: 0 } as SectionsOptions);
 const treeOn = sectionsRouter(tree);
 const treeLevels = sectionsRouter({ ...tree, levelJoinWork: JOIN_WORK });
 const gateBoard = makeFixture(FIXTURES.find((f) => f.name === "large-clustered")!);
+// The boards with walls as the items of a level. The join of the levels changes a link only on such boards (JOIN-SHADOW).
+const walledBoards = highwaysRegistry();
+const walled: Input<Graph>[] = [
+  ...[0, 1, 2, 3, 4, 5].map((seed) => ({ id: `walled-${seed}`, group: "walled", value: walledBoards.generate("walled-level", seed).graph })),
+  ...[0, 1].map((seed) => ({ id: `walled-largest-${seed}`, group: "walled-largest", value: walledBoards.generate("walled-level", seed, SIZES.find(([size]) => size === "largest")![1] as never).graph })),
+];
 const treeReport = measureIsolated({
   arms: [
     { id: "off", run: (graph: Graph) => treeOff.route(graph) },
     { id: "on", run: (graph: Graph) => treeOn.route(graph) },
     { id: "levels", run: (graph: Graph) => treeLevels.route(graph) },
   ],
-  inputs: [...inputs.filter((input) => input.group !== "tiled"), { id: "large-clustered", group: "large-clustered", value: gateBoard }],
+  inputs: [...inputs.filter((input) => input.group !== "tiled"), ...walled, { id: "large-clustered", group: "large-clustered", value: gateBoard }],
   repeats: Math.max(5, Math.floor(Number(values.rounds) / 3)),
   warmup: 1,
   mode: "process",
@@ -179,6 +186,8 @@ const rows = inputs.map((input) => {
   };
 });
 mkdirSync("out", { recursive: true });
+/** The time of the join of the levels alone: the median of `levels` over `on` for each group of the boards of `sections-tree`. */
+const levelGroups = Object.entries(Object.groupBy(treeReport.inputs, (r) => r.group ?? "none")).map(([group, list]) => [group, median(list!.map((r) => r.median["levels"]! / r.median["on"]!))] as const);
 const withWork = screenLooks.filter((n) => n > 0).length;
 const paying = rows.filter((r) => r.links === 0 && r.cells + r.looks > 0);
 const changed = rows.filter((r) => !r.same).map((r) => r.id);
@@ -204,6 +213,7 @@ const md = [
   `Group ratios whole/off: ${Object.entries(report.ratios["whole"]!.groups).map(([g, r]) => `${g} ${r.toFixed(3)}`).join(", ")}.`,
   `Group ratios of sections-tree, on/off: ${Object.entries(treeGroups).map(([g, r]) => `${g} ${r.toFixed(3)}`).join(", ")}. A/A band: ${treeNoise}.`,
   `Report only, levelJoinWork on/off: ${Object.entries(treeReport.ratios["levels"]!.groups).map(([g, r]) => `${g} ${r.toFixed(3)}`).join(", ")}.`,
+  `Report only, levelJoinWork on/off with the join of the routes in both arms: ${levelGroups.map(([g, r]) => `${g} ${r.toFixed(3)}`).join(", ")}. A/A band: ${treeNoise}.`,
   `Goal of JOIN-COST (default 1.10, largest 2.00, and large-clustered of sections-tree 1.10, for corners and sections-tree): ${goal}. Trigger of the free-space test: ${verdict}.`,
   `Boards where the labels changed the bytes of the routes: ${changed.length} of ${rows.length}${changed.length > 0 ? ` (${changed.join(", ")})` : ""}.`,
   `Boards that pay and gain no link: ${paying.length} of ${rows.length}, with ${paying.filter((r) => r.looks === 0).length} that pay only the labels. Median added time of those boards: ${(paying.length > 0 ? median(paying.map((r) => r.on - r.off)) : 0).toFixed(2)} ms.`,

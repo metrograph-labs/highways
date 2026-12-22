@@ -5,16 +5,16 @@ import { STRATEGIES } from "../../strategies/builtins.ts";
 import { ROUTERS } from "../../routers/index.ts";
 import { defineStrategy, findStrategy, getStrategy } from "../../strategies/model.ts";
 import { canonicalJson, documentHash, fnv1a32, mulberry32, round3, sha256Hex, stepSeed } from "./hash.ts";
-import { createFamilyRegistry, RECT_SCATTERED } from "@mark1russell7/layout-contract";
+import { checkLayoutRecord, createFamilyRegistry, RECT_SCATTERED } from "@mark1russell7/layout-contract";
 import { rectScattered } from "./generators.ts";
 import { formatInput, graphInput, inputGraph, parseLines, recordLines, type LayoutInput, type LayoutRecord } from "./forms.ts";
 import { MEASURES, measureByKey } from "./measures.ts";
-import { formatScreen, screen, SCREEN_RULES } from "./screen.ts";
+import { formatScreen, recordEnv, screen, SCREEN_RULES } from "./screen.ts";
 import { corpusManifest, SCREEN_V1, screenInputs, type LayoutCorpus } from "./set.ts";
 
 const inputs = screenInputs();
 const tiny = inputs.find((i) => i.id === "screen-v1/tiny-uniform/s0")!;
-const strip = ({ ms: _ms, ...rest }: LayoutRecord) => rest;
+const strip = ({ ms: _ms, msRuns: _runs, ...rest }: LayoutRecord) => rest;
 
 describe("the hash of an input", () => {
   it("gives the SHA-256 of Node for each length and for text out of ASCII", () => {
@@ -187,7 +187,8 @@ describe("the measure table", () => {
     expect(new Set(MEASURES.map((m) => m.name)).size).toBe(MEASURES.length);
     for (const m of MEASURES) {
       expect(m.name).toMatch(/^route(\.[a-z0-9-]+)+$/);
-      expect(m.id).toMatch(/^[RBCGZMWH]\d+$/);
+      // The letter b tells a second form of the measure with the same number.
+      expect(m.id).toMatch(/^[RBCGZMWHP]\d+b?$/);
       expect(m.unit.length).toBeGreaterThan(0);
       expect(["lower", "higher"]).toContain(m.better);
       expect(typeof m.placementDependent).toBe("boolean");
@@ -215,9 +216,43 @@ describe("screen", () => {
     expect(parseLines<LayoutRecord>(recordLines(one.records))).toEqual(one.records);
   });
 
+  it("writes the time of each repeat, and the computer of the run in the form of the contract", () => {
+    const env = { cpu: "Test CPU", cores: 4, os: "linux", arch: "x64", node: "v26.0.0", mode: "process", context: "ci", runner: "ubuntu-latest" };
+    const small = defineStrategy({ step: "router", name: "proto-small", describe: "corners, for boards of 1 node at most.", defaults: {}, maxNodes: 1, run: (graph) => getStrategy(STRATEGIES, "router", "corners").run(graph) });
+    const { records } = screen("router", ["corners", small], { inputs: [tiny], baseline: false, env });
+    const [ran, skipped] = [records.find((r) => r.strategy === "corners")!, records.find((r) => r.strategy === "proto-small")!];
+    expect(ran.msRuns).toHaveLength(2);
+    expect(ran.ms).toBe(Math.max(...ran.msRuns!));
+    expect(ran.env).toEqual({ node: "v26.0.0", os: "linux", arch: "x64", runner: "ubuntu-latest", cpu: "Test CPU", cpus: 4, mode: "process", context: "ci" });
+    expect(ran.outputHash).toMatch(/^[0-9a-f]{16}$/);
+    // Nothing ran for a skipped record, so it has no time and no computer.
+    expect(skipped.skipped).toBeDefined();
+    expect(skipped.msRuns).toBeUndefined();
+    expect(skipped.env).toBeUndefined();
+    for (const r of records) expect(checkLayoutRecord(r)).toEqual([]);
+    // Without the option, a record names no computer. A computer with no runner is `local`.
+    expect(one.records[0]!.env).toBeUndefined();
+    const { runner: _runner, ...plain } = env;
+    expect(recordEnv(plain).runner).toBe("local");
+  });
+
   it("gives the same records for the same input, apart from the time", () => {
     const again = screen("router", ["corners"], { inputs: [tiny], baseline: false, commit: "abc1234" });
     expect(again.records.map(strip)).toEqual(one.records.map(strip));
+  });
+
+  it("runs only the named built-in strategies as the baseline, next to the strategies of the call (SCREEN-FILTER)", () => {
+    const { summary, records } = screen("router", ["corners"], { inputs: [tiny], baselines: ["straight"] });
+    expect(summary.strategies.map((s) => [s.strategy, s.candidate])).toEqual([
+      ["straight", false],
+      ["corners", true],
+    ]);
+    expect(new Set(records.map((r) => r.strategy))).toEqual(new Set(["straight", "corners"]));
+    // A strategy of the call that is also a baseline runs once, as a candidate.
+    expect(screen("router", ["straight"], { inputs: [tiny], baselines: ["straight"] }).summary.strategies.map((s) => [s.strategy, s.candidate])).toEqual([["straight", true]]);
+    expect(() => screen("router", ["corners"], { inputs: [tiny], baselines: ["no-such-router"] })).toThrow(/no router "no-such-router" for the baseline/);
+    // With `baseline: false`, the screen does not read the list.
+    expect(screen("router", ["corners"], { inputs: [tiny], baseline: false, baselines: ["straight"] }).summary.strategies.map((s) => s.strategy)).toEqual(["corners"]);
   });
 
   it("gives `null`, not `true`, as `deterministic` of a strategy with no run, and counts it (SCREEN-NO-RUN)", () => {
@@ -243,10 +278,12 @@ describe("screen", () => {
 
   it("writes the measures of MEAS3A for each router record", () => {
     const r = one.records[0]!;
-    const names = ["route.lane.separation", "route.orthogonality", "route.bundle.lane-crossings", "route.bundle.occupied-area", "route.bundle.runs", "route.bundle.run-edges.median", "route.bundle.run-edges.max", "route.lane.area", "route.lane.through", "route.level.link-ends"];
+    const names = ["route.lane.separation", "route.orthogonality", "route.bundle.lane-crossings", "route.bundle.occupied-area", "route.bundle.run-edges.median", "route.bundle.run-edges.max", "route.lane.area", "route.lane.through", "route.level.link-ends"];
     for (const name of names) expect(r.measures[name], name).toBeTypeOf("number");
     // corners gives no run, so it has no lane to open, no lane fidelity and no lane crossing.
-    expect(r.measures["route.bundle.runs"]).toBe(0);
+    // A count of 0 would win against each bundle, so the record has no `route.bundle.runs`.
+    expect(r.measures["route.bundle.runs"]).toBeUndefined();
+    expect(r.measures["route.bundle.run-edges.max"]).toBe(0);
     expect(r.measures["route.bundle.lane-crossings"]).toBe(0);
     expect(r.measures["route.bundle.lane-fidelity.median"]).toBeUndefined();
     expect(r.measures["route.level.link-ends"]).toBe(r.hard["link-ends"]);
@@ -325,9 +362,10 @@ describe("screen", () => {
     const base = all.strategies.find((s) => s.strategy === "corners")!;
     expect(base.hardTotal).toBe(corners.hardTotal);
     expect(base.hardOverFloor).toBe(0);
-    // Each built-in breaks no-pass-through on this board, so the front is not empty. plugs breaks the rule more often than the floor.
+    // Each built-in breaks no-pass-through on this board, so the front is not empty.
+    // The routers on the corner graph go around the outside where they can, so `straight` and `plugs` break the rule more often than the floor.
     expect(all.front.length).toBeGreaterThan(0);
-    expect(all.excluded).toEqual(["plugs"]);
+    expect(all.excluded).toEqual(["straight", "plugs"]);
   });
 
   it("screens a curve and a grouping rule, and checks that each runs the same two times", () => {
@@ -408,11 +446,18 @@ describe("screen", () => {
       ["highway", "two-way"],
       ["highway", "global-order"],
       ["highway", "approval"],
+      ["highway", "cut-streets"],
+      ["highway", "concave-convex"],
+      ["highway", "currents"],
+      ["highway", "savings"],
+      ["highway", "current-corridors"],
+      ["highway", "grassfire"],
       ["highway", "corridors+breakeven"],
       ["highway", "corridors+stretch"],
       ["highway", "corridors+ambiguity"],
       ["highway", "corridors+hysteresis"],
       ["highway", "corridors+ids"],
+      ["highway", "corridors+split-hysteresis"],
     ]);
     for (const r of records.filter((x) => x.step === "highway")) {
       expect(Object.keys(r.hard), r.strategy).toEqual([...SCREEN_RULES.highway]);
@@ -429,7 +474,7 @@ describe("screen", () => {
     expect(plain.measures["route.stability.highway-churn"]).toBeUndefined();
     const { records } = screen("highway", ["corridors", "corridors+ids"], { inputs: [tiny], baseline: false, baseRouters: [], edits: 2 });
     for (const r of records) {
-      for (const name of ["route.stability.edits.mean", "route.stability.edits.moved", "route.stability.highway-churn"]) expect(typeof r.measures[name], `${r.strategy} ${name}`).toBe("number");
+      for (const name of ["route.stability.edits.mean", "route.stability.edits.moved", "route.stability.highway-churn", "route.stability.highway-flicker"]) expect(typeof r.measures[name], `${r.strategy} ${name}`).toBe("number");
     }
     const [corridors, ids] = records;
     // The gate ids changes only the ids, so the routes and the pairs of edges do not change.

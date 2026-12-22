@@ -110,13 +110,21 @@ Each gap has a date or a reason. A gap with a reason has a measure in the screen
 | No value gives the angle of a crossing. | closed | `route.crossing-angle.mean` and `route.crossing-angle.min` (R2). |
 | No value gives the space between plugs. | closed | `route.plug-spacing.min` and `route.plug-spacing.q05` (R11). |
 | No value gives the shape of a curve. | closed | C1 to C4 and C8 of the suite read the joints, the energy and the deviation. C5 has no code, and the table below states this. |
-| No value gives the quality of a group. | open | 2026-11-11, COLLECTION-KEY. AMBIGUITY-FLAT read `route.bundle.ambiguity` (B4) on keyed inputs: it keeps a range over routers, and it hides a large change at its top. `route.bundle.reach` (B4) joins it. Neither reads if a group has a meaning. `route.overlap.share` and `route.overlap.peak` (B11) stay. |
+| No value gives the quality of a group. | open | 2026-12-22: a random key has a larger gain than a key with a meaning on R1 and B1 ([the read](KEY-ARMS.md)), so the guards do not read it. AMBIGUITY-FLAT read `route.bundle.ambiguity` (B4) on keyed inputs: it keeps a range over routers, and it hides a large change at its top. `route.bundle.reach` (B4) joins it. Neither reads if a group has a meaning. `route.overlap.share` and `route.overlap.peak` (B11) stay. |
 | No value compares two zoom levels. | closed | Z6 to Z9 read the nesting, the positions, the order and the agreement of the levels. |
 | No value compares two results of inputs with a small change. | open | 2026-11-14, ROUTE-TIE. `route.stability.edits.mean` and `route.stability.seed.mean` (Z10, Z12) read an edit and a seed. No value reads a shift with no meaning, and ROUTE-TIE gives the floor of each route measure. |
 
 ### The read of the painted count
 
-The record `paint-tie/1` reads 3 routers on 84 boards, with 5 drawn vectors for each move. `node packages/core/scripts/paint-tie.ts` writes it. Each figure of this section is of counter version 2, the value of `PAINT_COUNTER`.
+The record `paint-tie/1` reads 3 routers on 93 boards, with 5 drawn vectors for each move. The read of the figures below had 84 boards. `node packages/core/scripts/paint-tie.ts` writes it. Each figure of this section is of counter version 2, the value of `PAINT_COUNTER`. The figures are the read of PAINT-TIE, on 2026-11-05. The record follows the routes of today, so its counts differ a little.
+
+**The shared run in R1.** A route can join another route on a segment, go along it and leave it. The end of the route then lies on the segment, so its float sign is 0 or comes from rounding.
+
+- The rule: R1 compares the side where the route joins the run with the side where it leaves. Different sides are one crossing. The same side is no crossing.
+- The case: on the board `exact-v1/clustered/s4`, the edges e3 and e7 of `ridges` share a run. The float sign gave 12 crossings, and the drawing has 13. Turns and shifts of these two routes give a sign of 0 or 1. The rule gives 1 on each of 60.
+- The effect: [`shared-run.json`](shared-run.json) has each count by the sign and by the rule. `exact-v1` goes from 36,280 to 38,370, and `screen-v1` from 606,379 to 633,509.
+- On `screen-v1`, no label of R1 moves for the routers. For the highways, 7 labels move: `stubs` and `streets` become better. `spiral`, `divided`, `fdeb`, `mesh` and `areas` get no verdict.
+- An estimate above 20,000 segments keeps the sign. A run where the two routes share both end vertices stays in the pair count only.
 
 **The one count.** `crossingPairs` reads lines, and `routePairCrossings` reads routes. Both read each point on the grid `EPS_STEPS`, which comes from `EPS` of the contract. A property test pins equal counts on lines with no shared vertex. These counts answer other questions and keep their own rules: R1 of `measureQuality`, `measureHighways`, `drawnSegments`, `tracing` and `curriculum`. `route.bundle.lane-crossings` (B5) reads the order of lanes in a bundle.
 
@@ -199,9 +207,9 @@ These floors are sums of moved pairs, and they count both directions. So a floor
 
 | Place | Claim | State on the record `route-pairs/2` |
 |---|---|---|
-| `README.md:61` | `shared` and `shared-all`: the crossings go down by 4 to 30 times. | The line states the limit of the count. `shared-all` reads 1.033 of `corners` in pairs. |
+| `README.md:61` | `shared` and `shared-all`: the crossings go down by 4 to 30 times. | The line states the limit of the count. `shared-all` reads 1.008 of `corners` in pairs. |
 | `README.md:71` | `sections-tree`: 3.4 to 5.1 times fewer crossings. | The line states no limit. This router is not in the record. |
-| `README.md:73` | `sections`: 2.2 to 3 times fewer crossings. | The line states no limit. `sections` reads 1.183 of `corners` in pairs. |
+| `README.md:73` | `sections`: 2.2 to 3 times fewer crossings. | The line states no limit. `sections` reads 1.170 of `corners` in pairs. |
 | `README.md:57` | `trunks`: 10% fewer crossings on `mid-fanout`. | The line states no limit. This router is not in the record. |
 | `packages/core/README.md:334` | `passes: 3`: crossings fall up to 28%. | The two arms share segments. Not read. |
 | `packages/site/src/opt-in.ts:26` | `adam`: R1 `better`. | Not read. |
@@ -222,28 +230,44 @@ These floors are sums of moved pairs, and they count both directions. So a floor
 - `self` counts the crossings of two segments that one route alone draws. The pair count leaves out a route that crosses itself.
 - `touch` counts the other crossings that are not strict on the grid `EPS`: the segments touch, or an end of one lies on the other. The float test can read such a place as a strict crossing.
 
-The class `touch` became wider after the first read of the `packed-grid` rows. It first held the segments that touch. An end of one segment on the other joined it after those 3 rows were in view. So the relation in this form is a fit to those rows, and the table below lists them by name.
+The class `touch` is 0 on each row of the record. Before the rule of a shared run, 3 rows of `packed-grid` had one such crossing each. The float sign counted a touch where no two routes cross. The rule removed the three.
 
-The function `paintedOutsidePairs` reads the two classes, and the record `route-pairs/2` holds them on each of its 375 rows. A test holds the relation on each row. A later row outside the relation is a finding, and it is not noise.
+The function `paintedOutsidePairs` reads the two classes, and the record `route-pairs/2` holds them on each of its 420 rows. A test holds the relation on each row. A later row outside the relation is a finding, and it is not noise.
 
 Two limits apply to this check:
 
 - **It is not an identity.** Real functions can read outside it. The painted count joins two segments when their ends round to one key on a grid of 1/8. So a second route that nearly draws a segment takes the crossing out of `self`. The pair count reads the exact points, and it leaves that crossing out. A test in `src/bench/route-pairs.test.ts` builds this case on two made-up routes, and it reads 1 painted crossing outside the relation against 0 pairs. No row of the record reads this.
-- **It is a one-sided bound with room.** The room of a row is `pairs - (crossings - self - touch)`. The median room is 54 over the 375 rows, and the room is 0 on 43 rows. A fault that lowers the pair count by less than the room of a row reads no fault. So this check holds the classes, and it does not hold the size of either count.
+- **It is a one-sided bound with room.** The room of a row is `pairs - (crossings - self - touch)`. The median room is 26 over the 420 rows, and the room is 0 on 78 rows. A fault that lowers the pair count by less than the room of a row reads no fault. So this check holds the classes, and it does not hold the size of either count.
 
-The pair count is under the painted count on 5 of the 375 rows:
+The pair count is under the painted count on 6 of the 420 rows:
 
 | Board | Router | `crossings` | `pairs` | Class |
 |---|---|---:|---:|---|
-| `local-mesh`, seed 0 | `sections-site` | 910 | 908 | `self` 73 |
-| `local-mesh`, seed 1 | `sections-site` | 845 | 824 | `self` 82 |
-| `packed-grid`, seed 1 | `corners` | 298 | 297 | `touch` 1 |
-| `packed-grid`, seed 1 | `shared` | 298 | 297 | `touch` 1 |
-| `packed-grid`, seed 1 | `shared-all` | 298 | 297 | `touch` 1 |
+| `pipeline`, seed 0 | `sections-site` | 14 | 13 | `self` 1 |
+| `local-mesh`, seed 0 | `sections-site` | 920 | 908 | `self` 73 |
+| `local-mesh`, seed 1 | `sections-site` | 857 | 824 | `self` 82 |
+| `lattice-x`, seed 0 | `sections-site` | 19 | 18 | `self` 2 |
+| `lattice-x`, seed 1 | `sections-site` | 17 | 15 | `self` 3 |
+| `lattice-x`, seed 2 | `sections-site` | 12 | 11 | `self` 1 |
 
 ### The sample above 20,000 segments
 
-Above 20,000 segments, `route.crossings` reads a sample of 2,000 segments and gives an estimate. The record `packages/core/scripts/data/crossings-sample/record.json` reads each estimate against the full count of the same segments.
+Up to 20,000 segments, `route.crossings` is a full count. Above that size, it is a full count while the board has at most 20,000,000 crossings (`CROSSING_BUDGET`).
+
+A sample of 2,000 segments runs first. When the low end of its interval is above the budget, the measure gives that estimate. Otherwise the full count runs, and it stops when it passes the budget.
+
+The budget counts crossings and not time, so each machine reads the same value. Each estimate has an interval at 95%, in `route.crossings.low` and `route.crossings.high`.
+
+| Work | Segments | Crossings | Time of the full count |
+| --- | --- | --- | --- |
+| 9 rows of `grid-400` and the mid boards | at most 80,000 | at most 293,383 | at most 181 ms |
+| `large-clustered`, 9 routers | 30,000 to 720,000 | at most approximately 15,500,000 | at most 13.5 s |
+| `huge-clustered`, `straight` | 200,000 | 617,000,000 | 410 s |
+| `huge-clustered`, `plugs` | not recorded | not recorded | 485 s |
+
+The times come from one CI run. So a sample stays only for `straight` and `plugs` on `huge-clustered`, where the full count takes minutes. The page has a budget of 1,000,000 crossings (`PAGE_BUDGET`), so its worker stays quick.
+
+The record `packages/core/scripts/data/crossings-sample/record.json` reads the estimate of a sample against the full count of the same segments. The sample is forced with the option `limit`.
 
 | Board | Router | Segments | Full count | Estimate | Error | 5 other draws | Worst draw | Full count in the range |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -251,7 +275,7 @@ Above 20,000 segments, `route.crossings` reads a sample of 2,000 segments and gi
 | `mid-uniform` | `plugs` | 48,000 | 80,360 | 80,616 | 0.32% | 77,712 to 81,804 | 3.30% | yes |
 | `mid-uniform` | `corners-smooth` | 56,182 | 44,087 | 42,431 | 3.76% | 41,181 to 50,451 | 14.44% | yes |
 | `mid-clustered` | `plugs` | 72,000 | 198,801 | 193,986 | 2.42% | 192,114 to 209,034 | 5.15% | yes |
-| `mid-clustered` | `corners-smooth` | 79,750 | 79,788 | 75,962 | 4.80% | 69,442 to 89,041 | 12.97% | yes |
+| `mid-clustered` | `corners-smooth` | 79,750 | 79,789 | 75,962 | 4.80% | 69,442 to 89,041 | 12.97% | yes |
 | `mid-hubs` | `plugs` | 48,000 | 74,680 | 76,464 | 2.39% | 72,840 to 76,200 | 2.46% | yes |
 | `mid-hubs` | `corners-smooth` | 54,946 | 37,090 | 35,083 | 5.41% | 35,770 to 40,385 | 8.88% | yes |
 | `mid-fanout` | `plugs` | 48,000 | 293,383 | 294,084 | 0.24% | 292,356 to 296,652 | 1.11% | yes |
@@ -262,34 +286,64 @@ Above 20,000 segments, `route.crossings` reads a sample of 2,000 segments and gi
 - **The error reaches 16.03%.** So a ratio that mixes an estimate with a full count can move by more than 5%. Do not read such a ratio as a difference of routers.
 - **The error of one draw is not stable.** On `mid-fanout`, `corners-smooth` reads 16.03% off with the seed of the measure, and at most 6.41% off with the 5 other draws.
 - **The curves read worse.** On each mid board, `corners-smooth` has a larger worst draw than `plugs`. This is a read of 4 boards, and the cause is a hypothesis: short segments put the crossings on few segments.
-- **The benchmark holds estimates.** 18 of 132 rows of `docs/research/bench/bench.json` read `quality.crossingsEstimated`. They are `corners-smooth` on `grid-400`, `plugs` and `corners-smooth` on the 4 mid boards, and the 9 routers on `large-clustered`. This record reads 11 of them. It does not read the other 7 routers on `large-clustered`.
-- **A mid row can compare the two methods.** On the 4 mid boards, `plugs` and `corners-smooth` read an estimate, and the other 7 routers read a full count.
+- **The interval holds its rate.** Over 11 rows with 40 seeds each, the interval holds the full count in 418 of 440 draws. The least row holds it in 36 of 40. The draw of the measure on `mid-fanout` with `corners-smooth` is one of the misses.
+- **The committed benchmark still holds estimates.** 22 of 136 rows of `docs/research/bench/bench.json` read `quality.crossingsEstimated`, from the old limit. The next CI run of the workflow `Bench` gives full counts for 20 of them. The 2 rows of `straight` and `plugs` on `huge-clustered` stay estimates. Until then, a row of `plugs` or `corners-smooth` on a mid board compares an estimate with full counts.
 - **The page marks an estimate.** The benchmark table and the playground show `≈` on the value. The percent against straight lines on the playground says `near` when either side is an estimate.
-- **The verdicts read no estimate, by size.** The largest board of `screen-v1`, `screen-v2` and `screen-v3` has 300 edges, so a route needs a mean of 66.7 segments to reach the limit. The largest size on the router and highway records of `screen-v3` is 4,753 and 7,233 segments, by `edges × (route.bends + 1)`.
-- **The limit of that read.** The records of `screen-v3` hold no `route.crossings.estimated`, and the read leaves out the sets `screen-v1` and `screen-v2` and the steps `levels`, `plugs` and `whole`. The next Screen records the field, and it confirms or corrects this line.
-- **Choosers can read an estimate.** `portfolio`, `crops`, `fireflies`, `adam` and `search` choose by `measureQuality`. Above the limit they choose on estimates. The item CHOOSER-OBJECTIVE holds this.
-- **No win across the two methods.** Until CROSSINGS-LIMIT lands, no text calls a win on a row that compares an estimate with a full count, and `≈` stays on each estimate.
+- **The verdicts read no estimate.** The largest board of `screen-v1`, `screen-v2` and `screen-v3` has 300 edges. No route set of them gets near the budget.
+- **Choosers read full counts.** `portfolio`, `crops`, `fireflies`, `adam` and `search` choose by a crossing count. They read an estimate only when the board has more than 20,000,000 crossings.
+- **No win across the two methods.** No text calls a win on a row that compares an estimate with a full count. A win between two estimates needs two intervals with no overlap.
 
 ### What each control buys
 
-A control reads no route quality. So a measure that a control wins cannot call a win alone. Three routers are controls: `straight`, `one-trunk` and `perimeter`. The record `packages/core/scripts/data/control-wins/record.json` reads each measure of `routeMeasures` on 75 boards of 25 families. It reads the controls and 5 routers. A win is the best median, with no router that is not a control at that median. The test `control-wins.test.ts` holds that each win has a partner, and that the control reads worse than `corners` on that partner.
+A control reads no route quality. So a measure that a control wins cannot call a win alone. Three routers are controls: `straight`, `one-trunk` and `perimeter`. The record `packages/core/scripts/data/control-wins/record.json` reads each measure of `routeMeasures` on 84 boards of 28 families. It reads the controls and 5 routers. A win is the best median, with no router that is not a control at that median. The test `control-wins.test.ts` holds that each win has a partner, and that the control reads worse than `corners` on that partner.
 
 | Measure | Control that wins it, median | `corners`, median | Partner | Control, median | `corners`, median |
 |---|---|---|---|---|---|
-| `route.crossings` | `one-trunk` 0, `perimeter` 0 | 83 | `route.crossings.pairs` | 153, 229 | 120 |
-| `route.crossing-angle.mean` | `one-trunk` 1, `perimeter` 1 | 0.531 | `route.crossings.pairs` | 153, 229 | 120 |
-| `route.crossing-angle.min` | `one-trunk` 90, `perimeter` 90 | 2.493 | `route.crossings.pairs` | 153, 229 | 120 |
-| `route.plug-spacing.min` | `one-trunk` 1, `perimeter` 1 | 0.131 | `route.overlap.peak` | 21, 16 | 4 |
-| `route.bundle.ink-saved` | `one-trunk` 0.749 | 0.074 | `route.detour.median` | 1.41 | 1.021 |
-| `route.crossings.pairs` | `straight` 99 | 120 | `route.through` | 18 | 0 |
-| `route.detour.median` | `straight` 1 | 1.021 | `route.through` | 18 | 0 |
-| `route.overlap.share` | `straight` 0 | 0.036 | `route.through` | 18 | 0 |
+| `route.crossings` | `one-trunk` 0 | 81.5 | `route.crossings.pairs` | 120.5 | 103.5 |
+| `route.crossing-angle.mean` | `one-trunk` 1, `perimeter` 1 | 0.584 | `route.crossings.pairs` | 120.5, 177.5 | 103.5 |
+| `route.crossing-angle.min` | `one-trunk` 90, `perimeter` 90 | 3.445 | `route.crossings.pairs` | 120.5, 177.5 | 103.5 |
+| `route.plug-spacing.min` | `one-trunk` 1, `perimeter` 1 | 0.158 | `route.overlap.peak` | 18.5, 14 | 4 |
+| `route.bundle.ink-saved` | `one-trunk` 0.741 | 0.066 | `route.detour.median` | 1.411 | 1.023 |
+| `route.crossings.pairs` | `straight` 84.5 | 103.5 | `route.through` | 15.5 | 0 |
+| `route.detour.median` | `straight` 1 | 1.023 | `route.through` | 15.5 | 0 |
+| `route.overlap.share` | `straight` 0 | 0.035 | `route.through` | 15.5 | 0 |
 
 The record lists each win. These results are the ones to keep in mind:
 
-- `route.crossings.pairs` needs `route.through` beside it. In sum, `straight` reads 24,707 pairs, and `corners` reads 32,194. For that count, 3,013 of the routes of `straight` go through a box.
-- The crossing angle reads its best value when a router has no crossing of ink. The plug spacing reads its best value with one plug on each side of a box. So these values tell nothing on a router that shares much.
-- No control buys `route.through`. This measure counts routes that go through a box. Of 6,065 routes, `perimeter` reads 3,826 and `straight` reads 3,013. `perimeter` reads less than `straight` in 10 of the 25 families, and it reads 0 only on `tiny-uniform`. On these boards, a straight way out of a box usually crosses another box. `corners` reads a median of 0 at a median detour of 1.021, and all of its 292 are on `packed-grid`.
+- `route.crossings.pairs` needs `route.through` beside it. In sum, `straight` reads 24,837 pairs, and `corners` reads 32,433. For that count, 3,084 of the routes of `straight` go through a box.
+- `perimeter` does not win `route.crossings`. Two routes on the frame cross when their ends come in turn along it. Before the rule of a shared run, the median was 0. The rule gives 63.
+- The crossing angle reads its best value when a router has no crossing of ink, or only right angles. The plug spacing reads its best value with one plug on each side of a box. So these values tell nothing on a router that shares much.
+- The controls `straight`, `one-trunk` and `perimeter` do not buy `route.through`. [Two walkers](#the-floor-of-routethrough) do. This measure counts routes that go through a box. Of 6,307 routes, `perimeter` reads 3,943 and `straight` reads 3,084. `perimeter` reads less than `straight` in 11 of the 28 families, and it reads 0 only on `tiny-uniform` and `arc-row`. On these boards, a straight way out of a box usually crosses another box. `corners` reads a median of 0 at a median detour of 1.023, and all of its 292 are on `packed-grid`.
+
+### The floor of `route.through`
+
+`route.through` makes each box smaller by 0.5. So a route that goes over the corners of the boxes reads 0, and the count alone holds no win. Two controls show this floor. `border-walk` prefers the sides of the boxes, and `border-walk-short` takes the shortest way over the corners. Both have no clearance.
+
+A claim on `route.through` on a family needs a win over a walker on that family, on `route.clearance.tight` or on `route.length`, after correction. The whole read does not stand in for a family. A family where a walker loses neither has no through win. The records `packages/core/scripts/data/through-floor/record.json` and `packages/core/scripts/data/control-wins/record.json` hold these reads.
+
+| Read of 75 boards | `corners` | `border-walk` | `border-walk-short` |
+|---|---|---|---|
+| `route.through`, sum | 292 | 0 | 0 |
+| `route.clearance.tight`, median | 7.358 | 45.63 | 45.24 |
+| `route.length`, sum | 2,249,123 | 2,215,736 | 2,074,782 |
+
+| Family | `route.clearance.tight` of `corners` | Of `border-walk-short` | `route.length` of `border-walk-short` over `corners` | Read |
+|---|---|---|---|---|
+| `packed-grid` | 0.87 | 0.87 | 1.318 | The only family with `route.through` on `corners`, and the walker loses length to it |
+| `local-mesh` | 0 | 0 | 0.907 | `corners` reads 0 through, so no through claim exists here. It prints a tie. |
+| `spiral` | 0 | 0.929 | 0.318 | The walker is shorter by a factor of 3, with no clearance |
+| `comb` | 0 | 0.923 | 0.481 | The same form |
+| `rings` | 0 | 0.923 | 0.459 | The same form |
+| `maze` | 0.067 | 0.867 | 0.406 | The same form |
+| `walled-level` | 0.4 | 0.923 | 0.476 | The same form |
+
+- **The 292 of `corners`.** All are on `packed-grid`. `corners`, `shared`, `shared-all` and `sections` read the same 292. The end boxes of each one do not touch, and the router itself marks each one with the field `through`.
+- **The target on `packed-grid`.** On the new seeds 3 to 23, with 2,784 links, `seams` reads 0 through at a length of 859,220.33. `border-walk-short` reads the same length. `corners` reads 663,901.35, so the ratio is 1.2942. The seen seeds 0 to 2 read 1.3176, and they carry no claim.
+- **`seams` has no through win on `packed-grid`.** A read by hand on seeds 0 and 1 gives the same bytes for `seams` and `border-walk-short` on each route, with `packages/core/scripts/_walk-equal.ts`. So on that family the real router is the control. This read is local, and only the sum of lengths comes from the record.
+- **The 4 of `sections-site`.** `sections-site` reads 296, and 4 of them are off `packed-grid`: 2 on `thin-bars` and 2 on `comb`. Each step of the ladder finds no way, so the router draws a straight piece through the box. These are real faults. The item SITE-LADDER-END holds them.
+- **The read of 93 boards.** The record of 2026-12-22 also has the families `nested`, `tree` and `geometric`. The routers read 246 on `packed-grid`, because more routes go around the board. The 4 of `sections-site` are gone.
+- **The family `nested`.** Here a box can hold other boxes. Each walker reads 21, `corners` reads 0, and `shared` reads 25. So the floor of 0 does not apply to this family.
+- **A long way in narrow rooms.** On `maze`, `comb`, `spiral`, `rings` and `walled-level`, a walk with no clearance reads 0.32 to 0.54 of the length of `corners`. So the length of `corners` on these families is partly the price of its clearance. The item MAZE-WAYS reads the ways on `maze`.
 
 ### The exact forms of MEAS3A
 
@@ -300,12 +354,15 @@ Since MEAS3A, the screen computes ten more measures. Some formulas below leave a
 - R14: A leg counts when it is within 1° of an axis. A result without length gives 1.
 - B5: The screen opens the lanes at the width 4. Along the route of `e`, it reads the side of each other edge `f` on each shared segment of both edges.
 - B5: The side follows the direction of the route of `e`. A pair counts one time when the side changes between two consecutive shared segments of both edges.
+- B5b: `breaks` reads each pair of lanes on each shared segment against the relation `bundle` of the lane order. A pair that breaks on two segments counts one time.
+- B5b: `crossings` reads each common way of two routes as a list of sides. The list has the side before the way, the lane order on each shared segment, and the side after the way. Each change of the side is one crossing.
+- B5b: Two routes that change sides cross one time in each lane order. Thus `crossings` has a part that no lane order removes. A comparison of two lane orders uses `crossings`, because `breaks` depends on the end that `bundle` selects.
 - B7: The cells are a grid of side `u` from the origin, with `u` from `boardUnit`. The straight line of an edge joins the first and the last point of its route. An empty result gives 1.
-- B8: The shared segments are the runs and the trunks of the bundles with two edges or more. In the screen, fewer runs is better, and a higher median and max are better.
+- B8: The shared segments are the runs and the trunks of the bundles with two edges or more. In the screen, fewer runs is better, and a higher median and max are better. A result without a shared segment has no `runs`, because a count of 0 wins against each bundle.
 - B9: The screen opens the lanes at the width 4. `frechet` is the discrete Fréchet distance. The screen gives the median and the max over the edges with a shared segment.
 - M1: The screen does not open gaps. It divides the bounding box of the boxes and the open lanes at the width 4 by the bounding box of the boxes.
 - M4: The screen counts the open lanes of the result at the width 4 that go through a box. The suite counts the lanes of `sections` after `openGaps`.
-- Z2: The screen gives the count of the hard rule `link-ends` as a value.
+- Z2: The screen gives the count of the hard rule `link-ends` as a value. It is inactive: each correct output has 0, so no guard reads it.
 - Z9: The screen reads only the levels with an item of two nodes or more. The edges of a link are the edges between its two items, in either direction.
 - Z9: The screen samples each polyline at points `max(u / 4, L / 64)` apart and keeps the points outside both items. A link without such points on both sides does not count.
 
@@ -318,7 +375,7 @@ SCREEN-MEASURES adds 11 measures to the screen: C4, C8, G4, G5, G7, H3, M2, M3, 
 - G4: The far view is the first level with 2 items or more. Only an item with 2 nodes or more counts, and a fill above 1 counts as 1.
 - G5: The screen counts the overlaps on each level and adds the counts.
 - G7: The far view gives the groups. A node alone in its group gets 0. Above 2000 nodes, two seeded samples of 2000 nodes give an estimate.
-- Z1: The screen gives the count of the hard rule `counts-sum` as a value, as Z2 does.
+- Z1: The screen gives the count of the hard rule `counts-sum` as a value, as Z2 does. It is inactive too.
 - Z5: The levels sort by depth, and a level without items does not count. The screen gives `Z5.max` and `Z5.spread`, the population standard deviation of `log(lr_d)`.
 - H3: The screen reads the routes, not the edges, because the router keeps the symmetry of the boxes or loses it. The maps are the two mirrors on the axes and the half turn about the center of the boxes.
 - H3: A route maps when the map sends its ends to the centers of two nodes. An edge of those nodes must have a route with the same corners. The tolerance is `u / 4`.
@@ -326,18 +383,41 @@ SCREEN-MEASURES adds 11 measures to the screen: C4, C8, G4, G5, G7, H3, M2, M3, 
 - M5: The pairs are each box and its 4 nearest boxes on the input board.
 - M2: The records use M2 in two ways. `RULE-016` uses it for the order of the edges at a station. Five records use the order of the boxes, as this file does. The screen uses the order of the boxes.
 
+### The exact forms of the research measures
+
+The screen has the measures that the research notes ask for: W1, W4 to W7, P1 to P4 and C11. It also adds a second form of M1 and M4. The code is in [`network.ts`](../../packages/core/src/bench/measures/network.ts), [`zoom.ts`](../../packages/core/src/bench/measures/zoom.ts), [`lanes.ts`](../../packages/core/src/bench/measures/lanes.ts) and [`curves.ts`](../../packages/core/src/bench/measures/curves.ts).
+
+- W1: `W1.ratio = ink(S) / floor`. A disc grows around each end while a pair is not joined, and discs that touch become one component. The floor is the sum of the growth. It is the dual of the [Agrawal, Klein and Ravi](https://doi.org/10.1137/S0097539792236237) method, so no drawing has less ink.
+- W1: The floor does not know the boxes, so a ratio of 1 is not always possible. Above 512 distinct ends, the measure has no value.
+- W4: `W4.median` and `W4.q95` read the tracing load of `tracingLoads` with its default weights. A crossing with a small angle costs more than a right angle.
+- W5: The cells have the side `4u` from the origin. The value is the 0.95 quantile of the ink in a cell, divided by the same quantile for the straight lines. Only cells with ink count.
+- W6: Each leg between the plug stubs must go toward the target on both axes, with a tolerance of 0.5 units.
+- W7: The smallest scale of a level is the first scale at which `pickLevel` shows it. A lane has the width 4. A link counts as thin when its lanes are narrower than one pixel there.
+- W7: The first level has no smallest scale, and the last level shows the routes, so the two do not count.
+- P1: Each shared segment has a square badge with a side of 16 at half of its length.
+- P2: `P2.loops = pieces - junctions + parts` of the network of the shared segments. `P2.tolerance` is the share of the length on no bridge.
+- P2 is good or bad only in context: a loop costs ink, and it gives a second way.
+- P3: The distinct coordinates of the axis-parallel legs, divided by the count of the legs. Two coordinates nearer than 0.5 units are one.
+- P4: The mean of `log(links ratio) / log(items ratio)` over each two levels in sequence, for the links of two edges or more. It ties the count of the highways to the zoom.
+- C11: The local extrema of the curvature `κ` of C4, and its changes of sign. A change below 10% of the largest `κ` does not count. The step `curve` gives `C11.mean` and `C11.max`.
+- M1: `M1.openGaps` opens each gap with `openGaps` to a gutter of 8 and a width of 4 for each route along it. The value is the area of the opened board over the area of the board.
+- M4: `M4.laneOnly` counts the edges whose lane goes through a box although their route does not.
+- W2 has no key. B10 gives the gap of the ink to the exact answer, and no other measure has an exact answer.
+- The note WILD-038 names a braid lower bound for the crossings, but it gives no exact form. No measure has it.
+
 ## Routes
 
 The evidence for routes is strong. [Purchase 1997][purchase97] found that the number of crossings has the largest effect on the understanding of a drawing. Bends and symmetry had a smaller effect. [Ware 2002][ware02] found that the path length has the largest effect on a path task, before the continuity of the path and the crossings. [Huang 2014][huang14] found that a crossing at a large angle costs less than a crossing at a small angle. [Wybrow 2009][wybrow09] routes for length and bends first, then moves the parallel legs apart.
 
 | Id | Measure | Rewards | Formula | Scale | Cost | Kind | Today | Source |
 |---|---|---|---|---|---|---|---|---|
-| R1 | Crossings | Few crossings | `c = count(X)`, and `c / m` for each edge | count, `↓` | `n log n`, sampled above 20 000 segments, with an error up to 16.03% on the benchmark | score | yes, `crossings`, and `R1.perEdge` of the suite | [Purchase 1997][purchase97], [Purchase 2002][purchase02] |
+| R1 | Crossings | Few crossings | `c = count(X)`, and `c / m` for each edge | count, `↓` | `n log n` plus the crossings, sampled only above 20,000,000 crossings, with an interval | score | yes, `crossings`, and `R1.perEdge` of the suite | [Purchase 1997][purchase97], [Purchase 2002][purchase02] |
 | R1 pairs | Pairs that cross | Routes that do not cross each other | `p = Σ over pairs of routes (crossings of the two routes)`, with a crossing at a shared vertex and on a shared stretch that the two routes leave on opposite sides | count, `↓` | `n log n` on the distinct segments, sampled above 20,000,000 walks of shared stretches | score | yes, `route.crossings.pairs` of the screen | Own (ROUTE-PAIRS) |
 | R2 | Crossing angle | Crossings near a right angle | `ca = mean_x(θ_x) / 90` and `ca_min = min_x(θ_x)` | 0..1 and degrees, `↑` | `n log n`, the same pass as R1 | score | yes, `R2.angle` and `R2.min` of the suite | [Huang 2014][huang14], [Huang 2008][huang08], [Dunne 2009][dunne09] |
 | R3 | Bends | Few real turns | `b(r) = count(i : abs(φ_i) > 1°)`, mean over routes | count for each route, `↓` | `linear` | score | part, `bends` counts each vertex | [Purchase 1997][purchase97], [Wybrow 2009][wybrow09] |
 | R4 | Total turn | Paths that go straight on | `T(r) = Σ_i abs(φ_i) / π`, and `max_i abs(φ_i)` | half turns for each route, `↓` | `linear` | score | yes, `R4.turn` and `R4.max` of the suite | [Ware 2002][ware02] |
 | R5 | Detour spread | Short routes, with no bad tail | `δ(e) = L(r_e) / span(e)`. Report `q_0.5(δ)`, `q_0.95(δ)` and the mean. | ratio `≥ 1`, `↓` | `linear` | score | yes, `R5.median`, `R5.q95` and `R5.mean` of the suite | [Ware 2002][ware02], [Wybrow 2009][wybrow09] |
+| R5.length | Route length | Short routes | `Σ_e L(r_e)`. A stretch that several routes share counts for each of them, so sharing earns nothing on this measure. | units, `↓` | `linear` | score | yes, `R5.length` of the suite | |
 | R6 | Worst detour | No very long route | `max_e δ(e)` | ratio `≥ 1`, `↓` | `linear` | score | yes, `worstDetour` | Own (QFIX), [Ware 2002][ware02] |
 | R7 | Out and back | Routes that go toward their target | `count(e : backtrackOf(r_e) > max(40, 0.25 span(e))) / m` | share 0..1, `↓` | `linear` | fault | yes, `backtrack` | Own (QFIX, ER3b) |
 | R8 | Clearance | Space between a route and the other boxes | `cl(r) = min(40, min_v dist(r, box(v)))` for each node `v` that is not an end. Report the mean of `cl / u`, and `tight = share(cl < 4)`. | units, `↑`, and share, `↓` | `n log n` | score | yes, `clearance` and `tight` | [Wybrow 2009][wybrow09], [Marriott 2014][marriott14] |
@@ -350,7 +430,7 @@ The evidence for routes is strong. [Purchase 1997][purchase97] found that the nu
 | R15 | Inflections | Turns in one direction | `count(i : sign(φ_i) ≠ sign(φ_(i-1)))` for each route | count, `↓` | `linear` | score | yes, `inflections` | Own (H1), [Levien 2009][levien09] |
 | R16 | Lane balance | Even gaps between parallel routes, also when each gap is wide | For each leg, the nearest leg of other edges at each side within 5° of parallel and 8 lane widths, with the overlap `w` and the gap `g`: `cv = sd_w(g) / mean_w(g)`, and `low` is the share of `w` with `g < median_w(g) / 2` | `cv` no unit and share 0..1, `↓` | `n log n` | score | yes, `R16.cv` and `R16.low` of the screen | [Wybrow 2009][wybrow09] (nudge), [Pupyrev 2016][pupyrev16] |
 | R17 | Routes with no graph | Each route has a way to use | The routes with two points whose facing plugs have no way through the corner graph (`noGraphRoutes`) | count, `↓` | `extra run` | score | yes, `route.no-graph` of the screen | Own (PASS-GRID) |
-| R18 | Row room | Room on the wall for the row of each port | For the plugs of each wall with `rowHeight` `h_i`, centered on the plug: `fit = count(row in its wall, with no overlap of a row or a plug) / count(rows)`, and `gap = min (a_(i+1) - a_i) / mean(h_i, h_(i+1))` | `fit` 0..1, `↑`, `gap` no unit, `↑` | `n log n` | score | yes, `R18.fit` and `R18.gap` of the screen, only on a board with rows | Own (PLUG-ROW-GAP) |
+| R18 | Row room | Room on the wall for the row of each port | For the plugs of each wall with `rowHeight` `h_i`, centered on the plug: `fit = count(row in its wall, with no overlap of a row or a plug) / count(rows)`, and `gap = min (a_(i+1) - a_i) / mean(h_i, h_(i+1))`. For two plugs on the two walls of a corner: `corner = count(max(dx, dy) < mean(h_i, h_j))` | `fit` 0..1, `↑`, `gap` no unit, `↑`, `corner` a count, `↓` | `n log n` | score | yes, `R18.fit`, `R18.gap` and `R18.corner` of the screen, only on a board with rows | Own (PLUG-ROW-GAP) |
 
 ### Notes on the routes
 
@@ -373,6 +453,7 @@ A bundle saves ink and shows the structure of the flow. It also hides the path o
 | B4 | Ambiguity | No false neighbours | `N(v)` is the set of nodes whose routes share a segment with a route of `v`. `amb = Σ_v count(w in N(v) : no edge v-w) / Σ_v count(N(v))` | 0..1, `↓` | `quadratic`, sampled | score | yes, `B4.ambiguity` of the suite, sampled above 1000 nodes | [Wallinger 2022][wallinger22], [Nguyen 2017][nguyen17] |
 | B4 | Reach of a false neighbour | No false neighbours | `reach = (Σ_v count(w in N(v) : no edge v-w) / count(v)) / n`, with `N(v)` as in the row above | 0..1, `↓` | `quadratic`, sampled | score | yes, `B4.reach` of the suite, sampled above 1000 nodes | this project |
 | B5 | Lane crossings | Lanes that keep their order | `lc = count of pairs (e, f) whose lane order flips from one shared segment to the next` | count, `↓` | `n log n` | score | yes, `B5.crossings` of the screen. ROOM-C counts the lanes of the far view | [Pupyrev 2016][pupyrev16] |
+| B5b | Lanes against their ends | Lanes that leave a run on their own side | `breaks = count of pairs (e, f) whose lane order is against the side where their routes part`. `crossings = Σ changes of the side along each common way, with its two ends` | counts, `↓` | `quadratic` in the lanes of each shared segment | score | yes, `B5b.breaks` and `B5b.crossings` of the screen. A verdict on a lane order uses `B5b.crossings` | this project |
 | B6 | Merge angle | Smooth merges and splits | `ma = max angle of the turn of a lane where it joins or leaves a run` | degrees, `↓` | `linear` | score | yes, `B6.max` of the screen | [Gansner 2011][gansner11] (a limit of 40° on the turn) |
 | B7 | Occupied area | Less clutter | `moa = cells that S touches / cells that the straight lines touch`, with cells of side `u` | ratio, `↓` | `n log n` | score | yes, `B7.ratio` of the screen | [Saga 2016][saga16] |
 | B8 | Run profile | Bundles of a useful size | `runs`, `q_0.5` and `max` of the edges of each run | counts, in context | `linear` | score | yes, `B8.runs`, `B8.median` and `B8.max` of the screen | [Holten 2006][holten06], [Lhuillier 2017][lhuillier17] |
@@ -380,6 +461,7 @@ A bundle saves ink and shows the structure of the flow. It also hides the path o
 | B10 | Gap closed | Ink saved near the optimum | `gc = (B1(s) - B1(b)) / (B1* - B1(b))`. `b` is the baseline, and `B1*` is the optimum at the smallest cap at or above the largest stretch of `s`. | share of the gap, `↑`. 0 is the baseline, and 1 is the optimum | an exact solve for each input, kept in a file | score | yes, `gap` of the screen on `exact-v1`, with `gap.cap` and the views `gap.collection` and `gap.all` | [Magnanti and Wong 1984][magnanti84] |
 | B11 | Route overlap | Routes that a reader can follow | `share`: length on a line with two routes or more, over all length. `peak`: the most routes on one piece of a line. | 0..1 and count, `↓` | `n log n` | score | yes, `B11.share` and `B11.peak` of the suite | [Holten 2006][holten06] |
 | B12 | False joins | Lines that join only the edges of one group | `K(p)` is the set of the group keys of the edges with a leg through `p`, or with a leg within 5° of parallel and nearer than `s_min` whose projection covers `p`. `fj = length(p in S : count(K(p)) ≥ 2) / ink(S)` | share 0..1, `↓` | `n log n` | score | no, only the function `falseJoins`, which also gives the share of each edge | Own (JOIN-MEASURES) |
+| B13 | Bundle purity | Bundles that do not mix the groups | `pur = Σ_g L(g) * max_k n_k(g) / n(g) / Σ_g L(g)` over the shared segments `g` with two edges or more with a group. `n_k(g)` is the number of the edges of the group `k` on `g`. An edge without a group does not count. | 0..1, `↑`. 1 is no mix, and no shared segment also gives 1 | linear | score | yes, `B13.purity` of the screen | Own |
 
 ### The read of `route.bundle.ambiguity`
 
@@ -486,9 +568,11 @@ A zoom level shows a group as one item, and the edges between two items as one l
 | Z7 | Position stability | Items that stay near their parts | `ps = mean_(v,d) dist(center(item_d(v)), center(item_(d+1)(v))) / size(item_d(v))` | no unit, `↓` | `linear` | score | yes, `Z7.position` of the suite | [Bridgeman 2000][bridgeman00] |
 | Z8 | Order stability | The same order on each axis at each level | `τ_x` and `τ_y`: the Kendall tau between the order of the item centers and the order of the centroids of their nodes | -1..1, `↑` | `n log n` | score | yes, `Z8.order` of the suite, sampled above 1500 items | [Misue 1995][misue95], [Kendall 1938][kendall38] |
 | Z9 | Link agreement | Level links that follow the routes of their edges | `la = mean over links of hausdorff(link, routes of its edges outside the two items) / u` | no unit, `↓` | `quadratic` for each link, sampled | score | yes, `Z9.mean` of the screen | [Elmqvist 2010][elmqvist10], [Perlin 1993][perlin93] |
-| Z10 | Route stability | Routes that move little after a small change of the input | `measureStability(before, after)`: the mean and the max of the Fréchet distance, and the share of the routes that move | units and share, `↓` | `extra run`, then `quadratic` for each route | score | yes, `Z10.mean`, `Z10.max` and `Z10.moved` of the suite, up to 1000 nodes | [Bridgeman 2000][bridgeman00], [Archambault 2011][archambault11] |
+| Z10 | Route stability | Routes that move little after a small change of the input | `measureStability(before, after)`: the mean and the max of the Fréchet distance over the width `W` of the board (`boardWidth`), and the share of the routes that move | `W` and share, `↓` | `extra run`, then `quadratic` for each route | score | yes, `Z10.mean`, `Z10.max` and `Z10.moved` of the suite, up to 1000 nodes | [Bridgeman 2000][bridgeman00], [Archambault 2011][archambault11] |
 | Z11 | Move response | Routes that answer a move of one node only near that node | One node moves by one unit `u` and the edges stay: `gain = Σ_e frechet / u / max(1, degree)`, and `spill` is the share of the other routes that move more than 1 unit | `gain` no unit, 1 is local, and share 0..1, `↓` | `extra run`, then `quadratic` for each route | score | yes, `Z11.gain` and `Z11.spill` of the screen, up to 1000 nodes | [Bridgeman 2000][bridgeman00] |
-| Z12 | Seed stability | Routes that do not change with the seed of a strategy | A strategy with the option `seed` routes again with `seed + 1`: the mean Fréchet distance and the share of the routes that move. A strategy without a seed has 0 | units and share, `↓` | `extra run`, then `quadratic` for each route | score | yes, `Z12.mean` and `Z12.moved` of the screen, up to 1000 nodes | [Bridgeman 2000][bridgeman00] |
+| Z11b | Others stay | Routes of other nodes that stay when one node moves, and routes of the node that follow it | The change of Z11: `others` is the mean Fréchet distance of the routes with no end at the moved node over `u`, and `own` is the mean of the routes of that node over the move of its box | units, 0 is correct, and no unit, 1 or less follows the box, `↓` | `extra run`, then `quadratic` for each route | score | yes, `Z11b.others` and `Z11b.own` of the screen, up to 1000 nodes | [Bridgeman 2000][bridgeman00] |
+| Z12 | Seed stability | Routes that do not change with the seed of a strategy | A strategy with the option `seed` routes again with `seed + 1`: the mean Fréchet distance over `W` and the share of the routes that move. A strategy without a seed has 0 | `W` and share, `↓` | `extra run`, then `quadratic` for each route | score | yes, `Z12.mean` and `Z12.moved` of the screen, up to 1000 nodes | [Bridgeman 2000][bridgeman00] |
+| Z13 | Flicker | Edges that do not leave and join the highways again and again over small edits | Over the seeded edits of the screen option `edits`, count each edge that is in a highway before an edit and alone after it, or the reverse. `flicker = flips / edges`, over the edges of one edit or more | count for each edge, `↓` | `extra run` for each edit, then `linear` | score | yes, `Z13.flicker` of the screen and of `compareAnyStep` with `edits`, for the step `highway` | Own (SPLIT-HYSTERESIS) |
 
 ### Notes on the zoom levels
 
@@ -496,9 +580,11 @@ A zoom level shows a group as one item, and the edges between two items as one l
 - Z8 uses the order and not the distance, because a reader keeps the order better ([Misue 1995][misue95]).
 - Z11 separates two parts of Z10. The move of one node has an expected local response: the edges of that node move by approximately one unit. `Z11.gain` above 1 tells that the response is larger than the move. `Z11.spill` tells that it reaches other routes.
 - On `screen-v3`, the median `Z11.gain` of `straight` is 0.96, and of `shared` 4.2. On the clustered families, the field bundlers spill most: `cubu` 0.44, `territories` 0.36 and `mlseb` 0.27.
+- Z11b judges the two kinds of routes apart. A user who moves one box expects 0 for `Z11b.others`, and a value near 1 for `Z11b.own`. A board whose moved node has no edge gives no value for `own`.
 - Z12 reads only the option `seed` of the strategy. A strategy that keeps a seed inside, as the fit of `preferences`, has 0. A wrapper with its own fixed options hides the seed too.
 - The input change of Z10 and G9 is seeded: one node moves by `u`, one edge is added, or one edge is removed. The change is the same for each strategy.
 - For the step `highway`, the screen option `edits` gives Z10 over a sequence of seeded changes, with the plan before each change. It also gives the churn of the highways and the share of the highways that keep their id (BUILD-W2A).
+- Z13 counts only the joins and the leaves of an edge. A move from one highway to another highway is not a flip, because the churn of Z10 counts it. The gate `split-hysteresis` aims to lower Z13.
 
 ## Room
 

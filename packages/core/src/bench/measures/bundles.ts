@@ -1,8 +1,9 @@
 import { dist, polylineLength, type Point } from "../../geom.ts";
-import { rng } from "../../fixtures.ts";
-import type { Graph, Result, Route } from "../../model.ts";
+import type { Graph, GroupRule, Result, Route } from "../../model.ts";
+import { byCollection } from "../../routers/trunks.ts";
 import { WORK } from "../../work.ts";
 import { drawnSegments, segmentKey } from "./routes.ts";
+import { nodePick, picksAll } from "./sample.ts";
 import { quantile } from "./stats.ts";
 
 /**
@@ -107,9 +108,8 @@ export function ambiguity(graph: Graph, routes: readonly Route[], options: Ambig
     adjacent[end[0]]!.push(end[1]);
     adjacent[end[1]]!.push(end[0]);
   }
-  const exact = n <= (options.exact ?? 1000);
-  const R = rng(options.seed ?? 1);
-  const pick = exact ? Array.from({ length: n }, (_, i) => i) : Array.from({ length: options.sample ?? 2000 }, () => Math.floor(R() * n));
+  const exact = picksAll(n, options);
+  const pick = nodePick(n, options);
   // The stamps mark the segments, the near nodes and the neighbours of the current node, with no new set for each node.
   const keyStamp = new Int32Array(nodesOf.length).fill(-1);
   const nearStamp = new Int32Array(n).fill(-1);
@@ -174,6 +174,55 @@ export function bundledShare(result: Result): number {
   let count = 0;
   for (const r of routes) if (shared.has(r.edge)) count++;
   return count / routes.length;
+}
+
+/** The purity of the bundles of routes (B13 of MEAS0). */
+export interface BundlePurity {
+  /** The mean share of the largest group of a shared segment, by length, from 0 to 1. The value is 1 when no shared segment has two edges with a group. Higher is better. */
+  readonly value: number;
+  /** The length of the shared segments that count, in units of the board. Each segment counts one time. */
+  readonly length: number;
+}
+
+/**
+ * This function gives the purity of the bundles (B13 of MEAS0): how much of each shared segment is of one group.
+ * A shared segment is a drawn segment of two edges or more with a group. Its share is the number of the edges of its largest group over the number of its edges with a group.
+ * The value is the mean of the shares, with the length of each segment as its weight. The share of a segment with two groups of equal size is 0.5.
+ *
+ * The group of an edge comes from `rule`. An edge without a group does not count, because it is not known to be of another group.
+ * The false joins (B12) read the near legs too, and they count a leg of two groups in full. This measure reads only the shared segments, and a small second group costs little.
+ * The cost is linear.
+ */
+export function bundlePurity(graph: Graph, routes: readonly Route[], rule: GroupRule = byCollection): BundlePurity {
+  const groups = new Map(graph.edges.map((e) => [e.id, rule(e)] as const));
+  const { users } = routeKeys(routes);
+  let length = 0;
+  let pure = 0;
+  // The length of a segment comes from the first route that draws it.
+  const seen = new Set<string>();
+  for (const r of routes) {
+    WORK.score += r.points.length;
+    for (let i = 1; i < r.points.length; i++) {
+      const a = r.points[i - 1]!;
+      const b = r.points[i]!;
+      const k = segmentKey(a, b);
+      if (k === undefined || seen.has(k)) continue;
+      seen.add(k);
+      const count = new Map<string, number>();
+      let all = 0;
+      for (const edge of users.get(k)!) {
+        const g = groups.get(edge);
+        if (g === undefined) continue;
+        count.set(g, (count.get(g) ?? 0) + 1);
+        all++;
+      }
+      if (all < 2) continue;
+      const l = dist(a, b);
+      length += l;
+      pure += (l * Math.max(...count.values())) / all;
+    }
+  }
+  return { value: length > 0 ? pure / length : 1, length };
 }
 
 /** The bundle stretch of the routes against base routes (B3 of MEAS0). */

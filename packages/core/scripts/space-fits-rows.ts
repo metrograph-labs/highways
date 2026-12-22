@@ -1,8 +1,9 @@
 // The fits of SPACE-COVERAGE from the committed sweep records. This file reads no file, so its test gives it made-up records.
 // For each measure of a record, the fit takes the held-out skill of each fold. A fit that passes the fold rule also gets its Sobol indices.
 import { createHash } from "node:crypto";
-import { fitResponse, heldOutError, sobolIndices, type ResponseData, type ResponseRecord } from "@mark1russell7/rigor-statistics";
+import { heldOutError, sobolIndices, type ResponseData, type ResponseRecord } from "@mark1russell7/rigor-statistics";
 import { fitCounts, FIT_EFFECT_BAR, FIT_MIN_FOLDS, isInputDimensionId, type SpaceFit } from "../src/bench/space-coverage.ts";
+import { fitSweep } from "./sweep-fit.ts";
 import { FAMILY_DIMENSION } from "./sweep-inputs.ts";
 import { measureNameOf } from "./sweep-measures.ts";
 
@@ -56,6 +57,8 @@ export interface SpaceFitsFile {
   readonly fits: readonly SpaceFit[];
   readonly skipped: readonly SkippedMeasure[];
   readonly unmapped: readonly UnmappedDimension[];
+  /** The records whose models have no interactions, because the expansion of the interactions seen has too many terms. */
+  readonly noInteractions: readonly string[];
 }
 
 /** The fits of one record, with the measures and the dimensions that the fits do not use. */
@@ -63,6 +66,8 @@ export interface RecordFits {
   readonly fits: SpaceFit[];
   readonly skipped: SkippedMeasure[];
   readonly unmapped: UnmappedDimension[];
+  /** The interactions of the models. The value `false` tells that the expansion seen has too many terms. */
+  readonly interactions: "seen" | false;
 }
 
 /** The categorical dimension of a sweep record with the name of each strategy. */
@@ -123,8 +128,8 @@ export function recordFits(data: ResponseData, run: string, measures: ReadonlyMa
     const absent = only(p.absent);
     return { id: p.id, values: p.values, measures: only(p.measures), ...(p.group === undefined ? {} : { group: p.group }), ...(Object.keys(absent).length > 0 ? { absent } : {}) };
   });
-  if (kept.length === 0) return { fits: [], skipped, unmapped: [] };
-  const record = fitResponse({ ...data, measures: kept, points }, { folds: FIT_FOLDS, seed: FIT_SEED, interactions: "seen" });
+  if (kept.length === 0) return { fits: [], skipped, unmapped: [], interactions: "seen" };
+  const { record, interactions } = fitSweep({ ...data, measures: kept, points }, { folds: FIT_FOLDS, seed: FIT_SEED });
 
   const unmapped: UnmappedDimension[] = [];
   const mapped = new Map<string, string[]>();
@@ -153,7 +158,7 @@ export function recordFits(data: ResponseData, run: string, measures: ReadonlyMa
     }
     fits.push({ ...base, sobol });
   }
-  return { fits, skipped, unmapped };
+  return { fits, skipped, unmapped, interactions };
 }
 
 /** This function gives the SHA-256 of the JSON text of a record. A change of a point, a dimension or a measure changes it. */
@@ -176,5 +181,6 @@ export function fitsFile(records: readonly { readonly run: string; readonly data
     fits: parts.flatMap((p) => p.fits),
     skipped: parts.flatMap((p) => p.skipped),
     unmapped: parts.flatMap((p) => p.unmapped),
+    noInteractions: records.flatMap((r, i) => (parts[i]!.interactions === false ? [r.run] : [])),
   };
 }

@@ -89,6 +89,7 @@ The ratio is the time of the workspace over the time of 0.8.0. The interval is o
 ### The output does not change
 
 - The route hash and the exact hash of each router on the board stay the same: `corners` `f3ccfe6861f93ffa`, `sections` `d8e7efc8f64bd7ca`, and `shared` and `portfolio` `a624d2afe8f7ea08`.
+- The route hash of `shared-all` on `main` is `97ac38e738551e6b`, and the head gives the same hash. One route on `main` takes 1455 s.
 - The workflow `Xplat` gives the same 51 route hashes and exact hashes as `main`, in each of the 4 cells. The runs are 40716110206 and 40728475149.
 - The router screen gives 126 of 126 records equal to `main`, except `ms` and `commit`. The highway screen gives 784 of 784. The runs are 40716114094, 40716118524 and 40728475194.
 - The tests of the digests pass in the CI of the pull request #132.
@@ -110,17 +111,43 @@ The job `screen` of `Scale` runs the router screen of `main` and of the head in 
 - The data comes from the run 40728475746 at `418dc3a`. An earlier run, 40718111347, gave changes from -20.1% to +8.5%.
 - The router screen uses small boards, so most changes are in the noise of one runner. Only `shared-all` is clearly faster.
 
-### The next hot spots
+### The lane order with no walk for each compare
 
-These hot spots stay. Each fix is larger than this item, and each fix must keep each byte of the output.
+The merge sort of a run compares pairs of lanes. Each compare walked the common points of the two routes past the run. On a dense run, that walk is long.
 
-| Function | Share | Cause | Proposed fix |
-|---|---|---|---|
-| `partBefore` and `partAfter` of `lane-order.ts` | approximately 53% of the self time of a route of `shared` | The merge sort compares each pair of lanes again, and each compare walks the common points past the run. | Give each lane of a run its parting points one time, with a trie of the points past each end. The compare then reads the trie. |
-| `mergeSort` of `lane-order.ts` | approximately 7% | The sort makes a new list at each level. | Sort in one buffer. The pairs to `compare` must stay the same, so the order stays the same. |
-| `indexOf` of `segments.ts` | approximately 5% | `orderLanes` looks for the run in each route with a scan, and again in the reverse. | Give `orderLanes` the place of the run in each route, from the walk of `shared`. |
-| `distancesTo` of `bench/exact/index.ts` | approximately 25% of the self time of the steps of `shared`, before the guide cache | Each end point gets one search to all its partners. The guide goes to the nearest partner, so the search opens most of the network. | Use a guide with landmarks (ALT) for a tighter bound. Two paths of the same length can give other last digits, so compare the bits of each distance. |
-| `measureQuality` | approximately 3 s on `shared` | The grid query of each segment walks many cells on a dense board. | Measure the profile of the grid query first. |
+- `lane-tails.ts` gives a name to each piece of 2, 4, 8 and more points of each route and of its reverse (Karp, Miller and Rosenberg, 1972). Two pieces have the same name only when they have the same points.
+- Thus a compare finds the length of the common part in a few reads of the table. It reads the points only where the two routes part.
+- `shared` keeps the place of each run in each route from its walk. The order does not look for the run again.
+- The merge sort uses one buffer. It gives the same pairs to the compare, in the same sequence, so each order stays the same.
+- `shared-stretch` reads the side of each pair of lanes from the same table.
+- A set of small runs does not pay for the table. When each run has fewer than 64 lanes, the order walks as before.
+- The table takes approximately 85 MB on the dense board, only for the time of the route.
+- The work count `lane` keeps the value of the full walk, because `search` stops at a budget of that count.
+
+On one shared workstation, a route of `shared` falls from 14.5 to 15.5 s to 6.6 to 7.7 s. These times are an indication only. A run of the workflow `Scale` gives the claim.
+
+### The steps of the bench after the route
+
+After the lane order, the three steps after a route cost more than the route. Each step gives the same values with less work.
+
+| Step | Cost before | Change |
+|---|---|---|
+| `exactStretches.use` | 3999 searches open 4096 of 16 507 nodes each. The straight distance is a weak guide between packed boxes. | `PairSearch` adds the bound of up to 16 landmarks (ALT). Each search reads the best 4. The links are in flat arrays. |
+| `measureQuality` | The clearance measures each segment of each route, and many routes share a segment. | The near boxes of each segment are found one time. Each route then drops its own ends. |
+| `checkProperties` | The check of a run looks at each place of each of its routes. | The check first looks at the place of the first point of the run. |
+
+The table gives the times in ms on one shared workstation, for the route of `shared`. They are an indication only.
+
+| Step | Before | After |
+|---|---:|---:|
+| `exactStretches.use` | 9147 to 15 282 | 1870 to 3703 |
+| `measureQuality` | 2136 to 2612 | 333 to 828 |
+| `checkProperties` | 2321 to 3508 | 639 to 709 |
+
+- Two ways of the same length can have different last digits. The guide of `PairSearch` stays below the true distance by more than the rounding error. Thus each distance is the least sum from the start, the value of Dijkstra.
+- On the dense board, the hashes of the stretches, the quality and the violations are equal to `main`. The check used the routes of `shared` and of `corners`.
+- The hash covers each digit of each value.
+- A run with a predicate sink measures each segment of each route as before. So the counts of the predicate dump do not change.
 
 ## The route time at each size (ROUTER-BUDGET step 1)
 
@@ -167,7 +194,7 @@ The ratio is the time of the workspace over the old time. The columns give each 
 
 - The old arm is the core before `fa1dd82`. So the ratio also contains each change after `fa1dd82`.
 - On this board, the 2 jobs on EPYC 9V45 differ more than the CPU models. So the CPU model does not explain all of the spread here.
-- The open item SECTIONS-SLOW finds the change that makes `sections` and `sections-tree` slower.
+- The item SECTIONS-SLOW found the changes that made `sections` and `sections-tree` slower. The sections below give its steps.
 
 ### The profile of `sections-tree` and the second fix (SECTIONS-SLOW step 2)
 
@@ -240,4 +267,38 @@ The ratio is the time of the workspace over the old time. The CPU models are EPY
 - `sections` is below the A/A band in 4 jobs of 5, and in the band in job 1. So the regression of `sections` is gone.
 - `sections-tree` is slower in each job. Its ratio is near the ratio of 1.92 at `c6af859` in the bisect.
 - So most of the rest comes from the step at `e55dde1` (#7). That change routes the links of a level from box to box around the other items.
-- The next step prices #7 with a profile of `e55dde1` and its parent. Then it fixes the cost, or it keeps the cost as the cost of the feature.
+- [Step 5](#the-price-of-the-links-from-box-to-box-sections-slow-step-5) prices #7 with a profile of `e55dde1` and its parent.
+
+### The price of the links from box to box (SECTIONS-SLOW step 5)
+
+The workflow `Profile` (run 42172523936) timed `e55dde1` (#7), its parent and `c5ee4b7` of `main` in one job. The board is `large-clustered`, with 5 rounds in fresh processes.
+The router is the router of the example boards: `sections-tree` with `margin` 20, `stretch` 3 and `cap` 6.
+
+| Commit | Route | Level links alone | Route over the parent of #7 | Route over #7 |
+|---|---:|---:|---|---|
+| The parent of `e55dde1` | 107.9 s | no such function | 1 | |
+| `e55dde1` (#7) | 146.4 s | 62.3 s | 1.357, slower (A/A band 0.940 to 1.060) | 1 |
+| `c5ee4b7` | 59.7 s | 37.0 s | 0.554, faster (A/A band 0.940 to 1.060) | 0.594, faster (A/A band 0.932 to 1.068) |
+
+- #7 made the route 1.357 times slower. The later fixes took more than that back: `main` takes 0.554 times the time before #7.
+- The level links take 62 % of the route on `c5ee4b7`. The other parts take 22.7 s.
+- The step 4 remeasure gives 37.8 s for `sections-tree` and 17.8 s for the old core. With the same share, the parts without the links take approximately 14 s. This is an estimate, not a measure.
+- So the links from box to box explain the rest of the ratio of 1.93 to 2.31. The old core drew no such links.
+
+The profile of the level links has no single waste any more:
+
+| Part | Self time |
+|---|---:|
+| The search of the corner graph and its heap (`#search`, `#down`, `set`, `estimate`) | 41.9 % |
+| `Grid.#walk` | 16.3 % |
+| The search of the soft graph and its heap (`path`, `#down`) | 11.3 % |
+| `square` | 3.3 % |
+| `hitsRect` | 3.0 % |
+
+Two more changes with the same output were tried on one local machine, and neither is in the code:
+
+- A list of the last 4 boxes that stopped a leg of `square` cuts the sight tests by 14 % to 27 %. The local times show no gain.
+- A quick test of the bounding box in `hitsRect` was slower in each local run.
+
+**Decision:** the rest of the cost is the price of the feature. The links of a level go around the other items, and the old core drew no such links.
+The `Sections gate` keeps this price: it times each change of the route against its parent and against a fixed base.

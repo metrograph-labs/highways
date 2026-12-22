@@ -1,6 +1,6 @@
 // The results page (SITE-LIVE). The build gives all its data from the committed files, so the page reads no network.
 import data from "virtual:results";
-import { ageText, LABELS, readCore, recordAge, type VerdictCell, type VerdictLabel, type VerdictTable } from "./results-data.ts";
+import { ageText, baseWaysText, LABELS, readCore, recordAge, type VerdictCell, type VerdictLabel, type VerdictTable } from "./results-data.ts";
 import { cardId } from "./strategies-data.ts";
 import { escapeAttribute as esc } from "@mark1russell7/text";
 import "./style.css";
@@ -137,7 +137,7 @@ function grid(): void {
   $("age").innerHTML = ageHtml(t);
   const rows = t.strategies.filter((s) => s.name.toLowerCase().includes(state.find) && s.cells.some((c) => state.labels.has(c.label)));
   const counts = LABELS.map((l) => [l, t.strategies.reduce((n, s) => n + s.cells.filter((c) => c.label === l).length, 0)] as const);
-  $("summary").innerHTML = `${rows.length} of ${t.strategies.length} strategies of the step <code>${esc(t.step)}</code> on <code>${esc(t.set)}</code> against <code>${esc(t.base)}</code>. ${counts
+  $("summary").innerHTML = `${rows.length} of ${t.strategies.length} strategies of the step <code>${esc(t.step)}</code> on <code>${esc(t.set)}</code> against <code>${esc(t.base)}</code>. ${esc(baseWaysText(t.baseWays))} ${counts
     .map(([l, n]) => `<span class="res-count ${CLS[l]}"><b aria-hidden="true">${GLYPH[l]}</b> ${n} ${esc(l)}</span>`)
     .join(" ")}`;
   const head = `<tr><th scope="col">Strategy</th>${t.guards.map((g) => `<th scope="col" title="${esc(hint(g.measure))}">${esc(g.id)}<small>${esc(g.measure)}</small></th>`).join("")}</tr>`;
@@ -242,8 +242,8 @@ function queue(): void {
 // The measures of the records: each measure with a definition in a table, and the others in a list that opens.
 function measures(): void {
   const row = (m: (typeof data.measures)[number]): string =>
-    `<tr><th scope="row">${esc(m.id)}</th><td><code>${esc(m.name)}</code></td><td>${esc(m.unit)}</td><td>${m.better === "lower" ? "lower" : "higher"}</td><td>${esc(m.definition)}</td></tr>`;
-  const head = `<thead><tr><th scope="col">Id</th><th scope="col">Name in a record</th><th scope="col">Unit</th><th scope="col">Better</th><th scope="col">Definition</th></tr></thead>`;
+    `<tr><th scope="row">${esc(m.id)}</th><td><code>${esc(m.name)}</code></td><td>${esc(m.unit)}</td><td>${esc(m.range)}</td><td>${m.better === "lower" ? "lower" : "higher"}</td><td>${esc(m.definition)}</td></tr>`;
+  const head = `<thead><tr><th scope="col">Id</th><th scope="col">Name in a record</th><th scope="col">Unit</th><th scope="col">Range</th><th scope="col">Better</th><th scope="col">Definition</th></tr></thead>`;
   const defined = data.measures.filter((m) => m.definition !== "");
   const rest = data.measures.filter((m) => m.definition === "");
   $("measure-list").innerHTML =

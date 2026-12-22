@@ -1,15 +1,15 @@
+import { bootstrapMedian as homeBootstrapMedian } from "@mark1russell7/rigor-statistics";
 import { polylineLength } from "../../geom.ts";
 import { follow } from "../../highways/follow.ts";
-import type { HighwayInput, HighwayPlan } from "../../highways/model.ts";
-import { sharedWaysPlan } from "../../highways/shared-ways/index.ts";
+import { sharedWaysAll } from "../../highways/shared-ways-all/index.ts";
 import type { Graph, Result, Route } from "../../model.ts";
 import { byCollection } from "../../routers/trunks.ts";
 import { STRATEGIES } from "../../strategies/builtins.ts";
-import { asRouter, defineStrategy, getStrategy, type Strategy } from "../../strategies/model.ts";
+import { asRouter, getStrategy } from "../../strategies/model.ts";
 import { inkSaved } from "../measures/bundles.ts";
 import { quantile } from "../measures/stats.ts";
 import { exactStretch } from "../exact/index.ts";
-import { mulberry32 } from "./hash.ts";
+import { RECORD_EPS } from "./hash.ts";
 
 /** The rule of the exact model: `collection` lets only the edges of one collection share a link, and `all` lets each edge share a link. */
 export type GapRule = "collection" | "all";
@@ -28,6 +28,17 @@ export const GAP_VIEWS: readonly GapView[] = ["chosen", "collection", "all"];
 
 /** The stretch caps of the exact optima, from small to large. */
 export const GAP_CAPS: readonly number[] = [1.1, 1.25, 1.5];
+
+/**
+ * The floor of the guard on the 0.95 quantile of the bundle stretch: the smallest cap.
+ * `shared` has a stretch of exactly 1 on most small boards. A guard of only that value refuses each run with a longer route, also a run far below each cap.
+ */
+export const Q95_FLOOR: number = GAP_CAPS[0]!;
+
+/** This function tells if the stretch `q95` of a run passes the guard: at most the stretch of the baseline, or at most `floor`. A `floor` of 1 gives the guard without a floor. */
+export function passesQ95(q95: number, base: number, floor: number = Q95_FLOOR): boolean {
+  return q95 <= Math.max(base, floor) + RECORD_EPS;
+}
 
 /** The baseline of each rule: the router `shared` for `collection`, and the plan `shared-ways-all` after `follow` for `all`. */
 export const GAP_BASELINES: Readonly<Record<GapRule, string>> = { collection: "shared", all: "shared-ways-all" };
@@ -123,17 +134,6 @@ export function maxStretch(routes: readonly Route[], base: readonly Route[]): nu
   return max;
 }
 
-/** The highway strategy `shared-ways-all`: the plan of the router `shared` without a rule. It is the baseline of the rule `all`. */
-export const sharedWaysAll: Strategy<"highway", object> = defineStrategy({
-  step: "highway",
-  name: "shared-ways-all",
-  describe: "The plan of the router `shared` without a rule.",
-  defaults: {},
-  schema: {},
-  maxNodes: 10_000,
-  run: (input: HighwayInput): HighwayPlan => sharedWaysPlan(input, {}),
-});
-
 /** This function gives the B1 of the baseline of each rule on a graph. */
 export function gapBaselines(graph: Graph): Record<GapRule, number> {
   const shared = asRouter(getStrategy(STRATEGIES, "router", "shared")).route(graph).routes;
@@ -154,17 +154,8 @@ export interface BootstrapMedian {
  */
 export function bootstrapMedian(values: readonly number[], o: { readonly runs?: number; readonly level?: number; readonly seed?: number } = {}): BootstrapMedian {
   if (values.length === 0) return { median: Number.NaN, lo: Number.NaN, hi: Number.NaN };
-  const runs = o.runs ?? GAP_BOOTSTRAP.runs;
-  const level = o.level ?? GAP_BOOTSTRAP.level;
-  const r = mulberry32(o.seed ?? GAP_BOOTSTRAP.seed);
-  const medians: number[] = [];
-  const sample = new Array<number>(values.length);
-  for (let i = 0; i < runs; i++) {
-    for (let j = 0; j < values.length; j++) sample[j] = values[Math.floor(r() * values.length)]!;
-    medians.push(quantile(sample, 0.5));
-  }
-  const tail = (1 - level) / 2;
-  return { median: quantile(values, 0.5), lo: quantile(medians, tail), hi: quantile(medians, 1 - tail) };
+  const { estimate, low, high } = homeBootstrapMedian(values, { runs: o.runs ?? GAP_BOOTSTRAP.runs, level: o.level ?? GAP_BOOTSTRAP.level, seed: o.seed ?? GAP_BOOTSTRAP.seed });
+  return { median: estimate, lo: low, hi: high };
 }
 
 /** The gap closed of one strategy and one view over the inputs of a screen. */

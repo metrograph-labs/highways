@@ -1,8 +1,9 @@
 // The command line of the report of the portfolio router (PORTFOLIO-API, PORTFOLIO-FIT):
-// `pnpm portfolio:api --records <path,...> [--pool <path,...>] [--out portfolio-api.md] [--json portfolio-api.json]`.
+// `pnpm portfolio:api --records <path,...> [--pool <path,...>] [--out portfolio-api.md] [--json portfolio-api.json] [--residuals <file> --source <id>]`.
 // `--records` gives the records of the screen module `scripts/screens/portfolio-api.ts` on `exact-v1`, `exact-v1-bounds` or `screen-v1`.
 // On the exact sets, the report compares the gap closed of each form with the offline choice of `portfolio-sets.ts`, the best single strategy and the oracle.
 // On `screen-v1`, `--pool` gives the records of all strategies, and the report compares the guarded B1. Each report also gives the times.
+// With `--residuals`, it writes the time of the form `fit` in each cell against the model of the fit. `pnpm portfolio:sets` reads that file for the target of each band.
 // The column `differ` counts the inputs (train and test) where the winner of the router is not the offline choice. It must be 0.
 import { writeFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -14,7 +15,7 @@ import { PORTFOLIO_BASE_MEMBER, portfolioMembers } from "../src/portfolio/router
 import { formName, PORTFOLIO_VARIANTS, type PortfolioVariant } from "./screens/portfolio-api.ts";
 import { B1, B3_Q95, MIXED, readRecords, type OracleRecord } from "./oracle.ts";
 import { capTable, choose, fallbackValue, MODEL_STRETCH, oracleValue, passes, PORTFOLIO_BASE, ruleTable, shareOf, type Run, type RunTable } from "./portfolio.ts";
-import { chooseSets, midValue, readOptima, readShortRuns, readTimes, runTableOf, TRAIN_SEEDS } from "./portfolio-sets.ts";
+import { chooseSets, fitTargets, midValue, modelMs, readOptima, readResiduals, readShortRuns, readTimes, runTableOf, TRAIN_SEEDS, type FitCell, type FitResiduals, type MemberTimes } from "./portfolio-sets.ts";
 
 export { formName };
 
@@ -38,7 +39,7 @@ const pct = (v: number | undefined): string => (v === undefined || Number.isNaN(
 const code = (s: string): string => `\`${s}\``;
 
 /**
- * This function gives the run of a record, with the flag `hard` when it has more breaks of a hard rule than the record of `shared` on the same input.
+ * This function gives the run of a record. The run has the flag `hard` when it has more breaks of a hard rule than `shared` on the same input.
  * With `ignore`, the rules of `ignore` do not count.
  */
 function runOf(r: OracleRecord, shared: OracleRecord | undefined, ignore: readonly string[] = []): Run | undefined {
@@ -63,7 +64,7 @@ function addForms(table: Map<string, Map<string, Run>>, records: readonly Oracle
   }
 }
 
-/** One row of the times: the median, the q95 and the largest time of a form on the inputs of a band, and the median of `shared`. */
+/** One row of the times. It has the median, the q95 and the largest time of a form on the inputs of a band, and the median of `shared`. */
 export interface TimeRow {
   readonly band: string;
   readonly form: string;
@@ -103,6 +104,28 @@ export function timeRows(records: readonly OracleRecord[]): TimeRow[] {
   return out;
 }
 
+/**
+ * This function gives the residuals of the model of the fit from the records of a router check.
+ * Each cell has the median time of the form `fit` and the model time of its members.
+ * A cell is one rule, one cap and one node count. A size without a time of the members has no model, so it gives no cell.
+ */
+export function residualsOf(records: readonly OracleRecord[], times: MemberTimes, source: string): FitResiduals {
+  const fit = PORTFOLIO_VARIANTS.find((v) => v.id === "fit")!;
+  const r2 = (v: number): number => Math.round(v * 100) / 100;
+  const cells: FitCell[] = [];
+  for (const rule of GAP_RULES)
+    for (const cap of GAP_CAPS) {
+      const mine = records.filter((r) => r.skipped === undefined && r.strategy === formName(rule, cap, fit.id)) as (OracleRecord & { readonly nodes?: number; readonly ms?: number })[];
+      for (const nodes of [...new Set(mine.map((r) => r.nodes ?? 0))].sort((a, b) => a - b)) {
+        const names = routerNames(nodes, rule, cap, fit).slice(1);
+        const model = modelMs(names, times, nodes);
+        const ms = med(mine.filter((r) => r.nodes === nodes).map((r) => r.ms));
+        if (Number.isFinite(model) && Number.isFinite(ms)) cells.push({ rule, cap, nodes, members: names.length, ms: r2(ms), modelMs: r2(model) });
+      }
+    }
+  return { schema: "portfolio-residuals/1", source, times: times.source, cells };
+}
+
 /** One row of the exact report: the medians of the gap closed of one form on the test seeds of one band. */
 export interface ExactRow {
   readonly band: string;
@@ -137,7 +160,7 @@ export interface ExactRow {
 export function exactRows(records: readonly OracleRecord[]): ExactRow[] {
   const short = readShortRuns();
   const optima = readOptima();
-  const choices = chooseSets(short, optima, { times: readTimes() });
+  const choices = chooseSets(short, optima, { times: readTimes(), targets: fitTargets(readResiduals()) });
   const table = runTableOf(short);
   addForms(table, records);
   const byForm = new Map(records.filter((r) => r.strategy.startsWith("portfolio-") && r.skipped === undefined).map((r) => [`${r.input}|${r.strategy}`, r]));
@@ -318,6 +341,8 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathS
   const out = opt("--out");
   if (out) writeFileSync(out, md);
   else process.stdout.write(md);
+  const residuals = opt("--residuals");
+  if (residuals) writeFileSync(residuals, JSON.stringify(residualsOf(records, readTimes(), opt("--source") ?? "local"), null, 1) + "\n");
   const json = opt("--json");
   if (json) writeFileSync(json, JSON.stringify({ exact, screen, times }, null, 2));
 }

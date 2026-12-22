@@ -362,14 +362,28 @@ function addLines(sum: Sum, lines: readonly EdgeLine[], frame: Frame): void {
   sum.nearCrossings += nearCrossings;
 }
 
-/** This function adds one shift of one board to a sum. */
-function addShift(sum: Sum, form: ShiftForm, move: number, vector: string, meanMove: number, base: readonly EdgeLine[], other: readonly EdgeLine[], frame: Frame, otherFrame: Frame): void {
+/** The counts of one set of lines, one for each way to round the points. */
+interface LineCounts {
+  readonly floats: ReadonlyMap<string, number>;
+  readonly snaps: ReadonlyMap<string, number>;
+  readonly anchored: ReadonlyMap<string, number>;
+  readonly framed: ReadonlyMap<string, number>;
+}
+
+/** This function gives the counts of one set of lines. */
+function countsOf(lines: readonly EdgeLine[], frame: Frame): LineCounts {
+  return { floats: floatPairs(lines), snaps: crossingPairs(lines), anchored: floatPairs(anchored(lines)), framed: floatPairs(framed(lines, frame)) };
+}
+
+/** This function adds one shift of one board to a sum. The counts of the base are the same for each shift, so the caller counts them one time. */
+function addShift(sum: Sum, form: ShiftForm, move: number, vector: string, meanMove: number, base: LineCounts, other: readonly EdgeLine[], otherFrame: Frame): void {
   const key = `${form}/${move}/${vector}`;
   const row = sum.shifts.get(key) ?? { move, vector, form, meanMove, floatMoved: 0, snapMoved: 0, anchoredMoved: 0, framedMoved: 0 };
-  row.floatMoved += moved(floatPairs(base), floatPairs(other));
-  row.snapMoved += moved(crossingPairs(base), crossingPairs(other));
-  row.anchoredMoved += moved(floatPairs(anchored(base)), floatPairs(anchored(other)));
-  row.framedMoved += moved(floatPairs(framed(base, frame)), floatPairs(framed(other, otherFrame)));
+  const after = countsOf(other, otherFrame);
+  row.floatMoved += moved(base.floats, after.floats);
+  row.snapMoved += moved(base.snaps, after.snaps);
+  row.anchoredMoved += moved(base.anchored, after.anchored);
+  row.framedMoved += moved(base.framed, after.framed);
   sum.shifts.set(key, row);
 }
 
@@ -396,32 +410,33 @@ export function kindRows(families?: readonly string[], seeds: number = SEEDS, lo
         const base = linesOf(board, result);
         addLines(of(name, "painted"), base.painted, frame);
         addLines(of(name, "polyline"), base.polyline, frame);
+        const before = { painted: countsOf(base.painted, frame), polyline: countsOf(base.polyline, frame) };
         for (const move of MOVES) {
           for (const vector of VECTORS) {
             const shift = shiftOf(vector, move);
             const mean = (Math.abs(shift.dx) + Math.abs(shift.dy)) / 2;
-            addShift(of(name, "painted"), "lines", move, vector, mean, base.painted, shiftLines(base.painted, shift), frame, moveFrame(shift));
-            addShift(of(name, "polyline"), "lines", move, vector, mean, base.polyline, shiftLines(base.polyline, shift), frame, moveFrame(shift));
+            addShift(of(name, "painted"), "lines", move, vector, mean, before.painted, shiftLines(base.painted, shift), moveFrame(shift));
+            addShift(of(name, "polyline"), "lines", move, vector, mean, before.polyline, shiftLines(base.polyline, shift), moveFrame(shift));
             const rooms = linesOf(board, shiftRooms(result, vector, move));
-            addShift(of(name, "painted"), "rooms", move, vector, move, base.painted, rooms.painted, frame, frame);
-            addShift(of(name, "polyline"), "rooms", move, vector, move, base.polyline, rooms.polyline, frame, frame);
+            addShift(of(name, "painted"), "rooms", move, vector, move, before.painted, rooms.painted, frame);
+            addShift(of(name, "polyline"), "rooms", move, vector, move, before.polyline, rooms.polyline, frame);
           }
         }
         for (const move of TRANSLATIONS) {
           for (const vector of VECTORS) {
             const shift = translationOf(vector, move);
             const mean = (Math.abs(shift.dx) + Math.abs(shift.dy)) / 2;
-            addShift(of(name, "painted"), "lines", move, vector, mean, base.painted, shiftLines(base.painted, shift), frame, moveFrame(shift));
-            addShift(of(name, "polyline"), "lines", move, vector, mean, base.polyline, shiftLines(base.polyline, shift), frame, moveFrame(shift));
+            addShift(of(name, "painted"), "lines", move, vector, mean, before.painted, shiftLines(base.painted, shift), moveFrame(shift));
+            addShift(of(name, "polyline"), "lines", move, vector, mean, before.polyline, shiftLines(base.polyline, shift), moveFrame(shift));
           }
         }
         for (const vector of VECTORS) {
           const shift = shiftOf(vector, CORNER_MOVE);
           const mean = (Math.abs(shift.dx) + Math.abs(shift.dy)) / 2;
-          addShift(of(name, "painted"), "corner", CORNER_MOVE, vector, mean, base.painted, withCornerLine(base.painted, shift), frame, frame);
-          addShift(of(name, "polyline"), "corner", CORNER_MOVE, vector, mean, base.polyline, withCornerLine(base.polyline, shift), frame, frame);
-          addShift(of(name, "painted"), "frame", CORNER_MOVE, vector, mean, base.painted, base.painted, frame, moveFrame(shift));
-          addShift(of(name, "polyline"), "frame", CORNER_MOVE, vector, mean, base.polyline, base.polyline, frame, moveFrame(shift));
+          addShift(of(name, "painted"), "corner", CORNER_MOVE, vector, mean, before.painted, withCornerLine(base.painted, shift), frame);
+          addShift(of(name, "polyline"), "corner", CORNER_MOVE, vector, mean, before.polyline, withCornerLine(base.polyline, shift), frame);
+          addShift(of(name, "painted"), "frame", CORNER_MOVE, vector, mean, before.painted, base.painted, moveFrame(shift));
+          addShift(of(name, "polyline"), "frame", CORNER_MOVE, vector, mean, before.polyline, base.polyline, moveFrame(shift));
         }
       }
     }

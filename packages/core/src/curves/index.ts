@@ -10,6 +10,7 @@ import { straightCurve } from "./straight/index.ts";
 
 export * from "./model.ts";
 export { cubicAt, sampleCurve, toSvgPath } from "./sample.ts";
+export { pointAtFraction, type PointAlong } from "./along.ts";
 export { curveSpace, type CurveSpace } from "./space.ts";
 export { straightCurve } from "./straight/index.ts";
 export { roundedCurve, type RoundedOptions } from "./rounded/index.ts";
@@ -18,6 +19,10 @@ export { arcCurve, type ArcOptions } from "./arc/index.ts";
 export { smoothCurve, type SmoothOptions } from "./smooth/index.ts";
 export { clothoidCurve, type ClothoidOptions } from "./clothoid/index.ts";
 export { highwayCurve, highwayCurves, type HighwayOptions, type JogStyle, type LaneCurve } from "./highway/index.ts";
+export { HOBBY_DEFAULTS, hobbyCurve, hobbyVelocity, type HobbyOptions, type HobbyStrategyOptions } from "./hobby/index.ts";
+export { BSPLINE_DEFAULTS, bsplineCurve, type BsplineOptions, type BsplineStrategyOptions } from "./bspline/index.ts";
+export { BIARC_DEFAULTS, biarc, biarcCurve, type BiarcJoint, type BiarcOptions, type BiarcStrategyOptions } from "./biarc/index.ts";
+export { SUPERELLIPSE_DEFAULTS, superellipseCorner, superellipseCurve, type SuperellipseOptions, type SuperellipseStrategyOptions } from "./superellipse/index.ts";
 export { ELASTIC_DEFAULTS, elasticCurve, relaxBand, type ElasticOptions, type ElasticStrategyOptions } from "./elastic/index.ts";
 
 /** The options of `curveOf`. Each type reads only the options that it uses. */

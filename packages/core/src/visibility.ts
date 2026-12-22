@@ -1,19 +1,92 @@
+import { segmentThroughShape, type LayoutBox } from "@mark1russell7/layout-contract";
 import { TOLERANCE } from "./bench/properties.ts";
+import { boxInDisc, discCorners, discOf, segmentHitsDisc, type Disc } from "./discs.ts";
 import { freeRegions } from "./free-regions.ts";
-import { dist, inBox, inflate, segmentHitsBox, segmentHitsRect, type Box, type Point } from "./geom.ts";
+import { dist, inBox, inflate, segmentBoxDistance, segmentHitsRect, type Box, type Point } from "./geom.ts";
 import { Grid } from "./grid.ts";
 import type { Node } from "./model.ts";
+import { boxInOutline, outlineCorners, outlineHolds, outlineOf, pointInOutline, segmentHitsOutline, segmentThroughOutline, type Outline } from "./outlines.ts";
+import { Shadows } from "./shadows.ts";
 import { STAMPS } from "./stamps.ts";
 import { WORK } from "./work.ts";
 
-/** The nodes as obstacles, with a grid for fast tests. */
+/** The options of the obstacles. */
+export interface ObstacleOptions {
+  /**
+   * With `true`, a node with a `shape` is that shape: a circle, an ellipse, a polygon with its holes, or a rectangle in its box. The default is `false`: each node is its box.
+   * Only a shape that lies inside its box counts. Each other node is its box.
+   */
+  readonly trueShapes?: boolean;
+}
+
+/** The nodes as obstacles, with a grid for fast tests. Each node is its box. With `trueShapes`, a node with a shape is its shape. */
 export class Obstacles {
   readonly #grid: Grid<Node>;
+  // The discs of the nodes with a circle as their shape. The map is undefined when each node is its box, so a board of boxes pays no look-up.
+  readonly #discs: ReadonlyMap<Node, Disc> | undefined;
+  // The outlines of the nodes with a polygon, an ellipse or a part of the box as their shape, with the same rule.
+  readonly #outlines: ReadonlyMap<Node, Outline> | undefined;
 
   /** This constructor indexes the boxes of the nodes. */
-  constructor(nodes: readonly Node[], cell: number) {
+  constructor(nodes: readonly Node[], cell: number, options: ObstacleOptions = {}) {
     this.#grid = new Grid<Node>(cell);
     for (const n of nodes) this.#grid.add(n, n.box);
+    if (options.trueShapes !== true) return;
+    const discs = new Map<Node, Disc>();
+    const outlines = new Map<Node, Outline>();
+    for (const n of nodes) {
+      if (n.shape === undefined) continue;
+      const disc = discOf(n);
+      const outline = outlineOf(n);
+      if (disc !== undefined) discs.set(n, disc);
+      if (outline !== undefined) outlines.set(n, outline);
+    }
+    if (discs.size > 0) this.#discs = discs;
+    if (outlines.size > 0) this.#outlines = outlines;
+  }
+
+  /** This method gives the disc of a node, or `undefined` when the node is not a disc. */
+  disc(n: Node): Disc | undefined {
+    return this.#discs?.get(n);
+  }
+
+  /** This method gives the outline of a node, or `undefined` when the node is its box or a disc. */
+  outline(n: Node): Outline | undefined {
+    return this.#outlines?.get(n);
+  }
+
+  /** This method tells if the segment `ab` goes into the node, made larger by `pad`. */
+  #hits(a: Point, b: Point, n: Node, pad: number): boolean {
+    if (!hits(a, b, n, pad)) return false;
+    const disc = this.#discs?.get(n);
+    if (disc !== undefined) return segmentHitsDisc(a, b, disc, pad);
+    const outline = this.#outlines?.get(n);
+    return outline === undefined || segmentHitsOutline(a, b, outline, pad);
+  }
+
+  /** This method tells if a point in the box of a node is also in its shape or on the wall of its shape. */
+  #holds(p: Point, n: Node): boolean {
+    const disc = this.#discs?.get(n);
+    if (disc !== undefined) return dist(p, disc) <= disc.r;
+    const outline = this.#outlines?.get(n);
+    return outline === undefined || outlineHolds(p, outline);
+  }
+
+  /** This method tells if a segment through the box of a node also goes through its shape, by the rule of the measure `through`. */
+  #throughShape(a: Point, b: Point, n: Node): boolean {
+    const outline = this.#outlines?.get(n);
+    if (outline !== undefined) return segmentThroughOutline(a, b, outline, TOLERANCE);
+    if (this.#discs?.has(n) !== true) return true;
+    const box: LayoutBox = { id: n.id, ...n.box, shape: n.shape! };
+    return segmentThroughShape(a, b, box, TOLERANCE);
+  }
+
+  /** This method tells if a segment near the box of a node is also nearer than `width` to its shape. */
+  #nearShape(a: Point, b: Point, n: Node, width: number): boolean {
+    const disc = this.#discs?.get(n);
+    if (disc !== undefined) return segmentHitsDisc(a, b, disc, width);
+    const outline = this.#outlines?.get(n);
+    return outline === undefined || segmentHitsOutline(a, b, outline, width);
   }
 
   /** This method tells if the segment `ab` stays out of each box, made larger by `pad`. The nodes in `skip` do not count. */
@@ -30,7 +103,7 @@ export class Obstacles {
     let tests = 0;
     this.#grid.someSegment(a, b, pad, (n) => {
       tests++;
-      if (skip?.has(n) || !hits(a, b, n, pad)) return false;
+      if (skip?.has(n) || !this.#hits(a, b, n, pad)) return false;
       found = n;
       return true;
     });
@@ -51,14 +124,35 @@ export class Obstacles {
    */
   through(a: Point, b: Point, visit: (n: Node) => void): void {
     this.#grid.querySegment(a, b, 0, (n) => {
-      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE), TOLERANCE)) visit(n);
+      if (hitsInside(a, b, n.box, TOLERANCE) && this.#throughShape(a, b, n)) visit(n);
     });
   }
 
   /** This method gives each node whose box the segment `ab` goes through to `visit`, with the test of the rule `no-pass-through`. */
   across(a: Point, b: Point, visit: (n: Node) => void): void {
     this.#grid.querySegment(a, b, 0, (n) => {
-      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE))) visit(n);
+      if (hitsInside(a, b, n.box) && this.#throughShape(a, b, n)) visit(n);
+    });
+  }
+
+  /**
+   * This method gives each node that the segment `ab` goes through, or passes nearer than `width` to, to `visit`, one time each.
+   * The value `through` tells if the segment goes through the node, with the test of `across`. A box that the segment only touches is near.
+   * With the true shapes, the distance is to the shape of the node, as the measure `through` reads it.
+   * One walk gives the two answers. A box whose bounds are farther than `width` from the bounds of the segment needs no exact test.
+   */
+  meets(a: Point, b: Point, width: number, visit: (n: Node, through: boolean) => void): void {
+    // The room is a little larger than `width`, so the rounding of the bounds drops no box that the exact distance keeps.
+    const room = width + 1e-6;
+    const x0 = Math.min(a.x, b.x) - room;
+    const x1 = Math.max(a.x, b.x) + room;
+    const y0 = Math.min(a.y, b.y) - room;
+    const y1 = Math.max(a.y, b.y) + room;
+    this.#grid.querySegment(a, b, width, (n) => {
+      const box = n.box;
+      if (box.x > x1 || box.y > y1 || box.x + box.w < x0 || box.y + box.h < y0) return;
+      if (hitsInside(a, b, box) && this.#throughShape(a, b, n)) visit(n, true);
+      else if (segmentBoxDistance(a, b, box) < width && this.#nearShape(a, b, n, width)) visit(n, false);
     });
   }
 
@@ -67,17 +161,45 @@ export class Obstacles {
     this.#grid.query(box, visit);
   }
 
-  /** This method tells if the point is inside a box, made larger by `pad`. The node `skip` does not count. */
+  /**
+   * This method tells if the point is inside a box, made larger by `pad`. The node `skip` does not count.
+   * It reads each bucket within `pad` of the point, because the pad of a box can reach out of the buckets of the box.
+   */
   inside(p: Point, pad: number, skip?: Node): boolean {
     let hit = false;
-    this.#grid.query({ x: p.x, y: p.y, w: 0, h: 0 }, (n) => {
+    const reach = Math.max(0, pad);
+    this.#grid.query({ x: p.x - reach, y: p.y - reach, w: 2 * reach, h: 2 * reach }, (n) => {
       if (!hit && n !== skip) {
         const b = n.box;
         hit = p.x > b.x - pad && p.x < b.x + b.w + pad && p.y > b.y - pad && p.y < b.y + b.h + pad;
+        const disc = hit ? this.#discs?.get(n) : undefined;
+        if (disc !== undefined) hit = dist(p, disc) < disc.r + pad;
+        const outline = hit ? this.#outlines?.get(n) : undefined;
+        if (outline !== undefined) hit = pointInOutline(p, outline, pad);
       }
     });
     return hit;
   }
+
+  /** This method tells if the point is on a wall of a node or inside a node. The test is exact, with no tolerance. */
+  touches(p: Point): boolean {
+    let hit = false;
+    this.#grid.query({ x: p.x, y: p.y, w: 0, h: 0 }, (n) => {
+      hit ||= inBox(p, n.box) && this.#holds(p, n);
+    });
+    return hit;
+  }
+}
+
+/**
+ * This function tells if a part of the segment `ab` longer than `eps` is inside the box, made smaller by `TOLERANCE`.
+ * The answer is that of `segmentHitsBox` on the box of `inflate`, with the same rounding.
+ * The function makes no box, because a walk calls it for each box on its way. On a dense board, a new box for each call adds 30 MB to the peak memory.
+ */
+function hitsInside(a: Point, b: Point, box: Box, eps?: number): boolean {
+  const x0 = box.x + TOLERANCE;
+  const y0 = box.y + TOLERANCE;
+  return segmentHitsRect(a, b, x0, y0, x0 + Math.max(0, box.w - 2 * TOLERANCE), y0 + Math.max(0, box.h - 2 * TOLERANCE), eps);
 }
 
 /** This function tells if the segment `ab` goes into the box of the node, made larger by `pad`. */
@@ -117,17 +239,28 @@ export interface CornerGraphOptions {
    */
   readonly cones?: boolean;
   /**
+   * With `points`, the graph uses these points in place of the corners of the boxes and the lattice (NAT-034).
+   * A point in a box is not in the graph. Without `points`, the graph does not change.
+   */
+  readonly points?: readonly Point[];
+  /**
    * The limit of the work that joins the parts of the graph, in points looked at. The default is `JOIN_WORK`, and 0 turns the join off.
    * The nearest links of a corner can all stay on one side of a gap. Then one region of the plane falls into two parts.
    */
   readonly joinWork?: number;
   /**
-   * With `false`, the join does not label the free regions of the board, and it looks at each point (JOIN-COST). The default is true.
-   * The two settings give the same links, unless the limit stops the join without the labels. A test holds this.
+   * With `false`, the join does not label the free regions of the board, and it tests the sight of each point (JOIN-COST). The default is true.
+   * With the default, the join also skips each point in the shadow of a box (JOIN-SHADOW).
+   * The two settings give the same links, unless the limit stops the join with `false`. A test holds this.
    */
   readonly joinRegions?: boolean;
   /** With a box, the graph keeps only the points in that box. A way in this graph then stays in the box. */
   readonly bounds?: Box;
+  /**
+   * The cost that a path pays for each link between two corners, on top of its length. The default is 0, which gives the shortest paths.
+   * A larger value gives paths with fewer corners and more length. A value below 0 counts as 0, so the estimate of A* stays below the true cost.
+   */
+  readonly linkCost?: number;
 }
 
 /**
@@ -146,8 +279,10 @@ export class CornerGraph {
   readonly points: Point[] = [];
   /** This flag is true when the limit of `joinWork` stopped the join, so a link between two parts can be missing. */
   joinStopped = false;
-  /** This count gives the points that the join looked at. It is 0 on a graph of one part. */
+  /** This count gives the work of the join: the points in the list of each corner, and the sight tests. It is 0 on a graph of one part. */
   joinLooks = 0;
+  /** This count gives the sight tests of the join. A point in the shadow of a box has no test. */
+  joinTests = 0;
   /** This count gives the cells of the table of free regions. It is 0 when the join did not label the regions. */
   joinCells = 0;
   readonly #adj: number[][] = [];
@@ -164,6 +299,9 @@ export class CornerGraph {
   readonly #cell: number;
   readonly #pad: number;
   readonly #k: number;
+  readonly #linkCost: number;
+  // The box inside each outline that the join asked for.
+  readonly #inner = new Map<Node, Box | undefined>();
   // The work arrays of A*, made once and cleared by a stamp. The value 0 is the stamp of no search.
   #g = new Float64Array(0);
   #parent = new Int32Array(0);
@@ -199,24 +337,36 @@ export class CornerGraph {
     this.#obstacles = obstacles;
     this.#pad = options.margin / 2;
     this.#k = options.k;
+    this.#linkCost = Math.max(0, options.linkCost ?? 0);
     let size = 0;
     for (const n of nodes) size += (n.box.w + n.box.h) / 2;
     this.#cell = Math.max(1, size / Math.max(1, nodes.length) + 2 * options.margin);
     this.#pointGrid = new Grid<number>(this.#cell);
     const fits = (c: Point): boolean => options.bounds === undefined || inBox(c, options.bounds);
-    for (const n of nodes) {
+    for (const c of options.points ?? []) {
+      if (fits(c) && !obstacles.inside(c, this.#pad)) this.#addPoint(c);
+    }
+    for (const n of options.points ? [] : nodes) {
       const b = inflate(n.box, options.margin);
-      for (const c of [
-        { x: b.x, y: b.y },
-        { x: b.x + b.w, y: b.y },
-        { x: b.x + b.w, y: b.y + b.h },
-        { x: b.x, y: b.y + b.h },
-      ]) {
+      const disc = obstacles.disc(n);
+      const outline = obstacles.outline(n);
+      const corners: readonly Point[] =
+        disc !== undefined
+          ? discCorners(disc, options.margin)
+          : outline !== undefined
+          ? outlineCorners(outline, options.margin)
+          : [
+              { x: b.x, y: b.y },
+              { x: b.x + b.w, y: b.y },
+              { x: b.x + b.w, y: b.y + b.h },
+              { x: b.x, y: b.y + b.h },
+            ];
+      for (const c of corners) {
         if (fits(c) && !obstacles.inside(c, this.#pad)) this.#addPoint(c);
       }
     }
     const spacing = (options.lattice ?? 3) * this.#cell;
-    if (spacing > 0 && nodes.length > 0) {
+    if (spacing > 0 && nodes.length > 0 && !options.points) {
       let x0 = Infinity;
       let y0 = Infinity;
       let x1 = -Infinity;
@@ -274,6 +424,8 @@ export class CornerGraph {
    * The order comes only from the indices of the corners and the sizes of the parts, and an equal distance goes to the lower index.
    * A graph with one part does not change. When the work reaches its limit, the method stops and sets `joinStopped`.
    * With `nodes`, a corner looks only at the corners of its free region (JOIN-COST). The other corners cannot be in its sight, so the links stay the same.
+   * Then each box that stops a sight test also gives a shadow (JOIN-SHADOW). A corner in a shadow has no sight, so it gets no test.
+   * The number of sight tests of a corner is thus at most the number of boxes that it can see, plus 1.
    */
   #joinParts(links: Set<number>[], work: number, nodes: readonly Node[] | undefined): void {
     if (work <= 0) return;
@@ -301,7 +453,9 @@ export class CornerGraph {
     const order = members.map((_, m) => m).sort((a, b) => members[b]!.length - members[a]!.length || a - b);
     const largest = order.shift()!;
     const poolOf = this.#joinPools(part, Math.min(work, count * (count - members[largest]!.length)), nodes);
-    const far = new Float64Array(count);
+    const near = new MinHeap();
+    let extent = 0;
+    if (nodes !== undefined) for (const p of this.points) extent = Math.max(extent, Math.abs(p.x), Math.abs(p.y));
     for (const m of order) {
       for (const i of members[m]!) {
         const pool = poolOf(i);
@@ -312,17 +466,31 @@ export class CornerGraph {
         }
         this.joinLooks += pool.length;
         const p = this.points[i]!;
-        const others: number[] = [];
+        near.clear();
         for (const j of pool) {
           if (part[j] === m) continue;
           const q = this.points[j]!;
-          far[j] = (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
-          others.push(j);
+          near.add((p.x - q.x) ** 2 + (p.y - q.y) ** 2, j);
         }
-        others.sort((a, b) => far[a]! - far[b]! || a - b);
-        for (const j of others) {
+        // The heap gives the nearest corner first, and equal distances by index.
+        near.build();
+        const shadows = nodes === undefined ? undefined : new Shadows(p, this.#pad, extent);
+        while (near.size > 0) {
+          const d = Math.sqrt(near.topKey);
+          const j = near.pop();
+          const q = this.points[j]!;
+          if (shadows?.hides(q, d) === true) {
+            if (shadows.closed) break;
+            continue;
+          }
           this.joinLooks++;
-          if (!this.#obstacles.clear(p, this.points[j]!, this.#pad)) continue;
+          this.joinTests++;
+          const wall = this.#obstacles.hit(p, q, this.#pad);
+          if (wall !== undefined) {
+            const box = this.#solid(wall);
+            if (box !== undefined) shadows?.add(box);
+            continue;
+          }
           links[i]!.add(j);
           links[j]!.add(i);
           break;
@@ -338,7 +506,7 @@ export class CornerGraph {
    */
   #joinPools(part: Int32Array, limit: number, nodes: readonly Node[] | undefined): (i: number) => readonly number[] {
     const all = part.reduce<number[]>((list, _, i) => (list.push(i), list), []);
-    const regions = nodes === undefined ? undefined : freeRegions(nodes.map((n) => n.box), this.#pad, this.points, limit);
+    const regions = nodes === undefined ? undefined : freeRegions(this.#blocks(nodes), this.#pad, this.points, limit);
     if (regions === undefined) return () => all;
     this.joinCells = regions.cells;
     const { labels } = regions;
@@ -354,6 +522,27 @@ export class CornerGraph {
       if (label !== 0) pools.set(label, list.some((j) => part[j] !== part[list[0]!]) ? [...list, ...free] : free);
     }
     return (i) => pools.get(labels[i]!)!;
+  }
+
+  /** This method gives the boxes that the labels of the free regions read. A shape gives a box inside it, so the labels do not part two points that see each other. */
+  #blocks(nodes: readonly Node[]): Box[] {
+    const out: Box[] = [];
+    for (const n of nodes) {
+      const box = this.#solid(n);
+      if (box !== undefined) out.push(box);
+    }
+    return out;
+  }
+
+  /** This method gives a box that lies inside a node: its box, or a box inside its shape. A shape with no such box gives `undefined`. */
+  #solid(n: Node): Box | undefined {
+    const disc = this.#obstacles.disc(n);
+    if (disc !== undefined) return boxInDisc(disc, this.#pad);
+    const outline = this.#obstacles.outline(n);
+    if (outline === undefined) return n.box;
+    // The box of an outline comes from a search, and the join asks for it one time for each wall that it finds.
+    if (!this.#inner.has(n)) this.#inner.set(n, boxInOutline(outline, this.#pad));
+    return this.#inner.get(n);
   }
 
   /**
@@ -558,6 +747,14 @@ export class CornerGraph {
   }
 
   /**
+   * This method gives a path of least cost through the corners, as `path` does, and it does not stop at a clear straight line (WILD-025).
+   * So a price on a link can move a way that needs no corner.
+   */
+  pathThrough(from: Point, to: Point, cost?: (i: number, j: number, d: number) => number, floor: number = 1): Point[] | undefined {
+    return this.#search([{ point: from, cost: 0 }], [{ point: to, cost: 0 }], cost, floor, this.#k * 2)?.points;
+  }
+
+  /**
    * This method gives the shortest path from a point of `from` to a point of `to`, or `undefined` when the graph has none.
    * The cost of a path includes the costs of its two points. One search finds the path, so this method is faster than a call of `path` for each pair.
    */
@@ -633,6 +830,7 @@ export class CornerGraph {
     const start = this.#start;
     const next = this.#to;
     const length = this.#length;
+    const linkCost = this.#linkCost;
     const one = to.length === 1;
     const tx = one ? to[0]!.point.x : 0;
     const ty = one ? to[0]!.point.y : 0;
@@ -685,7 +883,7 @@ export class CornerGraph {
         const j = next[m]!;
         if (closed[j] === stamp) continue;
         const d = length[m]!;
-        const g = gi + (cost ? cost(i, j, d) : d);
+        const g = gi + (cost ? cost(i, j, d) : d) + linkCost;
         if (open[j] === stamp) {
           if (G[j]! <= g) continue;
         } else {

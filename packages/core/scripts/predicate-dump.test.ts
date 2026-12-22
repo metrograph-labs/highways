@@ -5,7 +5,7 @@ import { nearestCentre } from "../src/highways/territories/index.ts";
 import type { Graph } from "../src/model.ts";
 import { CALL_SITE_RULES, predicateSink } from "../src/predicate-sink.ts";
 import { graphInput, type LayoutInput } from "../src/bench/screen/index.ts";
-import { boxIsNear, clipLength, crossIsNear, dumpBoards, DumpStopped, PredicateRecorder, screenBoard, segmentDepth, sideIsNear, summaryText } from "./predicate-dump.ts";
+import { boxIsNear, clipLength, crossIsNear, DUMP_SETS, dumpBoards, dumpCells, dumpCosts, DumpStopped, PredicateRecorder, readCell, screenBoard, screenEach, segmentDepth, sideIsNear, STOPPED_SECONDS, strategyKeys, summaryText, timesText, type StrategyKey, type StrategyTime } from "./predicate-dump.ts";
 
 // Made-up tiny boards only. The predicates of the tests take made-up points.
 const P = (x: number, y: number): { x: number; y: number } => ({ x, y });
@@ -296,4 +296,77 @@ describe("predicate dump", () => {
     // The measure of the symmetry finds the corners of each route with a side test.
     expect(Object.keys(total["tests"] as object)).toContain("symmetry.cornersOf");
   }, 60_000);
+});
+
+describe("the cells of a dump", () => {
+  /** A made-up board of 4 boxes with two edges that cross. */
+  const input = graphInput(
+    {
+      nodes: ["a", "b", "c", "d"].map((id, i) => ({ id, box: { x: (i % 2) * 200, y: Math.floor(i / 2) * 200, w: 40, h: 20 } })),
+      edges: [
+        { id: "ad", source: { node: "a" }, target: { node: "d" } },
+        { id: "bc", source: { node: "b" }, target: { node: "c" } },
+      ],
+    },
+    { id: "test/cells", set: "test", family: "cells", seed: 0, generator: null },
+  );
+  it("hold each strategy of the dense board one time, and balance the recorded times", () => {
+    const set = DUMP_SETS["dense-board"]!;
+    const keys = strategyKeys(set.steps, set.optIn);
+    const costs = dumpCosts("dense-board");
+    const cells = dumpCells(keys, costs, 8);
+    expect(cells).toHaveLength(8);
+    expect(cells.flat().sort()).toEqual([...keys].sort());
+    const time = (key: StrategyKey): number => {
+      const c = costs.find((x) => x.strategy === key);
+      return c === undefined || c.stopped ? STOPPED_SECONDS : c.seconds;
+    };
+    const sums = cells.map((cell) => cell.reduce((s, key) => s + time(key), 0));
+    // The longest job is one stopped strategy, so two cells differ by its time at most. Each cell ends in the 320 min that its job gives to the script.
+    expect(Math.max(...sums) - Math.min(...sums)).toBeLessThanOrEqual(STOPPED_SECONDS);
+    expect(Math.max(...sums)).toBeLessThan(320 * 60);
+    // The record names only strategies of the set.
+    expect(costs.filter((c) => !keys.includes(c.strategy))).toEqual([]);
+  });
+
+  it("put a strategy with no recorded time in a cell, and give more cells than strategies as empty cells", () => {
+    const cells = dumpCells(["router/new", "router/corners"], [{ strategy: "router/corners", seconds: 1, stopped: false }], 3);
+    expect(cells).toEqual([["router/new"], ["router/corners"], []]);
+    expect(() => dumpCells([], [], 0)).toThrow(RangeError);
+  });
+
+  it("read the text of a cell, and refuse a cell outside the count", () => {
+    expect(readCell("2/8")).toEqual({ index: 1, count: 8 });
+    for (const text of ["0/8", "9/8", "2", "a/b", ""]) expect(() => readCell(text), text).toThrow(RangeError);
+  });
+
+  it("give the near lines of the full dump together", () => {
+    const steps = ["router", "highway"] as const;
+    const linesOf = (run: () => readonly string[]): string[] => {
+      const out: Record<string, unknown>[] = [];
+      dumpBoards([input], run, (lines) => out.push(...lines));
+      expect(out[out.length - 1]!["errors"]).toBeUndefined();
+      // The count `n` and the first caller `via` depend on the order of the runs. The other fields are the near input.
+      return out.slice(0, -1).map(({ n: _n, via: _via, ...near }) => JSON.stringify(near));
+    };
+    const full = linesOf(() => screenBoard(input, steps));
+    const parts = dumpCells(strategyKeys(steps), [], 3).flatMap((cell) => linesOf(() => screenEach(input, steps, false, cell, () => {})));
+    expect(full.length).toBeGreaterThan(20);
+    expect([...new Set(parts)].sort()).toEqual([...new Set(full)].sort());
+  }, 60_000);
+
+  it("give the time of each strategy, and mark the strategy that the deadline stopped", () => {
+    const times: StrategyTime[] = [];
+    let asked = 0;
+    const out: Record<string, unknown>[] = [];
+    dumpBoards([input], (i) => screenEach(i, ["router"], false, ["router/straight", "router/corners", "router/shared"], (t) => times.push(t)), (lines) => out.push(...lines), {
+      stop: () => asked++ > 0 && times.length >= 1,
+      stopEvery: 1,
+    });
+    expect(times.map((t) => [t.strategy, t.stopped])).toEqual([["router/straight", false], ["router/corners", true]]);
+    expect(out[out.length - 1]).toMatchObject({ stopped: true });
+    const text = timesText(times, 3);
+    expect(text).toContain("2 of 3 strategies ran.");
+    expect(text).toMatch(/\| router\/corners \| [\d.]+, stopped \|/);
+  });
 });

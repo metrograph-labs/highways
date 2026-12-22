@@ -9,7 +9,7 @@
   {
     "date": "2026-11-05",
     "core": "0.15.0",
-    "cells": 124956,
+    "cells": 126828,
     "fitted": 0,
     "value": 0
   },
@@ -26,5 +26,13 @@
     "cells": 129240,
     "fitted": 1077,
     "value": 0.008333333333333333
+  },
+  {
+    "date": "2026-12-22",
+    "core": "0.20.0",
+    "cells": 193285,
+    "fitted": 1085,
+    "value": 0.0056134723336006415,
+    "reason": "The space has many new cells: opt-in routers, curves, grouping rules, plans, catalog operators and options. The drawn sweeps fit 8 more cells, and no fit reads the other new cells."
   }
 ]

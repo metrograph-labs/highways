@@ -12,8 +12,9 @@ import { withoutRoom } from "./without-room.ts";
 // The highway strategies `keys` and `shared-ways` read these routers. The routers must give the same bytes.
 // LANE-ORDER changed the lane order of the cyclic runs of five digests: `shared` and `shared-all` on `case-dense-groups` and `small-clustered`,
 // and `shared-all` on `case-many-groups`. The points of the routes did not change.
+// The containment test then read the pad of a box in the next bucket of the grid. That removed corners in a pad, and it changed the digest of `trunks` on `case-dense-groups`.
 const BEFORE: Readonly<Record<string, string>> = {
-  "case-dense-groups/trunks": "9cb18c4e941e1f4fa34ac9ddc6281b596262c5a94b122dc75d17fb139d1d3cd9",
+  "case-dense-groups/trunks": "cbcfd79a6c1ce962021c7727b7fc1d76f697d9207a362510288f0982cd283440",
   "case-dense-groups/trunks-all": "7caa5d1cab9a9086f9b14cf6003ad521e7ca0f0a6b16eea5bfce8126fd9dd998",
   "case-dense-groups/shared": "8550d446324df32d897f7c7a74850b7231cc99ecf9807950ad0c15004152a753",
   "case-dense-groups/shared-all": "111f970bb8198d16cd30856239b4f34383ab6197addb2719e390f80fe062ed80",

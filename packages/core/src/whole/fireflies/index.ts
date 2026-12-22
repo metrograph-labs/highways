@@ -1,7 +1,7 @@
 import { inkSaved } from "../../bench/measures/bundles.ts";
 import { detourSpread } from "../../bench/measures/routes.ts";
 import { checkProperties } from "../../bench/properties.ts";
-import { measureQuality } from "../../bench/quality.ts";
+import { choiceCrossings, type CrossingCountKind } from "../../bench/choice.ts";
 import { rng } from "../../fixtures.ts";
 import type { Graph } from "../../model.ts";
 import type { Strategy, WholeOutput } from "../../strategies/model.ts";
@@ -29,10 +29,12 @@ export interface FireflyOptions {
   readonly limit: number;
   /** The seed of the search, a whole number from 0. The same seed gives the same routes. The default is 1. */
   readonly seed: number;
+  /** The count of the crossings (R1): the drawn crossings, or the pairs of routes that cross. The default is `drawn`. */
+  readonly crossingCount?: CrossingCountKind;
 }
 
 /** The default options of the strategy `fireflies`. */
-export const FIREFLY_DEFAULTS: Readonly<FireflyOptions> = Object.freeze({ search: "firefly", budget: 12, colony: 6, gamma: 1, alpha: 0.2, limit: 10, seed: 1 });
+export const FIREFLY_DEFAULTS: Readonly<FireflyOptions> = Object.freeze({ search: "firefly", budget: 12, colony: 6, gamma: 1, alpha: 0.2, limit: 10, seed: 1, crossingCount: "drawn" });
 
 /** The attraction of a firefly at the distance 0, as the record gives it. */
 const BETA0 = 1;
@@ -88,11 +90,12 @@ export interface SwarmRun {
 /**
  * This function gives the score of an output on its board. A lower score is better.
  * The score is `crossings / edges + (median detour - 1) - ink saved`. A break of a hard rule gives `Infinity`.
+ * The value `kind` picks the count of the crossings.
  */
-export function swarmScore(output: WholeOutput): number {
+export function swarmScore(output: WholeOutput, kind: CrossingCountKind = "drawn"): number {
   if (checkProperties(output.graph, output.result, 1).length > 0) return Infinity;
   const edges = Math.max(1, output.result.routes.length);
-  return measureQuality(output.graph, output.result).crossings / edges + (detourSpread(output.result.routes).median - 1) - inkSaved(output.result.routes);
+  return choiceCrossings(output.graph, output.result.routes, kind) / edges + (detourSpread(output.result.routes).median - 1) - inkSaved(output.result.routes);
 }
 
 /**
@@ -116,7 +119,7 @@ export function fireflies(graph: Graph, router: Strategy<"router">, options: Par
     if (seen) return seen.score;
     if (entries.length >= budget) return Infinity;
     const output = runPipeline(graph, { router, routerOptions: { ...setting } });
-    const entry = { setting, score: swarmScore(output), output };
+    const entry = { setting, score: swarmScore(output, o.crossingCount), output };
     known.set(key, entry);
     entries.push(entry);
     return entry.score;

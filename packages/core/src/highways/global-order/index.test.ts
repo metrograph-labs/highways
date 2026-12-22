@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { laneCrossings, openLanes } from "../../bench/measures/lanes.ts";
+import { inputGraph } from "../../bench/screen/forms.ts";
+import { SCREEN_V3, screenInputs } from "../../bench/screen/set.ts";
 import { highwayStrategies } from "../../strategies/builtins.ts";
 import { checkOptions } from "../../strategies/options.ts";
 import { basePlan } from "../base.ts";
 import { clustered, commonTests, flows, hub, rows } from "../fixtures.test-util.ts";
 import { follow } from "../follow.ts";
-import { addPairs, disagreement, GLOBAL_ORDER_DEFAULTS, globalOrderPlan, hilbertRank, keyOrder, pseudoAngle, sift, type PairWeights } from "./index.ts";
+import { addPairs, disagreement, GLOBAL_KEYS, GLOBAL_ORDER_DEFAULTS, globalOrderPlan, hilbertRank, keyOrder, pseudoAngle, sift, type PairWeights } from "./index.ts";
 
 describe("the highway strategy global-order (WILD-039)", () => {
   it("gives the Hilbert ranks of the four cells of the first level in the order of the curve", () => {
@@ -60,6 +63,23 @@ describe("the highway strategy global-order (WILD-039)", () => {
       if (plan.highways.length > 0) expect(plan.laneRule).toEqual({ order: "plan" });
       expect(follow(graph, plan).routes).toEqual(follow(graph, base).routes);
     }
+  });
+
+  // One global order gives a pair of edges the same sequence in each run. So a flip comes only from the direction of a run, and not from the order.
+  it("gives the same lane crossings with each key and each number of passes, although the lanes change", () => {
+    const graph = inputGraph(screenInputs(SCREEN_V3).find((i) => i.id === "screen-v3/dense-groups/s0")!);
+    const crossings = new Set<number>();
+    const lanes = new Set<string>();
+    for (const key of GLOBAL_KEYS) {
+      for (const passes of [0, 1, 2, 3]) {
+        const plan = globalOrderPlan({ graph }, { ...GLOBAL_ORDER_DEFAULTS, key, passes });
+        lanes.add(JSON.stringify(plan.highways.map((h) => h.lanes)));
+        crossings.add(laneCrossings(openLanes(follow(graph, plan)).graph));
+      }
+    }
+    expect(lanes.size).toBeGreaterThan(1);
+    expect([...crossings]).toHaveLength(1);
+    expect([...crossings][0]).toBeGreaterThan(0);
   });
 
   it("declares each option in its schema", () => {

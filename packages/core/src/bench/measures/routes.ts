@@ -1,11 +1,10 @@
 import { segmentsCross } from "@mark1russell7/layout-contract";
 import { center, dist, polylineLength, turns, type Point } from "../../geom.ts";
-import { rng } from "../../fixtures.ts";
-import { Grid } from "../../grid.ts";
 import { predicateSink } from "../../predicate-sink.ts";
 import { nodeIndex, resolvePorts, splitFrames, type Graph, type Route } from "../../model.ts";
 import { nearestSide, placePlug } from "../../plugs.ts";
 import { WayFinder } from "../../ways.ts";
+import { readCrossings, type CountCrossingsOptions } from "../crossings.ts";
 import { TOLERANCE } from "../properties.ts";
 import { quantile } from "./stats.ts";
 
@@ -92,6 +91,23 @@ export function boardUnit(graph: Graph): number {
   return u > 0 ? u : 1;
 }
 
+/**
+ * This function gives the width `W` of a board: the width of the bounding box of the boxes of the nodes.
+ * `W` is the unit of the stability lengths (Z10 and Z12), as the joint measures of `@mark1russell7/layout-contract` use it for a board without a fixed container.
+ * A board has no margins, so `W` has none. The width of a board without nodes, or with a bounding box of width 0, is 1.
+ */
+export function boardWidth(graph: Graph): number {
+  if (graph.nodes.length === 0) return 1;
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const n of graph.nodes) {
+    lo = Math.min(lo, n.box.x);
+    hi = Math.max(hi, n.box.x + n.box.w);
+  }
+  const w = hi - lo;
+  return w > 0 ? w : 1;
+}
+
 /** The crossings of a set of drawn segments and their angles (R1 and R2 of MEAS0). */
 export interface CrossingAngles {
   /** The number of crossings (R1). It is the same value as `crossings` of `measureQuality`. */
@@ -103,9 +119,6 @@ export interface CrossingAngles {
   /** The smallest angle of a crossing, in degrees from 0 to 90 (R2). Higher is better. A set without crossings gives 90. */
   readonly min: number;
 }
-
-const EXACT_CROSSINGS = 20_000;
-const SAMPLE = 2_000;
 
 /** This function gives the angle between two segments, in degrees from 0 to 90. */
 export function crossingAngle(a: Point, b: Point, c: Point, d: Point): number {
@@ -120,35 +133,27 @@ export function crossingAngle(a: Point, b: Point, c: Point, d: Point): number {
 
 /**
  * This function measures the crossings of a set of segments and their angles (R1 and R2 of MEAS0).
- * It uses the grid and the sample of `countCrossings`. Above 20 000 segments, a seeded sample of 2 000 segments gives an estimate.
- * The cost is `n log n`.
+ * It uses the count of `readCrossings`. Thus it reads each crossing, or a seeded sample of 2 000 segments when the full count goes past its budget.
+ * With the option `routes`, a full count reads an end that lies on another segment by the rule of `paintedCrossings`.
+ * The cost is `n log n` and the number of the crossings.
  */
-export function crossingAngles(segs: readonly DrawnSegment[]): CrossingAngles {
-  if (segs.length < 2) return { crossings: 0, estimated: false, mean: 1, min: 90 };
-  const len = segs.reduce((s, [a, b]) => s + dist(a, b), 0) / segs.length;
-  const grid = new Grid<number>(Math.max(20, len));
-  segs.forEach(([a, b], i) => grid.addSegment(i, a, b));
-  const exact = segs.length <= EXACT_CROSSINGS;
-  const R = rng(segs.length);
-  const pick = exact ? segs.map((_, i) => i) : Array.from({ length: SAMPLE }, () => Math.floor(R() * segs.length));
+export function crossingAngles(segs: readonly DrawnSegment[], options: CountCrossingsOptions = {}): CrossingAngles {
   let count = 0;
   let sum = 0;
   let min = 90;
-  for (const i of pick) {
-    const [a, b] = segs[i]!;
-    grid.querySegment(a, b, 0, (j) => {
-      if (exact && j <= i) return;
-      if (j === i) return;
-      const [c, d] = segs[j]!;
-      if (!segmentsCrossInside(a, b, c, d)) return;
+  const { crossings, method, signs } = readCrossings(segs, options, {
+    cross: segmentsCrossInside,
+    begin: () => {
+      [count, sum, min] = [0, 0, 90];
+    },
+    read: (a, b, c, d) => {
       count++;
       const t = crossingAngle(a, b, c, d);
       sum += t;
       min = Math.min(min, t);
-    });
-  }
-  const crossings = exact ? count : Math.round((count * segs.length) / (2 * pick.length));
-  return { crossings, estimated: !exact, mean: count ? sum / count / 90 : 1, min: count ? min : 90 };
+    },
+  });
+  return { crossings, estimated: method === "sample" || signs === true, mean: count ? sum / count / 90 : 1, min };
 }
 
 /** This test is the test of `segmentsCross` of the home, so the count of `crossingAngles` is the count of `countCrossings`. The census has its own name here. */

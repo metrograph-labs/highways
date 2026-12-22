@@ -1,7 +1,7 @@
 import type { Box } from "../geom.ts";
 import { levelLinks } from "../levels.ts";
 import type { Graph, LevelLink, Node, Result, Router } from "../model.ts";
-import { makeRoom, openGaps, roomLinks, type RoomOptions } from "../room/index.ts";
+import { longStubs, makeRoom, openGaps, roomLinks, type RoomOptions } from "../room/index.ts";
 import { gapLaneCounts, gapLanes, LANE_ORDERS, LANE_TRACKS, type LaneOrder, type LaneTracks } from "../room/lanes.ts";
 import { levelPairs, levelRoom, type LevelRoomOptions } from "../room/levels/index.ts";
 import { buildSections, levelCut, treeDepth, type SectionOptions } from "../sections.ts";
@@ -373,8 +373,8 @@ export function formatLevelRoom(rows: readonly LevelRoomRow[]): string {
 export interface BendRoomRow extends HighwayMeasures {
   readonly router: string;
   readonly fixture: string;
-  /** The board: `room` opens the gaps for the links only, and `room + bends` also opens them for the bends of the bundles. */
-  readonly board: "room" | "room + bends";
+  /** The board: `room` opens the gaps for the links only, and `room + bends` also opens them for the bends of the bundles. With `+ stubs`, `longStubs` also makes the plug stubs longer. */
+  readonly board: "room" | "room + bends" | "room + bends + stubs";
   /** The area of the bounding box of the boxes, as a share of the area of the board before the room. */
   readonly area: number;
 }
@@ -382,17 +382,21 @@ export interface BendRoomRow extends HighwayMeasures {
 /**
  * This function measures the room for the bends of the bundles (HWC-D). It opens the board two times with `makeRoom`, without and with the option `bends`.
  * The option `bends` gets the router and the lane options of the curves. Then the router routes each open board, and `benchHighways` curves its bundles with `highway`.
+ * The last row has the board of `bends`, and `longStubs` makes the plug stubs of its routes longer.
  */
 export function benchBendRoom(router: Router, fixture: string, graph: Graph, options: RoomOptions = { gutter: 8, spacing: 4 }): BendRoomRow[] {
   const lanes = { spacing: 4, maxWidth: 16, minRadius: 4 };
   const links = roomLinks(graph);
   const area0 = areaOf(graph.nodes);
+  const bends = makeRoom(graph.nodes, links, { ...options, bends: { router, edges: graph.edges, ...lanes } }).items;
+  const stubs: Router = { ...router, route: (g) => longStubs(router.route(g), g, lanes) };
   const boards = [
-    ["room", makeRoom(graph.nodes, links, options).items],
-    ["room + bends", makeRoom(graph.nodes, links, { ...options, bends: { router, edges: graph.edges, ...lanes } }).items],
+    ["room", makeRoom(graph.nodes, links, options).items, router],
+    ["room + bends", bends, router],
+    ["room + bends + stubs", bends, stubs],
   ] as const;
-  return boards.map(([board, nodes]) => {
-    const [, highway] = benchHighways(router, fixture, { nodes, edges: graph.edges }, { spacing: lanes.spacing, maxWidth: lanes.maxWidth, minRadius: lanes.minRadius });
+  return boards.map(([board, nodes, routes]) => {
+    const [, highway] = benchHighways(routes, fixture, { nodes, edges: graph.edges }, { spacing: lanes.spacing, maxWidth: lanes.maxWidth, minRadius: lanes.minRadius });
     const { router: name, fixture: _f, curve: _c, ms: _ms, ...measures } = highway!;
     return { router: name, fixture, board, area: area0 > 0 ? areaOf(nodes) / area0 : 1, ...measures };
   });

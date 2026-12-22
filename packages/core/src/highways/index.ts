@@ -1,9 +1,24 @@
-export { checkPlan, lengthBetween, memberAt, pointAt, TWO_WAY_SIDES, type Highway, type HighwayInput, type HighwayMember, type HighwayPlan, type LaneRule, type TwoWaySide } from "./model.ts";
+export {
+  checkPlan,
+  lengthBetween,
+  memberAt,
+  pointAt,
+  previousOf,
+  TWO_WAY_SIDES,
+  type Highway,
+  type HighwayInput,
+  type HighwayMember,
+  type HighwayPlan,
+  type LaneRule,
+  type SplitState,
+  type TwoWaySide,
+} from "./model.ts";
 export { follow, ruleLanes, type FollowOptions } from "./follow.ts";
 export { planOfResult } from "./result.ts";
 export { highwayRouter, highwayRouterStrategy } from "./router.ts";
 export { keysPlan, type KeysOptions } from "./keys/index.ts";
 export { sharedWaysPlan, type SharedWaysOptions } from "./shared-ways/index.ts";
+export { sharedWaysAll } from "./shared-ways-all/index.ts";
 export { BREAK_EVEN, CORRIDOR_DEFAULTS, corridorPlan, minHash, type CorridorOptions } from "./corridors/index.ts";
 export { basePlan, HIGHWAY_BASES, type HighwayBase } from "./base.ts";
 export { MEET_DEFAULTS, meetMember, meetPlan, type MeetOptions } from "./meet/index.ts";
@@ -28,6 +43,7 @@ export { NESTED_DEFAULTS, nestedGroups, nestedPlan, nestingViolations, type Nest
 export { channelOverflows, LANES_DEFAULTS, lanesPlan, type LanesOptions } from "./lanes/index.ts";
 export { GROWTH_DEFAULTS, growthPlan, type GrowthOptions, type GrowthOrder } from "./growth/index.ts";
 export { EDGE_PATH_DEFAULTS, edgePathPlan, edgePaths, type EdgePathOptions, type PathStep } from "./edge-paths/index.ts";
+export { groupFactor, groupWeightOf, type GroupWeightOptions } from "./group-weight.ts";
 export { SOFT_KEY_DEFAULTS, softDistance, softKeyClusters, softKeyPlan, type SoftKeyOptions } from "./soft-keys/index.ts";
 export { linePoint, snapPlan, spinePart, type SnapLine, type SnapMember, type SnapOptions } from "./snap.ts";
 export { HOUGH_DEFAULTS, houghLines, houghPeaks, houghPlan, type HoughOptions, type HoughPeak } from "./hough/index.ts";
@@ -112,4 +128,10 @@ export { SCALE_SPACE_DEFAULTS, scaleClusters, scaleSpaceGroups, scaleSpacePlan, 
 export * from "./gates/index.ts";
 export { TWO_WAY_DEFAULTS, twoWayPlan, type TwoWayOptions } from "./two-way/index.ts";
 export { addPairs, disagreement, GLOBAL_KEYS, GLOBAL_ORDER_DEFAULTS, globalOrderPlan, hilbertRank, keyOrder, pseudoAngle, SIFT_CAP, sift, type GlobalKey, type GlobalOrderOptions, type PairWeights } from "./global-order/index.ts";
-export { APPROVAL_DEFAULTS, APPROVAL_PICKS, approvalPlan, approvedLinks, distancesFrom, pickLinks, type ApprovalOptions, type ApprovalPick } from "./approval/index.ts";
+export { APPROVAL_DEFAULTS, APPROVAL_PICKS, approvalPlan, approvedLinks, discountedCorridorPlan, distancesFrom, pickLinks, type ApprovalOptions, type ApprovalPick } from "./approval/index.ts";
+export { CUT_STREET_DEFAULTS, CUT_STREET_GROUPINGS, cutLines, cutStreetPlan, streetGraph, type CutLine, type CutStreetGrouping, type CutStreetOptions, type StreetGraph } from "./cut-streets/index.ts";
+export { CONCAVE_DEFAULTS, CONCAVE_KEYS, CONCAVE_MAX_CAP, concaveCost, concaveMarginal, concavePlan, type ConcaveCost, type ConcaveKeys, type ConcaveOptions } from "./concave-convex/index.ts";
+export { CURRENT_DEFAULTS, CURRENT_MAX_CELLS, cellOf, currentOf, currentPlan, directionClass, nearestFree, partsOf, solveSheet, type CurrentOptions, type Sheet } from "./currents/index.ts";
+export { CURRENT_CORRIDOR_DEFAULTS, corridorLinks, currentCorridorPlan, linkCurrents, type CurrentCorridorOptions } from "./current-corridors/index.ts";
+export { axisGraph, axisPoints, burn, clearanceAt, GRASSFIRE_DEFAULTS, grassfirePlan, type Fire, type GrassfireOptions } from "./grassfire/index.ts";
+export { fairMerge, SAVINGS_DEFAULTS, SAVINGS_SHARES, savingsBundles, savingsPlan, type SavingsOptions, type SavingsRider, type SavingsShare } from "./savings/index.ts";

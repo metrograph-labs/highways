@@ -4,6 +4,7 @@ import type { Edge, Graph, Router } from "../model.ts";
 import { bendGrowth, type RoomBends } from "./bends.ts";
 
 export type { RoomBends } from "./bends.ts";
+export { longStubs, type LongStubOptions } from "./stubs.ts";
 
 /** An item with a box: a node of a graph, an item of a level or a box of a host layout. */
 export interface Boxed {
@@ -262,14 +263,30 @@ function routeLanes(
     let grow = 0;
     for (const h of probeGaps) if (h.axis === g.axis && h.at <= g.at + snap) grow += h.need - h.width;
     const hi = g.at + grow;
-    const lo = hi - g.need;
-    const spans: { from: number; to: number; w: number }[] = [];
-    ways.forEach((points, i) => {
-      const along = alongSpans(points, g.axis, lo, hi);
-      for (const [from, to] of merge(along)) spans.push({ from, to, w: weight(links[i]!) });
-    });
-    return density(spans);
+    return lanesAlong(ways, g.axis, hi - g.need, hi, (i) => weight(links[i]!));
   });
+}
+
+/**
+ * This function gives the need of each gap of a board for routes that are already there. It routes nothing and moves nothing.
+ * A gap with a route that goes along it needs `gutter + lanes × spacing`, and not less than its width. Another gap needs its width.
+ */
+export function routeGaps(items: readonly Boxed[], ways: readonly (readonly Point[])[], options: Pick<RoomOptions, "gutter" | "spacing" | "snap"> = {}): Gap[] {
+  const gutter = options.gutter ?? DEFAULT_GUTTER;
+  const spacing = options.spacing ?? DEFAULT_SPACING;
+  return boardGaps(items, options.snap ?? DEFAULT_SNAP).map((g) => {
+    const lanes = lanesAlong(ways, g.axis, g.at - g.width, g.at, () => 1);
+    return { ...g, lanes, need: lanes > 0 ? Math.max(g.width, gutter + lanes * spacing) : g.width };
+  });
+}
+
+/** This function gives the largest sum of the weights of the ways that go along the channel from `lo` to `hi` at one place. */
+function lanesAlong(ways: readonly (readonly Point[])[], axis: Axis, lo: number, hi: number, weight: (i: number) => number): number {
+  const spans: { from: number; to: number; w: number }[] = [];
+  ways.forEach((points, i) => {
+    for (const [from, to] of merge(alongSpans(points, axis, lo, hi))) spans.push({ from, to, w: weight(i) });
+  });
+  return density(spans);
 }
 
 /** This function gives the points of the way of each link on the probe board, in the order of the links. */
@@ -347,6 +364,17 @@ function density(spans: readonly { from: number; to: number; w: number }[]): num
   return best;
 }
 
+/** This function gives the size of the board on an axis: from the first box edge to the last one. A board without boxes gives 0. */
+export function boardSpan(items: readonly Boxed[], axis: "x" | "y"): number {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  for (const i of items) {
+    x0 = Math.min(x0, lo(i.box, axis));
+    x1 = Math.max(x1, lo(i.box, axis) + len(i.box, axis));
+  }
+  return Math.max(0, x1 - x0);
+}
+
 /**
  * This function keeps the growth of the board on each axis at most `maxGrowth` times its size.
  * Each gap keeps its gutter. The lanes of all gaps of the axis share the rest of the growth in proportion.
@@ -355,13 +383,7 @@ function capGrowth(items: readonly Boxed[], gaps: Gap[], gutter: number, maxGrow
   if (!Number.isFinite(maxGrowth)) return gaps;
   const out = [...gaps];
   for (const axis of ["x", "y"] as const) {
-    let x0 = Infinity;
-    let x1 = -Infinity;
-    for (const i of items) {
-      x0 = Math.min(x0, lo(i.box, axis));
-      x1 = Math.max(x1, lo(i.box, axis) + len(i.box, axis));
-    }
-    const budget = Math.max(0, maxGrowth) * Math.max(0, x1 - x0);
+    const budget = Math.max(0, maxGrowth) * boardSpan(items, axis);
     let base = 0;
     let spare = 0;
     for (const g of gaps) {

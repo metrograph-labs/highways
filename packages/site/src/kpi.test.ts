@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readBranchRecord } from "./bench-branch.ts";
 import type { BenchMeta } from "./bench-label.ts";
+import { newestRecord } from "./bench-land.ts";
 import { BUILT_IN_STRATEGIES } from "@mark1russell7/highways";
 import { cardStrategies, kpiFacts, strategiesWithoutNumberOption } from "./kpi-files.ts";
 import { fitResponse, RESPONSE_RECORDS_SCHEMA, type ResponseData } from "@mark1russell7/rigor-statistics";
@@ -157,6 +159,19 @@ describe("cardsWithCurves", () => {
     expect(input?.measures.find((x) => x.id === "cards-with-curves")).toMatchObject({ value: 2, at: "2026-11-12T00:00:00Z" });
   });
 
+  it("checks each sweep record one time, because the check of the committed records takes seconds on a slow runner", () => {
+    const { record } = file({ alpha: 2, beta: 1, gamma: 1 });
+    let reads = 0;
+    const counted = { ...(record as object) };
+    Object.defineProperty(counted, "points", { enumerable: true, get: () => (reads++, (record as ResponseData).points) });
+    expect(cardsWithCurves([{ record: counted }])).toBe(1);
+    const once = reads;
+    expect(once).toBeGreaterThan(0);
+    reads = 0;
+    siteKpiInput({ date: "2026-11-05" }, "0.15.0", () => false, { ...FACTS, sweeps: [{ record: counted }], cardStrategies: ["router/alpha"] });
+    expect(reads).toBe(once);
+  });
+
   it("gives the share of the cards of the list with a curve, and reads no card off the list (CARDS-SHARE)", () => {
     const sweeps = [file({ alpha: 2, beta: 4, gamma: 1, omega: 2 })];
     const list = ["router/alpha", "router/beta", "router/gamma"];
@@ -186,7 +201,7 @@ describe("the cards of the registry (CARDS-SHARE)", () => {
 
   it("holds the count of the cards, so a new strategy shows in this test", () => {
     // A new built-in strategy with a number option raises this count and lowers the share until its sweep.
-    expect(cardStrategies()).toHaveLength(103);
+    expect(cardStrategies()).toHaveLength(121);
   });
 });
 
@@ -240,7 +255,10 @@ describe("the results lag of the repository (STAMP-ON-RELEASE)", () => {
   // This test is the gate of the target: a change of the version of the core fails it while a snapshot is 2 or more minors behind.
   // Then the snapshots need a read on the new core first: the workflow `Read on release`, and the stamps of its job `stamps`.
   it("has each snapshot at most 1 minor behind the version of the core", () => {
-    const meta = JSON.parse(readFileSync(join(root, RESULT_FILES.bench, "bench-meta.json"), "utf8")) as BenchMeta;
+    // The Pages build reads the newest record of the branch `bench-data`, so the test reads it too (LAG-BENCH-DATA). A checkout with no branch keeps the committed snapshot, and the line tells it.
+    const newest = newestRecord(JSON.parse(readFileSync(join(root, RESULT_FILES.bench, "bench-meta.json"), "utf8")) as BenchMeta, readBranchRecord(root));
+    console.log(`results-lag: ${newest.line}`);
+    const meta = newest.meta;
     const core = (JSON.parse(readFileSync(join(root, RESULT_FILES.core), "utf8")) as { version: string }).version;
     const lag = siteKpiInput(meta, core, () => true, kpiFacts(root))?.measures.find((m) => m.id === "results-lag");
     expect(lag?.value, `results-lag on core ${core}, from the read at ${lag?.at}`).toBeLessThanOrEqual(1);

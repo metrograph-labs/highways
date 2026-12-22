@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { EPS } from "@mark1russell7/layout-contract";
 import type { Point } from "../../geom.ts";
 import type { Graph, Route } from "../../model.ts";
 import { Obstacles } from "../../visibility.ts";
-import { checkRoutes, closedDepth, deciding, falseThrough, flagged, spikeEnds, type RouteCheck } from "./through-check.ts";
+import { checkRoutes, closedDepth, deciding, DEPTH_EPS, falseThrough, flagged, spikeEnds, type RouteCheck } from "./through-check.ts";
 
 const box = (id: string, x: number, y: number, w: number, h: number, parent?: string) => ({ id, box: { x, y, w, h }, ...(parent !== undefined ? { parent } : {}) });
 const SOURCE = box("s", 0, 40, 10, 20);
@@ -85,6 +86,28 @@ describe("the class of a contact", () => {
   it("holds a line along one wall and a stop on a wall", () => {
     expect(deciding(check([LOW], [p(10, 45), p(10, 50), p(90, 50)]))?.class).toBe("wall");
     expect(deciding(check([LOW], [p(10, 45), p(50, 50), p(90, 45)]))?.class).toBe("wall");
+  });
+
+  it("holds a line that the noise of the last bits moves into a box as a wall, not a band", () => {
+    for (const noise of [1e-13, 6e-14, 1e-9]) {
+      const c = check([LOW], [p(10, 50 + noise), p(90, 50 + noise)]);
+      expect(c.contacts, String(noise)).toEqual([{ box: "low", depth: 0, class: "wall" }]);
+      const slant = check([LOW], [p(10, 50), p(90, 50 + noise)]);
+      expect(slant.contacts, String(noise)).toEqual([{ box: "low", depth: 0, class: "wall" }]);
+    }
+    expect(deciding(check([LOW], [p(10, 50 + 2 * DEPTH_EPS), p(90, 50 + 2 * DEPTH_EPS)]))?.class).toBe("band");
+  });
+
+  it("holds a line on a seam as a seam for noise on each side, and adds no contact", () => {
+    for (const noise of [1e-13, -1e-13]) {
+      const c = check([LOW, HIGH], [p(10, 50 + noise), p(90, 50 + noise)]);
+      expect(c.contacts.map((x) => x.class), String(noise)).toEqual(["seam"]);
+      expect(c.hairline).toBe(true);
+    }
+  });
+
+  it("uses the tolerance of the geometry of the contract", () => {
+    expect(DEPTH_EPS).toBe(EPS);
   });
 
   it("keeps a line with a gap of 0.1 clear", () => {

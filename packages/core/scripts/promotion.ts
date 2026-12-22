@@ -1,5 +1,5 @@
 // The promotion test of `docs/PROMOTION.md` over the records of screens (PROMO-CANALS).
-// Start: `pnpm promotion --candidate canals --baseline shared --step router --corpus a.jsonl,b.jsonl --fresh c.jsonl,d.jsonl --time e.json,f.json [--out promotion.md] [--json promotion.json]`.
+// Start: `pnpm promotion --candidate canals --baseline shared --step router --corpus a.jsonl,b.jsonl --fresh c.jsonl,d.jsonl --time e.json,f.json [--out promotion.md] [--json promotion.json] [--decide]`.
 // `--corpus` gives the records of the promotion corpus, and `--fresh` the records of the confirmation run. Each file is the `screen.jsonl` of a screen.
 // The script applies the win test to each set of records, and the verdict over families to each measure.
 // The verdict uses the families of the input ids, and the Holm correction over the measures.
@@ -8,11 +8,12 @@
 // Without them, the time test has no result, so it fails: the times of the records do not come from one paired run.
 // Each file is the report of one job. The policy is 5 jobs (`timeJobs`). With fewer jobs, the time test cannot decide, so it does not promote.
 // A check that the A/A arm of the jobs cannot resolve gives "cannot decide (noise)", and it does not promote.
+// With `--decide`, a decision that is not a pass gives the exit code 1. Without it, the script only reports. The flip `win` of `gates/flip.ts` holds the decision.
 // The script reads files and does no layout, so it is a quick local check.
 import { readFileSync, writeFileSync } from "node:fs";
 import { compareMeasure, mulberry32, verdict, type VerdictResult } from "@mark1russell7/layout-contract";
-import { median as homeMedian } from "@mark1russell7/rigor-statistics";
-import { compareSpec, MEASURES, sameKind, withoutMixedKinds, type MeasureInfo } from "../src/bench/screen/measures.ts";
+import { holm, median as homeMedian, quantile as homeQuantile, signTest } from "@mark1russell7/rigor-statistics";
+import { activeMeasures, compareSpec, guardMeasure, MEASURES, sameKind, withoutMixedKinds, type MeasureInfo } from "../src/bench/screen/measures.ts";
 import { parseLines } from "../src/bench/screen/index.ts";
 import { writeGateLine } from "@mark1russell7/rigor-bench";
 import { droppedLine, timeLine } from "./gates/lines.ts";
@@ -58,11 +59,7 @@ const GUARDS: Readonly<Record<string, readonly string[]>> = {
   whole: [...ROUTER_GUARDS, "B3.q95", "B6.max", "C3.median", "C5.peak", "C8.max"],
 };
 // FAIL-CLOSED: each guard key is a measure of the catalog. A key that is not there gives no test, and a test that does not run must not pass.
-const guards = (GUARDS[step] ?? ROUTER_GUARDS).map((k) => {
-  const m = MEASURES.find((x) => x.key === k);
-  if (m === undefined) throw new Error(`The guard ${k} of the step ${step} is not a measure of MEASURES.`);
-  return m;
-});
+const guards = (GUARDS[step] ?? ROUTER_GUARDS).map(guardMeasure);
 
 const load = (list: string | undefined): Rec[] =>
   (list ?? "")
@@ -94,11 +91,7 @@ function pairs(records: readonly Rec[]): Pair[] {
 }
 
 const medianOrNaN = (xs: readonly number[]): number => (xs.length === 0 ? NaN : homeMedian(xs));
-const quantile = (xs: readonly number[], q: number): number => {
-  if (xs.length === 0) return NaN;
-  const s = [...xs].sort((x, y) => x - y);
-  return s[Math.min(s.length - 1, Math.max(0, Math.ceil(q * s.length) - 1))]!;
-};
+const quantileOrNaN = (xs: readonly number[], q: number): number => (xs.length === 0 ? NaN : homeQuantile(xs, q, "nearest-rank"));
 
 /** This function gives the worse-ratio of a measure on a pair, with the floor rule. A ratio above 1 is worse. `undefined` tells that a value is missing. */
 function ratio(m: MeasureInfo, p: Pair): number | undefined {
@@ -118,20 +111,10 @@ function ratio(m: MeasureInfo, p: Pair): number | undefined {
 
 const ratios = (m: MeasureInfo, ps: readonly Pair[]): number[] => ps.map((p) => ratio(m, p)).filter((r): r is number => r !== undefined);
 
-/** The one-sided exact sign test: the p of `wins` or more wins in `wins + losses` fair draws. */
-function signP(wins: number, losses: number): number {
-  const n = wins + losses;
-  if (n === 0) return 1;
-  let p = 0;
-  let c = 1;
-  for (let k = 0; k <= n; k++) {
-    if (k >= wins) p += c;
-    c = (c * (n - k)) / (k + 1);
-  }
-  return Math.min(1, p / 2 ** n);
-}
-
-/** The bootstrap interval of the median of the ratios, from a fixed seed. */
+/**
+ * The bootstrap interval of the median of the ratios, from a fixed seed.
+ * This copy stays. `bootstrapMedian` of the home drops an infinite median, and the promotion policy keeps it at the nearest rank.
+ */
 function bootstrap(xs: readonly number[], seed = 1): { lo: number; hi: number } {
   const rand = mulberry32(seed);
   const meds: number[] = [];
@@ -141,19 +124,7 @@ function bootstrap(xs: readonly number[], seed = 1): { lo: number; hi: number } 
     meds.push(medianOrNaN(sample));
   }
   const a = (1 - P.bootstrapLevel) / 2;
-  return { lo: quantile(meds, a), hi: quantile(meds, 1 - a) };
-}
-
-/** This function gives the Holm-adjusted p of each p, in the order of the input. */
-function holm(ps: readonly number[]): number[] {
-  const order = ps.map((p, i) => [p, i] as const).sort((x, y) => x[0] - y[0]);
-  const out = new Array<number>(ps.length);
-  let run = 0;
-  order.forEach(([p, i], j) => {
-    run = Math.max(run, Math.min(1, (ps.length - j) * p));
-    out[i] = run;
-  });
-  return out;
+  return { lo: quantileOrNaN(meds, a), hi: quantileOrNaN(meds, 1 - a) };
 }
 
 interface GuardRow {
@@ -200,7 +171,8 @@ function winTest(ps: readonly Pair[], reading: "literal" | "exercised"): WinTest
     return { key: m.key, n: rs.length, median: med, tail, pass: rs.length > 0 && med <= 1 + P.medianWorse && tail <= P.tailShare };
   });
   // The gain: each measure with a median ratio of 1 - gainMin or better is a gain candidate. The sign tests of all the measures get the Holm correction.
-  const raw = MEASURES.map((m) => {
+  // An inactive measure cannot give a gain, so it is not a test of the family.
+  const raw = activeMeasures().map((m) => {
     const rs = ratios(m, ps);
     const spec = compareSpec(m);
     let wins = 0;
@@ -213,9 +185,9 @@ function winTest(ps: readonly Pair[], reading: "literal" | "exercised"): WinTest
       if (k === "better") wins++;
       else if (k === "worse") losses++;
     }
-    return { m, rs, wins, losses, p: signP(wins, losses) };
+    return { m, rs, wins, losses, p: signTest(wins, losses) };
   }).filter((x) => x.rs.length > 0);
-  const adjusted = holm(raw.map((x) => x.p));
+  const adjusted = holm(raw.map((x) => x.p)).map((h) => h.adjusted);
   const gain = raw
     .map((x, i): GainRow | undefined => {
       const med = medianOrNaN(x.rs);
@@ -263,7 +235,7 @@ function verdicts(records: readonly Rec[]): VerdictRow[] {
     writeGateLine(droppedLine(recs, kept, m.name, `Promotion ${candidate} on ${m.name}`), { log: (l) => console.error(l) });
     return { m, result: verdict(kept, { by: "family", family: (r) => familyOf(r.input), measure: { id: m.name, direction: compareSpec(m).direction }, a: baseline, b: candidate, tie: m.minEffect ?? 0, level: P.level, runs: 2000 }) };
   });
-  const adjusted = holm(rows.map((r) => r.result.permutation.p));
+  const adjusted = holm(rows.map((r) => r.result.permutation.p)).map((h) => h.adjusted);
   const measured = new Map(
     rows.map((r, i): [string, VerdictRow] => {
       const res = r.result;
@@ -350,9 +322,10 @@ for (const s of sets) {
   out.push(winText(s.name, literal, ps.length), "", winText(s.name, exercised, ps.length), "", `### The verdict over families`, "", verdictText(vs), "");
   (json["sets"] as unknown[]).push({ name: s.name, pairs: ps.length, exercised: ex.length, literal, exercisedTest: exercised, verdicts: vs.map((v) => (v.result === undefined ? { key: v.key, label: v.label } : { key: v.key, label: v.label, pHolm: v.pHolm, stratified: v.result.stratified, pooled: v.result.pooled, families: v.result.families })) });
 }
-const decided = sets.map((s) => winTest(pairs(s.records), "literal").pass);
-out.push(`## The decision`, "", `The literal win test ${decided.every((d) => d) ? "passes on each set, so the candidate can become the default" : "fails on a set, so the default does not change"}.`, "");
+const wins = sets.map((s) => winTest(pairs(s.records), "literal").pass).every((d) => d);
+out.push(`## The decision`, "", `The literal win test ${wins ? "passes on each set, so the candidate can become the default" : "fails on a set, so the default does not change"}.`, "");
 const text = out.join("\n");
 writeFileSync(opt("--out") ?? "promotion.md", text);
 if (opt("--json")) writeFileSync(opt("--json")!, JSON.stringify(json, null, 2));
 console.log(text);
+if (args.includes("--decide") && !wins) process.exitCode = 1;

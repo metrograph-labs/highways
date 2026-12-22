@@ -1,9 +1,11 @@
-import { BACKTRACK_MIN, goesOutAndBack } from "../bench/links.ts";
+import { BACKTRACK_MIN, BACKTRACK_SHARE, backtrackOf, goesOutAndBack } from "../bench/links.ts";
+import { withBoxMargins } from "../box-margins.ts";
 import { center, dist, pointSegmentDistance, polylineLength, type Point } from "../geom.ts";
 import { LEVEL_LINK_DEFAULTS, type LevelLinkOptions } from "../levels.ts";
 import { depthLevels, type DepthLevelOptions } from "../levels/depths/index.ts";
 import { nodeIndex, outerGraph, type Graph, type Level, type Node, type Result, type Route, type Router, type SharedRun } from "../model.ts";
 import { placePlug } from "../plugs.ts";
+import { wayOfEnds } from "../plugs/open.ts";
 import { allSections, buildSections, checkSections, SECTION_DEFAULTS, type Section, type SectionOptions } from "../sections.ts";
 import { orderLanes, type RunOrder } from "../segments.ts";
 import type { Strategy } from "../strategies/model.ts";
@@ -36,6 +38,12 @@ export interface SectionsOptions extends LevelLinkOptions, SectionOptions {
    * The default is 80, two times `BACKTRACK_MIN`. The value `Infinity` keeps each hub.
    */
   readonly hubSlack?: number;
+  /**
+   * The base of the hub limit and of the test for out and back. With `line`, the default, a way through the hubs is measured on the line between its plugs.
+   * With `direct`, a way that fails on the line is measured again on the direct way around the nodes.
+   * In a maze, the direct way is many times as long as the line, so `line` refuses almost each way through the hubs.
+   */
+  readonly hubTest?: "line" | "direct";
   /**
    * The grouping rule: a strategy of the step `group` that makes the tree of sections. The hubs and the zoom levels come from this tree.
    * Without it, the router uses the quadtree of `buildSections` with the options `cap`, `maxDepth` and `collapse`.
@@ -121,7 +129,7 @@ export function sectionsRouter(options: SectionsOptions): Router {
             x += c.x;
             y += c.y;
           }
-          const c = { x: x / Math.max(1, s.nodes.length), y: y / Math.max(1, s.nodes.length) };
+          const c = s.hub ?? { x: x / Math.max(1, s.nodes.length), y: y / Math.max(1, s.nodes.length) };
           const j = corners.nearest(c);
           h = j >= 0 ? corners.points[j]! : c;
           hubs.set(s, h);
@@ -181,7 +189,7 @@ export function sectionsRouter(options: SectionsOptions): Router {
         const lu = leafOf[iu]!;
         const lv = leafOf[iv]!;
         if (lu === lv) {
-          routes.push({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([s, t])) });
+          routes.push({ edge: e.id, points: wayOfEnds(ways, s, e.source, t, e.target, ps, pt) });
           continue;
         }
         const a = up(lu);
@@ -194,7 +202,7 @@ export function sectionsRouter(options: SectionsOptions): Router {
         const start = ways.out(ps);
         const chain = forward([...side(a), ...side(b).reverse()], start, pt.point);
         if (chain.length === 0) {
-          routes.push({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([s, t])) });
+          routes.push({ edge: e.id, points: wayOfEnds(ways, s, e.source, t, e.target, ps, pt) });
           continue;
         }
         const out: Point[] = [ps.point];
@@ -207,16 +215,20 @@ export function sectionsRouter(options: SectionsOptions): Router {
         append(piece(chain[chain.length - 1]!.id, hub(chain[chain.length - 1]!), at(end), end, used));
         append([pt.point]);
         // A way through the hubs that is too long, or that goes out and back, gives way to the direct way.
+        // With `hubTest: "direct"`, the hub way stays when it is not too long for the direct way, and does not go farther back than that way.
         if (polylineLength(out) > stretch * dist(ps.point, pt.point) + stretchPad * ways.margin || goesOutAndBack(out)) {
-          routes.push({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([s, t])) });
-          continue;
+          const direct = wayOfEnds(ways, s, e.source, t, e.target, ps, pt);
+          if (options.hubTest !== "direct" || !holdsAgainst(out, direct, stretch, stretchPad * ways.margin)) {
+            routes.push({ edge: e.id, points: direct });
+            continue;
+          }
         }
         // A way through the hubs that goes through a box gives way to a direct way that goes through none (SITE-HUB-THROUGH).
         // The way goes through a box when a piece has no way, or when a step from a plug goes into a box.
         // With `outSteps: false`, the routes keep their bytes from before PLUG-OUT-BLOCKED, so this test does not run.
         const ends = new Set<Node>([s, t]);
         if (ways.outSteps && (used.some((key) => blind.has(key)) || !ways.obstacles.clear(ps.point, start, 0, ends) || !ways.obstacles.clear(end, pt.point, 0, ends))) {
-          const direct = ways.between(ps, pt, ends);
+          const direct = wayOfEnds(ways, s, e.source, t, e.target, ps, pt);
           if (ways.obstacles.clearPath(direct, 0, ends)) {
             routes.push({ edge: e.id, points: direct });
             continue;
@@ -240,7 +252,17 @@ export function sectionsRouter(options: SectionsOptions): Router {
       return { routes: markThrough(graph, routes, ways.obstacles), runs: withLaneRoom(runs, ways.obstacles), levels: makeLevels(graph, root, routes, options), ...joinNote(ways) };
     },
   };
-  return options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes };
+  return withBoxMargins(options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes });
+}
+
+/**
+ * This function tells if a way through the hubs holds against the direct way of its edge.
+ * The way is at most `stretch` times as long as the direct way, plus `pad`. Its `backtrackOf` passes that of the direct way by no more than the limits of `goesOutAndBack`.
+ */
+function holdsAgainst(way: readonly Point[], direct: readonly Point[], stretch: number, pad: number): boolean {
+  if (polylineLength(way) > stretch * polylineLength(direct) + pad) return false;
+  const span = dist(way[0]!, way[way.length - 1]!);
+  return backtrackOf(way) <= backtrackOf(direct) + Math.max(BACKTRACK_MIN, BACKTRACK_SHARE * span);
 }
 
 /** This function gives the tree of sections of the grouping rule. It examines the tree of a strategy (`checkSections`). */

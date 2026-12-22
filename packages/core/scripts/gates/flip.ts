@@ -1,10 +1,15 @@
 // The flip tests of the gate checks (GATE-FLIP): an injected fault of a stated size turns a check red, and a copy with no fault stays green in the same job.
-// `node packages/core/scripts/gates/flip.ts --check <heap|work|sections|parent|verdict|xplat> --out <dir> [--rounds <n>] [--trees <dir>] [--cells <dir>]` writes `<dir>/gate-flip-<check>.json` and `.md`.
+// `node packages/core/scripts/gates/flip.ts --check <heap|work|sentinels|fit|scale|win|sections|parent|verdict|xplat> --out <dir> [--rounds <n>] [--trees <dir>] [--cells <dir>]` writes `<dir>/gate-flip-<check>.json` and `.md`.
 // The exit code is 0 only when each arm gives its stated exit code and its stated reason. So a crash is not a red, and a run that cannot decide is not a green.
 // An arm that ends on a run that cannot decide is a no read of the flip: the exit code is 3, so the job shows red. A no read is not a pass, and it shows no fault of the gate.
 //
 // - `heap` runs the gate of `scripts/heap.ts` on `corners` at its real budget: clean, with a fault of `HEAP_FAULT_MB`, and with a budget of `null`.
 // - `work` runs the compare of `same-stops.ts` on real stops: the same file twice, and a copy with one stop changed.
+// - `fit` runs gate (a) of `search-work.ts` on the points of a CI run: as recorded, with a window that is slower than its units, and with no point.
+//   The recorded run is the run of 38 with the largest distance of a window, so the clean arm is the hardest clean read (`data/gate-noise/work-fit-2026-12-22.json`).
+// - `scale` runs the parity of `scale-screen.ts` on records that it makes: a copy, a moved route, a missing record, a base that does not repeat, and a stated change.
+// - `win` runs `promotion.ts --decide` on a pair with a known win, and on 5 copies with a known loss (`win-fixture.ts`).
+// - `sentinels` runs `arm-order.ts` on the stored rows of a narrow read: plain, with a factor of `SENTINEL_FAULT` on one sentinel, with an A/A pair over its limit, with 3 of 5 jobs on a model outside the reference, with 3 of 5 jobs on a reference of one job, and with a fault on a job of such a reference. No arm reads a clock.
 // - `sections` runs `sections-bisect.ts --gate` on two commits on top of the checkout: an empty commit, and a commit that spins `SECTIONS_FAULT_SHARE` of the route time.
 // - `parent` replays a quiet run of the sections gate from CI (`parent-flip.ts`): as recorded, and with each head time times the margin of the check against the parent.
 //   The replay has no runner noise, so this flip holds the check against the parent on each run of the job `quick`.
@@ -17,9 +22,10 @@
 // The commits of `sections` are made with the plumbing of git, so the checkout does not change.
 // An arm that cannot decide takes the second attempt with 2 times the rounds, as the job `retry` does. Each later run takes `--attempt 2` again (`sectionsAttempts`).
 // The clean arm starts with 2 times the rounds on a CPU model with a noisy share above 1/2 in the noise table (`startChoice` of `sections-noise.ts`).
-// `sections-noise.ts` imports `@mark1russell7/rigor-statistics`, so only the arm `sections` loads it, with a dynamic import. The arm `parent` loads `parent-flip.ts` in the same way. A test holds that the static imports of this file load no package.
+// `sections-noise.ts` imports `@mark1russell7/rigor-statistics`, so only the arm `sections` loads it, with a dynamic import. The arm `parent` loads `parent-flip.ts` and the arm `sentinels` loads `arm-order-rows.ts` in the same way. A test holds that the static imports of this file load no package.
 import { spawnSync } from "node:child_process";
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import type { OrderJob } from "../arm-order-rows.ts";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -27,6 +33,8 @@ import { parseArgs } from "node:util";
 import { FIXED_BEYOND_TEXT, PARENT_SLOWER_TEXT, recordVerdict, type GateRecord } from "../sections-gate-verdict.ts";
 import type { FlipOutcome, StartChoice } from "../sections-noise.ts";
 import { envOf, type RecordEnv } from "./paired.ts";
+import { MOVED_SCHEMA, routerDigest, type ParityRecord } from "./parity.ts";
+import { WIN_ARMS, WIN_PAIR, winRecords, winTimes, type WinArm } from "./win-fixture.ts";
 
 /** The schema of the record. */
 export const SCHEMA = "gate-flip/2";
@@ -57,6 +65,9 @@ export const SECTIONS_FILE = "packages/core/src/routers/sections.ts";
 export const XPLAT_CELLS = ["linux-node26", "linux-node24", "win32-node24", "win32-node26"] as const;
 /** The cell that a fault changes. It is not the reference cell. */
 export const XPLAT_FAULT_CELL = "linux-node24";
+
+/** The fault of the sentinel check: a factor on one sentinel of one job. */
+export const SENTINEL_FAULT = 1.2;
 
 /** What an arm gave. */
 export interface ArmRead {
@@ -183,6 +194,9 @@ function runNode(argv: readonly string[], env: NodeJS.ProcessEnv = process.env):
   return { exit: out.status, text: `${out.stdout}${out.stderr}` };
 }
 
+/** The environment of a gate that a flip starts, with no step summary. The line of a stated fault is not a line of the check. */
+const QUIET: NodeJS.ProcessEnv = { ...process.env, GITHUB_STEP_SUMMARY: "" };
+
 /** This function gives the flip of the heap gate. */
 function heapFlip(dir: string): FlipArm[] {
   const budgets = JSON.parse(readFileSync(here("../data/heap/budgets.json"), "utf8")) as { routers: Readonly<Record<string, unknown>> };
@@ -197,6 +211,36 @@ function heapFlip(dir: string): FlipArm[] {
     judge({ id: "clean", fault: null, ...gate("clean", real) }, { exit: 0, reason: ", pass." }),
     judge({ id: "memory", fault: `${HEAP_FAULT_MB} MB held in the process`, ...gate("memory", real, fault) }, { exit: 1, reason: "fail: the peak RSS is above the budget" }),
     judge({ id: "no-budget", fault: "the budget of the router is null", ...gate("no-budget", null) }, { exit: 1, reason: "fail: no read" }),
+  ];
+}
+
+/** This function gives the flip of the sentinel check, through the exit code of `arm-order.ts`. */
+async function sentinelsFlip(dir: string): Promise<FlipArm[]> {
+  const { SENTINELS } = await import("../arm-order-rows.ts");
+  const stored = here("../data/arm-order/narrow-42055478555");
+  const copy = (id: string, change: (job: OrderJob, at: number) => OrderJob): string => {
+    const folder = join(dir, `sentinels-${id}`);
+    mkdirSync(folder, { recursive: true });
+    readdirSync(stored)
+      .sort()
+      .forEach((name, at) => writeFileSync(join(folder, name), JSON.stringify(change(JSON.parse(readFileSync(join(stored, name), "utf8")) as OrderJob, at))));
+    return folder;
+  };
+  const read = (id: string, folder: string, ...option: readonly string[]): { exit: number | null; text: string } => runNode([here("../arm-order.ts"), folder, join(dir, `sentinels-${id}.json`), ...option]);
+  const aaFault = (job: OrderJob, at: number): OrderJob =>
+    at !== 0 ? job : { ...job, inputs: job.inputs.map((input) => (input.id !== SENTINELS[0] ? input : { ...input, ms: { ...input.ms, "old~aa": input.ms["old~aa"]!.map((ms) => ms * SENTINEL_FAULT) } })) };
+  const outside = (job: OrderJob, at: number): OrderJob => (at >= 3 ? job : { ...job, env: { ...job.env, cpu: "a model outside the reference" } });
+  const reference = JSON.parse(readFileSync(here("../data/arm-order/sentinel-reference.json"), "utf8")) as { jobs: readonly { cpu: string }[] };
+  const thinModel = reference.jobs.map((job) => job.cpu).find((cpu, _, all) => all.filter((other) => other === cpu).length === 1);
+  if (thinModel === undefined) throw new Error("The reference has no model with one job, so the thin arms have no input.");
+  const onThin = (jobs: number) => (job: OrderJob, at: number): OrderJob => (at >= jobs ? job : { ...job, env: { ...job.env, cpu: thinModel } });
+  return [
+    judge({ id: "clean", fault: null, ...read("clean", stored) }, { exit: 0, reason: "Sentinels: holds." }),
+    judge({ id: "shape", fault: `a factor of ${SENTINEL_FAULT} on one sentinel of job 1`, ...read("shape", stored, "--fault", String(SENTINEL_FAULT)) }, { exit: 1, reason: "The shape or the A/A pair of job 1 is over its limit." }),
+    judge({ id: "aa", fault: `a factor of ${SENTINEL_FAULT} on the A/A arm of one sentinel of job 1`, ...read("aa", copy("aa", aaFault)) }, { exit: 1, reason: "The shape or the A/A pair of job 1 is over its limit." }),
+    judge({ id: "no-read", fault: "3 of 5 jobs on a model outside the reference", ...read("no-read", copy("no-read", outside)) }, { exit: 1, reason: "3 of 5 jobs have no read" }),
+    judge({ id: "thin-no-read", fault: "3 of 5 jobs on a reference of one job", ...read("thin-no-read", copy("thin-no-read", onThin(3))) }, { exit: 1, reason: "3 of 5 jobs have no read" }),
+    judge({ id: "thin-not-judged", fault: `a factor of ${SENTINEL_FAULT} on one sentinel of a job on a reference of one job, which the check does not judge`, ...read("thin-not-judged", copy("thin-not-judged", onThin(2)), "--fault", String(SENTINEL_FAULT)) }, { exit: 0, reason: "thin: not judged" }),
   ];
 }
 
@@ -215,6 +259,82 @@ function workFlip(dir: string): FlipArm[] {
     judge({ id: "one-stop", fault: "one stop has 1 more evaluation", ...same(changed) }, { exit: 1, reason: "the files differ" }),
   ];
 }
+
+/** The stored points of the CI run of the flip of gate (a) of `Search work`. */
+export const FIT_FILE = "data/gate-flip/work-fit.jsonl";
+/** The window that the fault of gate (a) makes slower, and the factor on its time. The lowest slope of this window in 38 runs is 20% below the slope of the fit. */
+export const FIT_FAULT = { nodes: 250, factor: 2 } as const;
+
+/** This function gives the points with the time of one window times the factor. The units of that window then do not count half of its work. */
+export function slowWindow(text: string, nodes: number, factor: number): string {
+  return text.split("\n").filter((l) => l !== "").map((l) => {
+    const p = JSON.parse(l) as { nodes: number; extra: number };
+    return JSON.stringify(p.nodes === nodes ? { ...p, extra: p.extra * factor } : p);
+  }).join("\n") + "\n";
+}
+
+/** This function gives the flip of gate (a) of `Search work`. It times nothing. */
+export function fitFlip(dir: string): FlipArm[] {
+  const real = readFileSync(here(`../${FIT_FILE}`), "utf8");
+  const gate = (id: string, text: string): { exit: number | null; text: string } => {
+    const file = join(dir, `points-${id}.jsonl`);
+    writeFileSync(file, text);
+    return runNode([here("../search-work.ts"), "--points", file], QUIET);
+  };
+  return [
+    judge({ id: "clean", fault: null, ...gate("clean", real) }, { exit: 0, reason: "Gate (a): pass" }),
+    judge({ id: "slow-window", fault: `the window of ${FIT_FAULT.nodes} boxes takes ${FIT_FAULT.factor} times its time`, ...gate("slow", slowWindow(real, FIT_FAULT.nodes, FIT_FAULT.factor)) }, { exit: 1, reason: `by more than 40%25: ${FIT_FAULT.nodes} boxes` }),
+    judge({ id: "no-point", fault: "the fit has no point", ...gate("empty", "") }, { exit: 1, reason: "The fit has no point" }),
+  ];
+}
+
+/** This function gives the records of the flip of `Scale`: two routers on 4 inputs. */
+export function scaleRecords(): (ParityRecord & { readonly ms: number })[] {
+  return ["shared", "corners"].flatMap((strategy) => [0, 1, 2, 3].map((seed) => ({ step: "router", strategy, options: {}, input: `flip/a/s${seed}`, outputHash: `${strategy}-${seed}`, measures: { "route.crossings": 3 + seed }, ms: 10 + seed })));
+}
+
+/** This function gives the flip of the parity of `Scale`. */
+export function scaleFlip(dir: string): FlipArm[] {
+  const file = (name: string, text: string): string => {
+    writeFileSync(join(dir, name), text);
+    return join(dir, name);
+  };
+  const rows = (name: string, list: readonly ParityRecord[]): string => file(`scale-${name}.jsonl`, list.map((r) => JSON.stringify(r)).join("\n") + "\n");
+  const real = scaleRecords();
+  const changed = real.map((r, i) => (i === 0 ? { ...r, outputHash: "moved" } : r));
+  const [base, moved] = [rows("base", real), rows("moved", changed)];
+  const state = (routers: Readonly<Record<string, unknown>>): string => JSON.stringify({ schema: MOVED_SCHEMA, routers });
+  const [none, stated] = [file("moved-none.json", state({})), file("moved-shared.json", state({ shared: { digest: routerDigest(changed.filter((r) => r.strategy === "shared")), why: "a test" } }))];
+  const gate = (head: string, aa: string, statement = none): { exit: number | null; text: string } => runNode([here("../scale-screen.ts"), base, "--", head, "--", aa, "--moved", statement], QUIET);
+  return [
+    judge({ id: "clean", fault: null, ...gate(base, base) }, { exit: 0, reason: "8 of 8 records are the same" }),
+    judge({ id: "stated", fault: null, ...gate(moved, base, stated) }, { exit: 0, reason: "| shared | 4 | 3 | stated |" }),
+    judge({ id: "route", fault: "one route of the head differs", ...gate(moved, base) }, { exit: 1, reason: "The head gives other records for shared (1 of 4 records" }),
+    judge({ id: "missing", fault: "the head has one record less", ...gate(rows("short", real.slice(1)), base) }, { exit: 1, reason: "the record is missing" }),
+    judge({ id: "repeat", fault: "the second run of the base differs", ...gate(base, moved) }, { exit: 1, reason: "Two runs of the base differ for shared" }),
+  ];
+}
+
+/** This function gives the flip of the win test: a pair with a known win, and each pair with a known loss. */
+export function winFlip(dir: string): FlipArm[] {
+  return (Object.keys(WIN_ARMS) as WinArm[]).map((id) => {
+    const [records, times] = [join(dir, `win-${id}.jsonl`), join(dir, `win-${id}-times.jsonl`)];
+    writeFileSync(records, winRecords(id));
+    writeFileSync(times, winTimes(id));
+    const read = runNode([here("../promotion.ts"), "--candidate", WIN_PAIR.candidate, "--baseline", WIN_PAIR.base, "--step", "router", "--corpus", records, "--time", times, "--out", join(dir, `win-${id}.md`), "--decide"], QUIET);
+    return judge({ id, fault: WIN_ARMS[id], ...read }, WIN_WANT[id]);
+  });
+}
+
+/** The wanted read of each arm of the win test. Each loss names the rule that finds it. */
+export const WIN_WANT: Readonly<Record<WinArm, ArmWant>> = {
+  win: { exit: 0, reason: "The literal win test passes on each set" },
+  swapped: { exit: 1, reason: "| `R1.crossings` | 24 | 2.000 | 1.00 | fail |" },
+  equal: { exit: 1, reason: "so the gain test fails" },
+  hard: { exit: 1, reason: "- Hard rules: fail (1 worse" },
+  guard: { exit: 1, reason: "| `R5.q95` | 24 | 1.000 | 0.25 | fail |" },
+  slow: { exit: 1, reason: "is above" },
+};
 
 /** The families of the records of the flip of the verdict step. With 6 families, the sign test can pass at the level 0.05. */
 export const VERDICT_FAMILIES: readonly string[] = ["a", "b", "c", "d", "e", "f"];
@@ -426,13 +546,17 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathS
   const flips: Readonly<Record<string, () => { arms: FlipArm[]; start?: StartChoice } | Promise<{ arms: FlipArm[]; start?: StartChoice }>>> = {
     heap: () => ({ arms: heapFlip(dir) }),
     work: () => ({ arms: workFlip(dir) }),
+    sentinels: async () => ({ arms: await sentinelsFlip(dir) }),
+    fit: () => ({ arms: fitFlip(dir) }),
+    scale: () => ({ arms: scaleFlip(dir) }),
+    win: () => ({ arms: winFlip(dir) }),
     sections: () => sectionsFlip(join(out, "sections"), resolve(values.trees ?? join(dir, "trees")), values.rounds),
     parent: async () => ({ arms: await parentFlip() }),
     verdict: () => ({ arms: verdictFlip(dir) }),
     xplat: () => ({ arms: xplatFlip(dir, resolve(values.cells)) }),
   };
   const flip = flips[values.check ?? ""];
-  if (flip === undefined) throw new Error(`The check is heap, work, sections, parent, verdict or xplat, not "${values.check}".`);
+  if (flip === undefined) throw new Error(`The check is heap, work, sentinels, fit, scale, win, sections, parent, verdict or xplat, not "${values.check}".`);
   const { arms, start } = await flip();
   const record: FlipRecord = { schema: SCHEMA, check: values.check!, arms, passed: flipPassed(arms), outcome: flipOutcome(arms), ...(start === undefined ? {} : { start }), env: envOf("fresh") };
   writeFileSync(join(out, `gate-flip-${record.check}.json`), JSON.stringify(record, null, 1) + "\n");

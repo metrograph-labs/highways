@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { checkProperties } from "../../bench/properties.ts";
 import { inputGraph } from "../../bench/screen/forms.ts";
-import { screenInputs, SCREEN_V2 } from "../../bench/screen/set.ts";
+import { screenInputs, SCREEN_V2, SCREEN_V3 } from "../../bench/screen/set.ts";
 import type { Graph } from "../../model.ts";
 import { checkOptions } from "../../strategies/options.ts";
+import { measureQuality, routePairCrossings } from "../../bench/quality.ts";
+import { cornersRouter } from "../corners.ts";
 import { SEAM_DEFAULTS, seamGraph, seamsRouter, seamsStrategy } from "./index.ts";
 
 const board = (seed: number): Graph => inputGraph(screenInputs(SCREEN_V2).find((i) => i.id === `screen-v2/packed-grid/s${seed}`)!);
@@ -19,6 +21,32 @@ describe("the router seams (PASS-SEAMS)", () => {
 
   it.each([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])("gives no pass-through on the packed-grid seed %i", (seed) => {
     expect(passes(board(seed))).toBe(0);
+  });
+
+  it("gives the routes of `corners` on each other family of the screen, so a screen reads one family", () => {
+    const boards = screenInputs(SCREEN_V3).filter((i) => i.id.endsWith("/s0"));
+    const moved = boards.filter((i) => {
+      const g = inputGraph(i);
+      const [a, b] = [cornersRouter({ name: "corners" }).route(g), seamsRouter({ name: "seams" }).route(g)];
+      return JSON.stringify(a.routes) !== JSON.stringify(b.routes);
+    });
+    expect(boards).toHaveLength(15);
+    expect(moved.map((i) => i.id)).toEqual(["screen-v3/packed-grid/s0"]);
+  });
+
+  it("crosses less ink than `corners` on the packed boards, and no more pairs of routes cross", () => {
+    // The first form of this test held one board to half of the crossings. The count then missed most of the crossings that lie in a seam.
+    // Since the rule of the shared runs, the count sees them, so the gain is about 16% and not 69%. Over the ten boards, the pairs are equal to a few counts.
+    const sums = [cornersRouter({ name: "corners" }), seamsRouter({ name: "seams" })].map((router) => {
+      const each = Array.from({ length: 10 }, (_, seed) => board(seed)).map((g) => {
+        const result = router.route(g);
+        return { crossings: measureQuality(g, result).crossings, pairs: routePairCrossings(result.routes).pairs };
+      });
+      return { crossings: each.reduce((sum, row) => sum + row.crossings, 0), pairs: each.reduce((sum, row) => sum + row.pairs, 0) };
+    });
+    const [plain, seams] = sums;
+    expect(seams!.crossings).toBeLessThan(plain!.crossings * 0.9);
+    expect(seams!.pairs).toBeLessThanOrEqual(plain!.pairs);
   });
 
   it("keeps the way of the plain finder on a board with room", () => {
