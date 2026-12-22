@@ -2069,6 +2069,50 @@ The boards are the members 30 to 43 of each family of `screen-v3`: 210 boards th
 5. `approval-cover` reads B1 `worse` than `approval`.
 6. No variant holds, so no default changes.
 
+**The result.** The read ran on 2026-12-22 on the 210 boards. The table compares each variant with its own built-in strategy. A measure that is not in the table is `no verdict`. Each strategy has 1,313 routes through a box in total.
+
+| Variant | Boards with other routes or lanes | `better` | `worse` | Answer |
+|---|---:|---|---|---|
+| `two-way-left` | 30 | none | none | Keep out. It is the mirror of `right`, and B5 is equal on each board. |
+| `two-way-outer` | 30 | none | B5 | Keep out. B5 goes from 72 to 993. |
+| `two-way-w0.5` | 29 | none | B5 | Keep out. B5 goes from 72 to 494. |
+| `global-order-angle` | 27 | none | none | Keep out. B5 is equal on each board. |
+| `global-order-p0` | 32 | none | none | Keep out. B5 is equal on each board. |
+| `global-order-p3` | 12 | none | none | Keep out. B5 is equal on each board. |
+| `approval-eps0.05` | 178 | R1, B1, B2, pairs, B11 peak, ink | B6, R4, B4, B5 | Keep out. It is a stronger bundle, with more turns and more ambiguity. |
+| `approval-cover` | 178 | B3, B6, R4, R5, B4, B5, pairs, B11 peak | R1, B1, B2, ink | Keep out. It is a weaker bundle: the median B1 is 0.469 times that of `approval`. |
+| `approval-budget0.5` | 169 | B2, B3, pairs, B4, B11 peak | R1 | Keep out. It is the closest one, and the guard R1 stops it. |
+
+- **`approval-budget0.5`.** The crossing pairs go from 137,558 to 129,389 (6 % fewer), with 1 family against. R1 goes from 40,995 to 43,128 (5 % more), with 4 families against.
+  - R1 counts a crossing of two shared stretches one time, and the pairs count each route. So the two measures disagree on a bundle.
+  - A new default of `budget` needs a ruling on which of the two measures is the guard. This read does not make that ruling.
+- **`global-order`.** B5 is equal for each key and each number of passes. A pair of edges has one sequence in the global order, so a flip comes only from the direction of a run.
+  - The options `key` and `passes` can thus not move the named win. A test holds this on one dense board.
+  - B5 of `global-order` is 1,128, against 119 of `shared-ways`.
+- **`two-way`.** The built-in strategy keeps its win over `shared-ways`: B5 goes from 119 to 72, with 0 families against and 13 ties. Each other measure is equal.
+- **Against `shared`.** The `two-way` and `global-order` variants have the labels of `shared-ways` on each measure but B5. `approval-eps0.05` and `approval-budget0.5` read B3 and B6 `worse`.
+  - `approval-cover` breaks no guard there, and B1 and the pairs are `better`. The turn, the ambiguity and the peak of B11 are `worse`, so its partners stop it.
+
+**The prediction against the result:**
+
+| Claim | Result |
+|---|---|
+| 1. Only B5 moves for `two-way` and `global-order` | Met |
+| 2. `global-order-p0` reads B5 `worse`, and `p3` is a tie | Not met for `p0`: it is a tie on each board. Met for `p3`. |
+| 3. `approval-eps0.05` reads B1 `worse`, and the turn and the detour `better` | Not met: B1 is `better`, the turn is `worse` and the detour has no verdict |
+| 4. `approval-budget0.5` reads B1 `better` and the turn `worse` | Not met: the two have no verdict |
+| 5. `approval-cover` reads B1 `worse` | Met |
+| 6. No variant holds | Met |
+
+The 9 answers are "keep out", so no default changes and the page keeps its rows. The 64 % of the stored rows comes from the choice of the 3 strategies, not from the tuning.
+
+To make the read again, start these commands in `packages/core`. Each family gives the same output each time. The read holds no times, because the run was not in CI.
+
+```sh
+node scripts/screen.ts --set screen-v3 --members 30-43 --step highway --strategy shared-ways,two-way,global-order,approval --module scripts/screens/build-w4d.ts --no-baseline --out read.jsonl
+node scripts/screen-verdict.ts read.jsonl --default approval --measures route.crossings,route.crossings.pairs,route.bundle.ink-saved
+```
+
 ### The measures with no value
 
 - The table of `choice` is empty, so the screen has no value for the learned choice of WILD-046.
