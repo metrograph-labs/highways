@@ -248,7 +248,7 @@ export function leidenGroups(graph: Graph, options: LeidenOptions = {}): Section
   let count = 1;
   for (const of of found.reverse()) {
     const level = renumber(o.contiguous ? regions(of, near) : of);
-    if (levels.length === 0 ? level.count < 2 || level.count === n : level.count < STEP * count || STEP * level.count > n) continue;
+    if (level.count < Math.max(2, levels.length > 0 ? STEP * count : 0) || STEP * level.count > n) continue;
     levels.push(level.of);
     count = level.count;
   }

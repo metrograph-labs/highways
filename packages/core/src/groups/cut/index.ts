@@ -1,6 +1,8 @@
+import { boardUnit } from "../../bench/measures/routes.ts";
 import { center, type Box, type Point } from "../../geom.ts";
 import type { Graph } from "../../model.ts";
 import type { Section } from "../../sections.ts";
+import { MinHeap } from "../../visibility.ts";
 import { coord, growSections, halves, sides, sortOn, type SplitPart } from "../kd/index.ts";
 
 /** The cost of a line of the rule `cut`, from the cut `c` and the parts `A` and `B` of the split. */
@@ -28,15 +30,27 @@ export interface CutOptions {
   readonly pull?: number;
   /**
    * With `true`, each section also tests the split of the quadtree, and keeps the split that cuts fewer edges.
-   * Thus no section cuts more edges than the quadtree split of its cell. With the fan-out 2, the test uses each midline of the cell. The default is `true`.
+   * Thus no section cuts more edges than the quadtree split of its cell. With `boxCost`, the test adds the boxes on the lines of the two splits. With the fan-out 2, the test uses each midline of the cell. The default is `true`.
    */
   readonly guard?: boolean;
+  /**
+   * The cost of a box that a line goes through, in edges. A line between two centers can go through the boxes of a third node, or of the two nodes.
+   * Then the boxes of the two parts overlap, and a route that goes around one group goes through the other one. With 0, a line reads the edges only. The default is 0.
+   */
+  readonly boxCost?: number;
+  /**
+   * The number of passes that move nodes across each line (Fiduccia and Mattheyses, 1982). A pass cuts fewer edges, and it never cuts more.
+   * A part is then no longer the nodes of a rectangle, but `balance` stays. With 0, no node moves. The default is 0.
+   */
+  readonly refine?: number;
+  /** A pass of `refine` moves only the nodes with their center within this distance of the line, in units `u` of the board. The default is 1. */
+  readonly band?: number;
 }
 
 /** The default values of `CutOptions`. */
-export const CUT_DEFAULTS: Readonly<Required<CutOptions>> = Object.freeze({ cap: 8, maxDepth: 16, fanout: 4, balance: 0.25, objective: "ratio", pull: 0.5, guard: true });
+export const CUT_DEFAULTS: Readonly<Required<CutOptions>> = Object.freeze({ cap: 8, maxDepth: 16, fanout: 4, balance: 0.25, objective: "ratio", pull: 0.5, guard: true, boxCost: 0, refine: 0, band: 1 });
 
-/** A split with the number of edges between its parts. */
+/** A split with its cost: the number of edges between its parts, and `boxCost` for each box on a line. */
 interface CutSplit {
   readonly parts: readonly SplitPart[];
   readonly cut: number;
@@ -50,14 +64,17 @@ const SHRINK = 32;
  * A section with more than `cap` nodes splits in two along the line with the lowest cost, on either axis. A line goes between two centers.
  * Each part of a split holds at least the share `balance` of the nodes. With the fan-out 4, each half splits again on the same level.
  *
- * The cells nest and do not overlap. The option `guard` keeps the split of the quadtree when that split cuts fewer edges.
+ * The cells nest and do not overlap. With `refine`, a node near a line can be in the part on the other side of the line. The option `guard` keeps the split of the quadtree when that split cuts fewer edges.
  */
 export function cutGroups(graph: Graph, options: CutOptions = {}): Section {
   const o: Required<CutOptions> = { ...CUT_DEFAULTS, ...options };
   const fanout = o.fanout >= 4 ? 4 : 2;
   const balance = Math.min(0.5, Math.max(0, o.balance));
   const pull = Math.max(0, o.pull);
+  const boxCost = Math.max(0, o.boxCost);
+  const passes = Math.max(0, Math.floor(o.refine));
   const nodes = graph.nodes;
+  const reach = passes > 0 ? Math.max(0, o.band) * boardUnit(graph) : 0;
   const n = nodes.length;
   const centers: Point[] = nodes.map((v) => center(v.box));
   const cx = Float64Array.from(centers, (c) => c.x);
@@ -127,6 +144,117 @@ export function cutGroups(graph: Graph, options: CutOptions = {}): Section {
     return c / Math.min(a, b);
   };
 
+  /** This function gives the number of boxes of the list that hold the line `at` of an axis inside them. */
+  const boxesOn = (list: readonly number[], axis: 0 | 1, at: number): number => {
+    let count = 0;
+    for (const i of list) {
+      const { x, y, w, h } = nodes[i]!.box;
+      const lo = axis === 0 ? x : y;
+      if (lo < at && at < lo + (axis === 0 ? w : h)) count++;
+    }
+    return count;
+  };
+
+  /**
+   * This function gives the number of boxes on each line of an axis. The entry `t` is the line between the ranks `t - 1` and `t` of the order.
+   * The lines are in the order of the centers, so the lines on one box are one range of ranks. Two searches find the range.
+   */
+  const boxesOnLines = (order: readonly number[], axis: 0 | 1): Int32Array => {
+    const len = order.length;
+    const at0 = axis === 0 ? cx : cy;
+    const line = (t: number): number => (at0[order[t - 1]!]! + at0[order[t]!]!) / 2;
+    // The first line that is larger than `v`, or not smaller than `v`.
+    const first = (v: number, larger: boolean): number => {
+      let lo = 1;
+      let hi = len;
+      while (lo < hi) {
+        const m = (lo + hi) >> 1;
+        if (larger ? line(m) > v : line(m) >= v) hi = m;
+        else lo = m + 1;
+      }
+      return lo;
+    };
+    const out = new Int32Array(len + 1);
+    for (const i of order) {
+      const { x, y, w, h } = nodes[i]!.box;
+      const lo = axis === 0 ? x : y;
+      const from = first(lo, true);
+      const to = first(lo + (axis === 0 ? w : h), false);
+      if (from >= to) continue;
+      out[from]!++;
+      out[to]!--;
+    }
+    for (let t = 1; t <= len; t++) out[t]! += out[t - 1]!;
+    return out;
+  };
+
+  /** The part of each node of the list that `moveAcross` reads: 0 or 1, and -1 for each other node. */
+  const part = new Int8Array(n).fill(-1);
+  /**
+   * This function moves nodes near the line to the other part, and gives the parts with their number of cut edges (Fiduccia and Mattheyses, 1982).
+   * In each pass, a node moves one time or not at all, and the node with the largest gain moves first, also when its gain is negative. Thus a pass can leave a local minimum.
+   * The pass then keeps its best prefix: the lowest objective of the prefixes that cut no more edges than the start.
+   */
+  const moveAcross = (list: readonly number[], a: readonly number[], near: readonly number[], start: number, minPart: number): { readonly parts: readonly [number[], number[]]; readonly cut: number } => {
+    for (const i of list) part[i] = 1;
+    for (const i of a) part[i] = 0;
+    const size: [number, number] = [a.length, list.length - a.length];
+    const volume: [number, number] = [0, 0];
+    for (const i of list) volume[part[i] as 0 | 1] += degree[i]!;
+    let cut = start;
+    const cost = (): number => objective(cut, size[0], size[1], volume[0], volume[1]);
+    /** This function gives the number of cut edges that a move of the node saves. */
+    const gainOf = (i: number): number => {
+      let gain = 0;
+      for (const j of adj[i]!) if (part[j]! >= 0) gain += part[j] === part[i] ? -1 : 1;
+      return gain;
+    };
+    const move = (i: number): void => {
+      cut -= gainOf(i);
+      const from = part[i] as 0 | 1;
+      const to = (1 - from) as 0 | 1;
+      size[from]--;
+      size[to]++;
+      volume[from] -= degree[i]!;
+      volume[to] += degree[i]!;
+      part[i] = to;
+    };
+    for (let pass = 0; pass < passes; pass++) {
+      const free = new Set(near);
+      // One heap for each part, so a part at its smallest size keeps its nodes for a later move.
+      const heaps = [new MinHeap(), new MinHeap()] as const;
+      for (const i of near) heaps[part[i] as 0 | 1].push(-gainOf(i), i);
+      const moved: number[] = [];
+      let kept = 0;
+      let best = cost();
+      const top = (side: 0 | 1): { readonly i: number; readonly gain: number } | undefined => {
+        if (size[side] <= minPart) return undefined;
+        while (heaps[side].size > 0) {
+          const i = heaps[side].pop();
+          if (free.has(i) && part[i] === side) return { i, gain: gainOf(i) };
+        }
+        return undefined;
+      };
+      for (;;) {
+        const [p, q] = [top(0), top(1)];
+        const next = p && (!q || p.gain > q.gain || (p.gain === q.gain && p.i < q.i)) ? p : q;
+        if (!next) break;
+        for (const other of [p, q]) if (other && other !== next) heaps[part[other.i] as 0 | 1].push(-other.gain, other.i);
+        free.delete(next.i);
+        move(next.i);
+        moved.push(next.i);
+        for (const j of adj[next.i]!) if (free.has(j)) heaps[part[j] as 0 | 1].push(-gainOf(j), j);
+        const now = cost();
+        if (cut <= start && now < best - 1e-12) [best, kept] = [now, moved.length];
+      }
+      for (let k = moved.length - 1; k >= kept; k--) move(moved[k]!);
+      if (kept === 0) break;
+    }
+    const parts = sides(list, (i) => part[i] === 0);
+    for (const i of list) part[i] = -1;
+    return { parts, cut };
+  };
+
   /**
    * This function splits the list in two along the line with the lowest cost. It tests each line between two centers on each axis.
    * When no line keeps the share `balance` in each part, it takes the line with the largest smaller part.
@@ -153,11 +281,14 @@ export function cutGroups(graph: Graph, options: CutOptions = {}): Section {
     let fbCut = 0;
     let fbSmall = 0;
     let fbShare = Infinity;
+    let bestBoxes = 0;
+    let fbBoxes = 0;
     const both = ordersOf(list);
     for (const axis of [0, 1] as const) {
       const order = both[axis];
       const at0 = axis === 0 ? cx : cy;
       for (let r = 0; r < len; r++) rank[order[r]!] = r;
+      const boxes = boxCost > 0 ? boxesOnLines(order, axis) : undefined;
       const diff = new Int32Array(len + 1);
       for (let p = 0; p < pairs.length; p += 2) {
         const ra = rank[pairs[p]!]!;
@@ -186,23 +317,26 @@ export function cutGroups(graph: Graph, options: CutOptions = {}): Section {
         const at = (prev + after) / 2;
         const share = side > 0 ? Math.abs(at - mid) / side : 0;
         const small = t < len - t ? t : len - t;
+        const through = boxes ? boxCost * boxes[t]! : 0;
         if (small < minPart) {
           if (small > fbSmall || (small === fbSmall && share < fbShare)) {
             fbAxis = axis;
             fbT = t;
             fbAt = at;
             fbCut = cut;
+            fbBoxes = through;
             fbSmall = small;
             fbShare = share;
           }
           continue;
         }
-        const cost = objective(cut, t, len - t, va, total - va) * (1 + pull * share);
+        const cost = objective(cut + through, t, len - t, va, total - va) * (1 + pull * share);
         if (cost < bestCost - 1e-12 || (Math.abs(cost - bestCost) <= 1e-12 && share < bestShare)) {
           bestAxis = axis;
           bestT = t;
           bestAt = at;
           bestCut = cut;
+          bestBoxes = through;
           bestCost = cost;
           bestShare = share;
         }
@@ -215,14 +349,21 @@ export function cutGroups(graph: Graph, options: CutOptions = {}): Section {
     const order = both[axis as 0 | 1];
     token++;
     for (let r = 0; r < t; r++) mark[order[r]!] = token;
-    const [a, b] = sides(list, (i) => mark[i] === token);
-    const cells = halves(cell, axis as 0 | 1, found ? bestAt : fbAt);
+    const at = found ? bestAt : fbAt;
+    let [a, b] = sides(list, (i) => mark[i] === token);
+    let edges = found ? bestCut : fbCut;
+    if (passes > 0 && found && edges > 0) {
+      const at0 = axis === 0 ? cx : cy;
+      const near = list.filter((i) => Math.abs(at0[i]! - at) <= reach);
+      if (near.length > 0) ({ parts: [a, b], cut: edges } = moveAcross(list, a, near, edges, minPart));
+    }
+    const cells = halves(cell, axis as 0 | 1, at);
     const parts: SplitPart[] = [
       { digit: 0, cell: cells[0], list: a },
       { digit: 1, cell: cells[1], list: b },
     ];
     handDown(list, parts);
-    return { parts, cut: found ? bestCut : fbCut };
+    return { parts, cut: edges + (found ? bestBoxes : fbBoxes) };
   };
 
   /** This function gives the guillotine split of a section. With the fan-out 2, it is one cut. With the fan-out 4, it also cuts each half. */
@@ -251,7 +392,7 @@ export function cutGroups(graph: Graph, options: CutOptions = {}): Section {
         const mid = lo + (axis === 0 ? cell.w : cell.h) / 2;
         const [a, b] = sides(list, (i) => coord(centers[i]!, axis) < mid);
         if (a.length === 0 || b.length === 0) continue;
-        const cut = cutOf(list, (i) => (coord(centers[i]!, axis) < mid ? 0 : 1));
+        const cut = cutOf(list, (i) => (coord(centers[i]!, axis) < mid ? 0 : 1)) + (boxCost > 0 ? boxCost * boxesOn(list, axis, mid) : 0);
         const cells = halves(cell, axis, mid);
         if (!out || cut < out.cut)
           out = {
@@ -276,7 +417,7 @@ export function cutGroups(graph: Graph, options: CutOptions = {}): Section {
       const full = lists.map((l, q) => ({ digit: q, cell: quarter(q), list: l })).filter((p) => p.list.length > 0);
       if (full.length > 1) {
         handDown(list, full);
-        return { parts: full, cut: cutOf(list, quarterOf) };
+        return { parts: full, cut: cutOf(list, quarterOf) + (boxCost > 0 ? boxCost * (boxesOn(list, 0, mx) + boxesOn(list, 1, my)) : 0) };
       }
       box = full[0]?.cell ?? box;
     }

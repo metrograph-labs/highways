@@ -486,6 +486,9 @@ export const CUT_SCHEMA: OptionSchema<CutOptions> = {
   objective: { type: "enum", values: ["ratio", "normalized", "sparsest"], default: "ratio", describe: "The cost of a line: the ratio cut, the normalized cut or the sparsest cut." },
   pull: { type: "number", min: 0, max: 4, step: 0.25, marks: [0, 0.5, 1, 2, 4], default: 0.5, describe: "The cost of a line grows with its distance from the middle of the cell, by this factor." },
   guard: { type: "boolean", default: true, describe: "With `true`, each section also tests the quadtree split, and keeps the split that cuts fewer edges." },
+  boxCost: { type: "number", min: 0, max: 8, step: 0.5, marks: [0, 1, 2, 4, 8], default: 0, describe: "The cost of a box that a line goes through, in edges. With 0, a line reads the edges only." },
+  refine: { type: "integer", min: 0, max: 8, step: 1, marks: [0, 1, 2, 4, 8], default: 0, describe: "The number of passes that move nodes across each line, so that it cuts fewer edges. With 0, the parts stay rectangles." },
+  band: { type: "number", min: 0, max: 4, step: 0.25, marks: [0, 1, 2, 4], default: 1, describe: "A pass of `refine` moves only the nodes within this many units of the line." },
 };
 
 /** The declaration of the graph of neighbours of the grouping rules `agglomerative` and `leiden`. */
