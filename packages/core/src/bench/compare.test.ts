@@ -52,6 +52,8 @@ describe("compareStep: the move response (Z11) and the seed stability (Z12)", ()
     const row = compareStep("router", graph, { registry: createRegistry([getStrategy(STRATEGIES, "router", "straight")]) }).rows[0]!;
     expect(row.values["Z11.spill"]).toBe(0);
     expect(row.values["Z11.gain"]).toBeGreaterThan(0);
+    expect(row.values["Z11b.others"]).toBe(0);
+    expect(row.values["Z11b.own"]).toBeLessThanOrEqual(1 + 1e-9);
     expect(row.values["Z12.mean"]).toBe(0);
     expect(row.values["Z12.moved"]).toBe(0);
   });

@@ -154,12 +154,14 @@ export function compareStep(step: CompareStep, graph: Graph, options: CompareOpt
         values["Z10.max"] = s.max;
         values["Z10.moved"] = s.moved;
       }
-      // Z11: the routes after a change that only moves one node by one unit.
+      // Z11 and Z11b: the routes after a change that only moves one node by one unit.
       if (move) {
         const z = moveResponse(graph, move, result, router.route(move.graph), { seed });
         if (z) {
           values["Z11.gain"] = z.gain;
           values["Z11.spill"] = z.spill;
+          values["Z11b.others"] = z.others;
+          if (z.own !== undefined) values["Z11b.own"] = z.own;
         }
       }
       // Z12: the routes with the next seed, for a strategy with the option `seed`. A strategy without a seed gives the same routes, so its values are 0.

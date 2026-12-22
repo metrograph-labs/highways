@@ -1665,6 +1665,31 @@ This prediction was written before the runs, on 2026-10-29. The results are of r
 | 8. `repel`: the time ratio against `shared` is 3 or less. | 0.4 | Not met: 52.1. |
 | 9. No default output changes. | 0.97 | Met: the routers are opt-in, and the hashes of `ROUTERS` stay. |
 
+### Do the other routes stay when one box moves?
+
+Z11 adds the moves of all the routes, so it cannot tell a route that follows its box from a route that jumps for no reason. Z11b gives two values. Z11 and the results above stay as they are.
+
+- `route.stability.move.others` is the mean move of the routes with no end on the moved box. 0 is a board where they all stay.
+- `route.stability.move.own` is the mean move of the routes of the moved box, for each unit that the box moves. 1 or less is a route that follows its box.
+
+The record is `packages/core/scripts/data/move-others/record.json`, from `scripts/move-others.ts`. It reads the 9 built-in routers and the 3 physical routers on the same 5 sets of 10 members of each family of `screen-v3`.
+
+#### The prediction of the read
+
+This prediction was written before the run of the 750 boards, on 2026-12-22. The author saw a trial of 3 boards first.
+
+| Claim | Confidence | Result |
+|---|---|---|
+| 1. `straight` and `plugs`: each other route stays on each board, and `own` is 1 or less. | 0.97 | |
+| 2. `corners`: on the clustered families, `others` is below `shared`. | 0.8 | |
+| 3. `sections-tree` has the largest `others` of the built-in routers on the clustered families. | 0.7 | |
+| 4. `nudge` has the largest `others` of the physical routers on the clustered families. | 0.65 | |
+| 5. `springs`: `others` on the clustered families is within 25% of `shared`. | 0.7 | |
+| 6. `repel`: `own` is above 1.2. | 0.6 | |
+| 7. `springs` adds painted crossings mostly by repeated crossings of a pair: they are more than half of its added pair crossings. | 0.7 | |
+| 8. `repel` has fewer pair crossings than `shared`, so its loss on R1 is the ink that it does not share. | 0.7 | |
+| 9. `nudge` changes the pair crossings by less than 10%, so its loss on R1 is split trunks. | 0.7 | |
+
 ## The work budget of search (SEARCH-BUDGET)
 
 The option `work` of `search` stops the search after a counted work, not after a time. Thus a budget gives the same plan on each machine.

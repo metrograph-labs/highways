@@ -188,6 +188,9 @@ const ROWS: readonly Row[] = [
   // BALANCE-STABILITY. Z11 is the response to a move of one node by one unit. Z12 is the change of the routes with the next seed of a strategy.
   ["Z11.gain", "Z11", "route.stability.move.gain", "no unit", "lower", false, "The movement of all the routes after one node moves by one unit, for each edge of that node. A value of 1 is a local response."],
   ["Z11.spill", "Z11", "route.stability.move.spill", "0 to 1", "lower", false, "The share of the routes of other nodes that move after one node moves by one unit. A value of 0 is a local response."],
+  // Z11b answers the question of a user: do the routes that do not touch the moved box stay? A second value judges the routes of that box against the move of the box.
+  ["Z11b.others", "Z11b", "route.stability.move.others", "units of the board", "lower", false, "The mean movement of the routes of other nodes after one node moves by one unit. A value of 0 tells that they stay."],
+  ["Z11b.own", "Z11b", "route.stability.move.own", "no unit", "lower", false, "The mean movement of the routes of the moved node, for each unit that its box moves. A value of 1 or less tells that they follow the box."],
   ["Z12.mean", "Z12", "route.stability.seed.mean", "units of the board", "lower", false, "The mean movement of the routes with the next seed of the strategy. A strategy without a seed has 0."],
   ["Z12.moved", "Z12", "route.stability.seed.moved", "0 to 1", "lower", false, "The share of the routes that move with the next seed of the strategy. A strategy without a seed has 0."],
   // The zoom levels and the groups. The default grouping rule reads the positions, so most of these measures depend on the placement.

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { makeFixture } from "../../fixtures.ts";
+import type { Graph, Result, Route } from "../../model.ts";
 import { straightRouter } from "../../routers/index.ts";
 import { roomOrderFaults } from "./room.ts";
+import { boardUnit } from "./routes.ts";
 import { changeGraph, moveResponse, routeStability } from "./stability.ts";
 
 describe("changeGraph and routeStability (Z10)", () => {
@@ -63,6 +65,46 @@ describe("changeGraph with edges: false and moveResponse (Z11)", () => {
     // An end of each edge of the moved node moves by one unit, so the gain is at most 1.
     expect(z!.gain).toBeGreaterThan(0);
     expect(z!.gain).toBeLessThanOrEqual(1 + 1e-9);
+  });
+
+  /** A board with the box `a` that moves by `step` units, one route of `a` and two routes of other boxes. */
+  const small = (step: number): { graph: Graph; change: { graph: Graph; moved: string } } => {
+    const node = (id: string, x: number, y: number) => ({ id, box: { x, y, w: 40, h: 20 } });
+    const edge = (id: string, source: string, target: string) => ({ id, source: { node: source }, target: { node: target } });
+    const others = [node("b", 200, 0), node("c", 0, 100), node("d", 200, 100), node("e", 0, 200), node("f", 200, 200)];
+    const edges = [edge("own", "a", "b"), edge("far-1", "c", "d"), edge("far-2", "e", "f")];
+    return { graph: { nodes: [node("a", 0, 0), ...others], edges }, change: { graph: { nodes: [node("a", 0, step), ...others], edges }, moved: "a" } };
+  };
+  const line = (edge: string, y0: number, y1: number): Route => ({ edge, points: [{ x: 40, y: y0 }, { x: 200, y: y1 }] });
+  const before: Result = { routes: [line("own", 10, 10), line("far-1", 110, 110), line("far-2", 210, 210)] };
+
+  it("tells how far the other routes move, and judges the routes of the moved box against the move of the box (Z11b)", () => {
+    const { graph: board, change } = small(8);
+    const u = boardUnit(board);
+    // The route of the box follows it, and one of the two other routes moves by 6 units.
+    const after: Result = { routes: [line("own", 18, 10), line("far-1", 116, 116), line("far-2", 210, 210)] };
+    const z = moveResponse(board, change, before, after)!;
+    expect(z.own).toBeCloseTo(1, 9);
+    expect(z.others).toBeCloseTo(6 / 2 / u, 9);
+    expect(z.spill).toBe(0.5);
+    // Z11 stays as it is: the sum of all the moves for each edge of the box.
+    expect(z.gain).toBeCloseTo((8 + 6) / u, 9);
+  });
+
+  it("gives 0 for the other routes that stay, and more than 1 for a route that leaves its box behind (Z11b)", () => {
+    const { graph: board, change } = small(8);
+    const after: Result = { routes: [line("own", 50, 10), line("far-1", 110, 110), line("far-2", 210, 210)] };
+    const z = moveResponse(board, change, before, after)!;
+    expect(z.others).toBe(0);
+    expect(z.own).toBeCloseTo(5, 9);
+  });
+
+  it("gives no value for the routes of a moved box without an edge (Z11b)", () => {
+    const { graph: board, change } = small(8);
+    const alone = { ...change, graph: { ...change.graph, edges: board.edges.slice(1) } };
+    const z = moveResponse({ ...board, edges: board.edges.slice(1) }, alone, { routes: before.routes.slice(1) }, { routes: before.routes.slice(1) })!;
+    expect(z).toEqual({ gain: 0, spill: 0, others: 0 });
+    expect("own" in z).toBe(false);
   });
 
   it("gives undefined when no node moved", () => {

@@ -113,10 +113,27 @@ export interface MoveResponse {
   readonly gain: number;
   /** The share of the other routes that move more than 1 unit of length, as `moved` of Z10. An other route has no end at the moved node. */
   readonly spill: number;
+  /**
+   * The mean Fréchet distance of the other routes, divided by the unit of the board (Z11b). A value of 0 tells that each other route stays where it is.
+   * `spill` counts the other routes that move, and this value tells how far they move.
+   */
+  readonly others: number;
+  /**
+   * The mean Fréchet distance of the routes with an end at the moved node, divided by the distance that its box moves (Z11b).
+   * A value of 1 or less tells that a route follows its box. A larger value tells that a route takes a different way.
+   * There is no value when no such route is in the results.
+   */
+  readonly own?: number;
+}
+
+/** This function gives the distance that the box of a node moves between two graphs, or 0 when one of them does not have the node. */
+function boxStep(before: Graph, after: Graph, node: string): number {
+  const [a, b] = [before, after].map((g) => g.nodes.find((n) => n.id === node)?.box);
+  return a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
 }
 
 /**
- * This function measures the move response of a router (Z11 of MEAS0). `change` is a change of `changeGraph` with `edges: false`.
+ * This function measures the move response of a router (Z11 of MEAS0, and Z11b). `change` is a change of `changeGraph` with `edges: false`.
  * It gives `undefined` when no node moved. Above `sample` routes, a seeded sample serves, and the sum scales to all the routes.
  */
 export function moveResponse(graph: Graph, change: GraphChange, before: Result, after: Result, options: RouteStabilityOptions = {}): MoveResponse | undefined {
@@ -135,14 +152,23 @@ export function moveResponse(graph: Graph, change: GraphChange, before: Result, 
   const degree = graph.edges.filter((e) => ends.get(e.id) === true).length;
   let sum = 0;
   let far = 0;
+  let farSum = 0;
   let spilled = 0;
   for (const r of routes) {
     const f = frechet(prev.get(r.edge)!, r.points);
     sum += f;
     if (ends.get(r.edge) === true) continue;
     far++;
+    farSum += f;
     if (f > 1) spilled++;
   }
+  const near = routes.length - far;
+  const step = boxStep(graph, change.graph, node);
   const scale = routes.length > 0 ? all / routes.length : 0;
-  return { gain: (sum * scale) / u / Math.max(1, degree), spill: far > 0 ? spilled / far : 0 };
+  return {
+    gain: (sum * scale) / u / Math.max(1, degree),
+    spill: far > 0 ? spilled / far : 0,
+    others: far > 0 ? farSum / far / u : 0,
+    ...(near > 0 && step > 0 ? { own: (sum - farSum) / near / step } : {}),
+  };
 }

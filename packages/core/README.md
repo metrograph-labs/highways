@@ -996,6 +996,7 @@ The [note on the measures](https://github.com/metrograph-labs/highways/blob/main
 | Z5 | `levelRatio`: the largest ratio of the item counts of two levels, and the spread of the ratios |
 | Z6, Z7, Z8 | `nestingFaults`, `positionStability`, `orderStability` |
 | Z10 | `changeGraph` makes a seeded small change, and `routeStability` compares the routes |
+| Z11, Z11b | `moveResponse`: the moves of the routes after one node moves, for the routes of that node and for the others |
 | G1, G2, G8, G9 | `modularity`, `cutShare`, `treeCost`, `groupStability` |
 | G4, G5, G7 | `groupFill`, `itemOverlaps`, `silhouette` |
 | M2, M3, M5 | `roomOrderFaults`, `boxDisplacement`, `distanceDistortion` |
