@@ -4,6 +4,7 @@ import { kpiProblems } from "@mark1russell7/site-pages";
 import { BUILT_IN_STRATEGIES, HIGHWAYS_FAMILIES, SCREEN_SETS } from "@mark1russell7/highways";
 import { spaceFacts } from "./kpi-files.ts";
 import { siteKpiInput } from "./kpi.ts";
+import { TARGET_DATES } from "./kpi-targets.ts";
 import { distinctVariantsOf, fullCorpusSets, grammarScreenOf, operatorsByStep, screenedStrategies, SPACE_NOT_COUNTED, spaceMeasures, spaceSizeOf, type SpaceFacts } from "./space-kpi.ts";
 
 const FACTS: SpaceFacts = { operators: { router: 3, highway: 21, plugs: 1 }, grammar: { points: 1000, levels: 3, date: "2026-11-07T10:00:00Z" }, screened: 40, measuredFull: 0, inputFamilies: 28, fittedShare: 2.5 };
@@ -123,6 +124,22 @@ describe("the layout space measures in kpi.json", () => {
     expect(without).not.toContain("operators");
     expect(with_.slice(0, without.length)).toEqual(without);
     expect(with_.slice(without.length)).toEqual(spaceMeasures(FACTS).map((m) => m.id));
+  });
+});
+
+describe("the targets of the measures", () => {
+  const space: SpaceFacts = { ...FACTS, grammarScreen: { points: 1000, distinct: 700 } };
+  const measures = siteKpiInput({ date: "2026-11-08", core: "0.16.0" }, "0.16.0", () => true, { demoComplete: true, coverageCells: 1, verdictReads: ["0.16.0"], space })!.measures;
+
+  it("gives each measure a target or the reason for none, and not the two", () => {
+    expect(measures.map((m) => m.id)).toEqual(expect.arrayContaining(["results-lag", "grammar-strategies", "grammar-points-distinct", "solved-share"]));
+    expect(measures.filter((m) => (m.targets === undefined) === (m.noTarget === undefined)).map((m) => m.id)).toEqual([]);
+    expect(measures.filter((m) => m.targets?.length === 0 || m.noTarget?.trim() === "").map((m) => m.id)).toEqual([]);
+  });
+
+  it("puts the target of the screened strategies at the count of the registry", () => {
+    expect(measures.find((m) => m.id === "strategies-screened")?.targets).toEqual([{ value: 25, by: TARGET_DATES.runs }]);
+    expect(measures.find((m) => m.id === "steps-with-20-operators")?.targets).toEqual([{ value: 3, by: TARGET_DATES.rung }]);
   });
 });
 

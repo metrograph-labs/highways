@@ -10,6 +10,7 @@ import { cardStrategies, kpiFacts, strategiesWithoutNumberOption } from "./kpi-f
 import { fitResponse, RESPONSE_RECORDS_SCHEMA, type ResponseData } from "@mark1russell7/rigor-statistics";
 import { RESULT_FILES } from "./results-files.ts";
 import { cardShare, cardsWithCurves, cardsWithoutCurve, isOptionDimension, KPI_PAGES, NO_CURVE, percentDown, LAG_NOT_COUNTED, latestAt, minorsBehind, resultsLag, resultsLagAt, resultsUnread, siteKpiInput, type KpiFacts, type SweepFile } from "./kpi.ts";
+import { TARGET_DATES } from "./kpi-targets.ts";
 
 const FACTS: KpiFacts = { demoComplete: true, coverageCells: 10, verdictReads: [] };
 const value = (input: ReturnType<typeof siteKpiInput>, id: string): number | undefined => input?.measures.find((m) => m.id === id)?.value;
@@ -42,14 +43,14 @@ describe("resultsUnread", () => {
 
   it("gives the measures in the file, from the stamps and not from the cores of the first runs", () => {
     const input = siteKpiInput({ date: "2026-11-05", core: "0.15.0" }, "0.15.0", () => false, { ...FACTS, verdictReads: ["0.15.0", "0.10.0"] });
-    expect(input?.measures.find((m) => m.id === "results-unread")).toEqual({ id: "results-unread", value: 1, unit: "snapshots" });
+    expect(input?.measures.find((m) => m.id === "results-unread")).toMatchObject({ id: "results-unread", value: 1, unit: "snapshots" });
     expect(input?.measures.find((m) => m.id === "results-lag")?.value).toBe(5);
   });
 
   it("gives the lag the date of the oldest read that gives it, and a stamp is a read", () => {
     const facts = { ...FACTS, verdictReads: ["0.14.0", "0.14.0", "0.15.0"], verdictReadDates: ["2026-11-02", "2026-11-01", "2026-11-07"] };
     const lag = siteKpiInput({ date: "2026-11-05", core: "0.15.0" }, "0.15.0", () => false, facts)?.measures.find((m) => m.id === "results-lag");
-    expect(lag).toEqual({ id: "results-lag", value: 1, unit: "releases", notCounted: LAG_NOT_COUNTED, at: "2026-11-01T00:00:00Z" });
+    expect(lag).toEqual({ id: "results-lag", value: 1, unit: "releases", notCounted: LAG_NOT_COUNTED, targets: [{ value: 1, by: TARGET_DATES.held }], at: "2026-11-01T00:00:00Z" });
     expect(resultsLagAt(["0.15.0"], [undefined], "0.15.0")).toBeUndefined();
   });
 });
