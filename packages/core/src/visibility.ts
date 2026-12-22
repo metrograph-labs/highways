@@ -2,7 +2,7 @@ import { segmentThroughShape, type LayoutBox } from "@mark1russell7/layout-contr
 import { TOLERANCE } from "./bench/properties.ts";
 import { boxInDisc, discCorners, discOf, segmentHitsDisc, type Disc } from "./discs.ts";
 import { freeRegions } from "./free-regions.ts";
-import { dist, inBox, inflate, segmentHitsBox, segmentHitsRect, type Box, type Point } from "./geom.ts";
+import { dist, inBox, inflate, segmentBoxDistance, segmentHitsBox, segmentHitsRect, type Box, type Point } from "./geom.ts";
 import { Grid } from "./grid.ts";
 import type { Node } from "./model.ts";
 import { boxInOutline, outlineCorners, outlineHolds, outlineOf, pointInOutline, segmentHitsOutline, segmentThroughOutline, type Outline } from "./outlines.ts";
@@ -81,6 +81,14 @@ export class Obstacles {
     return segmentThroughShape(a, b, box, TOLERANCE);
   }
 
+  /** This method tells if a segment near the box of a node is also nearer than `width` to its shape. */
+  #nearShape(a: Point, b: Point, n: Node, width: number): boolean {
+    const disc = this.#discs?.get(n);
+    if (disc !== undefined) return segmentHitsDisc(a, b, disc, width);
+    const outline = this.#outlines?.get(n);
+    return outline === undefined || segmentHitsOutline(a, b, outline, width);
+  }
+
   /** This method tells if the segment `ab` stays out of each box, made larger by `pad`. The nodes in `skip` do not count. */
   clear(a: Point, b: Point, pad: number, skip?: ReadonlySet<Node>): boolean {
     return this.hit(a, b, pad, skip) === undefined;
@@ -124,6 +132,16 @@ export class Obstacles {
   across(a: Point, b: Point, visit: (n: Node) => void): void {
     this.#grid.querySegment(a, b, 0, (n) => {
       if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE)) && this.#throughShape(a, b, n)) visit(n);
+    });
+  }
+
+  /**
+   * This method gives each node whose box is nearer than `width` to the segment `ab` to `visit`. A box that the segment touches or goes into counts too.
+   * With the true shapes, the distance is to the shape of the node, as the measure `through` reads it.
+   */
+  near(a: Point, b: Point, width: number, visit: (n: Node) => void): void {
+    this.#grid.querySegment(a, b, width, (n) => {
+      if (segmentBoxDistance(a, b, n.box) < width && this.#nearShape(a, b, n, width)) visit(n);
     });
   }
 
