@@ -26,5 +26,13 @@
     "cells": 129240,
     "fitted": 1077,
     "value": 0.008333333333333333
+  },
+  {
+    "date": "2026-12-22",
+    "core": "0.20.0",
+    "cells": 133200,
+    "fitted": 1077,
+    "value": 0.008085585585585586,
+    "reason": "Seven new strategies and their options (four curves and three grouping rules) make the space larger, and no new sweep record gives them fits."
   }
 ]
