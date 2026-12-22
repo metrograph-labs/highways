@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
+import { checkInput } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
 import { checkProperties, type Violation } from "./bench/properties.ts";
-import type { LayoutCell } from "./bench/screen/forms.ts";
+import { graphInput, type LayoutCell } from "./bench/screen/forms.ts";
 import { ROUTERS as BUILT_IN, type Graph, type Node, type Port, type Result } from "./index.ts";
 
 const doc = readFileSync(new URL("../../../docs/research/TAXONOMY.md", import.meta.url), "utf8");
@@ -189,6 +190,16 @@ describe("the rules of the input", () => {
         }
         accepted!(graph, router.route(graph));
       });
+
+  it("names only rules that the check of the input file reports", () => {
+    // A newer version of the contract can report more rules. The note stays true then, so only the listed rules count.
+    const listed = [.../reports the rules ([^.]*)\./.exec(section("The check of the input file"))![1]!.matchAll(/IN\d+/g)].map((m) => m[0]);
+    expect(listed.length).toBeGreaterThan(0);
+    for (const id of listed) {
+      const input = graphInput(BAD[id]!.graph, { id: `test/${id}/s1`, set: "test", family: id, seed: 1 });
+      expect(checkInput(input), id).not.toEqual([]);
+    }
+  });
 
   it("lets the good boards pass: an empty board, a loop, two equal edges, an overlap and a box with no area", () => {
     const good: Graph[] = [

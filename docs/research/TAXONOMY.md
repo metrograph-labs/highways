@@ -104,6 +104,16 @@ These cases are good boards, and the routers accept them:
 - An edge from a node to the same node, and two edges with the same two ends.
 - Two boxes that overlap, and a box with no area.
 
+### The check of the input file
+
+`checkInput` of `@mark1russell7/layout-contract` examines an input file and gives its problems as a list. The core uses it only in a test. A router does not start it.
+
+- Version 0.12.1 reports the rules IN3, IN6, IN8, IN12 and IN13.
+- The main branch of the contract also reports IN7 and IN11.
+- The two versions do not examine IN1, IN2, IN9, IN10 and IN14. These rules are about the parents, the ids of edges and ports, and the boxes of a frame.
+- `checkInput` refuses a box with no area. The routers accept such a box.
+- `graphInput` writes no `range`, no `rowHeight` and no `shape`. Thus an input file of a board loses these fields, and `checkInput` cannot examine them.
+
 ## The rules of the output
 
 `checkProperties` examines each rule, with a tolerance of 0.5 units. The name of the rule is the field `rule` of the violation.
@@ -167,6 +177,8 @@ These facts of a board change the work of a router, but the cell has no dimensio
 
 The next steps, in the order of their worth:
 
-1. Add one function that examines rules IN6 to IN14 and gives a list of the faults. A host starts it before the first route. A throw in `route` breaks the hosts of today, so it needs a MAJOR or MINOR version.
-2. Make `checkProperties` report an edge with an unknown end.
-3. Add the dimensions of the gaps to the shared cell of `@mark1russell7/layout-contract`.
+1. Add the rules IN1, IN2, IN9, IN10 and IN14 to `checkInput`, because the contract is the home of the check.
+2. Tell a host in the README to start `checkInput` before the first route. A throw in `route` breaks the hosts of today.
+3. Make `checkProperties` report an edge with an unknown end, also without zoom levels.
+4. Write `range`, `rowHeight` and `shape` in `graphInput`. Read `range` and `rowHeight` back in `inputGraph`.
+5. Add the dimensions of the gaps to the shared cell of the contract.
