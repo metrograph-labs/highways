@@ -1,5 +1,7 @@
+import { byText } from "../../compare.ts";
 import { dist, frechet, pointSegmentDistance, segmentsCross, type Point } from "../../geom.ts";
 import { Grid } from "../../grid.ts";
+import { byBundle, commonWay, placeRoutes } from "../../lane-order.ts";
 import type { Graph, GroupRule, Result, Route } from "../../model.ts";
 import { byCollection } from "../../routers/trunks.ts";
 import { laneRoutes, runKey, segmentsOf, type SegmentGraph } from "../../segments.ts";
@@ -437,6 +439,72 @@ export function laneCrossings(graph: SegmentGraph): number {
     }
   }
   return flipped.size;
+}
+
+/** The pairs of lanes of a result that break at an end of a shared segment. */
+export interface LaneBreaks {
+  /** The broken pairs of lanes, one time for each shared segment. */
+  readonly count: number;
+  /** The distinct pairs of edges of these pairs. */
+  readonly breaks: number;
+  /** The crossings of the lanes along the common ways of the routes, with the crossings at the two ends of each way. */
+  readonly crossings: number;
+}
+
+/** The lanes of one pair of edges along one common way: its sides and its lane orders. The direction is the one of the first route. */
+interface LaneWay {
+  readonly before: number;
+  readonly after: number;
+  readonly runs: { readonly at: number; readonly side: number }[];
+}
+
+/**
+ * This function reads the lanes of each pair of edges against the sides where their routes part (B5b). `laneCrossings` counts no crossing at an end of a shared segment.
+ *
+ * - `breaks`: two edges on a shared segment part past its ends, and the relation `bundle` of the lane order tells the side of each one. A pair breaks when its lanes lie the other way.
+ * - `crossings`: each common way of two routes gives a list of sides. The list has the side before the way, the lane order on each shared segment, and the side after the way. Each change in this list is one crossing.
+ *
+ * A pair that goes from one side to the other must cross one time, and `bundle` selects one of the two ends. A lane order with the crossing at the other end has a break, but the same number of crossings.
+ * Thus a comparison of two lane orders uses `crossings`. A pair that does not part has no break and no end crossing. An edge that its shared segment does not hold as points has no place, so it does not count.
+ * Lower is better. A result without shared segments gives 0. The cost is the sum of the squares of the edge counts of the shared segments, times the lengths of the common ways.
+ */
+export function laneBreaks(graph: SegmentGraph, routes: readonly Route[]): LaneBreaks {
+  const byEdgeId = new Map(routes.map((r) => [r.edge, r] as const));
+  const broken = new Set<string>();
+  const ways = new Map<string, LaneWay>();
+  let count = 0;
+  for (const s of graph.segments) {
+    if (s.count < 2) continue;
+    // The edges go in the order of their ids. Thus the first route of a pair is the same on each shared segment.
+    const edges = [...s.edges].sort(byText).flatMap((e) => byEdgeId.get(e) ?? []);
+    const { placed } = placeRoutes(s.points, edges);
+    const lane = new Map(s.edges.map((e, k) => [e, k] as const));
+    for (let x = 0; x < placed.length; x++) {
+      for (let y = x + 1; y < placed.length; y++) {
+        const [a, b] = [placed[x]!, placed[y]!];
+        const pair = `${a.edge}\u0000${b.edge}`;
+        const side = Math.sign(lane.get(a.edge)! - lane.get(b.edge)!);
+        const way = commonWay(a, b);
+        if ((way.before !== 0 || way.after !== 0) && Math.sign(byBundle(a, b)) !== side) {
+          count++;
+          broken.add(pair);
+        }
+        // A route against the direction of the run sees the left side as the right side, and the end of the way as its start.
+        const last = a.p.length - 1;
+        const seen = a.reversed ? { start: last - way.end, before: 0 - way.after, after: 0 - way.before, at: last - a.e, side: -side } : { start: way.start, before: way.before, after: way.after, at: a.s, side };
+        const key = `${pair}\u0000${seen.start}`;
+        const entry = ways.get(key);
+        if (entry) entry.runs.push({ at: seen.at, side: seen.side });
+        else ways.set(key, { before: seen.before, after: seen.after, runs: [{ at: seen.at, side: seen.side }] });
+      }
+    }
+  }
+  let crossings = 0;
+  for (const way of ways.values()) {
+    const sides = [way.before, ...way.runs.sort((p, q) => p.at - q.at).map((r) => r.side), way.after].filter((v) => v !== 0);
+    for (let k = 1; k < sides.length; k++) if (sides[k] !== sides[k - 1]) crossings++;
+  }
+  return { count, breaks: broken.size, crossings };
 }
 
 /** This function adds the key of each cell of side `u` that the segment `ab` touches, with an exact walk over the cells (Amanatides and Woo, 1987). */

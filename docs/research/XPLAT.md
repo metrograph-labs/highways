@@ -257,7 +257,7 @@ The promotion rule on the records of the screen gives these results against `sha
 - `B5` of `shared-all`: `periphery` and `sifting` are better on 6 inputs and worse on 0 (p = 0.016). The median ratio is also 1.000.
 - Time: the median time ratio is 0.90 to 0.98 for `shared` and 1.07 to 1.09 for `shared-all`. The q95 is 1.32 or less. Each passes the limits 1.5 and 2.0.
 - The gain test needs a median ratio of 0.95 or less. No variant passes it, because most inputs tie at the floor 0.
-- The audit has the broken pairs only as totals over the inputs. Thus the rule cannot run on the total for each input. [The gap of the rule](#the-gap-of-the-rule) tells the measure that it needs.
+- The audit has the broken pairs only as totals over the inputs. Thus the rule did not run on the total for each input. [The gap of the rule](#the-gap-of-the-rule) gives the measure for each input.
 
 ### The time on the dense board
 
@@ -284,7 +284,7 @@ The jobs of two runs can use different machines. Thus the ratio has the noise of
 `sifting` is the best variant. Its total falls on both routers: by 24% on `shared` and by 27% on `shared-all`.
 
 - The verdict is `kept`, opt-in. `shared-stretch` and the option `stretchOrder` stay. No default changes.
-- The variant does not pass the promotion rule. The gain test fails on `B5`, and the rule has no measure for the broken pairs.
+- The variant does not pass the promotion rule. The gain test fails on `B5`. At that time, the rule had no measure for the broken pairs. [The gap of the rule](#the-gap-of-the-rule) gives the measure.
 - The default of `shared-stretch` is `sifting`. The audit ran with each variant as an option, so the numbers do not change.
 - `consensus` makes the total of `shared-all` rise by 94%. Thus it is not the default.
 - `periphery` makes the total of `shared` rise by 5%.
@@ -292,11 +292,36 @@ The jobs of two runs can use different machines. Thus the ratio has the noise of
 
 ### The gap of the rule
 
-The promotion rule cannot decide on the broken pairs.
+The promotion rule did not see the broken pairs. `B5` does not count a crossing at the end of a run, so a lane order can make `B5` fall and the true crossings rise.
 
-- `B5` does not count a crossing at the end of a run. Thus a lane order can make `B5` fall and the true crossings rise.
-- The audit gives the broken pairs only as a total over the inputs. The sign test and the median test need one value for each input.
-- The rule needs a measure of the broken pairs for each input, in the records of the screen. Then the total of `B5` and the broken pairs can be a win measure.
+The measure `B5b` closes this gap. The screen gives two values for each input ([`measures/lanes.ts`](../../packages/core/src/bench/measures/lanes.ts)):
+
+- `B5b.breaks` is the count of the distinct broken pairs of this section.
+- `B5b.crossings` is the count of the crossings of the lanes along the common ways of the routes, with the two ends of each way.
+
+The verdict uses `B5b.crossings`, not the sum of `B5` and the broken pairs. The sum has two faults:
+
+- A pair that flips between two runs is most often also a broken pair on one of them. On `screen-v1`, 9 of the 11 flips of `shared` are broken pairs, so the sum counts them two times.
+- Two routes that change sides cross one time in each lane order. The relation `bundle` selects the end of that crossing. An order with the crossing at the other end has a broken pair, but not one more crossing.
+
+The table gives the sums over the inputs of a local screen of 2026-12-22 on 2 sets. The verdict is the one of the family test on `screen-v3`, with the Holm correction over all measures.
+
+| Router | `B5b.crossings`, `screen-v1` (14 inputs) | `B5b.crossings`, `screen-v3` (150 inputs) | `B5` on `screen-v3` | Verdict on `B5b.crossings` |
+|---|---:|---:|---:|---|
+| `shared` | 799 | 3016 | 60 | |
+| `shared`, `consensus` | 793 | 3037 | 5 | no verdict |
+| `shared`, `periphery` | 806 | 3036 | 6 | no verdict |
+| `shared`, `sifting` | 795 | 3016 | 4 | no verdict |
+| `shared-all` | 5806 | 43666 | 1456 | |
+| `shared-all`, `consensus` | 6033 | 44809 | 780 | no verdict (Holm) |
+| `shared-all`, `periphery` | 5775 | 42862 | 518 | `better` (p = 0.046) |
+| `shared-all`, `sifting` | 5742 | 42406 | 460 | `better` (p = 0.006) |
+
+- The stretch orders do not remove crossings of `shared`. They move them from the middle of a way to its ends. The fall of 24% in the section above is an effect of the sum.
+- `sifting` removes 2.9% of the lane crossings of `shared-all` on `screen-v3`. The families `dense-groups`, `uneven-sizes` and `small-clustered` give the gain.
+- The gain test of the rule still fails for `sifting`. It needs a median ratio of 0.95 or less, and most lane crossings are ones that no lane order removes.
+- `consensus` makes `B5` of `shared-all` `better`, but its lane crossings rise by 2.6%. A verdict on `B5` alone is wrong there.
+- The verdict of the section above stays: `kept`, opt-in, with `sifting` as the default of `shared-stretch`.
 
 ### The predictions of LANE-STRETCH
 

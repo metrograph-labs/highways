@@ -989,6 +989,7 @@ The [note on the measures](https://github.com/metrograph-labs/highways/blob/main
 | R4, R5 | `totalTurn`, `detourSpread` |
 | R11 | `plugSpacing`: the gaps between the plugs of each side |
 | B1, B4 | `inkSaved`, `ambiguity` |
+| B5, B5b | `laneCrossings`: the lanes that flip between two shared segments. `laneBreaks`: the lanes against the sides where their routes part, and all the lane crossings of a way |
 | B12 | `falseJoins`: the share of the ink where edges of two groups or more read as one line, for all routes and for each edge |
 | C1, C2, C3 | `g1Defect`, `g2Defect`, `bendingEnergy` |
 | C4, C8 | `curvatureVariation`, `curveDeviation` |

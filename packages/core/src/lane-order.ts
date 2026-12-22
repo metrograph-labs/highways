@@ -141,6 +141,30 @@ export const byBundle = (P: Placed, Q: Placed): number => {
   return after?.side ?? before?.side ?? byEdge(P, Q);
 };
 
+/** The common way of two placed routes through a run, and their sides at its two ends. */
+export interface CommonWay {
+  /** The indexes in the points of the first route of the first and the last point of the common way. */
+  readonly start: number;
+  readonly end: number;
+  /** The side of the first route where the routes part before the way and after it. The value -1 is left, and 1 is right. The value 0 tells that they do not part there. */
+  readonly before: number;
+  readonly after: number;
+}
+
+/** This function gives the common way of the routes `P` and `Q` through their run. */
+export function commonWay(P: Placed, Q: Placed): CommonWay {
+  const same = (i: number, j: number): boolean => {
+    const a = P.p[i];
+    const b = Q.p[j];
+    return a !== undefined && b !== undefined && (a === b || dist(a, b) <= SAME);
+  };
+  let start = P.s;
+  while (same(start - 1, Q.s - P.s + start - 1)) start--;
+  let end = P.e;
+  while (same(end + 1, Q.e - P.e + end + 1)) end++;
+  return { start, end, before: Math.sign(partBefore(P, Q)?.side ?? 0), after: Math.sign(partAfter(P, Q)?.side ?? 0) };
+}
+
 /**
  * This function sorts a list with a stable merge sort of the package, not with `Array.prototype.sort`.
  * The pairs that it gives to `compare` depend only on the list and on the results of `compare`.

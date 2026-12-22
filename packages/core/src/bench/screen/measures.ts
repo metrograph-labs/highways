@@ -150,6 +150,9 @@ const ROWS: readonly Row[] = [
   ["gap.cap.all", "B10", "route.bundle.gap-closed.cap.all", "ratio", "lower", false],
   // MEAS3A, for the steps `router` and `highway`. B5, B8 and B9 read the runs and the trunks of the result. B8 is good or bad only in context, as B2.
   ["B5.crossings", "B5", "route.bundle.lane-crossings", "count", "lower", false],
+  // B5b: the lanes that cross at an end of a shared segment, which B5 does not count. A verdict on a lane order reads `B5b.crossings`.
+  ["B5b.breaks", "B5b", "route.bundle.lane-breaks", "count", "lower", false, "The pairs of edges whose lane order is against the side that the relation of the lane order gives, on one shared segment or more. Their lanes cross at an end of the segment."],
+  ["B5b.crossings", "B5b", "route.bundle.lane-crossings.all", "count", "lower", false, "The crossings of the lanes along the common ways of the routes: between two shared segments, and at the two ends of each common way."],
   ["B7.ratio", "B7", "route.bundle.occupied-area", "ratio", "lower", false],
   ["B8.runs", "B8", "route.bundle.runs", "count", "lower", false],
   ["B8.median", "B8", "route.bundle.run-edges.median", "count", "higher", false],

@@ -6,7 +6,7 @@ import { asRouter, createRegistry, getStrategy, listStrategies, register, STEPS,
 import { compareStep, highwayRouters, isRoutedStep, stepRouters, wholeBoard, type CompareRow, type CompareStep, type RoutedStep, type StepComparison } from "../compare.ts";
 import { bundledShare, bundleStretch, mergeAngle } from "../measures/bundles.ts";
 import { highwayEdits } from "../measures/highways.ts";
-import { laneArea, laneCrossings, laneFidelity, lanesThrough, occupiedArea, openLanes, orthogonality, routeBalance, routeSeparation, runProfile } from "../measures/lanes.ts";
+import { laneArea, laneBreaks, laneCrossings, laneFidelity, lanesThrough, occupiedArea, openLanes, orthogonality, routeBalance, routeSeparation, runProfile } from "../measures/lanes.ts";
 import { farLevel, groupFill, itemOverlaps, silhouette } from "../measures/groups.ts";
 import { levelRatio, linkAgreement } from "../measures/levels.ts";
 import { orderFragility } from "../measures/order.ts";
@@ -294,6 +294,9 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     values["R16.low"] = balance.low;
     values["R17.noGraph"] = noGraphRoutes(graph, routes);
     values["B5.crossings"] = laneCrossings(open.graph);
+    const breaks = laneBreaks(open.graph, routes);
+    values["B5b.breaks"] = breaks.breaks;
+    values["B5b.crossings"] = breaks.crossings;
     values["B7.ratio"] = occupiedArea(routes, boardUnit(graph));
     const runs = runProfile(open.graph);
     values["B8.runs"] = runs.runs;

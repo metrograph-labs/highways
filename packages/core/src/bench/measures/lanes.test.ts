@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { rng } from "../../fixtures.ts";
 import type { Box } from "../../geom.ts";
 import type { Graph, Level, Result, Route } from "../../model.ts";
-import { falseJoins, laneArea, laneCrossings, laneFidelity, lanesThrough, occupiedArea, openLanes, orthogonality, routeBalance, routeSeparation, runProfile } from "./lanes.ts";
+import { falseJoins, laneArea, laneBreaks, laneCrossings, laneFidelity, lanesThrough, occupiedArea, openLanes, orthogonality, routeBalance, routeSeparation, runProfile } from "./lanes.ts";
 import { linkAgreement } from "./levels.ts";
 
 const route = (edge: string, ...points: [number, number][]): Route => ({ edge, points: points.map(([x, y]) => ({ x, y })) });
@@ -178,6 +178,73 @@ describe("laneCrossings (B5)", () => {
     const back: Result = { routes, runs: [run("r1", ["a", "b"], [0, 0], [10, 0]), run("r2", ["b", "a"], [30, 0], [20, 0])] };
     expect(laneCrossings(openLanes(back).graph)).toBe(0);
     expect(laneCrossings(openLanes({ routes }).graph)).toBe(0);
+  });
+});
+
+describe("laneBreaks (B5b)", () => {
+  // The routes of a and b share the leg from (10, 0) to (20, 0). The route a stays on the top side at both ends. The y axis points down, so the top is the left.
+  const a = route("a", [0, -10], [10, 0], [20, 0], [30, -10]);
+  const b = route("b", [0, 10], [10, 0], [20, 0], [30, 10]);
+  const read = (result: Result) => laneBreaks(openLanes(result).graph, result.routes);
+
+  it("counts a pair whose lanes are against the sides where their routes part, and B5 does not count it", () => {
+    const kept: Result = { routes: [a, b], runs: [run("r", ["a", "b"], [10, 0], [20, 0])] };
+    expect(read(kept)).toEqual({ count: 0, breaks: 0, crossings: 0 });
+    // The lanes cross at the start and at the end.
+    const broken: Result = { routes: [a, b], runs: [run("r", ["b", "a"], [10, 0], [20, 0])] };
+    expect(read(broken)).toEqual({ count: 1, breaks: 1, crossings: 2 });
+    expect(laneCrossings(openLanes(broken).graph)).toBe(0);
+  });
+
+  it("reads the lanes in the way of the run, for each way of a route", () => {
+    const back = route("b", [30, 10], [20, 0], [10, 0], [0, 10]);
+    const against = route("a", [30, -10], [20, 0], [10, 0], [0, -10]);
+    for (const routes of [
+      [a, b],
+      [a, back],
+      [against, b],
+      [against, back],
+    ]) {
+      expect(read({ routes, runs: [run("r", ["a", "b"], [10, 0], [20, 0])] })).toEqual({ count: 0, breaks: 0, crossings: 0 });
+      expect(read({ routes, runs: [run("r", ["a", "b"], [20, 0], [10, 0])] })).toEqual({ count: 1, breaks: 1, crossings: 2 });
+    }
+  });
+
+  it("counts one crossing for a pair that changes sides, at each end", () => {
+    const down = route("a", [0, -10], [10, 0], [20, 0], [30, 10]);
+    const up = route("b", [0, 10], [10, 0], [20, 0], [30, -10]);
+    const reads = [
+      ["a", "b"],
+      ["b", "a"],
+    ].map((edges) => read({ routes: [down, up], runs: [run("r", edges, [10, 0], [20, 0])] }));
+    // The relation selects one of the two ends, so one of the two orders has a break. The crossings are the same.
+    expect(reads.map((r) => r.breaks).sort()).toEqual([0, 1]);
+    expect(reads.map((r) => r.crossings)).toEqual([1, 1]);
+  });
+
+  it("counts each crossing one time on a way with two runs", () => {
+    const top = route("a", [0, -10], [10, 0], [20, 0], [30, 0], [40, 0], [50, -10]);
+    const low = route("b", [0, 10], [10, 0], [20, 0], [30, 0], [40, 0], [50, 10]);
+    const both: Result = { routes: [top, low], runs: [run("r1", ["b", "a"], [10, 0], [20, 0]), run("r2", ["b", "a"], [30, 0], [40, 0])] };
+    expect(read(both)).toEqual({ count: 2, breaks: 1, crossings: 2 });
+    const flip: Result = { ...both, runs: [run("r1", ["a", "b"], [10, 0], [20, 0]), run("r2", ["b", "a"], [30, 0], [40, 0])] };
+    expect(laneCrossings(openLanes(flip).graph)).toBe(1);
+    expect(read(flip)).toEqual({ count: 1, breaks: 1, crossings: 2 });
+  });
+
+  it("reads two common ways of one pair apart", () => {
+    // The routes part after the first run and join again. On the second way they change sides, so each lane order has one crossing there.
+    const p = route("a", [0, -10], [10, 0], [20, 0], [25, -10], [30, 0], [40, 0], [50, 10]);
+    const q = route("b", [0, 10], [10, 0], [20, 0], [25, 10], [30, 0], [40, 0], [50, -10]);
+    const two = (second: string[]): Result => ({ routes: [p, q], runs: [run("r1", ["a", "b"], [10, 0], [20, 0]), run("r2", second, [30, 0], [40, 0])] });
+    expect(read(two(["a", "b"])).crossings).toBe(1);
+    expect(read(two(["b", "a"])).crossings).toBe(1);
+  });
+
+  it("does not count two routes with one way, and gives 0 without a shared segment", () => {
+    const same: Result = { routes: [a, { ...a, edge: "b" }], runs: [run("r", ["b", "a"], [10, 0], [20, 0])] };
+    expect(read(same)).toEqual({ count: 0, breaks: 0, crossings: 0 });
+    expect(read({ routes: [a, b] })).toEqual({ count: 0, breaks: 0, crossings: 0 });
   });
 });
 

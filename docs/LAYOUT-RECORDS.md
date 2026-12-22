@@ -392,6 +392,8 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.bundle.stretch.q95` | B3 | `B3.q95` | ratio | lower | no |
 | `route.bundle.merge-angle.max` | B6 | `B6.max` | degrees | lower | no |
 | `route.bundle.lane-crossings` | B5 | `B5.crossings` | count | lower | no |
+| `route.bundle.lane-breaks` | B5b | `B5b.breaks` | count | lower | no |
+| `route.bundle.lane-crossings.all` | B5b | `B5b.crossings` | count | lower | no |
 | `route.bundle.occupied-area` | B7 | `B7.ratio` | ratio | lower | no |
 | `route.bundle.runs` | B8 | `B8.runs` | count | lower | no |
 | `route.bundle.run-edges.median` | B8 | `B8.median` | count | higher | no |
@@ -478,6 +480,8 @@ Since MEAS3A, the screen also adds these measures for each record of the steps `
 - `route.lane.separation` (R12) is the share of the ink within 4 units of a parallel leg of another edge.
 - `route.orthogonality` (R14) is the share of the length on legs within 1° of an axis.
 - `route.bundle.lane-crossings` (B5) counts the pairs of edges whose lane order flips from one shared segment to the next.
+- `route.bundle.lane-breaks` (B5b) counts the pairs of edges whose lane order is against the side where their routes part.
+- `route.bundle.lane-crossings.all` (B5b) counts the crossings of the lanes along the common ways of the routes, with the two ends of each way.
 - `route.bundle.occupied-area` (B7) divides the grid cells that the routes touch by the cells that straight lines touch.
 - `route.bundle.runs` and `route.bundle.run-edges.*` (B8) give the shared segments, and the median and the most edges of each.
 - `route.bundle.lane-fidelity.*` (B9) divides the Fréchet distance of each lane and its route by half the width of its run.
