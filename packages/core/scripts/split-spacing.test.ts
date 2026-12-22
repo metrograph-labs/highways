@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import { checkMeasures, type MeasureRow } from "@mark1russell7/rigor-bench";
 import { describe, expect, it } from "vitest";
-import { type BisectRow, FIXED_METHOD, REGENERATE, SCHEMA, spacingRows, type SpacingRow } from "./split-spacing-rows.ts";
+import { type BisectRow, FIXED_METHOD, openingRows, type OpeningRow, REGENERATE, SCHEMA, spacingRows, type SpacingRow } from "./split-spacing-rows.ts";
 
 /** The record on disk. */
 const record = JSON.parse(readFileSync(new URL("./data/split-spacing/record.json", import.meta.url), "utf8")) as {
   schema: string;
   rows: SpacingRow[];
+  openings: OpeningRow[];
   bisect: BisectRow[];
 };
 const STALE = `The record split-spacing/1 is stale. Write it again with: ${REGENERATE}`;
@@ -18,6 +19,18 @@ describe("the record split-spacing/1", () => {
     expect(record.schema).toBe(SCHEMA);
     expect(spacingRows(), STALE).toEqual(record.rows);
   }, 120_000);
+
+  it("holds the fresh openings of each family of `screen-v3`", () => {
+    expect(openingRows(), STALE).toEqual(record.openings);
+  }, 240_000);
+
+  it("finds lanes more than two gaps apart only with `split`, and on each board of two hubs", () => {
+    const of = (leave: string): OpeningRow[] => record.openings.filter((r) => r.leave === leave);
+    expect(of("part").reduce((n, r) => n + r.boards, 0)).toBe(150);
+    expect(of("part").reduce((n, r) => n + r.open, 0)).toBe(0);
+    expect(of("split").reduce((n, r) => n + r.openBoards, 0)).toBe(13);
+    expect(of("split").find((r) => r.family === "two-hubs")).toMatchObject({ boards: 10, openBoards: 10 });
+  });
 
   it("reads the same samples with the two denominators", () => {
     for (const r of record.rows) {

@@ -4,9 +4,9 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { SCHEMA, spacingRows } from "./split-spacing-rows.ts";
+import { openingRows, SCHEMA, spacingRows } from "./split-spacing-rows.ts";
 
 const OUT = process.argv[2] ?? "out/split-spacing.json";
 const bisect = existsSync(OUT) ? (JSON.parse(readFileSync(OUT, "utf8")) as { bisect?: unknown }).bisect : undefined;
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, `${JSON.stringify({ schema: SCHEMA, rows: spacingRows(), bisect: bisect ?? [] }, null, 1)}\n`);
+writeFileSync(OUT, `${JSON.stringify({ schema: SCHEMA, rows: spacingRows(), openings: openingRows(), bisect: bisect ?? [] }, null, 1)}\n`);

@@ -406,7 +406,9 @@ Each method answers a different question. The gap of the pair tells if a lane ho
 - `trunks-all` with `part` on `case-dense-groups` reads 0.8% on the gap and 33.5% on the fixed spacing 3.2, with 0 and 40 samples over 25%. The lanes hold their gap of 2.15, and that gap is narrower than the fixed spacing.
 - `trunks-all` with `split` on `case-many-groups` reads 102.7% on the gap and 62.7% on the fixed spacing 4. The table of 2026-10-27 read 68.2% in this cell, on the fixed spacing. The worst sample is on the same two lanes at each commit. Their distance fell from 6.73 to 6.51, and the denominator fell from 4 to 3.21. So the rise comes from the method. That sample is the only one of the 1,008 samples over 100% on the gap, and the fixed spacing reads none. Those lanes are too far apart at one sample, and they do not touch. This opening is older than LANE-ROOM.
 
-Each figure reads one board. The record `scripts/data/split-spacing/record.json` holds both methods on each row and the rows of the bisect. `scripts/split-spacing-bisect.ts` repeats the bisect.
+The set `screen-v3` tells how often lanes open to more than two times their gap on `trunks-all`. With `part`, no sample of its 150 boards does. With `split`, 13 boards have such a sample: each of the 10 boards of `two-hubs`, 2 of `many-groups` and 1 of `dense-groups`. On `two-hubs`, 1,155 of the 13,212 samples are open, and the worst distance is 5.28 gaps. So the opening belongs to `split`, and the default does not have it.
+
+Each figure of the table reads one board. The record `scripts/data/split-spacing/record.json` holds both methods on each row and the rows of the bisect. `scripts/split-spacing-bisect.ts` repeats the bisect.
 
 This table reads version 2 of the bundle counter, at the head of LANE-ROOM. `BUNDLE_COUNTER` gives the version. Version 1 read the middle of a sampled piece, so its body counts were a fault of the counter. The counts of two versions do not compare.
 
