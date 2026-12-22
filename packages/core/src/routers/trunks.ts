@@ -1,3 +1,4 @@
+import { withBoxMargins } from "../box-margins.ts";
 import { center, dist, type Point } from "../geom.ts";
 import { nodeIndex, outerGraph, type Bundle, type Edge, type Graph, type GroupRule, type Result, type Route, type Router, type SharedRun } from "../model.ts";
 import { placePlug, type Plug } from "../plugs.ts";
@@ -320,5 +321,5 @@ export function trunksRouter(options: TrunksOptions): Router {
       return runs.length > 0 ? { routes: marked, bundles: roomy, runs: withLaneRoom(runs, ways.obstacles), ...joinNote(ways) } : { routes: marked, bundles: roomy, ...joinNote(ways) };
     },
   };
-  return options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes };
+  return withBoxMargins(options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes });
 }

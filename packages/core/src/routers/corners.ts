@@ -1,3 +1,4 @@
+import { withBoxMargins } from "../box-margins.ts";
 import { center } from "../geom.ts";
 import { checkParents, nodeIndex, resolvePorts, splitFrames, type Edge, type Graph, type InnerEdge, type Node, type Result, type Route, type Router, type RouterSession } from "../model.ts";
 import { placePlug, type Plug } from "../plugs.ts";
@@ -120,7 +121,7 @@ export function cornersRouter(options: CornersOptions): Router {
       };
     },
   };
-  return options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes };
+  return withBoxMargins(options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes });
 }
 
 /** This function gives the plugs of a plug strategy by the edge id. Two edges with one id take the entries of that id in order. */

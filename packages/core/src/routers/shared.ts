@@ -1,3 +1,4 @@
+import { withBoxMargins } from "../box-margins.ts";
 import { center, dist, type Point } from "../geom.ts";
 import { nodeIndex, outerGraph, type Edge, type Graph, type GroupRule, type Result, type Route, type Router, type SharedRun } from "../model.ts";
 import { channelWidth } from "../channels.ts";
@@ -444,7 +445,7 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
       return { routes: markThrough(graph, routes, ways.obstacles), runs: withLaneRoom(shared, ways.obstacles), ...joinNote(ways) };
     },
   };
-  return options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes };
+  return withBoxMargins(options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes });
 }
 
 /**

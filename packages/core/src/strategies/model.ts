@@ -1,3 +1,4 @@
+import { routeRings } from "../box-margins.ts";
 import type { CurveSegment } from "../curves/model.ts";
 import type { CurveSpace } from "../curves/space.ts";
 import type { Point } from "../geom.ts";
@@ -196,7 +197,9 @@ export function defineStrategy<S extends Step, O extends object>(definition: Str
     ...(curveRules === undefined ? {} : { curveRules: Object.freeze({ ...curveRules }) }),
     run(input: StepInput<S>, options?: Partial<O>): StepOutput<S> {
       const all = options === undefined || Object.keys(options).length === 0 ? strategy.defaults : { ...strategy.defaults, ...options };
-      return definition.run(input, all as Readonly<O>);
+      if (step !== "router") return definition.run(input, all as Readonly<O>);
+      // Each router strategy reads the margin of a node in the same way. The definition sees a graph without margins.
+      return routeRings(input as Graph, (g) => definition.run(g as StepInput<S>, all as Readonly<O>) as Result) as StepOutput<S>;
     },
   };
   return Object.freeze(strategy);

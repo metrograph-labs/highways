@@ -6,6 +6,7 @@ export { routerSession } from "./session.ts";
 export * from "./fixtures.ts";
 export * from "./cases.ts";
 export * from "./plugs.ts";
+export { ringBreaks, withBoxMargins } from "./box-margins.ts";
 export * from "./curves.ts";
 export * from "./curves/index.ts";
 export * from "./visibility.ts";

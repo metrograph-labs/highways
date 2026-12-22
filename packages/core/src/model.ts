@@ -1,4 +1,4 @@
-import { portPoint, type Region } from "@mark1russell7/layout-contract";
+import { portPoint, type Margin, type Region } from "@mark1russell7/layout-contract";
 import type { Box, Point } from "./geom.ts";
 
 /** A side of a node box. */
@@ -57,6 +57,12 @@ export interface Node {
    * The routers read only the box. The measure `through` reads the shape (`segmentThroughShape` of the contract).
    */
   readonly shape?: Region;
+  /**
+   * The ring around the box: one distance, or a distance for each side (`top`, `right`, `bottom`, `left`). No route goes into it, apart from the stub of a plug.
+   * The stub leaves the box at a right angle. The `margin` of the options of a router counts from the ring. The default is 0.
+   * A ring gives way to a box: when the rings of near boxes close each way, they shrink until a lane fits (`routeRings`).
+   */
+  readonly margin?: Margin;
 }
 
 /** One end of an edge: a node, and optionally one plug of that node. */

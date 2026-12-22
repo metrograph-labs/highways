@@ -1,4 +1,5 @@
 import { BACKTRACK_MIN, goesOutAndBack } from "../bench/links.ts";
+import { withBoxMargins } from "../box-margins.ts";
 import { center, dist, pointSegmentDistance, polylineLength, type Point } from "../geom.ts";
 import { LEVEL_LINK_DEFAULTS, type LevelLinkOptions } from "../levels.ts";
 import { depthLevels, type DepthLevelOptions } from "../levels/depths/index.ts";
@@ -241,7 +242,7 @@ export function sectionsRouter(options: SectionsOptions): Router {
       return { routes: markThrough(graph, routes, ways.obstacles), runs: withLaneRoom(runs, ways.obstacles), levels: makeLevels(graph, root, routes, options), ...joinNote(ways) };
     },
   };
-  return options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes };
+  return withBoxMargins(options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes });
 }
 
 /** This function gives the tree of sections of the grouping rule. It examines the tree of a strategy (`checkSections`). */
