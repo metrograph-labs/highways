@@ -60,6 +60,48 @@ describe("segmentHitsBox", () => {
   });
 });
 
+describe("the exact sign near zero", () => {
+  /** This function gives the exact answer over integers: does the segment meet the inside of the box? The inputs are whole multiples of `2^-60`. */
+  const exactMeets = (a: Point, b: Point, x0: number, y0: number, x1: number, y1: number): boolean => {
+    const big = (v: number): bigint => {
+      const whole = Math.floor(v);
+      return (BigInt(whole) << 60n) + BigInt((v - whole) * 2 ** 60);
+    };
+    const [ax, ay, bx, by, l, t, r, m] = [a.x, a.y, b.x, b.y, x0, y0, x1, y1].map(big) as [bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint];
+    const out = (p: bigint, q: bigint, low: bigint, high: bigint): boolean => (p <= low && q <= low) || (p >= high && q >= high);
+    if ((ax === bx && ay === by) || out(ax, bx, l, r) || out(ay, by, t, m)) return false;
+    const sides = [[l, t], [r, t], [l, m], [r, m]].map(([x, y]) => (bx - ax) * (y! - ay) - (by - ay) * (x! - ax));
+    return sides.some((s) => s > 0n) && sides.some((s) => s < 0n);
+  };
+
+  it("agrees with exact integers on segments through a corner of the box (property)", () => {
+    const R = rng(21);
+    let near = 0;
+    for (let i = 0; i < 20_000; i++) {
+      const box = { x: Math.round(R() * 1000) / 10, y: Math.round(R() * 1000) / 10, w: 1 + Math.round(R() * 100) / 10, h: 1 + Math.round(R() * 100) / 10 };
+      const [x1, y1] = [box.x + box.w, box.y + box.h];
+      const corner = P(R() < 0.5 ? box.x : x1, R() < 0.5 ? box.y : y1);
+      const v = P(R() * 20 - 10, R() * 20 - 10);
+      const [s, u] = [R() * 3, R() * 3];
+      const a = P(corner.x + v.x * s + 100, corner.y + v.y * s + 100);
+      const b = P(corner.x - v.x * u + 100, corner.y - v.y * u + 100);
+      const far = { ...box, x: box.x + 100, y: box.y + 100 };
+      const want = exactMeets(a, b, far.x, far.y, far.x + far.w, far.y + far.h);
+      expect(segmentHitsBox(a, b, far, 0)).toBe(want);
+      expect(segmentHitsBox(b, a, far, 0)).toBe(want);
+      if (want && !segmentHitsBox(a, b, far, 1e-9)) near++;
+    }
+    // Some segments meet the inside with a part that is shorter than 1e-9.
+    expect(near).toBeGreaterThan(100);
+  });
+
+  it("does not hit a box with a segment of no length, or with a value that is not a number", () => {
+    const box = { x: 0, y: 0, w: 10, h: 10 };
+    expect(segmentHitsBox(P(5, 5), P(5, 5), box, 0)).toBe(false);
+    expect(segmentHitsBox(P(Number.NaN, 5), P(5, 5), box, 0)).toBe(false);
+  });
+});
+
 describe("distances", () => {
   it("gives the distance of a point to a segment", () => {
     expect(pointSegmentDistance(P(5, 5), P(0, 0), P(10, 0))).toBe(5);

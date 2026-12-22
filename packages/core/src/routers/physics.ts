@@ -1,3 +1,4 @@
+import { orient2dSign } from "@mark1russell7/predicates";
 import { inflate, segmentHitsBox, type Box, type Point } from "../geom.ts";
 import { Grid } from "../grid.ts";
 import { nodeIndex, type Graph, type Node, type Result, type Route } from "../model.ts";
@@ -84,6 +85,15 @@ function pushOfBox(p: Point, b: Box, r: number): Point {
   return { x: m * (p.x - qx), y: m * (p.y - qy) };
 }
 
+/**
+ * This function gives the side of the point `p` against the line from `a` to `b`. The side is the exact sign of the cross product of `ab` and `ap`.
+ * The sign is 0 only for a point on the line, and for a point or a line with a value that is not finite.
+ */
+export function sideOfLine(a: Point, b: Point, p: Point): -1 | 0 | 1 {
+  const finite = Number.isFinite(a.x + a.y) && Number.isFinite(b.x + b.y) && Number.isFinite(p.x + p.y);
+  return finite ? orient2dSign(a.x, a.y, b.x, b.y, p.x, p.y) : 0;
+}
+
 /** The side of a box centre on the chord in `outOf`: the rule `physics.outOf` of `CALL_SITE_RULES`. */
 const OUT_OF_ZERO = CALL_SITE_RULES["physics.outOf"].zero;
 
@@ -95,7 +105,7 @@ function outOf(boxes: Grid<Node>, skip: ReadonlySet<Node>, p: Point, pad: number
   let q = p;
   const dx = a && b ? b.x - a.x : 0;
   const dy = a && b ? b.y - a.y : 0;
-  // The end of the chord for the predicate sink. The loop below has its own name `b`.
+  // The end of the chord. The loop below has its own name `b`.
   const end = b;
   const len = Math.sqrt(sq(dx, dy));
   for (let pass = 0; pass < 4; pass++) {
@@ -106,12 +116,12 @@ function outOf(boxes: Grid<Node>, skip: ReadonlySet<Node>, p: Point, pad: number
     });
     if (!hit) return q;
     const b = hit;
-    if (a && len > 1e-9) {
-      // The center of the box is at the left of the chord when the cross product is positive. Then the point goes to the right.
+    if (a && end && len > 1e-9) {
+      // The center of the box is at the left of the chord when the exact sign is positive. Then the point goes to the right.
       // A center on the chord gives the value `zero` of the rule `physics.outOf` (PREDICATE-RULES).
-      const cross = dx * (b.y + b.h / 2 - a.y) - dy * (b.x + b.w / 2 - a.x);
-      const k = cross > 0 ? 1 : cross < 0 ? -1 : OUT_OF_ZERO;
-      if (predicateSink !== null && end) predicateSink.side("physics.outOf", { x: b.x + b.w / 2, y: b.y + b.h / 2 }, a, end, k);
+      const middle = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+      const k = sideOfLine(a, end, middle) || OUT_OF_ZERO;
+      if (predicateSink !== null) predicateSink.side("physics.outOf", middle, a, end, k);
       const mx = (k * dy) / len;
       const my = (-k * dx) / len;
       const tx = mx > 1e-12 ? (b.x + b.w + pad - q.x) / mx : mx < -1e-12 ? (b.x - pad - q.x) / mx : Infinity;
