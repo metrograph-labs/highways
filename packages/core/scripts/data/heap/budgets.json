@@ -11,7 +11,8 @@
     },
     "plugs": {
       "rssMb": 122,
-      "heapMb": 41
+      "heapMb": 41,
+      "semiMb": 16
     },
     "corners": {
       "rssMb": 147,
