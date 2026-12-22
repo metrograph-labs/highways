@@ -43,7 +43,7 @@ const LADDER_GROWTH = 1.02;
 
 /**
  * This function picks the levels of a ladder from its candidates, which go up in their item counts. It gives the indices of the best path from the first to the last candidate.
- * A step from `a` to `b` items has the error `x = b / (a * ratio)`, and it costs `((x - 1 / x) / 2)^2`. This is the square of `log(x)` for a small error, and a step that is too long costs as much as one that is too short.
+ * A step from `a` to `b` items has the error `x = b / (a * ratio)`, and it costs `((x - 1 / x) / 2)^2`. For a small error, this is the square of `log(x)`. A step that is too long costs as much as one that is too short.
  * It has no logarithm, so the choice is the same on each platform. A level over the budget adds `over`. The last candidate is always in the ladder, so its budget does not count.
  */
 export function pickRungs(rungs: readonly Rung[], options: Partial<LadderOptions> = {}): number[] {
