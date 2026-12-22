@@ -39,7 +39,7 @@ export interface CutOptions {
    */
   readonly boxCost?: number;
   /**
-   * The number of passes that move nodes across each line (Fiduccia and Mattheyses, 1982). A pass cuts fewer edges, and it never cuts more.
+   * The number of passes that move nodes across each line (Fiduccia and Mattheyses, 1982). A pass cuts no more edges than the line.
    * A part is then no longer the nodes of a rectangle, but `balance` stays. With 0, no node moves. The default is 0.
    */
   readonly refine?: number;
@@ -192,7 +192,7 @@ export function cutGroups(graph: Graph, options: CutOptions = {}): Section {
   const part = new Int8Array(n).fill(-1);
   /**
    * This function moves nodes near the line to the other part, and gives the parts with their number of cut edges (Fiduccia and Mattheyses, 1982).
-   * In each pass, a node moves one time or not at all, and the node with the largest gain moves first, also when its gain is negative. Thus a pass can leave a local minimum.
+   * In each pass, a node moves at most one time. The node with the largest gain moves first, also when its gain is negative. Thus a pass can leave a local minimum.
    * The pass then keeps its best prefix: the lowest objective of the prefixes that cut no more edges than the start.
    */
   const moveAcross = (list: readonly number[], a: readonly number[], near: readonly number[], start: number, minPart: number): { readonly parts: readonly [number[], number[]]; readonly cut: number } => {

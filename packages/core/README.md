@@ -527,7 +527,13 @@ The built-in grouping rules are in `groupStrategies`. The rule `quadtree` splits
 
 The rule `kd` splits the plane with lines across one axis, as a k-d tree does. The option `line` sets the place of each line. The value `median` puts half of the nodes on each side. The value `middle` cuts the cell in half. The value `slide` cuts the cell in half and moves a line with an empty side to the nearest node. With the fan-out 4, each half splits again on the same level.
 
-The rule `cut` also splits the plane with lines, but each line cuts the fewest edges. The option `balance` gives the smallest share of the nodes on each side. The option `objective` sets the cost of a line, and the option `pull` moves the line to the middle of the cell. With the option `guard`, each section also tries the split of the quadtree and keeps the split that cuts fewer edges.
+The rule `cut` also splits the plane with lines, but each line cuts the fewest edges. The option `balance` gives the smallest share of the nodes on each side. The option `objective` sets the cost of a line, and the option `pull` moves the line to the middle of the cell. With the option `guard`, each section also tries the split of the quadtree and keeps the split that cuts fewer edges. With `boxCost` above 0, each box on a line costs that many edges, so a line goes between the boxes. The option `refine` moves nodes across a line when that cuts fewer edges, and `band` keeps the moves near the line.
+
+The rule `agglomerative` merges the two nearest groups, again and again, so a group follows the shape of the layout. The option `linkage` sets the distance of two groups. With `alpha` above 0, the distance also reads the edges. Only two groups that touch in a graph of neighbours merge. The option `ratio` sets how many times fewer groups each level has.
+
+The rule `leiden` finds the groups that keep the most edges inside them. Such a group has any shape, so the boxes of two groups can overlap. The option `resolution` sets the size of the groups, and `spatial` gives a part of the weight to near nodes. With `contiguous`, each group is one region. The option `runs` takes the consensus of more than one seed.
+
+The rule `pack` sorts the nodes and fills each group from the bottom up, as a packed R-tree does. It is the fastest of these rules, for boards of 100 000 nodes. It reads the positions only. The option `order` picks the sort, `leaf` and `fanout` set the size of the groups, and `fill` leaves room in each group.
 
 A consumer rule groups the nodes by its own field. Then the far view shows one item for each group:
 
@@ -583,7 +589,7 @@ The steps of the pipeline that vary have strategies. Each step has one interface
 
 | Step | Input | Output | Built-in strategies |
 |---|---|---|---|
-| `group` | `Graph` | `Section`: the tree of groups of the router `sections` | `quadtree`, `keys`, `kd`, `cut` |
+| `group` | `Graph` | `Section`: the tree of groups of the router `sections` | `quadtree`, `keys`, `kd`, `cut`, `agglomerative`, `leiden`, `pack` |
 | `plugs` | `PlugInput`: the graph, and optionally the ways of the router | `PlugPair[]`: the two plugs of each edge | `facing`, `side`, `justify`, `spread`, `leaders`, `assign`, `escape`, `charges` |
 | `router` | `Graph` | `Result` | `straight`, `plugs`, `corners`, `corners-smooth`, `trunks`, `shared`, `shared-all`, `sections`, `sections-tree` |
 | `highway` | `HighwayInput`: the graph, optionally the first routes of a router, and optionally the plan before an edit | `HighwayPlan`: the highways as data | `keys`, `shared-ways`, `corridors`, `meet`, `weiszfeld`, `stubs`, `zipper`, `level-links`, `quickbundles`, `road-classes`, `flow-field`, `wspd`, `od-cells`, `select`, `mingle`, `spiral`, `flow-clusters`, `traclus`, `diffusion`, `nested`, `lanes`, `growth`, `edge-paths`, `soft-keys`, `hough`, `ridges`, `hdbscan`, `hub-arcs`, `divided`, `hierarchy`, `fdeb`, `mesh`, `kdeeb`, `cubu`, `mlseb`, `sbeb`, `areas`, `confluent`, `power`, `crossbars`, `frechet`, `spectral`, `resistance`, `link-communities`, `territories`, `consensus`, `p-hub`, `scale-space`, `gaps`, `streets`, `search`, `interchanges`, `knee`, `bronchial`, `balance`, `manifolds`, `slots`, `two-way`, `global-order`, `approval`, `corridors+breakeven`, `corridors+stretch`, `corridors+ambiguity`, `corridors+hysteresis`, `corridors+ids` |
@@ -962,7 +968,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 
 | Stage | Options | Routers that read it |
 |---|---|---|
-| `grouping` | `edge-key`, `quadtree`, `kd`, `cut`, `data-keys` | `edge-key`: `trunks`, `shared`, `keys`, `shared-ways`, `soft-keys`. The other options: `sections`. |
+| `grouping` | `edge-key`, `quadtree`, `kd`, `cut`, `agglomerative`, `leiden`, `pack`, `data-keys` | `edge-key`: `trunks`, `shared`, `keys`, `shared-ways`, `soft-keys`. The other options: `sections`. |
 | `plugs` | `facing`, `side`, and `rule-<name>` for each plug strategy | `corners` |
 | `routing` | 6 routers and 61 highway plans | Each config |
 | `gate` | `breakeven`, `stretch`, `ambiguity`, `hysteresis`, `ids` | Each highway plan without the keys of the gate |

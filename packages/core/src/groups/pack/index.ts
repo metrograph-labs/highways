@@ -28,7 +28,7 @@ export const PACK_DEFAULTS: Readonly<Required<PackOptions>> = Object.freeze({ or
 /** The side of the grid of the order `hilbert`. The Hilbert index of a cell is then less than 2 to the power 32. */
 const HILBERT_SIDE = 65_536;
 
-/** This function gives the numbers of the points in the order of STR: slices across x with `size · s` points each, and each slice in the order of y. */
+/** This function gives the numbers of the points in the order of STR. The points make slices across x with `size · s` points each, and each slice is in the order of y. */
 function strOrder(points: readonly Point[], size: number): number[] {
   const byX = points.map((_, i) => i).sort((i, j) => points[i]!.x - points[j]!.x || i - j);
   const step = size * Math.ceil(Math.sqrt(Math.ceil(points.length / size)));

@@ -58,7 +58,7 @@ function weigh(n: number, pairs: readonly (readonly [number, number, number])[])
   return { links, strength };
 }
 
-/** This function gives the numbers of the groups as 0, 1, 2 and so on, in the order of their first member, and the count of the groups. */
+/** This function gives the numbers of the groups as 0, 1, 2 and so on, in the order of their first member. It also gives the count of the groups. */
 function renumber(of: ArrayLike<number>): { of: Int32Array; count: number } {
   const ids = new Map<number, number>();
   const out = Int32Array.from(of, (g) => {
@@ -213,7 +213,7 @@ function regions(of: Int32Array, near: readonly NeighbourPair[]): Int32Array {
 }
 
 /**
- * This function gives the tree of sections of the grouping rule `leiden`: the communities of the graph with the edges and the pairs of near nodes (L2 and M3 of GRP-R).
+ * This function gives the tree of sections of the grouping rule `leiden` (L2 and M3 of GRP-R). Its groups are the communities of a graph with the edges and the pairs of near nodes.
  * The groups make the modularity large, so many edges are inside the groups and few links are between the items of a level.
  * The far view is the result of Leiden. Each level below it has the parts of an earlier pass, with twice the number of groups or more.
  *

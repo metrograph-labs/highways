@@ -55,6 +55,8 @@ const NO_EFFECT: Readonly<Record<string, string>> = {
 /** The options that act only with another option. The test sets the other option in the base state and in the changed state. */
 const WITH: Readonly<Record<string, Readonly<Record<string, number | boolean | string>>>> = {
   "highway.jogPieces": { jog: "quintic" },
+  // Only the passes of `refine` read the band.
+  "cut.band": { refine: 2 },
   // At the radius 12, one cubic piece of a clothoid is in each tolerance. A long clothoid of a large radius needs more pieces.
   "clothoid.tolerance": { radius: 48, spiral: 1 },
   // The router `sections-tree` has no hub limit (`stretch` is `Infinity`), so the pad of the hub limit acts only with a finite `stretch`.

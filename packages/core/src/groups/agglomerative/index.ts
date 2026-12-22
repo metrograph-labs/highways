@@ -33,7 +33,7 @@ export interface AgglomerativeOptions {
 /** The default values of `AgglomerativeOptions`. */
 export const AGGLOMERATIVE_DEFAULTS: Readonly<Required<AgglomerativeOptions>> = Object.freeze({ linkage: "ward", alpha: 0, neighbours: 0, ratio: 4 });
 
-/** This function gives the numbers of groups of the levels, from the most to the fewest: `n / r`, `n / r^2` and so on, while the number is 2 or more. */
+/** This function gives the numbers of groups of the levels, from the most to the fewest: `n / r`, `n / r^2` and so on. The last number is 2 or more. */
 function levelCounts(n: number, ratio: number): number[] {
   const out: number[] = [];
   for (let k = n / ratio; Math.round(k) >= 2; k /= ratio) if (Math.round(k) < (out[out.length - 1] ?? n)) out.push(Math.round(k));
