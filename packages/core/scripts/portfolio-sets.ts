@@ -33,7 +33,7 @@ export interface ShortInput {
   readonly nodes: number;
   readonly seed: number;
   readonly base: Readonly<Partial<Record<GapRule, number>>>;
-  /** Each run: the index of the strategy, B1, the stretch of the model, 1 when it mixes collections, and 1 when it has more hard breaks than `shared`. */
+  /** Each run: the index of the strategy, B1, the stretch of the model and two flags. A flag is 1 when the run mixes collections, or when it has more hard breaks than `shared`. */
   readonly runs: readonly (readonly [number, number, number, number, number])[];
 }
 
@@ -119,7 +119,7 @@ export function mergeShortRuns(short: ShortRuns, extra: ShortRuns): ShortRuns {
 }
 
 /**
- * This function gives the gap closed of the rule `rule` at the cap `cap` for each run: the midpoint of its interval over the interval of the optimum, as `BOUNDS.md` gives it.
+ * This function gives the gap closed of the rule `rule` at the cap `cap` for each run. It is the midpoint of its interval over the interval of the optimum, as `BOUNDS.md` gives it.
  * A run with a stretch above the cap has no value, and under `collection` a run that mixes collections has no value.
  * The baseline `shared` is the fallback output, so it has a value at each cap, also above the cap.
  * At a proven optimum, the interval has a width of 0, so the midpoint is the gap closed itself.
@@ -145,8 +145,8 @@ export function midValue(table: RunTable, short: ShortRuns, rule: GapRule, cap: 
 export const BAND_BUDGET_MS = 50;
 
 /**
- * The target of the model of the time of the fit, in ms: the sum of the medians of the base, the setup of the key, each member with the key on its output,
- * and the hashes of a pick that moves (HASH-LAZY).
+ * The target of the model of the time of the fit, in ms. It is a sum of medians: the base, the setup of the key and each member with the key on its output.
+ * The sum also has the hashes of a pick that moves (HASH-LAZY).
  * The margin of 5 ms below `BAND_BUDGET_MS` covers the noise between two CI machines. HASH-LAZY sets 45 ms, from two router checks in CI.
  */
 export const FIT_TARGET_MS = 45;
@@ -212,7 +212,7 @@ export function memberTimes(records: readonly TimeRecord[], source: string): Mem
 }
 
 /**
- * This function gives the cost of a strategy in the router at `nodes` nodes: its route alone and the key on its output, with no hash (HASH-LAZY).
+ * This function gives the cost of a strategy in the router at `nodes` nodes. It is its route alone and the key on its output, with no hash (HASH-LAZY).
  * A size without a time gives `undefined`.
  */
 export function costIn(times: MemberTimes, strategy: string, nodes: number): number | undefined {
@@ -239,7 +239,7 @@ function bandSizes(times: MemberTimes, band: PortfolioBand, bands: readonly Port
 }
 
 /**
- * This function tells if a strategy takes `BAND_BUDGET_MS` or less at the top size of the band, at or below `maxNodes`, with the key on its output (`costIn`).
+ * This function tells if a strategy takes `BAND_BUDGET_MS` or less at the top size of the band, at or below `maxNodes`. The time has the key on its output (`costIn`).
  * A strategy without a time there does not.
  */
 export function fastIn(times: MemberTimes, strategy: string, band: PortfolioBand, bands: readonly PortfolioBand[] = PORTFOLIO_BANDS): boolean {
@@ -258,7 +258,7 @@ export function hashIn(times: MemberTimes, strategy: string, nodes: number): num
  * This function gives the fit of a set in a band: the members of the default of the router, each with its node limit.
  * At each size of the band, the prefix of the set runs while the model time stays at or below `FIT_TARGET_MS`.
  * The model time is the base, plus the setup of the key with the first member, plus each member. Each strategy counts its route alone and the key on its output (`costIn`).
- * The model also counts the hashes of a pick that moves (HASH-LAZY): the hash of the base and the largest hash of the members of the prefix.
+ * The model also counts the hashes of a pick that moves (HASH-LAZY). They are the hash of the base and the largest hash of the members of the prefix.
  * A member leaves at the first size where it is not in the prefix. Its node limit is the last size where it is in the prefix. A member with no such size is not in the fit.
  */
 export function fitOf(set: readonly string[], times: MemberTimes, band: PortfolioBand, bands: readonly PortfolioBand[] = PORTFOLIO_BANDS): [string, number][] {

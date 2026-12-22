@@ -190,7 +190,7 @@ const PROBE_LENGTHS = [2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 20, 24, 32, 48, 64, 100]
 /**
  * This function is the sort probe. For each length of `PROBE_LENGTHS`, it sorts a fixed shuffle of the numbers from 0 to n - 1 with `Array.prototype.sort`.
  * - `pairs` is the hash of the pairs that the engine gives to the compare function, in turn. The result of the sort is the same on each engine.
- * - `cycle` is the order that a compare function without a total order gives: a cycle of 3 classes, so that 0 < 1, 1 < 2 and 2 < 0.
+ * - `cycle` is the order that a compare function without a total order gives. It is a cycle of 3 classes: 0 < 1, 1 < 2 and 2 < 0.
  * When two engines have different `pairs` and different `cycle` orders, the result of a sort with such a compare function depends on the engine.
  */
 function sortProbe(): Record<string, { readonly pairs: string; readonly cycle: string }> {

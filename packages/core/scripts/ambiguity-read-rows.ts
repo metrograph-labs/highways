@@ -19,7 +19,7 @@ export const REAL = ["corners", "trunks", "shared", "shared-all", "sections"] as
 export const READ: readonly string[] = [...REAL, straightRouter.name, oneTrunkRouter.name];
 /** The boards of the record. */
 export const BOARDS = ["tiny-uniform", "small-clustered", "grid-400", "mid-uniform", "mid-clustered", "mid-hubs", "mid-fanout", "dense-hubs", "dense-clustered"] as const;
-/** The two boards that the list of fixtures does not hold: 1000 nodes and 4 edges for each node, the density of the first report of a flat read. */
+/** The two boards that the list of fixtures does not hold. Each has 1000 nodes and 4 edges for each node, the density of the first report of a flat read. */
 export const DENSE_BOARDS: readonly FixtureSpec[] = [
   { name: "dense-hubs", kind: "hubs", nodes: 1000, edgesPerNode: 4, seed: 6 },
   { name: "dense-clustered", kind: "clustered", nodes: 1000, edgesPerNode: 4, seed: 3 },

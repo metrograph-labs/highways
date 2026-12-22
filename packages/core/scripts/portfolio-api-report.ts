@@ -38,7 +38,7 @@ const pct = (v: number | undefined): string => (v === undefined || Number.isNaN(
 const code = (s: string): string => `\`${s}\``;
 
 /**
- * This function gives the run of a record, with the flag `hard` when it has more breaks of a hard rule than the record of `shared` on the same input.
+ * This function gives the run of a record. The run has the flag `hard` when it has more breaks of a hard rule than `shared` on the same input.
  * With `ignore`, the rules of `ignore` do not count.
  */
 function runOf(r: OracleRecord, shared: OracleRecord | undefined, ignore: readonly string[] = []): Run | undefined {
@@ -63,7 +63,7 @@ function addForms(table: Map<string, Map<string, Run>>, records: readonly Oracle
   }
 }
 
-/** One row of the times: the median, the q95 and the largest time of a form on the inputs of a band, and the median of `shared`. */
+/** One row of the times. It has the median, the q95 and the largest time of a form on the inputs of a band, and the median of `shared`. */
 export interface TimeRow {
   readonly band: string;
   readonly form: string;

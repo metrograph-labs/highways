@@ -256,7 +256,7 @@ const fmt = (x: number, d = 3): string => (Number.isFinite(x) ? x.toFixed(d) : S
 /** This function writes a time in ms, or in s above 10 s. */
 const time = (ms: number): string => (!Number.isFinite(ms) ? String(ms) : ms >= 10_000 ? `${fmt(ms / 1000, 1)} s` : `${fmt(ms, 1)} ms`);
 
-/** This function gives the Markdown text of a joined record: the plan, the verdict, one row for each target and the CPU model of each job. */
+/** This function gives the Markdown text of a joined record. It has the plan, the verdict, one row for each target and the CPU model of each job. */
 export function joinText(j: Joined): string[] {
   const p = j.plan;
   const lines = [

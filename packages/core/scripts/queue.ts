@@ -224,7 +224,7 @@ export function gainOf(wins: readonly string[], targets: readonly Target[]): num
 
 /**
  * This function gives the measured gain of a built strategy on the scale of the gain.
- * The value is 1, plus for each named win: 0.5 when a guard of the win is `better`, and the count of the open targets that the strategy closes.
+ * The value is 1, plus a part for each named win. The part is 0.5 when a guard of the win is `better`, and the count of the open targets that the strategy closes.
  * The strategy closes a target of another strategy when, on the guard of the target, it wins on each family against the target.
  * The rows of the strategy come from `snapshots` and from `optIn`, the snapshots of the opt-in strategies. The open targets come only from `snapshots`.
  * It gives `undefined` when the newest set has no row of the strategy.
@@ -475,7 +475,7 @@ export function spearman(a: readonly number[], b: readonly number[]): number {
   return da === 0 || db === 0 ? 0 : num / Math.sqrt(da * db);
 }
 
-/** This function gives the calibration table as Markdown: each built row with its predicted and measured gain, and the rank correlation for 5 rows or more. */
+/** This function gives the calibration table as Markdown. It has each built row with its predicted and measured gain, and the rank correlation for 5 rows or more. */
 export function calibrationText(q: Queue): string {
   const built = q.rows.filter((r) => r.status === "built" && r.canonical === r.id);
   const lines = ["| Idea | Taken | Predicted gain | Predicted score | Measured gain |", "|---|---|---:|---:|---:|"];
@@ -538,7 +538,7 @@ const head = (): string => {
     return "";
   }
 };
-/** This function counts the ideas that a build can take now: not built, not blocked and not a duplicate. */
+/** This function counts the ideas that are free for a build: not built, not blocked and not a duplicate. */
 export function openIdeas(rows: readonly Pick<QueueRow, "id" | "canonical" | "blockedBy" | "status">[]): number {
   return rows.filter((r) => r.status === "queued" && r.canonical === r.id && r.blockedBy.length === 0).length;
 }

@@ -44,7 +44,7 @@ export type RunTable = ReadonlyMap<string, ReadonlyMap<string, Run>>;
 
 /**
  * The guard of the portfolio. A run passes when each hard count is at most the count of the baseline on the same input, and:
- * - `q95`: its B3 q95 is at most the B3 q95 of the baseline (a difference of `RECORD_EPS` or less is a tie);
+ * - `q95`: its B3 q95 is at most the B3 q95 of the baseline (a difference of `RECORD_EPS` or less is a tie).
  * - `cap`: it has no B3 condition.
  * On `exact-v1`, each guard also needs the largest stretch at or below the largest cap of the gap closed (1.5). The stretch is a measure of the output.
  */
@@ -94,7 +94,7 @@ export function passes(run: Run, base: Run, guard: Guard): boolean {
 }
 
 /**
- * This function gives the choice of the portfolio on one input: the run with the best B1 among the baseline and the strategies of `set` that pass the guard.
+ * This function gives the choice of the portfolio on one input. It is the run with the best B1 among the baseline and the strategies of `set` that pass the guard.
  * The rank is `selectBest` of the contract with the B1 level of the portfolio router (PORTFOLIO-FIT). Thus the router and this function make the same choice.
  * Of the runs within the `minEffect` of the best B1, the first name wins: the baseline, then the order of `set`.
  * It gives `undefined` when the input has no run of the baseline.
@@ -114,7 +114,7 @@ export function choose(row: ReadonlyMap<string, Run>, set: readonly string[], gu
 /** The one level of the rank of `choose`: the B1 level of the key of the portfolio router. */
 const B1_LEVELS: readonly SelectLevel[] = [{ id: PORTFOLIO_B1, spec: portfolioB1Spec() }];
 
-/** The value of a run on an input: the gap closed on `exact-v1`, or the ratio of B1 to the B1 of the baseline on `screen-v1`. */
+/** The value of a run on an input. It is the gap closed on `exact-v1`, or the ratio of B1 to the B1 of the baseline on `screen-v1`. */
 export type ValueOf = (input: string, strategy: string) => number | undefined;
 
 /** This function gives the value of the gap closed (B10) of a run. */
@@ -241,8 +241,8 @@ export function shareOf(portfolio: number, single: number, oracleMedian: number)
 }
 
 /**
- * This function gives the Pareto curve of the portfolio: for each k, it chooses the set on the train inputs of each split and tests it on the test inputs.
- * The best single strategy of a split is the one with the best median of `singleBy` (default `value`) on its train inputs, with a value on `singleShare` of them (default 1).
+ * This function gives the Pareto curve of the portfolio. For each k, it chooses the set on the train inputs of each split and tests it on the test inputs.
+ * The best single strategy of a split has the best median of `singleBy` (default `value`) on its train inputs. It has a value on `singleShare` of them (default 1).
  * With `strict`, it must pass the guard on each train input. On a test input, its value is `singleOf` (default `value`).
  * The oracle of a test input is the best value of `oracleOf` over the pool. An input without each of the three values is not in the test.
  */
@@ -313,7 +313,7 @@ export function discordance(row: ReadonlyMap<string, Run>): { readonly pairs: nu
   return { pairs, reversed };
 }
 
-/** The causes of a reversed pair: the two runs have the same rule and the same cap, the same rule and another cap, or another rule. */
+/** The causes of a reversed pair. The two runs have the same rule and the same cap, the same rule and another cap, or another rule. */
 export type ReversalCause = "same" | "cap" | "rule";
 
 /** The rule of a run on `exact-v1`: `all` when a shared segment holds edges of two collections, else `collection`. */
@@ -424,7 +424,7 @@ export interface SetTime {
   /** The median time of `shared` alone on the same boards, with its score. */
   readonly shared: number;
   /**
-   * With paired lines (MEASURE-ISOLATE): the median over the boards of the routes of the set over the route of `shared`, one after the other and in parallel.
+   * With paired lines (MEASURE-ISOLATE): the median over the boards of the routes of the set over the route of `shared`. The two values are one after the other and in parallel.
    * The ratios come from one job each and have no score. A board where a strategy of the set ran with no paired ratio does not count.
    */
   readonly paired?: { readonly serial: number; readonly parallel: number; readonly boards: number };
@@ -538,7 +538,7 @@ export function strategyTimes(times: readonly TimeRecord[]): Map<string, Map<num
   return out;
 }
 
-/** This function gives the splits of seeds of a set: the first half of the seeds of each family to the second half, and the reverse. */
+/** This function gives the splits of seeds of a set. They are the first half of the seeds of each family to the second half, and the reverse. */
 export function seedSplits(inputs: readonly string[]): Split[] {
   const seedOf = (i: string): number => Number(i.split("/s").pop());
   return halfFolds(inputs, seedOf).map((f) => ({ name: f.name, train: f.groups.flatMap((g) => g.train), test: f.groups.flatMap((g) => g.test) }));
@@ -597,7 +597,7 @@ export interface RuleForm {
   readonly singles: readonly (string | undefined)[];
   /** The greedy sets on all inputs of the splits, for each size of `API_KS`. Only the forms at one cap have them. */
   readonly sets: readonly { readonly k: number; readonly set: readonly string[] }[];
-  /** The inputs of the form. At one cap, an input counts only when the baseline has a gap closed there: the optimum at the cap is above the baseline of the rule. */
+  /** The inputs of the form. At one cap, an input counts only when the baseline has a gap closed there. Then the optimum at the cap is above the baseline of the rule. */
   readonly inputs: number;
 }
 

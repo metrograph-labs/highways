@@ -1,6 +1,6 @@
 /**
  * This module makes the record `control-wins/1` (ROUTE-ADVERSARY).
- * The record reads each measure of `routeMeasures` for the three controls and for the routers of the record `route-pairs/1`, and it tells which of them has the best median.
+ * The record reads each measure of `routeMeasures` for the three controls and for the routers of the record `route-pairs/1`. It tells which of them has the best median.
  * A control reads no route quality, so a measure that it wins cannot call a win alone. `CONTROL_PARTNERS` names the measure that goes with each win.
  */
 import { median } from "@mark1russell7/rigor-statistics";
@@ -67,7 +67,7 @@ function routerNamed(name: string): Router {
   return routerOf(name);
 }
 
-/** The values of the boards: the family of each board, and the values of each router by the key of the measure, in the order of the boards. */
+/** The values of the boards: the family of each board, and the values of each router by the key of the measure. The values are in the order of the boards. */
 export interface BoardValues {
   readonly families: readonly string[];
   readonly values: Readonly<Record<string, Readonly<Record<string, readonly number[]>>>>;

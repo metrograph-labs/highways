@@ -148,7 +148,7 @@ if (report.rows.some((r) => r.paired)) {
 const out = opt("--report");
 if (out) writeFileSync(out, JSON.stringify({ ...report, rows: report.rows.map((r) => ({ ...r, env })) }) + "\n");
 
-/** This function prints the side tables: the curves, the highways, the room, the sweeps of the levels and the cost of a link through a box. */
+/** This function prints the side tables. They are the curves, the highways, the room, the sweeps of the levels and the cost of a link through a box. */
 function sideTables(): void {
   // The curve types change only the drawing of the routes, so the small fixtures are enough.
   const curves: CurveBenchRow<string>[] = [];
