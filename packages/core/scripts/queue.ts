@@ -8,6 +8,7 @@
 // The queue also scores the enablers: each one removes a block of ideas. The header has the back test with its bootstrap interval.
 // The test `src/bench/screen/queue.test.ts` uses the same functions.
 import { mulberry32 } from "@mark1russell7/rigor-generators";
+import { spearman } from "@mark1russell7/rigor-statistics";
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -446,35 +447,6 @@ export function committedQueue(): { readonly text: string; readonly queue: Queue
   }
 }
 
-/** This function gives the Spearman rank correlation of two lists of the same length, with the mean rank for ties. */
-export function spearman(a: readonly number[], b: readonly number[]): number {
-  const ranks = (xs: readonly number[]): number[] => {
-    const idx = xs.map((x, i) => [x, i] as const).sort((p, q) => p[0] - q[0]);
-    const out = new Array<number>(xs.length);
-    for (let i = 0; i < idx.length; ) {
-      let j = i;
-      while (j + 1 < idx.length && idx[j + 1]![0] === idx[i]![0]) j++;
-      for (let k = i; k <= j; k++) out[idx[k]![1]] = (i + j) / 2 + 1;
-      i = j + 1;
-    }
-    return out;
-  };
-  const ra = ranks(a);
-  const rb = ranks(b);
-  const mean = (xs: readonly number[]): number => xs.reduce((s, x) => s + x, 0) / xs.length;
-  const ma = mean(ra);
-  const mb = mean(rb);
-  let num = 0;
-  let da = 0;
-  let db = 0;
-  for (let i = 0; i < ra.length; i++) {
-    num += (ra[i]! - ma) * (rb[i]! - mb);
-    da += (ra[i]! - ma) ** 2;
-    db += (rb[i]! - mb) ** 2;
-  }
-  return da === 0 || db === 0 ? 0 : num / Math.sqrt(da * db);
-}
-
 /** This function gives the calibration table as Markdown. It has each built row with its predicted and measured gain, and the rank correlation for 5 rows or more. */
 export function calibrationText(q: Queue): string {
   const built = q.rows.filter((r) => r.status === "built" && r.canonical === r.id);
@@ -514,6 +486,7 @@ export function backtest(ideas: readonly Idea[], snapshots: readonly QueueSnapsh
 /**
  * This function gives the rank correlation of the back test and its percentile bootstrap interval of 95 %.
  * Each resample takes as many pairs as the back test has, with replacement.
+ * This copy stays. The home interpolates between two ranks, and the header of `queue.json` holds the nearest rank.
  */
 export function bootstrap(pairs: readonly BacktestPair[], resamples: number, seed: number): Backtest {
   const rho = (xs: readonly BacktestPair[]): number => spearman(xs.map((p) => p.predicted), xs.map((p) => p.measured));

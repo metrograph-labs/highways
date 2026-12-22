@@ -1,8 +1,12 @@
 // The dump of the near inputs of the geometric predicates (PREDICATE-CASES), for the exact predicates of the algebra role.
-// The command line: `pnpm predicate:dump --set <set> --out <file.jsonl[.gz]> [--steps <a,b>] [--families <a,b>] [--max-lines <n>] [--no-opt-in] [--deadline-minutes <m>] [--summary <file.md>]`.
+// The command line: `pnpm predicate:dump --set <set> --out <file.jsonl[.gz]> [--steps <a,b>] [--families <a,b>] [--max-lines <n>] [--no-opt-in] [--strategies <key,key> | --cell <i>/<n>] [--deadline-minutes <m>] [--summary <file.md>]`.
 // A file name with `.gz` gets the lines with gzip. After `--deadline-minutes`, the script stops, also in the work of a board, and it exits with the code 1.
 // The file keeps the lines of the stopped board up to the stop, and its total line has `"stopped": true`.
 // The file of `--summary` gets a Markdown table of the sums of the total lines. The workflow adds it to the summary of the job.
+// With `--cell 2/8`, the script runs the strategies of the cell 2 of 8. Each strategy is in one cell, so the cells together have each near line of the full dump.
+// The measures of a strategy read the routes of `corners` on the board, and each strategy makes them again. So the counts of the cells are larger than the counts of the full dump.
+// `dumpCells` balances the cells with the times of `data/predicate-dump/costs.json`. A strategy with no time there gets `STOPPED_SECONDS`, so a new strategy needs no change.
+// The option `--strategies` runs the named strategies, for example `router/corners,highway/keys`. With one of the two options, the log and the summary give the time of each strategy.
 // The workflow `Predicate dump` (.github/workflows/predicate-dump.yml) starts it in CI, one job for each board set. Start only `exact-v1` on a local machine.
 //
 // The script sets a recorder as the predicate sink (`src/predicate-sink.ts`). Then it runs the screen of each step on each board of the set.
@@ -35,7 +39,8 @@ import type { Point } from "../src/geom.ts";
 import type { Graph } from "../src/model.ts";
 import { callSiteRuleOf, setPredicateSink, type PredicateSink } from "../src/predicate-sink.ts";
 import { OPT_IN_STRATEGIES } from "../src/strategies/opt-in.ts";
-import type { Strategy } from "../src/strategies/model.ts";
+import { STRATEGIES } from "../src/strategies/builtins.ts";
+import { listStrategies, type Strategy } from "../src/strategies/model.ts";
 import { graphInput, screen, SCREEN_SETS, SCREEN_STEPS, type LayoutInput, type ScreenSet, type ScreenStep } from "../src/bench/screen/index.ts";
 import { setInputs } from "./corpus-files.ts";
 
@@ -314,6 +319,66 @@ export class PredicateRecorder implements PredicateSink {
   }
 }
 
+/** The key of a strategy in a dump: its step and its name, for example `router/corners`. */
+export type StrategyKey = `${ScreenStep}/${string}`;
+
+/** This function gives the keys of the strategies that a dump of `steps` runs. With `optIn`, the routers of `OPT_IN_ROUTERS` are in the list. */
+export function strategyKeys(steps: readonly ScreenStep[], optIn = false): StrategyKey[] {
+  return steps.flatMap((step) => [
+    ...listStrategies(STRATEGIES, step).map((s): StrategyKey => `${step}/${s.name}`),
+    ...(step === "router" && optIn ? OPT_IN_ROUTERS.map((s): StrategyKey => `router/${s.name}`) : []),
+  ]);
+}
+
+/** The time that the plan of the cells gives to a strategy with no full run in the record: 30 minutes. The strategies that a probe stopped are in this group. */
+export const STOPPED_SECONDS = 1800;
+
+/** The recorded time of one strategy on the boards of a set. With `stopped`, the probe ended the run, so the full time is larger. */
+export interface DumpCost {
+  readonly strategy: StrategyKey;
+  readonly seconds: number;
+  readonly stopped: boolean;
+}
+
+/** This function gives the recorded times of a set, or an empty list for a set with no record. */
+export function dumpCosts(set: string): readonly DumpCost[] {
+  const file = JSON.parse(readFileSync(resolve(SCRIPT, "../data/predicate-dump/costs.json"), "utf8")) as { readonly sets: Readonly<Record<string, readonly DumpCost[]>> };
+  return file.sets[set] ?? [];
+}
+
+/**
+ * This function splits the strategies of a dump into `count` cells. Each strategy is in exactly one cell.
+ * It takes the longest strategy first and puts it in the cell with the least time. An equal time goes to the first cell, so each machine gives the same plan.
+ */
+export function dumpCells(keys: readonly StrategyKey[], costs: readonly DumpCost[], count: number): StrategyKey[][] {
+  if (!Number.isInteger(count) || count < 1) throw new RangeError(`The count of the cells is an integer of 1 or more, not ${count}.`);
+  const time = new Map(costs.map((c) => [c.strategy, c.stopped ? Math.max(c.seconds, STOPPED_SECONDS) : c.seconds]));
+  const cells = Array.from({ length: count }, () => ({ seconds: 0, keys: [] as StrategyKey[] }));
+  const jobs = keys.map((key) => ({ key, seconds: time.get(key) ?? STOPPED_SECONDS })).sort((a, b) => b.seconds - a.seconds);
+  for (const job of jobs) {
+    const cell = cells.reduce((least, c) => (c.seconds < least.seconds ? c : least));
+    cell.seconds += job.seconds;
+    cell.keys.push(job.key);
+  }
+  return cells.map((c) => c.keys);
+}
+
+/** This function reads the option `--cell`, for example `2/8`. It gives the index from 0 and the count. */
+export function readCell(text: string): { readonly index: number; readonly count: number } {
+  const m = /^(\d+)\/(\d+)$/u.exec(text);
+  const [cell, count] = [Number(m?.[1] ?? 0), Number(m?.[2] ?? 0)];
+  if (cell < 1 || cell > count) throw new RangeError(`--cell needs a cell and a count, for example 2/8, not "${text}".`);
+  return { index: cell - 1, count };
+}
+
+/** The time of one strategy in a dump of named strategies. */
+export interface StrategyTime {
+  readonly strategy: StrategyKey;
+  readonly seconds: number;
+  /** The value is `true` for the strategy that the deadline stopped. */
+  readonly stopped: boolean;
+}
+
 /** A board set of the dump: its boards as screen inputs, and the steps of the screen on each board. */
 export interface DumpSet {
   readonly id: string;
@@ -392,14 +457,19 @@ function stoppingSink(recorder: PredicateRecorder, board: string, stop: () => bo
 /**
  * This function runs the screen of each step on one board. It gives the errors of the steps that threw. The recorder sees the tests.
  * With `optIn`, the step `router` also runs `OPT_IN_ROUTERS`.
+ * With `only`, each step runs only the strategies of the list, and a step with no strategy in the list does not run.
  */
-export function screenBoard(input: LayoutInput, steps: readonly ScreenStep[], optIn = false): string[] {
+export function screenBoard(input: LayoutInput, steps: readonly ScreenStep[], optIn = false, only?: readonly StrategyKey[]): string[] {
   const set: ScreenSet = { id: input.set, families: [] };
   const errors: string[] = [];
   for (const step of steps) {
+    const names = only?.filter((k) => k.startsWith(`${step}/`)).map((k) => k.slice(step.length + 1));
+    if (names?.length === 0) continue;
     try {
+      const extra = step === "router" && optIn ? OPT_IN_ROUTERS : [];
+      const chosen = names === undefined ? extra : names.map((name) => extra.find((s) => s.name === name) ?? name);
       // The step `highway` runs without its base routers, because the step `router` runs them.
-      screen(step, step === "router" && optIn ? OPT_IN_ROUTERS : [], { set, inputs: [input], ...(step === "highway" ? { baseRouters: [] } : {}) });
+      screen(step, chosen, { set, inputs: [input], baseline: names === undefined, ...(step === "highway" ? { baseRouters: [] } : {}) });
     } catch (e) {
       // The stop of the deadline ends the board. It is not an error of the step.
       if (e instanceof DumpStopped) throw e;
@@ -407,6 +477,39 @@ export function screenBoard(input: LayoutInput, steps: readonly ScreenStep[], op
     }
   }
   return errors;
+}
+
+/**
+ * This function runs `screenBoard` for each strategy of `only`, one after the other, and gives the time of each one to `note`.
+ * Each strategy makes the routes of `corners` again for its measures, so the counts of the tests are larger than those of one call. The near lines are the same.
+ * A stop ends the list. The strategy of the stop gets `stopped`, so the log names the strategy that needs more time.
+ */
+export function screenEach(input: LayoutInput, steps: readonly ScreenStep[], optIn: boolean, only: readonly StrategyKey[], note: (time: StrategyTime) => void): string[] {
+  return only.flatMap((strategy) => {
+    const start = performance.now();
+    let stopped = true;
+    try {
+      const errors = screenBoard(input, steps, optIn, [strategy]);
+      stopped = false;
+      return errors;
+    } catch (e) {
+      stopped = e instanceof DumpStopped;
+      throw e;
+    } finally {
+      note({ strategy, seconds: (performance.now() - start) / 1000, stopped });
+    }
+  });
+}
+
+/** This function gives the Markdown table of the times, longest first. A strategy on more than one board has the sum of its times. */
+export function timesText(times: readonly StrategyTime[], planned: number): string {
+  const sums = new Map<StrategyKey, { seconds: number; stopped: boolean }>();
+  for (const t of times) {
+    const row = sums.get(t.strategy) ?? { seconds: 0, stopped: false };
+    sums.set(t.strategy, { seconds: row.seconds + t.seconds, stopped: row.stopped || t.stopped });
+  }
+  const rows = [...sums].sort(([, a], [, b]) => b.seconds - a.seconds).map(([key, t]) => `| ${key} | ${t.seconds.toFixed(1)}${t.stopped ? ", stopped" : ""} |`);
+  return [`${sums.size} of ${planned} strategies ran.`, "", "| strategy | seconds |", "|---|---:|", ...rows, ""].join("\n");
 }
 
 /**
@@ -519,6 +622,13 @@ if (main) {
   if (out === undefined) throw new Error("--out needs the file of the lines.");
   const steps = (list("--steps") ?? set.steps) as ScreenStep[];
   for (const step of steps) if (!SCREEN_STEPS.includes(step)) throw new Error(`There is no step "${step}". The steps are ${SCREEN_STEPS.join(", ")}.`);
+  const optIn = set.optIn && !args.includes("--no-opt-in");
+  const cell = opt("--cell") === undefined ? undefined : readCell(opt("--cell")!);
+  const named = list("--strategies") as StrategyKey[] | undefined;
+  if (cell !== undefined && named !== undefined) throw new Error("--cell and --strategies are two ways to name the strategies. Give one of them.");
+  const known = strategyKeys(steps, optIn);
+  const only = cell === undefined ? named : dumpCells(known, dumpCosts(set.id), cell.count)[cell.index]!;
+  for (const key of only ?? []) if (!known.includes(key)) throw new Error(`There is no strategy "${key}" in the steps ${steps.join(", ")}. The strategies are ${known.join(", ")}.`);
   const families = list("--families");
   const maxLines = Number(opt("--max-lines") ?? MAX_LINES);
   if (!Number.isInteger(maxLines) || maxLines < 0) throw new Error(`--max-lines needs an integer of 0 or more, not "${opt("--max-lines")}".`);
@@ -533,10 +643,16 @@ if (main) {
   const start = Date.now();
   let done = 0;
   const totals: Record<string, unknown>[] = [];
+  const times: StrategyTime[] = [];
+  const note = (time: StrategyTime): void => {
+    times.push(time);
+    process.stderr.write(`${time.strategy}: ${time.seconds.toFixed(1)} s${time.stopped ? ", stopped" : ""}\n`);
+  };
+  if (only !== undefined) process.stderr.write(`${only.length} of ${known.length} strategies: ${only.join(", ")}\n`);
   try {
     done = dumpBoards(
       inputs,
-      (input) => screenBoard(input, steps, set.optIn && !args.includes("--no-opt-in")),
+      (input) => (only === undefined ? screenBoard(input, steps, optIn) : screenEach(input, steps, optIn, only, note)),
       (lines) => {
         totals.push(lines[lines.length - 1]!);
         const text = lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
@@ -550,7 +666,7 @@ if (main) {
   }
   console.log(`${done} of ${inputs.length} boards of ${set.id}, steps ${steps.join(", ")}, in ${((Date.now() - start) / 1000).toFixed(1)} s: ${file}`);
   const summary = opt("--summary");
-  if (summary !== undefined) writeFileSync(resolve(summary), summaryText(set.id, totals, inputs.length, (Date.now() - start) / 1000));
+  if (summary !== undefined) writeFileSync(resolve(summary), summaryText(set.id, totals, inputs.length, (Date.now() - start) / 1000) + (only === undefined ? "" : `\n${timesText(times, only.length)}`));
   // A dump that stopped at its deadline is not complete, so the script fails. Its file keeps the boards that it dumped.
   if (done < inputs.length) {
     const partial = totals.length > done ? ` The file has the lines of ${inputs[done]!.id} up to the stop, with "stopped": true in its total line.` : "";

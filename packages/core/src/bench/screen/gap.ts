@@ -1,3 +1,4 @@
+import { bootstrapMedian as homeBootstrapMedian } from "@mark1russell7/rigor-statistics";
 import { polylineLength } from "../../geom.ts";
 import { follow } from "../../highways/follow.ts";
 import { sharedWaysAll } from "../../highways/shared-ways-all/index.ts";
@@ -8,7 +9,7 @@ import { asRouter, getStrategy } from "../../strategies/model.ts";
 import { inkSaved } from "../measures/bundles.ts";
 import { quantile } from "../measures/stats.ts";
 import { exactStretch } from "../exact/index.ts";
-import { mulberry32, RECORD_EPS } from "./hash.ts";
+import { RECORD_EPS } from "./hash.ts";
 
 /** The rule of the exact model: `collection` lets only the edges of one collection share a link, and `all` lets each edge share a link. */
 export type GapRule = "collection" | "all";
@@ -153,17 +154,8 @@ export interface BootstrapMedian {
  */
 export function bootstrapMedian(values: readonly number[], o: { readonly runs?: number; readonly level?: number; readonly seed?: number } = {}): BootstrapMedian {
   if (values.length === 0) return { median: Number.NaN, lo: Number.NaN, hi: Number.NaN };
-  const runs = o.runs ?? GAP_BOOTSTRAP.runs;
-  const level = o.level ?? GAP_BOOTSTRAP.level;
-  const r = mulberry32(o.seed ?? GAP_BOOTSTRAP.seed);
-  const medians: number[] = [];
-  const sample = new Array<number>(values.length);
-  for (let i = 0; i < runs; i++) {
-    for (let j = 0; j < values.length; j++) sample[j] = values[Math.floor(r() * values.length)]!;
-    medians.push(quantile(sample, 0.5));
-  }
-  const tail = (1 - level) / 2;
-  return { median: quantile(values, 0.5), lo: quantile(medians, tail), hi: quantile(medians, 1 - tail) };
+  const { estimate, low, high } = homeBootstrapMedian(values, { runs: o.runs ?? GAP_BOOTSTRAP.runs, level: o.level ?? GAP_BOOTSTRAP.level, seed: o.seed ?? GAP_BOOTSTRAP.seed });
+  return { median: estimate, lo: low, hi: high };
 }
 
 /** The gap closed of one strategy and one view over the inputs of a screen. */

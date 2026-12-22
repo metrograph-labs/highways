@@ -1,7 +1,8 @@
 // The runs behind the claims of `strategyCatalog`: each strategy on two small inputs of its step, at its defaults.
 // Run from `packages/core`: `node scripts/strategy-catalog.ts` gives one JSON line `{ "<key>": "<hash>" }`. Two processes with the same line show the claim `deterministic`.
 import { createHash } from "node:crypto";
-import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { CASES, packedGridBoard } from "../src/cases.ts";
 import { curveSpace } from "../src/curves/index.ts";
 import { FIXTURES, makeFixture } from "../src/fixtures.ts";
@@ -79,6 +80,6 @@ export function movesNodes(s: AnyStrategy): boolean | undefined {
   });
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   process.stdout.write(`${JSON.stringify(Object.fromEntries(CATALOG_STRATEGIES.map((s) => [keyOfStrategy(s), outputsHash(s)])))}\n`);
 }

@@ -1,4 +1,4 @@
-import type { Margin, Region, RunEnv } from "@mark1russell7/layout-contract";
+import { boundsOf, type Margin, type Region, type RunEnv } from "@mark1russell7/layout-contract";
 import type { Edge, Graph, Node, Port, Side } from "../../model.ts";
 import { documentHash, round3 } from "./hash.ts";
 
@@ -344,14 +344,7 @@ function shiftRegion(region: Region, dx: number, dy: number): Region {
  * This function gives the bounding box of a region: the smallest box that holds it.
  */
 export function regionBounds(region: Region): { x: number; y: number; w: number; h: number } {
-  if (region.kind === "rect") return { x: region.x, y: region.y, w: region.w, h: region.h };
-  if (region.kind === "circle") return { x: region.cx - region.r, y: region.cy - region.r, w: 2 * region.r, h: 2 * region.r };
-  if (region.kind === "ellipse") return { x: region.cx - region.rx, y: region.cy - region.ry, w: 2 * region.rx, h: 2 * region.ry };
-  const xs = region.points.map((p) => p[0]);
-  const ys = region.points.map((p) => p[1]);
-  const x = Math.min(...xs);
-  const y = Math.min(...ys);
-  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+  return boundsOf(region);
 }
 
 /**

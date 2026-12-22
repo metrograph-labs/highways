@@ -316,7 +316,7 @@ So each merge waits on these two checks, and they do not judge what they measure
 
 A green on `Search objective OK` or `Screen OK` is not a result. Do not count it as a pass on a measure, on a page or in a pull request.
 
-A green `Xplat OK` shows byte-equal routes on each of the 4 cells, for `corners`, `shared`, `shared-stretch` and `sections`, on 75 rows. It shows nothing on another router.
+A green `Xplat OK` shows byte-equal routes on each of the 4 cells, for `corners`, `shared`, `shared-stretch` and `sections`, on 75 rows. It shows nothing on another router. The [plan of the routers](docs/research/XPLAT.md#which-routers-can-join-the-check-the-plan-of-the-routers) tells which of the others can join, and at what job time.
 
 The cells read two lines of V8, 13.6 and 14.6. A new line reaches the check on the pull request that moves its pin of node.
 

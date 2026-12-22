@@ -341,3 +341,80 @@ The table gives the sums over the inputs of a local screen of 2026-12-22 on 2 se
 4. Not met. The gain test fails on `B5`, because the median ratio is 1.000. Length and bends tie.
 5. Met. The median time ratio of `sifting` against `shared` is 0.90 on `screen-v1`.
 6. Not met. On the board of 1000 boxes, `sifting` takes 538.82 s against 21.19 s for `shared`: 25.4 times. The two runs used different machines.
+
+## Which routers can join the check (the plan of the routers)
+
+The check `Xplat` holds 4 of the 20 routers. This section finds which of the other 16 can join, and at what job time.
+
+- The script `packages/core/scripts/xplat-plan.ts` examines each router on one engine. It has 4 probes: two other stable sorts, a moved last bit of each Math function, a clock that jumps and a second route.
+- An equal result on one engine is not a proof for another engine. The probe selects the routers, and the workflow gives the proof.
+
+### The predictions of the plan
+
+These predictions were written on 2026-12-22, before the first run of the probe.
+
+1. No router reads a clock with its default options, and `search` does not read one (0.9).
+2. Each router of the registry gives the same exact result with the two other sorts (0.6, risky).
+3. One or more of the 11 opt-in routers fail the probe of the sort (0.5, risky).
+4. One unit in the last place changes a decision of 5 or more of the 20 routers (0.5, risky).
+5. The routers that can join add 10 minutes or less to each cell for the 24 inputs (0.6, risky).
+
+### The result of the probes
+
+The probes ran on 2026-12-22 with Node.js 26.15.0. "Time" is the sum of one route of each input. "Last bit" counts the inputs where one unit in the last place changes the hash of the routes.
+
+| Router | Inputs | Time, s | Sort | Second route | Clock | Last bit | Plan |
+|---|---:|---:|---|---|---|---:|---|
+| `straight` | 24 | 0.4 | equal | equal | no read | 0 | joins on 24 inputs |
+| `plugs` | 24 | 1.8 | equal | equal | no read | 22 | joins on 24 inputs |
+| `corners` | 24 | 25.5 | equal | equal | no read | 0 | in the check |
+| `corners-smooth` | 24 | 38.5 | equal | equal | no read | 0 | joins on 24 inputs |
+| `trunks` | 24 | 32.0 | equal | equal | no read | 11 | joins on 24 inputs |
+| `shared` | 24 | 43.6 | equal | equal | no read | 24 | in the check |
+| `shared-all` | 24 | 44.8 | equal | equal | no read | 24 | joins on 24 inputs |
+| `sections` | 24 | 50.1 | equal | equal | no read | 16 | in the check on 3 inputs, joins on the other 21 |
+| `sections-tree` | 24 | 40.4 | equal | equal | no read | 24 | joins on 24 inputs |
+| `shared-stretch` | 3 | 7.9 | equal | equal | no read | 3 | in the check |
+| `portfolio` | 24 | 43.8 | equal | equal | 4 reads, no effect | 24 | joins on 3 inputs |
+| `nudge` | 3 | 6.5 | equal | equal | no read | 0 | joins on 3 inputs |
+| `tight` | 3 | 8.0 | equal | equal | no read | 3 | joins on 3 inputs |
+| `canals` | 3 | 11.3 | equal | equal | no read | 3 | joins on 3 inputs |
+| `reroute` | 3 | 13.5 | equal | equal | no read | 3 | joins on 3 inputs |
+| `springs` | 3 | 19.1 | equal | equal | no read | 0 | joins on 3 inputs |
+| `attraction` | 3 | 22.3 | equal | equal | no read | 3 | joins on 3 inputs |
+| `adam` | 1 | 14.8 | equal | equal | no read | 1 | joins on 3 inputs, after the others |
+| `repel` | small boards | 91.1 for one input | equal | equal | no read | 0 of 3 | cannot join on the 24 inputs |
+| `annealing` | small boards | 118.8 for one input | equal | equal | no read | 0 of 3 | cannot join on the 24 inputs |
+
+- The probes of `repel` and `annealing` used 3 boards of 15 edges. The time is one route of `01-rows-freeAspect-polygon-s3`, with 1500 edges.
+- No router has a compare function that depends on the sort of the engine. No router gives another result on a second route.
+- The last bit is a risk and not a fault. `shared` has it on each of the 24 inputs, and its routes are equal in the 4 cells of the workflow. A new line of V8 with other Math results can change these routers first.
+
+### The routers that cannot join
+
+- `repel` and `annealing` cannot join on the 24 inputs, because of the time. Three inputs add approximately 22 minutes and 28 minutes to each cell. They can join on boards of 15 edges, where a route takes less than 0.1 s.
+- `portfolio` with the option `budgetMs` cannot join. The clock then selects the members that run, so two machines can give different routes. The default has no budget. Its 4 reads give only the times of the members, and a clock that jumps one hour at each read changes nothing.
+- `search` is a highway and not a router, so the check has no row for it. It can give equal bytes, because its option `work` counts steps and reads no clock. The test `xplat-plan.test.ts` holds this for a cut search.
+
+### The job time and the sequence
+
+One second of a local route is at most 4.8 seconds of the step `trace`. A runner takes at most 1.4 times the local time, and the step takes 3.4 times the time of one route. The two factors come from run 50967801859.
+
+| Step | Routers | Added rows | Added time for each cell |
+|---|---|---:|---:|
+| 1 | The 6 other routers of the registry on 24 inputs, and `sections` on the other 21 | 165 | 16 min |
+| 2 | `portfolio`, `nudge`, `tight`, `canals`, `reroute`, `springs` and `attraction` on 3 inputs | 21 | 7 min |
+| 3 | `adam` on 3 inputs | 3 | 4 min |
+| 4 | `repel` and `annealing` on 3 boards of 15 edges | 6 | less than 1 min |
+
+- The step `trace` takes at most 11 minutes today, and the limit of a cell is 90 minutes. With the 4 steps, it takes approximately 39 minutes.
+- Each step changes the list of routers in `xplat.yml` and the count of rows of the verdict, which is 75. The job `near` starts the same list, and this estimate does not include it.
+- Step 1 goes first. Its routers are the registry, so a user gets them without an option.
+
+### The score of the plan
+
+1. Not met. `portfolio` reads a clock 4 times for each route, and the reads decide nothing. `search` reads no clock.
+2. Met. Each of the 9 routers of the registry gives the same exact result with the two other sorts, on 24 inputs.
+3. Not met. No opt-in router fails the probe of the sort.
+4. Met. One unit in the last place changes the hash of 13 of the 20 routers. A coordinate at the edge of a grid step also changes a hash, so the count of the decisions is 13 at most.
+5. Not met. The routers that can join on the 24 inputs add 16 minutes to each cell.

@@ -48,14 +48,14 @@ export const CHUNK = 1000;
 type MathFn = (...values: number[]) => number;
 
 /** The hashes of the joint bench for one router of an input. */
-interface JointRoute {
+export interface JointRoute {
   readonly router: string;
   readonly here?: { readonly route?: string; readonly cornersRoute?: string };
   readonly win32Node24?: { readonly route?: string };
 }
 
 /** One input file of the joint bench. */
-interface XplatInput {
+export interface XplatInput {
   readonly name: string;
   readonly manifestId: string;
   readonly routes: readonly JointRoute[];
@@ -221,7 +221,7 @@ function sortProbe(): Record<string, { readonly pairs: string; readonly cycle: s
 }
 
 /** This function gives the input files under the folders: each `.json` or `.json.gz` file, one for each name. */
-function inputFiles(dirs: readonly string[]): Map<string, string> {
+export function inputFiles(dirs: readonly string[]): Map<string, string> {
   const byName = new Map<string, string>();
   const visit = (path: string): void => {
     if (statSync(path).isDirectory()) {
@@ -240,7 +240,7 @@ function inputFiles(dirs: readonly string[]): Map<string, string> {
 }
 
 /** This function reads one input file, or gives nothing when the file has no graph. */
-function readInput(name: string, path: string): XplatInput | undefined {
+export function readInput(name: string, path: string): XplatInput | undefined {
   const bytes = readFileSync(path);
   const text = (path.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("utf8");
   const doc = JSON.parse(text) as Partial<XplatInput>;
@@ -251,8 +251,13 @@ function readInput(name: string, path: string): XplatInput | undefined {
 /** The opt-in routers that `--extra` can add. They are not in the registry `STRATEGIES`. */
 const OPT_IN = Object.fromEntries(OPT_IN_STRATEGIES.map((s) => [s.name, s])) as unknown as Readonly<Record<string, Strategy<"router", object>>>;
 
+/** This function gives the names of all routers: the registry first, then the opt-in routers. */
+export function routerNames(): string[] {
+  return [...Object.keys(routerStrategies), ...Object.keys(OPT_IN)];
+}
+
 /** This function gives the router of a name, as the joint runner of layout-contract gives it. */
-function routerOf(name: string): (graph: Graph) => Result {
+export function routerOf(name: string): (graph: Graph) => Result {
   const s = (routerStrategies as unknown as Readonly<Record<string, Strategy<"router", object>>>)[name] ?? OPT_IN[name];
   if (s === undefined) throw new RangeError(`There is no router "${name}".`);
   const router = asRouter(s);

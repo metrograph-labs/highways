@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { loadIdeas, type Idea } from "../../../scripts/ideas.ts";
 import { builders, strategyIdeas } from "../../../scripts/strategy-ideas.ts";
 import { STEPS, STRATEGIES, listStrategies } from "../../strategies/index.ts";
-import { type QueueRow, bootstrap, buildQueue, committedQueue, ENABLERS, gainOf, loadSnapshots, loadTaken, measuredGain, OPEN_STAGES, openIdeas, openTargets, queueText, readQueue, refillText, spearman, unblocked, type QueueSnapshot, WEEK_SLOTS } from "../../../scripts/queue.ts";
+import { spearman } from "@mark1russell7/rigor-statistics";
+import { type QueueRow, bootstrap, buildQueue, committedQueue, ENABLERS, gainOf, loadSnapshots, loadTaken, measuredGain, OPEN_STAGES, openIdeas, openTargets, queueText, readQueue, refillText, unblocked, type QueueSnapshot, WEEK_SLOTS } from "../../../scripts/queue.ts";
 
 const ideas = loadIdeas();
 const old = committedQueue();
