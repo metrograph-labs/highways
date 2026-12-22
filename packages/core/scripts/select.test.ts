@@ -23,9 +23,9 @@ import {
   withinBudget,
   type SelectBoard,
 } from "./select-rows.ts";
-import { readRecord, REPORT_PATH, selectReport, type SelectReport } from "./select.ts";
+import { loadSelectRecord, REPORT_PATH, selectReport, type SelectReport } from "./select.ts";
 
-const record = readRecord();
+const record = loadSelectRecord();
 const saved = JSON.parse(readFileSync(REPORT_PATH, "utf8")) as SelectReport;
 
 /** This function gives a made-up board with one feature value, which is the node count, and the runs of the members. */

@@ -17,7 +17,7 @@ export const RECORD_PATH = fileURLToPath(new URL("./data/select/record.json.gz",
 export const REPORT_PATH = fileURLToPath(new URL("../../../docs/research/select/report.json", import.meta.url));
 
 /** This function reads the record. */
-export const readRecord = (path: string = RECORD_PATH): SelectRecord => JSON.parse(gunzipSync(readFileSync(path)).toString("utf8")) as SelectRecord;
+export const loadSelectRecord = (path: string = RECORD_PATH): SelectRecord => JSON.parse(gunzipSync(readFileSync(path)).toString("utf8")) as SelectRecord;
 
 /** The tables of the study. */
 export interface SelectReport {
@@ -86,7 +86,7 @@ if (import.meta.main) {
     writeFileSync(RECORD_PATH, gzipSync(JSON.stringify(record), { level: 9 }));
     console.log(`Wrote ${boards.length} boards.`);
   } else if (command === "report") {
-    const report = selectReport(readRecord());
+    const report = selectReport(loadSelectRecord());
     mkdirSync(dirname(REPORT_PATH), { recursive: true });
     writeFileSync(REPORT_PATH, `${JSON.stringify(report, null, 1)}\n`);
     process.stdout.write(reportMarkdown(report));
