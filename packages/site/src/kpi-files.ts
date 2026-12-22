@@ -7,7 +7,7 @@ import { demoComplete, pageCoverage } from "./demo-data.ts";
 import { SWEEP_DIR, type KpiFacts, type SweepFile } from "./kpi.ts";
 import { coverageView } from "./results-data.ts";
 import { RESULT_FILES, snapshotFiles } from "./results-files.ts";
-import { fullCorpusSets, operatorsByStep, screenedStrategies, SPACE_SIZE_FILE, spaceSizeOf, type SpaceFacts } from "./space-kpi.ts";
+import { distinctVariantsOf, fullCorpusSets, GRAMMAR_SCREEN_FILE, grammarScreenOf, operatorsByStep, screenedStrategies, SPACE_SIZE_FILE, spaceSizeOf, VARIANTS_FILE, type SpaceFacts } from "./space-kpi.ts";
 
 /**
  * This function reads the facts of the measures from the repository.
@@ -48,12 +48,17 @@ export function spaceFacts(root: string): SpaceFacts {
       .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as unknown);
   });
   const full = fullCorpusSets(Object.values(SCREEN_SETS), HIGHWAYS_FAMILIES);
-  const grammar = existsSync(join(root, SPACE_SIZE_FILE)) ? spaceSizeOf(JSON.parse(readFileSync(join(root, SPACE_SIZE_FILE), "utf8"))) : undefined;
+  const json = (file: string): unknown => (existsSync(join(root, file)) ? JSON.parse(readFileSync(join(root, file), "utf8")) : undefined);
+  const grammar = spaceSizeOf(json(SPACE_SIZE_FILE));
+  const variants = distinctVariantsOf(json(VARIANTS_FILE));
+  const grammarScreen = grammarScreenOf(json(GRAMMAR_SCREEN_FILE));
   // The value of the record of the coverage is the fitted cells divided by the cells.
   const coverage = JSON.parse(readFileSync(join(root, RESULT_FILES.coverage), "utf8")) as { readonly value?: number };
   return {
     operators: operatorsByStep(BUILT_IN_STRATEGIES),
     ...(grammar === undefined ? {} : { grammar }),
+    ...(variants === undefined ? {} : { variants }),
+    ...(grammarScreen === undefined ? {} : { grammarScreen }),
     screened: screenedStrategies(snapshots).length,
     measuredFull: screenedStrategies(snapshots, full).length,
     inputFamilies: HIGHWAYS_FAMILIES.length,

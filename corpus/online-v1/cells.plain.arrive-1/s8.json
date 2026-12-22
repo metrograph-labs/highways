@@ -1,0 +1,41 @@
+{
+  "base": "online-v1/cells.plain.arrive-0/s8",
+  "boxes": [
+    {"h": 36, "id": "b56", "w": 60, "x": 1081, "y": 369},
+    {"h": 44, "id": "b49", "w": 44, "x": 34, "y": 429},
+    {"h": 40, "id": "b5", "w": 52, "x": 792, "y": 83},
+    {"h": 44, "id": "b3", "w": 48, "x": 685, "y": 73},
+    {"h": 44, "id": "b43", "w": 72, "x": 199, "y": 302},
+    {"h": 36, "id": "b52", "w": 72, "x": 10, "y": 356},
+    {"h": 40, "id": "b61", "w": 64, "x": 1267, "y": 307},
+    {"h": 36, "id": "b63", "w": 60, "x": 101, "y": 85},
+    {"h": 40, "id": "b31", "w": 72, "x": 307, "y": 660},
+    {"h": 32, "id": "b16", "w": 52, "x": 1078, "y": 599},
+    {"h": 40, "id": "b35", "w": 40, "x": 680, "y": 591},
+    {"h": 28, "id": "b1", "w": 68, "x": 1159, "y": 320},
+    {"h": 40, "id": "b25", "w": 64, "x": 967, "y": 148},
+    {"h": 24, "id": "b45", "w": 44, "x": 317, "y": 152},
+    {"h": 40, "id": "b17", "w": 44, "x": 991, "y": 435},
+    {"h": 28, "id": "b32", "w": 56, "x": 203, "y": 140}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeAspect", "count": "10", "edgeDensity": "medium", "edgeShape": "clustered", "groups": "none", "itemShape": "rect", "mode": "online", "obstacles": "none", "ports": "free", "sizes": "uniform"},
+  "change": "add",
+  "edges": [
+    {"data": {"collection": "events"}, "id": "e15", "source": "b49", "target": "b43"},
+    {"data": {"collection": "events"}, "id": "e16", "source": "b3", "target": "b61"},
+    {"data": {"collection": "orders"}, "id": "e89", "source": "b5", "target": "b63"},
+    {"data": {"collection": "orders"}, "id": "e59", "source": "b63", "target": "b16"},
+    {"data": {"collection": "events"}, "id": "e35", "source": "b1", "target": "b56"},
+    {"data": {"collection": "orders"}, "id": "e11", "source": "b45", "target": "b63"},
+    {"data": {"collection": "users"}, "id": "e49", "source": "b61", "target": "b17"}
+  ],
+  "family": "cells.plain.arrive-1",
+  "generator": {"name": "arrival", "params": {"base": {"name": "family.cells", "params": {}, "version": 1}, "eighths": 2}, "seed": 8119, "version": 1},
+  "hash": "e37478ff3e1439f5",
+  "id": "online-v1/cells.plain.arrive-1/s8",
+  "schema": "layout-input/1",
+  "seed": 8,
+  "set": "online-v1",
+  "source": "made-up",
+  "step": 1
+}

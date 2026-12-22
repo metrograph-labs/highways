@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { graphInput, inputGraph } from "../bench/screen/forms.ts";
 import { boxesOverlap, measureRouteFaults } from "../bench/links.ts";
 import { cornersRouter } from "../routers/corners.ts";
-import { CELL_FAMILIES, CELL_OBSTACLES, CELLS, cellsCell, createFamilyRegistry, HIGHWAYS_FAMILIES, type HighwaysBoard } from "./index.ts";
+import { CELL_COUNTS, CELL_FAMILIES, CELL_OBSTACLES, CELL_SIZES, CELLS, cellsCell, createFamilyRegistry, HIGHWAYS_FAMILIES, type HighwaysBoard } from "./index.ts";
 
 const reg = createFamilyRegistry(CELL_FAMILIES);
 const SEEDS = [0, 1, 2, 47, 1056];
@@ -108,9 +108,47 @@ describe("the family cells", () => {
         const input = graphInput(b.graph, { id: "t/cells/s3", set: "t", family: "cells", seed: 3, generator: b.generator, cell }, b.obstacles);
         expect(inputGraph(input), `${d.name} ${v}`).toEqual(b.graph);
         expect((input.obstacles ?? []).length).toBe(b.obstacles?.length ?? 0);
-        expect(input.boxes).toHaveLength(64);
+        expect(input.boxes).toHaveLength(d.name === "count" ? { "1": 1, "10": 10, "100": 64, "1k": 1000, "10k": 10_000 }[v]! : 64);
         expect(itemShapeOf(input as Parameters<typeof itemShapeOf>[0])).toBe(cell.itemShape);
         expect(cell[d.name as "groups"]).toBe(v);
+        expect(cell.edgeShape !== undefined, `${d.name} ${v}`).toBe(b.graph.edges.length > 0);
+      }
+  });
+
+  it("keeps the slot of each box and the ends of the edges under each value of the sizes, and draws the sizes that the value names", () => {
+    const areas = (dims: Readonly<Record<string, string>>): number[] => SEEDS.flatMap((s) => board(s, dims).graph.nodes.map((n) => n.box.w * n.box.h)).sort((a, b) => a - b);
+    for (const seed of SEEDS) {
+      const plain = board(seed);
+      const slot = (b: HighwaysBoard) => b.graph.nodes.map((n) => [Math.floor((n.box.x % 480) / 96), Math.floor(n.box.x / 480), Math.floor((n.box.y % 288) / 64), Math.floor(n.box.y / 288)]);
+      for (const sizes of CELL_SIZES) {
+        const b = board(seed, { sizes });
+        expect(ends(b), sizes).toEqual(ends(plain));
+        expect(slot(b), sizes).toEqual(slot(plain));
+      }
+      expect(new Set(board(seed, { sizes: "identical" }).graph.nodes.map((n) => `${n.box.w} ${n.box.h}`)).size).toBe(1);
+      const near = board(seed, { sizes: "nearIdentical" }).graph.nodes.map((n) => n.box);
+      expect(new Set(near.map((b) => `${b.w} ${b.h}`)).size).toBeGreaterThan(4);
+      for (const b of near) expect(Math.max(Math.abs(b.w / 56 - 1), Math.abs(b.h / 36 - 1))).toBeLessThan(0.04);
+      for (const { box } of board(seed, { sizes: "extremeAspect" }).graph.nodes) expect(Math.max(box.w / box.h, box.h / box.w)).toBeGreaterThan(4);
+    }
+    // The heavy tail: the largest tenth of the boxes has more than a third of the area. The uniform sizes give it less than a fifth.
+    const top = (a: readonly number[]): number => a.slice(-Math.floor(a.length / 10)).reduce((s, x) => s + x, 0) / a.reduce((s, x) => s + x, 0);
+    expect(top(areas({ sizes: "heavyTail" }))).toBeGreaterThan(1 / 3);
+    expect(top(areas({}))).toBeLessThan(1 / 5);
+    // Two kinds: no box has an area between the small kind and the large kind.
+    const two = areas({ sizes: "bimodal" });
+    expect(two.filter((a) => a > 28 * 20 && a < 76 * 48)).toEqual([]);
+    expect(two.filter((a) => a >= 76 * 48).length / two.length).toBeCloseTo(0.25, 1);
+  });
+
+  it("gives the count of boxes that the value names, with a free block and no box on another box, also with obstacles", () => {
+    for (const count of CELL_COUNTS)
+      for (const obstacles of count === "10k" ? ["none"] : CELL_OBSTACLES) {
+        const b = board(1, { count, obstacles });
+        const boxes = b.graph.nodes.map((n) => n.box).sort((p, q) => p.x - q.x);
+        expect(b.graph.edges).toHaveLength(count === "1" ? 0 : 1.5 * boxesOf(b).length);
+        // A sweep from left to right: two boxes can overlap only when their x ranges do.
+        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length && boxes[j]!.x < boxes[i]!.x + boxes[i]!.w; j++) expect(boxesOverlap(boxes[i]!, boxes[j]!), `${count} ${obstacles}`).toBe(false);
       }
   });
 

@@ -33,7 +33,7 @@ The record was written again on 2026-12-22, with 9 more boards from the families
   - `oracle` is the best member of the board itself. It is a bound.
 - **The same choice.** Each arm uses the same greedy choice. Only the train boards of the choice differ.
 - **The features.** There are 17 features, and all of them come from the input: 9 from the strategy `choice` and 8 new ones. The new ones measure the edge keys, the density, the clustering, the grid and the hub. The name of the family is not a feature.
-- **The boards.** The 150 boards of `screen-v3` are the known boards. The unseen boards are 3 boards of each of the 16 families that are in no screen set.
+- **The boards.** The 150 boards of `screen-v3` are the known boards. The unseen boards are 3 boards of each of the 16 families that were in no screen set at the time of this run.
 - **The splits.**
   - `held-out` trains on the members 0 to 6 of each known family, and tests on the members 7 to 9.
   - `family-out` trains on 14 known families, and tests on the family that is left. Each known family is the test family one time.

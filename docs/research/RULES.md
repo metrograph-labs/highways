@@ -931,6 +931,12 @@ Each trial counts the whole board with `drawnCrossings`, which is the count of `
 
 **A limit of a check of one route.** Route sums do not add up to the board count. A check of one route compares that route with the others, and a fall that two moved routes share enters the sum of each route. So a board can rise when no route is worse. The case is seed 5 of `hub-chain` on `points`. Routes 97 and 98 fall from 2 crossings with each other to 0. They rise by 1 and by 2 with fixed routes. Each route sets the fall against its own rise, so neither route is worse, and the board rises by 1. A second form is seed 2 of `hub-chain` on `points`. Route 95 rises by 1 with route 102, which stayed. Its way back crosses a third route, so the route is not worse and it stays. The record counts this form as the cause `chain`. Each later rule that reads route sums has this limit. So a guard reads the board count.
 
+The fifth slice makes the image loss a term, and it gives [RULE-049](#rule-049) a rule file. The selection `free-image` with the term `image` draws the routes and the boxes as one image. It reads the loss of [RULE-027](#rule-027) and its gradient at each free point. The field `image` of the rule holds the options of the image. So one file can hold a point back, turn its crossings and thin its ink. The solver draws the image one time for each step, and all points of the step read it.
+
+The file `IMAGE_RULES` is the preset `image`, and the file `TORQUE_RULES` is the preset `torque`. A torque reads only the legs near the crossing, so the term `angle` has the field `window`. The value 1 reads the two legs that cross, and a larger value also reads the legs next to them. Both files move points and use the guard `routes`.
+
+No screen has run for these two files, so RULE-049 stays `cataloged`. The screen module is `packages/core/scripts/screens/rules.ts`, and its predictions are in the module.
+
 ## Learned rules
 
 A learned method takes its rules from examples. This repository uses made-up data only. So each learned idea needs a corpus first: preference pairs from a panel, or the answers of an exact solver on small boards. A learned method stays deterministic only with frozen weights and no sampling at run time.

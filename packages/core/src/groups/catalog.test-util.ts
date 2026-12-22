@@ -20,15 +20,17 @@ export const boards: [string, Graph][] = [
 ];
 
 /** This function adds the tests that each grouping rule of the catalog has. */
-export function testGroupRule(name: "lines" | "foam" | "sorting"): void {
+export function testGroupRule(name: "lines" | "foam" | "sorting" | "vote" | "corridors"): void {
+  // The levels of a merge tree are cuts of the whole tree, so a group that does not split at a level gives one child.
+  const merged = name === "vote" || name === "corridors";
   describe(`the grouping rule ${name}`, () => {
     const rule = catalogOperators[name];
 
-    it("gives a valid tree on each board, and each split has 2 children or more", () => {
+    it("gives a valid tree on each board, and the same tree again", () => {
       for (const [board, graph] of boards) {
         const tree = rule.run(graph);
         expect(() => checkSections(tree, graph.nodes.length), board).not.toThrow();
-        for (const s of allSections(tree)) expect(s.children.length, board).not.toBe(1);
+        if (!merged) for (const s of allSections(tree)) expect(s.children.length, board).not.toBe(1);
         expect(rule.run(graph), board).toEqual(tree);
       }
     });

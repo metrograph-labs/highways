@@ -52,7 +52,10 @@ if (process.argv[1]?.endsWith("space-coverage.ts")) {
   if (process.argv.includes("--point")) {
     const core = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
     const trend = JSON.parse(readFileSync(TREND_FILE, "utf8")) as TrendPoint[];
-    const point: TrendPoint = { date: new Date().toISOString().slice(0, 10), core, cells: record.cells, fitted: record.fitted, value: record.value };
-    writeFileSync(TREND_FILE, json([...trend.filter((t) => t.date !== point.date), point]));
+    const date = new Date().toISOString().slice(0, 10);
+    // A second point of one day replaces the first one, and it keeps the reason of the first one.
+    const reason = trend.find((t) => t.date === date)?.reason;
+    const point: TrendPoint = { date, core, cells: record.cells, fitted: record.fitted, value: record.value, ...(reason === undefined ? {} : { reason }) };
+    writeFileSync(TREND_FILE, json([...trend.filter((t) => t.date !== date), point]));
   }
 }

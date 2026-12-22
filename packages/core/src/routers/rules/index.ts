@@ -4,7 +4,7 @@ import type { OptionSchema } from "../../strategies/options.ts";
 import { ADAM_DEFAULTS, ADAM_SCHEMA } from "../adam/index.ts";
 import { sharedRouter } from "../shared.ts";
 import { byCollection } from "../trunks.ts";
-import { RULE_PRESETS, type RuleGuard, type RuleSet, type RuleVariable } from "./language.ts";
+import { RULE_PRESETS, type RuleGuard, type RulePreset, type RuleSet, type RuleVariable } from "./language.ts";
 import { solveRules, type SolverOptions } from "./solver.ts";
 
 export * from "./language.ts";
@@ -15,12 +15,12 @@ export { freeVariables, sendBack, solveRules, type SolverOptions, type SolverOut
 /** The options of the router `rules` (RULE-036: a rule language that compiles to energy). */
 export interface RulesOptions extends Omit<SolverOptions, "report"> {
   /** The rule file. The default is `elastic`. */
-  readonly preset: keyof typeof RULE_PRESETS;
+  readonly preset: RulePreset;
   /** The method. The default is `adam`. */
   readonly descent: "adam" | "gradient";
-  /** What a preset moves. A rule file of the option `rules` names its own variable. The default is `legs`. */
+  /** What a preset moves. A rule file that names its own variable keeps it: a file of the option `rules`, and the presets `torque` and `image`. The default is `legs`. */
   readonly variable: RuleVariable;
-  /** What a preset does when the crossings of the board rise. A rule file of the option `rules` names its own guard. The default is `board`. */
+  /** What a preset does when the crossings of the board rise. A rule file that names its own guard keeps it, as for `variable`. The default is `board`. */
   readonly guard: RuleGuard;
 }
 
@@ -30,10 +30,10 @@ export const RULES_DEFAULTS: Readonly<RulesOptions> = Object.freeze({ ...ADAM_DE
 /** The declarations of the options of the router `rules` (RULE-036). */
 export const RULES_SCHEMA: OptionSchema<RulesOptions> = {
   ...ADAM_SCHEMA,
-  preset: { type: "enum", values: ["elastic", "repulsion", "adam", "energy"], default: "elastic", describe: "The rule file. A caller of `rulesRouter` gives its own file as data." },
+  preset: { type: "enum", values: ["elastic", "repulsion", "adam", "energy", "torque", "image"], default: "elastic", describe: "The rule file. A caller of `rulesRouter` gives its own file as data." },
   descent: { type: "enum", values: ["adam", "gradient"], default: "adam", describe: "The method: `adam` with a sample of legs, or `gradient` over all near legs." },
-  variable: { type: "enum", values: ["legs", "points"], default: "legs", describe: "What the solver moves: each free leg along its normal, or each free point in x and y." },
-  guard: { type: "enum", values: ["board", "routes"], default: "board", describe: "What happens when the crossings of the board rise: the first routes of the whole board come back, or one moved route at a time goes back." },
+  variable: { type: "enum", values: ["legs", "points"], default: "legs", describe: "What the solver moves: each free leg along its normal, or each free point in x and y. The presets `torque` and `image` always move points." },
+  guard: { type: "enum", values: ["board", "routes"], default: "board", describe: "What happens when the crossings of the board rise: the first routes of the whole board come back, or one moved route at a time goes back. The presets `torque` and `image` always use `routes`." },
 };
 
 /**
@@ -42,7 +42,7 @@ export const RULES_SCHEMA: OptionSchema<RulesOptions> = {
  */
 export function rulesRouter(options: Partial<RulesOptions> & { readonly name: string; readonly rules?: RuleSet; readonly rule?: GroupRule; readonly maxNodes?: number; readonly report?: SolverOptions["report"] }): Router {
   const o = { ...RULES_DEFAULTS, ...options };
-  const set = o.rules ?? { ...RULE_PRESETS[o.preset], variable: o.variable, guard: o.guard };
+  const set = o.rules ?? { ...RULE_PRESETS[o.preset], variable: RULE_PRESETS[o.preset].variable ?? o.variable, guard: RULE_PRESETS[o.preset].guard ?? o.guard };
   const base = sharedRouter({ name: o.name, ...(o.rule === undefined ? {} : { rule: o.rule }), ...(o.maxNodes === undefined ? {} : { maxNodes: o.maxNodes }) });
   return {
     name: o.name,

@@ -666,8 +666,8 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 
 ### Operators by key
 
-Nine strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
-They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has their first numbers.
+These 22 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has the first numbers of nine of them.
 
 - `plugs/golden` puts the plugs of a side on the places of the golden ratio. A new edge moves no old plug.
 - `plugs/spill` moves the plugs of a full side to the next side.
@@ -678,6 +678,19 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `levels/frontier` opens the most useful groups of each level, up to a budget of items.
 - `room/fill` gives the free growth to the lowest gaps first.
 - `room/remodel` grows the gaps with a high load and shrinks the gaps with a low load, inside a fixed area.
+- `plugs/diagonal` also puts plugs on the four corners of a box, for the edges near 45 degrees.
+- `group/vote` joins the neighbours that most of the other grouping rules join.
+- `group/corridors` joins the neighbours whose edges use the same parts of the board.
+- `levels/simplify` removes the small steps of the links of the far levels.
+- `levels/medoid` gives a link of a far level the most central route of its edges.
+- `room/rudy` spreads the wire of each link over its box, so it needs no route.
+- `room/desire` opens the gaps on the straight lines of the edges with a long detour.
+- `room/sandpile` moves the lanes of a full gap to the gaps next to it.
+- `room/prices` opens the gaps with the largest share of lanes that do not fit, until the area is spent.
+- `curve/schematic` draws a route with few directions and few legs.
+- `curve/pegs` pulls a rubber band around round pegs at the box corners.
+- `curve/rod` bends the route as an elastic rod does.
+- `curve/pick` tries four curves for each route and keeps the best one.
 
 ```ts
 import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";
@@ -1002,7 +1015,10 @@ The router `rules` is opt-in. It is not in `STRATEGIES`, so the default outputs 
 - `rulesRouter({ name, rules })` takes a rule file. `checkRules(file)` gives one text for each fault.
 - The preset `energy` holds the energy of RULE-019, with the term `angle` at each crossing. The option `descent: "gradient"` takes plain steps over all near legs, and no sample.
 - The term `angle` alone raises the crossing angle on 10 of the 15 families of `screen-v3`. Inside `energy`, the other terms outweigh it, and the angle rises on 4 families and falls on 1. The record is `scripts/data/rules/energy.json`.
-- The selections are `free`, `free-pairs`, `free-boxes` and `free-crossings`. The terms are `hold`, `spring`, `gap` and `angle`.
+- The selections are `free`, `free-pairs`, `free-boxes`, `free-crossings` and `free-image`. The terms are `hold`, `spring`, `gap`, `angle` and `image`.
+- The term `image` is the loss of the router `image` (RULE-027) as a term. The field `image` of its rule holds the options of the image.
+- The field `window` of a rule with the term `angle` tells how many legs on each side of a crossing the term reads.
+- The preset `torque` holds the crossing torque of RULE-049, and the preset `image` holds the image loss with a `hold`.
 - The field `variable` of a rule file tells what the solver moves. `legs` moves each free leg along its normal, and `points` moves each free point in x and y. The default is `legs`.
 - The field `guard` of a rule file tells what happens when the crossings of a board rise. `board` gives back the first routes of the whole board. `routes` sends back one moved route at a time, and each step costs one count of the board for each moved route. The default is `board`.
 - `freeVariables(graph, result, set, clearance)` gives the variables of a rule file on a result.

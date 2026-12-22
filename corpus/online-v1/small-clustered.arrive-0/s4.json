@@ -1,0 +1,33 @@
+{
+  "boxes": [
+    {"h": 19, "id": "n77", "w": 42, "x": 716, "y": -35},
+    {"h": 20, "id": "n74", "ports": [{"id": "out", "side": "left", "x": 0, "y": 6}], "w": 58, "x": 816, "y": -210},
+    {"h": 21, "id": "n0", "w": 49, "x": 481, "y": 568},
+    {"h": 21, "id": "n7", "ports": [{"id": "out", "side": "top", "x": 42, "y": 0}], "w": 58, "x": 980, "y": 851},
+    {"h": 25, "id": "n45", "w": 41, "x": 880, "y": 7},
+    {"h": 22, "id": "n99", "w": 43, "x": 245, "y": 80},
+    {"h": 22, "id": "n57", "w": 40, "x": 1182, "y": -56},
+    {"h": 20, "id": "n87", "ports": [{"id": "out", "side": "right", "x": 36, "y": 13}], "w": 36, "x": 858, "y": -361},
+    {"h": 22, "id": "n10", "w": 30, "x": 525, "y": 216},
+    {"h": 19, "id": "n24", "w": 47, "x": 677, "y": -364},
+    {"h": 18, "id": "n56", "w": 36, "x": 828, "y": 785},
+    {"h": 29, "id": "n46", "w": 58, "x": 1171, "y": 338},
+    {"h": 18, "id": "n84", "w": 47, "x": 413, "y": 872}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeAspect", "count": "10", "edgeDensity": "medium", "edgeShape": "clustered", "groups": "none", "mode": "online", "obstacles": "none", "ports": "fixed"},
+  "edges": [
+    {"data": {"collection": "scores"}, "id": "e167", "source": "n77", "target": "n45"},
+    {"data": {"collection": "modes"}, "id": "e137", "source": "n74", "sourcePort": "out", "target": "n99"},
+    {"data": {"collection": "speeds"}, "id": "e131", "source": "n57", "target": "n74"},
+    {"data": {"collection": "modes"}, "id": "e163", "source": "n45", "target": "n46"},
+    {"data": {"collection": "modes"}, "id": "e182", "source": "n57", "target": "n46"}
+  ],
+  "family": "small-clustered.arrive-0",
+  "generator": {"name": "arrival", "params": {"base": {"name": "fixture", "params": {"edgesPerNode": 2, "fixedPorts": 0.2, "kind": "clustered", "nodes": 100}, "version": 1}, "eighths": 1}, "seed": 4038, "version": 1},
+  "hash": "b91a7eb6286f1e86",
+  "id": "online-v1/small-clustered.arrive-0/s4",
+  "schema": "layout-input/1",
+  "seed": 4,
+  "set": "online-v1",
+  "source": "made-up"
+}

@@ -6,6 +6,7 @@ import { segmentsCross, type Box, type Point } from "../../geom.ts";
 import { Grid } from "../../grid.ts";
 import { outerGraph, type Graph, type Result, type Route } from "../../model.ts";
 import type { RuleSet } from "./language.ts";
+import { imageBounds, imageLoss, type ImageLossOptions } from "../image/loss.ts";
 import { compileRules, reachOf, type LegRef, type Sample, type TermContext, type Variable, type VariableView } from "./terms.ts";
 
 /** The options of the solver of a rule file. */
@@ -288,10 +289,23 @@ export function solveRules(input: Graph, result: Result, set: RuleSet, o: Readon
     }
     return list;
   };
-  const context: TermContext = { clearance: c, samples: gradient ? 0 : Math.max(1, Math.floor(o.samples)), random, all, pointOf, nearOf };
+  // The image covers the boxes and the first routes at each step, so the losses of two steps can be compared. The solver draws it only for a term `image`.
+  const boxes = set.rules.some((r) => r.term === "image") ? outerGraph(input).nodes.map((n) => n.box) : [];
+  const bounds = imageBounds(boxes, first);
+  const drawn = new Map<Partial<ImageLossOptions>, readonly Float64Array[]>();
+  const imageOf: TermContext["imageOf"] = (options) => {
+    let gradient = drawn.get(options);
+    if (gradient === undefined) {
+      gradient = imageLoss(boxes, first.map((pts, route) => pts.map((_, k) => pointOf(route, k))), options, bounds).gradient;
+      drawn.set(options, gradient);
+    }
+    return gradient;
+  };
+  const context: TermContext = { clearance: c, samples: gradient ? 0 : Math.max(1, Math.floor(o.samples)), random, all, pointOf, countOf: (route) => first[route]!.length, nearOf, imageOf };
   let b1 = 1;
   let b2 = 1;
   for (let t = 0; t < steps; t++) {
+    drawn.clear();
     b1 *= BETA1;
     b2 *= BETA2;
     const eta = (o.eta * c) / (1 + (9 * t) / Math.max(1, steps - 1));

@@ -2126,10 +2126,52 @@ The module `scripts/screens/catalog-operators.ts` starts the screen. Each value 
 
 No operator gets a verdict here. The sums come from one set of 14 boards, and no gain test ran. The idea records hold the stage `screened`.
 
+## Thirteen more operators from the catalog
+
+These ideas had a full rule in their records, and no code. The steps with the largest gaps came first: `room`, `curve`, `group`, `plugs` and `levels`.
+Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule. Its idea keeps the stage `cataloged` until the first screen in CI.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| EDA-018 | `room/rudy` | The wire of each link spreads evenly over the box of the link, and a gap needs the lanes of its peak or its mean | The demand of a gap is the peak or the mean along the gap, not an integral on a grid |
+| NAT-006 | `room/desire` | The straight lines of the edges with a long detour open the gaps that they cross, inside an area budget | None |
+| RULE-033 | `room/sandpile` | A place with more lanes than its limit topples, and its lanes go to the two places next to it | A place has two neighbours, the gaps next to it on its axis, not four |
+| EDA-051 | `room/prices` | The price of a gap is the share of its lanes that do not fit. The highest prices open first | The prices come from a new count of the lanes in each round, not from the router |
+| EDA-027 | `curve/schematic` | A dynamic program gives a path with few legs in 4, 6 or 8 directions | It sees one route at a time, so it does not keep the sides of the other routes |
+| EDA-024 | `curve/pegs` | A band goes tight around round pegs at the box corners, with arcs and tangents | The curve sees one route, so the lanes of a bundle have no concentric arcs |
+| RULE-007 | `curve/rod` | The bending energy of an elastic rod goes down, and a projection keeps the clearance | The energy is the sum of the squared second differences, with no term for the stretch |
+| WILD-044 | `curve/pick` | Each route tries four curves, and a score of three measures picks one | The score has C3, the variation of the curvature and C8. Each curve type keeps out of the boxes itself (C7) |
+| WILD-009 | `group/vote` | Four grouping rules vote on each pair of neighbours, and the pairs with the most votes merge first | The voters are four fixed rules, and each one has a weight |
+| WILD-007 | `group/corridors` | Two nodes are similar when their edges use the same cells of the board | The ways come from `levelLinks`, not from a full routing |
+| WILD-006 | `plugs/diagonal` | The edges near 45 degrees leave from a corner of the box | The plug sits on the corner, with no inset |
+| EDA-037 | `levels/simplify` | The links of the far levels lose the points below a tolerance that doubles with each level | Only the links of the levels lose points. The routes do not change |
+| WILD-012 | `levels/medoid` | A link takes the route with the least sum of the Fréchet distances to the other routes of its edges | It has no option for the route with the most shared length |
+
+The module `scripts/screens/catalog-operators.ts` holds the 13 predictions. They are from before the first run. The workflow `Screen` runs it for each step.
+
+### The first numbers of the thirteen
+
+The table comes from a short run on 6 boards of the families `tiny-uniform` and `small-clustered`. Each value is a median over the boards. It shows the direction only, and the screen in CI decides.
+
+| Operator | Measure | Baseline | Operator |
+|---|---|---:|---:|
+| `diagonal` | mean turn | 0.548 | 0.469 |
+| | crossings for each edge | 3.140 | 3.175 |
+| `vote` | share of the cut edges (G2) | 0.512 (`cut`) | 0.383 |
+| `corridors` | share of the cut edges (G2) | 0.512 (`cut`) | 0.379 |
+| `pegs` | bending (C3, median) | 20.8 (`arc`) | 22.3 |
+| `rod` | bending (C3, median) | 32.9 (`smooth`) | 39.1 |
+| `schematic` | bending (C3, median) | 20.8 (`arc`) | 90.0 |
+| `pick` | bending (C3, median) | 20.8 (`arc`) | 20.8 |
+
+- `rod` bends more than `smooth` here, against its prediction.
+- `rudy` does not hold the keep rule of its idea on 7 boards. Its ranks agree with the lanes of the routes at 0.17 to 0.70, and the rule asks 0.8.
+
 ### The ideas with no operator yet
 
 - WILD-019 (squeeze) is the room strategy `routes` with a spacing at the floor. A new part needs a field for the lane spacing on `Gap`.
-- WILD-009 (vote), WILD-003 (auction) and NAT-006 (desire) have a full rule in their records, and no code.
+- EDA-039, WILD-020 and WILD-021 give moves of the boxes, and the step `room` gives widths of gaps only.
+- WILD-041 and WILD-043 need a change of the ribbons in `highwayCurves`. WILD-010 needs the groups of the drawing before it.
 - The other records with the stage `cataloged` wait. `pnpm ideas` gives their count.
 
 ## Variants through the distinctness gate
@@ -2150,35 +2192,35 @@ A strategy gets no variant when its schema refuses the value.
 
 ### The counts on screen-v1
 
-The script `scripts/variants.ts` writes the record `scripts/data/variants/record.json`. The gate reads the hashes of the 14 boards of `screen-v1` for the 120 strategies with a key in these steps.
+The script `scripts/variants.ts` writes the record `scripts/data/variants/record.json`. The gate reads the hashes of the 14 boards of `screen-v1` for the 144 strategies with a key in these steps.
 
 | Step | Operators | Variants | Distinct | Duplicates | Same as an operator |
 |---|---:|---:|---:|---:|---:|
-| `group` | 7 | 42 | 15 | 0 | 27 |
-| `plugs` | 10 | 30 | 22 | 1 | 7 |
-| `router` | 23 | 118 | 47 | 4 | 67 |
-| `highway` | 67 | 269 | 114 | 4 | 151 |
-| `levels` | 5 | 16 | 1 | 0 | 15 |
-| `whole` | 8 | 32 | 11 | 0 | 21 |
-| All | 120 | 507 | 210 | 9 | 288 |
+| `group` | 13 | 78 | 31 | 2 | 45 |
+| `plugs` | 12 | 36 | 25 | 1 | 10 |
+| `router` | 28 | 140 | 57 | 4 | 79 |
+| `highway` | 74 | 304 | 132 | 6 | 166 |
+| `levels` | 7 | 22 | 4 | 0 | 18 |
+| `whole` | 10 | 40 | 12 | 1 | 27 |
+| All | 144 | 620 | 261 | 14 | 345 |
 
 | Kind | Variants | Distinct | Duplicates | Same as an operator |
 |---|---:|---:|---:|---:|
-| `metric` | 14 | 12 | 0 | 2 |
-| `neighbors` | 92 | 82 | 6 | 4 |
-| `edge-order` | 360 | 78 | 1 | 281 |
-| `repair` | 31 | 29 | 1 | 1 |
+| `metric` | 26 | 22 | 2 | 2 |
+| `neighbors` | 114 | 99 | 8 | 7 |
+| `edge-order` | 432 | 97 | 1 | 334 |
+| `repair` | 38 | 34 | 2 | 2 |
 | `cost-term` | 10 | 9 | 1 | 0 |
 
-- Most strategies do not read the order of the edges, so 281 of 360 variants of that kind change nothing. No grouping rule and no level rule reads it.
-- The plug rules read it most: 22 of their 30 variants are distinct.
+- Most strategies do not read the order of the edges, so 334 of 432 variants of that kind change nothing. Only `leiden` reads it in the step `group`, and only `medoid` in the step `levels`.
+- The plug rules read it most: 25 of their 36 variants are distinct.
 - A repair step changes something on 3 boards of 14 for the typical strategy. On the other boards it finds no break to correct, or no correction.
-- The count of near corners changes the output of each router and highway plan that has the option. The variants `k4` and `k16` give 78 of the 210 distinct ones.
+- The count of near corners changes the output of each router and highway plan that has the option. The variants `k4` and `k16` give 92 of the 261 distinct ones.
 
 ### The limits of the count
 
 - Distinct means different. It does not mean better, and no screen or gain test of the variants ran.
-- One board of 14 is enough. Eight distinct variants differ from their own operator on one board only.
+- One board of 14 is enough. Eleven distinct variants differ from their own operator on one board only.
 - The gate compares a hash of rounded values. A small move of one route is a new output.
 - The steps `curve` and `room` have no transform.
 

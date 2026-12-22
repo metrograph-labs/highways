@@ -17,29 +17,29 @@
   "screen-v1/packed-grid/s2"
  ],
  "total": {
-  "variants": 599,
-  "distinct": 252,
+  "variants": 620,
+  "distinct": 261,
   "duplicates": 14,
-  "same": 333,
+  "same": 345,
   "noRead": 0
  },
  "steps": [
   {
    "step": "group",
-   "operators": 11,
-   "variants": 66,
-   "distinct": 25,
+   "operators": 13,
+   "variants": 78,
+   "distinct": 31,
    "duplicates": 2,
-   "same": 39,
+   "same": 45,
    "noRead": 0
   },
   {
    "step": "plugs",
-   "operators": 11,
-   "variants": 33,
+   "operators": 12,
+   "variants": 36,
    "distinct": 25,
    "duplicates": 1,
-   "same": 7,
+   "same": 10,
    "noRead": 0
   },
   {
@@ -62,11 +62,11 @@
   },
   {
    "step": "levels",
-   "operators": 5,
-   "variants": 16,
-   "distinct": 1,
+   "operators": 7,
+   "variants": 22,
+   "distinct": 4,
    "duplicates": 0,
-   "same": 15,
+   "same": 18,
    "noRead": 0
   },
   {
@@ -82,26 +82,26 @@
  "kinds": [
   {
    "kind": "metric",
-   "variants": 22,
-   "distinct": 18,
+   "variants": 26,
+   "distinct": 22,
    "duplicates": 2,
    "same": 2,
    "noRead": 0
   },
   {
    "kind": "neighbors",
-   "variants": 112,
-   "distinct": 97,
+   "variants": 114,
+   "distinct": 99,
    "duplicates": 8,
    "same": 7,
    "noRead": 0
   },
   {
    "kind": "edge-order",
-   "variants": 417,
-   "distinct": 94,
+   "variants": 432,
+   "distinct": 97,
    "duplicates": 1,
-   "same": 322,
+   "same": 334,
    "noRead": 0
   },
   {
@@ -128,6 +128,12 @@
   {"step":"group","id":"agglomerative+rank","operator":"agglomerative","kind":"metric","verdict":"distinct","boards":9},
   {"step":"group","id":"agglomerative+short","operator":"agglomerative","kind":"edge-order","verdict":"same","boards":0,"canonical":"agglomerative+gabriel"},
   {"step":"group","id":"agglomerative+stable","operator":"agglomerative","kind":"edge-order","verdict":"same","boards":0,"canonical":"agglomerative+gabriel"},
+  {"step":"group","id":"corridors+diamond","operator":"corridors","kind":"metric","verdict":"distinct","boards":14},
+  {"step":"group","id":"corridors+gabriel","operator":"corridors","kind":"neighbors","verdict":"distinct","boards":13},
+  {"step":"group","id":"corridors+long","operator":"corridors","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"group","id":"corridors+rank","operator":"corridors","kind":"metric","verdict":"distinct","boards":14},
+  {"step":"group","id":"corridors+short","operator":"corridors","kind":"edge-order","verdict":"same","boards":0,"canonical":"corridors+long"},
+  {"step":"group","id":"corridors+stable","operator":"corridors","kind":"edge-order","verdict":"same","boards":0,"canonical":"corridors+long"},
   {"step":"group","id":"cut+diamond","operator":"cut","kind":"metric","verdict":"distinct","boards":14},
   {"step":"group","id":"cut+gabriel","operator":"cut","kind":"neighbors","verdict":"distinct","boards":12},
   {"step":"group","id":"cut+long","operator":"cut","kind":"edge-order","verdict":"same","boards":0},
@@ -188,6 +194,12 @@
   {"step":"group","id":"termites+rank","operator":"termites","kind":"metric","verdict":"distinct","boards":9,"canonical":"quadtree+rank"},
   {"step":"group","id":"termites+short","operator":"termites","kind":"edge-order","verdict":"same","boards":0,"canonical":"quadtree+gabriel"},
   {"step":"group","id":"termites+stable","operator":"termites","kind":"edge-order","verdict":"same","boards":0,"canonical":"quadtree+gabriel"},
+  {"step":"group","id":"vote+diamond","operator":"vote","kind":"metric","verdict":"distinct","boards":13},
+  {"step":"group","id":"vote+gabriel","operator":"vote","kind":"neighbors","verdict":"distinct","boards":11},
+  {"step":"group","id":"vote+long","operator":"vote","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"group","id":"vote+rank","operator":"vote","kind":"metric","verdict":"distinct","boards":13},
+  {"step":"group","id":"vote+short","operator":"vote","kind":"edge-order","verdict":"same","boards":0,"canonical":"vote+long"},
+  {"step":"group","id":"vote+stable","operator":"vote","kind":"edge-order","verdict":"same","boards":0,"canonical":"vote+long"},
   {"step":"plugs","id":"assign+long","operator":"assign","kind":"edge-order","verdict":"distinct","boards":4},
   {"step":"plugs","id":"assign+short","operator":"assign","kind":"edge-order","verdict":"distinct","boards":4},
   {"step":"plugs","id":"assign+stable","operator":"assign","kind":"edge-order","verdict":"distinct","boards":4},
@@ -197,6 +209,9 @@
   {"step":"plugs","id":"charges+long","operator":"charges","kind":"edge-order","verdict":"distinct","boards":4},
   {"step":"plugs","id":"charges+short","operator":"charges","kind":"edge-order","verdict":"distinct","boards":4},
   {"step":"plugs","id":"charges+stable","operator":"charges","kind":"edge-order","verdict":"distinct","boards":4},
+  {"step":"plugs","id":"diagonal+long","operator":"diagonal","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"plugs","id":"diagonal+short","operator":"diagonal","kind":"edge-order","verdict":"same","boards":0,"canonical":"diagonal+long"},
+  {"step":"plugs","id":"diagonal+stable","operator":"diagonal","kind":"edge-order","verdict":"same","boards":0,"canonical":"diagonal+long"},
   {"step":"plugs","id":"escape+long","operator":"escape","kind":"edge-order","verdict":"distinct","boards":8},
   {"step":"plugs","id":"escape+short","operator":"escape","kind":"edge-order","verdict":"distinct","boards":11},
   {"step":"plugs","id":"escape+stable","operator":"escape","kind":"edge-order","verdict":"distinct","boards":10},
@@ -677,6 +692,12 @@
   {"step":"levels","id":"ladder+long","operator":"ladder","kind":"edge-order","verdict":"same","boards":0},
   {"step":"levels","id":"ladder+short","operator":"ladder","kind":"edge-order","verdict":"same","boards":0,"canonical":"ladder+long"},
   {"step":"levels","id":"ladder+stable","operator":"ladder","kind":"edge-order","verdict":"same","boards":0,"canonical":"ladder+long"},
+  {"step":"levels","id":"medoid+long","operator":"medoid","kind":"edge-order","verdict":"distinct","boards":13},
+  {"step":"levels","id":"medoid+short","operator":"medoid","kind":"edge-order","verdict":"distinct","boards":13},
+  {"step":"levels","id":"medoid+stable","operator":"medoid","kind":"edge-order","verdict":"distinct","boards":12},
+  {"step":"levels","id":"simplify+long","operator":"simplify","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"levels","id":"simplify+short","operator":"simplify","kind":"edge-order","verdict":"same","boards":0,"canonical":"simplify+long"},
+  {"step":"levels","id":"simplify+stable","operator":"simplify","kind":"edge-order","verdict":"same","boards":0,"canonical":"simplify+long"},
   {"step":"levels","id":"venation+gabriel","operator":"venation","kind":"neighbors","verdict":"distinct","boards":10},
   {"step":"levels","id":"venation+long","operator":"venation","kind":"edge-order","verdict":"same","boards":0},
   {"step":"levels","id":"venation+short","operator":"venation","kind":"edge-order","verdict":"same","boards":0,"canonical":"venation+long"},

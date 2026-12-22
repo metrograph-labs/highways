@@ -1,7 +1,7 @@
 import { randomInt, stepRandom } from "@mark1russell7/layout-contract";
 import { inflate, type Box } from "../../geom.ts";
 import type { Edge, Graph, Node } from "../../model.ts";
-import type { LayoutChange } from "./forms.ts";
+import type { LayoutCell, LayoutChange } from "./forms.ts";
 import type { ScreenFamily } from "./set.ts";
 
 /** The changes that `applyChange` makes. The change `packed` comes from the packer. */
@@ -93,6 +93,53 @@ export function applyChange(graph: Graph, change: SequenceChange, seed: number):
     case "reorder":
       return { nodes: shuffled(random, graph.nodes), edges: shuffled(random, graph.edges) };
   }
+}
+
+/** The share of the boxes that are on the board at each step of an arrival sequence, in eighths. The last step has each box. */
+export const ARRIVAL_EIGHTHS: readonly number[] = Object.freeze([1, 2, 4, 6, 8]);
+
+/**
+ * This function gives one step of an online sequence. The board has the first boxes in a random order of arrival, and the edges between them.
+ * The boxes and the edges stay in the order of their arrival. Thus each board starts with the board of the step before it, and the last step has each box of `graph`.
+ */
+export function arrivalBoard(graph: Graph, step: number, seed: number): Graph {
+  const share = ARRIVAL_EIGHTHS[step];
+  if (share === undefined) throw new RangeError(`The step ${step} is not a step of an arrival sequence. The steps are 0 to ${ARRIVAL_EIGHTHS.length - 1}.`);
+  const nodes = shuffled(stepRandom(seed, "arrival"), graph.nodes);
+  const at = new Map(nodes.map((n, i) => [n.id, i]));
+  const here = Math.ceil((nodes.length * share) / 8);
+  // An edge arrives with the later one of its two ends.
+  const time = (e: Edge): number => Math.max(at.get(e.source.node)!, at.get(e.target.node)!);
+  const edges = graph.edges.filter((e) => time(e) < here).sort((a, b) => time(a) - time(b));
+  return { ...graph, nodes: nodes.slice(0, here), edges };
+}
+
+/** The name of the family of the step `step` of the online sequences of `family`: `<family>.arrive-0`, `<family>.arrive-1` and so on. */
+export const arrivalFamily = (family: string, step: number): string => `${family}.arrive-${step}`;
+
+/**
+ * This function gives the families of the online sequences of `family` for the set `set`: one family for each step of `ARRIVAL_EIGHTHS`.
+ * Boxes come, and no box moves or goes. A router sees only the boxes of its step, so it cannot use the boxes that come later.
+ * Each step names the step before it as its `base`. Thus `route.stability.base.*` measures the routes that move when new boxes come.
+ */
+export function arrivalFamilies(family: ScreenFamily, set: string): ScreenFamily[] {
+  return ARRIVAL_EIGHTHS.map((share, step): ScreenFamily => {
+    const boxes = Math.ceil((family.make(0).nodes.length * share) / 8);
+    // The values of the cell are powers of 10, and the limit between 10 and 100 is their geometric mean.
+    const count: LayoutCell["count"] = boxes < 32 ? "10" : "100";
+    return {
+      name: arrivalFamily(family.name, step),
+      shows: `${family.shows} The step ${step} of an online sequence: ${share} of 8 parts of the boxes are there.`,
+      seeds: family.seeds,
+      cell: { ...family.cell, count, mode: "online" },
+      make: (k) => arrivalBoard(family.make(k), step, family.generator(k).seed),
+      generator: (k) => {
+        const { seed, ...base } = family.generator(k);
+        return { name: "arrival", version: 1, params: { eighths: share, base }, seed };
+      },
+      ...(step > 0 ? { variant: (k: number) => ({ base: `${set}/${arrivalFamily(family.name, step - 1)}/s${k}`, change: "add" as const, step }) } : {}),
+    };
+  });
 }
 
 /** The name of the family of the step `step` of the sequences of `family`: `<family>.step-0-base`, `<family>.step-1-resize` and so on. */

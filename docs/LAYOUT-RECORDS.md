@@ -138,7 +138,7 @@ The core registers its generators as families of the shared registry of `@mark1r
   - `bipartite`: a complete bipartite part with noise nodes. Its crossings stay in each plan. The `layout` is `rows` or `mixed`.
 - Each new family uses only integer steps of `mulberry32`, so each one is `exact`. Its boxes do not overlap, except a row in its card.
 - The rule of the members, `base + 1009 × k`, stays in `bench/screen/set.ts`. The hash of an input is the `documentHash` of the core, with no grid.
-- The last 3 families are the first batch of `WEEKLY_FAMILIES` (FAMILIES-WEEKLY) in `packages/core/src/families/weekly.ts`. They are worst cases, in no screen set. The sliders of the site get them, and the sets keep their boards and hashes:
+- The last 3 families are the first batch of `WEEKLY_FAMILIES` (FAMILIES-WEEKLY) in `packages/core/src/families/weekly.ts`. They are worst cases, in no screen set except `walled-level` in `screen-v8`. The sliders of the site get them, and the sets keep their boards and hashes:
   - `bottleneck`: two regions with a long wall between them and one narrow door. Each edge crosses the wall, so each edge wants the same free space. `overhang` sets the length of the way around the wall.
   - `parallel-edges`: many edges with the same two ends and no fixed plug. It is the only family with a second edge between two ends. `back` sets the share of the edges in the other direction.
   - `maze`: a closed maze of wall boxes with nodes in its cells. At `loops` 0, one way joins each two cells. Thus a straight line is far from the real way.
@@ -194,21 +194,23 @@ No input of `screen-v1` declares groups, thus each one has `groups` set to `none
 
 | Dimension | Inputs of each value |
 |---|---|
-| `edgeDensity` | `sparse` 148, `medium` 984, `dense` 80 |
-| `edgeShape` | `random` 341, `clustered` 507, `hubChain` 101, `longRange` 103, `tree` 40, `bundled` 120 |
-| `groups` | `none` 1132, `flat` 10, `nested` 70 |
-| `ports` | `free` 1019, `sides` 10, `fixed` 183 |
-| `obstacles` | `none` 1152, `center` 10, `scattered` 10, `wall` 10, `corridors` 10, `touching` 10, `edge` 10 |
-| `itemShape` | `rect` 1182, `polygon` 10, `circle` 10, `mixed` 10 |
-| `count` | `1` 0, `10` 361, `100` 851, `1k` 0, `10k` 0 |
-| `sizes` | `identical` 0, `uniform` 190, `heavyTail` 0, `bimodal` 40, `extremeAspect` 40, `nearIdentical` 0 |
-| `mode` | `offline` 1092, `online` 0, `incremental` 120 |
+| `edgeDensity` | `sparse` 158, `medium` 1167, `dense` 80 |
+| `edgeShape` | `random` 351, `clustered` 690, `hubChain` 101, `longRange` 103, `tree` 40, `bundled` 120 |
+| `groups` | `none` 1335, `flat` 10, `nested` 70 |
+| `ports` | `free` 1172, `sides` 10, `fixed` 233 |
+| `obstacles` | `none` 1355, `center` 10, `scattered` 10, `wall` 10, `corridors` 10, `touching` 10, `edge` 10 |
+| `itemShape` | `rect` 1385, `polygon` 10, `circle` 10, `mixed` 10 |
+| `count` | `1` 10, `10` 411, `100` 981, `1k` 10, `10k` 3 |
+| `sizes` | `identical` 10, `uniform` 283, `heavyTail` 10, `bimodal` 50, `extremeAspect` 50, `nearIdentical` 10 |
+| `mode` | `offline` 1195, `online` 100, `incremental` 120 |
 
 - Before [`screen-v7`](#the-screen-set-screen-v7), no input had an obstacle, a flat group, a plug with only a side, or a shape.
 - Before [`changes-v1`](#the-change-sequences-changes-v1), no input was a step of a change sequence.
-- Each value with 0 inputs is a gap that stays. The large boards of `count` are in [`SCALE.md`](research/SCALE.md), outside the screen sets.
+- Before [`screen-v8`](#the-screen-set-screen-v8), no input declared boxes of one size, nearly equal sizes or a heavy tail.
+- Before [`counts-v1`](#the-counts-counts-v1-and-counts-10k-v1), no input had 1 box or 1000 boxes. The dense board of [`SCALE.md`](research/SCALE.md) is outside the screen sets.
+- Before [`online-v1`](#the-online-sequences-online-v1), no input was a step of an online sequence. A router gets the boxes that are there, and it does not see the boxes that come later.
+- Each value has inputs. A new value of the taxonomy gives a new gap, and a test shows it.
 - Some boards have boxes of one size, but their families do not declare `sizes`. The function reads only the declared cells.
-- `online` is a mode of the packer. A router gets the full board.
 
 ### The shared generator `rect-scattered`
 
@@ -836,6 +838,48 @@ The set `changes-v1` has 30 sequences of 5 boards. Its files are in [`corpus/cha
 - The member `k` of each family is one step of the sequence `k`. Thus a split by members keeps each sequence in one part.
 - Do not use the set for a verdict on the ink of a router. Its boards are near copies, so they are not independent.
 - The split file [`corpus/splits/changes-v1.0c9b2ccd701b54f0.json`](../corpus/splits/changes-v1.0c9b2ccd701b54f0.json) holds out the sequences 7 to 9 of each board.
+
+### The screen set `screen-v8`
+
+The set `screen-v8` has 70 boards in 7 families of 10 members. Its files are in [`corpus/screen-v8`](../corpus/screen-v8). `SCREEN_V8` of `bench/screen/set.ts` makes them.
+
+| Family | The boxes |
+|---|---|
+| `cells.plain` | The control: the boards of `cells.plain` in `screen-v7`, with uniform sizes. |
+| `cells.sizes-identical` | Each box is 56 by 36. |
+| `cells.sizes-nearIdentical` | Each side is at most 4% away from 56 by 36. |
+| `cells.sizes-heavyTail` | Most boxes are small, and a few boxes fill their slot. The largest tenth has more than a third of the area. |
+| `cells.sizes-bimodal` | One box of four is large, and the other boxes are small. |
+| `cells.sizes-extremeAspect` | Long thin bars, across or down. |
+| `walled-level` | The maze with one knot of tiny nodes, at its defaults, for the join of a zoom level. |
+
+- The member `k` of each family of `cells` has its boxes in the same slots, and its edges join the same boxes. Thus each arm makes a pair with `cells.plain`.
+- The place of a box in its slot changes with its size. Thus the ends of a route move by a part of a slot.
+- The split file [`corpus/splits/screen-v8.6535e3c308e7ffb7.json`](../corpus/splits/screen-v8.6535e3c308e7ffb7.json) holds out the seeds 7 to 9 of each family.
+
+### The counts `counts-v1` and `counts-10k-v1`
+
+The set `counts-v1` has the family `cells` with 1 box, 10 boxes and 1000 boxes, 10 boards each. Its files are in [`corpus/counts-v1`](../corpus/counts-v1).
+
+The set `counts-10k-v1` has 3 boards of 10,000 boxes and 15,000 edges. It has no files, because one board takes approximately 2 MB. A test keeps the hash of its manifest, `d3d410b053a065b7`.
+
+- A board has `side` by `side` blocks, with the smallest `side` that holds the boxes and one free block.
+- The board of 1 box has no edge, so its cell does not declare `edgeDensity` and `edgeShape`. Each strategy of the screen gives a result on it, with no error.
+- Use the sets for the laws of the time and for the limits `maxNodes`. Do not use them for a verdict on the ink.
+- A run on 1000 boxes or more is a run for CI. The workflow `Screen` takes the id of the set.
+- The split file [`corpus/splits/counts-v1.107a07086c28aa6f.json`](../corpus/splits/counts-v1.107a07086c28aa6f.json) holds out the seeds 7 to 9 of each family.
+
+### The online sequences `online-v1`
+
+The set `online-v1` has 20 sequences of 5 boards: 10 on `small-clustered` and 10 on `cells.plain`. Its files are in [`corpus/online-v1`](../corpus/online-v1).
+
+- The boxes come in a random order. The families `<board>.arrive-0` to `<board>.arrive-4` have 1, 2, 4, 6 and 8 of 8 parts of the boxes.
+- No box moves and no box goes. An edge comes with the later one of its two ends.
+- The boxes and the edges are in the order of their arrival. Thus each file starts with the boxes and the edges of the step before it.
+- Each step has the fields `base`, `change` (`add`) and `step`. Thus `route.stability.base.*` measures the routes that move when boxes come.
+- `arrivalBoard` of `bench/screen/changes-set.ts` makes one step. The last step has each box and each edge of the board.
+- Do not use the set for a verdict on the ink of a router. Its boards are parts of one board, so they are not independent.
+- The split file [`corpus/splits/online-v1.4dcd616ae25ab0bc.json`](../corpus/splits/online-v1.4dcd616ae25ab0bc.json) holds out the sequences 7 to 9 of each board.
 
 ### The screen set `exact-v1`
 

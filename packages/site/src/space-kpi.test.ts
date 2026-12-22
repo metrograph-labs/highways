@@ -4,7 +4,7 @@ import { kpiProblems } from "@mark1russell7/site-pages";
 import { BUILT_IN_STRATEGIES, HIGHWAYS_FAMILIES, SCREEN_SETS } from "@mark1russell7/highways";
 import { spaceFacts } from "./kpi-files.ts";
 import { siteKpiInput } from "./kpi.ts";
-import { fullCorpusSets, operatorsByStep, screenedStrategies, SPACE_NOT_COUNTED, spaceMeasures, spaceSizeOf, type SpaceFacts } from "./space-kpi.ts";
+import { distinctVariantsOf, fullCorpusSets, grammarScreenOf, operatorsByStep, screenedStrategies, SPACE_NOT_COUNTED, spaceMeasures, spaceSizeOf, type SpaceFacts } from "./space-kpi.ts";
 
 const FACTS: SpaceFacts = { operators: { router: 3, highway: 21, plugs: 1 }, grammar: { points: 1000, levels: 3, date: "2026-11-07T10:00:00Z" }, screened: 40, measuredFull: 0, inputFamilies: 28, fittedShare: 2.5 };
 const value = (id: string, facts = FACTS): number | undefined => spaceMeasures(facts).find((m) => m.id === id)?.value;
@@ -85,6 +85,21 @@ describe("spaceMeasures", () => {
       expect(m?.value).toBe(0);
       expect(m?.notCounted).toBeTruthy();
     }
+  });
+
+  it("reads the distinct variants from the record of the gate, and refuses another form", () => {
+    expect(distinctVariantsOf({ schema: "variant-gate/1", total: { distinct: 252 } })).toBe(252);
+    for (const bad of [undefined, null, {}, { schema: "variant-gate/2", total: { distinct: 1 } }, { schema: "variant-gate/1", total: {} }]) expect(distinctVariantsOf(bad)).toBeUndefined();
+    expect(spaceMeasures({ ...FACTS, variants: 252 }).find((m) => m.id === "distinct-variants")?.value).toBe(252);
+  });
+
+  it("gives the points of the grammar screen only when its record exists", () => {
+    const read = (facts: SpaceFacts) => spaceMeasures(facts).filter((m) => m.id.startsWith("grammar-points-")).map((m) => m.value);
+    expect(read(FACTS)).toEqual([]);
+    const grammarScreen = grammarScreenOf({ schema: "grammar-screen/1", n: 1000, distinct: 700 });
+    expect(grammarScreen).toEqual({ points: 1000, distinct: 700 });
+    expect(read({ ...FACTS, grammarScreen: grammarScreen! })).toEqual([1000, 700]);
+    for (const bad of [undefined, {}, { schema: "grammar-screen/1", n: "9", distinct: 1 }]) expect(grammarScreenOf(bad)).toBeUndefined();
   });
 
   it("gives each measure the time of the data, or no time", () => {
