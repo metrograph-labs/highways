@@ -6,7 +6,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { KEYED_FAMILIES, MEASURES } from "@mark1russell7/highways";
 import { marked } from "marked";
-import { isSnapshotFile, resultsData, type IdeaRecord, type MeasureRow, type ResultsData } from "./results-data.ts";
+import { resultsData, type IdeaRecord, type MeasureRow, type ResultsData } from "./results-data.ts";
+import { snapshotsOf } from "./snapshot-files.ts";
 
 /** The folders of the committed files, relative to the root of the repository. */
 export const RESULT_FILES = {
@@ -25,14 +26,8 @@ export const RESULT_FILES = {
   coverageTrend: "docs/research/space-coverage/trend.json",
 } as const;
 
-/** This function gives the snapshot files of the folder of verdicts: each JSON file. */
-export function snapshotFiles(root: string): { readonly name: string; readonly text: string }[] {
-  const dir = join(root, RESULT_FILES.verdicts);
-  return readdirSync(dir)
-    .filter(isSnapshotFile)
-    .sort()
-    .map((name) => ({ name, text: readFileSync(join(dir, name), "utf8") }));
-}
+/** This function gives the snapshot files of the folder of verdicts of the repository at `root`. */
+export const snapshotFiles = (root: string): { readonly name: string; readonly text: string }[] => snapshotsOf(join(root, RESULT_FILES.verdicts));
 
 /** This function gives the idea records of each family file. A file that is not a list of records, for example `index.json`, does not count. */
 export function ideaRecords(root: string): IdeaRecord[] {
