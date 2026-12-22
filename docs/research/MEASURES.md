@@ -118,6 +118,14 @@ Each gap has a date or a reason. A gap with a reason has a measure in the screen
 
 The record `paint-tie/1` reads 3 routers on 84 boards, with 5 drawn vectors for each move. `node packages/core/scripts/paint-tie.ts` writes it. Each figure of this section is of counter version 2, the value of `PAINT_COUNTER`.
 
+**The shared run in R1.** A route can join another route on a segment, go along it and leave it. The end of the route then lies on the segment, so its float sign is 0 or comes from rounding.
+
+- The rule: R1 compares the side where the route joins the run with the side where it leaves. Different sides are one crossing. The same side is no crossing.
+- The case: on the board `exact-v1/clustered/s4`, the edges e3 and e7 of `ridges` share a run. The float sign gave 12 crossings, and the drawing has 13. Turns and shifts of these two routes give a sign of 0 or 1. The rule gives 1 on each of 60.
+- The effect: [`shared-run.json`](shared-run.json) has each count by the sign and by the rule. `exact-v1` goes from 36,280 to 38,370, and `screen-v1` from 606,379 to 633,509.
+- On `screen-v1`, no label of R1 moves for the routers. For the highways, 7 labels move: `stubs` and `streets` become better. `spiral`, `divided`, `fdeb`, `mesh` and `areas` get no verdict.
+- An estimate above 20,000 segments keeps the sign. A run where the two routes share both end vertices stays in the pair count only.
+
 **The one count.** `crossingPairs` reads lines, and `routePairCrossings` reads routes. Both read each point on the grid `EPS_STEPS`, which comes from `EPS` of the contract. A property test pins equal counts on lines with no shared vertex. These counts answer other questions and keep their own rules: R1 of `measureQuality`, `measureHighways`, `drawnSegments`, `tracing` and `curriculum`. `route.bundle.lane-crossings` (B5) reads the order of lanes in a bundle.
 
 **An exact predicate does not end the tie.** An exact predicate decides the bits that it gets. A shift changes those bits, so the answer can change. The grid changes the bits before the test. The exact arm adds 3, 83 and 99 points over the float arm on `shared-all`, `sections` and `sections-site`. That is the size of what float rounding hides.

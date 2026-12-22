@@ -7,6 +7,7 @@ import { nodeIndex, resolvePorts, splitFrames, type Graph, type Route } from "..
 import { nearestSide, placePlug } from "../../plugs.ts";
 import { WayFinder } from "../../ways.ts";
 import { TOLERANCE } from "../properties.ts";
+import { paintedCrossings } from "../quality.ts";
 import { quantile } from "./stats.ts";
 
 /** A drawn segment: a pair of points. */
@@ -121,9 +122,10 @@ export function crossingAngle(a: Point, b: Point, c: Point, d: Point): number {
 /**
  * This function measures the crossings of a set of segments and their angles (R1 and R2 of MEAS0).
  * It uses the grid and the sample of `countCrossings`. Above 20 000 segments, a seeded sample of 2 000 segments gives an estimate.
+ * With the routes that draw the segments, a full count reads an end that lies on another segment by the rule of `paintedCrossings`.
  * The cost is `n log n`.
  */
-export function crossingAngles(segs: readonly DrawnSegment[]): CrossingAngles {
+export function crossingAngles(segs: readonly DrawnSegment[], routes?: readonly Route[]): CrossingAngles {
   if (segs.length < 2) return { crossings: 0, estimated: false, mean: 1, min: 90 };
   const len = segs.reduce((s, [a, b]) => s + dist(a, b), 0) / segs.length;
   const grid = new Grid<number>(Math.max(20, len));
@@ -134,17 +136,20 @@ export function crossingAngles(segs: readonly DrawnSegment[]): CrossingAngles {
   let count = 0;
   let sum = 0;
   let min = 90;
-  for (const i of pick) {
+  const add = (a: Point, b: Point, c: Point, d: Point): void => {
+    count++;
+    const t = crossingAngle(a, b, c, d);
+    sum += t;
+    min = Math.min(min, t);
+  };
+  if (exact && routes !== undefined) paintedCrossings(segs, routes, add, segmentsCrossInside);
+  else for (const i of pick) {
     const [a, b] = segs[i]!;
     grid.querySegment(a, b, 0, (j) => {
       if (exact && j <= i) return;
       if (j === i) return;
       const [c, d] = segs[j]!;
-      if (!segmentsCrossInside(a, b, c, d)) return;
-      count++;
-      const t = crossingAngle(a, b, c, d);
-      sum += t;
-      min = Math.min(min, t);
+      if (segmentsCrossInside(a, b, c, d)) add(a, b, c, d);
     });
   }
   const crossings = exact ? count : Math.round((count * segs.length) / (2 * pick.length));

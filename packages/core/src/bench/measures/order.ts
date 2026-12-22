@@ -75,7 +75,7 @@ export function orderFragility(graph: Graph, route: (graph: Graph) => Result, op
     // The measures read the routes in the order of the edge ids, so the order of the output does not move them.
     const routes = byEdge(route(shuffleEdges(graph, seed + k)).routes);
     const segs = drawnSegments(routes);
-    crossings.push(crossingAngles(segs).crossings);
+    crossings.push(crossingAngles(segs, routes).crossings);
     detour.push(detourSpread(routes).median);
     saved.push(inkSaved(routes));
     let length = 0;
@@ -83,7 +83,7 @@ export function orderFragility(graph: Graph, route: (graph: Graph) => Result, op
     ink.push(length);
     if (!sameData(routes, baseRoutes)) changed++;
   }
-  const own = crossingAngles(drawnSegments(baseRoutes)).crossings;
+  const own = crossingAngles(drawnSegments(baseRoutes), baseRoutes).crossings;
   const best = Math.min(...crossings);
   return {
     orders,
