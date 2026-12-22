@@ -26,5 +26,13 @@
     "cells": 129240,
     "fitted": 1077,
     "value": 0.008333333333333333
+  },
+  {
+    "date": "2026-12-22",
+    "core": "0.20.0",
+    "cells": 145395,
+    "fitted": 1085,
+    "value": 0.007462429932253516,
+    "reason": "The screen has 15 more measures, so the space has 16,155 more cells. The fits cover 8 more cells than before."
   }
 ]

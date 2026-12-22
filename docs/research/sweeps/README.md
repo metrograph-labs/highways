@@ -62,3 +62,19 @@ The format `response-records/1` refuses a field that it does not have. Thus a re
 - The first copy of this file came from a local machine. The record of the run has the same route measures on each of the 588 points. Only `ms` and `ms.ratio` differ, because they are times.
 - To add a record, start `Sweep` and download its artifact `sweep` into a new empty folder. Copy `sweep.json` here with its bytes, and add its row to this table.
 - An empty input `families` gives the default families of the workflow, not each family. To sweep each family, give their names.
+
+## The records with drawn inputs
+
+These records have 10 drawn inputs of each of the 2 families `tiny-uniform` and `small-clustered`, so 20 inputs and 10 folds. They have the same strategies and settings as the record `-screen-v1` of their step.
+
+A local machine made them at the commit `bcb5af2`, with no run of the workflow. The route measures are deterministic. The times `ms` and `ms.ratio` come from a shared machine, so do not compare them with a record of a run.
+
+| File | Settings | Points | Input dimensions |
+|---|---|---|---|
+| `group-drawn.json` | 43 | 860 | 8 |
+| `router-drawn.json` | 268 | 5360 | 8 |
+| `curve-drawn.json` | 54 | 1080 | 8 |
+| `plugs-drawn.json` | 67 | 1340 | 8 |
+| `levels-drawn.json` | 101 | 2020 | 8 |
+
+- The steps `highway`, `room` and `whole` have no drawn record. Their sweeps take too long for a local machine, so they need the workflow `Sweep` with `draw` 10.
