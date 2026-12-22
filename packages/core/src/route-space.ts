@@ -23,6 +23,7 @@ import { breakEvenGate } from "./highways/gates/breakeven/index.ts";
 import { hysteresisGate } from "./highways/gates/hysteresis/index.ts";
 import { stableIdGate } from "./highways/gates/ids/index.ts";
 import { gateStrategy, type Gate } from "./highways/gates/model.ts";
+import { splitHysteresisGate } from "./highways/gates/split-hysteresis/index.ts";
 import { stretchGate } from "./highways/gates/stretch/index.ts";
 import { ARC_SOURCES } from "./highways/hub-arcs/index.ts";
 import { highwayRouterStrategy } from "./highways/router.ts";
@@ -279,7 +280,7 @@ const LEVELS: ReadonlyMap<string, { readonly strategy: Strategy<"levels", object
 
 /** The gates of the stage `gate`: a gate after a highway plan (`gateStrategy`). */
 const GATES: ReadonlyMap<string, { readonly gate: Gate<object>; readonly coded: Coded }> = new Map(
-  ([breakEvenGate, stretchGate, ambiguityGate, hysteresisGate, stableIdGate] as Gate<object>[]).map((g) => {
+  ([breakEvenGate, stretchGate, ambiguityGate, hysteresisGate, stableIdGate, splitHysteresisGate] as Gate<object>[]).map((g) => {
     const s = { step: "highway", name: g.name, describe: g.describe, defaults: g.defaults, schema: g.schema } as unknown as Strategy<"highway", object>;
     return [g.name, { gate: g, coded: codecsOf(s, new Set(), left) }];
   }),

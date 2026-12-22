@@ -115,6 +115,8 @@ export interface SharedSearch {
    * The function `cost` can change the cost of the link from corner `i` to corner `j`, of length `d`. It must give at least `floor` × `d`.
    */
   find(w: Way, cost?: (i: number, j: number, d: number) => number, floor?: number): { seq: Point[]; ids: number[] } | undefined;
+  /** This function does the search of `find`, and it does not stop at a clear straight line. The router `shared` gives it. */
+  readonly through?: (w: Way, cost?: (i: number, j: number, d: number) => number, floor?: number) => { seq: Point[]; ids: number[] } | undefined;
   /** This function gives the free space across the link from corner `i` to corner `j` (`channelWidth`). The router keeps each width that it finds. */
   width(i: number, j: number): number;
 }
@@ -139,6 +141,8 @@ export interface Way {
   /** The index of each point of `seq` in the corner graph. The two ends get an index after the corners, one for each place. */
   ids: number[];
   found: boolean;
+  /** The hook `refine` sets this value when the way keeps its corners. The router `shared` itself does not set it. */
+  held?: boolean;
 }
 
 interface Run {
@@ -222,6 +226,10 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
         link,
         find: (w, cost, floor = 1) => {
           const way = corners.path(ways.out(w.ps), ways.out(w.pt), cost, floor);
+          return way && { seq: way, ids: way.map((p, i) => (i === 0 || i === way.length - 1 ? endId(p) : index.get(p)!)) };
+        },
+        through: (w, cost, floor = 1) => {
+          const way = corners.pathThrough(ways.out(w.ps), ways.out(w.pt), cost, floor);
           return way && { seq: way, ids: way.map((p, i) => (i === 0 || i === way.length - 1 ? endId(p) : index.get(p)!)) };
         },
         width: (i, j) => widthOf(i, j),
@@ -405,6 +413,8 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
       const points = new Map<string, Point[]>();
       for (const w of all) {
         if (!w.found) continue;
+        // A way that a hook moved keeps its corners. A pull gives the straight line back.
+        const pull = (raw: readonly Point[]): Point[] => (w.held ? [...raw] : corners.pull(raw));
         const links = sigs.get(w.key)!;
         const sig = (i: number): number => links.get(pairOf(w.ids[i]!, w.ids[i + 1]!))!;
         const boxes = new Set<Node>([byId.get(w.edge.source.node)!, byId.get(w.edge.target.node)!]);
@@ -425,14 +435,14 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
           const s = sig(i);
           if (i + 1 < w.seq.length - 1 && sig(i + 1) === s) continue;
           const raw = w.seq.slice(start, i + 2);
-          if (s === 0) push(own, corners.pull(raw));
+          if (s === 0) push(own, pull(raw));
           else {
             const a = w.ids[start]!;
             const b = w.ids[i + 1]!;
             const id = `${s}\u0002${Math.min(a, b)}\u0002${Math.max(a, b)}`;
             let run = runs.get(id);
             if (!run) {
-              run = { key: w.key, first: Math.min(a, b), last: Math.max(a, b), points: corners.pull(a < b ? raw : [...raw].reverse()), ways: [], places: [] };
+              run = { key: w.key, first: Math.min(a, b), last: Math.max(a, b), points: pull(a < b ? raw : [...raw].reverse()), ways: [], places: [] };
               runs.set(id, run);
             }
             run.ways.push(w);

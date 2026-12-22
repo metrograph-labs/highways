@@ -1002,6 +1002,10 @@
     "mechanism": "The rules sit in layers: the hard rules first, then each group of soft rules in priority order. Each layer optimizes its terms, then holds its value within a slack while the next layers run. The user orders the rules and gives no weights.",
     "math": "For k = 1..L: f_k* = min f_k(x) subject to f_j(x) ≤ (1 + ε_j) f_j* for each j < k, with the hard rules as layer 0",
     "cost": "L times the inner solver.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The pick is the best one of a fixed list of settings. It is not the optimum of the board."
+    },
     "params": [
       "the order of the layers",
       "slack ε 0 to 0.2"

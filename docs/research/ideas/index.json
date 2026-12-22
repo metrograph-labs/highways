@@ -17425,6 +17425,9 @@
       "mechanism": "Termites drop material where the scent of fresh material is strong, so deposits grow into evenly spaced pillars. Let each straight edge line drop material on a grid. The scent spreads and fades, the peaks grow and space out. Put the hubs of the sections at the peaks.",
       "math": "dP/dt = Phi - k1 P + D_P lap(P) - g div(P grad H); dC/dt = k1 P - k2 C; dH/dt = k2 C - k4 H + D_H lap(H). Simplified: C <- C + k C blur(C) - decay C, then local maxima with suppression radius r.",
       "cost": "O(T G) plus O(m len) to drop the material. A 128 x 128 grid and 50 steps: under 50 ms at 100 and 1000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "suppression radius r 2u to 10u",
         "steps 10 to 100",
@@ -19739,6 +19742,9 @@
       "mechanism": "A grass fire lit at all box edges burns inward. The fronts meet on the medial axis, the line farthest from all boxes. Use the medial axis of the free space as the road graph. Highways then run down the middle of the gaps with the most clearance, and short spurs join the plugs.",
       "math": "Medial axis = the Voronoi diagram of the box sides (or a grid distance transform and its ridges). Link cost L (1 + lambda / clearance). Spurs: the shortest clear segment from a plug to the axis.",
       "cost": "O(n log n) for the segment Voronoi diagram, or O(G) on a grid. About 50 ms at 1000 nodes, then routing as shared.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "lambda 0 to 4, default 1",
         "spur max length 1u to 5u",
@@ -20042,6 +20048,9 @@
       "mechanism": "Put one unit of current in at each source and take it out at its target. The current spreads over all ways, more on the short ones. Add the absolute currents of all edges on each link of the corner graph. Links with a high total are the corridors for highways. The other edges route alone.",
       "math": "L p = b_e for each edge (or each source group); I_link = sum_e |c_ij (p_i - p_j)|; a corridor is a link with I >= the q quantile. Then shared with the discount on corridor links. Faster: a seeded sketch with O(log m) random +1/-1 right sides.",
       "cost": "One Laplacian solve per source group. 100 nodes: about 0.1 s. 1000 nodes: 1 to 3 s, or under 0.5 s with a sketch of 16 solves.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "quantile q 0.5 to 0.95, default 0.8",
         "discount 0.3 to 0.8, default 0.5",
@@ -21784,6 +21793,10 @@
       "mechanism": "The rules sit in layers: the hard rules first, then each group of soft rules in priority order. Each layer optimizes its terms, then holds its value within a slack while the next layers run. The user orders the rules and gives no weights.",
       "math": "For k = 1..L: f_k* = min f_k(x) subject to f_j(x) ≤ (1 + ε_j) f_j* for each j < k, with the hard rules as layer 0",
       "cost": "L times the inner solver.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The pick is the best one of a fixed list of settings. It is not the optimum of the board."
+      },
       "params": [
         "the order of the layers",
         "slack ε 0 to 0.2"
@@ -26554,6 +26567,9 @@
       "mechanism": "A crossing costs less when it is near a right angle. The router then puts each crossing that it cannot avoid at a steep angle.",
       "math": "Link cost len + Σ_x (α_0 + α · (1 - sin θ_x)^p), with θ_x the angle between the link and the leg that it crosses.",
       "cost": "One round with crossing tests: 2 T_c. 60 ms at 100 nodes, 2 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "α_0: 0 to 50",
         "α: 0 to 100",
@@ -27296,6 +27312,9 @@
       "mechanism": "Each edge starts alone. The two bundles whose merge saves the most ink merge first. A merge holds only when each edge pays less than alone: its share of the shared ink plus its own detour.",
       "math": "s(A, B) = ink(A) + ink(B) - ink(A ∪ B), with the ink of a trunk to the split point. Accept when for each e: shared / abs(A ∪ B) + own(e) + detour(e) ≤ alone(e). A priority queue of the savings over pairs of near bundles.",
       "cost": "O(p log p) merges for p candidate pairs, each with a trunk test. 50 ms at 100 nodes, 2 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "pairs: the 4 to 16 nearest bundles",
         "detour cap: 1.1 to 2",

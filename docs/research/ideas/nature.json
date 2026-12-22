@@ -811,6 +811,9 @@
     "mechanism": "Termites drop material where the scent of fresh material is strong, so deposits grow into evenly spaced pillars. Let each straight edge line drop material on a grid. The scent spreads and fades, the peaks grow and space out. Put the hubs of the sections at the peaks.",
     "math": "dP/dt = Phi - k1 P + D_P lap(P) - g div(P grad H); dC/dt = k1 P - k2 C; dH/dt = k2 C - k4 H + D_H lap(H). Simplified: C <- C + k C blur(C) - decay C, then local maxima with suppression radius r.",
     "cost": "O(T G) plus O(m len) to drop the material. A 128 x 128 grid and 50 steps: under 50 ms at 100 and 1000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "suppression radius r 2u to 10u",
       "steps 10 to 100",
@@ -3125,6 +3128,9 @@
     "mechanism": "A grass fire lit at all box edges burns inward. The fronts meet on the medial axis, the line farthest from all boxes. Use the medial axis of the free space as the road graph. Highways then run down the middle of the gaps with the most clearance, and short spurs join the plugs.",
     "math": "Medial axis = the Voronoi diagram of the box sides (or a grid distance transform and its ridges). Link cost L (1 + lambda / clearance). Spurs: the shortest clear segment from a plug to the axis.",
     "cost": "O(n log n) for the segment Voronoi diagram, or O(G) on a grid. About 50 ms at 1000 nodes, then routing as shared.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "lambda 0 to 4, default 1",
       "spur max length 1u to 5u",
@@ -3428,6 +3434,9 @@
     "mechanism": "Put one unit of current in at each source and take it out at its target. The current spreads over all ways, more on the short ones. Add the absolute currents of all edges on each link of the corner graph. Links with a high total are the corridors for highways. The other edges route alone.",
     "math": "L p = b_e for each edge (or each source group); I_link = sum_e |c_ij (p_i - p_j)|; a corridor is a link with I >= the q quantile. Then shared with the discount on corridor links. Faster: a seeded sketch with O(log m) random +1/-1 right sides.",
     "cost": "One Laplacian solve per source group. 100 nodes: about 0.1 s. 1000 nodes: 1 to 3 s, or under 0.5 s with a sketch of 16 solves.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "quantile q 0.5 to 0.95, default 0.8",
       "discount 0.3 to 0.8, default 0.5",

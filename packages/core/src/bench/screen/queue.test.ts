@@ -95,7 +95,7 @@ describe("the idea queue (IDEA-QUEUE)", () => {
   /**
    * The built ideas whose strategies wait for their first screen in CI. A row leaves this list when a verdict snapshot has its strategy, and the test fails until it leaves.
    */
-  const WAIT_FOR_SCREEN: readonly string[] = ["EDA-032", "RULE-051", "WILD-003", "WILD-035", "WILD-054"];
+  const WAIT_FOR_SCREEN: readonly string[] = ["EDA-032", "NAT-010", "NAT-034", "NAT-037", "RULE-017", "RULE-051", "WILD-003", "WILD-033", "WILD-035", "WILD-054"];
 
   it("lists only built ideas with no verdict row as waiting for a screen", () => {
     for (const id of WAIT_FOR_SCREEN) {
@@ -117,7 +117,7 @@ describe("the idea queue (IDEA-QUEUE)", () => {
       expect(r.strategy, `${r.id} is built but has no strategy`).toBeDefined();
       if (taken.some((t) => t.id === r.canonical)) {
         expect(r.predicted, `${r.id} is built but has no predicted gain`).toBeDefined();
-        if (WAIT_FOR_SCREEN.includes(r.id)) continue;
+        if (WAIT_FOR_SCREEN.includes(r.canonical)) continue;
         expect(r.measured, `${r.id} is built but has no measured gain. Set its strategy with \`pnpm queue --take ${r.id} --by <item> --strategy <name>\`.`).toBeDefined();
       }
     }

@@ -1981,6 +1981,9 @@
     "mechanism": "A crossing costs less when it is near a right angle. The router then puts each crossing that it cannot avoid at a steep angle.",
     "math": "Link cost len + Σ_x (α_0 + α · (1 - sin θ_x)^p), with θ_x the angle between the link and the leg that it crosses.",
     "cost": "One round with crossing tests: 2 T_c. 60 ms at 100 nodes, 2 s at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "α_0: 0 to 50",
       "α: 0 to 100",
@@ -2723,6 +2726,9 @@
     "mechanism": "Each edge starts alone. The two bundles whose merge saves the most ink merge first. A merge holds only when each edge pays less than alone: its share of the shared ink plus its own detour.",
     "math": "s(A, B) = ink(A) + ink(B) - ink(A ∪ B), with the ink of a trunk to the split point. Accept when for each e: shared / abs(A ∪ B) + own(e) + detour(e) ≤ alone(e). A priority queue of the savings over pairs of near bundles.",
     "cost": "O(p log p) merges for p candidate pairs, each with a trunk test. 50 ms at 100 nodes, 2 s at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "pairs: the 4 to 16 nearest bundles",
       "detour cap: 1.1 to 2",
