@@ -241,6 +241,7 @@ Status: `done`, `active`, `blocked`, `later`.
 | LANE-WALK | The lane order of a dense run gets the common part of two lanes from [a table of names](research/SCALE.md#the-lane-order-with-no-walk-for-each-compare), not from a walk. The route bytes stay the same. | 2026-12-22 | [#547](https://github.com/metrograph-labs/highways/pull/547) |
 | BENCH-STEPS | The three steps after a route are [cheaper on a dense board](research/SCALE.md#the-steps-of-the-bench-after-the-route). The stretches come from a search with landmarks. Each value stays the same. | 2026-12-22 | [#547](https://github.com/metrograph-labs/highways/pull/547) |
 | INCREMENTAL-SEARCH | `search` routes and scores again only the edges of the changed highways, and [keeps the other routes](research/CATALOG.md#the-search-with-kept-routes). The scores, the routes and the plans are equal on 1508 of 1508 searches of the screens. | 2026-12-22 | [#547](https://github.com/metrograph-labs/highways/pull/547) |
+| MEASURE-RANGES | Each row of `MEASURES` has `min` and `max`, from the rules of `RANGES` by unit or by key. The unit texts name no range. The lengths of Z10 and Z12 are over the width `W` of the board (`boardWidth`). A screen of each step holds each value in its range. R7, G8 and the high end of the sampled pair interval no longer leave their range. | 2026-11-09 | [#427](https://github.com/mark1russell7/highways/pull/427) |
 
 ## Calibration
 

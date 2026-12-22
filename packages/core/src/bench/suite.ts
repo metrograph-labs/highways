@@ -305,7 +305,7 @@ export function routeMeasures(graph: Graph, result: Result, row: BenchRow): Reco
     "R5.mean": detour.mean,
     "R5.length": routes.reduce((sum, r) => sum + polylineLength(r.points), 0),
     "R6.worstDetour": row.faults.worstDetour,
-    "R7.backtrack": row.faults.backtrack / m,
+    "R7.backtrack": row.faults.backtrack / Math.max(m, row.faults.links),
     "R9.through": row.faults.through,
     "R8.clearance": row.quality.clearance,
     "R8.tight": row.quality.tight,
