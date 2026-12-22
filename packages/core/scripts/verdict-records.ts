@@ -61,7 +61,8 @@ function main(): void {
   const names = verdictMeasures(snapshot.step);
   const full = parseLines<LayoutRecord>(recordsText(file));
   const small = full.map((r) => verdictRecord(r, names));
-  const rows = snapshotRows(small as readonly LayoutRecord[], snapshot);
+  // The rows read only the fields of `VerdictRecord`. The next check compares them with the rows of the full records.
+  const rows = snapshotRows(small as readonly VerdictRecord[] as unknown as readonly LayoutRecord[], snapshot);
   if (JSON.stringify(rows) !== JSON.stringify(snapshotRows(full, snapshot))) throw new Error(`The small records of ${snapshotFile} do not give the rows of the full records.`);
   const { moved, missing } = checkRows(snapshot.rows, rows);
   if (moved.length + missing.length > 0) throw new Error(`The records do not give the rows of ${snapshotFile}: ${[...moved, ...missing].join(", ")}`);

@@ -46,14 +46,6 @@
   ],
   "perimeter": [
    {
-    "measure": "route.crossings",
-    "partner": "route.crossings.pairs"
-   },
-   {
-    "measure": "route.crossings.per-edge",
-    "partner": "route.crossings.pairs"
-   },
-   {
     "measure": "route.crossing-angle.mean",
     "partner": "route.crossings.pairs"
    },
@@ -265,7 +257,7 @@
    "shared": 0,
    "shared-all": 0,
    "sections": 0,
-   "sections-site": 2
+   "sections-site": 0
   },
   "sparse-long": {
    "one-trunk": 58,
@@ -345,7 +337,7 @@
    "shared": 0,
    "shared-all": 0,
    "sections": 0,
-   "sections-site": 2
+   "sections-site": 0
   },
   "spiral": {
    "one-trunk": 41,
@@ -435,27 +427,26 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 0,
+    "perimeter": 63,
     "straight": 77,
-    "corners": 69.5,
-    "shared": 69.5,
-    "shared-all": 20,
-    "sections": 36,
-    "sections-site": 80
+    "corners": 81.5,
+    "shared": 81.5,
+    "shared-all": 25,
+    "sections": 54.5,
+    "sections-site": 87.5
    },
    "sums": {
     "one-trunk": 0,
-    "perimeter": 1485,
-    "straight": 22483,
-    "corners": 20654,
-    "shared": 16750,
-    "shared-all": 6991,
-    "sections": 12947,
-    "sections-site": 21290
+    "perimeter": 14448,
+    "straight": 22477,
+    "corners": 21742,
+    "shared": 18009,
+    "shared-all": 7810,
+    "sections": 14629,
+    "sections-site": 23086
    },
    "best": [
-    "one-trunk",
-    "perimeter"
+    "one-trunk"
    ]
   },
   {
@@ -464,27 +455,26 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 0,
+    "perimeter": 0.8461538461538461,
     "straight": 1.302606484424666,
-    "corners": 1.2641446267157685,
-    "shared": 1.2641446267157685,
-    "shared-all": 0.45208333333333334,
-    "sections": 1.0853365384615383,
-    "sections-site": 2.2476190476190476
+    "corners": 1.48099173553719,
+    "shared": 1.4603305785123966,
+    "shared-all": 0.6432506887052342,
+    "sections": 1.3484848484848484,
+    "sections-site": 2.5275641025641025
    },
    "sums": {
     "one-trunk": 0,
-    "perimeter": 50.558711190406996,
-    "straight": 219.90300125257954,
-    "corners": 195.8963004811438,
-    "shared": 180.7494894786968,
-    "shared-all": 90.44336677278658,
-    "sections": 114.67408595418767,
-    "sections-site": 228.65161816368405
+    "perimeter": 184.8509147923193,
+    "straight": 219.85874733699538,
+    "corners": 212.27449398747888,
+    "shared": 197.9595439213878,
+    "shared-all": 103.19165895572506,
+    "sections": 138.60882728403635,
+    "sections-site": 250.08232157985995
    },
    "best": [
-    "one-trunk",
-    "perimeter"
+    "one-trunk"
    ]
   },
   {
@@ -534,7 +524,7 @@
     "shared": 103.5,
     "shared-all": 113.5,
     "sections": 131,
-    "sections-site": 243
+    "sections-site": 241
    },
    "sums": {
     "one-trunk": 50829,
@@ -544,7 +534,7 @@
     "shared": 34430,
     "shared-all": 35860,
     "sections": 44326,
-    "sections-site": 70192
+    "sections-site": 70138
    },
    "best": [
     "straight"
@@ -597,7 +587,7 @@
     "shared": 103.5,
     "shared-all": 113.5,
     "sections": 131,
-    "sections-site": 243
+    "sections-site": 241
    },
    "sums": {
     "one-trunk": 50829,
@@ -607,7 +597,7 @@
     "shared": 34430,
     "shared-all": 35860,
     "sections": 44326,
-    "sections-site": 70192
+    "sections-site": 70138
    },
    "best": [
     "straight"
@@ -625,7 +615,7 @@
     "shared": 103.5,
     "shared-all": 113.5,
     "sections": 131,
-    "sections-site": 243
+    "sections-site": 241
    },
    "sums": {
     "one-trunk": 50829,
@@ -635,7 +625,7 @@
     "shared": 34430,
     "shared-all": 35860,
     "sections": 44326,
-    "sections-site": 70192
+    "sections-site": 70138
    },
    "best": [
     "straight"
@@ -684,21 +674,21 @@
     "one-trunk": 1,
     "perimeter": 1,
     "straight": 0.6224845197064348,
-    "corners": 0.5482318820872043,
-    "shared": 0.5482318820872043,
-    "shared-all": 0.6365796657655243,
-    "sections": 0.5752834260766655,
-    "sections-site": 0.6604556351058941
+    "corners": 0.5837523073533064,
+    "shared": 0.5837523073533064,
+    "shared-all": 0.6867779343260219,
+    "sections": 0.6145533899703726,
+    "sections-site": 0.692374350685732
    },
    "sums": {
     "one-trunk": 84,
     "perimeter": 84,
-    "straight": 50.98251931910049,
-    "corners": 44.01127704065064,
-    "shared": 44.12588249238791,
-    "shared-all": 51.36698305969311,
-    "sections": 45.618843143637754,
-    "sections-site": 56.249730299854605
+    "straight": 50.98914410808162,
+    "corners": 46.637212075117695,
+    "shared": 46.78353781827956,
+    "shared-all": 55.781526749448425,
+    "sections": 49.73439746651726,
+    "sections-site": 57.977725267842395
    },
    "best": [
     "one-trunk",
@@ -713,21 +703,21 @@
     "one-trunk": 90,
     "perimeter": 90,
     "straight": 9.128105487784524,
-    "corners": 3.8735579511012546,
-    "shared": 3.995638480806762,
-    "shared-all": 12.227718764421526,
-    "sections": 5.951310218966529,
-    "sections-site": 4.463334019437905
+    "corners": 3.445063058941733,
+    "shared": 3.445063058941733,
+    "shared-all": 11.555567902793552,
+    "sections": 5.768109318015519,
+    "sections-site": 3.2660596873974463
    },
    "sums": {
     "one-trunk": 7560,
     "perimeter": 7560,
     "straight": 1825.8713971387392,
-    "corners": 1271.6503237460388,
-    "shared": 1274.333868391651,
-    "shared-all": 2020.1882207598535,
-    "sections": 1320.9349716654772,
-    "sections-site": 827.2502442608841
+    "corners": 1183.960696641389,
+    "shared": 1186.271905334914,
+    "shared-all": 1825.0977310490694,
+    "sections": 1129.783590919776,
+    "sections-site": 726.5802719188337
    },
    "best": [
     "one-trunk",
@@ -756,7 +746,7 @@
     "shared": 89.08858976125595,
     "shared-all": 115.63165112665774,
     "sections": 145.24667430567473,
-    "sections-site": 186.77668238386912
+    "sections-site": 186.1816590230176
    },
    "best": [
     "straight"
@@ -784,7 +774,7 @@
     "shared": 6915.9252878443285,
     "shared-all": 9854.303220221285,
     "sections": 13789.289832275374,
-    "sections-site": 14631.060572806293
+    "sections-site": 14549.221172492873
    },
    "best": [
     "straight"
@@ -812,7 +802,7 @@
     "shared": 115.7520271741429,
     "shared-all": 119.8107969236227,
     "sections": 124.67636023937938,
-    "sections-site": 147.32624062714828
+    "sections-site": 147.37910311951546
    },
    "best": [
     "straight"
@@ -840,7 +830,7 @@
     "shared": 217.46999659646684,
     "shared-all": 230.80137713876928,
     "sections": 256.2793232256512,
-    "sections-site": 400.62351004238184
+    "sections-site": 400.41157778959285
    },
    "best": [
     "straight"
@@ -868,7 +858,7 @@
     "shared": 130.2151644509766,
     "shared-all": 135.28652160434078,
     "sections": 143.24581508026367,
-    "sections-site": 189.7234160117404
+    "sections-site": 189.69726354208697
    },
    "best": [
     "straight"
@@ -924,7 +914,7 @@
     "shared": 7.029534307500409,
     "shared-all": 7.269224910564952,
     "sections": 7.029534307500409,
-    "sections-site": 10.891463994347255
+    "sections-site": 10.985336223812704
    },
    "best": [
     "straight",
@@ -957,7 +947,7 @@
     "shared": 292,
     "shared-all": 292,
     "sections": 292,
-    "sections-site": 296
+    "sections-site": 292
    },
    "best": [
     "corners",
@@ -1082,7 +1072,7 @@
     "shared": 14.225408207717862,
     "shared-all": 31.93964937104802,
     "sections": 27.74316764660097,
-    "sections-site": 27.50115971335183
+    "sections-site": 27.646671021718223
    },
    "best": [
     "one-trunk"
@@ -1100,7 +1090,7 @@
     "shared": 0.04417703007247286,
     "shared-all": 0.15993726596089056,
     "sections": 0.15212827142464846,
-    "sections-site": 0.17618658941158719
+    "sections-site": 0.1893327393573483
    },
    "sums": {
     "one-trunk": 77.13245023536076,
@@ -1110,7 +1100,7 @@
     "shared": 11.380444771901695,
     "shared-all": 18.605080754862307,
     "sections": 17.214872041180474,
-    "sections-site": 18.18020025069176
+    "sections-site": 18.428102802245537
    },
    "best": [
     "straight"
@@ -1166,7 +1156,7 @@
     "shared": 30.235397044876688,
     "shared-all": 48.104443764723776,
     "sections": 47.83229954409979,
-    "sections-site": 47.25463972836392
+    "sections-site": 47.198078642391074
    },
    "best": [
     "straight"
@@ -1184,7 +1174,7 @@
     "shared": 0.016925154320987658,
     "shared-all": 0.06308641975308642,
     "sections": 0.055077459215972735,
-    "sections-site": 0.05666666666666667
+    "sections-site": 0.055462962962962964
    },
    "sums": {
     "one-trunk": 34.11375428147957,
@@ -1194,7 +1184,7 @@
     "shared": 2.922494807552994,
     "shared-all": 9.739530689504095,
     "sections": 6.50978491581227,
-    "sections-site": 7.69215523857956
+    "sections-site": 7.681044127468449
    },
    "best": [
     "straight"
@@ -1208,23 +1198,23 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 73,
+    "perimeter": 525,
     "straight": 650,
-    "corners": 649,
-    "shared": 503.5,
-    "shared-all": 153.5,
-    "sections": 403,
-    "sections-site": 447
+    "corners": 670.5,
+    "shared": 532.5,
+    "shared-all": 178.5,
+    "sections": 452,
+    "sections-site": 495.5
    },
    "sums": {
     "one-trunk": 0,
-    "perimeter": 146,
+    "perimeter": 1050,
     "straight": 1300,
-    "corners": 1298,
-    "shared": 1007,
-    "shared-all": 307,
-    "sections": 806,
-    "sections-site": 894
+    "corners": 1341,
+    "shared": 1065,
+    "shared-all": 357,
+    "sections": 904,
+    "sections-site": 991
    },
    "best": [
     "one-trunk"
@@ -1236,23 +1226,23 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 0.365,
+    "perimeter": 3.7444444444444445,
     "straight": 6.418888888888889,
-    "corners": 5.7508333333333335,
-    "shared": 5.023333333333333,
-    "shared-all": 0.7933333333333333,
-    "sections": 2.8761111111111113,
-    "sections-site": 2.923888888888889
+    "corners": 6.0649999999999995,
+    "shared": 5.375,
+    "shared-all": 0.9872222222222222,
+    "sections": 3.258888888888889,
+    "sections-site": 3.3902777777777775
    },
    "sums": {
     "one-trunk": 0,
-    "perimeter": 0.73,
+    "perimeter": 7.488888888888889,
     "straight": 12.837777777777777,
-    "corners": 11.501666666666667,
-    "shared": 10.046666666666667,
-    "shared-all": 1.5866666666666667,
-    "sections": 5.752222222222223,
-    "sections-site": 5.847777777777778
+    "corners": 12.129999999999999,
+    "shared": 10.75,
+    "shared-all": 1.9744444444444444,
+    "sections": 6.517777777777778,
+    "sections-site": 6.780555555555555
    },
    "best": [
     "one-trunk"
@@ -1455,21 +1445,21 @@
     "one-trunk": 1,
     "perimeter": 1,
     "straight": 0.4454112611212714,
-    "corners": 0.44229908749453106,
-    "shared": 0.4573223266404079,
-    "shared-all": 0.6999046120545396,
-    "sections": 0.5082003131819326,
-    "sections-site": 0.7083775384484696
+    "corners": 0.4405762829899992,
+    "shared": 0.45897124128870465,
+    "shared-all": 0.7081118773011174,
+    "sections": 0.5418031168590496,
+    "sections-site": 0.6800404336767166
    },
    "sums": {
     "one-trunk": 2,
     "perimeter": 2,
     "straight": 0.8908225222425428,
-    "corners": 0.8845981749890621,
-    "shared": 0.9146446532808158,
-    "shared-all": 1.3998092241090792,
-    "sections": 1.0164006263638652,
-    "sections-site": 1.4167550768969392
+    "corners": 0.8811525659799984,
+    "shared": 0.9179424825774093,
+    "shared-all": 1.4162237546022347,
+    "sections": 1.0836062337180992,
+    "sections-site": 1.3600808673534333
    },
    "best": [
     "one-trunk",
@@ -1484,9 +1474,9 @@
     "one-trunk": 90,
     "perimeter": 90,
     "straight": 2.670898194739488,
-    "corners": 0.958675327126268,
-    "shared": 1.3722277265604577,
-    "shared-all": 15.32208488205736,
+    "corners": 0.8965376812402319,
+    "shared": 1.3100900806744216,
+    "shared-all": 12.621570566763925,
     "sections": 2.837295250988502,
     "sections-site": 1.1106289549841954
    },
@@ -1494,9 +1484,9 @@
     "one-trunk": 180,
     "perimeter": 180,
     "straight": 5.341796389478976,
-    "corners": 1.917350654252536,
-    "shared": 2.7444554531209153,
-    "shared-all": 30.64416976411472,
+    "corners": 1.7930753624804638,
+    "shared": 2.620180161348843,
+    "shared-all": 25.24314113352785,
     "sections": 5.674590501977004,
     "sections-site": 2.221257909968391
    },

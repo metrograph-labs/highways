@@ -207,9 +207,9 @@ These floors are sums of moved pairs, and they count both directions. So a floor
 
 | Place | Claim | State on the record `route-pairs/2` |
 |---|---|---|
-| `README.md:61` | `shared` and `shared-all`: the crossings go down by 4 to 30 times. | The line states the limit of the count. `shared-all` reads 1.033 of `corners` in pairs. |
+| `README.md:61` | `shared` and `shared-all`: the crossings go down by 4 to 30 times. | The line states the limit of the count. `shared-all` reads 1.008 of `corners` in pairs. |
 | `README.md:71` | `sections-tree`: 3.4 to 5.1 times fewer crossings. | The line states no limit. This router is not in the record. |
-| `README.md:73` | `sections`: 2.2 to 3 times fewer crossings. | The line states no limit. `sections` reads 1.183 of `corners` in pairs. |
+| `README.md:73` | `sections`: 2.2 to 3 times fewer crossings. | The line states no limit. `sections` reads 1.170 of `corners` in pairs. |
 | `README.md:57` | `trunks`: 10% fewer crossings on `mid-fanout`. | The line states no limit. This router is not in the record. |
 | `packages/core/README.md:334` | `passes: 3`: crossings fall up to 28%. | The two arms share segments. Not read. |
 | `packages/site/src/opt-in.ts:26` | `adam`: R1 `better`. | Not read. |
@@ -230,24 +230,25 @@ These floors are sums of moved pairs, and they count both directions. So a floor
 - `self` counts the crossings of two segments that one route alone draws. The pair count leaves out a route that crosses itself.
 - `touch` counts the other crossings that are not strict on the grid `EPS`: the segments touch, or an end of one lies on the other. The float test can read such a place as a strict crossing.
 
-The class `touch` became wider after the first read of the `packed-grid` rows. It first held the segments that touch. An end of one segment on the other joined it after those 3 rows were in view. So the relation in this form is a fit to those rows, and the table below lists them by name.
+The class `touch` is 0 on each row of the record. Before the rule of a shared run, 3 rows of `packed-grid` had one such crossing each. The float sign counted a touch where no two routes cross. The rule removed the three.
 
-The function `paintedOutsidePairs` reads the two classes, and the record `route-pairs/2` holds them on each of its 375 rows. A test holds the relation on each row. A later row outside the relation is a finding, and it is not noise.
+The function `paintedOutsidePairs` reads the two classes, and the record `route-pairs/2` holds them on each of its 420 rows. A test holds the relation on each row. A later row outside the relation is a finding, and it is not noise.
 
 Two limits apply to this check:
 
 - **It is not an identity.** Real functions can read outside it. The painted count joins two segments when their ends round to one key on a grid of 1/8. So a second route that nearly draws a segment takes the crossing out of `self`. The pair count reads the exact points, and it leaves that crossing out. A test in `src/bench/route-pairs.test.ts` builds this case on two made-up routes, and it reads 1 painted crossing outside the relation against 0 pairs. No row of the record reads this.
-- **It is a one-sided bound with room.** The room of a row is `pairs - (crossings - self - touch)`. The median room is 54 over the 375 rows, and the room is 0 on 43 rows. A fault that lowers the pair count by less than the room of a row reads no fault. So this check holds the classes, and it does not hold the size of either count.
+- **It is a one-sided bound with room.** The room of a row is `pairs - (crossings - self - touch)`. The median room is 26 over the 420 rows, and the room is 0 on 78 rows. A fault that lowers the pair count by less than the room of a row reads no fault. So this check holds the classes, and it does not hold the size of either count.
 
-The pair count is under the painted count on 5 of the 375 rows:
+The pair count is under the painted count on 6 of the 420 rows:
 
 | Board | Router | `crossings` | `pairs` | Class |
 |---|---|---:|---:|---|
-| `local-mesh`, seed 0 | `sections-site` | 910 | 908 | `self` 73 |
-| `local-mesh`, seed 1 | `sections-site` | 845 | 824 | `self` 82 |
-| `packed-grid`, seed 1 | `corners` | 298 | 297 | `touch` 1 |
-| `packed-grid`, seed 1 | `shared` | 298 | 297 | `touch` 1 |
-| `packed-grid`, seed 1 | `shared-all` | 298 | 297 | `touch` 1 |
+| `pipeline`, seed 0 | `sections-site` | 14 | 13 | `self` 1 |
+| `local-mesh`, seed 0 | `sections-site` | 920 | 908 | `self` 73 |
+| `local-mesh`, seed 1 | `sections-site` | 857 | 824 | `self` 82 |
+| `lattice-x`, seed 0 | `sections-site` | 19 | 18 | `self` 2 |
+| `lattice-x`, seed 1 | `sections-site` | 17 | 15 | `self` 3 |
+| `lattice-x`, seed 2 | `sections-site` | 12 | 11 | `self` 1 |
 
 ### The sample above 20,000 segments
 
@@ -280,24 +281,25 @@ Above 20,000 segments, `route.crossings` reads a sample of 2,000 segments and gi
 
 ### What each control buys
 
-A control reads no route quality. So a measure that a control wins cannot call a win alone. Three routers are controls: `straight`, `one-trunk` and `perimeter`. The record `packages/core/scripts/data/control-wins/record.json` reads each measure of `routeMeasures` on 75 boards of 25 families. It reads the controls and 5 routers. A win is the best median, with no router that is not a control at that median. The test `control-wins.test.ts` holds that each win has a partner, and that the control reads worse than `corners` on that partner.
+A control reads no route quality. So a measure that a control wins cannot call a win alone. Three routers are controls: `straight`, `one-trunk` and `perimeter`. The record `packages/core/scripts/data/control-wins/record.json` reads each measure of `routeMeasures` on 84 boards of 28 families. It reads the controls and 5 routers. A win is the best median, with no router that is not a control at that median. The test `control-wins.test.ts` holds that each win has a partner, and that the control reads worse than `corners` on that partner.
 
 | Measure | Control that wins it, median | `corners`, median | Partner | Control, median | `corners`, median |
 |---|---|---|---|---|---|
-| `route.crossings` | `one-trunk` 0, `perimeter` 0 | 83 | `route.crossings.pairs` | 153, 229 | 120 |
-| `route.crossing-angle.mean` | `one-trunk` 1, `perimeter` 1 | 0.531 | `route.crossings.pairs` | 153, 229 | 120 |
-| `route.crossing-angle.min` | `one-trunk` 90, `perimeter` 90 | 2.493 | `route.crossings.pairs` | 153, 229 | 120 |
-| `route.plug-spacing.min` | `one-trunk` 1, `perimeter` 1 | 0.131 | `route.overlap.peak` | 21, 16 | 4 |
-| `route.bundle.ink-saved` | `one-trunk` 0.749 | 0.074 | `route.detour.median` | 1.41 | 1.021 |
-| `route.crossings.pairs` | `straight` 99 | 120 | `route.through` | 18 | 0 |
-| `route.detour.median` | `straight` 1 | 1.021 | `route.through` | 18 | 0 |
-| `route.overlap.share` | `straight` 0 | 0.036 | `route.through` | 18 | 0 |
+| `route.crossings` | `one-trunk` 0 | 81.5 | `route.crossings.pairs` | 120.5 | 103.5 |
+| `route.crossing-angle.mean` | `one-trunk` 1, `perimeter` 1 | 0.584 | `route.crossings.pairs` | 120.5, 177.5 | 103.5 |
+| `route.crossing-angle.min` | `one-trunk` 90, `perimeter` 90 | 3.445 | `route.crossings.pairs` | 120.5, 177.5 | 103.5 |
+| `route.plug-spacing.min` | `one-trunk` 1, `perimeter` 1 | 0.158 | `route.overlap.peak` | 18.5, 14 | 4 |
+| `route.bundle.ink-saved` | `one-trunk` 0.741 | 0.066 | `route.detour.median` | 1.411 | 1.023 |
+| `route.crossings.pairs` | `straight` 84.5 | 103.5 | `route.through` | 15.5 | 0 |
+| `route.detour.median` | `straight` 1 | 1.023 | `route.through` | 15.5 | 0 |
+| `route.overlap.share` | `straight` 0 | 0.035 | `route.through` | 15.5 | 0 |
 
 The record lists each win. These results are the ones to keep in mind:
 
-- `route.crossings.pairs` needs `route.through` beside it. In sum, `straight` reads 24,707 pairs, and `corners` reads 32,194. For that count, 3,013 of the routes of `straight` go through a box.
-- The crossing angle reads its best value when a router has no crossing of ink. The plug spacing reads its best value with one plug on each side of a box. So these values tell nothing on a router that shares much.
-- No control buys `route.through`. This measure counts routes that go through a box. Of 6,065 routes, `perimeter` reads 3,826 and `straight` reads 3,013. `perimeter` reads less than `straight` in 10 of the 25 families, and it reads 0 only on `tiny-uniform`. On these boards, a straight way out of a box usually crosses another box. `corners` reads a median of 0 at a median detour of 1.021, and all of its 292 are on `packed-grid`.
+- `route.crossings.pairs` needs `route.through` beside it. In sum, `straight` reads 24,837 pairs, and `corners` reads 32,433. For that count, 3,084 of the routes of `straight` go through a box.
+- `perimeter` does not win `route.crossings`. Two routes on the frame cross when their ends come in turn along it. Before the rule of a shared run, the median was 0. The rule gives 63.
+- The crossing angle reads its best value when a router has no crossing of ink, or only right angles. The plug spacing reads its best value with one plug on each side of a box. So these values tell nothing on a router that shares much.
+- No control buys `route.through`. This measure counts routes that go through a box. Of 6,307 routes, `perimeter` reads 3,943 and `straight` reads 3,084. `perimeter` reads less than `straight` in 11 of the 28 families, and it reads 0 only on `tiny-uniform` and `arc-row`. On these boards, a straight way out of a box usually crosses another box. `corners` reads a median of 0 at a median detour of 1.023, and all of its 292 are on `packed-grid`.
 
 ### The exact forms of MEAS3A
 

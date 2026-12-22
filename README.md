@@ -32,20 +32,20 @@ The [strategies page](https://metrograph-labs.github.io/highways/strategies.html
 
 ## The routers
 
-**A figure on one measure is no win.** Three controls that no chooser offers (`straight`, `one-trunk` and `perimeter`) win 17 of the 22 route measures. Each win loses a partner. For this reason, read `route.crossings` with `route.crossings.pairs`, and read the ink saved with the median detour.
+**A figure on one measure is no win.** Three controls that no chooser offers (`straight`, `one-trunk` and `perimeter`) win 20 of the 26 route measures of the record. Each win loses a partner. For this reason, read `route.crossings` with `route.crossings.pairs`, and read the ink saved with the median detour.
 
-The table gives the medians over 75 boards of the record `packages/core/scripts/data/control-wins/record.json`. A control has its name in italics.
+The table gives the medians over 84 boards of the record `packages/core/scripts/data/control-wins/record.json`. A control has its name in italics.
 
 | Router | `route.crossings` | `route.crossings.pairs` | Ink saved | Median detour | `route.through` |
 |---|---:|---:|---:|---:|---:|
-| *`straight`* | 93 | 99 | 0 | 1 | 18 |
-| *`one-trunk`* | 0 | 153 | 0.749 | 1.41 | 48 |
-| *`perimeter`* | 0 | 229 | 0.459 | 2.395 | 35 |
-| `corners` | 83 | 120 | 0.074 | 1.021 | 0 |
-| `shared` | 84 | 122 | 0.085 | 1.027 | 0 |
-| `shared-all` | 21 | 152 | 0.442 | 1.075 | 0 |
-| `sections` | 44 | 148 | 0.351 | 1.15 | 0 |
-| `sections-site` | 102 | 267 | 0.398 | 1.39 | 0 |
+| *`straight`* | 77 | 84.5 | 0 | 1 | 15.5 |
+| *`one-trunk`* | 0 | 120.5 | 0.741 | 1.411 | 39 |
+| *`perimeter`* | 63 | 177.5 | 0.436 | 2.319 | 31.5 |
+| `corners` | 81.5 | 103.5 | 0.066 | 1.023 | 0 |
+| `shared` | 81.5 | 103.5 | 0.074 | 1.025 | 0 |
+| `shared-all` | 25 | 113.5 | 0.424 | 1.065 | 0 |
+| `sections` | 54.5 | 131 | 0.34 | 1.119 | 0 |
+| `sections-site` | 87.5 | 241 | 0.378 | 1.376 | 0 |
 
 | Router | Method |
 |---|---|
@@ -75,7 +75,7 @@ The fixture `mid-fanout` has nodes that link to many nodes of one collection. Th
 
 The routers `shared` and `shared-all` follow Pupyrev, Nachmanson, Bereg and Holroyd, "Edge routing with ordered bundles". The edges go one by one, the longest first. A stretch that several edges share has the same points in each of their routes. The result gives each stretch as a run, with the order of its lanes. Where two edges part, the edge that turns more to the left has the lane more to the left. Thus two lanes do not cross where they part.
 
-On the fixtures from 400 to 1 000 nodes, `shared` uses 43% to 58% less ink than `corners`. `shared-all` uses 60% to 74% less. The routes are 10% to 17% longer, with more bends. `route.crossings` reads 4 to 30 times lower, but it counts a crossing of two shared stretches one time. On the 75 boards of the table, `route.crossings.pairs` of `shared-all` is above `corners`.
+On the fixtures from 400 to 1 000 nodes, `shared` uses 43% to 58% less ink than `corners`. `shared-all` uses 60% to 74% less. The routes are 10% to 17% longer, with more bends. `route.crossings` reads 4 to 30 times lower, but it counts a crossing of two shared stretches one time. On the 84 boards of the table, `route.crossings.pairs` of `shared-all` is above `corners`.
 
 The routers `sections` and `sections-tree` divide the plane into a quadtree of sections. A section with more than 8 nodes splits in four. The hub of a section is the free corner nearest to the center of its nodes. An edge goes from its node up the hubs to the lowest common section, then down the hubs to the other node. The router finds each way between two hubs one time, so all the edges on it share its points.
 
@@ -87,7 +87,7 @@ A link between two groups starts on the box of one group and ends on the box of 
 
 On the fixtures from 400 to 1 000 nodes, `sections-tree` uses 37% to 50% less ink than `corners`. Its `route.crossings` reads 3.4 to 5.1 times lower, and no record reads its pair count. Its routes are 1.45 to 1.56 times as long as the line between their plugs.
 
-`sections` uses the hubs only when that way is at most 2 times as long as the line. Else the edge goes directly around the nodes. Then the ink goes down by 28% to 39%, and `route.crossings` by 2.2 to 3 times. The routes are 20% to 32% longer. On the 75 boards of the table, `route.crossings.pairs` of `sections` is above `corners`.
+`sections` uses the hubs only when that way is at most 2 times as long as the line. Else the edge goes directly around the nodes. Then the ink goes down by 28% to 39%, and `route.crossings` by 2.2 to 3 times. The routes are 20% to 32% longer. On the 84 boards of the table, `route.crossings.pairs` of `sections` is above `corners`.
 
 `sections-tree` is slower than in the core before `fa1dd82`. [At 10 000 nodes](docs/research/SCALE.md#the-h3-remeasure-after-the-fixes-sections-slow-step-4), it takes 1.93 to 2.31 times the old time on `main`. `sections` is not slower: 0.86 to 0.97 times. The open item SECTIONS-SLOW of the [roadmap](docs/ROADMAP.md) prices and fixes the rest.
 
