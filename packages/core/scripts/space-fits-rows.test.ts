@@ -115,6 +115,23 @@ describe("the fits of the sweep records", () => {
     expect(foldSkills({ folds } as never, "m")).toEqual([0, 0.5]);
   });
 
+  it("fits a record without interactions when the interactions seen have too many terms, and names it in the file", () => {
+    // 46 options of one strategy, each seen with each other one, give 1035 products of two. The limit is 1023 terms.
+    const ids = Array.from({ length: 46 }, (_, i) => `a.o${i}`);
+    const wide = {
+      ...data,
+      dimensions: [...data.dimensions.slice(0, 2), ...ids.map((id) => ({ id, label: id, unit: "", kind: "continuous", range: [0, 1], when: { dimension: "strategy", levels: ["a"] } }))],
+      points: Array.from({ length: 30 }, (_, p) => {
+        const values = Object.fromEntries(ids.map((id, i) => [id, ((p * 31 + i * 17 + p * i * 7) % 101) / 100]));
+        return { id: `p${p}`, group: `in-${p % 6}`, values: { step: "router", strategy: "a", ...values }, measures: { crossings: 3 * values["a.o0"]! + 0.1 * noise(p) } };
+      }),
+      measures: data.measures.filter((m) => m.id === "crossings"),
+    } as ResponseData;
+    expect(recordFits(wide, "wide.json", MEASURE_KEYS, KNOWN).fits).toHaveLength(1);
+    const runs = [{ run: "made-up.json", data }, { run: "wide.json", data: wide }];
+    expect(fitsFile(runs, MEASURE_KEYS, KNOWN).noInteractions).toEqual(["wide.json"]);
+  });
+
   it("gives a file with the digest of each record, which changes with a point", () => {
     const file = fitsFile([{ run: "made-up.json", data }], MEASURE_KEYS, KNOWN);
     expect(file.records).toEqual([{ run: "made-up.json", digest: recordDigest(data) }]);
