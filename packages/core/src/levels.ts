@@ -1,9 +1,8 @@
 import { boxesOverlap, goesOutAndBack } from "./bench/links.ts";
-import { center, dist, polylineLength, type Box, type Point } from "./geom.ts";
+import { center, dist, dropStraightStops, polylineLength, type Box, type Point } from "./geom.ts";
 import type { LevelItem, LevelLink, Node, Side } from "./model.ts";
 import { pointOnSide, SIDE_NORMAL, sideToward, type Plug } from "./plugs.ts";
 import { CornerGraph, Obstacles, SoftGraph } from "./visibility.ts";
-import { predicateSink } from "./predicate-sink.ts";
 import type { WayFinder, WayOptions } from "./ways.ts";
 
 /** Two items of a level that a link joins, and the count of the edges between them. */
@@ -71,34 +70,11 @@ export const THROUGH_COST_SWEEP: readonly number[] = [0, 2, 4, 8, 16];
 const EPS = 1e-6;
 
 /**
- * This function removes the repeated points, the points in the middle of a straight run,
- * and the points where the way turns back on itself.
- * A way of two points or more keeps two points: its first point and its last point.
- * Two items that touch can get a link of zero length, and such a link keeps an end on each item.
+ * This function removes the stops of a link on a straight line, and the points where the way turns back on itself.
+ * Two points that are nearer than the tolerance of the plugs are one point.
  */
 function tidy(p: readonly Point[]): Point[] {
-  const out = tidyPoints(p);
-  return out.length === 1 && p.length > 1 ? [p[0]!, p[p.length - 1]!] : out;
-}
-
-/** This function does the work of `tidy`. It can give one point only. */
-function tidyPoints(p: readonly Point[]): Point[] {
-  const out: Point[] = [];
-  for (const q of p) {
-    if (out.length > 0 && dist(q, out[out.length - 1]!) <= EPS) continue;
-    while (out.length >= 2) {
-      const a = out[out.length - 2]!;
-      const b = out[out.length - 1]!;
-      const cross = (b.x - a.x) * (q.y - b.y) - (b.y - a.y) * (q.x - b.x);
-      if (predicateSink !== null) predicateSink.side("levels.tidyPoints", b, a, q, !(Math.abs(cross) > EPS * (1 + dist(a, b) * dist(b, q))));
-      if (Math.abs(cross) > EPS * (1 + dist(a, b) * dist(b, q))) break;
-      // The point b is on the line through a and q: in the middle of a straight run, or at the tip of a turn back.
-      out.pop();
-    }
-    if (out.length > 0 && dist(q, out[out.length - 1]!) <= EPS) continue;
-    out.push(q);
-  }
-  return out;
+  return dropStraightStops(p, { turnsBack: "drop", same: EPS });
 }
 
 /**
