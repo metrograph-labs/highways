@@ -26,6 +26,10 @@ const result = cornersRouter({ name: "corners" }).route(graph);
 // Each route is a polyline: result.routes[0].points
 ```
 
+### Margins of the boxes
+
+A node can have a `margin`: a number, or one number for each side. No other route comes nearer to the box than its margin, if there is a way. See [LAYOUT-RECORDS.md](../../docs/LAYOUT-RECORDS.md) for the case with no way.
+
 ### Plugs
 
 A node can have `ports`, and an end of an edge can name one of them in `port`. Each plug has one of these forms:
@@ -175,7 +179,7 @@ A node can name a frame node in `parent`. A frame is a node that holds other nod
 - Each way has the field `room`: the distance to the nearest box on each side. `laneRoutes` and `pullApart` keep the lanes of each side in it, in their order, and 1 unit from the box.
 - Two lanes of a side stay at least `LANE_LEAST` apart. A lane that then reaches a box gets the field `outOfRoom`. So a renderer can show that lane, and a count can read it.
 - Each way has its own room, so the lanes can change their width from one way to the next. `chainLanes(graph, open, laneWidth, maxWidth)` gives each chain of open ways its smallest width.
-- The painted lanes then cross less, and they are nearer to each other. On the 84 boards of the families, for `shared-all`, the crossing points go down by 4%, and the mean distance of two lanes from 2.2 to 1.2 units. So no default uses it.
+- The painted lanes then cross less, and they are nearer to each other. On the 84 boards of the families, the crossing points of `shared-all` go down by 4%. The mean distance of two lanes goes down from 2.2 to 1.2 units. So no default uses it.
 - An edge with no way through the free room gets no route, as with `skip`. Rows that touch each other with gap 0 can block a way.
 
 ```ts

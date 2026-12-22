@@ -136,6 +136,7 @@ type ConfluentOptions: build/index.d.ts#ConfluentOptions
 type ConsensusLinkage: build/index.d.ts#ConsensusLinkage
 type ConsensusOptions: build/index.d.ts#ConsensusOptions
 CornerGraph: build/index.d.ts#CornerGraph
+type CornerGraphCounts: build/index.d.ts#CornerGraphCounts
 CornerGraphOptions: build/index.d.ts#CornerGraphOptions
 type CornersOptions: build/index.d.ts#CornersOptions
 CorpusClaims: build/index.d.ts#CorpusClaims
@@ -324,8 +325,16 @@ type HubArcOptions: build/index.d.ts#HubArcOptions
 type HubCandidates: build/index.d.ts#HubCandidates
 HubChainOptions: build/index.d.ts#HubChainOptions
 type HysteresisOptions: build/index.d.ts#HysteresisOptions
+IMAGE_DEFAULTS: build/index.d.ts#IMAGE_DEFAULTS
+IMAGE_LOSS_DEFAULTS: build/index.d.ts#IMAGE_LOSS_DEFAULTS
+IMAGE_SCHEMA: build/index.d.ts#IMAGE_SCHEMA
 INTERCHANGE_BASES: build/index.d.ts#INTERCHANGE_BASES
 INTERCHANGE_DEFAULTS: build/index.d.ts#INTERCHANGE_DEFAULTS
+type ImageBounds: build/index.d.ts#ImageBounds
+type ImageLoss: build/index.d.ts#ImageLoss
+type ImageLossOptions: build/index.d.ts#ImageLossOptions
+type ImageOptions: build/index.d.ts#ImageOptions
+type ImageReport: build/index.d.ts#ImageReport
 InflectionOptions: build/index.d.ts#InflectionOptions
 InnerEdge: build/index.d.ts#InnerEdge
 type InnerMode: build/index.d.ts#InnerMode
@@ -926,6 +935,7 @@ caseSeed: build/index.d.ts#caseSeed
 cellSteps: build/index.d.ts#cellSteps
 center: build/index.d.ts#center
 chainClusters: build/index.d.ts#chainClusters
+chainLanes: build/index.d.ts#chainLanes
 changeGraph: build/index.d.ts#changeGraph
 changedDimensions: build/index.d.ts#changedDimensions
 channelOverflows: build/index.d.ts#channelOverflows
@@ -1138,6 +1148,12 @@ hubCandidates: build/index.d.ts#hubCandidates
 hubChainBoard: build/index.d.ts#hubChainBoard
 hysteresisGate: build/index.d.ts#hysteresisGate
 hysteresisPlan: build/index.d.ts#hysteresisPlan
+imageBounds: build/index.d.ts#imageBounds
+imageCell: build/index.d.ts#imageCell
+imageLoss: build/index.d.ts#imageLoss
+imageRouter: build/index.d.ts#imageRouter
+imageRoutes: build/index.d.ts#imageRoutes
+imageStrategy: build/index.d.ts#imageStrategy
 inBox: build/index.d.ts#inBox
 inflate: build/index.d.ts#inflate
 inflectionCount: build/index.d.ts#inflectionCount
@@ -1376,6 +1392,7 @@ resultForm: build/index.d.ts#resultForm
 resultHash: build/index.d.ts#resultHash
 ridgeLines: build/index.d.ts#ridgeLines
 ridgePlan: build/index.d.ts#ridgePlan
+ringBreaks: build/index.d.ts#ringBreaks
 rng: @mark1russell7/rigor-generators#mulberry32 (external)
 roadClassPlan: build/index.d.ts#roadClassPlan
 roomDemand: build/index.d.ts#roomDemand
@@ -1545,6 +1562,7 @@ weiszfeldPlan: build/index.d.ts#weiszfeldPlan
 wholeBoard: build/index.d.ts#wholeBoard
 wholeStrategies: build/index.d.ts#wholeStrategies
 withBends: build/index.d.ts#withBends
+withBoxMargins: build/index.d.ts#withBoxMargins
 withLaneRoom: build/index.d.ts#withLaneRoom
 withRepair: build/index.d.ts#withRepair
 withStableOrder: build/index.d.ts#withStableOrder
@@ -2217,6 +2235,12 @@ export declare class CornerGraph {
   path(from: Point, to: Point, cost?: (i: number, j: number, d: number) => number, floor?: number): Point[] | undefined;
   pathAmong(from: readonly Terminal[], to: readonly Terminal[]): Among | undefined;
   pull(p: readonly Point[], lookahead?: number): Point[];
+}
+
+### build/index.d.ts#CornerGraphCounts
+interface CornerGraphCounts {
+  readonly built: number;
+  readonly reused: number;
 }
 
 ### build/index.d.ts#CornerGraphOptions
@@ -3321,11 +3345,68 @@ interface HysteresisOptions {
   readonly kOff: number;
 }
 
+### build/index.d.ts#IMAGE_DEFAULTS
+export declare const IMAGE_DEFAULTS: Readonly<ImageOptions>;
+
+### build/index.d.ts#IMAGE_LOSS_DEFAULTS
+export declare const IMAGE_LOSS_DEFAULTS: Readonly<ImageLossOptions>;
+
+### build/index.d.ts#IMAGE_SCHEMA
+export declare const IMAGE_SCHEMA: OptionSchema<ImageOptions>;
+
 ### build/index.d.ts#INTERCHANGE_BASES
 export declare const INTERCHANGE_BASES: readonly InterchangeBase[];
 
 ### build/index.d.ts#INTERCHANGE_DEFAULTS
 export declare const INTERCHANGE_DEFAULTS: Readonly<InterchangeOptions>;
+
+### build/index.d.ts#ImageBounds
+interface ImageBounds {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+### build/index.d.ts#ImageLoss
+interface ImageLoss {
+  readonly total: number;
+  readonly density: number;
+  readonly boxInk: number;
+  readonly clutter: number;
+  readonly peak: number;
+  readonly gradient: readonly Float64Array[];
+}
+
+### build/index.d.ts#ImageLossOptions
+interface ImageLossOptions {
+  readonly side: number;
+  readonly kernel: number;
+  readonly cap: number;
+  readonly density: number;
+  readonly boxInk: number;
+  readonly clutter: number;
+  readonly window: number;
+  readonly symmetry: number;
+  readonly levels: number;
+}
+
+### build/index.d.ts#ImageOptions
+interface ImageOptions extends ImageLossOptions {
+  readonly steps: number;
+  readonly eta: number;
+}
+
+### build/index.d.ts#ImageReport
+interface ImageReport {
+  readonly result: Result;
+  readonly before: ImageLoss;
+  readonly after: ImageLoss;
+  readonly free: number;
+  readonly moved: number;
+  readonly repaired: number;
+  readonly back: number;
+}
 
 ### build/index.d.ts#InflectionOptions
 export interface InflectionOptions {
@@ -3608,6 +3689,8 @@ export interface LayoutBox {
   readonly rank?: number;
   readonly ports?: readonly LayoutPort[];
   readonly shape?: Region;
+  readonly margin?: Margin;
+  readonly turnable?: boolean;
   readonly data?: Readonly<Record<string, unknown>>;
 }
 
@@ -3636,6 +3719,8 @@ export interface LayoutContainer {
   readonly fixed: "none" | "width" | "height" | "size";
   readonly aspect?: number;
   readonly shape?: Region;
+  readonly inset?: number;
+  readonly aspectWeight?: number;
 }
 
 ### build/index.d.ts#LayoutCorpus
@@ -4153,6 +4238,7 @@ export interface Node {
   readonly data?: Readonly<Record<string, unknown>>;
   readonly parent?: string;
   readonly shape?: Region$1;
+  readonly margin?: Margin;
 }
 
 ### build/index.d.ts#NodeKey
@@ -4496,6 +4582,7 @@ export interface PortfolioRoute {
   readonly moves: Readonly<Record<string, number>>;
   readonly band: string;
   readonly members: readonly string[];
+  readonly graphs: CornerGraphCounts;
 }
 
 ### build/index.d.ts#PortfolioRouterOptions
@@ -6233,6 +6320,7 @@ export declare class WayFinder {
   constructor(nodes: readonly Node[], options?: WayFinderOptions);
   out(p: Plug): Point;
   outStep(p: Plug): number;
+  opens(p: Plug): boolean;
   way(from: Plug | Point, to: Plug | Point, ends?: ReadonlySet<Node>): Point[] | undefined;
   between(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[];
   fromPlug(ps: Plug, to: Point): Point[] | undefined;
@@ -6577,6 +6665,9 @@ export declare function center(b: Box): Point;
 
 ### build/index.d.ts#chainClusters
 export declare function chainClusters(n: number, d: Float64Array, tau: number, linkage: Linkage): Int32Array;
+
+### build/index.d.ts#chainLanes
+export declare function chainLanes(source: Result | SegmentGraph, open: ReadonlySet<string>, laneWidth: number, maxWidth?: number): SegmentGraph;
 
 ### build/index.d.ts#changeGraph
 export declare function changeGraph(graph: Graph, seed: number, options?: {
@@ -7302,6 +7393,28 @@ export declare const hysteresisGate: Gate<HysteresisOptions>;
 
 ### build/index.d.ts#hysteresisPlan
 export declare function hysteresisPlan(input: HighwayInput, plan: HighwayPlan, options: Readonly<HysteresisOptions>): HighwayPlan;
+
+### build/index.d.ts#imageBounds
+export declare function imageBounds(boxes: readonly Box[], lines: readonly (readonly Point[])[]): ImageBounds;
+
+### build/index.d.ts#imageCell
+export declare function imageCell(bounds: ImageBounds, side: number): number;
+
+### build/index.d.ts#imageLoss
+export declare function imageLoss(boxes: readonly Box[], lines: readonly (readonly Point[])[], options?: Partial<ImageLossOptions>, bounds?: ImageBounds): ImageLoss;
+
+### build/index.d.ts#imageRouter
+export declare function imageRouter(options: Partial<ImageOptions> & {
+  readonly name: string;
+  readonly rule?: GroupRule;
+  readonly maxNodes?: number;
+}): Router;
+
+### build/index.d.ts#imageRoutes
+export declare function imageRoutes(input: Graph, result: Result, options?: Partial<ImageOptions>): ImageReport;
+
+### build/index.d.ts#imageStrategy
+export declare const imageStrategy: Strategy<"router", ImageOptions>;
 
 ### build/index.d.ts#inBox
 export declare function inBox(p: Point, b: Box): boolean;
@@ -8060,6 +8173,9 @@ export declare function ridgeLines(input: HighwayInput, o: Readonly<RidgeOptions
 ### build/index.d.ts#ridgePlan
 export declare function ridgePlan(input: HighwayInput, o: Readonly<RidgeOptions>): HighwayPlan;
 
+### build/index.d.ts#ringBreaks
+export declare function ringBreaks(graph: Graph, routes: readonly Route[]): number;
+
 ### build/index.d.ts#roadClassPlan
 export declare function roadClassPlan(input: HighwayInput, o: Readonly<RoadClassOptions>): HighwayPlan;
 
@@ -8634,6 +8750,9 @@ export declare const wholeStrategies: {
 
 ### build/index.d.ts#withBends
 export declare function withBends(items: readonly Boxed[], links: readonly RoomLink[], gaps: readonly Gap[], bends: RoomBends, snap?: number): Gap[];
+
+### build/index.d.ts#withBoxMargins
+export declare function withBoxMargins(router: Router): Router;
 
 ### build/index.d.ts#withLaneRoom
 export declare function withLaneRoom<T extends SharedRun>(ways: readonly T[], obstacles: Obstacles): T[];
