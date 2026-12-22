@@ -237,7 +237,7 @@ function fewerFar(ways: LevelWays, s: Node, t: Node, way: readonly Point[], cost
 
 /**
  * The most items of a level whose links can take a clear way. The table of `freeSpace` grows with the square of this number.
- * At 500 made-up walls, one search takes approximately 50 ms on a local computer. The largest level of the corpus has 301 items.
+ * At 500 made-up walls, one search takes 5 ms (median) to 26 ms (largest of 60) on a local computer. The largest level of the corpus has 301 items.
  */
 export const CLEAR_WAY_ITEMS = 500;
 

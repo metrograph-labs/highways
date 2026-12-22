@@ -24,6 +24,53 @@ const crossed = (way: readonly Point[], boxes: readonly Box[]): Box[] =>
 const onEdge = (p: Point, b: Box): boolean =>
   ((p.x === b.x || p.x === b.x + b.w) && p.y >= b.y && p.y <= b.y + b.h) || ((p.y === b.y || p.y === b.y + b.h) && p.x >= b.x && p.x <= b.x + b.w);
 
+/**
+ * This function gives the least cost of a way from `a` to `b`, and the count of the states that a plain search visits. It has its own table and no bound on the rest of the way.
+ * The cost is the length and `bend` for each turn, as in `way`.
+ */
+function plain(boxes: readonly Box[], a: Box, b: Box, rim: number, bend: number): { cost: number; visited: number } {
+  const lines = (v: number[]): number[] => [...new Set([...v, Math.min(0, ...v) - rim, Math.max(0, ...v) + rim])].sort((p, q) => p - q);
+  const mid = (v: number[]): number[] => v.slice(1).map((x, i) => (x + v[i]!) / 2);
+  const [xs, ys] = [mid(lines(boxes.flatMap((r) => [r.x, r.x + r.w]))), mid(lines(boxes.flatMap((r) => [r.y, r.y + r.h])))];
+  const inside = (r: Box, x: number, y: number): boolean => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
+  const free = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < xs.length && j < ys.length && !boxes.some((r) => inside(r, xs[i]!, ys[j]!));
+  const steps = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+  const cost = new Map<string, number>();
+  const open = new Map<string, { i: number; j: number; dir: number; c: number }>();
+  const reach = (i: number, j: number, dir: number, c: number): void => {
+    const key = `${i} ${j} ${dir}`;
+    if (!free(i, j) || c >= (cost.get(key) ?? Infinity)) return;
+    cost.set(key, c);
+    open.set(key, { i, j, dir, c });
+  };
+  for (const [i, x] of xs.entries())
+    for (const [j, y] of ys.entries())
+      if (inside(a, x, y)) for (const [dx, dy] of steps) reach(i + dx, j + dy, dx === 0 ? 1 : 0, dx === 0 ? Math.abs(ys[j + dy]! - (dy > 0 ? a.y + a.h : a.y)) : Math.abs(xs[i + dx]! - (dx > 0 ? a.x + a.w : a.x)));
+  let [least, visited] = [Infinity, 0];
+  while (open.size > 0) {
+    let [key, top] = [...open][0]!;
+    for (const [k, s] of open) if (s.c < top.c) [key, top] = [k, s];
+    open.delete(key);
+    if (top.c >= least) break;
+    visited++;
+    const { i, j, dir, c } = top;
+    for (const [dx, dy] of steps) {
+      const [to, turn] = [dx === 0 ? 1 : 0, (dx === 0 ? 1 : 0) === dir ? 0 : bend];
+      const [x, y] = [xs[i + dx], ys[j + dy]];
+      if (x === undefined || y === undefined) continue;
+      if (inside(b, x, y)) least = Math.min(least, c + turn + (dx === 0 ? Math.abs((dy > 0 ? b.y : b.y + b.h) - ys[j]!) : Math.abs((dx > 0 ? b.x : b.x + b.w) - xs[i]!)));
+      else reach(i + dx, j + dy, to, c + turn + Math.abs(x - xs[i]!) + Math.abs(y - ys[j]!));
+    }
+  }
+  return { cost: least, visited };
+}
+
+/** This function gives the cost of a way: its length, and `bend` for each turn. */
+const costOf = (way: readonly Point[], bend: number): number => {
+  const legs = way.slice(1).map((p, i) => ({ long: Math.abs(p.x - way[i]!.x) + Math.abs(p.y - way[i]!.y), flat: p.y === way[i]!.y })).filter((l) => l.long > 0);
+  return legs.reduce((sum, l, i) => sum + l.long + (i > 0 && l.flat !== legs[i - 1]!.flat ? bend : 0), 0);
+};
+
 describe("holdsBox", () => {
   it("is true for a frame and for the same box, and false for an overlap", () => {
     expect(holdsBox({ x: 0, y: 0, w: 100, h: 100 }, inner)).toBe(true);
@@ -83,5 +130,37 @@ describe("the way of freeSpace", () => {
     // Each answer occurs, so the property is not empty.
     expect(ways).toBeGreaterThan(20);
     expect(none).toBeGreaterThan(5);
+  });
+
+  it("costs the same as a plain search, and visits fewer states", () => {
+    const bends = [0, 5, 60];
+    let ways = 0;
+    let [mine, all] = [0, 0];
+    for (let seed = 0; seed < 90; seed++) {
+      const next = rng(1000 + seed);
+      const int = (n: number): number => Math.floor(next() * n);
+      const boxes = Array.from({ length: 24 }, (): Box => (int(2) === 0 ? { x: int(160), y: int(160), w: 10 + int(50), h: 5 } : { x: int(160), y: int(160), w: 5, h: 10 + int(50) }));
+      const [a, b] = [boxes[0]!, boxes[1]!];
+      if (boxesOverlap(a, b)) continue;
+      const bend = bends[seed % bends.length]!;
+      const space = freeSpace(boxes, 10);
+      const way = space.way(a, b, bend);
+      const want = plain(boxes, a, b, 10, bend);
+      expect(way === undefined ? Infinity : costOf(way, bend), `seed ${seed}`).toBeCloseTo(want.cost, 6);
+      if (way === undefined) continue;
+      ways++;
+      mine += space.visited;
+      all += want.visited;
+    }
+    expect(ways).toBeGreaterThan(40);
+    expect(mine / all).toBeLessThan(0.2);
+  });
+
+  it("gives the same way for a board in other units", () => {
+    const boxes = [...withDoor, inner, outer];
+    const scale = 2 ** 30;
+    const large = boxes.map((b) => ({ x: b.x * scale, y: b.y * scale, w: b.w * scale, h: b.h * scale }));
+    const way = freeSpace(boxes, 20).way(inner, outer, 5)!;
+    expect(freeSpace(large, 20 * scale).way(large.at(-2)!, large.at(-1)!, 5 * scale)).toEqual(way.map((p) => ({ x: p.x * scale, y: p.y * scale })));
   });
 });

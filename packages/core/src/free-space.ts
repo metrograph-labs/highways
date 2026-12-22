@@ -1,7 +1,73 @@
 // The exact free regions of a set of boxes, and a way in them. The levels use the way for a link that goes through a box, and the measures use the regions.
 // `free-regions.ts` gives the regions of padded boxes with a slack, for the sight tests of the corner graph. It answers "no sight line" and gives no way.
 import { dist, type Box, type Point } from "./geom.ts";
-import { MinHeap } from "./visibility.ts";
+
+/** The count of the buckets that the queue of a search uses for a distance equal to the width and the height of the table. */
+const BUCKETS = 1000;
+
+/**
+ * A queue of states by key, in buckets of one width. A state comes out before each state of a later bucket, and the order in a bucket is last in, first out.
+ * A push and a pop have a fixed cost, and a heap has a cost that grows with its size. A search that lowers the cost of a state pushes that state again.
+ * Each bucket is a chain in typed arrays, so a queue that a search uses again makes no garbage.
+ */
+class BucketQueue {
+  readonly #width: number;
+  /** The last entry of each bucket, or -1. */
+  #last = new Int32Array(2 * BUCKETS).fill(-1);
+  /** The state of each entry, and the entry before it in its bucket. */
+  #state = new Int32Array(1024);
+  #under = new Int32Array(1024);
+  #entries = 0;
+  #first = 0;
+  size = 0;
+
+  constructor(width: number) {
+    this.#width = width;
+  }
+
+  push(key: number, state: number): void {
+    const k = Math.floor(key / this.#width);
+    if (k >= this.#last.length) this.#last = grown(this.#last, k + 1, -1);
+    if (this.#entries === this.#state.length) {
+      this.#state = grown(this.#state, this.#entries + 1, 0);
+      this.#under = grown(this.#under, this.#entries + 1, 0);
+    }
+    if (this.size === 0 || k < this.#first) this.#first = k;
+    this.#state[this.#entries] = state;
+    this.#under[this.#entries] = this.#last[k]!;
+    this.#last[k] = this.#entries++;
+    this.size++;
+  }
+
+  /** This method gives a key that is not more than the key of each state in the queue. The queue must not be empty. */
+  floor(): number {
+    while (this.#last[this.#first] === -1) this.#first++;
+    return this.#first * this.#width;
+  }
+
+  /** This method removes one state of the first bucket and gives it. The queue must not be empty. */
+  pop(): number {
+    this.floor();
+    const entry = this.#last[this.#first]!;
+    this.#last[this.#first] = this.#under[entry]!;
+    this.size--;
+    return this.#state[entry]!;
+  }
+
+  /** This method makes the queue empty for the next search. */
+  clear(): void {
+    this.#last.fill(-1);
+    this.#entries = 0;
+    this.size = 0;
+  }
+}
+
+/** This function gives a longer copy of the array, with `least` places or more. Each new place has the value `fill`. */
+function grown(a: Int32Array<ArrayBuffer>, least: number, fill: number): Int32Array<ArrayBuffer> {
+  const out = new Int32Array(Math.max(least, 2 * a.length)).fill(fill, a.length);
+  out.set(a);
+  return out;
+}
 
 /** This function tells if the box `a` holds the whole box `b`. Then `a` is a frame of `b`, and each way to `b` goes through `a`. */
 export const holdsBox = (a: Box, b: Box): boolean => a.x <= b.x && a.y <= b.y && a.x + a.w >= b.x + b.w && a.y + a.h >= b.y + b.h;
@@ -16,6 +82,8 @@ export interface FreeSpace {
    * The way is short, but it is not the shortest one: the distances are between the middles of the cells, and each bend costs `bend`.
    */
   way(a: Box, b: Box, bend?: number): Point[] | undefined;
+  /** The count of the states that the searches of `way` visited up to this time. A state is a free cell with an axis. */
+  readonly visited: number;
 }
 
 /**
@@ -91,62 +159,88 @@ export function freeSpace(boxes: readonly Box[], rim = 1): FreeSpace {
     return out;
   };
   const middle = (cell: number): Point => ({ x: midX[cell % cols]!, y: midY[Math.floor(cell / cols)]! });
+  /** The width of a bucket. It follows the size of the table, so the unit of the coordinates does not change the count of the buckets. */
+  const width = (xs[cols]! - xs[0]! + ys[rows]! - ys[0]!) / BUCKETS || 1;
+  let visited = 0;
   /** The costs and the steps of the search. The first call of `way` makes them, and each call leaves them clean for the next one. */
-  let states: { readonly cost: Float64Array; readonly before: Int32Array } | undefined;
+  let states: { readonly cost: Float64Array; readonly before: Int32Array; readonly touched: Int32Array; readonly queue: BucketQueue } | undefined;
   return {
+    get visited() {
+      return visited;
+    },
     way(a: Box, b: Box, bend = 0): Point[] | undefined {
       const goals = new Map<number, { at: Point; dir: number }[]>();
-      for (const d of doors(b)) goals.set(d.cell, [...(goals.get(d.cell) ?? []), d]);
+      /** The longest distance from a side of `b` to the middle of a cell at that side. A cell that is farther from `b` is no goal. */
+      let nearest = 0;
+      for (const d of doors(b)) {
+        goals.set(d.cell, [...(goals.get(d.cell) ?? []), d]);
+        nearest = Math.max(nearest, dist(d.at, middle(d.cell)));
+      }
       const regions = new Set([...goals.keys()].map((g) => label[g]!));
       const from = doors(a).filter((d) => regions.has(label[d.cell]!));
       if (from.length === 0) return undefined;
       // A state is a cell with the axis of the way into it: 0 is along x, and 1 is along y.
-      const { cost, before } = (states ??= { cost: new Float64Array(2 * label.length).fill(Infinity), before: new Int32Array(2 * label.length).fill(-1) });
-      const touched: number[] = [];
+      const size = 2 * label.length;
+      const { cost, before, touched, queue } = (states ??= {
+        cost: new Float64Array(size).fill(Infinity),
+        before: new Int32Array(size).fill(-1),
+        touched: new Int32Array(size),
+        queue: new BucketQueue(width),
+      });
+      let reached = 0;
       const start = new Map<number, Point>();
-      const heap = new MinHeap();
-      /** This function gives the least length of a way from the point to `b`, because each leg is parallel to an axis. So the first end that leaves the heap is the best. */
-      const rest = (x: number, y: number): number => Math.max(b.x - x, 0, x - b.x - b.w) + Math.max(b.y - y, 0, y - b.y - b.h);
-      const reach = (state: number, c: number, from: number): void => {
-        if (c >= cost[state]!) return;
-        if (cost[state] === Infinity) touched.push(state);
+      // The least distance to `b` along each axis. Each leg is parallel to an axis, so the rest of a way is not less than the two distances.
+      const restX = midX.map((x) => Math.max(b.x - x, x - (b.x + b.w), 0));
+      const restY = midY.map((y) => Math.max(b.y - y, y - (b.y + b.h), 0));
+      /** This function gives the least cost of the rest of the way. A way that must still move on the other axis also bends one time. */
+      const rest = (i: number, j: number, dir: number): number => restX[i]! + restY[j]! + ((dir === 0 ? restY[j]! : restX[i]!) > 0 ? bend : 0);
+      /**
+       * This function puts a state in the queue when `c` is less than its cost before. The key adds the least cost of the rest of the way.
+       * A state that costs no less than the other axis of its cell and one bend gives no better way, so the search drops it.
+       */
+      const reach = (cell: number, i: number, j: number, dir: number, c: number, from: number): void => {
+        const state = 2 * cell + dir;
+        const old = cost[state]!;
+        if (c >= old || c >= cost[state ^ 1]! + bend) return;
+        if (old === Infinity) touched[reached++] = state;
         cost[state] = c;
         before[state] = from;
-        const cell = state >> 1;
-        heap.push(c + rest(midX[cell % cols]!, midY[Math.floor(cell / cols)]!), state);
+        queue.push(c + rest(i, j, dir), state);
       };
       for (const d of from) {
         const state = 2 * d.cell + d.dir;
         const c = dist(d.at, middle(d.cell));
         if (c < cost[state]!) start.set(state, d.at);
-        reach(state, c, -1);
+        reach(d.cell, d.cell % cols, Math.floor(d.cell / cols), d.dir, c, -1);
       }
       let best: { state: number; at: Point } | undefined;
       let least = Infinity;
-      while (heap.size > 0 && heap.topKey < least) {
-        const top = heap.topKey;
-        const state = heap.pop();
+      // No step lowers the key. So no state in the queue gives a better way when the floor of the queue is not less than the best end.
+      while (queue.size > 0 && queue.floor() < least) {
+        const state = queue.pop();
         const cell = state >> 1;
         const dir = state & 1;
-        const i = cell % cols;
-        const j = Math.floor(cell / cols);
-        const [x, y] = [midX[i]!, midY[j]!];
         const key = cost[state]!;
-        if (top > key + rest(x, y)) continue;
-        for (const g of goals.get(cell) ?? []) {
-          const total = key + dist({ x, y }, g.at) + (g.dir === dir ? 0 : bend);
-          if (total < least) {
-            least = total;
-            best = { state, at: g.at };
+        if (key >= cost[state ^ 1]! + bend) continue;
+        visited++;
+        const i = cell % cols;
+        const j = (cell - i) / cols;
+        const x = midX[i]!;
+        const y = midY[j]!;
+        if (restX[i]! + restY[j]! <= nearest)
+          for (const g of goals.get(cell) ?? []) {
+            const total = key + dist({ x, y }, g.at) + (g.dir === dir ? 0 : bend);
+            if (total < least) {
+              least = total;
+              best = { state, at: g.at };
+            }
           }
-        }
-        const step = (n: number, to: number, long: number): void => {
-          if (label[n]! >= 0) reach(2 * n + to, key + long + (to === dir ? 0 : bend), state);
-        };
-        if (i > 0) step(cell - 1, 0, x - midX[i - 1]!);
-        if (i < cols - 1) step(cell + 1, 0, midX[i + 1]! - x);
-        if (j > 0) step(cell - cols, 1, y - midY[j - 1]!);
-        if (j < rows - 1) step(cell + cols, 1, midY[j + 1]! - y);
+        const along = key + (dir === 0 ? 0 : bend);
+        const across = key + (dir === 1 ? 0 : bend);
+        if (i > 0 && label[cell - 1]! >= 0) reach(cell - 1, i - 1, j, 0, along + x - midX[i - 1]!, state);
+        if (i < cols - 1 && label[cell + 1]! >= 0) reach(cell + 1, i + 1, j, 0, along + midX[i + 1]! - x, state);
+        if (j > 0 && label[cell - cols]! >= 0) reach(cell - cols, i, j - 1, 1, across + y - midY[j - 1]!, state);
+        if (j < rows - 1 && label[cell + cols]! >= 0) reach(cell + cols, i, j + 1, 1, across + midY[j + 1]! - y, state);
       }
       const out: Point[] = [];
       if (best !== undefined) {
@@ -155,7 +249,8 @@ export function freeSpace(boxes: readonly Box[], rim = 1): FreeSpace {
         for (; before[state] !== -1; state = before[state]!) out.push(middle(state >> 1));
         out.push(middle(state >> 1), start.get(state)!);
       }
-      for (const state of touched) {
+      queue.clear();
+      for (const state of touched.subarray(0, reached)) {
         cost[state] = Infinity;
         before[state] = -1;
       }
