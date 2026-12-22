@@ -2,7 +2,8 @@ import { center, dist, pointBoxDistance, type Point } from "../geom.ts";
 import { fixedPortPoint, nodeIndex, outerGraph, type Edge, type End, type Graph, type Node, type Result, type Route, type SharedRun } from "../model.ts";
 import { placePlug } from "../plugs.ts";
 import { wayOfEnds } from "../plugs/open.ts";
-import { orderLanes, type RunOrder } from "../segments.ts";
+import { orderRoutes, type RouteReverses } from "../lane-order.ts";
+import type { RunOrder } from "../segments.ts";
 import { withLaneRoom } from "../lane-room.ts";
 import { joinNote, markRoute } from "../through.ts";
 import { WayFinder, type WayOptions } from "../ways.ts";
@@ -140,6 +141,8 @@ export class Follower {
   readonly #kept: KeptRoute[][];
   readonly #runs = new Map<string, KeptRun>();
   readonly #serials = new WeakMap<Route, number>();
+  // The reverse of each route that goes through a run from its last point to its first point.
+  readonly #reverses: RouteReverses = new WeakMap();
   #serial = 0;
   #plans = 0;
   /** The number of the edges that the follower routed. An edge with a kept route does not count. */
@@ -301,7 +304,7 @@ export class Follower {
     }
     const from = workCounts();
     const mine = users.filter((r) => holds(r.points, points));
-    const edges = mine.length < 2 ? undefined : orderLanes(points, mine, this.#options.laneOrder ?? "bundle");
+    const edges = mine.length < 2 ? undefined : orderRoutes(points, mine, this.#options.laneOrder ?? "bundle", this.#reverses);
     this.ordered++;
     this.#runs.set(key, { ...(edges === undefined ? {} : { edges }), work: workFrom(from), used: this.#plans });
     return edges;
