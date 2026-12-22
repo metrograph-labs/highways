@@ -6,9 +6,13 @@ import { CONTROLS, REGENERATE, SCORED, throughRecord, type Row } from "./through
 /** The record on disk. */
 const record = JSON.parse(readFileSync(new URL("./data/through-check/record.json", import.meta.url), "utf8")) as ReturnType<typeof throughRecord>;
 const STALE = `The record through-check/7 is stale. Write it again with: ${REGENERATE}`;
-/** The classes of the flagged routes of the site settings, at the time of LANE-ROOM. A change of a count fails until this list changes too. */
-const SITE_ROUTES = { wall: 41, corner: 1, "plug-seam": 53 };
-const SITE_LANES = { wall: 40, band: 2, corner: 1, "plug-seam": 53 };
+/**
+ * The classes of the flagged routes of the site settings. A change of a count fails until this list changes too.
+ * The class `wall` had 41 routes. On each one, the step from a plug ended on the wall of a box exactly one margin away. That step is now shorter.
+ * The one route left has an end that sees no corner with the clearance, so its leg goes along a wall.
+ */
+const SITE_ROUTES = { wall: 1, corner: 1, "plug-seam": 53 };
+const SITE_LANES = { wall: 1, band: 1, corner: 1, "plug-seam": 53 };
 /**
  * The painted crossings of the lanes of each router, at the time of LANE-ROOM: crossing points and pairs of the whole board, pairs added, pairs lost, and the two counts of the bundles.
  * The counts include the families of FAMILIES-WEEKLY.
@@ -21,7 +25,7 @@ const PAINTED: Record<string, readonly number[]> = {
   "trunks": [34057, 31788, 0, 0, 0, 1],
   "shared": [35910, 32548, 273, 40, 1, 531],
   "sections": [54075, 40506, 815, 489, 147, 2069],
-  "sections-site": [83959, 47298, 121, 68, 441, 2366],
+  "sections-site": [83053, 47089, 120, 68, 441, 2366],
   "sections-site-no-ladder": [82002, 46559, 127, 119, 435, 2446],
   "shared-all": [43627, 36243, 1426, 453, 0, 12064],
 };

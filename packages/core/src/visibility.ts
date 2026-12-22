@@ -78,6 +78,15 @@ export class Obstacles {
     });
     return hit;
   }
+
+  /** This method tells if the point is on a wall of a box or inside a box. The test is exact, with no tolerance. */
+  touches(p: Point): boolean {
+    let hit = false;
+    this.#grid.query({ x: p.x, y: p.y, w: 0, h: 0 }, (n) => {
+      hit ||= inBox(p, n.box);
+    });
+    return hit;
+  }
 }
 
 /** This function tells if the segment `ab` goes into the box of the node, made larger by `pad`. */

@@ -76,14 +76,14 @@ export class WayFinder {
 
   /**
    * This method gives the index in `OUT_STEPS` of the first step of a plug.
-   * A good step has a point in the bounds and out of each box. The step goes through no box, and the point sees a corner.
+   * A good step has a point in the bounds and out of each box, and off each wall. The step goes through no box, and the point sees a corner.
    * With no good step, the method gives 0, so the search finds no start.
    */
   outStep(p: Plug): number {
     if (!this.outSteps) return 0;
     for (let i = 0; i < OUT_STEPS.length; i++) {
       const q = this.#at(p, i);
-      if (this.#fits(q) && !this.obstacles.inside(q, 0) && this.obstacles.clear(p.point, q, 0) && this.corners.sees(q)) return i;
+      if (this.#fits(q) && !this.obstacles.touches(q) && this.obstacles.clear(p.point, q, 0) && this.corners.sees(q)) return i;
     }
     return 0;
   }
@@ -91,6 +91,7 @@ export class WayFinder {
   /**
    * This method gives the points of a way between two ends, without the needless corners.
    * It searches first at the whole margin, so a route with a way there keeps its bytes.
+   * A first step that ends on a wall of a box is not a way at the whole margin. The two boxes then stand exactly one margin apart.
    * The corner graph at the margin can have no link between two free ends: boxes that stand closer than twice the margin close each gap.
    * Then the method tries the first step of `out`, and the graphs of the lower steps of `OUT_STEPS`. It makes each graph at the first search that needs it.
    * A straight line between the two ends that goes through no box stops the method, and it gives `undefined`. `ends` names boxes that the line can touch.
@@ -98,7 +99,7 @@ export class WayFinder {
    */
   way(from: Plug | Point, to: Plug | Point, ends?: ReadonlySet<Node>): Point[] | undefined {
     const whole = (e: Plug | Point): Point => ("normal" in e ? this.#at(e, 0) : e);
-    const open = (e: Plug | Point): boolean => !("normal" in e) || (this.#fits(this.#at(e, 0)) && this.obstacles.clear(e.point, this.#at(e, 0), 0));
+    const open = (e: Plug | Point): boolean => !("normal" in e) || (this.#fits(this.#at(e, 0)) && !this.obstacles.touches(this.#at(e, 0)) && this.obstacles.clear(e.point, this.#at(e, 0), 0));
     if (!this.outSteps || (open(from) && open(to))) {
       const first = this.corners.path(whole(from), whole(to));
       if (first) return this.corners.pull(first);
