@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { ALL_STRATEGIES, createRegistry, defineStrategy, listStrategies, STEP_DEFAULTS, STEPS, STRATEGIES, BUILT_IN_STRATEGIES, type Step } from "@mark1russell7/highways";
 import { describe, expect, it } from "vitest";
-import { benchTimes, breadthText, cardId, guaranteeOf, rangeText, statusCounts, statusOf, valueText } from "./strategies-data.ts";
+import { benchTimes, breadthText, cardId, guaranteeText, rangeText, statusCounts, statusOf, valueText } from "./strategies-data.ts";
 import { readStrategies } from "./strategies-files.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -29,8 +29,13 @@ describe("the strategy cards", () => {
   it("show each idea that a card names, with its sources", () => {
     for (const c of data.cards) for (const id of [...c.ideas, ...c.optionIdeas]) expect(data.ideas[id], `${c.name}: ${id}`).toBeDefined();
     const withSource = data.cards.filter((c) => [...c.ideas, ...c.optionIdeas].some((id) => data.ideas[id]!.sources.length > 0)).length;
-    const noGuarantee = data.cards.filter((c) => ![...c.ideas, ...c.optionIdeas].some((id) => data.ideas[id]!.guarantee.length > 0)).length;
-    console.log(`Cards with a source paper: ${withSource} of ${data.cards.length}. Cards with no stated guarantee: ${noGuarantee} of ${data.cards.length}.`);
+    expect(withSource).toBeGreaterThan(0);
+  });
+
+  it("read the guarantee of each idea from its record", () => {
+    for (const c of data.cards) for (const id of [...c.ideas, ...c.optionIdeas]) expect(guaranteeText(data.ideas[id]!.guarantee), `${c.name}: ${id}`).not.toBe("not read");
+    expect(data.ideas["HWY-017"]!.guarantee).toMatchObject({ kind: "ratio", value: 2 });
+    expect(data.ideas["HWY-002"]!.guarantee).toEqual({ kind: "none" });
   });
 
   it("give the verdicts of the snapshots and the times of the routers", () => {
@@ -62,9 +67,12 @@ describe("the parts of a card", () => {
     expect(breadthText("depends on the mix", { against: 2, of: 4, ties: 0 }, [1, -1, -1, 0])).toBe("wins 1, loses 2 of 4");
   });
 
-  it("find the sentences that state a guarantee", () => {
-    expect(guaranteeOf({ math: "Ratio 2 to the optimum. The rest.", cost: "O(n log n)." })).toEqual(["Ratio 2 to the optimum."]);
-    expect(guaranteeOf({ math: "d = |a - b|.", cost: "O(n)." })).toEqual([]);
+  it("give the short text of a guarantee", () => {
+    expect(guaranteeText({ kind: "ratio", value: 1, text: "x" })).toBe("optimal");
+    expect(guaranteeText({ kind: "ratio", value: 1.5, text: "x" })).toBe("at most 1.5 times the optimum");
+    expect(guaranteeText({ kind: "bound", text: "x" })).toBe("a bound");
+    expect(guaranteeText({ kind: "none" })).toBe("none");
+    expect(guaranteeText(undefined)).toBe("not read");
   });
 
   it("give the status of a strategy", () => {

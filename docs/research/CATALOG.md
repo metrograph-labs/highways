@@ -29,6 +29,7 @@ This note joins the ideas of the five research notes into one catalog (IDEA0). B
 - Each record has the fields of the five notes: `id`, `family`, `name`, `kind`, `sources`, `step`, `mechanism`, `math` and `cost`.
 - It also has `params`, `wins`, `risks`, `placementDependent`, `screen`, `prototype`, `stage` and `related`.
 - A WILD record also has `method`. A RULE record also has `rules`, `hardRules` and `zoom`.
+- `guarantee` holds the proven quality of the method: `ratio` (to the optimum, 1 is the optimum), `bound` or `none`. Each idea that a strategy builds has it.
 - `related` holds the near ideas of all families. `same` holds the other members of a duplicate group.
 - `canonical` names the member of a group that BUILD-W builds. Only the other members have this field. They take the stage and the wave of the canonical.
 - `dependsOn` holds the ideas that BUILD-W must build first. `wave` is the wave of the build order.
