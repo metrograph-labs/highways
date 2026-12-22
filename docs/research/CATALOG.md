@@ -2003,6 +2003,56 @@ No operator gets a verdict here. The sums come from one set of 14 boards, and no
 - WILD-009 (vote), WILD-003 (auction) and NAT-006 (desire) have a full rule in their records, and no code.
 - The other records with the stage `cataloged` wait. `pnpm ideas` gives their count.
 
+## Variants through the distinctness gate
+
+A variant is a strategy with one change. The module `src/variants` makes the variants, and `variantsOf(strategy)` gives them. A variant is not an operator of its own.
+It counts only when its output differs from the output of each operator of its step on at least one board. Two variants with the same output count one time.
+
+| Kind | Suffix | What changes | Steps |
+|---|---|---|---|
+| `metric` | `diamond`, `rank` | The rule sees the nodes in other coordinates: the plane turned by 45 degrees, or the place of each center on each axis | `group` |
+| `neighbors` | `gabriel` | A grouping rule also reads the links of the Gabriel graph. The backbone of `venation` is that graph | `group`, `levels` |
+| `neighbors` | `k4`, `k16` | Each corner links to 4 or 16 near corners, not to 8 | `router`, `highway` |
+| `edge-order` | `stable`, `short`, `long` | The edges go in the order of a hash, or by their length | All steps of the gate |
+| `repair` | `repair` | One repair step (RULE-046) runs after the routes | `router`, `whole` |
+| `cost-term` | `links` | Each link between two corners costs 20 more (`linkCost`) | `router`, `highway` |
+
+A strategy gets no variant when its schema refuses the value.
+
+### The counts on screen-v1
+
+The script `scripts/variants.ts` writes the record `scripts/data/variants/record.json`. The gate reads the hashes of the 14 boards of `screen-v1` for the 120 strategies with a key in these steps.
+
+| Step | Operators | Variants | Distinct | Duplicates | Same as an operator |
+|---|---:|---:|---:|---:|---:|
+| `group` | 7 | 42 | 15 | 0 | 27 |
+| `plugs` | 10 | 30 | 22 | 1 | 7 |
+| `router` | 23 | 118 | 47 | 4 | 67 |
+| `highway` | 67 | 269 | 114 | 4 | 151 |
+| `levels` | 5 | 16 | 1 | 0 | 15 |
+| `whole` | 8 | 32 | 11 | 0 | 21 |
+| All | 120 | 507 | 210 | 9 | 288 |
+
+| Kind | Variants | Distinct | Duplicates | Same as an operator |
+|---|---:|---:|---:|---:|
+| `metric` | 14 | 12 | 0 | 2 |
+| `neighbors` | 92 | 82 | 6 | 4 |
+| `edge-order` | 360 | 78 | 1 | 281 |
+| `repair` | 31 | 29 | 1 | 1 |
+| `cost-term` | 10 | 9 | 1 | 0 |
+
+- Most strategies do not read the order of the edges, so 281 of 360 variants of that kind change nothing. No grouping rule and no level rule reads it.
+- The plug rules read it most: 22 of their 30 variants are distinct.
+- A repair step changes something on 3 boards of 14 for the typical strategy. On the other boards it finds no break to correct, or no correction.
+- The count of near corners changes the output of each router and highway plan that has the option. The variants `k4` and `k16` give 78 of the 210 distinct ones.
+
+### The limits of the count
+
+- Distinct means different. It does not mean better, and no screen or gain test of the variants ran.
+- One board of 14 is enough. Eight distinct variants differ from their own operator on one board only.
+- The gate compares a hash of rounded values. A small move of one route is a new output.
+- The steps `curve` and `room` have no transform.
+
 ## Wave 4D (BUILD-W4D)
 
 Wave 4D builds the next six ideas of the queue. Each one is a strategy of its step:
