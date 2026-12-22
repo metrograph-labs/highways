@@ -1,8 +1,13 @@
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ROUTERS } from "../../src/routers/index.ts";
-import { changeOneStop, flipOutcome, flipPassed, flipTable, judge, SCHEMA, SECTIONS_FILE, SECTIONS_WANT, sectionsAttempts, withSpin, type ArmRead, type FlipArm } from "./flip.ts";
+import { changeOneStop, fitFlip, flipOutcome, flipPassed, flipTable, judge, SCHEMA, SECTIONS_FILE, SECTIONS_WANT, scaleFlip, sectionsAttempts, winFlip, withSpin, type ArmRead, type FlipArm } from "./flip.ts";
 import { firstDifference } from "./same-stops.ts";
+import { WIN_PAIR, winRecords, winTimes, type WinArm } from "./win-fixture.ts";
 
 const read = (over: Partial<ArmRead>): ArmRead => ({ id: "a", fault: null, exit: 0, text: "pass", ...over });
 const clean: FlipArm = judge(read({}), { exit: 0, reason: "pass" });
@@ -161,4 +166,42 @@ describe("the static imports of flip.ts", () => {
     // The walk reaches the files of the verdict, so it reads more than flip.ts.
     expect([...seen].some((href) => href.endsWith("/sections-gate-verdict.ts"))).toBe(true);
   });
+});
+
+describe("the flips that time nothing", () => {
+  // These flips read stored or made records, so `CI OK` holds them on each pull request.
+  const inFolder = <T>(run: (dir: string) => T): T => {
+    const dir = mkdtempSync(join(tmpdir(), "flip-test-"));
+    try {
+      return run(dir);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const notStated = (arms: readonly FlipArm[]): string[] => arms.filter((a) => !a.ok).map((a) => `${a.id}: exit ${a.exit}, ${a.text.slice(0, 400)}`);
+
+  it.each([["fit", fitFlip], ["scale", scaleFlip], ["win", winFlip]] as const)("%s gives a green on the clean copy and a red on each fault", (_name, flip) => {
+    const arms = inFolder(flip);
+    expect(notStated(arms)).toEqual([]);
+    expect(flipOutcome(arms)).toBe("pass");
+  }, 60_000);
+
+  it("gives a loss of the win test that only the stated rule finds", () => {
+    const failed = (arm: WinArm): string[] =>
+      inFolder((dir) => {
+        writeFileSync(join(dir, "r.jsonl"), winRecords(arm));
+        writeFileSync(join(dir, "t.jsonl"), winTimes(arm));
+        const run = spawnSync(process.execPath, [fileURLToPath(new URL("../promotion.ts", import.meta.url)), "--candidate", WIN_PAIR.candidate, "--baseline", WIN_PAIR.base, "--corpus", join(dir, "r.jsonl"), "--time", join(dir, "t.jsonl"), "--out", join(dir, "p.md"), "--json", join(dir, "p.json")], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: "" } });
+        // Without `--decide`, the script reports only.
+        expect(run.status, run.stderr).toBe(0);
+        const t = (JSON.parse(readFileSync(join(dir, "p.json"), "utf8")) as { sets: { literal: { hard: { pass: boolean }; guards: { key: string; pass: boolean }[]; gain: { pass: boolean }[]; time: { pass: boolean } } }[] }).sets[0]!.literal;
+        return [...(t.hard.pass ? [] : ["hard"]), ...t.guards.filter((g) => !g.pass).map((g) => g.key), ...(t.gain.some((g) => g.pass) ? [] : ["gain"]), ...(t.time.pass ? [] : ["time"])];
+      });
+    expect(failed("win")).toEqual([]);
+    expect(failed("swapped")).toEqual(["R1.crossings", "gain"]);
+    expect(failed("equal")).toEqual(["gain"]);
+    expect(failed("hard")).toEqual(["hard"]);
+    expect(failed("guard")).toEqual(["R5.q95"]);
+    expect(failed("slow")).toEqual(["time"]);
+  }, 60_000);
 });
