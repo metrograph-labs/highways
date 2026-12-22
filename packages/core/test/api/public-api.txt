@@ -3450,7 +3450,7 @@ export declare const FILL_WEIGHTS: readonly FillWeight[];
 export declare const FINGERPRINT_HASH: HashOptions$1;
 
 ### build/index.d.ts#FINGERPRINT_SOURCE
-export declare const FINGERPRINT_SOURCE = "28 corpus families at their defaults, seed 1: 28 probes";
+export declare const FINGERPRINT_SOURCE = "31 corpus families at their defaults, seed 1: 31 probes";
 
 ### build/index.d.ts#FIREFLY_DEFAULTS
 export declare const FIREFLY_DEFAULTS: Readonly<FireflyOptions>;

@@ -35,29 +35,29 @@ The script `packages/core/scripts/true-shape.ts` writes the record [`true-shape/
 
 | Pack | Seed | Routes that move | Ink ratio | Detour, boxes | Detour, discs | Crossings, boxes | Crossings, discs | `through`, boxes | `through`, discs | Corner work ratio |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| loose | 1 | 149 | 1.004 | 1.124 | 1.071 | 452 | 542 | 0 | 0 | 1.29 |
-| loose | 2 | 165 | 1.019 | 1.129 | 1.066 | 531 | 675 | 0 | 0 | 1.22 |
-| loose | 3 | 161 | 0.979 | 1.135 | 1.074 | 489 | 580 | 0 | 0 | 1.23 |
-| loose | 4 | 159 | 1.010 | 1.141 | 1.077 | 457 | 550 | 0 | 0 | 1.17 |
-| loose | 5 | 159 | 1.009 | 1.119 | 1.062 | 512 | 629 | 0 | 0 | 1.25 |
-| tight | 1 | 177 | 0.752 | 2.518 | 1.523 | 644 | 598 | 18 | 1 | 0.51 |
-| tight | 2 | 177 | 0.759 | 2.162 | 1.593 | 684 | 643 | 15 | 1 | 0.89 |
-| tight | 3 | 171 | 0.699 | 2.514 | 1.465 | 698 | 514 | 24 | 2 | 0.63 |
-| tight | 4 | 174 | 0.706 | 2.285 | 1.501 | 755 | 604 | 33 | 1 | 0.85 |
-| tight | 5 | 178 | 0.747 | 1.981 | 1.541 | 663 | 610 | 20 | 0 | 1.00 |
+| loose | 1 | 149 | 1.004 | 1.124 | 1.071 | 467 | 548 | 0 | 0 | 1.29 |
+| loose | 2 | 165 | 1.019 | 1.129 | 1.066 | 548 | 677 | 0 | 0 | 1.22 |
+| loose | 3 | 161 | 0.979 | 1.135 | 1.074 | 510 | 586 | 0 | 0 | 1.23 |
+| loose | 4 | 159 | 1.010 | 1.141 | 1.077 | 483 | 554 | 0 | 0 | 1.17 |
+| loose | 5 | 159 | 1.009 | 1.119 | 1.062 | 529 | 631 | 0 | 0 | 1.25 |
+| tight | 1 | 178 | 0.746 | 2.514 | 1.524 | 676 | 612 | 15 | 0 | 0.59 |
+| tight | 2 | 178 | 0.749 | 2.180 | 1.594 | 732 | 659 | 13 | 0 | 0.93 |
+| tight | 3 | 173 | 0.694 | 2.582 | 1.469 | 741 | 537 | 21 | 0 | 0.72 |
+| tight | 4 | 175 | 0.698 | 2.296 | 1.503 | 797 | 627 | 29 | 0 | 1.02 |
+| tight | 5 | 178 | 0.732 | 2.010 | 1.541 | 704 | 637 | 13 | 0 | 0.76 |
 
 | Prediction | Result |
 |---|---|
 | 1. The ink on the loose pack | Missed. The ratio is 0.979 to 1.019, and it is above 1 on 4 of 5 seeds. |
 | 2. The detour on the loose pack | Hit. The mean detour goes from 1.119 to 1.141 down to 1.062 to 1.077, on each seed. |
 | 3. `through` on the loose pack | Hit. The two arms have 0. |
-| 4. `through` on the tight pack | Half hit. The box routes go through a circle on 15 to 33 routes. The disc routes do so on 0 to 2 routes, not on 0. |
-| 5. The work of the corner graph | Missed. It is 1.17 to 1.29 times on the loose pack, and 0.51 to 1.00 times on the tight pack. |
+| 4. `through` on the tight pack | Hit. The box routes go through a circle on 13 to 29 routes. The disc routes do so on 0. |
+| 5. The work of the corner graph | Missed. It is 1.17 to 1.29 times on the loose pack, and 0.59 to 1.02 times on the tight pack. |
 
 - Each route is shorter, but the ink does not fall. The ink counts a segment that several routes share one time. A disc has 8 corners and a box has 4, so fewer routes share a segment.
-- For the same reason, the crossings on the loose pack go up by 19 % to 27 %. The count reads two routes on one line as no crossing.
-- On the tight pack, the boxes close the gaps between the rows. The box routes go around the whole pack or through a box. The disc routes use the gaps, so the ink falls by 24 % to 30 %.
-- The 5 disc routes that still go through a circle start at a plug on the side of a box. That plug lies in the next circle, or too near to it. A plug on the disc removes this case.
+- For the same reason, the crossings on the loose pack go up by 15 % to 24 %. The count reads two routes on one line as one crossing or as none.
+- On the tight pack, the boxes close the gaps between the rows. The box routes go around the whole pack or through a box. The disc routes use the gaps, so the ink falls by 25 % to 31 %.
+- An earlier read had 5 disc routes through a circle. Each started at a plug on the side of a box. In this read, no disc route goes through a circle.
 
 **Decision:** the box stays the default. On a loose pack, the discs buy shorter routes with more crossings. On a pack whose boxes overlap, use `trueShapes: true`.
 
@@ -94,21 +94,21 @@ The script `packages/core/scripts/outline.ts` writes the record [`true-shape/out
 
 | Pack | Seed | Edges | Routes moved | Ink ratio | Detour, box | Detour, shape | Crossings, box | Crossings, shape | Through, box | Through, shape | Corner work ratio |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| loose | 1 | 198 | 147 | 0.992 | 1.108 | 1.054 | 467 | 473 | 0 | 0 | 1.11 |
-| loose | 2 | 198 | 164 | 1.025 | 1.116 | 1.054 | 496 | 631 | 0 | 0 | 1.07 |
-| loose | 3 | 198 | 155 | 0.992 | 1.115 | 1.057 | 471 | 557 | 0 | 0 | 1.06 |
-| loose | 4 | 198 | 156 | 1.023 | 1.123 | 1.058 | 451 | 519 | 0 | 0 | 0.99 |
-| loose | 5 | 198 | 157 | 1.026 | 1.108 | 1.052 | 490 | 605 | 0 | 0 | 1.07 |
-| diamonds | 1 | 198 | 176 | 1.058 | 1.019 | 1.280 | 322 | 370 | 127 | 1 | 49.49 |
-| diamonds | 2 | 198 | 175 | 1.069 | 1.009 | 1.241 | 436 | 477 | 150 | 0 | 87.85 |
-| diamonds | 3 | 198 | 173 | 1.060 | 1.014 | 1.273 | 361 | 423 | 140 | 1 | 99.62 |
-| diamonds | 4 | 198 | 174 | 1.063 | 1.013 | 1.298 | 366 | 380 | 139 | 1 | 70.55 |
-| diamonds | 5 | 198 | 176 | 1.108 | 1.006 | 1.275 | 372 | 458 | 146 | 1 | 220.40 |
-| ellipses | 1 | 198 | 181 | 0.964 | 1.016 | 1.525 | 353 | 505 | 127 | 0 | 52.70 |
-| ellipses | 2 | 198 | 178 | 0.850 | 1.089 | 1.481 | 497 | 528 | 142 | 0 | 27.91 |
-| ellipses | 3 | 198 | 177 | 0.923 | 1.018 | 1.473 | 386 | 491 | 140 | 0 | 77.86 |
-| ellipses | 4 | 198 | 177 | 0.903 | 1.021 | 1.445 | 395 | 496 | 137 | 0 | 49.31 |
-| ellipses | 5 | 198 | 179 | 1.036 | 1.052 | 1.561 | 405 | 641 | 143 | 0 | 122.58 |
+| loose | 1 | 198 | 147 | 0.992 | 1.108 | 1.054 | 490 | 480 | 0 | 0 | 1.11 |
+| loose | 2 | 198 | 164 | 1.026 | 1.116 | 1.054 | 516 | 646 | 0 | 0 | 1.07 |
+| loose | 3 | 198 | 155 | 0.991 | 1.115 | 1.057 | 504 | 571 | 0 | 0 | 1.06 |
+| loose | 4 | 198 | 156 | 1.023 | 1.123 | 1.058 | 476 | 528 | 0 | 0 | 0.99 |
+| loose | 5 | 198 | 157 | 1.026 | 1.108 | 1.052 | 512 | 613 | 0 | 0 | 1.07 |
+| diamonds | 1 | 198 | 177 | 1.035 | 1.028 | 1.281 | 308 | 391 | 122 | 0 | 20.97 |
+| diamonds | 2 | 198 | 175 | 1.029 | 1.027 | 1.241 | 422 | 493 | 141 | 0 | 19.20 |
+| diamonds | 3 | 198 | 174 | 1.048 | 1.017 | 1.274 | 355 | 444 | 138 | 0 | 45.09 |
+| diamonds | 4 | 198 | 175 | 1.026 | 1.025 | 1.299 | 367 | 405 | 131 | 0 | 25.60 |
+| diamonds | 5 | 198 | 177 | 1.064 | 1.031 | 1.275 | 345 | 476 | 135 | 0 | 13.48 |
+| ellipses | 1 | 198 | 181 | 0.930 | 1.038 | 1.525 | 342 | 534 | 120 | 0 | 13.01 |
+| ellipses | 2 | 198 | 178 | 0.807 | 1.128 | 1.481 | 487 | 565 | 130 | 0 | 10.16 |
+| ellipses | 3 | 198 | 177 | 0.897 | 1.047 | 1.473 | 361 | 516 | 132 | 0 | 13.09 |
+| ellipses | 4 | 198 | 177 | 0.863 | 1.049 | 1.445 | 402 | 518 | 127 | 0 | 11.51 |
+| ellipses | 5 | 198 | 179 | 0.995 | 1.078 | 1.561 | 378 | 684 | 131 | 0 | 14.18 |
 | rings | 1 | 160 | 160 | 1.036 | 1.000 | 1.053 | 30 | 48 | 32 | 0 | - |
 | rings | 2 | 160 | 160 | 1.034 | 1.000 | 1.053 | 22 | 48 | 32 | 0 | - |
 | rings | 3 | 160 | 160 | 1.035 | 1.000 | 1.053 | 25 | 48 | 32 | 0 | - |
@@ -117,17 +117,17 @@ The script `packages/core/scripts/outline.ts` writes the record [`true-shape/out
 
 | Prediction | Result |
 |---|---|
-| 1. The routes through a shape on the two dense packs | Hit. The box routes go through a shape on 127 to 150 of 198 routes. The shape routes do so on 0 or 1 route. |
-| 2. The detour on the two dense packs | Missed. It goes up from 1.01 to 1.09 to 1.24 to 1.56. |
-| 3. The ink on the two dense packs | Missed. The ratio is 1.058 to 1.108 on `diamonds` and 0.850 to 1.036 on `ellipses`. |
+| 1. The routes through a shape on the two dense packs | Hit. The box routes go through a shape on 120 to 141 of 198 routes. The shape routes do so on 0. |
+| 2. The detour on the two dense packs | Missed. It goes up from 1.02 to 1.13 to 1.24 to 1.56. |
+| 3. The ink on the two dense packs | Missed. The ratio is 1.026 to 1.064 on `diamonds` and 0.807 to 0.995 on `ellipses`. |
 | 4. The pack `rings` | Hit. The shape routes go through 0 shapes with a mean detour of 1.05. The box routes go through a box on 32 of 160 routes. |
-| 5. The work of the corner graph on the two dense packs | Missed. It is 28 to 220 times the work of the boxes. |
-| 6. The pack `loose` | Hit. The detour goes from 1.11 to 1.12 down to 1.05 to 1.06. The ink ratio is 0.992 to 1.026, and the two arms go through 0 shapes. |
+| 5. The work of the corner graph on the two dense packs | Missed. It is 10 to 45 times the work of the boxes. |
+| 6. The pack `loose` | Hit. The detour goes from 1.11 to 1.12 down to 1.05 to 1.06. The ink ratio is 0.991 to 1.026, and the two arms go through 0 shapes. |
 
 - The misses 2, 3 and 5 have one cause. The boxes of a dense pack overlap, so the box graph has almost no free corner. The box routes give up: they are straight lines through the shapes, with a detour near 1 and almost no search.
 - So a dense pack compares routes that keep out of the shapes with routes that do not. The detour of 1.24 to 1.56 is the price of the true gaps.
 - The box routes on `rings` are straight lines too, because each end is inside the box of its frame.
-- On `loose`, the crossings go up by 1 % to 27 %, as for the circles.
+- On `loose`, the crossings change by -2 % to 25 %. The circles have 15 % to 24 %.
 
 **Decision:** the box stays the default. Use `trueShapes: true` when the boxes overlap, or when a node is a frame with nodes in its hole.
 

@@ -77,7 +77,9 @@ export class Shadows {
       const turn = ((turnOf(c.x - x, c.y - y) - base + 6) % 4) - 2;
       if (turn < low) [low, a] = [turn, c];
       if (turn > high) [high, b] = [turn, c];
-      far = Math.max(far, Math.sqrt((c.x - x) ** 2 + (c.y - y) ** 2));
+      const [dx, dy] = [c.x - x, c.y - y];
+      // A square root gives the same bits on each platform, and `Math.hypot` does not.
+      far = Math.max(far, Math.sqrt(dx * dx + dy * dy));
     }
     this.#open.push({ from: (base + low + 4) % 4, width: high - low, a, b, far });
   }
