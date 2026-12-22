@@ -2,7 +2,7 @@ import { center, dist, pointBoxDistance, type Point } from "../geom.ts";
 import { fixedPortPoint, nodeIndex, outerGraph, type Edge, type End, type Graph, type Node, type Result, type Route, type SharedRun } from "../model.ts";
 import { placePlug } from "../plugs.ts";
 import { wayOfEnds } from "../plugs/open.ts";
-import { orderRoutes, type RouteReverses } from "../lane-order.ts";
+import { orderRoutes, reversePoints } from "../lane-order.ts";
 import type { RunOrder } from "../segments.ts";
 import { withLaneRoom } from "../lane-room.ts";
 import { joinNote, markRoute } from "../through.ts";
@@ -131,18 +131,19 @@ function sameNumbers(a: readonly number[], b: readonly number[]): boolean {
  *
  * Each result equals the result of `follow` for the same plan. The counters of `work.ts` also get the same counts, except `sight`.
  * For a kept route, the follower adds the counts of its first search. Thus a work budget stops at the same plan as with no kept routes.
+ *
+ * A follower for one plan keeps nothing. On a dense board, the kept pieces, orders and keys of one plan are more than 50 MB.
  */
 export class Follower {
   readonly #graph: Graph;
   readonly #options: FollowOptions;
+  readonly #keep: boolean;
   readonly #ways: WayFinder;
   readonly #edges: readonly { readonly edge: Edge; readonly s: Node; readonly t: Node }[];
   readonly #base: ReadonlyMap<string, readonly Point[]>;
   readonly #kept: KeptRoute[][];
   readonly #runs = new Map<string, KeptRun>();
   readonly #serials = new WeakMap<Route, number>();
-  // The reverse of each route that goes through a run from its last point to its first point.
-  readonly #reverses: RouteReverses = new WeakMap();
   #serial = 0;
   #plans = 0;
   /** The number of the edges that the follower routed. An edge with a kept route does not count. */
@@ -150,12 +151,13 @@ export class Follower {
   /** The number of the runs that the follower ordered. A run with a kept order does not count. */
   ordered = 0;
 
-  /** This constructor makes the corner graph of the graph. The options are the options of `follow`. */
-  constructor(input: Graph, options: FollowOptions = {}) {
+  /** This constructor makes the corner graph of the graph. The options are the options of `follow`. With `keep` false, the follower keeps no route and no order. */
+  constructor(input: Graph, options: FollowOptions = {}, keep = true) {
     const graph = outerGraph(input);
     const byId = nodeIndex(graph);
     this.#graph = graph;
     this.#options = options;
+    this.#keep = keep;
     this.#ways = new WayFinder(graph.nodes, options);
     this.#base = new Map((options.routes?.routes ?? []).map((r) => [r.edge, r.points]));
     this.#edges = graph.edges.flatMap((edge) => {
@@ -203,7 +205,8 @@ export class Follower {
   }
 
   /** This method gives the route of an edge along its pieces. It keeps the route for the next plans. */
-  #route(i: number, pieces: readonly (readonly Point[])[]): KeptRoute {
+  #route(i: number, pieces: readonly (readonly Point[])[]): Pick<KeptRoute, "route" | "marked"> {
+    if (!this.#keep) return this.#newRoute(i, pieces);
     const key: number[] = [];
     for (const piece of pieces) {
       key.push(piece.length);
@@ -218,15 +221,20 @@ export class Follower {
       return kept;
     }
     const from = workCounts();
-    const { edge, s, t } = this.#edges[i]!;
-    const route: Route = { edge: edge.id, points: this.#points(edge, s, t, pieces) };
-    this.routed++;
-    const marked = markRoute(route, this.#ways.obstacles, (id) => id === s.id || id === t.id);
-    this.#serials.set(route, this.#serial++);
-    const kept: KeptRoute = { pieces: key, route, marked, work: workFrom(from) };
+    const made = this.#newRoute(i, pieces);
+    this.#serials.set(made.route, this.#serial++);
+    const kept: KeptRoute = { pieces: key, ...made, work: workFrom(from) };
     list.unshift(kept);
     if (list.length > KEPT_ROUTES) list.pop();
     return kept;
+  }
+
+  /** This method makes the route of an edge along its pieces, with its marks. */
+  #newRoute(i: number, pieces: readonly (readonly Point[])[]): Pick<KeptRoute, "route" | "marked"> {
+    const { edge, s, t } = this.#edges[i]!;
+    const route: Route = { edge: edge.id, points: this.#points(edge, s, t, pieces) };
+    this.routed++;
+    return { route, marked: markRoute(route, this.#ways.obstacles, (id) => id === s.id || id === t.id) };
   }
 
   /** This method gives the points of the route of an edge. With no piece, the edge is outside the plan. */
@@ -265,6 +273,13 @@ export class Follower {
   /** This method gives the runs. A run is a stretch of a spine with the same two edges or more on it, up to the stop where the edges change. */
   #runsOf(plan: HighwayPlan, lines: readonly Stops[], routes: readonly Route[]): SharedRun[] {
     const routeOf = new Map(routes.map((r) => [r.edge, r]));
+    // Many runs read the same routes in reverse, so each route gets one list for the plan.
+    const reversed = new Map<Route, readonly Point[]>();
+    const reverse = (route: Route): readonly Point[] => {
+      let list = reversed.get(route);
+      if (list === undefined) reversed.set(route, (list = reversePoints(route)));
+      return list;
+    };
     const runs: SharedRun[] = [];
     plan.highways.forEach((h, hi) => {
       const stops = lines[hi]!;
@@ -284,9 +299,10 @@ export class Follower {
         const edges = this.#laneOrder(
           points,
           users.map((id) => routeOf.get(id)!),
+          reverse,
         );
         if (edges === undefined) continue;
-        runs.push({ id: `r${runs.length}`, key: h.key, points, edges: plan.laneRule === undefined ? [...edges] : ruleLanes(plan.laneRule, h, edges) });
+        runs.push({ id: `r${runs.length}`, key: h.key, points, edges: plan.laneRule !== undefined ? ruleLanes(plan.laneRule, h, edges) : this.#keep ? [...edges] : edges });
       }
     });
     for (const [key, run] of this.#runs) if (run.used <= this.#plans - KEPT_PLANS) this.#runs.delete(key);
@@ -294,7 +310,8 @@ export class Follower {
   }
 
   /** This method gives the lane order of the routes that hold the points of a run, or `undefined` when fewer than two routes hold them. It keeps the order for the next plans. */
-  #laneOrder(points: readonly Point[], users: readonly Route[]): readonly string[] | undefined {
+  #laneOrder(points: readonly Point[], users: readonly Route[], reverse: (route: Route) => readonly Point[]): readonly string[] | undefined {
+    if (!this.#keep) return this.#newOrder(points, users, reverse);
     const key = `${points.map((p) => `${p.x},${p.y}`).join(";")}|${users.map((r) => this.#serials.get(r)).join(",")}`;
     const kept = this.#runs.get(key);
     if (kept !== undefined) {
@@ -303,11 +320,16 @@ export class Follower {
       return kept.edges;
     }
     const from = workCounts();
-    const mine = users.filter((r) => holds(r.points, points));
-    const edges = mine.length < 2 ? undefined : orderRoutes(points, mine, this.#options.laneOrder ?? "bundle", this.#reverses);
-    this.ordered++;
+    const edges = this.#newOrder(points, users, reverse);
     this.#runs.set(key, { ...(edges === undefined ? {} : { edges }), work: workFrom(from), used: this.#plans });
     return edges;
+  }
+
+  /** This method makes the lane order of a run, or `undefined` when fewer than two routes hold its points. */
+  #newOrder(points: readonly Point[], users: readonly Route[], reverse: (route: Route) => readonly Point[]): readonly string[] | undefined {
+    const mine = users.filter((r) => holds(r.points, points));
+    this.ordered++;
+    return mine.length < 2 ? undefined : orderRoutes(points, mine, this.#options.laneOrder ?? "bundle", reverse);
   }
 }
 
@@ -326,5 +348,5 @@ export class Follower {
  * A plan with a lane rule gives each run the order of `ruleLanes`. The same graph, plan and options give the same result.
  */
 export function follow(input: Graph, plan: HighwayPlan, options: FollowOptions = {}): Result {
-  return new Follower(input, options).follow(plan);
+  return new Follower(input, options, false).follow(plan);
 }

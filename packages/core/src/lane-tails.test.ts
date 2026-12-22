@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeFixture, rng } from "./fixtures.ts";
 import type { Point } from "./geom.ts";
-import { byBundle, byRun, laneRelation, mergeSort, observeLanes, orderRoutes, placeKnown, placeRoutes, runPlace, type PlacedRoute, type RunPlace } from "./lane-order.ts";
+import { byBundle, byRun, laneRelation, mergeSort, observeLanes, placeKnown, placeRoutes, runPlace, type PlacedRoute, type RunPlace } from "./lane-order.ts";
 import { RouteTails } from "./lane-tails.ts";
 import type { Route } from "./model.ts";
 import { sharedRouter } from "./routers/shared.ts";
@@ -43,22 +43,6 @@ function routesThrough(r: () => number, count: number): { readonly routes: Route
   }
   return { routes, places };
 }
-
-describe("placeRoutes with the reverses of the routes", () => {
-  // The gate of the gain: a dense board made 6 GB of reverses, one for each route on each run.
-  it("copies the points of a route one time for all its runs, and gives the same order", () => {
-    const { routes } = routesThrough(rng(11), 24);
-    let copies = 0;
-    for (const r of routes) Object.defineProperty(r.points, Symbol.iterator, { value: () => (copies++, Array.prototype.values.call(r.points)) });
-    const runs = [RUN, RUN.slice(0, 2), RUN.slice(1), [...RUN].reverse()];
-    const want = runs.map((run) => (["run", "bundle"] as const).map((order) => orderRoutes(run, routes, order)));
-    expect(copies).toBeGreaterThan(routes.length);
-    copies = 0;
-    const reverses = new WeakMap<Route, readonly Point[]>();
-    expect(runs.map((run) => (["run", "bundle"] as const).map((order) => orderRoutes(run, routes, order, reverses)))).toEqual(want);
-    expect(copies).toBeLessThanOrEqual(routes.length);
-  });
-});
 
 describe("RouteTails", () => {
   it("gives the count of the common point objects of each pair of places, as a walk gives it", () => {
@@ -154,6 +138,18 @@ describe("laneRelation with a table", () => {
     };
     expect(run(laneRelation(counted, "bundle"))).toBeGreaterThan(COMMON);
     expect(run(laneRelation(counted, "bundle", tails))).toBeLessThan(16);
+  });
+});
+
+describe("placeRoutes", () => {
+  it("asks for the reverse of a route only when the route goes against the run, and gives the same places with a kept list", () => {
+    const { routes, places } = routesThrough(rng(11), 40);
+    const kept = new Map(routes.map((r) => [r, [...r.points].reverse()]));
+    const asked: Route[] = [];
+    const own = (r: Route): readonly Point[] => (asked.push(r), kept.get(r)!);
+    expect(placeRoutes(RUN, routes, own)).toEqual(placeRoutes(RUN, routes));
+    expect(asked).toEqual(routes.filter((_, i) => places[i]! % 2 !== 0));
+    expect(asked.length).toBeGreaterThan(0);
   });
 });
 

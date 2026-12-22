@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { checkProperties } from "../bench/properties.ts";
 import type { Box, Point } from "../geom.ts";
 import type { Graph } from "../model.ts";
-import { follow } from "./follow.ts";
+import { workCounts, workFrom } from "../work.ts";
+import { follow, Follower } from "./follow.ts";
 import { checkPlan, lengthBetween, memberAt, pointAt, type HighwayPlan } from "./model.ts";
 
 const box = (x: number, y: number, w = 40, h = 20): Box => ({ x, y, w, h });
@@ -112,5 +113,29 @@ describe("follow", () => {
 
   it("gives the same routes two times", () => {
     expect(follow(lanes, plan)).toEqual(follow(lanes, plan));
+  });
+
+  it("gives the result and the work of a follower that keeps its routes", () => {
+    const start = workCounts();
+    const once = follow(lanes, plan);
+    const work = workFrom(start);
+    const next = workCounts();
+    expect(new Follower(lanes).follow(plan)).toEqual(once);
+    expect(workFrom(next)).toEqual(work);
+  });
+
+  it("makes one reverse list for a route that goes against many runs of a plan", () => {
+    const { runs, routes } = follow(lanes, plan);
+    const c = routes.find((r) => r.edge === "c")!.points;
+    expect(runs!.filter((r) => r.edges.includes("c")).length).toBe(2);
+    const reverse = vi.spyOn(Array.prototype, "reverse");
+    try {
+      follow(lanes, plan);
+      // The call turns the list in place, so the last point of the route is now the first point.
+      const lists = (reverse.mock.contexts as Point[][]).filter((p) => p.length === c.length && indexOf(p, c.at(-1)!) === 0 && indexOf(p, c[0]!) === c.length - 1);
+      expect(lists).toHaveLength(1);
+    } finally {
+      reverse.mockRestore();
+    }
   });
 });

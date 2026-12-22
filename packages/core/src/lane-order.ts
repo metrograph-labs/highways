@@ -50,26 +50,22 @@ export function findRun(p: readonly Point[], part: readonly Point[], from: numbe
   return -1;
 }
 
-/** The points of each route in reverse. The owner of the routes keeps it, and no route changes its points while it does. */
-export type RouteReverses = WeakMap<Route, readonly Point[]>;
+/** This function gives a new list with the points of a route in reverse. */
+export const reversePoints = (route: Route): readonly Point[] => [...route.points].reverse();
 
 /**
  * This function places the routes on the run `run`. A route holds the points of the run in a row, in either direction.
  * The list `lost` holds the edges of the routes that do not hold the run, in the order of `routes`.
- * With `reverses`, each run of a route reads the same reverse. A route of a dense board is on many runs, so a new reverse for each run fills the heap (ALLOC-CHURN).
+ * `reverse` gives the points of a route in reverse. A caller with many runs on the same routes gives one that keeps each list, because a new list for each run is much garbage.
  */
-export function placeRoutes(run: readonly Point[], routes: readonly Route[], reverses?: RouteReverses): { readonly placed: PlacedRoute[]; readonly lost: string[] } {
+export function placeRoutes(run: readonly Point[], routes: readonly Route[], reverse: (route: Route) => readonly Point[] = reversePoints): { readonly placed: PlacedRoute[]; readonly lost: string[] } {
   const placed: PlacedRoute[] = [];
   const lost: string[] = [];
   for (const r of routes) {
     let at = findRun(r.points, run, 0);
     if (at >= 0) placed.push({ edge: r.edge, p: r.points, s: at, e: at + run.length - 1, reversed: false, route: r });
     else {
-      let p = reverses?.get(r);
-      if (p === undefined) {
-        p = [...r.points].reverse();
-        reverses?.set(r, p);
-      }
+      const p = reverse(r);
       at = findRun(p, run, 0);
       if (at >= 0) placed.push({ edge: r.edge, p, s: at, e: at + run.length - 1, reversed: true, route: r });
       else lost.push(r.edge);
@@ -335,9 +331,9 @@ export function orderPlaced(placed: readonly PlacedRoute[], order: "run" | "bund
   return mergeSort(start.map((_, i) => i), laneRelation(start, order, tails)).map((i) => start[i]!);
 }
 
-/** This function gives the lane order of the edges on the run `run`. It is `orderLanes` of `segments.ts` with the reverses of `placeRoutes`. */
-export function orderRoutes(run: readonly Point[], routes: readonly Route[], order: "run" | "bundle", reverses?: RouteReverses): string[] {
-  const { placed, lost } = placeRoutes(run, routes, reverses);
+/** This function is `orderLanes` of `segments.ts`, with the parameter `reverse` of `placeRoutes`. */
+export function orderRoutes(run: readonly Point[], routes: readonly Route[], order: "run" | "bundle", reverse?: (route: Route) => readonly Point[]): string[] {
+  const { placed, lost } = placeRoutes(run, routes, reverse);
   return [...orderPlaced(placed, order).map((x) => x.edge), ...lost.sort()];
 }
 
