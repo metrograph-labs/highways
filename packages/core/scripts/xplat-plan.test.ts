@@ -74,8 +74,8 @@ describe("the probes of the same-routes plan", () => {
   });
 
   it("knows each router of the registry and each opt-in router", () => {
-    expect(routerNames()).toHaveLength(20);
-    expect(new Set(routerNames()).size).toBe(20);
+    expect(routerNames()).toHaveLength(21);
+    expect(new Set(routerNames()).size).toBe(21);
     expect(routerNames()).toEqual(expect.arrayContaining(["corners", "shared", "sections-tree", "shared-stretch", "portfolio"]));
   });
 

@@ -1,19 +1,22 @@
 // The proven bounds of the regions of the atlas: `node scripts/atlas-bounds.ts [--sets <a,b>] [--steps <a,b>] [--families <a,b>] [--out <file.json>]`.
 // A region is one family of one guard measure of one step of one screen set. The verdict snapshots give each leader as a difference against the base of its step.
-// Thus the script routes only the base of each step on the boards of the set. It writes the mean of the base and a bound that no routing can pass.
+// The script reads the mean of the base from the kept records of the same snapshot. It also writes a bound that no routing can pass.
+// It routes only `corners`, for the bound of the stretch.
 // The site adds the difference of the leader to the mean of the base. Then it knows the gap from the leader to the bound.
 // The default output is `docs/research/atlas/bounds.json`, the record that the site reads. The README of that folder tells the proof of each bound.
-import { realpathSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { mean } from "@mark1russell7/rigor-statistics";
 import { polylineLength, type Box } from "../src/geom.ts";
 import { nodeIndex, type Graph, type Route } from "../src/model.ts";
 import { quantile } from "../src/bench/measures/stats.ts";
-import { inputGraph, screen, SCREEN_SETS, type LayoutInput, type ScreenStep } from "../src/bench/screen/index.ts";
+import { parseLines, type LayoutRecord } from "../src/bench/screen/forms.ts";
+import { inputGraph, SCREEN_SETS, type LayoutInput } from "../src/bench/screen/index.ts";
 import { asRouter, getStrategy } from "../src/strategies/model.ts";
 import { STRATEGIES } from "../src/strategies/builtins.ts";
 import { setInputs } from "./corpus-files.ts";
-import { familyOfRecord, GUARDS, STEP_BASE, VERDICT_STEPS } from "./screen-verdict.ts";
+import { familyOfRecord, GUARDS, recordsText, STEP_BASE, VERDICT_STEPS, type StoredSnapshot } from "./screen-verdict.ts";
+import { recordsName } from "./verdict-records.ts";
 
 /** The format of the record of the bounds. */
 export const ATLAS_BOUNDS_FORMAT = "atlas-bounds/1";
@@ -91,13 +94,24 @@ const mean9 = (values: readonly number[]): number => Number(mean(values).toPreci
 export interface BoundOptions {
   readonly steps?: readonly string[];
   readonly families?: readonly string[];
-  /** The function gets one line for each routed board. */
-  readonly log?: (line: string) => void;
+  /** The source of the records of the base. The default is the kept records of the committed snapshot. */
+  readonly records?: (set: string, step: string) => readonly LayoutRecord[];
+}
+
+const VERDICTS = fileURLToPath(new URL("../../../docs/research/verdicts/", import.meta.url));
+
+/**
+ * This function gives the kept records of the committed snapshot of one set and step.
+ * The snapshot holds the difference of each strategy against the base. So the mean of the base must come from the same run.
+ */
+export function keptRecords(set: string, step: string): LayoutRecord[] {
+  const snapshot = JSON.parse(readFileSync(`${VERDICTS}${set}-${step}.json`, "utf8")) as StoredSnapshot;
+  return parseLines<LayoutRecord>(recordsText(`${VERDICTS}records/${recordsName(snapshot)}`));
 }
 
 /**
  * This function gives the rows of one set: for each step, guard measure and family, the mean of the base and the bound.
- * It routes only the base of each step, with the options of the screen, on the boards of the corpus. The same boards give the same rows.
+ * The mean comes from the kept records of the snapshot. The function routes only `corners`, for the bound of the stretch.
  */
 export function boundRows(setId: string, options: BoundOptions = {}): BoundRow[] {
   const set = SCREEN_SETS[setId];
@@ -118,9 +132,7 @@ export function boundRows(setId: string, options: BoundOptions = {}): BoundRow[]
     const base = STEP_BASE[step];
     const guards = GUARDS[step];
     if (base === undefined || guards === undefined) throw new Error(`The step "${step}" has no base or no guard measures.`);
-    // The base of the step `highway` is a router, and the screen measures it as a router.
-    const { records } = screen((step === "highway" ? "router" : step) as ScreenStep, [base], { set, inputs, baseline: false, ...(options.log ? { log: options.log } : {}) });
-    const mine = records.filter((r) => r.strategy === base && r.skipped === undefined);
+    const mine = (options.records ?? keptRecords)(setId, step).filter((r) => r.strategy === base && r.skipped === undefined && byId.has(r.input));
     for (const family of [...new Set(mine.map(familyOfRecord))].sort()) {
       const of = mine.filter((r) => familyOfRecord(r) === family);
       for (const { id, name } of guards) {
@@ -148,7 +160,7 @@ if (isMain) {
   const list = (name: string): string[] | undefined => opt(name)?.split(",");
   const steps = list("--steps");
   const families = list("--families");
-  const rows = (list("--sets") ?? ATLAS_SETS).flatMap((set) => boundRows(set, { ...(steps ? { steps } : {}), ...(families ? { families } : {}), log: (line) => console.error(line) }));
+  const rows = (list("--sets") ?? ATLAS_SETS).flatMap((set) => boundRows(set, { ...(steps ? { steps } : {}), ...(families ? { families } : {}) }));
   const out = opt("--out") ?? fileURLToPath(new URL("../../../docs/research/atlas/bounds.json", import.meta.url));
   writeFileSync(out, boundsText(rows));
   console.log(`${rows.length} rows in ${out}`);

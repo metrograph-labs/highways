@@ -5,7 +5,7 @@ import { makeFixture } from "../src/fixtures.ts";
 import { polylineLength } from "../src/geom.ts";
 import { screen, SCREEN_SETS } from "../src/bench/screen/index.ts";
 import { ROUTERS } from "../src/routers/index.ts";
-import { ATLAS_SETS, boundRows, boundsText, boxGap, FIXED_BOUNDS, stretchBound, type BoundRow } from "./atlas-bounds.ts";
+import { ATLAS_SETS, boundRows, boundsText, boxGap, FIXED_BOUNDS, keptRecords, stretchBound, type BoundRow } from "./atlas-bounds.ts";
 import { setInputs } from "./corpus-files.ts";
 import { GUARDS, VERDICT_STEPS } from "./screen-verdict.ts";
 
@@ -80,11 +80,19 @@ describe("the committed record", () => {
     for (const r of RECORD.rows) expect(RECORD.why[r.measure], r.measure).toBeTruthy();
   });
 
-  // The other families take longer. A change of a base moves this family too, so the test tells when the record is old.
-  it("equals a new run on the family `tiny-uniform` of `screen-v1`", () => {
+  // The other families take longer. A new snapshot moves the means of this family too, so the test tells when the record is old.
+  it("equals a new record of the family `tiny-uniform` of `screen-v1`", () => {
     const fresh = boundRows("screen-v1", { families: ["tiny-uniform"] });
     const stored = RECORD.rows.filter((r) => r.set === "screen-v1" && r.family === "tiny-uniform");
     expect(boundsText(fresh)).toBe(boundsText(stored));
+  });
+
+  it("reads the mean of the base from the records that it gets", () => {
+    const one = keptRecords("screen-v1", "router").filter((r) => r.strategy === "shared" && r.input === "screen-v1/tiny-uniform/s0");
+    expect(one).toHaveLength(1);
+    const made = { ...one[0]!, measures: { ...one[0]!.measures, "route.crossings": 41 } };
+    const rows = boundRows("screen-v1", { steps: ["router"], records: () => [made, { ...made, strategy: "straight" }] });
+    expect(rows.find((r) => r.guard === "R1")).toMatchObject({ family: "tiny-uniform", n: 1, mean: 41, bound: 0 });
   });
 
   it("keeps the mean of the base on the good side of the bound", () => {

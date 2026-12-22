@@ -22806,6 +22806,10 @@
       "mechanism": "The medial axis of the free space holds the points at equal distance from two boxes. It is the line of the most clearance. This rule pulls the trunks of the highways onto the axis and prunes its short branches. Skeleton bundling does the same with the density of the routes.",
       "math": "Skeleton from the ridges of the distance transform, pruned by branch length. Pull k ∇dist(x, axis) on the trunk points",
       "cost": "O(G) for the transform and the skeleton. 100 nodes: 20 ms. 1000 nodes: 100 ms.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The axis has the most clearance. The sources give no bound for the length or the crossings of the routes on it."
+      },
       "params": [
         "prune length 1 to 4 u",
         "cell 2 to 8 px",
@@ -23097,6 +23101,10 @@
       "mechanism": "A user writes rules as data: a selector of routes, segments or boxes, and a term, for example a minimum gap or an equal angle. A compiler turns each rule into an energy term or a constraint. Penrose does this for diagrams. One solver then solves all rules.",
       "math": "Rule = {select, term, weight or hard}. E = Σ_r w_r Σ_{t ∈ sel_r} f_r(t). Hard rules go to the constraint solver (RULE-022 or RULE-023)",
       "cost": "The cost of the solver, plus O(t) to evaluate t terms.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The solver goes down from its start and stops at a local minimum. The sources give no bound for it."
+      },
       "params": [
         "the rule file",
         "the solver"

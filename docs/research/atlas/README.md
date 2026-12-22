@@ -48,13 +48,13 @@ The measure `B3` divides the length of each route by the length of the route of 
 - The bound of `B1` is far from each leader. A longer route also saves more ink, so no tighter limit has a proof.
 - On the snapshots of 2026-12-19, 89 of 648 leaders are at their bound. Of these, 66 are on `R4` and `R5`, and 13 are on `B3`. There are 4 on `R11`, 4 on `B6` and 2 on `R1`.
 
-The script routes only the base of each step, in less than 2 minutes:
+The script reads the mean of the base from the kept records of the snapshot (`docs/research/verdicts/records/`). A snapshot holds only differences against its base. So the mean and the differences must come from one run. The script routes only `corners`, for the bound of `B3`:
 
 ```sh
 node packages/core/scripts/atlas-bounds.ts
 ```
 
-Write the record again after a change of a base, a guard measure or a corpus. The test `atlas-bounds.test.ts` routes one family again, and it fails when the record is old.
+Write the record again after a new snapshot, or after a change of `corners` or a corpus. The test `atlas-bounds.test.ts` makes one family again from the records, and it fails when the record is old. The weekly check of the snapshots finds a change of a base.
 
 ## The derived weeks
 
