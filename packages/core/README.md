@@ -249,6 +249,17 @@ The curve strategy `elastic` (NAT-026) is an elastic band on the polyline. It is
 
 When the spline goes through a box that the polyline avoids, the band moves back toward the polyline. `elasticCurve` and `relaxBand` give the same curve without the registry.
 
+Four more strategies of the step `curve` are not types of `curveOf`. Each one has its function without the registry:
+
+| Strategy | Curve | Options |
+|---|---|---|
+| `hobby` | A Hobby curve through each point, as METAFONT draws it. The tangents make the mock curvature continuous. It leaves and enters each plug along its normal. | `tension` pulls the curve toward the polyline. `curl` sets the curvature at an end without a normal. |
+| `bspline` | A clamped B-spline with the polyline as its control polygon. It cuts each corner. With the degree 3, the curvature has no jump. | `degree` is 2 or 3. `corner` is the distance from a vertex to its two added control points. `weight` pulls the curve to the vertex. |
+| `biarc` | Two circular arcs at each corner, with one tangent at their joint. Each leg has its own tangent length, so a short leg does not make a corner small. | `radius` sets the size of the corners. `joint` selects the joint of the two arcs. |
+| `superellipse` | A quarter of a superellipse at each corner. | `radius` is the distance from the vertex to each end of the corner. `exponent` is 2 for an ellipse and 4 for a squircle. |
+
+The functions are `hobbyCurve`, `bsplineCurve`, `biarcCurve` and `superellipseCurve`. With a free space, each curve goes through no box that its polyline avoids.
+
 The output is a list of segments: `move`, `line`, `cubic` and `arc`. A renderer maps them to SVG path data, to canvas calls or to the vertices of a mesh.
 
 - `curveOf(points, options)` gives the segments of a curve. The `type` of `options` selects the curve type.
@@ -403,6 +414,9 @@ A host layout can pack the boxes of a far view in a grid, with no gap between th
 - With `passes: 2`, `roomDemand` finds the lanes again on the open board and adds the growth that they need. `maxGrowth` limits the sum of the passes.
 - The option `bends` gives room to the bends of the bundles (HWC-D). It is off by default. Its router routes the open board, and each segment with two or more edges is a bundle.
 - With `bends`, a leg of a bundle that is too short for its arcs grows by one gap between its ends. A bend of the width `W` needs the radius `W/2 + minRadius` on its center line.
+- `longStubs(result, graph, options)` makes the plug stubs of the bundles longer. A router makes each stub as long as its margin, so an open gap does not give more length to a stub.
+- `longStubs` moves the end of a stub away from the box, up to `maxStub` (24). All the routes of the bundle move with it, and `clearance` (2.5) keeps them from the boxes.
+- On `case-many-groups` with `shared-all` and `bends`, `longStubs` lowers the arcs under the smallest radius from 124 to 88. The area does not change.
 - `roomLinks(graph)` gives the links of a graph, with the count of the edges of each pair.
 - `gapLanes(items, links, options)` gives each link of a far view its own lane in each gap. The lanes are `spacing` apart, around the middle of the gap.
 - The option `order` of `gapLanes` sets the lane order in a gap: `links` (the order of the list), `ends` (by the sides of the turns) or `crossings` (the default).
@@ -521,7 +535,13 @@ The built-in grouping rules are in `groupStrategies`. The rule `quadtree` splits
 
 The rule `kd` splits the plane with lines across one axis, as a k-d tree does. The option `line` sets the place of each line. The value `median` puts half of the nodes on each side. The value `middle` cuts the cell in half. The value `slide` cuts the cell in half and moves a line with an empty side to the nearest node. With the fan-out 4, each half splits again on the same level.
 
-The rule `cut` also splits the plane with lines, but each line cuts the fewest edges. The option `balance` gives the smallest share of the nodes on each side. The option `objective` sets the cost of a line, and the option `pull` moves the line to the middle of the cell. With the option `guard`, each section also tries the split of the quadtree and keeps the split that cuts fewer edges.
+The rule `cut` also splits the plane with lines, but each line cuts the fewest edges. The option `balance` gives the smallest share of the nodes on each side. The option `objective` sets the cost of a line, and the option `pull` moves the line to the middle of the cell. With the option `guard`, each section also tries the split of the quadtree and keeps the split that cuts fewer edges. With `boxCost` above 0, each box on a line costs that many edges, so a line goes between the boxes. The option `refine` moves nodes across a line when that cuts fewer edges, and `band` keeps the moves near the line.
+
+The rule `agglomerative` merges the two nearest groups, again and again, so a group follows the shape of the layout. The option `linkage` sets the distance of two groups. With `alpha` above 0, the distance also reads the edges. Only two groups that touch in a graph of neighbours merge. The option `ratio` sets how many times fewer groups each level has.
+
+The rule `leiden` finds the groups that keep the most edges inside them. Such a group has any shape, so the boxes of two groups can overlap. The option `resolution` sets the size of the groups, and `spatial` gives a part of the weight to near nodes. With `contiguous`, each group is one region. The option `runs` takes the consensus of more than one seed.
+
+The rule `pack` sorts the nodes and fills each group from the bottom up, as a packed R-tree does. It is the fastest of these rules, for boards of 100 000 nodes. It reads the positions only. The option `order` picks the sort, `leaf` and `fanout` set the size of the groups, and `fill` leaves room in each group.
 
 A consumer rule groups the nodes by its own field. Then the far view shows one item for each group:
 
@@ -577,12 +597,12 @@ The steps of the pipeline that vary have strategies. Each step has one interface
 
 | Step | Input | Output | Built-in strategies |
 |---|---|---|---|
-| `group` | `Graph` | `Section`: the tree of groups of the router `sections` | `quadtree`, `keys`, `kd`, `cut` |
+| `group` | `Graph` | `Section`: the tree of groups of the router `sections` | `quadtree`, `keys`, `kd`, `cut`, `agglomerative`, `leiden`, `pack` |
 | `plugs` | `PlugInput`: the graph, and optionally the ways of the router | `PlugPair[]`: the two plugs of each edge | `facing`, `side`, `justify`, `spread`, `leaders`, `assign`, `escape`, `charges` |
 | `router` | `Graph` | `Result` | `straight`, `plugs`, `corners`, `corners-smooth`, `trunks`, `shared`, `shared-all`, `sections`, `sections-tree` |
 | `highway` | `HighwayInput`: the graph, optionally the first routes of a router, and optionally the plan before an edit | `HighwayPlan`: the highways as data | `keys`, `shared-ways`, `corridors`, `meet`, `weiszfeld`, `stubs`, `zipper`, `level-links`, `quickbundles`, `road-classes`, `flow-field`, `wspd`, `od-cells`, `select`, `mingle`, `spiral`, `flow-clusters`, `traclus`, `diffusion`, `nested`, `lanes`, `growth`, `edge-paths`, `soft-keys`, `hough`, `ridges`, `hdbscan`, `hub-arcs`, `divided`, `hierarchy`, `fdeb`, `mesh`, `kdeeb`, `cubu`, `mlseb`, `sbeb`, `areas`, `confluent`, `power`, `crossbars`, `frechet`, `spectral`, `resistance`, `link-communities`, `territories`, `consensus`, `p-hub`, `scale-space`, `gaps`, `streets`, `search`, `interchanges`, `knee`, `bronchial`, `balance`, `manifolds`, `slots`, `two-way`, `global-order`, `approval`, `corridors+breakeven`, `corridors+stretch`, `corridors+ambiguity`, `corridors+hysteresis`, `corridors+ids` |
 | `levels` | `LevelInput`: the graph, the tree of groups and the routes | `Level[]`: the zoom levels of the router `sections` | `depths`, `venation`, `detail` |
-| `curve` | `CurveInput`: the points, the normals of the plugs, the free space and the lane on its board | `CurveSegment[]` | `straight`, `rounded`, `spline`, `arc`, `smooth`, `clothoid`, `highway`, `elastic` |
+| `curve` | `CurveInput`: the points, the normals of the plugs, the free space and the lane on its board | `CurveSegment[]` | `straight`, `rounded`, `spline`, `arc`, `smooth`, `clothoid`, `highway`, `elastic`, `hobby`, `bspline`, `biarc`, `superellipse` |
 | `room` | `RoomInput`: the boxes and the links of a board, and the tree of sections for `levels` | `Gap[]` | `routes`, `lines`, `levels` |
 | `whole` | `Graph` | `WholeOutput`: the board and its `Result` | `pipeline`, `board-portfolio`, `curriculum`, `preferences`, `fireflies`, `tracing`, `crops`, `choice` |
 
@@ -1024,7 +1044,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 
 | Stage | Options | Routers that read it |
 |---|---|---|
-| `grouping` | `edge-key`, `quadtree`, `kd`, `cut`, `data-keys` | `edge-key`: `trunks`, `shared`, `keys`, `shared-ways`, `soft-keys`. The other options: `sections`. |
+| `grouping` | `edge-key`, `quadtree`, `kd`, `cut`, `agglomerative`, `leiden`, `pack`, `data-keys` | `edge-key`: `trunks`, `shared`, `keys`, `shared-ways`, `soft-keys`. The other options: `sections`. |
 | `plugs` | `facing`, `side`, and `rule-<name>` for each plug strategy | `corners` |
 | `routing` | 6 routers and 61 highway plans | Each config |
 | `gate` | `breakeven`, `stretch`, `ambiguity`, `hysteresis`, `ids` | Each highway plan without the keys of the gate |

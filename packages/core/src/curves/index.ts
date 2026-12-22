@@ -18,6 +18,10 @@ export { arcCurve, type ArcOptions } from "./arc/index.ts";
 export { smoothCurve, type SmoothOptions } from "./smooth/index.ts";
 export { clothoidCurve, type ClothoidOptions } from "./clothoid/index.ts";
 export { highwayCurve, highwayCurves, type HighwayOptions, type JogStyle, type LaneCurve } from "./highway/index.ts";
+export { HOBBY_DEFAULTS, hobbyCurve, hobbyVelocity, type HobbyOptions, type HobbyStrategyOptions } from "./hobby/index.ts";
+export { BSPLINE_DEFAULTS, bsplineCurve, type BsplineOptions, type BsplineStrategyOptions } from "./bspline/index.ts";
+export { BIARC_DEFAULTS, biarc, biarcCurve, type BiarcJoint, type BiarcOptions, type BiarcStrategyOptions } from "./biarc/index.ts";
+export { SUPERELLIPSE_DEFAULTS, superellipseCorner, superellipseCurve, type SuperellipseOptions, type SuperellipseStrategyOptions } from "./superellipse/index.ts";
 export { ELASTIC_DEFAULTS, elasticCurve, relaxBand, type ElasticOptions, type ElasticStrategyOptions } from "./elastic/index.ts";
 
 /** The options of `curveOf`. Each type reads only the options that it uses. */

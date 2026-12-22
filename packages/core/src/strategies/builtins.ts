@@ -1,16 +1,23 @@
 import { arcCurve, type ArcOptions } from "../curves/arc/index.ts";
+import { BIARC_DEFAULTS, biarcCurve, type BiarcStrategyOptions } from "../curves/biarc/index.ts";
+import { BSPLINE_DEFAULTS, bsplineCurve, type BsplineStrategyOptions } from "../curves/bspline/index.ts";
 import { clothoidCurve, type ClothoidOptions } from "../curves/clothoid/index.ts";
 import { ELASTIC_DEFAULTS, elasticCurve, type ElasticStrategyOptions } from "../curves/elastic/index.ts";
 import { highwayCurve, highwayCurves, type JogStyle, type LaneCurve } from "../curves/highway/index.ts";
+import { HOBBY_DEFAULTS, hobbyCurve, type HobbyStrategyOptions } from "../curves/hobby/index.ts";
 import type { CurveSegment } from "../curves/model.ts";
 import { roundedCurve, type RoundedOptions } from "../curves/rounded/index.ts";
 import type { CurveSpace } from "../curves/space.ts";
 import { smoothCurve, type SmoothOptions } from "../curves/smooth/index.ts";
 import { splineCurve, type SplineOptions } from "../curves/spline/index.ts";
 import { straightCurve } from "../curves/straight/index.ts";
+import { SUPERELLIPSE_DEFAULTS, superellipseCurve, type SuperellipseStrategyOptions } from "../curves/superellipse/index.ts";
+import { AGGLOMERATIVE_DEFAULTS, agglomerativeGroups, type AgglomerativeOptions } from "../groups/agglomerative/index.ts";
 import { CUT_DEFAULTS, cutGroups, type CutOptions } from "../groups/cut/index.ts";
 import { KD_DEFAULTS, kdGroups, type KdOptions } from "../groups/kd/index.ts";
 import { byDataGroup, keyGroups, type KeyOptions } from "../groups/keys/index.ts";
+import { LEIDEN_DEFAULTS, leidenGroups, type LeidenOptions } from "../groups/leiden/index.ts";
+import { PACK_DEFAULTS, packGroups, type PackOptions } from "../groups/pack/index.ts";
 import { quadtreeGroups } from "../groups/quadtree/index.ts";
 import { CORRIDOR_DEFAULTS, corridorPlan, type CorridorOptions } from "../highways/corridors/index.ts";
 import { ambiguityGate, type AmbiguityGuardOptions } from "../highways/gates/ambiguity/index.ts";
@@ -112,7 +119,7 @@ import { CHOICE_DEFAULTS, choice, type ChoiceOptions } from "../whole/choice/ind
 import { createRegistry, defineStrategy, type AnyStrategy, type CurveInput, type LaneBoard, type Registry, type Strategy } from "./model.ts";
 import type { OptionSchema } from "./options.ts";
 import { AREA_SCHEMA, CONFLUENT_SCHEMA, CROSSBAR_SCHEMA, FRECHET_SCHEMA, MLSEB_SCHEMA, POWER_SCHEMA, SBEB_SCHEMA } from "./schemas.ts";
-import { ASSIGN_SCHEMA, DEPTHS_SCHEMA, JUSTIFY_SCHEMA, PIPELINE_SCHEMA, SIDE_PLUG_SCHEMA, SPREAD_SCHEMA, CLOTHOID_SCHEMA, CORNERS_SCHEMA, CORRIDOR_SCHEMA, CONSENSUS_SCHEMA, CUBU_SCHEMA, CUT_SCHEMA, DIFFUSION_SCHEMA, DIVIDED_SCHEMA, EDGE_PATH_SCHEMA, FDEB_SCHEMA, FLOW_CLUSTER_SCHEMA, FLOW_FIELD_SCHEMA, GROWTH_SCHEMA, HDBSCAN_SCHEMA, HIERARCHY_SCHEMA, HIGHWAY_SCHEMA, HOUGH_SCHEMA, HUB_ARC_SCHEMA, KD_SCHEMA, KDEEB_SCHEMA, KEY_SCHEMA, LANES_SCHEMA, LEVEL_HIGHWAY_SCHEMA, LEVEL_ROOM_SCHEMA, LINK_COMMUNITY_SCHEMA, MEET_SCHEMA, MESH_SCHEMA, MINGLE_SCHEMA, NESTED_SCHEMA, OD_CELL_SCHEMA, P_HUB_SCHEMA, QUICKBUNDLES_SCHEMA, RADIUS_SCHEMA, RESISTANCE_SCHEMA, RIDGE_SCHEMA, ROAD_CLASS_SCHEMA, ROOM_SCHEMA, SCALE_SPACE_SCHEMA, SECTION_SCHEMA, SELECT_SCHEMA, SECTIONS_SCHEMA, SHARED_ALL_SCHEMA, SHARED_SCHEMA, SMOOTH_SCHEMA, SOFT_KEY_SCHEMA, SPECTRAL_SCHEMA, SPIRAL_SCHEMA, STUB_SCHEMA, TENSION_SCHEMA, TERRITORY_SCHEMA, TRACLUS_SCHEMA, TRUNKS_SCHEMA, WEISZFELD_SCHEMA, WSPD_SCHEMA, ZIPPER_SCHEMA, STEINER_SCHEMA, GAP_SCHEMA, STREET_SCHEMA, SEARCH_SCHEMA, INTERCHANGE_SCHEMA, KNEE_SCHEMA, BRONCHIAL_SCHEMA, BOARD_PORTFOLIO_SCHEMA, VENATION_SCHEMA, BALANCE_SCHEMA, MANIFOLD_SCHEMA, LEADER_SCHEMA, DETAIL_SCHEMA, CURRICULUM_SCHEMA, SLOT_SCHEMA, PREFERENCE_SCHEMA, FIREFLY_SCHEMA, TRACING_SCHEMA, TWO_WAY_SCHEMA, GLOBAL_ORDER_SCHEMA, APPROVAL_SCHEMA, ESCAPE_SCHEMA, CHARGE_SCHEMA, CROP_SCHEMA, CHOICE_SCHEMA, ELASTIC_SCHEMA } from "./schemas.ts";
+import { AGGLOMERATIVE_SCHEMA, LEIDEN_SCHEMA, ASSIGN_SCHEMA, DEPTHS_SCHEMA, JUSTIFY_SCHEMA, PIPELINE_SCHEMA, SIDE_PLUG_SCHEMA, SPREAD_SCHEMA, CLOTHOID_SCHEMA, CORNERS_SCHEMA, CORRIDOR_SCHEMA, CONSENSUS_SCHEMA, CUBU_SCHEMA, CUT_SCHEMA, DIFFUSION_SCHEMA, DIVIDED_SCHEMA, EDGE_PATH_SCHEMA, FDEB_SCHEMA, FLOW_CLUSTER_SCHEMA, FLOW_FIELD_SCHEMA, GROWTH_SCHEMA, HDBSCAN_SCHEMA, HIERARCHY_SCHEMA, HIGHWAY_SCHEMA, HOUGH_SCHEMA, HUB_ARC_SCHEMA, KD_SCHEMA, KDEEB_SCHEMA, KEY_SCHEMA, LANES_SCHEMA, LEVEL_HIGHWAY_SCHEMA, LEVEL_ROOM_SCHEMA, LINK_COMMUNITY_SCHEMA, MEET_SCHEMA, MESH_SCHEMA, MINGLE_SCHEMA, NESTED_SCHEMA, OD_CELL_SCHEMA, P_HUB_SCHEMA, PACK_SCHEMA, QUICKBUNDLES_SCHEMA, RADIUS_SCHEMA, RESISTANCE_SCHEMA, RIDGE_SCHEMA, ROAD_CLASS_SCHEMA, ROOM_SCHEMA, SCALE_SPACE_SCHEMA, SECTION_SCHEMA, SELECT_SCHEMA, SECTIONS_SCHEMA, SHARED_ALL_SCHEMA, SHARED_SCHEMA, SMOOTH_SCHEMA, SOFT_KEY_SCHEMA, SPECTRAL_SCHEMA, SPIRAL_SCHEMA, STUB_SCHEMA, TENSION_SCHEMA, TERRITORY_SCHEMA, TRACLUS_SCHEMA, TRUNKS_SCHEMA, WEISZFELD_SCHEMA, WSPD_SCHEMA, ZIPPER_SCHEMA, STEINER_SCHEMA, GAP_SCHEMA, STREET_SCHEMA, SEARCH_SCHEMA, INTERCHANGE_SCHEMA, KNEE_SCHEMA, BRONCHIAL_SCHEMA, BOARD_PORTFOLIO_SCHEMA, VENATION_SCHEMA, BALANCE_SCHEMA, MANIFOLD_SCHEMA, LEADER_SCHEMA, DETAIL_SCHEMA, CURRICULUM_SCHEMA, SLOT_SCHEMA, PREFERENCE_SCHEMA, FIREFLY_SCHEMA, TRACING_SCHEMA, TWO_WAY_SCHEMA, GLOBAL_ORDER_SCHEMA, APPROVAL_SCHEMA, ESCAPE_SCHEMA, CHARGE_SCHEMA, CROP_SCHEMA, CHOICE_SCHEMA, ELASTIC_SCHEMA, HOBBY_SCHEMA, BSPLINE_SCHEMA, BIARC_SCHEMA, SUPERELLIPSE_SCHEMA } from "./schemas.ts";
 
 /** The options of a router strategy: the options of its router, without the name and the limit of the benchmark. */
 export type RouterPreset<O> = Omit<O, "name" | "maxNodes">;
@@ -294,6 +301,10 @@ export const curveStrategies: {
   readonly clothoid: Strategy<"curve", ClothoidStrategyOptions>;
   readonly highway: Strategy<"curve", HighwayStrategyOptions>;
   readonly elastic: Strategy<"curve", ElasticStrategyOptions>;
+  readonly hobby: Strategy<"curve", HobbyStrategyOptions>;
+  readonly bspline: Strategy<"curve", BsplineStrategyOptions>;
+  readonly biarc: Strategy<"curve", BiarcStrategyOptions>;
+  readonly superellipse: Strategy<"curve", SuperellipseStrategyOptions>;
 } = Object.freeze({
   straight: defineStrategy({ step: "curve", name: "straight", describe: "The polyline as it is.", defaults: {}, schema: {}, run: (input: CurveInput) => straightCurve(input.points) }),
   rounded: defineStrategy({
@@ -367,6 +378,42 @@ export const curveStrategies: {
     schema: ELASTIC_SCHEMA,
     run: (input: CurveInput, o: Readonly<ElasticStrategyOptions>) => elasticCurve(input.points, { ...contextOf(input), ...o }),
   }),
+  hobby: defineStrategy({
+    step: "curve",
+    name: "hobby",
+    curveRules: { g1: true, normals: true },
+    describe: "A Hobby curve through each point, as METAFONT draws it. The tangents make the mock curvature continuous.",
+    defaults: { ...HOBBY_DEFAULTS },
+    schema: HOBBY_SCHEMA,
+    run: (input: CurveInput, o: Readonly<HobbyStrategyOptions>) => hobbyCurve(input.points, { ...contextOf(input), ...o }),
+  }),
+  bspline: defineStrategy({
+    step: "curve",
+    name: "bspline",
+    curveRules: { g1: true },
+    describe: "A clamped B-spline with the polyline as its control polygon. It cuts each corner. With the degree 3, the curvature has no jump.",
+    defaults: { ...BSPLINE_DEFAULTS },
+    schema: BSPLINE_SCHEMA,
+    run: (input: CurveInput, o: Readonly<BsplineStrategyOptions>) => bsplineCurve(input.points, { ...(input.space ? { space: input.space } : {}), ...o }),
+  }),
+  biarc: defineStrategy({
+    step: "curve",
+    name: "biarc",
+    curveRules: { g1: true },
+    describe: "Two circular arcs at each corner, with one tangent at their joint. Each leg has its own tangent length, so a short leg does not make a corner small.",
+    defaults: { ...BIARC_DEFAULTS },
+    schema: BIARC_SCHEMA,
+    run: (input: CurveInput, o: Readonly<BiarcStrategyOptions>) => biarcCurve(input.points, { ...(input.space ? { space: input.space } : {}), ...o }),
+  }),
+  superellipse: defineStrategy({
+    step: "curve",
+    name: "superellipse",
+    curveRules: { g1: true },
+    describe: "A quarter of a superellipse at each corner. The exponent 4 gives a squircle. The curvature is 0 at each end of the corner.",
+    defaults: { ...SUPERELLIPSE_DEFAULTS },
+    schema: SUPERELLIPSE_SCHEMA,
+    run: (input: CurveInput, o: Readonly<SuperellipseStrategyOptions>) => superellipseCurve(input.points, { ...(input.space ? { space: input.space } : {}), ...o }),
+  }),
 });
 
 /** The options of a room strategy: the options of `roomDemand`, without the method. */
@@ -406,6 +453,9 @@ export const groupStrategies: {
   readonly keys: Strategy<"group", KeyOptions>;
   readonly kd: Strategy<"group", Required<KdOptions>>;
   readonly cut: Strategy<"group", Required<CutOptions>>;
+  readonly agglomerative: Strategy<"group", Required<AgglomerativeOptions>>;
+  readonly leiden: Strategy<"group", Required<LeidenOptions>>;
+  readonly pack: Strategy<"group", Required<PackOptions>>;
 } = Object.freeze({
   quadtree: defineStrategy({
     step: "group",
@@ -438,6 +488,30 @@ export const groupStrategies: {
     defaults: { ...CUT_DEFAULTS },
     schema: CUT_SCHEMA,
     run: (graph: Graph, o: Readonly<Required<CutOptions>>) => cutGroups(graph, o),
+  }),
+  agglomerative: defineStrategy({
+    step: "group",
+    name: "agglomerative",
+    describe: "It merges the two nearest groups that touch, again and again, and cuts the merge tree at each level. The groups follow the shapes of the layout.",
+    defaults: { ...AGGLOMERATIVE_DEFAULTS },
+    schema: AGGLOMERATIVE_SCHEMA,
+    run: (graph: Graph, o: Readonly<Required<AgglomerativeOptions>>) => agglomerativeGroups(graph, o),
+  }),
+  leiden: defineStrategy({
+    step: "group",
+    name: "leiden",
+    describe: "The communities of the edges, with a weight for near nodes. The far view has few links between the items, and the groups have any shape.",
+    defaults: { ...LEIDEN_DEFAULTS },
+    schema: LEIDEN_SCHEMA,
+    run: (graph: Graph, o: Readonly<Required<LeidenOptions>>) => leidenGroups(graph, o),
+  }),
+  pack: defineStrategy({
+    step: "group",
+    name: "pack",
+    describe: "The packing of an R-tree. It sorts the nodes, fills leaves of equal size and packs them again. It reads no edge, and it is for large boards.",
+    defaults: { ...PACK_DEFAULTS },
+    schema: PACK_SCHEMA,
+    run: (graph: Graph, o: Readonly<Required<PackOptions>>) => packGroups(graph, o),
   }),
 });
 

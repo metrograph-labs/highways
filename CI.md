@@ -272,20 +272,49 @@ A gate check holds a gain only when it can fail on that gain. Each check below s
 |---|---|---|---|
 | `CI OK` | The tests, the types, the lint and the heap gate. A router with no budget fails as a no read. | Time. | `heap`: a fault of 150 MB, and a budget of `null`. |
 | `Sections gate OK` | The time of `sections-tree` at 10 000 nodes, against the parent and against the fixed base. A second run that cannot decide fails. | The time of other routers. | `sections`: a spin of 70% of the route time, which the check against the fixed base must find. This flip holds only the check against the fixed base. `parent`: a replay of a quiet gate run of CI from `scripts/data/gate-flip/parent-run.json`, as recorded and with each head time times the margin of the check against the parent in the fixture. The clean replay passes, and the slower replay fails on the check against the parent only. The clean replay fails when the code gives other verdicts than the record, so a wider margin or noise cap turns the flip red. After a correct change of the verdict code, `scripts/gates/parent-fixture.ts` records the fixture again. The replay has no runner noise, so a test of `CI OK` holds it too. An arm that ends on a run that cannot decide gives the outcome no read (exit 3). The job then shows red in Actions, and its table says "no read". A no read is not a pass. |
-| `Search work OK` | Gate (b): the stops of Linux and Windows differ. | Gate (a), the fit of the work to the time. A fail of this fit, or a fit with no point, writes a warning to the check line. | `work`: a copy with one stop changed. |
-| `Scale OK` | A missing input, or a job that stops. | The parity of the records, and the time. The tables only report them. A route over the time limit writes a warning "No read". | None at this time. |
+| `Search work OK` | Gate (b): the stops of Linux and Windows differ. Gate (a): an R² below 0.95, a window off the slope by more than 40%, or a fit with no point. | A window off the slope by 20% to 40%. It writes a warning. | `work`: a copy with one stop changed. `fit`: the points of a CI run, with one window that takes 2 times its time, and with no point. |
+| `Scale OK` | A missing input, or a job that stops. The parity: a router of the head gives another record than the base, or the two runs of the base differ. | The time. The tables only report it. A route over the time limit writes a warning "No read". | `scale`: a moved route, a missing record and a base that does not repeat, against a copy and a stated change. |
 | `Search objective OK` | A missing set or input, or a job that stops. | The correlation, the variants and the time. The tables only report them. | None at this time. |
-| `Screen OK` | A missing input, or a job that stops. | Each measure. A screen writes records, and `promotion.ts` writes the win test as text. A time test or a verdict with no read of a case writes a warning. | None at this time. |
+| `Screen OK` | A missing input, or a job that stops. | Each measure. A screen writes records, and `promotion.ts` writes the win test as text. A time test or a verdict with no read of a case writes a warning. | `win`: `promotion.ts --decide` on a pair with a known win, and on 5 pairs with a known loss. It holds the win test, not the check. |
 | `Xplat OK` | A route, an exact result or a repeat that differs between the cells. A cell that does not hold the stated rows. A failed download of the inputs. A missing cell, or a job that stops. | The time and the quality. The tables only report them. | `xplat`: a route, an exact result and a repeat that differ, one short cell and 4 short cells, against a copy with no fault. |
 | `Security OK` | The dependency review, the scan of the packages and the scan of the code. | Each measure of a route. It reads no measure. | Not applicable. |
 
 Two rulesets make all 8 checks of this table necessary on `main`, so one ruleset alone does not hold the list. Read the list with `gh api repos/metrograph-labs/highways/rules/branches/main`.
 
-A ruleset makes `Scale OK`, `Search objective OK` and `Screen OK` necessary, and they read inputs only. A ruleset also makes `Search work OK` necessary, and only its gate (b) judges a result.
+A ruleset makes `Search objective OK` and `Screen OK` necessary, and they read inputs only.
 
-So each merge waits on these four checks, and they do not judge what they measure.
+So each merge waits on these two checks, and they do not judge what they measure.
 
-A green on one of these checks is not a result. Do not count it as a pass on a measure, on a page or in a pull request.
+### The parity of `Scale`
+
+- The verdict is for each router. The times, the computer and the commit of a record do not count.
+- A field, a measure or a router that only the head has is not a move. A record or a value that goes away is a move.
+- Does a pull request change a route on purpose? State it in `packages/core/scripts/data/scale/moved.json` with the digest and the reason. The table of the job `screen` gives the digest:
+
+  ```json
+  { "schema": "scale-moved/1", "routers": { "corners": { "digest": "0123456789abcdef", "why": "The new corner rule." } } }
+  ```
+
+- A digest holds for one output only. A later change of the same router needs a new statement.
+- The false blocks on clean runs: 0 of 40 runs, and 0 of 5040 records (`scripts/data/gate-noise/scale-screen-2026-12-22.json`).
+
+### The time of `Scale`
+
+- The table reads "slower" when a ratio is over the A/A band of the run. On 40 clean runs, it reads "slower" 64 times in 360 reads, in 31 of the 40 runs. So this word cannot decide a check.
+- `scale-screen.ts` also gives the claim "not slower by more than 5%", with `notSlowerVerdict` of `@mark1russell7/rigor-bench`. It reports only.
+- The claim needs 12 pairs at its first look. The 5 rounds of the job give 4 pairs, so each router is a no read. The dispatch input `rounds` with 17 or more gives the 12 pairs.
+- The verdict gives 0 false blocks in 1800 reads. Each read uses the same 40 runs, cut in two random halves of 20 pairs. 617 of the reads are "not slower", and 1183 are no reads.
+- The halves use the same runs again, so this is not a count of independent tests. The counts are in `scripts/data/gate-noise/scale-screen-2026-12-22.json`.
+- Each run also counts the false blocks of its A/A arm against itself.
+- A gate on this claim needs more rounds and a second job. One job does not show a shared cause, for example a slow computer.
+
+### The limits of gate (a) of `Search work`
+
+- The limit of 20% on a window goes red on 24 of 38 clean runs, so it stays a warning. The counts of work are equal in these runs.
+- The limit of 40% goes red on 0 of these 38 runs. The largest distance is 27.2%, on the window of 60 boxes (`scripts/data/gate-noise/work-fit-2026-12-22.json`).
+- The same runs set the limit, so they do not test it. With 0 of 38, the share of false blocks can be up to 9% (Wilson, 95%).
+
+A green on `Search objective OK` or `Screen OK` is not a result. Do not count it as a pass on a measure, on a page or in a pull request.
 
 A green `Xplat OK` shows byte-equal routes on each of the 4 cells, for `corners`, `shared`, `shared-stretch` and `sections`, on 75 rows. It shows nothing on another router.
 
@@ -333,5 +362,6 @@ The line gives the count of the cases, the name of each case, the reason and the
 - The time test of `promotion.ts` writes a warning for too few jobs, or a check that cannot decide. A tail with no input above the floor, or a fail, also writes a warning.
 - The verdicts of `screen-verdict.ts` and `promotion.ts`: an input whose records pair an estimate with a full count writes a warning.
 - `exact.ts`: a solve that stops with an error writes a warning, and the summary gives the same line.
-- Gate (a) of `search-work.ts`: a fit with no point, an R² below 0.95 or a window off the slope writes a warning.
+- Gate (a) of `search-work.ts`: a fit with no point or an R² below 0.95 writes an error. A window off the slope by more than 40% also writes an error, and one off by 20% to 40% writes a warning.
+- The parity of `scale-screen.ts`: an error names each router that moved, with the digest of its new records.
 - `Scale`: the step of the workflow writes a warning for each route over the time limit.

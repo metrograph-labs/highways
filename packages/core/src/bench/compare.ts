@@ -93,8 +93,10 @@ export interface CompareRow {
   readonly strategy: string;
   /** The violations of the hard rules, as `runSuite` counts them. A strategy with a violation does not enter the front. */
   readonly violations: number;
-  /** The time of the step, in milliseconds. For the step `router`, it is the median of two routes. */
+  /** The time of the step, in milliseconds. For the step `router`, it is the larger time of two routes. */
   readonly ms: number;
+  /** The time of each timed route, in milliseconds, in the order of the routes. A step with one timed run has no such list. */
+  readonly msRuns?: readonly number[];
   /**
    * The measures, by the keys of `runSuite`, and `ms`. The step `router` adds `ink`, and the step `curve` adds `C5.peak`.
    * A router with zoom levels also gets `Z3.through` and `Z3.length`, the measures of its level links.
@@ -146,7 +148,7 @@ export function compareStep(step: CompareStep, graph: Graph, options: CompareOpt
     rows = listStrategies(registry, "router").map((strategy): CompareRow => {
       if (graph.nodes.length > (strategy.maxNodes ?? Infinity)) return { step, strategy: strategy.name, violations: 0, ms: 0, values: {}, skipped: `over ${strategy.maxNodes} nodes` };
       const router = asRouter(strategy, own[strategy.name]);
-      const { row, result } = benchRun(router, name, graph, 2);
+      const { row, result, msRuns } = benchRun(router, name, graph, 2);
       const values: Record<string, number> = { ...routeMeasures(graph, result, row), ...levelLinkMeasures(result), ink: row.quality.ink, ms: row.ms };
       if (change) {
         const s = routeStability(graph, result, router.route(change.graph), { seed });
@@ -178,7 +180,7 @@ export function compareStep(step: CompareStep, graph: Graph, options: CompareOpt
           values["Z12.moved"] = 0;
         }
       }
-      return { step, strategy: strategy.name, violations: row.violations + (row.deterministic ? 0 : 1), ms: row.ms, values, result };
+      return { step, strategy: strategy.name, violations: row.violations + (row.deterministic ? 0 : 1), ms: row.ms, msRuns, values, result };
     });
   } else if (step === "curve") {
     const router = asRouter(getStrategy(registry, "router", options.curveRouter ?? "corners"));

@@ -27,9 +27,9 @@ describe("the curve rules that a strategy declares (D23-PHYSICAL)", () => {
   });
 
   it("gives each curve of the registry with the normals no break of the end tangents on the grid", () => {
-    const curves = (["spline", "elastic"] as const).map((n) => getStrategy(STRATEGIES, "curve", n));
+    const curves = (["spline", "elastic", "hobby"] as const).map((n) => getStrategy(STRATEGIES, "curve", n));
     expect(curves.every((c) => c.curveRules?.normals === true)).toBe(true);
     const runs = curveRuns(graph, result, curves, { fixture: "packed-grid", seed: 0, smooth: new Set(), normals: new Set() });
-    expect(runs.map((r) => r.row.values["curve-ends"])).toEqual([0, 0]);
+    expect(runs.map((r) => r.row.values["curve-ends"])).toEqual([0, 0, 0]);
   });
 });

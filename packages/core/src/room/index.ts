@@ -4,6 +4,7 @@ import type { Edge, Graph, Router } from "../model.ts";
 import { bendGrowth, type RoomBends } from "./bends.ts";
 
 export type { RoomBends } from "./bends.ts";
+export { longStubs, type LongStubOptions } from "./stubs.ts";
 
 /** An item with a box: a node of a graph, an item of a level or a box of a host layout. */
 export interface Boxed {

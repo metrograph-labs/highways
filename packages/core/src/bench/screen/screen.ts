@@ -25,7 +25,7 @@ import { checkLevels, checkProperties, TOLERANCE } from "../properties.ts";
 import { measureQuality } from "../quality.ts";
 import { sameData, type TimingEnv } from "../run.ts";
 import { FRONT_OBJECTIVES } from "../suite.ts";
-import { inputGraph, jsonSafe, passThroughs, type LayoutInput, type LayoutPrediction, type LayoutRecord, type PredictionOp } from "./forms.ts";
+import { inputGraph, jsonSafe, passThroughs, type LayoutInput, type LayoutPrediction, type LayoutRecord, type PredictionOp, type RunEnv } from "./forms.ts";
 import { curvesHash, resultHash, type MoveCounter } from "./exercise.ts";
 import { outputHash } from "./activation.ts";
 import { RECORD_EPS } from "./hash.ts";
@@ -125,7 +125,7 @@ export interface ScreenOptions {
   readonly moves?: MoveCounter;
   /** This function gets one line of progress for each input. */
   readonly log?: (line: string) => void;
-  /** The computer and the mode of the times (MEASURE-ISOLATE). The summary keeps it. The records do not get it. */
+  /** The computer and the mode of the times (MEASURE-ISOLATE). The summary keeps it, and each record that ran gets it as `env`. */
   readonly env?: TimingEnv;
 }
 
@@ -402,6 +402,12 @@ function rowHashOf(row: CompareRow): string | undefined {
   return row.result ? resultHash(row.result) : undefined;
 }
 
+/** This function gives the computer of a timing record in the form of a record. `cpus` is the count of the processors. A computer with no runner name is `local`. */
+export function recordEnv(env: TimingEnv): RunEnv {
+  const { node, os, arch, cpu, cores, runner, mode, context } = env;
+  return { node, os, arch, runner: runner ?? "local", cpu, cpus: cores, mode, ...(context === undefined ? {} : { context }) };
+}
+
 /** This function adds the router `<name>+<w>` for each router of the registry and each wrapper `w`. It gives the new registry and the new names. */
 function wrapRouters(registry: Registry, wraps: readonly ScreenWrap[]): { registry: Registry; added: string[] } {
   const routers = listStrategies(registry, "router");
@@ -475,6 +481,8 @@ export function screen(step: ScreenStep, strategies: readonly (Strategy<ScreenSt
   const optima = givesRoutes(step) && options.optima ? new Map(options.optima.map((o) => [optimumKey(o.input, o.rule, o.cap), o])) : undefined;
   const withOptima = new Set(options.optima?.map((o) => o.input));
 
+  const machine = options.env === undefined ? {} : { env: recordEnv(options.env) };
+
   for (const input of inputs) {
     const graph = inputGraph(input);
     const compare = { registry, options: own, seed, name: input.id, ...(options.curveRouter ? { curveRouter: options.curveRouter } : {}) };
@@ -532,7 +540,8 @@ export function screen(step: ScreenStep, strategies: readonly (Strategy<ScreenSt
       const output = rowHash(row);
       const counts = row.result ? options.moves?.(row.strategy, graph) : undefined;
       const facts = { ...(output === undefined ? {} : { outputHash: output }), ...(counts === undefined ? {} : { trace: [{ id: head.step, measures: { ...counts } }] }) };
-      const record = { ...head, measures: named(values), hard, tolerance: { through: TOLERANCE }, deterministic, ms: row.ms, ...tail, ...facts };
+      const times = { ms: row.ms, ...(row.msRuns === undefined ? {} : { msRuns: row.msRuns }) };
+      const record = { ...head, measures: named(values), hard, tolerance: { through: TOLERANCE }, deterministic, ...times, ...tail, ...facts, ...machine };
       records.push(record);
       if (givesRoutes(step) && input.base !== undefined && row.result) variants.push({ record, base: input.base, result: row.result });
     });

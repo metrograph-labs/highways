@@ -19,6 +19,7 @@ const NO_EFFECT: Readonly<Record<string, string>> = {
   "trunks.laneOrder": "On these boards, the trunks give each shared way the same lane order with `bundle` and with `run`.",
   "portfolio.hashes": "The option changes only the output hashes of the trace of the router. The page reads the routes.",
   "tight.penalty": "The slack of a way orders the ways. On these boards, no value of `penalty` changes a route.",
+  "hobby.curl": "Each route of these boards has a normal at each end. The curl acts only at an end without a normal.",
   "canals.steps": "The updates of `canals` stop when the ways do not change for 3 updates. On these boards, they stop before the lowest limit of 30.",
   "levels.collapse": "No cell of these boards shrinks two times without a split.",
   "routes.lanes": "Each pair of boxes of these boards has one edge or none. So a link takes one lane with `link` and with `count`.",
@@ -43,6 +44,8 @@ const NO_EFFECT: Readonly<Record<string, string>> = {
 /** The options that act only with another option. The test sets the other option in the base state and in the changed state. */
 const WITH: Readonly<Record<string, Readonly<Record<string, number | boolean | string>>>> = {
   "highway.jogPieces": { jog: "quintic" },
+  // Only the passes of `refine` read the band.
+  "cut.band": { refine: 2 },
   // At the radius 12, one cubic piece of a clothoid is in each tolerance. A long clothoid of a large radius needs more pieces.
   "clothoid.tolerance": { radius: 48, spiral: 1 },
   // The router `sections-tree` has no hub limit (`stretch` is `Infinity`), so the pad of the hub limit acts only with a finite `stretch`.

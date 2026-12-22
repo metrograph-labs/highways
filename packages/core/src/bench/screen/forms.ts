@@ -1,4 +1,4 @@
-import type { Margin, Region } from "@mark1russell7/layout-contract";
+import type { Margin, Region, RunEnv } from "@mark1russell7/layout-contract";
 import type { Edge, Graph, Node, Port, Side } from "../../model.ts";
 import { documentHash, round3 } from "./hash.ts";
 
@@ -25,6 +25,9 @@ export type RegionPoint = readonly [number, number];
  * The router reads only the bounding box of a region. The measure `through` reads the true shape of a node.
  */
 export type { Region };
+
+/** The facts of the computer of a run: the type `RunEnv` of the contract. */
+export type { RunEnv };
 
 /** An area that the boxes and the routes must not use. The router uses the bounding box of its region as a box without edges. */
 export interface LayoutObstacle {
@@ -191,8 +194,10 @@ export interface LayoutRecord {
   readonly deterministic: boolean | null;
   /** The id of the prediction of this run, from the predictions file. */
   readonly prediction?: string;
-  /** The time of the run, in milliseconds. Only the times of CI compare. */
+  /** The time of the run, in milliseconds. With `msRuns`, it is their median, or the larger middle time of an even count. Only the times of CI compare. */
   readonly ms: number;
+  /** The time of each timed repeat, in milliseconds, in the order of the runs. A record of one timed run has no such list. */
+  readonly msRuns?: readonly number[];
   /** The commit of the code that made the record. */
   readonly commit?: string;
   /** The reason when the strategy did not run, for example an input over its `maxNodes`. Then the record has no measures. */
@@ -202,6 +207,8 @@ export interface LayoutRecord {
    * Two records with the same hash have the same output, at the precision `RECORD_EPS`.
    */
   readonly outputHash?: string;
+  /** The facts of the computer of the run. A skipped record has none, because nothing ran. */
+  readonly env?: RunEnv;
   /** The facts of the stages of the run. The trace measures `move.<name>` count the own move of the strategy (ACTIVATION). */
   readonly trace?: readonly RecordTrace[];
 }

@@ -5,16 +5,16 @@ import { STRATEGIES } from "../../strategies/builtins.ts";
 import { ROUTERS } from "../../routers/index.ts";
 import { defineStrategy, findStrategy, getStrategy } from "../../strategies/model.ts";
 import { canonicalJson, documentHash, fnv1a32, mulberry32, round3, sha256Hex, stepSeed } from "./hash.ts";
-import { createFamilyRegistry, RECT_SCATTERED } from "@mark1russell7/layout-contract";
+import { checkLayoutRecord, createFamilyRegistry, RECT_SCATTERED } from "@mark1russell7/layout-contract";
 import { rectScattered } from "./generators.ts";
 import { formatInput, graphInput, inputGraph, parseLines, recordLines, type LayoutInput, type LayoutRecord } from "./forms.ts";
 import { MEASURES, measureByKey } from "./measures.ts";
-import { formatScreen, screen, SCREEN_RULES } from "./screen.ts";
+import { formatScreen, recordEnv, screen, SCREEN_RULES } from "./screen.ts";
 import { corpusManifest, SCREEN_V1, screenInputs, type LayoutCorpus } from "./set.ts";
 
 const inputs = screenInputs();
 const tiny = inputs.find((i) => i.id === "screen-v1/tiny-uniform/s0")!;
-const strip = ({ ms: _ms, ...rest }: LayoutRecord) => rest;
+const strip = ({ ms: _ms, msRuns: _runs, ...rest }: LayoutRecord) => rest;
 
 describe("the hash of an input", () => {
   it("gives the SHA-256 of Node for each length and for text out of ASCII", () => {
@@ -214,6 +214,26 @@ describe("screen", () => {
     for (const name of ["route.crossings", "route.detour.median", "route.bends", "route.clearance.mean", "route.stability.mean"]) expect(typeof r.measures[name], name).toBe("number");
     expect(Object.keys(r.measures).filter((k) => k.startsWith("route.other."))).toEqual([]);
     expect(parseLines<LayoutRecord>(recordLines(one.records))).toEqual(one.records);
+  });
+
+  it("writes the time of each repeat, and the computer of the run in the form of the contract", () => {
+    const env = { cpu: "Test CPU", cores: 4, os: "linux", arch: "x64", node: "v26.0.0", mode: "process", context: "ci", runner: "ubuntu-latest" };
+    const small = defineStrategy({ step: "router", name: "proto-small", describe: "corners, for boards of 1 node at most.", defaults: {}, maxNodes: 1, run: (graph) => getStrategy(STRATEGIES, "router", "corners").run(graph) });
+    const { records } = screen("router", ["corners", small], { inputs: [tiny], baseline: false, env });
+    const [ran, skipped] = [records.find((r) => r.strategy === "corners")!, records.find((r) => r.strategy === "proto-small")!];
+    expect(ran.msRuns).toHaveLength(2);
+    expect(ran.ms).toBe(Math.max(...ran.msRuns!));
+    expect(ran.env).toEqual({ node: "v26.0.0", os: "linux", arch: "x64", runner: "ubuntu-latest", cpu: "Test CPU", cpus: 4, mode: "process", context: "ci" });
+    expect(ran.outputHash).toMatch(/^[0-9a-f]{16}$/);
+    // Nothing ran for a skipped record, so it has no time and no computer.
+    expect(skipped.skipped).toBeDefined();
+    expect(skipped.msRuns).toBeUndefined();
+    expect(skipped.env).toBeUndefined();
+    for (const r of records) expect(checkLayoutRecord(r)).toEqual([]);
+    // Without the option, a record names no computer. A computer with no runner is `local`.
+    expect(one.records[0]!.env).toBeUndefined();
+    const { runner: _runner, ...plain } = env;
+    expect(recordEnv(plain).runner).toBe("local");
   });
 
   it("gives the same records for the same input, apart from the time", () => {

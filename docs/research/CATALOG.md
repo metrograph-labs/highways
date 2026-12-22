@@ -1788,7 +1788,7 @@ The option `work` of `search` stops the search after a counted work, not after a
 | 40960950349 | Fitted, 5 counters | 0.9999 | -5.4% | Pass | Pass |
 | 40964639537 | Fixed, on new times | 0.9889 | +14.2% | Pass | Pass |
 
-- Gate (a) needs R² of 0.95 or more, and the slope of each window within 20% of the global slope.
+- Gate (a) needs R² of 0.95 or more, and the slope of each window within 20% of the global slope. Since 2026-12-22, the check fails at 40%, and 20% writes a warning (`CI.md`).
 - Gate (b) needs a byte-equal stop for each budget on Linux and on Windows.
 - One million units take 1.5 ms to 2.7 ms on a CI runner. The speed of the runner changes this value, but not the stop.
 

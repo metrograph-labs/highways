@@ -1,6 +1,9 @@
 export { quadtreeGroups } from "./quadtree/index.ts";
 export { byDataGroup, keyedSections, keyGroups, type KeyOptions, type NodeKey } from "./keys/index.ts";
 export { CUT_DEFAULTS, cutGroups, type CutObjective, type CutOptions } from "./cut/index.ts";
+export { AGGLOMERATIVE_DEFAULTS, agglomerativeGroups, type AgglomerativeOptions, type GroupLinkage } from "./agglomerative/index.ts";
+export { LEIDEN_DEFAULTS, leidenGroups, type LeidenOptions } from "./leiden/index.ts";
+export { PACK_DEFAULTS, packGroups, type PackOptions, type PackOrder } from "./pack/index.ts";
 export { KD_DEFAULTS, kdGroups, type KdAxis, type KdLine, type KdOptions } from "./kd/index.ts";
 export { FOAM_DEFAULTS, foamGroups, type FoamOptions } from "./foam/index.ts";
 export { rowGroups, LINE_GROUP_DEFAULTS, lineGroups, type LineGroupOptions } from "./lines/index.ts";

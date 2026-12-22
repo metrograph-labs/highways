@@ -46,6 +46,8 @@ export interface TimingEnv {
   readonly node: string;
   readonly mode: string;
   readonly context?: string;
+  /** The name of the runner, for example `ubuntu-latest`. */
+  readonly runner?: string;
 }
 
 /**
@@ -125,10 +127,12 @@ export function benchOne(router: Router, fixture: string, graph: Graph, repeat =
   return benchRun(router, fixture, graph, repeat, cellLimit).row;
 }
 
-/** One run of `benchRun`: the row of the benchmark and the result that the row measures. */
+/** One run of `benchRun`: the row of the benchmark, the result that the row measures and the time of each timed route. */
 export interface BenchRun {
   readonly row: BenchRow;
   readonly result: Result;
+  /** The time of each timed route, in milliseconds, in the order of the routes. The `ms` of the row is their median, or the larger middle time of an even count. */
+  readonly msRuns: readonly number[];
 }
 
 /**
@@ -168,6 +172,7 @@ export function benchRun(router: Router, fixture: string, graph: Graph, repeat =
     if (spent > cellLimit) break;
   }
   const runs = times.length;
+  const msRuns = [...times];
   times.sort((a, b) => a - b);
   baseTimes.sort((a, b) => a - b);
   const result = first!;
@@ -189,7 +194,7 @@ export function benchRun(router: Router, fixture: string, graph: Graph, repeat =
     ...(spent > cellLimit ? { overLimit: { limit: cellLimit, runs } } : {}),
     ...(pair && baseMs !== undefined ? { paired: { base: pair.name, ms, baseMs, ratio: baseMs > 0 ? ms / baseMs : 0 } } : {}),
   };
-  return { row, result };
+  return { row, result, msRuns };
 }
 
 /**

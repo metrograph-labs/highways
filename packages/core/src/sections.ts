@@ -3,7 +3,10 @@ import type { LevelItem, Node } from "./model.ts";
 
 /** A section of the plane: a cell of a quadtree, with the nodes whose centers are in it. */
 export interface Section {
-  /** The path from the root: "s", then one digit from 0 to 3 for each step down. */
+  /**
+   * The path from the root: "s", then one digit from 0 to 3 for each step down. A grouping rule can have more children for a section.
+   * Such a rule puts a separator before the number of each child.
+   */
   readonly id: string;
   readonly depth: number;
   readonly cell: Box;

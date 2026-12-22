@@ -106,5 +106,21 @@ describe("benchBendRoom (HWC-D)", () => {
     expect(bends!.area).toBeGreaterThan(room!.area);
     expect(bends!.through).toBe(0);
     expect(formatBendRoom([room!, bends!]).split("\n")).toHaveLength(4);
+    // The lanes read the free room of their way. Without that room, the worst spacing error of `room + bends` was 13.9%.
+    expect(bends!.worstSpacing).toBeLessThan(0.02);
+  });
+
+  it.each(["case-dense-groups", "case-many-groups"])("on %s with shared-all: longer plug stubs lower the arcs under the smallest radius, and no other measure gets worse", (name) => {
+    const graph = CASES.find((c) => c.name === name)!.make();
+    const [, bends, stubs] = benchBendRoom(sharedRouter({ name: "shared-all" }), name, graph);
+    expect(stubs!.board).toBe("room + bends + stubs");
+    expect(stubs!.underMin).toBeLessThanOrEqual(bends!.underMin * 0.9);
+    expect(stubs!.area).toBe(bends!.area);
+    expect(stubs!.bundles).toBe(bends!.bundles);
+    expect(stubs!.through).toBeLessThanOrEqual(bends!.through);
+    expect(stubs!.breaks).toBe(0);
+    expect(stubs!.overWide).toBe(0);
+    expect(stubs!.crossings).toBeLessThanOrEqual(bends!.crossings);
+    expect(stubs!.worstSpacing).toBeLessThanOrEqual(bends!.worstSpacing + 1e-9);
   });
 });

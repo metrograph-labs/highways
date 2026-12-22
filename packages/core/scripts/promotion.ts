@@ -1,5 +1,5 @@
 // The promotion test of `docs/PROMOTION.md` over the records of screens (PROMO-CANALS).
-// Start: `pnpm promotion --candidate canals --baseline shared --step router --corpus a.jsonl,b.jsonl --fresh c.jsonl,d.jsonl --time e.json,f.json [--out promotion.md] [--json promotion.json]`.
+// Start: `pnpm promotion --candidate canals --baseline shared --step router --corpus a.jsonl,b.jsonl --fresh c.jsonl,d.jsonl --time e.json,f.json [--out promotion.md] [--json promotion.json] [--decide]`.
 // `--corpus` gives the records of the promotion corpus, and `--fresh` the records of the confirmation run. Each file is the `screen.jsonl` of a screen.
 // The script applies the win test to each set of records, and the verdict over families to each measure.
 // The verdict uses the families of the input ids, and the Holm correction over the measures.
@@ -8,6 +8,7 @@
 // Without them, the time test has no result, so it fails: the times of the records do not come from one paired run.
 // Each file is the report of one job. The policy is 5 jobs (`timeJobs`). With fewer jobs, the time test cannot decide, so it does not promote.
 // A check that the A/A arm of the jobs cannot resolve gives "cannot decide (noise)", and it does not promote.
+// With `--decide`, a decision that is not a pass gives the exit code 1. Without it, the script only reports. The flip `win` of `gates/flip.ts` holds the decision.
 // The script reads files and does no layout, so it is a quick local check.
 import { readFileSync, writeFileSync } from "node:fs";
 import { compareMeasure, mulberry32, verdict, type VerdictResult } from "@mark1russell7/layout-contract";
@@ -347,9 +348,10 @@ for (const s of sets) {
   out.push(winText(s.name, literal, ps.length), "", winText(s.name, exercised, ps.length), "", `### The verdict over families`, "", verdictText(vs), "");
   (json["sets"] as unknown[]).push({ name: s.name, pairs: ps.length, exercised: ex.length, literal, exercisedTest: exercised, verdicts: vs.map((v) => (v.result === undefined ? { key: v.key, label: v.label } : { key: v.key, label: v.label, pHolm: v.pHolm, stratified: v.result.stratified, pooled: v.result.pooled, families: v.result.families })) });
 }
-const decided = sets.map((s) => winTest(pairs(s.records), "literal").pass);
-out.push(`## The decision`, "", `The literal win test ${decided.every((d) => d) ? "passes on each set, so the candidate can become the default" : "fails on a set, so the default does not change"}.`, "");
+const wins = sets.map((s) => winTest(pairs(s.records), "literal").pass).every((d) => d);
+out.push(`## The decision`, "", `The literal win test ${wins ? "passes on each set, so the candidate can become the default" : "fails on a set, so the default does not change"}.`, "");
 const text = out.join("\n");
 writeFileSync(opt("--out") ?? "promotion.md", text);
 if (opt("--json")) writeFileSync(opt("--json")!, JSON.stringify(json, null, 2));
 console.log(text);
+if (args.includes("--decide") && !wins) process.exitCode = 1;
