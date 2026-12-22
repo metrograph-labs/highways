@@ -57,6 +57,7 @@ BIPARTITE: build/index.d.ts#BIPARTITE
 BIPARTITE_LAYOUTS: build/index.d.ts#BIPARTITE_LAYOUTS
 BOARD_PORTFOLIO_DEFAULTS: build/index.d.ts#BOARD_PORTFOLIO_DEFAULTS
 BOARD_PORTFOLIO_SETTINGS: build/index.d.ts#BOARD_PORTFOLIO_SETTINGS
+BORDER_WALK_DEFAULTS: build/index.d.ts#BORDER_WALK_DEFAULTS
 BOTTLENECK: build/index.d.ts#BOTTLENECK
 BREAK: build/index.d.ts#BREAK
 BREAK_EVEN: build/index.d.ts#BREAK_EVEN
@@ -80,6 +81,7 @@ BoardPortfolioOptions: build/index.d.ts#BoardPortfolioOptions
 BoardPortfolioRun: build/index.d.ts#BoardPortfolioRun
 type BooleanOption: @mark1russell7/layout-contract#BooleanOption (external)
 BootstrapMedian: build/index.d.ts#BootstrapMedian
+type BorderWalkOptions: build/index.d.ts#BorderWalkOptions
 BoundaryWalk: build/index.d.ts#BoundaryWalk
 Box: build/index.d.ts#Box
 type BoxField: build/index.d.ts#BoxField
@@ -1004,6 +1006,8 @@ boardSpan: build/index.d.ts#boardSpan
 boardUnit: build/index.d.ts#boardUnit
 boardWins: build/index.d.ts#boardWins
 bootstrapMedian: build/index.d.ts#bootstrapMedian
+borderWalkRouter: build/index.d.ts#borderWalkRouter
+borderWalkStrategy: build/index.d.ts#borderWalkStrategy
 boundsFamilyName: build/index.d.ts#boundsFamilyName
 boxDisplacement: build/index.d.ts#boxDisplacement
 boxExit: build/index.d.ts#boxExit
@@ -1977,6 +1981,9 @@ export declare const BOARD_PORTFOLIO_DEFAULTS: Readonly<BoardPortfolioOptions>;
 ### build/index.d.ts#BOARD_PORTFOLIO_SETTINGS
 export declare const BOARD_PORTFOLIO_SETTINGS: readonly PortfolioSetting[];
 
+### build/index.d.ts#BORDER_WALK_DEFAULTS
+export declare const BORDER_WALK_DEFAULTS: Readonly<BorderWalkOptions>;
+
 ### build/index.d.ts#BOTTLENECK
 export declare const BOTTLENECK: HighwaysFamily;
 
@@ -2095,6 +2102,12 @@ export interface BootstrapMedian {
   readonly median: number;
   readonly lo: number;
   readonly hi: number;
+}
+
+### build/index.d.ts#BorderWalkOptions
+interface BorderWalkOptions {
+  readonly leave: number;
+  readonly k: number;
 }
 
 ### build/index.d.ts#BoundaryWalk
@@ -7179,6 +7192,14 @@ export declare function bootstrapMedian(values: readonly number[], o?: {
   readonly level?: number;
   readonly seed?: number;
 }): BootstrapMedian;
+
+### build/index.d.ts#borderWalkRouter
+export declare function borderWalkRouter(options: Partial<BorderWalkOptions> & {
+  readonly name: string;
+}): Router;
+
+### build/index.d.ts#borderWalkStrategy
+export declare const borderWalkStrategy: Strategy<"router", BorderWalkOptions>;
 
 ### build/index.d.ts#boundsFamilyName
 export declare function boundsFamilyName(cls: ExactClass, nodes: number): string;
