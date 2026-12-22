@@ -2042,6 +2042,33 @@ For the other strategies, each row is the same as before. The snapshots of the s
 - Over all the `better` verdicts of `screen-v2`, 48 of 141 have 1 or more families against them. Over all the `better` and `worse` verdicts, 115 of 295 have.
 - Over all the `better` verdicts of `screen-v3`, 87 of 141 have 1 or more families against them. Over all the `better` and `worse` verdicts, 163 of 290 have.
 
+### The read of the 9 highway variants
+
+The module `build-w4d.ts` has 9 variants of `two-way`, `global-order` and `approval`. The rows of `docs/research/verdicts/all` hold them, and the page does not.
+Against `shared`, the variants read `better` on 69 of 108 rows (64 %). The other built-in strategies read `better` on 263 of 756 rows (35 %).
+
+**What the stored rows say.** The gap is not a gain of the options:
+
+- The 3 built-in strategies of the variants read `better` on 24 of 36 rows (67 %), with no option changed.
+- Of the 69 `better` rows of the variants, 67 are also `better` for the built-in strategy of the same family.
+- Each of the 72 rows of the `two-way` and `global-order` variants has the label of `shared-ways`, the plan that they start from.
+
+**The method.** The read compares each variant with its own built-in strategy, on the same board. A second read compares it with `shared`.
+The boards are the members 30 to 43 of each family of `screen-v3`: 210 boards that no screen used before. The verdict is the verdict over families, at the level 0.05.
+
+- The named wins are B5 and R1 for `two-way` and `global-order`, and B1, B2 and B3 q95 for `approval`.
+- The guards are R1, B1, B3 q95 and B6 max. The partners are the crossing pairs, `through`, the turn R4, the detour R5 q95, the ambiguity B4, the peak of B11 and the ink.
+- A variant holds when one named win is `better` than its built-in strategy, and no guard and no partner is `worse`.
+
+**The prediction, written before the run:**
+
+1. No variant of `two-way` or `global-order` changes R1, B1, B3, B6 or a partner against its built-in strategy. Only B5 moves.
+2. `global-order-p0` reads B5 `worse` than `global-order`, and `global-order-p3` is a tie.
+3. `approval-eps0.05` reads B1 `worse` than `approval`, and the turn and the detour `better`.
+4. `approval-budget0.5` reads B1 `better` than `approval`, and the turn `worse`.
+5. `approval-cover` reads B1 `worse` than `approval`.
+6. No variant holds, so no default changes.
+
 ### The measures with no value
 
 - The table of `choice` is empty, so the screen has no value for the learned choice of WILD-046.
