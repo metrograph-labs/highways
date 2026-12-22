@@ -12,7 +12,7 @@ const NOT_OPTIONS: Readonly<Record<string, string>> = {
   GAP_BOOTSTRAP: "The runs, the level and the seed of the interval of a published verdict. A host does not set them.",
 };
 
-const recordOf = (name: string): OptionHolder<object> => OPTION_RECORDS.find((r) => r.name === name)!;
+const optionRecord = (name: string): OptionHolder<object> => OPTION_RECORDS.find((r) => r.name === name)!;
 
 describe("the option records that no strategy holds", () => {
   it("give a finite range to each number field of each strategy and each record", () => {
@@ -39,14 +39,14 @@ describe("the option records that no strategy holds", () => {
   it("pass the check of a schema, and list each default", () => {
     expect(OPTION_RECORDS.map((r) => r.name)).toEqual(["pick", "gutter", "lane-stretch"]);
     for (const r of OPTION_RECORDS) expect(checkSchema(r), r.name).toEqual([]);
-    expect(listOptions(recordOf("pick")).map((o) => [o.key, o.value])).toEqual([["routesAt", 22], ["itemAt", 120]]);
-    expect(optionDefaults(recordOf("gutter"))).toEqual({ bendCost: 16, laneGap: 5 });
+    expect(listOptions(optionRecord("pick")).map((o) => [o.key, o.value])).toEqual([["routesAt", 22], ["itemAt", 120]]);
+    expect(optionDefaults(optionRecord("gutter"))).toEqual({ bendCost: 16, laneGap: 5 });
   });
 
   it("clamp and report the values of a host as for a strategy", () => {
-    expect(clampOptions(recordOf("pick"), { routesAt: 0, itemAt: 1e9 } as object)).toEqual({ routesAt: PICK_SCHEMA.routesAt.min, itemAt: PICK_SCHEMA.itemAt.max });
-    expect(clampOptions(recordOf("gutter"), { bendCost: 1e9, laneGap: -1 } as object)).toEqual({ bendCost: GUTTER_SCHEMA.bendCost.max, laneGap: 0 });
-    expect(checkOptions(recordOf("pick"), { routesAt: 0, other: 1 } as object).map((i) => i.message)).toEqual([
+    expect(clampOptions(optionRecord("pick"), { routesAt: 0, itemAt: 1e9 } as object)).toEqual({ routesAt: PICK_SCHEMA.routesAt.min, itemAt: PICK_SCHEMA.itemAt.max });
+    expect(clampOptions(optionRecord("gutter"), { bendCost: 1e9, laneGap: -1 } as object)).toEqual({ bendCost: GUTTER_SCHEMA.bendCost.max, laneGap: 0 });
+    expect(checkOptions(optionRecord("pick"), { routesAt: 0, other: 1 } as object).map((i) => i.message)).toEqual([
       `The option "routesAt" is 0, out of the range 1 to 16384.`,
       `The record "pick" has no option "other".`,
     ]);
@@ -62,7 +62,7 @@ describe("the option records that no strategy holds", () => {
     const nodes = [node("a", 80, 60), node("b", 80, 120)];
     const edges = nodes.map((end, i) => ({ plug: { point: { x: 0, y: 20 + 8 * i }, normal: { x: -1, y: 0 } }, end, side: "east" as const }));
     const run = (options?: object) => gutterRoutes(frame, nodes, edges, options);
-    expect(run(optionDefaults(recordOf("gutter")))).toEqual(run());
+    expect(run(optionDefaults(optionRecord("gutter")))).toEqual(run());
     expect(run({ laneGap: 2 })).not.toEqual(run());
   });
 });

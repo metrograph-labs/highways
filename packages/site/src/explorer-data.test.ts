@@ -2,7 +2,8 @@ import { fileURLToPath } from "node:url";
 import { parseResponseRecord } from "@mark1russell7/rigor-statistics";
 import { describe, expect, it } from "vitest";
 import { CARD_DIMENSIONS, firstOption, isSweepRecord, sweepFacts } from "./explorer-data.ts";
-import { explorerPage, sweepFiles } from "./explorer-files.ts";
+import { explorerPage, PAGE_RECORD_LIMIT, pageRecord, sweepFiles } from "./explorer-files.ts";
+import { FAMILY_DIMENSION } from "./kpi.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -23,11 +24,15 @@ describe("the committed sweep records", () => {
     }
   });
 
-  it("puts each option of a strategy under a condition on the dimension strategy", () => {
+  it("puts each option under a condition on the strategy, and each input dimension under one on the family", () => {
     for (const f of files) {
       const parsed = parseResponseRecord(f.record);
       if (!parsed.ok) continue;
-      const options = parsed.record.dimensions.filter((d) => !(CARD_DIMENSIONS as readonly string[]).includes(d.id));
+      const own: readonly string[] = [...CARD_DIMENSIONS, FAMILY_DIMENSION];
+      const others = parsed.record.dimensions.filter((d) => !own.includes(d.id));
+      const inputs = others.filter((d) => d.id.startsWith("input:"));
+      const options = others.filter((d) => !d.id.startsWith("input:"));
+      for (const d of inputs) expect(d.when?.dimension, `${f.file} ${d.id}`).toBe(FAMILY_DIMENSION);
       expect(options.length, f.file).toBeGreaterThan(0);
       for (const d of options) expect(d.when?.dimension, `${f.file} ${d.id}`).toBe("strategy");
     }
@@ -41,6 +46,22 @@ describe("the committed sweep records", () => {
     expect(page.facts.points).toBeGreaterThan(page.facts.inputs);
     expect(page.others).toHaveLength(files.length - 1);
     expect(firstOption(page.record)).toBeDefined();
+  });
+
+  it("keeps the record of the page small", () => {
+    expect(JSON.stringify(explorerPage(root).record).length).toBeLessThanOrEqual(PAGE_RECORD_LIMIT);
+  });
+
+  it("picks the newest record under the limit, then the smallest record", () => {
+    const old = { file: "b.json", record: "xx", date: "2026-01-01" };
+    const recent = { file: "a.json", record: "xx", date: "2026-02-01" };
+    const large = { file: "c.json", record: "x".repeat(50), date: "2026-03-01" };
+    const local = { file: "0.json", record: "xx" };
+    expect(pageRecord([old, recent, large], 10)?.file).toBe("a.json");
+    expect(pageRecord([old, recent, large], 100)?.file).toBe("c.json");
+    expect(pageRecord([old, local, recent], 10)?.file).toBe("0.json");
+    expect(pageRecord([large, old], 1)?.file).toBe("b.json");
+    expect(pageRecord([])).toBeUndefined();
   });
 });
 

@@ -5,7 +5,7 @@
  *
  * The features come from the input alone. The name of the family is not a feature, because a real input has no family.
  */
-import { bootstrapClusters, quantile, signTest, summarize } from "@mark1russell7/rigor-statistics";
+import { bootstrapClusters, mean, quantile, signTest, summarize } from "@mark1russell7/rigor-statistics";
 import { exactStretches } from "../src/bench/exact/index.ts";
 import { inkSaved } from "../src/bench/measures/bundles.ts";
 import { benchRun } from "../src/bench/run.ts";
@@ -230,7 +230,7 @@ export function pickValue(board: SelectBoard, rule: PortfolioRule, set: readonly
 }
 
 /** This function gives the mean of a list, or 0 for an empty list. */
-const meanOf = (values: readonly number[]): number => (values.length > 0 ? values.reduce((a, b) => a + b, 0) / values.length : 0);
+const meanOf = (values: readonly number[]): number => (values.length > 0 ? mean(values) : 0);
 
 /**
  * This function gives the greedy set of up to `k` members on the boards `train`. Each step adds the member with the largest mean of `pickValue`.

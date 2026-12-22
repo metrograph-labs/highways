@@ -209,7 +209,7 @@ The compare page and the live demo have the choice "Generated", with the same co
 
 ### The explorer page
 
-The page `explorer.html` shows the newest sweep record of `docs/research/sweeps/`. A sweep changes one number option of a strategy at a time, and the other options keep their defaults. The page states the size and the commit date of its record. Each measure also has a ratio to the defaults of its strategy on the same board. Thus the size of the board does not hide the effect of an option.
+The page `explorer.html` shows the newest sweep record of `docs/research/sweeps/` that is not larger than 1 MB. A sweep changes one number option of a strategy at a time, and the other options keep their defaults. The page states the size and the commit date of its record. Each measure also has a ratio to the defaults of its strategy on the same board. Thus the size of the board does not hide the effect of an option.
 
 - The script `packages/core/scripts/sweep.ts` writes a record of the format `response-records/1`. Start it in `packages/core`, for example `node scripts/sweep.ts --strategy corners,trunks --families tiny-uniform --out sweep.json`.
 - Locally, sweep only one or two small families. Start a large sweep in CI.
