@@ -165,7 +165,15 @@ A node can name a frame node in `parent`. A frame is a node that holds other nod
   - A port of a frame that does not hold the other end is a port of a node. The route uses that port.
   - In a room with such an edge, the option `outside` also applies to a box out of the common frame.
   - Each other router gives such an edge an outer route, as before. With `withFrames`, the edge gets only its inner route.
-  - An edge with no common frame stays an outer edge. An edge from a frame to a node in that frame, without a plug, stays an outer edge too.
+  - An edge from a frame to a node in that frame, without a plug, stays an outer edge.
+- An edge between frames stays an outer edge (CROSS-FRAME-ROUTE). It has an end in a frame, and no frame holds its two ends.
+  - The router `corners` routes it in three legs. The first leg goes from the source to a plug of the wall of its top frame.
+  - The outer leg goes from that plug to a plug of the top frame of the target, around the other top nodes.
+  - The last leg goes from that plug into the frame of the target. An end at the top level has no inner leg.
+  - The inner legs go around the other nodes of their frames, as the route of an edge at two depths does.
+  - The route has no `Route.frame`, and it keeps its place among the outer routes.
+  - When a leg has no route, for example with `outside: skip`, the edge gets the outer way between its two ends.
+  - Each other router gives such an edge the outer route, as before.
 - The default of `frameInset` is the margin of the router.
 - A route takes its first stop on the bounds, and each other stop stays in them. A child closer to a wall than `frameInset` gives that wall half of its free strip.
 - A parent that names no node, or a cycle of parents, makes each router throw a `RangeError`.
@@ -1195,7 +1203,7 @@ const lanes = compareStep("curve", graph, { curveRouter: "shared", lanes: { widt
 
 - The first 6 families make the boards of `screen-v1` and `screen-v2`.
 - `COVERAGE_FAMILIES` adds 9 families: `frame-rows`, `pipeline`, `fan-out`, `two-hubs`, `uneven-sizes`, `thin-bars`, `sparse-long`, `local-mesh` and `bipartite`.
-- `WEEKLY_FAMILIES` adds worst cases: `bottleneck`, `parallel-edges`, `maze`, `channel`, `comb`, `spiral`, `switchbox`, `escape`, `rings`, `walled-level`, `layered`, `lattice-x` and `arc-row`. They are in no screen set.
+- `WEEKLY_FAMILIES` adds worst cases: `bottleneck`, `parallel-edges`, `maze`, `channel`, `comb`, `spiral`, `switchbox`, `escape`, `rings`, `walled-level`, `layered`, `lattice-x`, `arc-row`, `nested`, `tree` and `geometric`. They are in no screen set.
 - The screen set `screen-v3` has the first 15 families, each with 10 seeds.
 - The screen set `screen-v4` has the 60 boards of `screen-v2`, each after `makeRoom`.
 - `signTestPower(n)` gives the least count of families out of `n` that passes a two-sided sign test at the level 0.05. For 15 families, the count is 12.

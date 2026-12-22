@@ -81,6 +81,7 @@ describe("the gate through-check/8", () => {
   it("names no box of an inner route that the route does not meet, and each box that it goes through", () => {
     const inner = fresh.rows.filter((r) => r.inner > 0);
     expect(inner.map((r) => [r.router, r.family])).toEqual([
+      ["corners", "nested"],
       ["corners", "frame-rows+inner"],
       ["corners", "frame-rows+inner12"],
     ]);
@@ -89,7 +90,7 @@ describe("the gate through-check/8", () => {
 
   it("has no inner route with the shape spike (INNER-SPIKE)", () => {
     const rows = fresh.rows.filter((r) => r.inner > 0);
-    expect(rows.reduce((sum, r) => sum + r.inner, 0)).toBe(1322);
+    expect(rows.reduce((sum, r) => sum + r.inner, 0)).toBe(1355);
     expect(rows.filter((r) => r.innerSpikes > 0).map(keyOf)).toEqual([]);
   });
 
