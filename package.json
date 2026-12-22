@@ -50,6 +50,12 @@
       "no-console": {
         "baseline": 0,
         "reason": "The source has no console call: a line of the build goes to the log of the plugin context. A baseline of 0 holds it."
+      },
+      "follow-hash": {
+        "ignore": [
+          "packages/site/src/check-probe.ts"
+        ],
+        "reason": "This probe runs in the browser check. It writes `location.hash` and reads what the page wrote. It shows no view from the hash."
       }
     }
   }

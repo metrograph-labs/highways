@@ -21,6 +21,7 @@ import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { gateLine, jobModels, writeGateLine } from "@mark1russell7/rigor-bench";
+import { median } from "@mark1russell7/rigor-statistics";
 import { inputGraph } from "../src/bench/screen/forms.ts";
 import { SCREEN_SETS, screenInputs } from "../src/bench/screen/set.ts";
 import { SEARCH_DEFAULTS, searchRun, type Graph, type SearchOptions } from "../src/index.ts";
@@ -187,7 +188,6 @@ for (const size of stored === undefined ? sizes : []) {
       units = r.work;
     }
   }
-  const median = (xs: number[]): number => xs.sort((a, b) => a - b)[xs.length >> 1]!;
   speeds.push({ nodes: graph.nodes.length, edges: graph.edges.length, evaluations: SEARCH_DEFAULTS.evaluations, units, base: base.ms, full: median(arms.full), kept: median(arms.kept) });
   console.error(JSON.stringify(speeds[speeds.length - 1]));
   const last = points[points.length - 1]!;

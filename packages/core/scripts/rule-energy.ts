@@ -2,6 +2,7 @@
 // Run from `packages/core`: `node scripts/rule-energy.ts <out.json>`. The workflow gives the times of the record. The arm `energy-gradient-again` repeats an arm, so it states the noise of those times.
 import { writeFileSync } from "node:fs";
 import { cpus } from "node:os";
+import { median } from "@mark1russell7/rigor-statistics";
 import { crossingAngles, drawnSegments } from "../src/bench/measures/routes.ts";
 import { checkProperties } from "../src/bench/properties.ts";
 import { measureQuality } from "../src/bench/quality.ts";
@@ -82,11 +83,8 @@ interface Row {
   breaks: number;
 }
 
-/** This function gives the median of a list of numbers. */
-function median(values: readonly number[]): number {
-  const list = [...values].sort((a, b) => a - b);
-  return list.length === 0 ? 0 : (list[Math.floor((list.length - 1) / 2)]! + list[Math.ceil((list.length - 1) / 2)]!) / 2;
-}
+/** This function gives the median of a list of numbers, and 0 for an empty list. */
+const medianOrZero = (values: readonly number[]): number => (values.length === 0 ? 0 : median(values));
 
 /** This function gives the board count of a list of points on the routes of `base`. */
 function boardCount(graph: Graph, base: Result, points: readonly (readonly Point[])[]): number {
@@ -155,7 +153,7 @@ const table = families.map((family) => {
   const of = Object.fromEntries(
     arms.map((arm) => {
       const r = rows.get(`${family}|${arm.name}`)!;
-      return [arm.name, { variable: arm.variable, guard: arm.guard ?? "board", boards: r.boards, sameAsShared: r.sameAsShared, droppedBoards: r.droppedBoards, droppedRoutes: r.droppedRoutes, droppedBreaks: r.droppedBreaks, droppedCrossings: r.droppedCrossings, causes: r.causes, boardRise: r.boardRise, routeRise: r.routeRise, keptRoutes: r.keptRoutes, passBack: r.passBack, fixBack: r.fixBack, sentBack: r.sentBack, counts: r.counts, worstMoved: r.worstMoved, medianMs: Math.round(median(r.times) * 100) / 100, worstMs: Math.round(Math.max(...r.times) * 100) / 100, crossedBoards: r.crossed, crossings: r.crossings, r2Median: Math.round(median(perBoard.get(`${family}|${arm.name}`) ?? []) * 90 * 100) / 100, breaks: r.breaks }];
+      return [arm.name, { variable: arm.variable, guard: arm.guard ?? "board", boards: r.boards, sameAsShared: r.sameAsShared, droppedBoards: r.droppedBoards, droppedRoutes: r.droppedRoutes, droppedBreaks: r.droppedBreaks, droppedCrossings: r.droppedCrossings, causes: r.causes, boardRise: r.boardRise, routeRise: r.routeRise, keptRoutes: r.keptRoutes, passBack: r.passBack, fixBack: r.fixBack, sentBack: r.sentBack, counts: r.counts, worstMoved: r.worstMoved, medianMs: Math.round(medianOrZero(r.times) * 100) / 100, worstMs: Math.round(Math.max(...r.times) * 100) / 100, crossedBoards: r.crossed, crossings: r.crossings, r2Median: Math.round(medianOrZero(perBoard.get(`${family}|${arm.name}`) ?? []) * 90 * 100) / 100, breaks: r.breaks }];
     }),
   );
   return { family, freeLegs: variableCount.get(family)!.legs, freePoints: variableCount.get(family)!.points, arms: of };
