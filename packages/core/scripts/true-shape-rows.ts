@@ -7,7 +7,7 @@ import { cornersRouter } from "../src/routers/corners.ts";
 import { WORK } from "../src/work.ts";
 
 /** The number of circles on one side of a pack. A pack has `SIDE` rows of `SIDE` circles. */
-const SIDE = 12;
+export const SIDE = 12;
 /** The number of edges of a pack. */
 const EDGES = 198;
 /** The largest radius of a circle, in units of the board. */
@@ -33,6 +33,11 @@ export function circlePack(name: PackName, seed: number): Graph {
       nodes.push({ id: `c${row * SIDE + col}`, box: { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r }, shape: { kind: "circle", cx: r, cy: r, r } });
     }
   }
+  return { nodes, edges: packEdges(random) };
+}
+
+/** This function draws the edges of a pack. The node of a row and a column has the id `c<row * SIDE + column>`. */
+export function packEdges(random: () => number): Edge[] {
   const edges: Edge[] = [];
   const seen = new Set<string>();
   const near = (v: number): number => Math.max(0, Math.min(SIDE - 1, v + Math.floor(random() * 9) - 4));
@@ -46,7 +51,7 @@ export function circlePack(name: PackName, seed: number): Graph {
     seen.add(key);
     edges.push({ id: `e${edges.length}`, source: { node: `c${a}` }, target: { node: `c${b}` } });
   }
-  return { nodes, edges };
+  return edges;
 }
 
 /** The read of one arm on one pack. */
@@ -72,7 +77,7 @@ export interface ShapeRow {
 }
 
 /** This function routes a pack with one arm, and gives the read and the points of each route. */
-function read(graph: Graph, trueShapes: boolean): { readonly read: ShapeRead; readonly points: string[] } {
+export function readArm(graph: Graph, trueShapes: boolean): { readonly read: ShapeRead; readonly points: string[] } {
   const before = { corner: WORK.corner, sight: WORK.sight };
   const result = cornersRouter({ name: "corners", trueShapes }).route(graph);
   const corners = WORK.corner - before.corner;
@@ -84,7 +89,7 @@ function read(graph: Graph, trueShapes: boolean): { readonly read: ShapeRead; re
 /** This function gives the row of one pack and one seed. */
 export function shapeRow(pack: PackName, seed: number): ShapeRow {
   const graph = circlePack(pack, seed);
-  const box = read(graph, false);
-  const disc = read(graph, true);
+  const box = readArm(graph, false);
+  const disc = readArm(graph, true);
   return { pack, seed, moved: box.points.filter((p, i) => p !== disc.points[i]).length, box: box.read, disc: disc.read };
 }

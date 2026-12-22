@@ -34,7 +34,7 @@ export interface WayFinderOptions extends WayOptions {
   readonly joinWork?: number;
   /** With `false`, the join does not label the free regions. `CornerGraphOptions.joinRegions` tells more. */
   readonly joinRegions?: boolean;
-  /** With `true`, a way goes around the disc of a node with a circle as its shape, not around its box. The default is `false`. `ObstacleOptions.trueShapes` tells more. */
+  /** With `true`, a way goes around the true shape of a node, not around its box. The default is `false`. `ObstacleOptions.trueShapes` tells more. */
   readonly trueShapes?: boolean;
   /** With a box, each stop of a way stays in that box: the corners of each graph, and the first step from a plug. The room of a frame gives its bounds. */
   readonly bounds?: Box;

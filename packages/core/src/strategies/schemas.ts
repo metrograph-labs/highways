@@ -138,7 +138,7 @@ export const CORNERS_SCHEMA: OptionSchema<RouterPreset<CornersOptions>> = {
   ...WAY_SCHEMA,
   joinWork: { type: "integer", min: 0, max: 268435456, step: 1048576, default: JOIN_WORK, describe: "The limit of the work that joins the parts of the corner graph. 0 turns the join off." },
   joinRegions: { type: "boolean", default: true, describe: "With `true`, the join looks only at the free region of a corner. The links stay the same." },
-  trueShapes: { type: "boolean", default: false, describe: "With `true`, a way goes around the disc of a node with a circle as its shape. With `false`, it goes around the box." },
+  trueShapes: { type: "boolean", default: false, describe: "With `true`, a way goes around the true shape of a node: a circle, an ellipse or a polygon with its holes. With `false`, it goes around the box." },
   plugs: {
     type: "enum",
     values: ["facing", "side"],
