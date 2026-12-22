@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { median } from "@mark1russell7/rigor-statistics";
-import type { OutputHashes } from "@mark1russell7/strategy-space";
+import { distinctCount, distinctness, type OutputHashes } from "@mark1russell7/strategy-space";
 import { routeSpace } from "../src/route-space.ts";
 import type { GrammarCost } from "./grammar-screen.ts";
 import { readShard, type GrammarPointsFile } from "./grammar-points-rows.ts";
@@ -58,6 +58,8 @@ export interface GrammarScreen {
   /** `seconds` divided by `n`. */
   readonly secondsPerPoint: number;
   readonly cpus: readonly string[];
+  /** The count of the points with an output of their own. Points with the same output on each input count one time, and a point that skipped an input does not count. */
+  readonly distinct: number;
   readonly points: readonly JoinedPoint[];
 }
 
@@ -100,6 +102,8 @@ export function joinShards(file: GrammarPointsFile, shards: ReadonlyMap<number, 
     }
   }
   points.sort((a, b) => a.index - b.index);
+  // The inputs that some point ran. A point with a skipped input has no output there, so the gate gives it no verdict.
+  const ids = [...new Set(points.flatMap((p) => Object.keys(p.outputs)))].sort();
   const seconds = costs.reduce((sum, c) => sum + c.seconds, 0);
   return {
     schema: GRAMMAR_SCREEN_SCHEMA,
@@ -114,6 +118,7 @@ export function joinShards(file: GrammarPointsFile, shards: ReadonlyMap<number, 
     longest: Math.max(0, ...costs.map((c) => c.seconds)),
     secondsPerPoint: file.n === 0 ? 0 : Math.round((seconds / file.n) * 1000) / 1000,
     cpus: [...new Set(costs.map((c) => c.cpu))].sort(),
+    distinct: ids.length === 0 ? 0 : distinctCount(distinctness([], points, { inputs: ids })),
     points,
   };
 }
@@ -145,6 +150,6 @@ if (process.argv[1]?.endsWith("grammar-join.ts")) {
   const joined = joinShards(file, shards);
   writeFileSync(opt("--out") ?? "grammar-screen.json", `${JSON.stringify(joined)}\n`);
   console.log(
-    `${joined.n} points on ${joined.inputs} inputs of ${joined.set}: ${joined.records} records, ${joined.seconds} s in ${joined.shards} shards (the longest ${joined.longest} s), ${joined.secondsPerPoint} s for each point.`,
+    `${joined.n} points on ${joined.inputs} inputs of ${joined.set}: ${joined.records} records, ${joined.seconds} s in ${joined.shards} shards (the longest ${joined.longest} s), ${joined.secondsPerPoint} s for each point. ${joined.distinct} points have an output of their own.`,
   );
 }
