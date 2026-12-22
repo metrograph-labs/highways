@@ -277,7 +277,8 @@ The jobs of two runs can use different machines. Thus the ratio has the noise of
 - The second cache keeps the sides of a run in a typed array of one byte for each pair. The key of a pair in a stretch is a number.
 - With the second cache, the route of `sifting` takes 538.82 s. The profile gives 60% to `partBefore` and 16% to `partAfter`.
 - The cost is the relation of each pair of each run: `n²/2` calls of `byBundle` for a run of `n` lanes. The merge sort of `shared` needs approximately `n log n` calls.
-- Thus `shared-stretch` is not for dense boards. A cheaper side of each pair is open work, together with LANE-WALK.
+- Thus `shared-stretch` is not for dense boards.
+- Each side comes from the table of [SCALE](SCALE.md#the-lane-order-with-no-walk-for-each-compare), with no walk. The number of the pairs stays `n²/2`.
 
 ### The verdict
 

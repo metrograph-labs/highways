@@ -522,7 +522,6 @@ export type MemberPoint = { readonly ok: true; readonly config: StrategyConfig }
  */
 export const MEMBER_MISFITS: Readonly<Record<string, string>> = Object.freeze({
   portfolio: "It is a selector, not a router. One route for each board comes from a choice among the members, and the stage `routing` holds one router.",
-  "w3a:diffusion-l3": "Its option `lambda` is 3, and the schema of `diffusion` stops at 2. The space takes its ranges from the schemas, so the value is not in the space.",
 });
 
 /** This function gives the params of the options of a strategy, the reverse of `decode`, or a reason for an option with no param. */

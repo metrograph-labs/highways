@@ -846,6 +846,39 @@ The record is [`seam-share.jsonl`](bench/seam-share.jsonl), from `scripts/seam-s
 - An absolute limit does not work. On `hub-chain`, `corners` has a share of 60% and a peak of 10. On that board `seams` gives the same routes.
 - The limits apply only to a router with no lanes. The verdicts of the other strategies and the measure B1 do not change.
 
+The quality screen of 2026-12-22 has each board of `screen-v2` and `screen-v3`, on version 0.20.0. A quality measure does not depend on the machine. The command is `pnpm screen --set screen-v3 --step router --strategy corners,shared --module scripts/screens/seams.ts`.
+
+- `seams` differs from `corners` on one family, `packed-grid`. On the other 14 families, each measure is equal.
+- So a verdict over families reads one family, and each label comes from 10 boards. `screen-v2` and `screen-v3` have the same 10 boards.
+
+| Guard of `screen-v3` | Against `corners` | Against `shared` |
+|---|---|---|
+| Crossings (R1) | `better`, 14 ties | `worse`, 4 of 15 families better, 7 ties |
+| Mean turn (R4) | `worse`, 14 ties | `no verdict`, 11 ties |
+| Detour spread (R5 q95) | `worse`, 14 ties | `worse`, 3 of 15 families better, 11 ties |
+| Plug spacing (R11) | `no verdict`, 15 ties | `no verdict`, 15 ties |
+| Ink saved (B1) | `better`, 14 ties | `worse`, 2 of 15 families better, 9 ties |
+
+The labels against `shared` are the labels of `corners` against `shared`, except on `packed-grid`. The next table has the 10 boards of that family, where `shared` gives the numbers of `corners`.
+
+| Measure on `packed-grid` | `corners` | `seams` | Boards where `seams` is lower |
+|---|---:|---:|---:|
+| Pass-throughs, sum | 924 | 0 | 10 of 10 |
+| Crossings (R1), sum | 2694 | 825 | 10 of 10 |
+| Crossings between pairs of routes (R1.pairs), sum | 2693 | 2202 | 10 of 10 |
+| Routes with no way in the plain graph, sum | 1323 | 399 | 10 of 10 |
+| Median detour (R5), median | 1.000 | 1.312 | 0 of 10 |
+| Detour spread (R5 q95), median | 1.000 | 2.556 | 0 of 10 |
+| Mean turn (R4), median | 0 | 0.862 | 0 of 10 |
+| Ink, sum | 315401 | 365975 | 0 of 10 |
+| Ambiguity of the bundles, median | 0 | 0.458 | 0 of 10 |
+| Shared length (B11), median | 0.039 | 0.887 | 0 of 10 |
+
+- The gain on crossings is not only overlap: the partner `route.crossings.pairs` also falls, by 18%.
+- Both limits of B11 break on 10 of 10 boards. The largest rise is 0.884 of the share and 7 routes of the peak.
+- So `seams` stays opt-in, for a board with boxes that touch. No default uses it.
+- The screen has no time that counts. A time needs a run of the workflow `Screen` in CI. The router stays on `UNSCREENED_STRATEGIES` until its note can give that time.
+
 ## The verdict over families of the screens (SCREEN-WEIGHT)
 
 Step 1 (VERDICT, #139) made the family the unit of a verdict. This step gives the families to the manifests and scores the records of both screens again with `verdict` of `layout-contract` 0.2.11.
@@ -1760,7 +1793,7 @@ The option `work` of `search` stops the search after a counted work, not after a
 
 ### The size of the pair loop
 
-These counts of one evaluation are the baseline of INCREMENTAL-SEARCH.
+These counts of one evaluation are the baseline of the search with kept routes.
 
 | Boxes | Edges | `lane` | `score` | `route` |
 |---:|---:|---:|---:|---:|
@@ -1771,6 +1804,36 @@ These counts of one evaluation are the baseline of INCREMENTAL-SEARCH.
 | 1000 | 4000 | 3094883932 | 535904365 | 5000 |
 
 The screen of the first unit found that `search` with 0 evaluations is nearly as good as the default. SEARCH-OBJECTIVE examines this result.
+
+### The search with kept routes
+
+A move changes a few highways, but each plan routed and scored all the edges. The search keeps the parts that a move does not change:
+
+- One corner graph serves all plans. An edge keeps its route when the points of its spine pieces stay the same.
+- A run keeps its lane order when its points and the routes on it stay the same. `searchPlan` with no work budget orders no lanes, because the score does not read them.
+- A route keeps its length, its turns and its drawn segments. A drawn segment keeps the set of its edges.
+- The ambiguity counts again only the nodes at a segment with a change. The crossings lose the pairs of the old segments and get the pairs of the new segments.
+- Each sum adds the same numbers in the same order as the full measures. Thus the scores have equal bits.
+
+A kept part adds the counts of its first calculation to the work counters. Thus each work budget stops at the same plan as before. The time for one million units is lower than the fit gives, so the budget stays a bound of the worst case.
+
+Gate (c) of `scripts/search-work.ts` runs each input with kept routes and with `full`. It compares the score bits, the routes, the runs, the work and the plan. The opt-in terms have their own run.
+
+| Inputs | Searches | Equal |
+|---|---:|---:|
+| `screen-v1` | 28 | 28 |
+| `screen-v2` to `screen-v6` | 1480 | 1480 |
+
+The gate finds a fault: a compare of only half of the numbers of a spine piece leaves 11 of 28 searches equal.
+
+These times are from one shared computer (2026-12-22), so they only show the size. The workflow `Search work` gives the times on a runner.
+
+| Boxes | Edges | `searchPlan` before | With kept routes | Only the start plan |
+|---:|---:|---:|---:|---:|
+| 250 | 620 | 3.4 s | 1.0 s | |
+| 500 | 1588 | 27.3 s | 9.1 s | 7.0 s |
+
+On 1588 edges, the 15 plans after the start plan take 2.0 s of the 9.1 s. Before, they took approximately 20 s. The start plan and the pool of highways are the largest cost at this time.
 
 ### The prediction of SEARCH-BUDGET
 
@@ -1900,7 +1963,68 @@ When an opt-in term is on, `searchRun` also gives `terms`. Each term has `calls`
 ### The measure of a pass
 
 A candidate passes step 1 when its median ρ is 0.5 or more for ink, R1 and R4, on `screen-v3` and the dense windows.
-Step 3 then gates the default on the seeds 6 to 10. The result of the screen comes in a later commit.
+Step 3 then gates the default on the seeds 6 to 10.
+
+### Step 1: the result of the screen
+
+The screen of 2026-12-22 has the seeds 1 to 5 on `screen-v3` and the dense windows of 60, 125 and 250 boxes: 153 inputs. The runs were in 16 shards on version 0.20.0.
+A ρ and a measure do not depend on the machine. The default and `cross-0.3-half` give the numbers of the run 41446536480 again. The screen has no time.
+
+A drop of R4 is an input where the mean over the seeds rises by more than 2 sd against the default.
+
+| Variant | ρ of ink, R1 and R4 | Pass | Ink, gains : drops | R1, gains : drops | R4, gains : drops |
+|---|---|---|---:|---:|---:|
+| default | 0.182, 0.084, 0.526 | no | | | |
+| `cross-0.3-half` | 0.763, 0.763, 0.114 | no | 14 : 0 | 20 : 0 | 0 : 6 |
+| `turn-1` | 0.593, 0.540, 0.473 | no | 11 : 0 | 18 : 0 | 0 : 7 |
+| `ink-first` | 0.747, 0.701, 0.240 | no | 14 : 0 | 18 : 0 | 1 : 8 |
+| `ink-first-turn-1` | 0.569, 0.500, 0.502 | yes | 10 : 0 | 15 : 0 | 1 : 6 |
+| `turn-1.5-cross-0.6` | 0.521, 0.533, 0.475 | no | 15 : 0 | 13 : 0 | 1 : 7 |
+
+A second round on the same seeds has five more weights, each with `inkBase` `first`:
+
+| Options | ρ of ink, R1 and R4 | Pass | R1, gains : drops | R4, gains : drops |
+|---|---|---|---:|---:|
+| `crossingWeight` 0.3, half penalties, `turnWeight` 1.5 | 0.516, 0.496, 0.565 | no | 11 : 0 | 1 : 7 |
+| `crossingWeight` 0.3, half penalties, `turnWeight` 2 | 0.424, 0.428, 0.606 | no | 7 : 0 | 2 : 3 |
+| `crossingWeight` 0.5, half penalties, `turnWeight` 2 | 0.556, 0.516, 0.538 | yes | 17 : 0 | 1 : 7 |
+| `crossingWeight` 0.3, full penalties, `turnWeight` 1 | 0.435, 0.402, 0.573 | no | 8 : 0 | 1 : 4 |
+| `crossingWeight` 0.6, full penalties, `turnWeight` 1.5 | 0.504, 0.510, 0.486 | no | 12 : 0 | 2 : 5 |
+
+- The fixed length is the correction of the cause. With it, no move raises B1 with more drawn ink: 0 of 2431 moves, against 1794 of 3904.
+- More weight on R4 takes the gains of R1 away before it takes the drops of R4 away.
+
+### Step 3: the gate of the default
+
+The two candidates that pass step 1 went to the gate. It reads the seeds 6 to 10 on `screen-v3` and on the dense window of 500 boxes, thus 151 inputs.
+The prediction before the run: the gains on ink and R1 hold, and R4 drops on 5 to 8 inputs, so the gate fails. The prediction held.
+
+| Candidate | Measure | ρ | Gains : drops | Effect, median | p10 | Holm p |
+|---|---|---:|---:|---:|---:|---:|
+| `ink-first-turn-1` | ink | 0.526 | 17 : 0 | 0.993 | 0.951 | 0.0001 |
+| | R1 | 0.510 | 18 : 0 | 0.978 | 0.885 | 0.0001 |
+| | R4 | 0.577 | 4 : 5 | 0.999 | 0.940 | 1 |
+| The same with `crossingWeight` 0.5 and `turnWeight` 2 | ink | 0.514 | 18 : 0 | 0.995 | 0.953 | 0.0001 |
+| | R1 | 0.463 | 18 : 1 | 0.976 | 0.885 | 0.0005 |
+| | R4 | 0.631 | 4 : 6 | 0.999 | 0.934 | 1 |
+
+- **The verdict: no change of the default.** R4 drops on 5 of 151 inputs (3.3%), and the limit is 2%, thus 3 inputs.
+- `ink-first-turn-1` holds each other part of the gate on fresh seeds. The routes move on 111 of 151 inputs (74%).
+- The 5 drops are all in the family `sparse-long`, which has long edges and routes with few turns. There R4 goes up on 10 of 10 boards. One board goes from 0.342 to 0.460 half turns.
+- On the same 10 boards, the drawn ink goes down by 0.2% to 12%, and the crossings go down by 3% to 26%. So this is a trade between the measures, not noise.
+- The start plan with no search also has 7 drops of R4 on these seeds. Thus the limit of 2% is stricter than the difference between search and no search.
+- On the dense window of 500 boxes, the default makes few moves, and the ink of the three scores is the same to 0.001%.
+
+A user can set the options of `ink-first-turn-1`: `crossingWeight` 0.3, `turnWeight` 1, `inkBase` `first`, `stretchWeight` 0.25, `ambiguityWeight` 0.25 and `angleWeight` 0.125.
+The gate leaves one question: a default that gets less ink and fewer crossings for more turns on boards with long edges. That is a choice between measures, and no run can answer it.
+
+To repeat the gate, start each shard, then make the report:
+
+```sh
+cd packages/core
+node scripts/search-objective.ts --variants "$V" --first-seed 6 --dense 500 --time-repeats 0 --shard 1/16 --out s1.jsonl
+node scripts/search-objective.ts --variants "$V" --first-seed 6 --dense 500 --time-repeats 0 --records s1.jsonl,s2.jsonl
+```
 
 ## What the choosers optimize
 
@@ -2164,6 +2288,33 @@ For the other strategies, each row is the same as before. The snapshots of the s
 - Over all the `better` verdicts of `screen-v1`, 34 of 112 have 1 or more families against them. Over all the `better` and `worse` verdicts, 61 of 222 have.
 - Over all the `better` verdicts of `screen-v2`, 48 of 141 have 1 or more families against them. Over all the `better` and `worse` verdicts, 115 of 295 have.
 - Over all the `better` verdicts of `screen-v3`, 87 of 141 have 1 or more families against them. Over all the `better` and `worse` verdicts, 163 of 290 have.
+
+### The read of the 9 highway variants
+
+The module `build-w4d.ts` has 9 variants of `two-way`, `global-order` and `approval`. The rows of `docs/research/verdicts/all` hold them, and the page does not.
+Against `shared`, the variants read `better` on 69 of 108 rows (64 %). The other built-in strategies read `better` on 263 of 756 rows (35 %).
+
+**What the stored rows say.** The gap is not a gain of the options:
+
+- The 3 built-in strategies of the variants read `better` on 24 of 36 rows (67 %), with no option changed.
+- Of the 69 `better` rows of the variants, 67 are also `better` for the built-in strategy of the same family.
+- Each of the 72 rows of the `two-way` and `global-order` variants has the label of `shared-ways`, the plan that they start from.
+
+**The method.** The read compares each variant with its own built-in strategy, on the same board. A second read compares it with `shared`.
+The boards are the members 30 to 43 of each family of `screen-v3`: 210 boards that no screen used before. The verdict is the verdict over families, at the level 0.05.
+
+- The named wins are B5 and R1 for `two-way` and `global-order`, and B1, B2 and B3 q95 for `approval`.
+- The guards are R1, B1, B3 q95 and B6 max. The partners are the crossing pairs, `through`, the turn R4, the detour R5 q95, the ambiguity B4, the peak of B11 and the ink.
+- A variant holds when one named win is `better` than its built-in strategy, and no guard and no partner is `worse`.
+
+**The prediction, written before the run:**
+
+1. No variant of `two-way` or `global-order` changes R1, B1, B3, B6 or a partner against its built-in strategy. Only B5 moves.
+2. `global-order-p0` reads B5 `worse` than `global-order`, and `global-order-p3` is a tie.
+3. `approval-eps0.05` reads B1 `worse` than `approval`, and the turn and the detour `better`.
+4. `approval-budget0.5` reads B1 `better` than `approval`, and the turn `worse`.
+5. `approval-cover` reads B1 `worse` than `approval`.
+6. No variant holds, so no default changes.
 
 ### The measures with no value
 

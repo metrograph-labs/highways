@@ -1,8 +1,8 @@
 import { dist, polylineLength, type Point } from "../../geom.ts";
-import { rng } from "../../fixtures.ts";
 import type { Graph, Result, Route } from "../../model.ts";
 import { WORK } from "../../work.ts";
 import { drawnSegments, segmentKey } from "./routes.ts";
+import { nodePick, picksAll } from "./sample.ts";
 import { quantile } from "./stats.ts";
 
 /**
@@ -107,9 +107,8 @@ export function ambiguity(graph: Graph, routes: readonly Route[], options: Ambig
     adjacent[end[0]]!.push(end[1]);
     adjacent[end[1]]!.push(end[0]);
   }
-  const exact = n <= (options.exact ?? 1000);
-  const R = rng(options.seed ?? 1);
-  const pick = exact ? Array.from({ length: n }, (_, i) => i) : Array.from({ length: options.sample ?? 2000 }, () => Math.floor(R() * n));
+  const exact = picksAll(n, options);
+  const pick = nodePick(n, options);
   // The stamps mark the segments, the near nodes and the neighbours of the current node, with no new set for each node.
   const keyStamp = new Int32Array(nodesOf.length).fill(-1);
   const nearStamp = new Int32Array(n).fill(-1);

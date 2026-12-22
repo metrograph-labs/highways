@@ -30,6 +30,20 @@ export function workCounts(): WorkCounts {
   return { ...WORK };
 }
 
+/** This function gives the counts since the counts `from`. */
+export function workFrom(from: Readonly<WorkCounts>): WorkCounts {
+  return { lane: WORK.lane - from.lane, corner: WORK.corner - from.corner, sight: WORK.sight - from.sight, score: WORK.score - from.score, route: WORK.route - from.route };
+}
+
+/** This function adds counts to the counters. A part that keeps a result adds the counts of its first calculation, so the counts do not depend on the kept results. */
+export function addWork(counts: Readonly<WorkCounts>): void {
+  WORK.lane += counts.lane;
+  WORK.corner += counts.corner;
+  WORK.sight += counts.sight;
+  WORK.score += counts.score;
+  WORK.route += counts.route;
+}
+
 /** This function gives the units of work of a set of counts: the sum of each count times its weight. */
 export function workUnits(counts: Readonly<WorkCounts>, weights: Readonly<WorkCounts> = WORK_WEIGHTS): number {
   return counts.lane * weights.lane + counts.corner * weights.corner + counts.sight * weights.sight + counts.score * weights.score + counts.route * weights.route;
@@ -37,5 +51,5 @@ export function workUnits(counts: Readonly<WorkCounts>, weights: Readonly<WorkCo
 
 /** This function gives the units of work since the counts `from`. */
 export function workSince(from: Readonly<WorkCounts>, weights: Readonly<WorkCounts> = WORK_WEIGHTS): number {
-  return workUnits({ lane: WORK.lane - from.lane, corner: WORK.corner - from.corner, sight: WORK.sight - from.sight, score: WORK.score - from.score, route: WORK.route - from.route }, weights);
+  return workUnits(workFrom(from), weights);
 }

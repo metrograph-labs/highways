@@ -3,9 +3,8 @@ import { bootstrap } from "@mark1russell7/rigor-statistics";
 import { rng } from "../fixtures.ts";
 import { dist, segmentsCross, type Point } from "../geom.ts";
 import { Grid } from "../grid.ts";
+import { EXACT_CROSSINGS } from "./measures/sample.ts";
 
-/** Up to this number of segments, the count always reads all segments. */
-const SMALL = 20_000;
 /** The number of segments of a sample. */
 const SAMPLE = 2_000;
 /** The bootstrap runs of the interval of a sample. */
@@ -87,7 +86,7 @@ export function readCrossings(segs: readonly (readonly [Point, Point])[], option
     }
     return { crossings, method: "full", low: crossings, high: crossings };
   };
-  if (segs.length <= (options.limit ?? SMALL)) return full(Infinity)!;
+  if (segs.length <= (options.limit ?? EXACT_CROSSINGS)) return full(Infinity)!;
   const seed = options.seed ?? segs.length;
   const sample = (): CrossingCount => {
     reader.begin?.();

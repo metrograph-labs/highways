@@ -5,12 +5,14 @@ import { choiceCrossings, type CrossingCountKind } from "../../bench/choice.ts";
 import { polylineLength, type Point } from "../../geom.ts";
 import type { Graph, Result, Route } from "../../model.ts";
 import { WayFinder } from "../../ways.ts";
+import { predicateSink } from "../../predicate-sink.ts";
 import { workCounts, workSince } from "../../work.ts";
 import { nearestPlace, orderAlongRoutes, tidyPlan, firstRoutes } from "../base.ts";
-import { follow } from "../follow.ts";
+import { Follower } from "../follow.ts";
 import { memberAt, type Highway, type HighwayInput, type HighwayPlan } from "../model.ts";
 import { candidatePlan, type CandidateSource } from "../select/index.ts";
 import { edgePlugs } from "../stretches.ts";
+import { scoreOfParts, ScoreKeeper } from "./score.ts";
 
 /** The options of the highway strategy `search` (HWY-059 of the note on highways). */
 export interface SearchOptions {
@@ -133,7 +135,6 @@ function pointCount(routes: readonly Route[]): number {
 
 /**
  * This function gives the score of the routes. The value `firstLength` is the total length of the first routes, for `inkBase` `first`.
- * The function `count` gets each opt-in term that the score calls.
  */
 function scoreOfRoutes(
   graph: Graph,
@@ -141,19 +142,14 @@ function scoreOfRoutes(
   first: readonly Route[],
   firstLength: number,
   o: Readonly<SearchOptions>,
-  count?: (term: SearchTerm) => void,
 ): number {
   const ink = o.inkBase === "first" ? inkSaved(routes, firstLength) : inkSaved(routes);
   const stretch = bundleStretch(routes, first).q95;
   const amb = o.ambiguityWeight > 0 ? ambiguity(graph, routes).value : 0;
   const angle = o.angleWeight > 0 ? mergeAngle(routes) / 180 : 0;
   const cross = (o.crossingWeight ?? 0) > 0 ? choiceCrossings(graph, routes, o.crossingCount) / Math.max(1, routes.length) : 0;
-  let score = o.inkWeight * ink - o.stretchWeight * stretch - o.ambiguityWeight * amb - o.angleWeight * angle - (o.crossingWeight ?? 0) * cross;
-  // The turn term changes the score only when it is on. Thus the score of each other set of options does not change.
-  const turnWeight = o.turnWeight ?? 0;
-  if (turnWeight > 0) score -= turnWeight * totalTurn(routes).mean;
-  if (count) for (const term of termsOn(o)) count(term);
-  return score;
+  const turn = (o.turnWeight ?? 0) > 0 ? totalTurn(routes).mean : 0;
+  return scoreOfParts({ ink, stretch, ambiguity: amb, angle, cross, turn }, o);
 }
 
 /**
@@ -214,15 +210,36 @@ export interface SearchStep {
  * The score reads only this graph and its routes. Thus the search does not fit to the inputs of a screen.
  */
 export function searchPlan(input: HighwayInput, o: Readonly<SearchOptions>): HighwayPlan {
-  return searchRun(input, o).plan;
+  // The work of the lane orders counts only for the budget, so a search with no budget does not order the lanes.
+  return runOf(input, o, { lanes: (o.work ?? 0) > 0 }).plan;
+}
+
+/** The options of `searchRun` that do not change its result. */
+export interface SearchRunOptions {
+  /** With `true`, the search routes and scores all the edges of each plan. The default is `false`: it keeps the routes and the parts of the score that a move does not change. */
+  readonly full?: boolean;
 }
 
 /**
  * This function is `searchPlan`, and it also gives the number of the plans that it measured and their work (SEARCH-BUDGET).
  * With `work` more than 0, the search measures no new plan after the work of its measures is `work` × `SEARCH_WORK_UNIT` units or more.
  * The function `observe` gets each measured plan. It does not change the search, and the work does not count its time.
+ *
+ * A move changes a few highways. The search routes and scores again only the edges on them, and it keeps the other routes.
+ * The plans, the scores and the work are equal to a search with `full`. A kept route adds the work of its first search, so `work` is the work of the full measures.
  */
-export function searchRun(input: HighwayInput, o: Readonly<SearchOptions>, observe?: (step: SearchStep) => void): SearchRun {
+export function searchRun(input: HighwayInput, o: Readonly<SearchOptions>, observe?: (step: SearchStep) => void, options: SearchRunOptions = {}): SearchRun {
+  return runOf(input, o, { ...options, lanes: true, ...(observe === undefined ? {} : { observe }) });
+}
+
+/** The options of `runOf`. With `lanes`, the work counts the lane orders of the runs. */
+interface RunOptions extends SearchRunOptions {
+  readonly lanes: boolean;
+  readonly observe?: (step: SearchStep) => void;
+}
+
+/** This function is the search of `searchPlan` and `searchRun`. */
+function runOf(input: HighwayInput, o: Readonly<SearchOptions>, { full = false, lanes, observe }: RunOptions): SearchRun {
   const graph = input.graph;
   const start = tidyPlan(candidatePlan(input, o.from));
   const budget = Math.max(0, Math.floor(o.evaluations));
@@ -234,22 +251,28 @@ export function searchRun(input: HighwayInput, o: Readonly<SearchOptions>, obser
   const pad = finder.margin / 2;
   const plugs = new Map(edgePlugs(graph).map((p) => [p.edge.id, p] as const));
   const routes = firstRoutes(input);
-  const first = follow(graph, { highways: [] }).routes;
+  const follower = new Follower(graph);
+  const first = follower.follow({ highways: [] }).routes;
   const firstLength = o.inkBase === "first" ? totalLength(first) : 0;
   const on = termsOn(o);
   const termWork = new Map<SearchTerm, { calls: number; steps: number }>(on.map((t) => [t, { calls: 0, steps: t === "inkFirst" ? pointCount(first) : 0 }]));
+  // A sink of predicates counts each test of the full measures. The score keeper needs one route for each edge id.
+  const fresh = full || predicateSink !== null;
+  const keeper = fresh || new Set(first.map((r) => r.edge)).size < first.length ? undefined : new ScoreKeeper(graph, first, firstLength, o);
+  const depth = observe ? "all" : lanes ? "lanes" : "routes";
   let work = 0;
   let last: Result | undefined;
   const scoreOf = (plan: HighwayPlan): number => {
     const from = workCounts();
-    last = follow(graph, plan);
+    last = (fresh ? new Follower(graph) : follower).follow(plan, depth);
     const points = on.length > 0 ? pointCount(last.routes) : 0;
     const count = (term: SearchTerm): void => {
       const w = termWork.get(term)!;
       w.calls++;
       if (term !== "inkFirst") w.steps += points;
     };
-    const score = scoreOfRoutes(graph, last.routes, first, firstLength, o, on.length > 0 ? count : undefined);
+    const score = keeper ? keeper.score(last.routes) : scoreOfRoutes(graph, last.routes, first, firstLength, o);
+    for (const term of on) count(term);
     work += workSince(from);
     return score;
   };

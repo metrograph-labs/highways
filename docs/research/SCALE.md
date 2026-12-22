@@ -89,6 +89,7 @@ The ratio is the time of the workspace over the time of 0.8.0. The interval is o
 ### The output does not change
 
 - The route hash and the exact hash of each router on the board stay the same: `corners` `f3ccfe6861f93ffa`, `sections` `d8e7efc8f64bd7ca`, and `shared` and `portfolio` `a624d2afe8f7ea08`.
+- The route hash of `shared-all` on `main` is `97ac38e738551e6b`, and the head gives the same hash. One route on `main` takes 1455 s.
 - The workflow `Xplat` gives the same 51 route hashes and exact hashes as `main`, in each of the 4 cells. The runs are 40716110206 and 40728475149.
 - The router screen gives 126 of 126 records equal to `main`, except `ms` and `commit`. The highway screen gives 784 of 784. The runs are 40716114094, 40716118524 and 40728475194.
 - The tests of the digests pass in the CI of the pull request #132.
@@ -110,17 +111,43 @@ The job `screen` of `Scale` runs the router screen of `main` and of the head in 
 - The data comes from the run 40728475746 at `418dc3a`. An earlier run, 40718111347, gave changes from -20.1% to +8.5%.
 - The router screen uses small boards, so most changes are in the noise of one runner. Only `shared-all` is clearly faster.
 
-### The next hot spots
+### The lane order with no walk for each compare
 
-These hot spots stay. Each fix is larger than this item, and each fix must keep each byte of the output.
+The merge sort of a run compares pairs of lanes. Each compare walked the common points of the two routes past the run. On a dense run, that walk is long.
 
-| Function | Share | Cause | Proposed fix |
-|---|---|---|---|
-| `partBefore` and `partAfter` of `lane-order.ts` | approximately 53% of the self time of a route of `shared` | The merge sort compares each pair of lanes again, and each compare walks the common points past the run. | Give each lane of a run its parting points one time, with a trie of the points past each end. The compare then reads the trie. |
-| `mergeSort` of `lane-order.ts` | approximately 7% | The sort makes a new list at each level. | Sort in one buffer. The pairs to `compare` must stay the same, so the order stays the same. |
-| `indexOf` of `segments.ts` | approximately 5% | `orderLanes` looks for the run in each route with a scan, and again in the reverse. | Give `orderLanes` the place of the run in each route, from the walk of `shared`. |
-| `distancesTo` of `bench/exact/index.ts` | approximately 25% of the self time of the steps of `shared`, before the guide cache | Each end point gets one search to all its partners. The guide goes to the nearest partner, so the search opens most of the network. | Use a guide with landmarks (ALT) for a tighter bound. Two paths of the same length can give other last digits, so compare the bits of each distance. |
-| `measureQuality` | approximately 3 s on `shared` | The grid query of each segment walks many cells on a dense board. | Measure the profile of the grid query first. |
+- `lane-tails.ts` gives a name to each piece of 2, 4, 8 and more points of each route and of its reverse (Karp, Miller and Rosenberg, 1972). Two pieces have the same name only when they have the same points.
+- Thus a compare finds the length of the common part in a few reads of the table. It reads the points only where the two routes part.
+- `shared` keeps the place of each run in each route from its walk. The order does not look for the run again.
+- The merge sort uses one buffer. It gives the same pairs to the compare, in the same sequence, so each order stays the same.
+- `shared-stretch` reads the side of each pair of lanes from the same table.
+- A set of small runs does not pay for the table. When each run has fewer than 64 lanes, the order walks as before.
+- The table takes approximately 85 MB on the dense board, only for the time of the route.
+- The work count `lane` keeps the value of the full walk, because `search` stops at a budget of that count.
+
+On one shared workstation, a route of `shared` falls from 14.5 to 15.5 s to 6.6 to 7.7 s. These times are an indication only. A run of the workflow `Scale` gives the claim.
+
+### The steps of the bench after the route
+
+After the lane order, the three steps after a route cost more than the route. Each step gives the same values with less work.
+
+| Step | Cost before | Change |
+|---|---|---|
+| `exactStretches.use` | 3999 searches open 4096 of 16 507 nodes each. The straight distance is a weak guide between packed boxes. | `PairSearch` adds the bound of up to 16 landmarks (ALT). Each search reads the best 4. The links are in flat arrays. |
+| `measureQuality` | The clearance measures each segment of each route, and many routes share a segment. | The near boxes of each segment are found one time. Each route then drops its own ends. |
+| `checkProperties` | The check of a run looks at each place of each of its routes. | The check first looks at the place of the first point of the run. |
+
+The table gives the times in ms on one shared workstation, for the route of `shared`. They are an indication only.
+
+| Step | Before | After |
+|---|---:|---:|
+| `exactStretches.use` | 9147 to 15 282 | 1870 to 3703 |
+| `measureQuality` | 2136 to 2612 | 333 to 828 |
+| `checkProperties` | 2321 to 3508 | 639 to 709 |
+
+- Two ways of the same length can have different last digits. The guide of `PairSearch` stays below the true distance by more than the rounding error. Thus each distance is the least sum from the start, the value of Dijkstra.
+- On the dense board, the hashes of the stretches, the quality and the violations are equal to `main`. The check used the routes of `shared` and of `corners`.
+- The hash covers each digit of each value.
+- A run with a predicate sink measures each segment of each route as before. So the counts of the predicate dump do not change.
 
 ## The route time at each size (ROUTER-BUDGET step 1)
 
