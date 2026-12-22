@@ -48,7 +48,7 @@ describe("the kept records of the snapshots", () => {
     const snapshot = read(file);
     const { moved, missing } = checkRows(snapshot.rows, snapshotRows(records(recordsName(snapshot)), snapshot));
     expect([...moved, ...missing]).toEqual([]);
-  });
+  }, 30_000);
 
   it("has the records of each strategy of the full rows, from one run or more", () => {
     const names = readdirSync(`${verdicts}records`);

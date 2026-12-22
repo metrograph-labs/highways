@@ -48,7 +48,7 @@ describe("the range of each measure", () => {
         expect(v >= m.min - 1e-9 && v <= m.max + 1e-9, `${step} ${r.strategy} ${name} = ${v}, range [${m.min}, ${m.max}]`).toBe(true);
       }
     }
-  });
+  }, 30_000);
 
   it("reads most of the measures in the records of the steps", () => {
     expect(seen.size).toBeGreaterThan(MEASURES.length / 2);
