@@ -318,11 +318,11 @@ Since MEAS3A, the screen computes ten more measures. Some formulas below leave a
 - B5b: `crossings` reads each common way of two routes as a list of sides. The list has the side before the way, the lane order on each shared segment, and the side after the way. Each change of the side is one crossing.
 - B5b: Two routes that change sides cross one time in each lane order. Thus `crossings` has a part that no lane order removes. A comparison of two lane orders uses `crossings`, because `breaks` depends on the end that `bundle` selects.
 - B7: The cells are a grid of side `u` from the origin, with `u` from `boardUnit`. The straight line of an edge joins the first and the last point of its route. An empty result gives 1.
-- B8: The shared segments are the runs and the trunks of the bundles with two edges or more. In the screen, fewer runs is better, and a higher median and max are better.
+- B8: The shared segments are the runs and the trunks of the bundles with two edges or more. In the screen, fewer runs is better, and a higher median and max are better. A result without a shared segment has no `runs`, because a count of 0 wins against each bundle.
 - B9: The screen opens the lanes at the width 4. `frechet` is the discrete Fréchet distance. The screen gives the median and the max over the edges with a shared segment.
 - M1: The screen does not open gaps. It divides the bounding box of the boxes and the open lanes at the width 4 by the bounding box of the boxes.
 - M4: The screen counts the open lanes of the result at the width 4 that go through a box. The suite counts the lanes of `sections` after `openGaps`.
-- Z2: The screen gives the count of the hard rule `link-ends` as a value.
+- Z2: The screen gives the count of the hard rule `link-ends` as a value. It is inactive: each correct output has 0, so no guard reads it.
 - Z9: The screen reads only the levels with an item of two nodes or more. The edges of a link are the edges between its two items, in either direction.
 - Z9: The screen samples each polyline at points `max(u / 4, L / 64)` apart and keeps the points outside both items. A link without such points on both sides does not count.
 
@@ -335,13 +335,35 @@ SCREEN-MEASURES adds 11 measures to the screen: C4, C8, G4, G5, G7, H3, M2, M3, 
 - G4: The far view is the first level with 2 items or more. Only an item with 2 nodes or more counts, and a fill above 1 counts as 1.
 - G5: The screen counts the overlaps on each level and adds the counts.
 - G7: The far view gives the groups. A node alone in its group gets 0. Above 2000 nodes, two seeded samples of 2000 nodes give an estimate.
-- Z1: The screen gives the count of the hard rule `counts-sum` as a value, as Z2 does.
+- Z1: The screen gives the count of the hard rule `counts-sum` as a value, as Z2 does. It is inactive too.
 - Z5: The levels sort by depth, and a level without items does not count. The screen gives `Z5.max` and `Z5.spread`, the population standard deviation of `log(lr_d)`.
 - H3: The screen reads the routes, not the edges, because the router keeps the symmetry of the boxes or loses it. The maps are the two mirrors on the axes and the half turn about the center of the boxes.
 - H3: A route maps when the map sends its ends to the centers of two nodes. An edge of those nodes must have a route with the same corners. The tolerance is `u / 4`.
 - M2, M3 and M5: Only the step `whole` gives them. They compare the board of the output of the strategy with the input board. A whole strategy without a room strategy gives 0.
 - M5: The pairs are each box and its 4 nearest boxes on the input board.
 - M2: The records use M2 in two ways. `RULE-016` uses it for the order of the edges at a station. Five records use the order of the boxes, as this file does. The screen uses the order of the boxes.
+
+### The exact forms of the research measures
+
+The screen has the measures that the research notes ask for: W1, W4 to W7, P1 to P4 and C11. It also adds a second form of M1 and M4. The code is in [`network.ts`](../../packages/core/src/bench/measures/network.ts), [`zoom.ts`](../../packages/core/src/bench/measures/zoom.ts), [`lanes.ts`](../../packages/core/src/bench/measures/lanes.ts) and [`curves.ts`](../../packages/core/src/bench/measures/curves.ts).
+
+- W1: `W1.ratio = ink(S) / floor`. A disc grows around each end while a pair is not joined, and discs that touch become one component. The floor is the sum of the growth. It is the dual of the [Agrawal, Klein and Ravi](https://doi.org/10.1137/S0097539792236237) method, so no drawing has less ink.
+- W1: The floor does not know the boxes, so a ratio of 1 is not always possible. Above 512 distinct ends, the measure has no value.
+- W4: `W4.median` and `W4.q95` read the tracing load of `tracingLoads` with its default weights. A crossing with a small angle costs more than a right angle.
+- W5: The cells have the side `4u` from the origin. The value is the 0.95 quantile of the ink in a cell, divided by the same quantile for the straight lines. Only cells with ink count.
+- W6: Each leg between the plug stubs must go toward the target on both axes, with a tolerance of 0.5 units.
+- W7: The smallest scale of a level is the first scale at which `pickLevel` shows it. A lane has the width 4. A link counts as thin when its lanes are narrower than one pixel there.
+- W7: The first level has no smallest scale, and the last level shows the routes, so the two do not count.
+- P1: Each shared segment has a square badge with a side of 16 at half of its length.
+- P2: `P2.loops = pieces - junctions + parts` of the network of the shared segments. `P2.tolerance` is the share of the length on no bridge.
+- P2 is good or bad only in context: a loop costs ink, and it gives a second way.
+- P3: The distinct coordinates of the axis-parallel legs, divided by the count of the legs. Two coordinates nearer than 0.5 units are one.
+- P4: The mean of `log(links ratio) / log(items ratio)` over each two levels in sequence, for the links of two edges or more. It ties the count of the highways to the zoom.
+- C11: The local extrema of the curvature `κ` of C4, and its changes of sign. A change below 10% of the largest `κ` does not count. The step `curve` gives `C11.mean` and `C11.max`.
+- M1: `M1.openGaps` opens each gap with `openGaps` to a gutter of 8 and a width of 4 for each route along it. The value is the area of the opened board over the area of the board.
+- M4: `M4.laneOnly` counts the edges whose lane goes through a box although their route does not.
+- W2 has no key. B10 gives the gap of the ink to the exact answer, and no other measure has an exact answer.
+- The note WILD-038 names a braid lower bound for the crossings, but it gives no exact form. No measure has it.
 
 ## Routes
 

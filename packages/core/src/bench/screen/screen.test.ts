@@ -188,7 +188,7 @@ describe("the measure table", () => {
     for (const m of MEASURES) {
       expect(m.name).toMatch(/^route(\.[a-z0-9-]+)+$/);
       // The letter b tells a second form of the measure with the same number.
-      expect(m.id).toMatch(/^[RBCGZMWH]\d+b?$/);
+      expect(m.id).toMatch(/^[RBCGZMWHP]\d+b?$/);
       expect(m.unit.length).toBeGreaterThan(0);
       expect(["lower", "higher"]).toContain(m.better);
       expect(typeof m.placementDependent).toBe("boolean");
@@ -244,10 +244,12 @@ describe("screen", () => {
 
   it("writes the measures of MEAS3A for each router record", () => {
     const r = one.records[0]!;
-    const names = ["route.lane.separation", "route.orthogonality", "route.bundle.lane-crossings", "route.bundle.occupied-area", "route.bundle.runs", "route.bundle.run-edges.median", "route.bundle.run-edges.max", "route.lane.area", "route.lane.through", "route.level.link-ends"];
+    const names = ["route.lane.separation", "route.orthogonality", "route.bundle.lane-crossings", "route.bundle.occupied-area", "route.bundle.run-edges.median", "route.bundle.run-edges.max", "route.lane.area", "route.lane.through", "route.level.link-ends"];
     for (const name of names) expect(r.measures[name], name).toBeTypeOf("number");
     // corners gives no run, so it has no lane to open, no lane fidelity and no lane crossing.
-    expect(r.measures["route.bundle.runs"]).toBe(0);
+    // A count of 0 would win against each bundle, so the record has no `route.bundle.runs`.
+    expect(r.measures["route.bundle.runs"]).toBeUndefined();
+    expect(r.measures["route.bundle.run-edges.max"]).toBe(0);
     expect(r.measures["route.bundle.lane-crossings"]).toBe(0);
     expect(r.measures["route.bundle.lane-fidelity.median"]).toBeUndefined();
     expect(r.measures["route.level.link-ends"]).toBe(r.hard["link-ends"]);

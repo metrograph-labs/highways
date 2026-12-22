@@ -58,6 +58,8 @@ export interface LinkFaultOptions {
    * Two boxes with a shape overlap only when `shapesOverlap` of the contract says so.
    */
   readonly shapes?: ReadonlyMap<string, Region>;
+  /** The measure calls this function one time for each link of `through`, in the order of the links. */
+  readonly onThrough?: (link: MeasuredLink) => void;
 }
 
 /** A link goes out and back when its distance to its target grows by more than this share of the distance between its ends. */
@@ -69,6 +71,8 @@ export const OUTSIDE_SLACK = 24;
 
 /** A link from one box to another box, as `measureLinks` sees it. */
 export interface MeasuredLink {
+  /** The id of the link. `measureRouteFaults` gives the id of the edge. */
+  readonly id?: string;
   readonly source: string;
   readonly target: string;
   readonly points: readonly Point[];
@@ -150,7 +154,10 @@ export function measureLinks(boxes: ReadonlyMap<string, Box>, links: readonly Me
         if (!ends.some((e) => endsOverlap(e, box, shape))) far = true;
       });
     }
-    if (hit) through++;
+    if (hit) {
+      through++;
+      options.onThrough?.(l);
+    }
     if (far) avoidable++;
     if (goesOutAndBack(p)) backtrack++;
     const span = dist(p[0]!, p[p.length - 1]!);
@@ -182,7 +189,7 @@ export function measureRouteFaults(graph: Graph, result: Result, options: LinkFa
   const links: MeasuredLink[] = [];
   for (const r of result.routes) {
     const e = edges.get(r.edge);
-    if (e) links.push({ source: e.source.node, target: e.target.node, points: r.points });
+    if (e) links.push({ id: r.edge, source: e.source.node, target: e.target.node, points: r.points });
   }
   return measureLinks(boxes, links, { ...options, shapes });
 }

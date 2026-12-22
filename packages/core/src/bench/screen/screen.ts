@@ -1,4 +1,5 @@
 import type { Graph, Level, Result, Route } from "../../model.ts";
+import type { SegmentGraph } from "../../segments.ts";
 import { stableOrderStrategy } from "../../order/index.ts";
 import { repairStrategy } from "../../repair/index.ts";
 import { STRATEGIES } from "../../strategies/builtins.ts";
@@ -6,9 +7,10 @@ import { asRouter, createRegistry, getStrategy, listStrategies, register, STEPS,
 import { compareStep, highwayRouters, isRoutedStep, stepRouters, wholeBoard, type CompareRow, type CompareStep, type RoutedStep, type StepComparison } from "../compare.ts";
 import { bundledShare, bundleStretch, mergeAngle } from "../measures/bundles.ts";
 import { highwayEdits } from "../measures/highways.ts";
-import { laneArea, laneBreaks, laneCrossings, laneFidelity, lanesThrough, occupiedArea, openLanes, orthogonality, routeBalance, routeSeparation, runProfile } from "../measures/lanes.ts";
+import { laneArea, laneBreaks, laneCrossings, laneFidelity, lanesOnlyThrough, lanesThrough, occupiedArea, openGapsArea, openLanes, orthogonality, routeBalance, routeSeparation, runProfile } from "../measures/lanes.ts";
 import { farLevel, groupFill, itemOverlaps, silhouette } from "../measures/groups.ts";
 import { levelRatio, linkAgreement } from "../measures/levels.ts";
+import { hotSpots, inkOverFloor, legAlignment, monotoneShare, networkLoops } from "../measures/network.ts";
 import { orderFragility } from "../measures/order.ts";
 import { paretoFront, type Objective } from "../measures/pareto.ts";
 import { boardUnit, noGraphRoutes } from "../measures/routes.ts";
@@ -17,6 +19,8 @@ import { boxDisplacement, distanceDistortion, roomOrderFaults } from "../measure
 import { routeStability } from "../measures/stability.ts";
 import { routeSymmetry } from "../measures/symmetry.ts";
 import { quantile } from "../measures/stats.ts";
+import { badgeOverlaps, thinLanes, wideLinkGrowth } from "../measures/zoom.ts";
+import { tracingLoads, tracingValue } from "../../whole/tracing/index.ts";
 import { checkLevels, checkProperties, TOLERANCE } from "../properties.ts";
 import { measureQuality } from "../quality.ts";
 import { sameData, type TimingEnv } from "../run.ts";
@@ -260,13 +264,36 @@ function groupShapeValues(graph: Graph, levels: readonly Level[]): Record<string
     values["Z5.max"] = ratio.max;
     values["Z5.spread"] = ratio.spread;
   }
+  const thin = thinLanes(levels);
+  if (thin !== undefined) values["W7.thin"] = thin;
+  const growth = wideLinkGrowth(levels);
+  if (growth !== undefined) values["P4.growth"] = growth;
   return values;
+}
+
+/** This function gives the network measures of a result: W1, W4, W5, W6 and P1 to P3. */
+function networkValues(graph: Graph, result: Result, shared: SegmentGraph): Record<string, number> {
+  const { routes } = result;
+  const loads = [...tracingLoads(result).values()];
+  const loops = networkLoops(shared);
+  const values: Record<string, number | undefined> = {
+    "W1.ratio": inkOverFloor(routes),
+    "W4.median": tracingValue(loads, "q50"),
+    "W4.q95": tracingValue(loads, "q95"),
+    "W5.peak": hotSpots(routes, boardUnit(graph)),
+    "W6.share": monotoneShare(routes),
+    "P1.overlaps": badgeOverlaps(shared),
+    "P2.loops": loops?.loops,
+    "P2.tolerance": loops?.tolerance,
+    "P3.share": legAlignment(routes),
+  };
+  return Object.fromEntries(Object.entries(values).filter((e): e is [string, number] => e[1] !== undefined));
 }
 
 /**
  * This function gives the values of a row of `compareStep`, with the measures of `measureQuality` for a router.
  * A router also gets the bundled share (B2), the merge angle (B6) and the bundle stretch (B3) against the routes `base` of `corners`.
- * It also gets the measures of MEAS3A: R12, R14, B5, B7, B8, B9, M1 and M4, and R18 of a board with rows. The lane measures open each shared segment at `MEASURE_LANE_WIDTH`.
+ * It also gets the measures of MEAS3A (R12, R14, B5, B7, B8, B9, M1 and M4) and those of `networkValues`. A board with rows gets R18. The lane measures open each shared segment at `MEASURE_LANE_WIDTH`.
  * A result with zoom levels also gets the link agreement (Z9) and `groupShapeValues`, for a router and for a grouping rule.
  * A router also gets the symmetry of its routes (H3). A whole strategy also gets M2, M3 and M5 of the board of its output.
  */
@@ -299,7 +326,7 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     values["B5b.crossings"] = breaks.crossings;
     values["B7.ratio"] = occupiedArea(routes, boardUnit(graph));
     const runs = runProfile(open.graph);
-    values["B8.runs"] = runs.runs;
+    if (runs.runs > 0) values["B8.runs"] = runs.runs;
     values["B8.median"] = runs.median;
     values["B8.max"] = runs.max;
     const lf = laneFidelity(routes, open);
@@ -309,6 +336,9 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     }
     values["M1.area"] = laneArea(graph, open);
     values["M4.laneThrough"] = lanesThrough(graph, open);
+    values["M4.laneOnly"] = lanesOnlyThrough(graph, open, routes);
+    values["M1.openGaps"] = openGapsArea(graph, routes);
+    Object.assign(values, networkValues(graph, row.result, open.graph));
     const h3 = routeSymmetry(graph, routes);
     if (h3 !== undefined) values["H3.share"] = h3;
     const rows = rowFit(graph, routes);

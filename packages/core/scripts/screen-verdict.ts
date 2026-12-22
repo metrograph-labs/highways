@@ -17,7 +17,7 @@ import { compareMeasure, familyOf, verdict, type FamilyVerdict, type VerdictLabe
 import { writeGateLine } from "@mark1russell7/rigor-bench";
 import { overlapLimitRows, type OverlapLimitRow } from "../src/bench/measures/overlap.ts";
 import { parseLines, passThroughs, type LayoutRecord } from "../src/bench/screen/forms.ts";
-import { measureByName, withoutMixedKinds } from "../src/bench/screen/measures.ts";
+import { guardMeasure, withoutMixedKinds } from "../src/bench/screen/measures.ts";
 import { familyCell, SCREEN_FAMILY_BY, signTestPower } from "../src/bench/screen/set.ts";
 import { STRATEGIES } from "../src/strategies/builtins.ts";
 import { listStrategies, type Step } from "../src/strategies/model.ts";
@@ -202,8 +202,7 @@ export function screenVerdicts(records: readonly LayoutRecord[], base: string, s
   for (const strategy of strategies) {
     const pair = records.filter((r) => r.strategy === strategy || r.strategy === base);
     for (const guard of guards) {
-      const info = measureByName(guard.name);
-      if (info === undefined) throw new Error(`The measure ${guard.name} is not in MEASURES.`);
+      const info = guardMeasure(guard.name);
       const tie = info.minEffect ?? 0;
       // A verdict does not pair an estimate from a sample with a full count (BENCH-PAIRS-HEAP).
       const kept = withoutMixedKinds(pair, info);

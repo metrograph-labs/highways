@@ -762,7 +762,7 @@
     "shared": 0.5482318820872043,
     "shared-all": 0.6365796657655243,
     "sections": 0.5752834260766655,
-    "sections-site": 0.6604556351058941
+    "sections-site": 0.6572797238568231
    },
    "sums": {
     "one-trunk": 84,
@@ -904,7 +904,7 @@
     "shared": 1.1973189313967005,
     "shared-all": 1.3335110112943056,
     "sections": 1.8856906739366888,
-    "sections-site": 2.999238088430354
+    "sections-site": 3.0009256946355087
    },
    "sums": {
     "one-trunk": 303.87124283978125,
@@ -1212,7 +1212,7 @@
     "shared": 411,
     "shared-all": 907,
     "sections": 605,
-    "sections-site": 752
+    "sections-site": 753
    },
    "best": [
     "straight"
@@ -1288,7 +1288,7 @@
     "shared": 503.5,
     "shared-all": 153.5,
     "sections": 403,
-    "sections-site": 447
+    "sections-site": 449
    },
    "sums": {
     "one-trunk": 0,
@@ -1298,7 +1298,7 @@
     "shared": 1007,
     "shared-all": 307,
     "sections": 806,
-    "sections-site": 894
+    "sections-site": 898
    },
    "best": [
     "one-trunk"
@@ -1316,7 +1316,7 @@
     "shared": 5.023333333333333,
     "shared-all": 0.7933333333333333,
     "sections": 2.8761111111111113,
-    "sections-site": 2.923888888888889
+    "sections-site": 2.9338888888888888
    },
    "sums": {
     "one-trunk": 0,
@@ -1326,7 +1326,7 @@
     "shared": 10.046666666666667,
     "shared-all": 1.5866666666666667,
     "sections": 5.752222222222223,
-    "sections-site": 5.847777777777778
+    "sections-site": 5.8677777777777775
    },
    "best": [
     "one-trunk"
@@ -1435,7 +1435,7 @@
     "shared": 1039.5,
     "shared-all": 895.5,
     "sections": 1405,
-    "sections-site": 1666
+    "sections-site": 1669
    },
    "sums": {
     "one-trunk": 3027,
@@ -1445,7 +1445,7 @@
     "shared": 2079,
     "shared-all": 1791,
     "sections": 2810,
-    "sections-site": 3332
+    "sections-site": 3338
    },
    "best": [
     "straight"
@@ -1498,7 +1498,7 @@
     "shared": 1039.5,
     "shared-all": 895.5,
     "sections": 1405,
-    "sections-site": 1666
+    "sections-site": 1669
    },
    "sums": {
     "one-trunk": 3027,
@@ -1508,7 +1508,7 @@
     "shared": 2079,
     "shared-all": 1791,
     "sections": 2810,
-    "sections-site": 3332
+    "sections-site": 3338
    },
    "best": [
     "straight"
@@ -1526,7 +1526,7 @@
     "shared": 1039.5,
     "shared-all": 895.5,
     "sections": 1405,
-    "sections-site": 1666
+    "sections-site": 1669
    },
    "sums": {
     "one-trunk": 3027,
@@ -1536,7 +1536,7 @@
     "shared": 2079,
     "shared-all": 1791,
     "sections": 2810,
-    "sections-site": 3332
+    "sections-site": 3338
    },
    "best": [
     "straight"
@@ -1589,7 +1589,7 @@
     "shared": 0.4573223266404079,
     "shared-all": 0.6999046120545396,
     "sections": 0.5082003131819326,
-    "sections-site": 0.7083775384484696
+    "sections-site": 0.7086278617681239
    },
    "sums": {
     "one-trunk": 2,
@@ -1599,7 +1599,7 @@
     "shared": 0.9146446532808158,
     "shared-all": 1.3998092241090792,
     "sections": 1.0164006263638652,
-    "sections-site": 1.4167550768969392
+    "sections-site": 1.4172557235362477
    },
    "best": [
     "one-trunk",
@@ -1759,7 +1759,7 @@
     "shared": 1.1013594809924552,
     "shared-all": 1.2004945491626884,
     "sections": 1.2841169766632414,
-    "sections-site": 2.392828406193005
+    "sections-site": 2.3986368497918837
    },
    "sums": {
     "one-trunk": 4.454291680692471,
@@ -1769,7 +1769,7 @@
     "shared": 2.2027189619849104,
     "shared-all": 2.4009890983253768,
     "sections": 2.568233953326483,
-    "sections-site": 4.78565681238601
+    "sections-site": 4.7972736995837675
    },
    "best": [
     "straight"
@@ -1815,7 +1815,7 @@
     "shared": 0,
     "shared-all": 0.011111111111111112,
     "sections": 0,
-    "sections-site": 0.2544444444444444
+    "sections-site": 0.2569444444444444
    },
    "sums": {
     "one-trunk": 0.46,
@@ -1825,7 +1825,7 @@
     "shared": 0,
     "shared-all": 0.022222222222222223,
     "sections": 0,
-    "sections-site": 0.5088888888888888
+    "sections-site": 0.5138888888888888
    },
    "best": [
     "straight",
@@ -1969,7 +1969,7 @@
     "shared": 0.23107539509333097,
     "shared-all": 0.5788668728297794,
     "sections": 0.47675623694513186,
-    "sections-site": 0.44901293430928285
+    "sections-site": 0.4488795167851031
    },
    "sums": {
     "one-trunk": 1.6839862540339094,
@@ -1979,7 +1979,7 @@
     "shared": 0.46215079018666194,
     "shared-all": 1.1577337456595589,
     "sections": 0.9535124738902637,
-    "sections-site": 0.8980258686185657
+    "sections-site": 0.8977590335702063
    },
    "best": [
     "one-trunk"
@@ -1997,7 +1997,7 @@
     "shared": 0.07740441090974576,
     "shared-all": 0.20912074189193663,
     "sections": 0.10995280173836407,
-    "sections-site": 0.09069521897291583
+    "sections-site": 0.09108566504877744
    },
    "sums": {
     "one-trunk": 1.965935621067562,
@@ -2007,7 +2007,7 @@
     "shared": 0.15480882181949152,
     "shared-all": 0.41824148378387327,
     "sections": 0.21990560347672813,
-    "sections-site": 0.18139043794583165
+    "sections-site": 0.18217133009755487
    },
    "best": [
     "straight"

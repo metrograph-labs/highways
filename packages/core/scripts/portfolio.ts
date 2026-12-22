@@ -13,7 +13,7 @@ import { existsSync, readFileSync, writeFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { quantile } from "../src/bench/measures/stats.ts";
-import { GAP_CAPS, GAP_RULES, gapCap, gapClosed, optimumKey, type ExactOptimaFile, type ExactOptimum, type GapRule } from "../src/bench/screen/gap.ts";
+import { GAP_CAPS, GAP_RULES, gapCap, gapClosed, optimumKey, passesQ95, Q95_FLOOR, type ExactOptimaFile, type ExactOptimum, type GapRule } from "../src/bench/screen/gap.ts";
 import { RECORD_EPS } from "../src/bench/screen/hash.ts";
 import { selectBest, type SelectCandidate, type SelectLevel } from "../src/bench/screen/portfolio-pick.ts";
 import { PORTFOLIO_B1, portfolioB1Spec } from "../src/portfolio/key.ts";
@@ -44,7 +44,7 @@ export type RunTable = ReadonlyMap<string, ReadonlyMap<string, Run>>;
 
 /**
  * The guard of the portfolio. A run passes when each hard count is at most the count of the baseline on the same input, and:
- * - `q95`: its B3 q95 is at most the B3 q95 of the baseline (a difference of `RECORD_EPS` or less is a tie);
+ * - `q95`: its B3 q95 is at most the B3 q95 of the baseline, or at most `Q95_FLOOR` (a difference of `RECORD_EPS` or less is a tie);
  * - `cap`: it has no B3 condition.
  * On `exact-v1`, each guard also needs the largest stretch at or below the largest cap of the gap closed (1.5). The stretch is a measure of the output.
  */
@@ -86,10 +86,10 @@ export function runTable(records: readonly OracleRecord[]): Map<string, Map<stri
 }
 
 /** This function tells if the run `run` passes the guard `guard` against the run `base` of the baseline on the same input. */
-export function passes(run: Run, base: Run, guard: Guard): boolean {
+export function passes(run: Run, base: Run, guard: Guard, floor: number = Q95_FLOOR): boolean {
   for (const [rule, n] of Object.entries(run.hard)) if (n > (base.hard[rule] ?? 0)) return false;
   if (run.stretch !== undefined && run.stretch > GAP_CAPS[GAP_CAPS.length - 1]! + 1e-9) return false;
-  if (guard === "q95") return run.q95 !== undefined && base.q95 !== undefined && run.q95 <= base.q95 + RECORD_EPS;
+  if (guard === "q95") return run.q95 !== undefined && base.q95 !== undefined && passesQ95(run.q95, base.q95, floor);
   return true;
 }
 

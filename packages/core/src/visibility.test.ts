@@ -138,6 +138,31 @@ const BOARDS: readonly [number, number, number, number, CornerGraphOptions][] = 
   [4, 24, 400, 2_000_000, { margin: 8, k: 6, lattice: 0 }],
 ];
 
+describe("the containment test of the obstacles", () => {
+  it("counts the pad of a box in the next bucket of the grid", () => {
+    // The cell size is 80. The box ends at x = 80, so its buckets do not hold a point at x = 82.
+    const box = { id: "a", box: { x: 0, y: 0, w: 80, h: 80 } };
+    const obstacles = new Obstacles([box], 80);
+    for (const x of [-3, 82, 159, 161]) expect([x, obstacles.inside({ x, y: 40 }, 4)]).toEqual([x, x > -4 && x < 84]);
+    for (const y of [-3, 82, 159, 161]) expect([y, obstacles.inside({ x: 40, y }, 4)]).toEqual([y, y > -4 && y < 84]);
+    expect(obstacles.inside({ x: 82, y: 40 }, 4, box)).toBe(false);
+  });
+
+  it.each([-2, 0, 1, 7, 60])("gives the answer of a test of each box, with the pad %s", (pad) => {
+    const nodes = board(11, 60, 900);
+    const obstacles = new Obstacles(nodes, 100);
+    const random = rng(12);
+    let hits = 0;
+    for (let i = 0; i < 4000; i++) {
+      const p = { x: random() * 1000 - 20, y: random() * 1000 - 20 };
+      const slow = nodes.some(({ box: b }) => p.x > b.x - pad && p.x < b.x + b.w + pad && p.y > b.y - pad && p.y < b.y + b.h + pad);
+      if (slow) hits++;
+      expect(obstacles.inside(p, pad)).toBe(slow);
+    }
+    expect(hits).toBeGreaterThan(100);
+  });
+});
+
 describe("the search of the corner graph (SEARCH-SPEED)", () => {
   for (const [seed, count, side, far, options] of BOARDS) {
     const nodes = board(seed, count, side, far);

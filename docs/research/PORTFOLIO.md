@@ -52,7 +52,7 @@ gh workflow run screen.yml --ref <branch> -f report="--exact <id> --screen <id,.
 ## The method
 
 - **The portfolio.** The portfolio starts `shared` and each strategy of its set. It keeps the output with the best B1 among the outputs that pass the guard. `shared` always passes, so it is the fall back. A tie within `RECORD_EPS` goes to `shared`, then to the order of the set.
-- **The guard `q95`.** A run passes when its B3 q95 is at most the B3 q95 of `shared`. Each hard count must also be at most the count of `shared`. This is the guard of `ORACLE.md`, with the hard rules.
+- **The guard `q95`.** A run passes when its B3 q95 is at most the B3 q95 of `shared`. Each hard count must also be at most the count of `shared`. This is the guard of `ORACLE.md`, with the hard rules. The tables of this note use no floor. The scripts have [a floor](#the-floor-of-the-guard-q95).
 - **The guard `cap`.** A run passes when each hard count is at most the count of `shared`. It has no B3 condition.
 - **The cap of the stretch.** On `exact-v1`, each guard also needs the largest stretch at or below 1.5, the largest cap of the gap closed. Thus each choice has a gap closed. The stretch is a measure of the output.
 - **The greedy set.** On the train inputs, each step adds the strategy that gives the best median of the portfolio, then the best mean. The choice stops when no strategy improves the score. Thus some sets have fewer than k strategies.
@@ -390,6 +390,7 @@ The router chooses the band from the node count at call time: up to 12 nodes, 13
 
 - The records come from the CI run [40631516113](https://github.com/metrograph-labs/highways/actions/runs/40631516113) on `exact-v1` (10 nodes), and from the 12 runs of EXACT-BOUNDS on `exact-v1-bounds` (18, 24 and 40 nodes).
 - The script [`scripts/portfolio-sets.ts`](../../packages/core/scripts/portfolio-sets.ts) (`pnpm portfolio:sets`) keeps a short table of the runs in `scripts/data/portfolio-runs.json.gz`. From it, the script writes the sets to `src/portfolio/sets.ts`. The test `sets.test.ts` checks that the file is current.
+- The table comes from two runs of `portfolio:time --guard-records`: one with `--sets exact-v1,exact-v1-bounds`, and one on the larger boards. The correction of the pad test in `Obstacles.inside` changed 112 of the 12,000 runs of the 75 members. The sets stay the same.
 - The seeds 0 to 4 of each band choose the set. The seeds 5 to 9 test it. Each rule and cap has the same split.
 - The value is the gap closed at the cap, with the midpoint of the interval of [`BOUNDS.md`](BOUNDS.md) above 10 nodes.
 - The choice uses the guard of the records. A member has no more hard breaks than `shared`. Its stretch is at or below the cap, and it obeys the rule of the caller.
@@ -990,3 +991,18 @@ Version 0.7.0 changes the default output of `routePortfolio` again. HASH-LAZY (#
 | `collection` | 1.25 | n25-40 | `w2a:shared-ways+stretch` (40), `shared-p3` (40), `shared-order-shortest` (32) | `w2a:shared-ways+stretch` (40), `shared-p3` (40), `shared-order-shortest` (40), `w2b:weiszfeld-a1` (32) |
 | `collection` | 1.5 | n13-24 | `shared-wind-p2-r0.5` (24), `trunks-gilbert-a03` (24), `w3e:crossbars+stretch` (24), `shared-wind-p2-r1-e2` (24), `trunks-tree-bf06` (24), `shared-flow-a06-p3` (24), `shared-wind-p3-r1` (18), `trunks-gilbert-a07` (18) | `shared-wind-p2-r0.5` (24), `trunks-gilbert-a03` (24), `w3e:crossbars+stretch` (24), `shared-wind-p2-r1-e2` (24), `trunks-tree-bf06` (24), `shared-flow-a06-p3` (24), `shared-wind-p3-r1` (24), `trunks-gilbert-a07` (24) |
 | `collection` | 1.5 | n25-40 | `shared-p3` (40), `hw:lanes` (40), `shared-wind-p2-r1-e2` (32) | `shared-p3` (40), `hw:lanes` (40), `shared-wind-p2-r1-e2` (40), `hw:crossbars` (32) |
+
+## The floor of the guard `q95`
+
+`shared` has a B3 q95 of exactly 1 on most small boards. There, the guard refused each run with a longer route, also a run far below the smallest cap of 1.1. So the guard gave no information on these boards.
+
+With the floor, the guard passes a run when its B3 q95 is at most the value of `shared`, or at most 1.1. The value 1.1 is the smallest cap of the gap closed. A floor of 1 in `passesQ95` gives the old guard, and it gives the older tables of this note and of [`ORACLE.md`](ORACLE.md) again.
+
+The table counts the runs of the 8 other built-in routers with a ratio of B1, with no more hard breaks than `shared`:
+
+| set | inputs where `shared` has 1 | runs | pass with no floor | pass with the floor 1.05 | pass with the floor 1.1 |
+|---|---:|---:|---:|---:|---:|
+| `exact-v1` | 31 of 40 | 264 | 63 | 90 | 108 |
+| `screen-v1` | 8 of 14 | 88 | 26 | 27 | 30 |
+
+The runs that pass and save more ink than `shared` go from 2 to 20 on `exact-v1`, and from 4 to 7 on `screen-v1`.

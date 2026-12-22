@@ -9,7 +9,7 @@ import { asRouter, defineStrategy, getStrategy, type Strategy } from "../../stra
 import { inkSaved } from "../measures/bundles.ts";
 import { quantile } from "../measures/stats.ts";
 import { exactStretch } from "../exact/index.ts";
-import { mulberry32 } from "./hash.ts";
+import { mulberry32, RECORD_EPS } from "./hash.ts";
 
 /** The rule of the exact model: `collection` lets only the edges of one collection share a link, and `all` lets each edge share a link. */
 export type GapRule = "collection" | "all";
@@ -28,6 +28,17 @@ export const GAP_VIEWS: readonly GapView[] = ["chosen", "collection", "all"];
 
 /** The stretch caps of the exact optima, from small to large. */
 export const GAP_CAPS: readonly number[] = [1.1, 1.25, 1.5];
+
+/**
+ * The floor of the guard on the 0.95 quantile of the bundle stretch: the smallest cap.
+ * `shared` has a stretch of exactly 1 on most small boards. A guard of only that value refuses each run with a longer route, also a run far below each cap.
+ */
+export const Q95_FLOOR: number = GAP_CAPS[0]!;
+
+/** This function tells if the stretch `q95` of a run passes the guard: at most the stretch of the baseline, or at most `floor`. A `floor` of 1 gives the guard without a floor. */
+export function passesQ95(q95: number, base: number, floor: number = Q95_FLOOR): boolean {
+  return q95 <= Math.max(base, floor) + RECORD_EPS;
+}
 
 /** The baseline of each rule: the router `shared` for `collection`, and the plan `shared-ways-all` after `follow` for `all`. */
 export const GAP_BASELINES: Readonly<Record<GapRule, string>> = { collection: "shared", all: "shared-ways-all" };

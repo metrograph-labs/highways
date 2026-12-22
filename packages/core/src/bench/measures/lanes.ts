@@ -4,6 +4,7 @@ import { Grid } from "../../grid.ts";
 import { byBundle, commonWay, placeRoutes } from "../../lane-order.ts";
 import type { Graph, GroupRule, Result, Route } from "../../model.ts";
 import { byCollection } from "../../routers/trunks.ts";
+import { openGaps, routeGaps, type Boxed } from "../../room/index.ts";
 import { laneRoutes, runKey, segmentsOf, type SegmentGraph } from "../../segments.ts";
 import { measureRouteFaults } from "../links.ts";
 import { segmentKey } from "./routes.ts";
@@ -612,6 +613,42 @@ export function laneFidelity(routes: readonly Route[], open: OpenLanes): LaneFid
  */
 export function lanesThrough(graph: Graph, open: OpenLanes): number {
   return measureRouteFaults(graph, { routes: open.lanes }).through;
+}
+
+/**
+ * This function counts the edges whose lane goes through a box although the route of the edge does not (M4 minus R9).
+ * M4 also counts the lanes of a route that is itself through a box, so it repeats R9. This count shows only the faults that the lanes add. Lower is better.
+ */
+export function lanesOnlyThrough(graph: Graph, open: OpenLanes, routes: readonly Route[]): number {
+  const through = (list: readonly Route[]): Set<string> => {
+    const ids = new Set<string>();
+    measureRouteFaults(graph, { routes: list }, { onThrough: (l) => ids.add(l.id!) });
+    return ids;
+  };
+  const own = through(routes);
+  return [...through(open.lanes)].filter((id) => !own.has(id)).length;
+}
+
+/**
+ * This function gives the growth of the area when each gap opens to the lanes of the routes (M1 with `openGaps`). It is the area of the opened board over the area of the board.
+ * `laneArea` keeps the boxes, so it only sees a lane that leaves the board. Here, a gap with a route along it opens to a gutter of 8 and one lane width for each route.
+ * The scale is a ratio of 1 or more, and lower is better. A board without area gives 1.
+ */
+export function openGapsArea(graph: Graph, routes: readonly Route[], width: number = MEASURE_LANE_WIDTH): number {
+  const area = (items: readonly Boxed[]): number => {
+    const x = items.flatMap((i) => [i.box.x, i.box.x + i.box.w]);
+    const y = items.flatMap((i) => [i.box.y, i.box.y + i.box.h]);
+    return (x.reduce((m, v) => Math.max(m, v), -Infinity) - x.reduce((m, v) => Math.min(m, v), Infinity)) * (y.reduce((m, v) => Math.max(m, v), -Infinity) - y.reduce((m, v) => Math.min(m, v), Infinity));
+  };
+  if (graph.nodes.length === 0) return 1;
+  const packed = area(graph.nodes);
+  if (!(packed > 0)) return 1;
+  const gaps = routeGaps(
+    graph.nodes,
+    routes.map((r) => r.points),
+    { spacing: width },
+  );
+  return area(openGaps<Boxed>(graph.nodes, gaps)) / packed;
 }
 
 /**

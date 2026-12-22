@@ -178,8 +178,31 @@ The manifest of a corpus is `corpus.json`. `corpusManifest` writes it.
 | `edgeShape` (routing) | `random`, `clustered`, `hubChain`, `longRange`, `tree`, `bundled` |
 | `groups` (routing) | `none`, `flat`, `nested` |
 | `ports` (routing) | `free`, `sides`, `fixed` |
+| `itemShape` | `rect`, `polygon`, `circle`, `free`, `mixed`. A cell without it has rectangles. |
 
 No input of `screen-v1` declares groups, thus each one has `groups` set to `none`. The clusters of the positions show in `edgeShape`.
+
+#### The coverage of the cells
+
+`cellCoverage` of `bench/screen/cell-coverage.ts` counts the inputs of each value over the screen sets. A test compares this table with the function.
+
+| Dimension | Inputs of each value |
+|---|---|
+| `edgeDensity` | `sparse` 148, `medium` 984, `dense` 80 |
+| `edgeShape` | `random` 341, `clustered` 507, `hubChain` 101, `longRange` 103, `tree` 40, `bundled` 120 |
+| `groups` | `none` 1132, `flat` 10, `nested` 70 |
+| `ports` | `free` 1019, `sides` 10, `fixed` 183 |
+| `obstacles` | `none` 1152, `center` 10, `scattered` 10, `wall` 10, `corridors` 10, `touching` 10, `edge` 10 |
+| `itemShape` | `rect` 1182, `polygon` 10, `circle` 10, `mixed` 10 |
+| `count` | `1` 0, `10` 361, `100` 851, `1k` 0, `10k` 0 |
+| `sizes` | `identical` 0, `uniform` 190, `heavyTail` 0, `bimodal` 40, `extremeAspect` 40, `nearIdentical` 0 |
+| `mode` | `offline` 1092, `online` 0, `incremental` 120 |
+
+- Before [`screen-v7`](#the-screen-set-screen-v7), no input had an obstacle, a flat group, a plug with only a side, or a shape.
+- Before [`changes-v1`](#the-change-sequences-changes-v1), no input was a step of a change sequence.
+- Each value with 0 inputs is a gap that stays. The large boards of `count` are in [`SCALE.md`](research/SCALE.md), outside the screen sets.
+- Some boards have boxes of one size, but their families do not declare `sizes`. The function reads only the declared cells.
+- `online` is a mode of the packer. A router gets the full board.
 
 ### The shared generator `rect-scattered`
 
@@ -413,6 +436,17 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.bundle.lane-fidelity.max` | B9 | `B9.max` | ratio | lower | no |
 | `route.lane.area` | M1 | `M1.area` | ratio | lower | no |
 | `route.lane.through` | M4 | `M4.laneThrough` | count | lower | yes |
+| `route.lane.area.open-gaps` | M1 | `M1.openGaps` | ratio | lower | yes |
+| `route.lane.through.lanes-only` | M4 | `M4.laneOnly` | count | lower | yes |
+| `route.ink.floor-ratio` | W1 | `W1.ratio` | ratio | lower | no |
+| `route.tracing.median` | W4 | `W4.median` | no unit | lower | yes |
+| `route.tracing.q95` | W4 | `W4.q95` | no unit | lower | yes |
+| `route.ink.hot-spots` | W5 | `W5.peak` | ratio | lower | no |
+| `route.monotone` | W6 | `W6.share` | 0 to 1 | higher | no |
+| `route.bundle.badge-overlaps` | P1 | `P1.overlaps` | count | lower | yes |
+| `route.bundle.loops` | P2 | `P2.loops` | count | higher | no |
+| `route.bundle.loop-share` | P2 | `P2.tolerance` | 0 to 1 | higher | no |
+| `route.alignment` | P3 | `P3.share` | 0 to 1 | lower | no |
 | `route.room.order` | M2 | `M2.order` | count | lower | no |
 | `route.room.displacement` | M3 | `M3.displacement` | no unit | lower | no |
 | `route.room.distortion` | M5 | `M5.stress` | 0 to 1 | lower | no |
@@ -446,6 +480,8 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.level.counts-sum` | Z1 | `Z1.countsSum` | count | lower | no |
 | `route.level.ratio.max` | Z5 | `Z5.max` | ratio | lower | yes |
 | `route.level.ratio.spread` | Z5 | `Z5.spread` | no unit | lower | yes |
+| `route.level.thin-lanes` | W7 | `W7.thin` | 0 to 1 | lower | yes |
+| `route.level.wide-link-growth` | P4 | `P4.growth` | no unit | lower | yes |
 | `route.group.modularity` | G1 | `G1.modularity` | -0.5 to 1 | higher | yes |
 | `route.group.cut` | G2 | `G2.cut` | 0 to 1 | lower | yes |
 | `route.group.balance` | G6 | `G6.balance` | 0 to 1 | higher | yes |
@@ -462,6 +498,8 @@ The column "Placement" tells if the positions of the boxes alone move the value,
 | `route.curve.c3.q95` | C3 | `C3.q95` | no unit | lower | no |
 | `route.curve.c4.median` | C4 | `C4.median` | no unit | lower | no |
 | `route.curve.c4.q95` | C4 | `C4.q95` | no unit | lower | no |
+| `route.curve.c11.mean` | C11 | `C11.mean` | count for each route | lower | no |
+| `route.curve.c11.max` | C11 | `C11.max` | count | lower | no |
 | `route.curve.c8.median` | C8 | `C8.median` | no unit | lower | no |
 | `route.curve.c8.max` | C8 | `C8.max` | no unit | lower | no |
 | `route.curve.c5.peak` | C5 | `C5.peak` | curvature times the unit of the board | lower | no |
@@ -487,11 +525,11 @@ Since MEAS3A, the screen also adds these measures for each record of the steps `
 - `route.bundle.lane-breaks` (B5b) counts the pairs of edges whose lane order is against the side where their routes part.
 - `route.bundle.lane-crossings.all` (B5b) counts the crossings of the lanes along the common ways of the routes, with the two ends of each way.
 - `route.bundle.occupied-area` (B7) divides the grid cells that the routes touch by the cells that straight lines touch.
-- `route.bundle.runs` and `route.bundle.run-edges.*` (B8) give the shared segments, and the median and the most edges of each.
+- `route.bundle.runs` and `route.bundle.run-edges.*` (B8) give the shared segments, and the median and the most edges of each. A result without a shared segment has no `route.bundle.runs`.
 - `route.bundle.lane-fidelity.*` (B9) divides the Fréchet distance of each lane and its route by half the width of its run.
 - `route.lane.area` (M1) and `route.lane.through` (M4) open the lanes of the result at the width 4, without `openGaps`.
 - The suite keeps its own `M1.area` and `M4.laneThrough` of the room step.
-- `route.level.link-ends` (Z2) is the count of the hard rule `link-ends`. The steps `router`, `highway` and `group` write it.
+- `route.level.link-ends` (Z2) is the count of the hard rule `link-ends`. The steps `router`, `highway` and `group` write it. It is inactive, as the list below tells.
 - `route.level.link-agreement` (Z9) is the mean Hausdorff distance of each link to the routes of its edges, in units of the board. It needs zoom levels.
 
 Since SCREEN-MEASURES, the screen adds 11 more measures. `docs/research/MEASURES.md` gives the exact forms, and `definition` of `MEASURES` gives a short text of each one.
@@ -501,6 +539,19 @@ Since SCREEN-MEASURES, the screen adds 11 more measures. `docs/research/MEASURES
 - `route.level.counts-sum` (Z1) is the count of the hard rule `counts-sum`, as Z2. `route.level.ratio.*` (Z5) needs 2 levels or more.
 - `route.symmetry` (H3) is the share of the routes that a mirror or a half turn of the board sends onto a route. Each record with routes gets it.
 - `route.room.*` (M2, M3 and M5) compare the board of the output of a whole strategy with the input board. Only the step `whole` writes them.
+
+The screen also adds the measures that the research notes ask for. `docs/research/MEASURES.md` gives their exact forms.
+
+- Each record with routes gets `route.ink.floor-ratio` (W1), `route.tracing.*` (W4), `route.ink.hot-spots` (W5), `route.monotone` (W6) and `route.alignment` (P3).
+- `route.bundle.loops` and `route.bundle.loop-share` (P2) need one shared segment. `route.bundle.badge-overlaps` (P1) needs two.
+- `route.level.thin-lanes` (W7) and `route.level.wide-link-growth` (P4) need zoom levels with links of two edges or more.
+- `route.lane.area.open-gaps` is M1 after each gap opens to its lanes. `route.lane.through.lanes-only` counts the faults of M4 that the routes do not have.
+- `route.curve.c11.*` (C11) counts the curvature extrema of each curve. The step `curve` writes it.
+
+**The inactive measures.** The field `inactive` of a row of `MEASURES` gives the reason why each correct output has the same value. A record keeps the value. A guard refuses such a measure, and the promotion does not test it.
+
+- `route.level.counts-sum`, `route.level.link-ends`, `route.level.nesting` and `route.curve.rule.*` count the breaks of a rule. Each correct output has 0. For the first two, the field `hard` of the record gives the verdict.
+- `route.crossings.estimated`, `route.crossings.pairs.estimated` and `route.crossings.pairs.contact-sampled` tell how the bench made another measure. They do not score the routes.
 
 `route.order.*` (W3 of MEAS3) is the order fragility of WILD-056. The screen writes it only with the option `shuffles`.
 
@@ -677,6 +728,45 @@ The set `screen-v6` (SCREEN-INNER) has 20 boards of `frame-rows` with inner edge
 - The router `corners` gives 30 inner routes or more on each board. A test holds this count.
 - The generator of each input is `family.frame-rows`, with the parameter `inner`.
 - The split file [`corpus/splits/screen-v6.742626a676f29f5e.json`](../corpus/splits/screen-v6.742626a676f29f5e.json) holds out the seeds 7 to 9 of each family.
+
+### The screen set `screen-v7`
+
+The set `screen-v7` has 140 boards of the family `cells`, in 14 families of 10 members. Its files are in [`corpus/screen-v7`](../corpus/screen-v7). `SCREEN_V7` of `bench/screen/set.ts` makes them.
+
+A board has 64 boxes in 8 blocks around a free block. Each block holds one cluster of the shared `edgeStep` of the contract, and the board has 96 edges.
+
+| Families | What changes against `cells.plain` |
+|---|---|
+| `cells.obstacles-<value>` | The areas of the field `obstacles`. No box and no edge changes. |
+| `cells.groups-<value>` | The key `data.group` of the boxes: the block for `flat`, and a path of two levels for `nested`. |
+| `cells.ports-<value>` | The plugs: a side for each end, or a fixed place on 20% of the boxes. |
+| `cells.itemShape-<value>` | The `shape` of each box in its rectangle. |
+
+- The member `k` of each family has the same boxes, and its edges join the same boxes. Thus each arm makes a pair with `cells.plain`.
+- The obstacles are `center` (one large area), `scattered` (12 small areas) and `wall` (one wall with one door).
+- The other obstacles are `corridors` (two pairs of parallel walls), `touching` (a stair of 4 areas) and `edge` (12 areas around the boxes).
+- The routers read only the rectangle of a box. Thus the arms of `itemShape` change the measure of the hits, not the routes.
+- `graphInput` writes the shapes, and it writes the nodes that its last argument names as `obstacles`.
+- The family `cells` is in `CELL_FAMILIES`, not in `HIGHWAYS_FAMILIES`. It is a control, not a worst case, so the records of the worst cases do not change.
+- The split file [`corpus/splits/screen-v7.cf64d8c770d48526.json`](../corpus/splits/screen-v7.cf64d8c770d48526.json) holds out the seeds 7 to 9 of each family.
+
+### The change sequences `changes-v1`
+
+The set `changes-v1` has 30 sequences of 5 boards. Its files are in [`corpus/changes-v1`](../corpus/changes-v1). `CHANGES_V1` of `bench/screen/set.ts` makes them.
+
+| Step | Family | The change |
+|---:|---|---|
+| 0 | `<board>.step-0-base` | None. The board is the board of `tiny-uniform`, `small-clustered` or `cells.plain`. |
+| 1 | `<board>.step-1-resize` | One box grows by a quarter. |
+| 2 | `<board>.step-2-add` | One box comes at a free place, with two edges. |
+| 3 | `<board>.step-3-remove` | One box goes, with its edges. |
+| 4 | `<board>.step-4-reorder` | Only the order of the boxes and of the edges in the file changes. |
+
+- The changes add up: each step starts at the board of the step before it. `applyChange` of `bench/screen/changes-set.ts` makes one change.
+- Each step has the fields `base`, `change` and `step`. The base is the step before it. Thus `route.stability.base.*` measures one change alone.
+- The member `k` of each family is one step of the sequence `k`. Thus a split by members keeps each sequence in one part.
+- Do not use the set for a verdict on the ink of a router. Its boards are near copies, so they are not independent.
+- The split file [`corpus/splits/changes-v1.0c9b2ccd701b54f0.json`](../corpus/splits/changes-v1.0c9b2ccd701b54f0.json) holds out the sequences 7 to 9 of each board.
 
 ### The screen set `exact-v1`
 

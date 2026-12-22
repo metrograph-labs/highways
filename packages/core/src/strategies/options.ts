@@ -99,6 +99,16 @@ export interface OptionIssue {
   readonly message: string;
 }
 
+/** The parts that the functions of the options read: a name, the defaults and the schema. Each strategy is a holder, and so is each record of `OPTION_RECORDS`. */
+export interface OptionHolder<O extends object> {
+  /** The name of the holder. The messages of `checkOptions` give it. */
+  readonly name: string;
+  /** The values of the options when the caller gives no value. */
+  readonly defaults: Readonly<Partial<O>>;
+  /** The declarations of the options. */
+  readonly schema?: OptionSchema<O>;
+}
+
 /** One setting of a sweep: a name for the rows of a table, and the options of the strategy. */
 export interface OptionSetting<O extends object> {
   /** The key and the value of each option of the setting, for example `stretch 1.5`. */
@@ -120,14 +130,19 @@ export interface SweepOptions {
 /** The number of values of a sweep on a range when the call and the declaration give no number. */
 const SWEEP_COUNT = 5;
 
-/** This function gives the declarations of a strategy as a record. A strategy without a schema gives an empty record. */
-function schemaOf(strategy: Strategy<Step, object>): Readonly<Record<string, AnyOption>> {
+/** This function gives the declarations of a holder as a record. A holder without a schema gives an empty record. */
+function schemaOf(strategy: OptionHolder<object>): Readonly<Record<string, AnyOption>> {
   return (strategy.schema ?? {}) as Readonly<Record<string, AnyOption>>;
 }
 
-/** This function gives the declared options of a strategy, in the order of its schema, with the effective default of each one. */
+/** This function gives the words that name a holder at the start of a message. */
+function titleOf(holder: OptionHolder<object>): string {
+  return `The ${"step" in holder ? "strategy" : "record"} "${holder.name}"`;
+}
+
+/** This function gives the declared options of a strategy or of an option record. It keeps the order of the schema, and gives the effective default of each option. */
 export function listOptions<S extends Step, O extends object>(
-  strategy: Strategy<S, O>,
+  strategy: Strategy<S, O> | OptionHolder<O>,
 ): { readonly key: keyof O & string; readonly declaration: AnyOption; readonly value: unknown }[] {
   const defaults = optionDefaults(strategy) as Record<string, unknown>;
   return Object.entries(schemaOf(strategy)).map(([key, declaration]) => ({ key: key as keyof O & string, declaration, value: defaults[key] }));
@@ -137,7 +152,7 @@ export function listOptions<S extends Step, O extends object>(
  * This function gives the effective default of each declared option: the value of `defaults`, else the `default` of the declaration.
  * An option without either value stays out. The strategy gives the same output with this object as with no options.
  */
-export function optionDefaults<S extends Step, O extends object>(strategy: Strategy<S, O>): Partial<O> {
+export function optionDefaults<S extends Step, O extends object>(strategy: Strategy<S, O> | OptionHolder<O>): Partial<O> {
   const out: Record<string, unknown> = {};
   const defaults = strategy.defaults as Readonly<Record<string, unknown>>;
   for (const [key, declaration] of Object.entries(schemaOf(strategy))) {
@@ -180,18 +195,18 @@ function issueOf(key: string, value: unknown, d: AnyOption): OptionIssue | undef
 }
 
 /**
- * This function examines option values against the schema of a strategy. It gives one issue for each key without a declaration.
+ * This function examines option values against the schema of a strategy or of a record of `OPTION_RECORDS`. It gives one issue for each key without a declaration.
  * It also gives one issue for each value of the wrong type, out of the range, not whole or not one of the values.
  * It changes no value.
  * A strategy without a schema gives no issue.
  */
-export function checkOptions<S extends Step, O extends object>(strategy: Strategy<S, O>, options: Partial<O>): OptionIssue[] {
+export function checkOptions<S extends Step, O extends object>(strategy: Strategy<S, O> | OptionHolder<O>, options: Partial<O>): OptionIssue[] {
   if (strategy.schema === undefined) return [];
   const schema = schemaOf(strategy);
   const out: OptionIssue[] = [];
   for (const [key, value] of Object.entries(options)) {
     const d = schema[key];
-    const issue = d ? issueOf(key, value, d) : { key, value, problem: "unknown" as const, message: `The strategy "${strategy.name}" has no option "${key}".` };
+    const issue = d ? issueOf(key, value, d) : { key, value, problem: "unknown" as const, message: `${titleOf(strategy)} has no option "${key}".` };
     if (issue) out.push(issue);
   }
   return out;
@@ -201,7 +216,7 @@ export function checkOptions<S extends Step, O extends object>(strategy: Strateg
  * This function moves each number option into the range of its declaration, for a control. An integer option gets the nearest whole number.
  * An option with a list of `values` gets the nearest value of the list. A special value stays. The function keeps each other value as it is. `checkOptions` reports the values that this function cannot correct.
  */
-export function clampOptions<S extends Step, O extends object>(strategy: Strategy<S, O>, options: Partial<O>): Partial<O> {
+export function clampOptions<S extends Step, O extends object>(strategy: Strategy<S, O> | OptionHolder<O>, options: Partial<O>): Partial<O> {
   const schema = schemaOf(strategy);
   const out: Record<string, unknown> = { ...options };
   for (const [key, value] of Object.entries(options)) {
@@ -262,7 +277,7 @@ export function sweepValues(declaration: AnyOption, options: SweepOptions = {}):
 /** This function gives the declaration of one option of a strategy. When the strategy has no such declaration, the function throws an error. */
 function declarationOf(strategy: Strategy<Step, object>, key: string): AnyOption {
   const d = schemaOf(strategy)[key];
-  if (!d) throw new Error(`The strategy "${strategy.name}" has no declaration of the option "${key}".`);
+  if (!d) throw new Error(`${titleOf(strategy)} has no declaration of the option "${key}".`);
   return d;
 }
 
@@ -318,11 +333,11 @@ function declarationIssues(key: string, d: AnyOption): string[] {
  * It also gives one message for each bad declaration, and for each value of `defaults` that does not fit its declaration.
  * A good schema gives an empty list.
  */
-export function checkSchema(strategy: Strategy<Step, object>): string[] {
+export function checkSchema(strategy: Strategy<Step, object> | OptionHolder<object>): string[] {
   const schema = schemaOf(strategy);
   const out: string[] = [];
-  for (const key of Object.keys(strategy.defaults)) if (!(key in schema)) out.push(`The strategy "${strategy.name}" has the option "${key}" in its defaults, without a declaration.`);
-  for (const [key, d] of Object.entries(schema)) out.push(...declarationIssues(key, d).map((m) => `The strategy "${strategy.name}": ${m}`));
-  out.push(...checkOptions(strategy, strategy.defaults).filter((i) => i.problem !== "unknown").map((i) => `The strategy "${strategy.name}": ${i.message}`));
+  for (const key of Object.keys(strategy.defaults)) if (!(key in schema)) out.push(`${titleOf(strategy)} has the option "${key}" in its defaults, without a declaration.`);
+  for (const [key, d] of Object.entries(schema)) out.push(...declarationIssues(key, d).map((m) => `${titleOf(strategy)}: ${m}`));
+  out.push(...checkOptions(strategy, strategy.defaults).filter((i) => i.problem !== "unknown").map((i) => `${titleOf(strategy)}: ${i.message}`));
   return out;
 }
