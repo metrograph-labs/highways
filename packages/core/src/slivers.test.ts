@@ -20,7 +20,7 @@ const ROUTERS: readonly Router[] = [
   trunksRouter({ name: "trunks", rule: "collection" }),
   sharedRouter({ name: "shared" }),
   sectionsRouter({ name: "sections" }),
-  portfolioRouter({ name: "portfolio" }),
+  { ...portfolioRouter(), name: "portfolio" },
 ];
 
 /** The routers that give shared ways, so their lanes move from the way. */
