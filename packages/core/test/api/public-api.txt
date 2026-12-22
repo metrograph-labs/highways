@@ -89,6 +89,15 @@ CANAL_SCHEMA: build/index.d.ts#CANAL_SCHEMA
 CANDIDATE_SOURCES: build/index.d.ts#CANDIDATE_SOURCES
 CAP_SWEEP: build/index.d.ts#CAP_SWEEP
 CASES: build/index.d.ts#CASES
+CELLS: build/index.d.ts#CELLS
+CELL_FAMILIES: build/index.d.ts#CELL_FAMILIES
+CELL_GROUPS: build/index.d.ts#CELL_GROUPS
+CELL_OBSTACLES: build/index.d.ts#CELL_OBSTACLES
+CELL_PORTS: build/index.d.ts#CELL_PORTS
+CELL_SHAPES: build/index.d.ts#CELL_SHAPES
+CHANGES_V1: build/index.d.ts#CHANGES_V1
+CHANGES_V1_HELD_OUT: build/index.d.ts#CHANGES_V1_HELD_OUT
+CHANGE_STEPS: build/index.d.ts#CHANGE_STEPS
 CHANNEL: build/index.d.ts#CHANNEL
 CHANNEL_REACH: build/index.d.ts#CHANNEL_REACH
 CHARGE_DEFAULTS: build/index.d.ts#CHARGE_DEFAULTS
@@ -120,6 +129,7 @@ type CandidateSource: build/index.d.ts#CandidateSource
 CappedCell: build/index.d.ts#CappedCell
 CaseBoard: build/index.d.ts#CaseBoard
 CaseSeedOptions: build/index.d.ts#CaseSeedOptions
+CellCount: build/index.d.ts#CellCount
 CellGroups: build/index.d.ts#CellGroups
 type CellStep: build/index.d.ts#CellStep
 ChargeOptions: build/index.d.ts#ChargeOptions
@@ -580,6 +590,7 @@ ROUTED_STEPS: build/index.d.ts#ROUTED_STEPS
 ROUTERS: build/index.d.ts#ROUTERS
 ROUTE_SPACE_LEFT_OUT: build/index.d.ts#ROUTE_SPACE_LEFT_OUT
 ROUTE_SPACE_MISFITS: build/index.d.ts#ROUTE_SPACE_MISFITS
+ROUTING_CELLS: build/index.d.ts#ROUTING_CELLS
 RadiusOptions: build/index.d.ts#RadiusOptions
 RecordTrace: build/index.d.ts#RecordTrace
 RectScatteredParams: build/index.d.ts#RectScatteredParams
@@ -648,6 +659,9 @@ SCREEN_V5_KEYS: build/index.d.ts#SCREEN_V5_KEYS
 SCREEN_V6: build/index.d.ts#SCREEN_V6
 SCREEN_V6_HELD_OUT: build/index.d.ts#SCREEN_V6_HELD_OUT
 SCREEN_V6_INNER: build/index.d.ts#SCREEN_V6_INNER
+SCREEN_V7: build/index.d.ts#SCREEN_V7
+SCREEN_V7_ARMS: build/index.d.ts#SCREEN_V7_ARMS
+SCREEN_V7_HELD_OUT: build/index.d.ts#SCREEN_V7_HELD_OUT
 SCREEN_WRAPS: build/index.d.ts#SCREEN_WRAPS
 SEAM_DEFAULTS: build/index.d.ts#SEAM_DEFAULTS
 SEARCH_DEFAULTS: build/index.d.ts#SEARCH_DEFAULTS
@@ -723,6 +737,7 @@ type SelectCandidate: @mark1russell7/layout-contract#SelectCandidate (external)
 type SelectLevel: @mark1russell7/layout-contract#SelectLevel (external)
 type SelectOptions: build/index.d.ts#SelectOptions
 type Selection: @mark1russell7/layout-contract#Selection (external)
+SequenceChange: build/index.d.ts#SequenceChange
 type ShapeSkeleton: build/index.d.ts#ShapeSkeleton
 type ShareCost: build/index.d.ts#ShareCost
 type ShareMerge: build/index.d.ts#ShareMerge
@@ -875,6 +890,7 @@ anchorBound: build/index.d.ts#anchorBound
 annealWays: build/index.d.ts#annealWays
 annealingRouter: build/index.d.ts#annealingRouter
 annealingStrategy: build/index.d.ts#annealingStrategy
+applyChange: build/index.d.ts#applyChange
 approvalPlan: build/index.d.ts#approvalPlan
 approvedLinks: build/index.d.ts#approvedLinks
 arcCurve: build/index.d.ts#arcCurve
@@ -938,9 +954,12 @@ candidateScore: build/index.d.ts#candidateScore
 canonicalJson: @mark1russell7/layout-contract#canonicalJson (external)
 capSettings: build/index.d.ts#capSettings
 caseSeed: build/index.d.ts#caseSeed
+cellCoverage: build/index.d.ts#cellCoverage
 cellSteps: build/index.d.ts#cellSteps
+cellsCell: build/index.d.ts#cellsCell
 center: build/index.d.ts#center
 chainClusters: build/index.d.ts#chainClusters
+changeFamilies: build/index.d.ts#changeFamilies
 changeGraph: build/index.d.ts#changeGraph
 changedDimensions: build/index.d.ts#changedDimensions
 channelOverflows: build/index.d.ts#channelOverflows
@@ -1517,6 +1536,7 @@ stableIdPlan: build/index.d.ts#stableIdPlan
 stableOrder: build/index.d.ts#stableOrder
 stableOrderStrategy: build/index.d.ts#stableOrderStrategy
 steinerPlan: build/index.d.ts#steinerPlan
+stepFamily: build/index.d.ts#stepFamily
 stepRouterStrategy: build/index.d.ts#stepRouterStrategy
 stepRouters: build/index.d.ts#stepRouters
 stepSeed: build/index.d.ts#stepSeed
@@ -2008,6 +2028,33 @@ export declare const CAP_SWEEP: readonly number[];
 ### build/index.d.ts#CASES
 export declare const CASES: readonly CaseBoard[];
 
+### build/index.d.ts#CELLS
+export declare const CELLS: HighwaysFamily;
+
+### build/index.d.ts#CELL_FAMILIES
+export declare const CELL_FAMILIES: readonly HighwaysFamily[];
+
+### build/index.d.ts#CELL_GROUPS
+export declare const CELL_GROUPS: readonly ["none", "flat", "nested"];
+
+### build/index.d.ts#CELL_OBSTACLES
+export declare const CELL_OBSTACLES: readonly ["none", "center", "scattered", "wall", "corridors", "touching", "edge"];
+
+### build/index.d.ts#CELL_PORTS
+export declare const CELL_PORTS: readonly ["free", "sides", "fixed"];
+
+### build/index.d.ts#CELL_SHAPES
+export declare const CELL_SHAPES: readonly ["rect", "polygon", "circle", "mixed"];
+
+### build/index.d.ts#CHANGES_V1
+export declare const CHANGES_V1: ScreenSet;
+
+### build/index.d.ts#CHANGES_V1_HELD_OUT
+export declare const CHANGES_V1_HELD_OUT: readonly number[];
+
+### build/index.d.ts#CHANGE_STEPS
+export declare const CHANGE_STEPS: readonly SequenceChange[];
+
 ### build/index.d.ts#CHANNEL
 export declare const CHANNEL: HighwaysFamily;
 
@@ -2120,6 +2167,14 @@ export interface CaseBoard {
 ### build/index.d.ts#CaseSeedOptions
 export interface CaseSeedOptions {
   readonly seed?: number;
+}
+
+### build/index.d.ts#CellCount
+export interface CellCount {
+  readonly dimension: keyof typeof ROUTING_CELLS;
+  readonly value: string;
+  readonly inputs: number;
+  readonly sets: readonly string[];
 }
 
 ### build/index.d.ts#CellGroups
@@ -3309,6 +3364,7 @@ export interface HighwayStrategyOptions {
 export interface HighwaysBoard {
   readonly graph: Graph;
   readonly generator: LayoutGenerator;
+  readonly obstacles?: readonly string[];
 }
 
 ### build/index.d.ts#HighwaysFamily
@@ -3668,6 +3724,7 @@ export interface LayoutCell {
   readonly groups?: "none" | "flat" | "nested";
   readonly ports?: "free" | "sides" | "fixed";
   readonly edgeKey?: "none" | "random" | "cluster";
+  readonly itemShape?: "rect" | "polygon" | "circle" | "free" | "mixed";
 }
 
 ### build/index.d.ts#LayoutChange
@@ -4716,6 +4773,9 @@ export declare const ROUTE_SPACE_LEFT_OUT: Readonly<Record<string, string>>;
 ### build/index.d.ts#ROUTE_SPACE_MISFITS
 export declare const ROUTE_SPACE_MISFITS: Readonly<Record<string, string>>;
 
+### build/index.d.ts#ROUTING_CELLS
+export declare const ROUTING_CELLS: Readonly<Record<"edgeDensity" | "edgeShape" | "groups" | "ports" | "obstacles" | "itemShape" | "count" | "sizes" | "mode", readonly string[]>>;
+
 ### build/index.d.ts#RadiusOptions
 export interface RadiusOptions {
   readonly radius: number;
@@ -5108,6 +5168,15 @@ export declare const SCREEN_V6_HELD_OUT: readonly number[];
 ### build/index.d.ts#SCREEN_V6_INNER
 export declare const SCREEN_V6_INNER: readonly number[];
 
+### build/index.d.ts#SCREEN_V7
+export declare const SCREEN_V7: ScreenSet;
+
+### build/index.d.ts#SCREEN_V7_ARMS
+export declare const SCREEN_V7_ARMS: readonly (readonly [dimension: "obstacles" | "groups" | "ports" | "itemShape", value: string])[];
+
+### build/index.d.ts#SCREEN_V7_HELD_OUT
+export declare const SCREEN_V7_HELD_OUT: readonly number[];
+
 ### build/index.d.ts#SCREEN_WRAPS
 export declare const SCREEN_WRAPS: readonly ScreenWrap[];
 
@@ -5276,6 +5345,8 @@ export interface ScreenFamily {
   readonly make: (k: number) => Graph;
   readonly generator: (k: number) => LayoutGenerator;
   readonly cell: LayoutCell;
+  readonly variant?: (k: number) => Pick<LayoutInputHead, "base" | "change" | "step">;
+  readonly obstacles?: (k: number) => readonly string[];
 }
 
 ### build/index.d.ts#ScreenOptions
@@ -5493,6 +5564,9 @@ interface SelectOptions {
   readonly lambda: number;
   readonly swaps: number;
 }
+
+### build/index.d.ts#SequenceChange
+export type SequenceChange = Exclude<LayoutChange, "packed">;
 
 ### build/index.d.ts#ShapeSkeleton
 interface ShapeSkeleton {
@@ -6451,6 +6525,9 @@ export declare function annealingRouter(options: Partial<AnnealingOptions> & {
 ### build/index.d.ts#annealingStrategy
 export declare const annealingStrategy: Strategy<"router", AnnealingOptions>;
 
+### build/index.d.ts#applyChange
+export declare function applyChange(graph: Graph, change: SequenceChange, seed: number): Graph;
+
 ### build/index.d.ts#approvalPlan
 export declare function approvalPlan(input: HighwayInput, o: Readonly<ApprovalOptions>): HighwayPlan;
 
@@ -6658,14 +6735,23 @@ export declare function capSettings(values?: readonly number[]): SectionsSetting
 ### build/index.d.ts#caseSeed
 export declare function caseSeed(base: number, k: number): number;
 
+### build/index.d.ts#cellCoverage
+export declare function cellCoverage(sets?: readonly Pick<ScreenSet, "id" | "families">[]): CellCount[];
+
 ### build/index.d.ts#cellSteps
 export declare function cellSteps(line: readonly Point[], centres: readonly Point[], step: number): CellStep[];
+
+### build/index.d.ts#cellsCell
+export declare function cellsCell(dims: Readonly<Record<string, string>>): LayoutCell;
 
 ### build/index.d.ts#center
 export declare function center(b: Box): Point;
 
 ### build/index.d.ts#chainClusters
 export declare function chainClusters(n: number, d: Float64Array, tau: number, linkage: Linkage): Int32Array;
+
+### build/index.d.ts#changeFamilies
+export declare function changeFamilies(family: ScreenFamily, set: string): ScreenFamily[];
 
 ### build/index.d.ts#changeGraph
 export declare function changeGraph(graph: Graph, seed: number, options?: {
@@ -7194,7 +7280,7 @@ export declare function globalOrderPlan(input: HighwayInput, o: Readonly<GlobalO
 export declare function goesOutAndBack(p: readonly Point[]): boolean;
 
 ### build/index.d.ts#graphInput
-export declare function graphInput(graph: Graph, head: LayoutInputHead): LayoutInput;
+export declare function graphInput(graph: Graph, head: LayoutInputHead, obstacles?: readonly string[]): LayoutInput;
 
 ### build/index.d.ts#greedyBicliques
 export declare function greedyBicliques(links: Map<string, Map<string, string[]>>, min: number): Biclique[];
@@ -8573,6 +8659,9 @@ export declare function stableOrderStrategy<O extends object>(strategy: Strategy
 
 ### build/index.d.ts#steinerPlan
 export declare function steinerPlan(input: HighwayInput, o: Readonly<SteinerOptions>): HighwayPlan;
+
+### build/index.d.ts#stepFamily
+export declare function stepFamily(family: string, step: number): string;
 
 ### build/index.d.ts#stepRouterStrategy
 export declare function stepRouterStrategy(strategy: Strategy<RoutedStep>): Strategy<"router">;

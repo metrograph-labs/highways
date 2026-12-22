@@ -178,8 +178,31 @@ The manifest of a corpus is `corpus.json`. `corpusManifest` writes it.
 | `edgeShape` (routing) | `random`, `clustered`, `hubChain`, `longRange`, `tree`, `bundled` |
 | `groups` (routing) | `none`, `flat`, `nested` |
 | `ports` (routing) | `free`, `sides`, `fixed` |
+| `itemShape` | `rect`, `polygon`, `circle`, `free`, `mixed`. A cell without it has rectangles. |
 
 No input of `screen-v1` declares groups, thus each one has `groups` set to `none`. The clusters of the positions show in `edgeShape`.
+
+#### The coverage of the cells
+
+`cellCoverage` of `bench/screen/cell-coverage.ts` counts the inputs of each value over the screen sets. A test compares this table with the function.
+
+| Dimension | Inputs of each value |
+|---|---|
+| `edgeDensity` | `sparse` 148, `medium` 984, `dense` 80 |
+| `edgeShape` | `random` 341, `clustered` 507, `hubChain` 101, `longRange` 103, `tree` 40, `bundled` 120 |
+| `groups` | `none` 1132, `flat` 10, `nested` 70 |
+| `ports` | `free` 1019, `sides` 10, `fixed` 183 |
+| `obstacles` | `none` 1152, `center` 10, `scattered` 10, `wall` 10, `corridors` 10, `touching` 10, `edge` 10 |
+| `itemShape` | `rect` 1182, `polygon` 10, `circle` 10, `mixed` 10 |
+| `count` | `1` 0, `10` 361, `100` 851, `1k` 0, `10k` 0 |
+| `sizes` | `identical` 0, `uniform` 190, `heavyTail` 0, `bimodal` 40, `extremeAspect` 40, `nearIdentical` 0 |
+| `mode` | `offline` 1092, `online` 0, `incremental` 120 |
+
+- Before [`screen-v7`](#the-screen-set-screen-v7), no input had an obstacle, a flat group, a plug with only a side, or a shape.
+- Before [`changes-v1`](#the-change-sequences-changes-v1), no input was a step of a change sequence.
+- Each value with 0 inputs is a gap that stays. The large boards of `count` are in [`SCALE.md`](research/SCALE.md), outside the screen sets.
+- Some boards have boxes of one size, but their families do not declare `sizes`. The function reads only the declared cells.
+- `online` is a mode of the packer. A router gets the full board.
 
 ### The shared generator `rect-scattered`
 
@@ -696,6 +719,45 @@ The set `screen-v6` (SCREEN-INNER) has 20 boards of `frame-rows` with inner edge
 - The router `corners` gives 30 inner routes or more on each board. A test holds this count.
 - The generator of each input is `family.frame-rows`, with the parameter `inner`.
 - The split file [`corpus/splits/screen-v6.742626a676f29f5e.json`](../corpus/splits/screen-v6.742626a676f29f5e.json) holds out the seeds 7 to 9 of each family.
+
+### The screen set `screen-v7`
+
+The set `screen-v7` has 140 boards of the family `cells`, in 14 families of 10 members. Its files are in [`corpus/screen-v7`](../corpus/screen-v7). `SCREEN_V7` of `bench/screen/set.ts` makes them.
+
+A board has 64 boxes in 8 blocks around a free block. Each block holds one cluster of the shared `edgeStep` of the contract, and the board has 96 edges.
+
+| Families | What changes against `cells.plain` |
+|---|---|
+| `cells.obstacles-<value>` | The areas of the field `obstacles`. No box and no edge changes. |
+| `cells.groups-<value>` | The key `data.group` of the boxes: the block for `flat`, and a path of two levels for `nested`. |
+| `cells.ports-<value>` | The plugs: a side for each end, or a fixed place on 20% of the boxes. |
+| `cells.itemShape-<value>` | The `shape` of each box in its rectangle. |
+
+- The member `k` of each family has the same boxes, and its edges join the same boxes. Thus each arm makes a pair with `cells.plain`.
+- The obstacles are `center` (one large area), `scattered` (12 small areas) and `wall` (one wall with one door).
+- The other obstacles are `corridors` (two pairs of parallel walls), `touching` (a stair of 4 areas) and `edge` (12 areas around the boxes).
+- The routers read only the rectangle of a box. Thus the arms of `itemShape` change the measure of the hits, not the routes.
+- `graphInput` writes the shapes, and it writes the nodes that its last argument names as `obstacles`.
+- The family `cells` is in `CELL_FAMILIES`, not in `HIGHWAYS_FAMILIES`. It is a control, not a worst case, so the records of the worst cases do not change.
+- The split file [`corpus/splits/screen-v7.cf64d8c770d48526.json`](../corpus/splits/screen-v7.cf64d8c770d48526.json) holds out the seeds 7 to 9 of each family.
+
+### The change sequences `changes-v1`
+
+The set `changes-v1` has 30 sequences of 5 boards. Its files are in [`corpus/changes-v1`](../corpus/changes-v1). `CHANGES_V1` of `bench/screen/set.ts` makes them.
+
+| Step | Family | The change |
+|---:|---|---|
+| 0 | `<board>.step-0-base` | None. The board is the board of `tiny-uniform`, `small-clustered` or `cells.plain`. |
+| 1 | `<board>.step-1-resize` | One box grows by a quarter. |
+| 2 | `<board>.step-2-add` | One box comes at a free place, with two edges. |
+| 3 | `<board>.step-3-remove` | One box goes, with its edges. |
+| 4 | `<board>.step-4-reorder` | Only the order of the boxes and of the edges in the file changes. |
+
+- The changes add up: each step starts at the board of the step before it. `applyChange` of `bench/screen/changes-set.ts` makes one change.
+- Each step has the fields `base`, `change` and `step`. The base is the step before it. Thus `route.stability.base.*` measures one change alone.
+- The member `k` of each family is one step of the sequence `k`. Thus a split by members keeps each sequence in one part.
+- Do not use the set for a verdict on the ink of a router. Its boards are near copies, so they are not independent.
+- The split file [`corpus/splits/changes-v1.0c9b2ccd701b54f0.json`](../corpus/splits/changes-v1.0c9b2ccd701b54f0.json) holds out the sequences 7 to 9 of each board.
 
 ### The screen set `exact-v1`
 

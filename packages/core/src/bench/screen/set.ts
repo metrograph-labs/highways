@@ -1,9 +1,10 @@
 import { checkDeclared, corpusHashOf, EDGE_KEY_STEP_VERSION, edgeKeyStep, SPLIT_SCHEMA, splitFileName, type ClaimBreak, type CorpusSplit, type DeclaredClaim, type EdgeKey, type FamilyBy, type FamilyCell } from "@mark1russell7/layout-contract";
-import { highwaysRegistry, type HighwaysBoard } from "../../families/index.ts";
+import { CELL_FAMILIES, CELL_GROUPS, CELL_OBSTACLES, CELL_PORTS, CELL_SHAPES, cellsCell, createFamilyRegistry, HIGHWAYS_FAMILIES, type HighwaysBoard } from "../../families/index.ts";
 import type { Graph } from "../../model.ts";
 import { makeRoom, roomLinks } from "../../room/index.ts";
+import { changeFamilies } from "./changes-set.ts";
 import { EXACT_V1, EXACT_V1_BOUNDS } from "./exact-set.ts";
-import { graphInput, type LayoutCell, type LayoutGenerator, type LayoutInput } from "./forms.ts";
+import { graphInput, type LayoutCell, type LayoutGenerator, type LayoutInput, type LayoutInputHead } from "./forms.ts";
 import { MOVES_V1 } from "./moves-set.ts";
 
 /** A family of boards of a screen set. The member `k` of the family has the seed `k`. */
@@ -19,6 +20,10 @@ export interface ScreenFamily {
   readonly generator: (k: number) => LayoutGenerator;
   /** The cell of each member in the taxonomy of the corpus. */
   readonly cell: LayoutCell;
+  /** This function gives the base, the change and the step of the member `k` of a change sequence. Without it, no member is a variant. */
+  readonly variant?: (k: number) => Pick<LayoutInputHead, "base" | "change" | "step">;
+  /** This function gives the ids of the nodes of the member `k` that the input file writes as `obstacles`. Without it, the input has no obstacles. */
+  readonly obstacles?: (k: number) => readonly string[];
 }
 
 /**
@@ -46,8 +51,8 @@ export interface ScreenSet {
   readonly heldOut?: readonly number[];
 }
 
-/** The registry of the screen sets (CORPUS-GEN). The screens and the site make each board with the same families. */
-const REGISTRY = highwaysRegistry();
+/** The registry of the screen sets (CORPUS-GEN). The screens and the site make each board with the same families. The family of the cells is only here. */
+const REGISTRY = createFamilyRegistry([...HIGHWAYS_FAMILIES, ...CELL_FAMILIES]);
 
 /**
  * This function gives a screen family of a corpus family. The member `k` has the input seed `base + 1009 * k`, the rule of `familySeed`.
@@ -60,7 +65,7 @@ function registryFamily(name: string, base: number, shows: string, seeds: number
     if (last?.k !== k) last = { k, board: dims === undefined ? REGISTRY.generate(name, caseSeed(base, k)) : REGISTRY.generate(name, caseSeed(base, k), dims) };
     return last.board;
   };
-  return { name: id, shows, seeds, cell, make: (k) => board(k).graph, generator: (k) => board(k).generator };
+  return { name: id, shows, seeds, cell, make: (k) => board(k).graph, generator: (k) => board(k).generator, obstacles: (k) => board(k).obstacles ?? [] };
 }
 
 /** The cell dimensions that each family of `screen-v1` shares. */
@@ -308,12 +313,71 @@ export const SCREEN_V6: ScreenSet = {
   heldOut: SCREEN_V6_HELD_OUT,
 };
 
+/** The dimensions of the arms of `screen-v7`, with the values away from the control. Each arm changes one dimension of the family `cells`. */
+export const SCREEN_V7_ARMS: readonly (readonly [dimension: "obstacles" | "groups" | "ports" | "itemShape", value: string])[] = Object.freeze([
+  ...CELL_OBSTACLES.slice(1).map((v) => ["obstacles", v] as const),
+  ...CELL_GROUPS.slice(1).map((v) => ["groups", v] as const),
+  ...CELL_PORTS.slice(1).map((v) => ["ports", v] as const),
+  ...CELL_SHAPES.slice(1).map((v) => ["itemShape", v] as const),
+]);
+
+/** The member seeds of each family of `screen-v7` that the split `default` holds out. */
+export const SCREEN_V7_HELD_OUT: readonly number[] = [7, 8, 9];
+
+/** The control of `screen-v7`: the family `cells` with its defaults. Its base seed is the prime after the seeds of `screen-v3`. */
+const CELLS_PLAIN = registryFamily("cells", 47, "Clusters in blocks around a free block, with no obstacle, group, plug or shape.", 10, cellsCell({}), undefined, "cells.plain");
+
+const V7_FAMILIES = [
+  CELLS_PLAIN,
+  ...SCREEN_V7_ARMS.map(([dimension, value]) => registryFamily("cells", 47, `The board of cells.plain with the cell ${dimension} at ${value}.`, 10, cellsCell({ [dimension]: value }), { [dimension]: value }, `cells.${dimension}-${value}`)),
+];
+
+/**
+ * The screen set `screen-v7` has the family `cells` at its defaults, and under each other value of `obstacles`, `groups`, `ports` and `itemShape`.
+ * It has 14 families with the 10 members 0 to 9, thus 140 boards. The sets before it have no obstacle, no flat group, no plug with only a side and no shape.
+ *
+ * The member `k` of each family has the same boxes at the same places, and its edges join the same boxes. Thus each arm makes a pair with `cells.plain`.
+ *
+ * The manifest declares 10 inputs for each family. The split `default` holds out the members 7 to 9 of each family.
+ * This set does not change. The tests compare it with the files in `corpus/screen-v7`.
+ */
+export const SCREEN_V7: ScreenSet = {
+  id: "screen-v7",
+  families: V7_FAMILIES,
+  claims: { declared: { minCount: 10, thin: [], counts: Object.fromEntries(V7_FAMILIES.map((f) => [f.name, f.seeds])), familyBy: SCREEN_FAMILY_BY, familyMin: 10 } },
+  heldOut: SCREEN_V7_HELD_OUT,
+};
+
+/** The member seeds of each family of `changes-v1` that the split `default` holds out. A member is one sequence, so a sequence stays in one part. */
+export const CHANGES_V1_HELD_OUT: readonly number[] = [7, 8, 9];
+
+const CHANGES_V1_FAMILIES = [V3_FAMILIES.find((f) => f.name === "tiny-uniform")!, V3_FAMILIES.find((f) => f.name === "small-clustered")!, CELLS_PLAIN].flatMap((f) => changeFamilies(f, "changes-v1"));
+
+/**
+ * The set `changes-v1` has 30 change sequences: 10 on `tiny-uniform`, 10 on `small-clustered` and 10 on `cells.plain`.
+ * Each sequence has 5 boards: the start, then one box grows, one box comes, one box goes, and the order of the file changes. Thus the set has 150 boards.
+ * Each family is one step of the sequences of one board, for example `small-clustered.step-2-add`.
+ *
+ * Each step names the step before it in `base`. Thus the screen gives `route.stability.base.*` for each change.
+ * Use the set for the stability of a router under changes. Do not use it for a verdict on the ink, because its boards are near copies.
+ *
+ * The manifest declares 10 inputs for each family. The split `default` holds out the sequences 7 to 9 of each board.
+ * This set does not change. The tests compare it with the files in `corpus/changes-v1`.
+ */
+export const CHANGES_V1: ScreenSet = {
+  id: "changes-v1",
+  families: CHANGES_V1_FAMILIES,
+  claims: { declared: { minCount: 10, thin: [], counts: Object.fromEntries(CHANGES_V1_FAMILIES.map((f) => [f.name, f.seeds])), familyBy: SCREEN_FAMILY_BY, familyMin: 10 } },
+  heldOut: CHANGES_V1_HELD_OUT,
+};
+
 /**
  * The screen sets by id. `screen-v1`, its larger version `screen-v2` (CORPUS-SEEDS) and `screen-v3` with 15 families (CORPUS-FAMILIES) have the boards of the screen.
  * `screen-v4` has the boards of `screen-v2` after `makeRoom` (PASS-GRID).
  * `screen-v5` has the boards of `screen-v3` under each value of the key of the edges (COLLECTION-KEY).
  *
  * `screen-v6` has boards of `frame-rows` with inner edges (SCREEN-INNER).
+ * `screen-v7` has one board under each value of the cells of obstacles, groups, ports and shapes. `changes-v1` has change sequences.
  * `exact-v1` has small boards with a known optimum (MEAS2). `exact-v1-bounds` has larger boards with bounds (EXACT-BOUNDS).
  * `moves-v1` has one small board for each reason of REBUILD-SILENT.
  */
@@ -324,6 +388,8 @@ export const SCREEN_SETS: Readonly<Record<string, ScreenSet>> = {
   [SCREEN_V4.id]: SCREEN_V4,
   [SCREEN_V5.id]: SCREEN_V5,
   [SCREEN_V6.id]: SCREEN_V6,
+  [SCREEN_V7.id]: SCREEN_V7,
+  [CHANGES_V1.id]: CHANGES_V1,
   [EXACT_V1.id]: EXACT_V1,
   [EXACT_V1_BOUNDS.id]: EXACT_V1_BOUNDS,
   [MOVES_V1.id]: MOVES_V1,
@@ -337,7 +403,9 @@ export function inputId(set: string, family: string, seed: number): string {
 /** This function gives the input files of a screen set, in the order of its families and seeds. Each file has its hash. */
 export function screenInputs(set: ScreenSet = SCREEN_V1): LayoutInput[] {
   return set.families.flatMap((f) =>
-    Array.from({ length: f.seeds }, (_, k) => graphInput(f.make(k), { id: inputId(set.id, f.name, k), set: set.id, family: f.name, seed: k, generator: f.generator(k), cell: f.cell })),
+    Array.from({ length: f.seeds }, (_, k) =>
+      graphInput(f.make(k), { id: inputId(set.id, f.name, k), set: set.id, family: f.name, seed: k, ...f.variant?.(k), generator: f.generator(k), cell: f.cell }, f.obstacles?.(k)),
+    ),
   );
 }
 

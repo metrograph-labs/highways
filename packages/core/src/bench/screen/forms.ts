@@ -98,6 +98,8 @@ export interface LayoutCell {
   readonly ports?: "free" | "sides" | "fixed";
   /** The key of each edge in `data.collection`, as the dimension `edgeKey` of the contract gives it. */
   readonly edgeKey?: "none" | "random" | "cluster";
+  /** The shape kinds of the boxes: one kind, or `mixed` for more kinds. Without it, each box is a `rect`. */
+  readonly itemShape?: "rect" | "polygon" | "circle" | "free" | "mixed";
 }
 
 /** The outer rectangle of a packing. The router ignores it. */
@@ -261,9 +263,13 @@ function portToModel(p: LayoutPort): Port {
 /**
  * This function writes a graph as an input file of the form `layout-input/1`, with its hash.
  * A fixed plug gets `x`, `y` and the side that holds it. A plug with `along` keeps its `side` and `along`. `inputGraph` reads the file back.
+ *
+ * `obstacles` names the nodes that go into the field `obstacles`, with their shape or their box as the region. Without it, each node is a box.
+ * `inputGraph` puts the obstacles after the boxes. Thus a graph with its obstacles last comes back in the same order.
  */
-export function graphInput(graph: Graph, head: LayoutInputHead): LayoutInput {
-  const boxes = graph.nodes.map(
+export function graphInput(graph: Graph, head: LayoutInputHead, obstacles: readonly string[] = []): LayoutInput {
+  const blocked = new Set(obstacles);
+  const boxes = graph.nodes.filter((n) => !blocked.has(n.id)).map(
     (n): LayoutBox => ({
       id: n.id,
       w: num(n.box.w),
@@ -272,9 +278,15 @@ export function graphInput(graph: Graph, head: LayoutInputHead): LayoutInput {
       y: num(n.box.y),
       ...(n.parent !== undefined ? { parent: n.parent } : {}),
       ...(n.ports ? { ports: n.ports.map((p) => portToFile(p, n)) } : {}),
+      ...(n.shape !== undefined ? { shape: n.shape } : {}),
       ...(n.data ? { data: n.data } : {}),
     }),
   );
+  const areas = graph.nodes.filter((n) => blocked.has(n.id)).map((n): LayoutObstacle => {
+    const x = num(n.box.x);
+    const y = num(n.box.y);
+    return { id: n.id, region: n.shape !== undefined ? shiftRegion(n.shape, x, y) : { kind: "rect", x, y, w: num(n.box.w), h: num(n.box.h) } };
+  });
   const edges = graph.edges.map(
     (e): LayoutEdge => ({
       id: e.id,
@@ -297,6 +309,7 @@ export function graphInput(graph: Graph, head: LayoutInputHead): LayoutInput {
     source: head.source ?? "made-up",
     generator: head.generator ?? null,
     ...(head.cell !== undefined ? { cell: head.cell } : {}),
+    ...(areas.length > 0 ? { obstacles: areas } : {}),
     boxes,
     edges,
   };

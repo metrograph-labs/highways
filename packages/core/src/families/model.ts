@@ -11,6 +11,8 @@ export interface HighwaysBoard {
   readonly graph: Graph;
   /** The generator of the board: its name, its version, its parameters and its input seed. */
   readonly generator: LayoutGenerator;
+  /** The ids of the nodes that are obstacles: nodes with no edge, after the boxes. The input file writes them as `obstacles`, not as boxes. */
+  readonly obstacles?: readonly string[];
 }
 
 /** A corpus family of highways: a family of the shared registry whose output is a `HighwaysBoard`. */
