@@ -104,17 +104,23 @@ export function curveCards(value: unknown): string[] {
   return [...values].filter(([, byOption]) => [...byOption.values()].some((s) => s.size >= 2)).map(([card]) => card);
 }
 
+/** The type of a function that gives the cards of one sweep record, as `curveCards` does. */
+export type CardsOf = (record: unknown) => readonly string[];
+
 /**
  * This function counts the strategy cards with a response curve in the committed sweep records.
  * A card in two records counts once.
+ *
+ * @param files - The sweep records.
+ * @param cardsOf - The cards of one record. The check of a large record is slow, so a caller with more than one question gives a function that keeps the cards.
  */
-export function cardsWithCurves(files: readonly SweepFile[]): number {
-  return new Set(files.flatMap((f) => curveCards(f.record))).size;
+export function cardsWithCurves(files: readonly SweepFile[], cardsOf: CardsOf = curveCards): number {
+  return new Set(files.flatMap((f) => cardsOf(f.record))).size;
 }
 
-/** This function gives the cards of a list that no committed sweep record gives a curve. */
-export function cardsWithoutCurve(files: readonly SweepFile[], strategies: readonly string[]): string[] {
-  const cards = new Set(files.flatMap((f) => curveCards(f.record)));
+/** This function gives the cards of a list that no committed sweep record gives a curve. `cardsOf` is as in `cardsWithCurves`. */
+export function cardsWithoutCurve(files: readonly SweepFile[], strategies: readonly string[], cardsOf: CardsOf = curveCards): string[] {
+  const cards = new Set(files.flatMap((f) => cardsOf(f.record)));
   return strategies.filter((s) => !cards.has(s));
 }
 
@@ -126,9 +132,9 @@ export function percentDown(done: number, total: number): number {
   return total === 0 ? 0 : Math.floor((1000 * done) / total) / 10;
 }
 
-/** This function gives the share of the cards of a list with a curve, in percent, to one decimal. It rounds down. */
-export function cardShare(files: readonly SweepFile[], strategies: readonly string[]): number {
-  return percentDown(strategies.length - cardsWithoutCurve(files, strategies).length, strategies.length);
+/** This function gives the share of the cards of a list with a curve, in percent, to one decimal. It rounds down. `cardsOf` is as in `cardsWithCurves`. */
+export function cardShare(files: readonly SweepFile[], strategies: readonly string[], cardsOf: CardsOf = curveCards): number {
+  return percentDown(strategies.length - cardsWithoutCurve(files, strategies, cardsOf).length, strategies.length);
 }
 
 /** This function gives the time of the latest date of a list, or `undefined` for a list with no date. */
@@ -226,6 +232,11 @@ export function siteKpiInput(meta: BenchMeta, core: string, hasPage: (file: stri
   const lag = resultsLag(reads, core);
   // The lag has the date of the oldest read that gives it.
   const lagAt = resultsLagAt(reads, [meta.date, ...(facts.verdictReadDates ?? [])], core);
+  // Four values read the cards, so the check of each record runs one time.
+  const sweeps = facts.sweeps ?? [];
+  const cards = new Map(sweeps.map((f) => [f.record, curveCards(f.record)]));
+  const cardsOf: CardsOf = (record) => cards.get(record) ?? [];
+  const curvesAt = dated(latestAt(sweeps.filter((f) => cardsOf(f.record).length > 0).map((f) => f.date)));
   return {
     project: KPI_PROJECT,
     at: `${meta.date}T00:00:00Z`,
@@ -238,18 +249,18 @@ export function siteKpiInput(meta: BenchMeta, core: string, hasPage: (file: stri
       ...Object.entries(KPI_PAGES).map(([id, file]) => ({ id, value: hasPage(file) ? 1 : 0, ...dated(latestAt([facts.commitDate])) })),
       {
         id: "cards-with-curves",
-        value: cardsWithCurves(facts.sweeps ?? []),
+        value: cardsWithCurves(sweeps, cardsOf),
         unit: "cards",
         notCounted: CARDS_NOT_COUNTED,
-        ...dated(latestAt((facts.sweeps ?? []).filter((f) => curveCards(f.record).length > 0).map((f) => f.date))),
+        ...curvesAt,
       },
       // The share has the built-in strategies with a number option as its base, so a new strategy without a card lowers it (CARDS-SHARE).
       {
         id: "cards-curve-share",
-        value: cardShare(facts.sweeps ?? [], facts.cardStrategies ?? []),
+        value: cardShare(sweeps, facts.cardStrategies ?? [], cardsOf),
         unit: "%",
         notCounted: CARDS_SHARE_NOT_COUNTED,
-        ...dated(latestAt((facts.sweeps ?? []).filter((f) => curveCards(f.record).length > 0).map((f) => f.date))),
+        ...curvesAt,
       },
       // The layout space measures count the registry and the committed records of the build, so they have the time of its commit.
       ...(facts.space === undefined ? [] : spaceMeasures(facts.space, latestAt([facts.commitDate]))),

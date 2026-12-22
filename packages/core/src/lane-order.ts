@@ -50,18 +50,22 @@ export function findRun(p: readonly Point[], part: readonly Point[], from: numbe
   return -1;
 }
 
+/** This function gives a new list with the points of a route in reverse. */
+export const reversePoints = (route: Route): readonly Point[] => [...route.points].reverse();
+
 /**
  * This function places the routes on the run `run`. A route holds the points of the run in a row, in either direction.
  * The list `lost` holds the edges of the routes that do not hold the run, in the order of `routes`.
+ * `reverse` gives the points of a route in reverse. A caller with many runs on the same routes gives one that keeps each list, because a new list for each run is much garbage.
  */
-export function placeRoutes(run: readonly Point[], routes: readonly Route[]): { readonly placed: PlacedRoute[]; readonly lost: string[] } {
+export function placeRoutes(run: readonly Point[], routes: readonly Route[], reverse: (route: Route) => readonly Point[] = reversePoints): { readonly placed: PlacedRoute[]; readonly lost: string[] } {
   const placed: PlacedRoute[] = [];
   const lost: string[] = [];
   for (const r of routes) {
     let at = findRun(r.points, run, 0);
     if (at >= 0) placed.push({ edge: r.edge, p: r.points, s: at, e: at + run.length - 1, reversed: false, route: r });
     else {
-      const p = [...r.points].reverse();
+      const p = reverse(r);
       at = findRun(p, run, 0);
       if (at >= 0) placed.push({ edge: r.edge, p, s: at, e: at + run.length - 1, reversed: true, route: r });
       else lost.push(r.edge);
@@ -314,6 +318,12 @@ export function orderPlaced(placed: readonly PlacedRoute[], order: "run" | "bund
   const start = order === "run" ? placed : [...placed].sort(byEdge);
   if (observer !== undefined || !tails?.pays(start.length)) return orderRun(start, order === "run" ? byRun : byBundle);
   return mergeSort(start.map((_, i) => i), laneRelation(start, order, tails)).map((i) => start[i]!);
+}
+
+/** This function is `orderLanes` of `segments.ts`, with the parameter `reverse` of `placeRoutes`. */
+export function orderRoutes(run: readonly Point[], routes: readonly Route[], order: "run" | "bundle", reverse?: (route: Route) => readonly Point[]): string[] {
+  const { placed, lost } = placeRoutes(run, routes, reverse);
+  return [...orderPlaced(placed, order).map((x) => x.edge), ...lost.sort()];
 }
 
 /**

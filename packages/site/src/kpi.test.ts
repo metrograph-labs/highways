@@ -159,6 +159,19 @@ describe("cardsWithCurves", () => {
     expect(input?.measures.find((x) => x.id === "cards-with-curves")).toMatchObject({ value: 2, at: "2026-11-12T00:00:00Z" });
   });
 
+  it("checks each sweep record one time, because the check of the committed records takes seconds on a slow runner", () => {
+    const { record } = file({ alpha: 2, beta: 1, gamma: 1 });
+    let reads = 0;
+    const counted = { ...(record as object) };
+    Object.defineProperty(counted, "points", { enumerable: true, get: () => (reads++, (record as ResponseData).points) });
+    expect(cardsWithCurves([{ record: counted }])).toBe(1);
+    const once = reads;
+    expect(once).toBeGreaterThan(0);
+    reads = 0;
+    siteKpiInput({ date: "2026-11-05" }, "0.15.0", () => false, { ...FACTS, sweeps: [{ record: counted }], cardStrategies: ["router/alpha"] });
+    expect(reads).toBe(once);
+  });
+
   it("gives the share of the cards of the list with a curve, and reads no card off the list (CARDS-SHARE)", () => {
     const sweeps = [file({ alpha: 2, beta: 4, gamma: 1, omega: 2 })];
     const list = ["router/alpha", "router/beta", "router/gamma"];
