@@ -666,8 +666,8 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 
 ### Operators by key
 
-Nine strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
-They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has their first numbers.
+These 22 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has the first numbers of nine of them.
 
 - `plugs/golden` puts the plugs of a side on the places of the golden ratio. A new edge moves no old plug.
 - `plugs/spill` moves the plugs of a full side to the next side.
@@ -678,6 +678,19 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `levels/frontier` opens the most useful groups of each level, up to a budget of items.
 - `room/fill` gives the free growth to the lowest gaps first.
 - `room/remodel` grows the gaps with a high load and shrinks the gaps with a low load, inside a fixed area.
+- `plugs/diagonal` also puts plugs on the four corners of a box, for the edges near 45 degrees.
+- `group/vote` joins the neighbours that most of the other grouping rules join.
+- `group/corridors` joins the neighbours whose edges use the same parts of the board.
+- `levels/simplify` removes the small steps of the links of the far levels.
+- `levels/medoid` gives a link of a far level the most central route of its edges.
+- `room/rudy` spreads the wire of each link over its box, so it needs no route.
+- `room/desire` opens the gaps on the straight lines of the edges with a long detour.
+- `room/sandpile` moves the lanes of a full gap to the gaps next to it.
+- `room/prices` opens the gaps with the largest share of lanes that do not fit, until the area is spent.
+- `curve/schematic` draws a route with few directions and few legs.
+- `curve/pegs` pulls a rubber band around round pegs at the box corners.
+- `curve/rod` bends the route as an elastic rod does.
+- `curve/pick` tries four curves for each route and keeps the best one.
 
 ```ts
 import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";

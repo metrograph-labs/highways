@@ -9,3 +9,5 @@ export { FOAM_DEFAULTS, foamGroups, type FoamOptions } from "./foam/index.ts";
 export { rowGroups, LINE_GROUP_DEFAULTS, lineGroups, type LineGroupOptions } from "./lines/index.ts";
 export { SORTING_DEFAULTS, sortingGroups, type SortingOptions } from "./sorting/index.ts";
 export { depositPeaks, growDeposit, TERMITE_DEFAULTS, termiteGroups, termitePeaks, type TermiteOptions, type TermitePeak } from "./termites/index.ts";
+export { VOTE_DEFAULTS, voteGroups, type VoteOptions } from "./vote/index.ts";
+export { CORRIDOR_GROUP_DEFAULTS, corridorGroups, type CorridorGroupOptions } from "./corridors/index.ts";

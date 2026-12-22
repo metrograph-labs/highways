@@ -23,6 +23,10 @@ export { HOBBY_DEFAULTS, hobbyCurve, hobbyVelocity, type HobbyOptions, type Hobb
 export { BSPLINE_DEFAULTS, bsplineCurve, type BsplineOptions, type BsplineStrategyOptions } from "./bspline/index.ts";
 export { BIARC_DEFAULTS, biarc, biarcCurve, type BiarcJoint, type BiarcOptions, type BiarcStrategyOptions } from "./biarc/index.ts";
 export { SUPERELLIPSE_DEFAULTS, superellipseCorner, superellipseCurve, type SuperellipseOptions, type SuperellipseStrategyOptions } from "./superellipse/index.ts";
+export { SCHEMATIC_DEFAULTS, SCHEMATIC_DIRECTIONS, schematicCurve, schematicPath, type SchematicDirections, type SchematicOptions, type SchematicStrategyOptions } from "./schematic/index.ts";
+export { bandAround, PEGS_DEFAULTS, pegsCurve, type Peg, type PegsOptions, type PegsStrategyOptions } from "./pegs/index.ts";
+export { bendRod, ROD_DEFAULTS, rodCurve, type RodOptions, type RodStrategyOptions } from "./rod/index.ts";
+export { PICK_DEFAULTS, PICK_TYPES, pickCurve, pickCurveType, type CurvePickOptions, type PickStrategyOptions, type PickType } from "./pick/index.ts";
 export { ELASTIC_DEFAULTS, elasticCurve, relaxBand, type ElasticOptions, type ElasticStrategyOptions } from "./elastic/index.ts";
 
 /** The options of `curveOf`. Each type reads only the options that it uses. */

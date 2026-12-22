@@ -14,6 +14,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync, realpathSync } fr
 import { fileURLToPath } from "node:url";
 import { STEPS } from "../src/strategies/model.ts";
 import { FAMILIES, knownMeasures, loadIdeas, loadMeas3, measureIdsIn, type Idea } from "./ideas.ts";
+import { UNSCREENED_STRATEGIES } from "../src/strategies/opt-in.ts";
 import { builders, strategyIdeas, type StrategyIdeas } from "./strategy-ideas.ts";
 
 /** The version of the formula. A change of the formula changes this text. */
@@ -427,7 +428,8 @@ export function readQueue(date: string, commit: string): Queue {
     snapshots: snaps.map((s) => s.snapshot),
     optIn: optIn.map((s) => s.snapshot),
     taken: loadTaken(),
-    strategies: strategyIdeas(),
+    // An idea with an operator that waits for its screen is built too, so no worker builds it a second time.
+    strategies: [...strategyIdeas(), ...strategyIdeas(UNSCREENED_STRATEGIES)],
     measures: knownMeasures(loadMeas3()).screen,
     steps: STEPS,
     enablers: ENABLERS,

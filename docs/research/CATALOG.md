@@ -2126,10 +2126,34 @@ The module `scripts/screens/catalog-operators.ts` starts the screen. Each value 
 
 No operator gets a verdict here. The sums come from one set of 14 boards, and no gain test ran. The idea records hold the stage `screened`.
 
+## Thirteen more operators from the catalog
+
+These ideas had a full rule in their records, and no code. The steps with the largest gaps came first: `room`, `curve`, `group`, `plugs` and `levels`.
+Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule. Its idea keeps the stage `cataloged` until the first screen in CI.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| EDA-018 | `room/rudy` | The wire of each link spreads evenly over the box of the link, and a gap needs the lanes of its peak or its mean | The demand of a gap is the peak or the mean along the gap, not an integral on a grid |
+| NAT-006 | `room/desire` | The straight lines of the edges with a long detour open the gaps that they cross, inside an area budget | None |
+| RULE-033 | `room/sandpile` | A place with more lanes than its limit topples, and its lanes go to the two places next to it | A place has two neighbours, the gaps next to it on its axis, not four |
+| EDA-051 | `room/prices` | The price of a gap is the share of its lanes that do not fit. The highest prices open first | The prices come from a new count of the lanes in each round, not from the router |
+| EDA-027 | `curve/schematic` | A dynamic program gives a path with few legs in 4, 6 or 8 directions | It sees one route at a time, so it does not keep the sides of the other routes |
+| EDA-024 | `curve/pegs` | A band goes tight around round pegs at the box corners, with arcs and tangents | The curve sees one route, so the lanes of a bundle have no concentric arcs |
+| RULE-007 | `curve/rod` | The bending energy of an elastic rod goes down, and a projection keeps the clearance | The energy is the sum of the squared second differences, with no term for the stretch |
+| WILD-044 | `curve/pick` | Each route tries four curves, and a score of three measures picks one | The score has C3, the variation of the curvature and C8. Each curve type keeps out of the boxes itself (C7) |
+| WILD-009 | `group/vote` | Four grouping rules vote on each pair of neighbours, and the pairs with the most votes merge first | The voters are four fixed rules, and each one has a weight |
+| WILD-007 | `group/corridors` | Two nodes are similar when their edges use the same cells of the board | The ways come from `levelLinks`, not from a full routing |
+| WILD-006 | `plugs/diagonal` | The edges near 45 degrees leave from a corner of the box | The plug sits on the corner, with no inset |
+| EDA-037 | `levels/simplify` | The links of the far levels lose the points below a tolerance that doubles with each level | Only the links of the levels lose points. The routes do not change |
+| WILD-012 | `levels/medoid` | A link takes the route with the least sum of the Fréchet distances to the other routes of its edges | It has no option for the route with the most shared length |
+
+The module `scripts/screens/catalog-operators.ts` holds the 13 predictions. They are from before the first run. The workflow `Screen` runs it for each step.
+
 ### The ideas with no operator yet
 
 - WILD-019 (squeeze) is the room strategy `routes` with a spacing at the floor. A new part needs a field for the lane spacing on `Gap`.
-- WILD-009 (vote), WILD-003 (auction) and NAT-006 (desire) have a full rule in their records, and no code.
+- EDA-039, WILD-020 and WILD-021 give moves of the boxes, and the step `room` gives widths of gaps only.
+- WILD-041 and WILD-043 need a change of the ribbons in `highwayCurves`. WILD-010 needs the groups of the drawing before it.
 - The other records with the stage `cataloged` wait. `pnpm ideas` gives their count.
 
 ## Variants through the distinctness gate
