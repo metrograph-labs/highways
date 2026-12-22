@@ -6,11 +6,11 @@ import { checkOptions } from "../../strategies/options.ts";
 import { ADAM_DEFAULTS, adamStrategy } from "../adam/index.ts";
 import { sharedRouter } from "../shared.ts";
 import { byCollection } from "../trunks.ts";
-import { ADAM_RULES, checkRules, compileRules, ELASTIC_RULES, REPULSION_RULES, RULES_DEFAULTS, RULES_SCHEMA, rulesRouter, rulesStrategy, type RuleSet } from "./index.ts";
+import { checkRules, compileRules, ELASTIC_RULES, RULE_PRESETS, RULES_DEFAULTS, RULES_SCHEMA, rulesRouter, rulesStrategy, type RuleSet } from "./index.ts";
 
 describe("the rule language (RULE-036)", () => {
   it("takes each rule file of the package", () => {
-    for (const set of [ADAM_RULES, ELASTIC_RULES, REPULSION_RULES]) {
+    for (const set of Object.values(RULE_PRESETS)) {
       expect(checkRules(set)).toEqual([]);
       expect(compileRules(set)).toHaveLength(set.rules.length);
     }

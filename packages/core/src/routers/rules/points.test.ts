@@ -26,7 +26,9 @@ function contextOf(routes: readonly (readonly Point[])[]): TermContext {
     random: () => 0,
     all: [],
     pointOf: (route, k) => routes[route]![k]!,
+    countOf: (route) => routes[route]!.length,
     nearOf: (route): readonly LegRef[] => (route === 0 ? [{ route: 1, k: 0 }] : []),
+    imageOf: () => [],
   };
 }
 
