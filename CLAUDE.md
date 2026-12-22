@@ -33,6 +33,7 @@ Write all prose of this repository in the style of ASD-STE100 Simplified Technic
 ## Scope
 
 - This repository is public. Do not name the private apps that use it, in code, prose or commit messages.
+- The CI looks for private names in each change. The names are in the secret `CONVENTIONS_PRIVATE_NAMES`, not in a file.
 - The core knows no renderer. It takes boxes and edges, and it gives polylines and zoom levels.
 - Each strategy of a step has its own folder, its tests and a row in the benchmark.
 - `pnpm --filter @mark1russell7/highways bench` races the routers. Start the large fixtures only in CI, with the workflow `Bench`.

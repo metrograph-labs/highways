@@ -10,8 +10,9 @@
   "scripts": {
     "package": "template package",
     "template": "template repo",
-    "test": "pnpm -r run test && pnpm run test:ai-review && pnpm run test:math",
+    "test": "pnpm -r run test && pnpm run test:ai-review && pnpm run test:gates && pnpm run test:math",
     "test:math": "node scripts/check-math.ts",
+    "test:gates": "node --test \"scripts/gates/*.test.ts\"",
     "test:ai-review": "node --test \"scripts/ai-review/*.test.ts\"",
     "typecheck": "pnpm -r run typecheck && pnpm run typecheck:scripts",
     "typecheck:scripts": "tsc -p tsconfig.scripts.json",
