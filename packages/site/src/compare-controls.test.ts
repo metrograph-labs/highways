@@ -12,6 +12,12 @@ const BOARDS = COMPARE_BOARDS.map((b) => b.id);
  */
 const NO_EFFECT: Readonly<Record<string, string>> = {
   "quadtree.collapse": "No cell of these boards shrinks two times without a split.",
+  "termites.collapse": "No cell of these boards shrinks two times without a split.",
+  "termites.radius": "The option moves only the hubs of the sections. The panel of the step `group` draws the cells of the sections, and no hub.",
+  "termites.steps": "The option moves only the hubs of the sections. The panel of the step `group` draws the cells of the sections, and no hub.",
+  "termites.decay": "The option moves only the hubs of the sections. The panel of the step `group` draws the cells of the sections, and no hub.",
+  "termites.cell": "The option moves only the hubs of the sections. The panel of the step `group` draws the cells of the sections, and no hub.",
+  "keys.nest": "The keys of these boards have no `/`, so each key is one group with and without `nest`.",
   "sections.collapse": "No cell of these boards shrinks two times without a split.",
   "sections-tree.collapse": "No cell of these boards shrinks two times without a split.",
   "sections.tightMargin": "Only a level link whose plugs at the middle of a side find no way uses the second corner graph. No link of these boards does.",
@@ -20,6 +26,10 @@ const NO_EFFECT: Readonly<Record<string, string>> = {
   "portfolio.hashes": "The option changes only the output hashes of the trace of the router. The page reads the routes.",
   "tight.penalty": "The slack of a way orders the ways. On these boards, no value of `penalty` changes a route.",
   "hobby.curl": "Each route of these boards has a normal at each end. The curl acts only at an end without a normal.",
+  "adam.crossingCount": "The two counts send the same boards back to `shared`, so no route of these boards changes.",
+  "rules.crossingCount": "The two counts send the same boards back to `shared`, so no route of these boards changes.",
+  "rules.samples": "The default rule file `elastic` has no term that reads a sample of other legs.",
+  "rules.seed": "The seed draws only the samples, and the default rule file `elastic` has no term that reads them.",
   "canals.steps": "The updates of `canals` stop when the ways do not change for 3 updates. On these boards, they stop before the lowest limit of 30.",
   "levels.collapse": "No cell of these boards shrinks two times without a split.",
   "routes.lanes": "Each pair of boxes of these boards has one edge or none. So a link takes one lane with `link` and with `count`.",

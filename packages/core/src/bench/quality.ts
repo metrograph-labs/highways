@@ -76,6 +76,12 @@ function paintedSegments(routes: readonly { readonly points: readonly Point[] }[
   return { segs, owners };
 }
 
+/** This function gives the crossings of the drawn segments of routes. It is the count of `measureQuality`, with no other measure. */
+export function drawnCrossings(routes: readonly (readonly Point[])[]): number {
+  const drawn = routes.map((points) => ({ points }));
+  return readCrossings(paintedSegments(drawn).segs, { routes: drawn }).crossings;
+}
+
 /** This function measures the quality of a result. `options` selects the method of the count of the crossings above 20 000 segments. */
 export function measureQuality(graph: Graph, result: Result, options: CountCrossingsOptions = {}): Quality {
   const byId = nodeIndex(graph);

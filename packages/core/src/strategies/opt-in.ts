@@ -1,7 +1,7 @@
 import { sharedWaysAll } from "../highways/shared-ways-all/index.ts";
 import { sharedStretchStrategy } from "../lane-orders/stretch/router.ts";
 import { portfolioStrategy } from "../portfolio/router.ts";
-import { adamStrategy, angleCrossStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ripUpStrategy, springsStrategy, tightStrategy } from "../routers/index.ts";
+import { adamStrategy, angleCrossStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ripUpStrategy, rulesStrategy, springsStrategy, tightStrategy } from "../routers/index.ts";
 import { imageStrategy } from "../routers/image/index.ts";
 import { oneTrunkStrategy } from "../routers/one-trunk/index.ts";
 import { borderWalkStrategy } from "../routers/border-walk/index.ts";
@@ -24,6 +24,7 @@ export const OPT_IN_STRATEGIES: readonly AnyStrategy[] = [
   portfolioStrategy,
   repelStrategy,
   rerouteStrategy,
+  rulesStrategy,
   sharedStretchStrategy,
   springsStrategy,
   tightStrategy,

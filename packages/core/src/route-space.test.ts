@@ -13,7 +13,7 @@ import type { Graph, Result } from "./model.ts";
 import { PORTFOLIO_CAPS, PORTFOLIO_RULES } from "./portfolio/bands.ts";
 import { portfolioStrategy, routePortfolio } from "./portfolio/router.ts";
 import { ROUTE_SPACE_LEFT_OUT, ROUTE_SPACE_MISFITS, routeConfig, routeSpace } from "./route-space.ts";
-import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ROUTERS, springsStrategy, tightStrategy } from "./routers/index.ts";
+import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ROUTERS, rulesStrategy, springsStrategy, tightStrategy } from "./routers/index.ts";
 import { seamsStrategy } from "./routers/seams/index.ts";
 import { laneRoutes, runKey, segmentsOf } from "./segments.ts";
 import { highwayStrategies } from "./strategies/builtins.ts";
@@ -29,7 +29,7 @@ const TABLE: ReadonlyMap<string, (graph: Graph) => Result> = new Map([
   ...Object.values(highwayStrategies).map((s) => [s.name, (g: Graph) => asRouter(highwayRouterStrategy(s as Strategy<"highway", object>)).route(g)] as const),
   [sharedStretchStrategy.name, (g: Graph) => asRouter(sharedStretchStrategy).route(g)] as const,
   [portfolioStrategy.name, (g: Graph) => asRouter(portfolioStrategy).route(g)] as const,
-  ...[adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, springsStrategy, tightStrategy, seamsStrategy].map(
+  ...[adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, rulesStrategy, springsStrategy, tightStrategy, seamsStrategy].map(
     (s) => [s.name, (g: Graph) => asRouter(s as Strategy<"router", object>).route(g)] as const,
   ),
   [sharedWaysAll.name, (g: Graph) => asRouter(highwayRouterStrategy(sharedWaysAll)).route(g)] as const,

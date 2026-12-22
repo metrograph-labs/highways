@@ -31,7 +31,7 @@ import { CANDIDATE_SOURCES } from "./highways/select/index.ts";
 import type { Graph, Result, Router } from "./model.ts";
 import { MEMBER_FORMS, type MemberForm } from "./portfolio/members.ts";
 import { portfolioStrategy } from "./portfolio/router.ts";
-import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, springsStrategy, tightStrategy } from "./routers/index.ts";
+import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, rulesStrategy, springsStrategy, tightStrategy } from "./routers/index.ts";
 import { seamsStrategy } from "./routers/seams/index.ts";
 import { byCollection } from "./routers/trunks.ts";
 import { groupStrategies, highwayStrategies, levelStrategies, plugStrategies, routerStrategies } from "./strategies/builtins.ts";
@@ -230,7 +230,7 @@ function readsOf(s: Strategy<Step, object>): Set<string> {
 const left: string[] = [];
 
 /** The opt-in routers with their own point: each router of `OPT_IN_STRATEGIES` but `portfolio` and `shared-stretch`, then the unscreened router `seams`. */
-const OPT_IN_ROUTERS = [adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, springsStrategy, tightStrategy, seamsStrategy] as const;
+const OPT_IN_ROUTERS = [adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, rulesStrategy, springsStrategy, tightStrategy, seamsStrategy] as const;
 
 /** The routers of the stage `routing`: the routers of `routerStrategies` without a preset, then the opt-in routers, then each highway plan without a gate. */
 const ROUTING: ReadonlyMap<string, RoutingEntry> = (() => {
@@ -436,7 +436,7 @@ const NAMED: Readonly<Record<string, StrategyConfig>> = (() => {
  * The strategy space of `highways`, schema `strategy-space/1`. It has 8 stages: `grouping`, `plugs`, `routing`, `gate`, `lane-order`, `smoothing`, `levels` and `combine`.
  * Each row of the router table is a named point, and `routeConfig` of the point gives the routes of that router.
  *
- * - `routing` holds the 6 routers without a preset, 10 opt-in routers and the 61 highway plans without a gate. Each option of a router is a param, or a param of another stage.
+ * - `routing` holds the 6 routers without a preset, 11 opt-in routers and the 67 highway plans without a gate. Each option of a router is a param, or a param of another stage.
  * - `grouping` holds the key of the edges of `trunks`, `shared`, `keys`, `shared-ways` and `soft-keys`. It also holds the tree of sections of `sections`.
  * - `plugs` holds the plugs of `corners`: the places `facing` and `side`, and each plug strategy as `rule-<name>`.
  * - `gate` holds a gate after a highway plan. A gate goes with each plan whose options do not have the keys of the gate.

@@ -9,9 +9,9 @@ import { ALL_STRATEGIES, BASELINE_STRATEGIES, KEYED_STRATEGIES, keyOfStrategy, O
 const DEFAULT_ROUTERS = ["straight", "plugs", "corners", "corners-smooth", "trunks", "shared", "shared-all", "sections", "sections-tree"];
 
 describe("the opt-in strategies (PHYSICAL-VISIBLE)", () => {
-  it("has the 11 opt-in routers, in the order of their names", () => {
+  it("has the 12 opt-in routers, in the order of their names", () => {
     const names = OPT_IN_STRATEGIES.map((s) => s.name);
-    expect(names).toEqual(["adam", "annealing", "attraction", "canals", "nudge", "portfolio", "repel", "reroute", "shared-stretch", "springs", "tight"]);
+    expect(names).toEqual(["adam", "annealing", "attraction", "canals", "nudge", "portfolio", "repel", "reroute", "rules", "shared-stretch", "springs", "tight"]);
     for (const s of OPT_IN_STRATEGIES) expect(s.step, s.name).toBe("router");
   });
 
@@ -45,7 +45,7 @@ describe("the keys of the strategies (CATALOG-LOOKUP)", () => {
     const builtIn = STEPS.flatMap((step) => listStrategies(STRATEGIES, step) as readonly AnyStrategy[]);
     expect(builtIn).toHaveLength(127);
     const listed = [...builtIn, ...OPT_IN_STRATEGIES, ...BASELINE_STRATEGIES, ...UNSCREENED_STRATEGIES];
-    expect(listed).toHaveLength(155);
+    expect(listed).toHaveLength(156);
     expect(new Set(every)).toEqual(new Set(listed));
     expect(BASELINE_STRATEGIES.map(keyOfStrategy)).toEqual(["highway/shared-ways-all", "router/one-trunk", "router/perimeter", "router/border-walk"]);
     expect(UNSCREENED_STRATEGIES.map(keyOfStrategy)).toEqual([

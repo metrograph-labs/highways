@@ -5,7 +5,7 @@ import { outerGraph, type Graph, type GroupRule, type Result, type Route, type R
 import { repairResult } from "../../repair/index.ts";
 import { defineStrategy, type Strategy } from "../../strategies/model.ts";
 import type { OptionSchema } from "../../strategies/options.ts";
-import { crossingsOf } from "../adam/index.ts";
+import { crossingsOf } from "../rules/solver.ts";
 import { sharedRouter } from "../shared.ts";
 import { byCollection } from "../trunks.ts";
 import { IMAGE_LOSS_DEFAULTS, imageBounds, imageCell, imageLoss, type ImageLoss, type ImageLossOptions } from "./loss.ts";
