@@ -145,7 +145,7 @@ const jobsOf = (jobs: number, policy: number): string => `${jobs} ${jobs === 1 ?
 
 /**
  * This function gives the time tail. The tail set holds the cases with a median time of the default or of the candidate of `timeFloorMs` or more.
- * `limitVerdict` of the home gives the outcome of each case, against the A/A pair of the merged records.
+ * `limitVerdict` of the home gives the outcome of each case, against the A/A pair of the merged records. Its option `share` is `timeTailQ`, so the home also counts the cases.
  */
 function timeTail(candidate: readonly PairedTime[], aa: readonly PairedTime[], p: WinTimeParams): TimeTail {
   const byCase = new Map<string, PairedTime[]>();
@@ -155,18 +155,15 @@ function timeTail(candidate: readonly PairedTime[], aa: readonly PairedTime[], p
   const limit = limitVerdict(
     candidate.filter((r) => set.has(r.case)),
     aa,
-    { limit: p.timeTail, caseLevel: p.timeTailLevel },
+    { limit: p.timeTail, caseLevel: p.timeTailLevel, share: p.timeTailQ },
   );
   const cases = limit.cases.map((c): TailCase => ({ case: c.case, ratio: c.ratio, bound: c.bound, outcome: c.outcome }));
   const notWithin = cases.filter((c) => c.outcome !== "within").length;
   const beyond = cases.filter((c) => c.outcome === "beyond").length;
   if (limit.band === undefined) return { status: "cannot decide", cases, notWithin, beyond, reason: limit.reason };
-  // The share 1 - timeTailQ of the tail set. The small tolerance keeps a share such as 0.05 of 20 cases at 1 case.
-  const allowed = (1 - p.timeTailQ) * cases.length + 1e-9;
   const counts = `${notWithin} of ${cases.length} cases of the tail set are not within ${p.timeTail}, and ${beyond} are beyond it`;
-  if (notWithin <= allowed) return { status: "pass", cases, notWithin, beyond, reason: `${counts}. The share ${1 - p.timeTailQ} permits ${Math.floor(allowed)}.` };
-  if (beyond > allowed) return { status: "fail", cases, notWithin, beyond, reason: `${counts}. The share ${1 - p.timeTailQ} permits ${Math.floor(allowed)}.` };
-  return { status: "cannot decide", cases, notWithin, beyond, reason: `${counts}. Too many cases are not within, and too few are beyond.` };
+  const status = ({ within: "pass", beyond: "fail", "cannot decide": "cannot decide" } as const)[limit.outcome];
+  return { status, cases, notWithin, beyond, reason: `${counts}. The share ${limit.share} permits ${limit.allowed}.` };
 }
 
 /**

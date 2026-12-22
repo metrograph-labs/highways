@@ -109,6 +109,15 @@ describe("promotionTimeTest: the cases of the block win-test of rigor", () => {
     expect(one.tail!.beyond).toBe(1);
     expect(one.tail!.status).toBe("pass");
     expect(one.status).toBe("pass");
+    // The home counts the cases that the share permits: 1 of 20 at the share 0.95, and none at the share 1.
+    expect(one.tail!.reason).toBe("1 of 20 cases of the tail set are not within 2, and 1 are beyond it. The share 0.95 permits 1.");
+    expect(promotionTimeTest(quiet((i) => (i < 1 ? 3 : 1)), "base", "cand", undefined, { ...P, timeTailQ: 1 }).tail!.status).toBe("fail");
+  });
+
+  it("cannot decide on a tail with too many cases not within, and too few beyond (WIN-TAIL-SHARE)", () => {
+    // Two cases move from 1.2 to 3.2 times the base over the rounds. Their intervals contain the limit 2, so no case is beyond it.
+    const t = promotionTimeTest(Array.from({ length: 5 }, (_, j) => turnJob(j, (arm, i, g) => 10 * (arm === "cand" && i < 2 ? (g % 4 < 2 ? 1.2 : 3.2) : 1) * jitter(arm === "base" ? 0 : 2, i, g))), "base", "cand", undefined, P);
+    expect([t.tail!.notWithin, t.tail!.beyond, t.tail!.status, t.status]).toEqual([2, 0, "cannot decide", "cannot decide"]);
   });
 
   it("gives the merged rounds of all jobs, with the global round and the first arm of the order mirrored", () => {
