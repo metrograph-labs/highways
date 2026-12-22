@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { GATES, dataOf, inputsOf, lockReason, onlyPins, planOf, programsOf, type Gate, type LockReader } from "./gate-plan.ts";
+import { GATES, dataOf, inputsOf, inputsOfEach, lockReason, onlyPins, planOf, programsOf, type Gate, type LockReader } from "./gate-plan.ts";
 
 const ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..", "..", "..");
 const WORKFLOWS = join(ROOT, ".github/workflows");
@@ -11,8 +11,11 @@ const read = (name: string): string => readFileSync(join(WORKFLOWS, name), "utf8
 const IDS = GATES.map(({ id }) => id);
 const noLock = (): undefined => undefined;
 
+/** The walk reads each script and each module of the gates, so the tests start it one time. */
+const INPUTS = inputsOfEach();
+
 /** This function gives the gates that a change of these paths starts. */
-const started = (...changed: string[]): string[] => [...planOf(changed, noLock, ROOT)].flatMap(([id, reason]) => (reason === undefined ? [] : [id]));
+const started = (...changed: string[]): string[] => [...planOf(changed, noLock, INPUTS)].flatMap(([id, reason]) => (reason === undefined ? [] : [id]));
 
 /** This function gives the text of one job of a workflow. */
 const jobOf = (text: string, id: string): string => new RegExp(`^ {2}${id}:\\n((?: {3,}.*\\n|\\n)*)`, "m").exec(`${text}\n`)?.[1] ?? "";
@@ -71,7 +74,7 @@ describe("the plan of the gates", () => {
     writeFileSync(join(root, ".github/workflows/a.yml"), "run: node scripts/gone.ts\n");
     writeFileSync(join(root, ".github/workflows/b.yml"), "run: echo\n");
     const gates: Gate[] = ["a", "b", "c"].map((id) => ({ id, workflows: [`.github/workflows/${id}.yml`] }));
-    const plan = planOf(["README.md"], noLock, root, gates);
+    const plan = planOf(["README.md"], noLock, inputsOfEach(root, gates), gates);
     expect(plan.get("a")).toMatch(/walk failed.*no file/);
     expect(plan.get("b")).toMatch(/walk failed.*names no program/);
     expect(plan.get("c")).toMatch(/walk failed.*ENOENT/);
@@ -111,7 +114,7 @@ describe("a change of the lockfile", () => {
   });
 
   it("goes to the gates that read the packages only", () => {
-    const plan = planOf(["pnpm-lock.yaml"], (packages) => (packages.includes("@mark1russell7/predicates") ? "predicates" : undefined), ROOT);
+    const plan = planOf(["pnpm-lock.yaml"], (packages) => (packages.includes("@mark1russell7/predicates") ? "predicates" : undefined), INPUTS);
     expect([...plan].flatMap(([id, reason]) => (reason === undefined ? [] : [id]))).toEqual(["sections-gate", "heap"]);
   });
 });
