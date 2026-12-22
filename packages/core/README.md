@@ -174,6 +174,8 @@ A node can name a frame node in `parent`. A frame is a node that holds other nod
 - The space between two lanes is the margin of the router. In a narrow gap, the space becomes smaller.
 - Each way has the field `room`: the distance to the nearest box on each side. `laneRoutes` and `pullApart` keep the lanes of each side in it, in their order, and 1 unit from the box.
 - Two lanes of a side stay at least `LANE_LEAST` apart. A lane that then reaches a box gets the field `outOfRoom`. So a renderer can show that lane, and a count can read it.
+- Each way has its own room, so the lanes can change their width from one way to the next. `chainLanes(graph, open, laneWidth, maxWidth)` gives each chain of open ways its smallest width.
+- The painted lanes then cross less, and they are nearer to each other. On the 84 boards of the families, for `shared-all`, the crossing points go down by 4%, and the mean distance of two lanes from 2.2 to 1.2 units. So no default uses it.
 - An edge with no way through the free room gets no route, as with `skip`. Rows that touch each other with gap 0 can block a way.
 
 ```ts

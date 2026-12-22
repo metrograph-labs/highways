@@ -12,20 +12,22 @@ const SITE_LANES = { wall: 40, band: 2, corner: 1, "plug-seam": 53 };
 /**
  * The painted crossings of the lanes of each router, at the time of LANE-ROOM: crossing points and pairs of the whole board, pairs added, pairs lost, and the two counts of the bundles.
  * The counts include the families of FAMILIES-WEEKLY.
- * A change of a count fails until this list changes too. The item LANE-WIDTH-CHAIN takes these counts down, or states why it cannot.
+ * A change of a count fails until this list changes too.
+ * The gate `lane-chain.test.ts` tells which part of the rise comes from the steps of the width (`chainLanes`), and which part comes from the narrow lanes.
  * Since `@mark1russell7/layout-contract` 0.9.5, `segmentsCross` reads the exact signs of `orient2dSign`. Lanes that are almost collinear then
  * cross, and the points and the pairs went up by 0 to 5 for each router.
  *
  * Since the open sides (`wayOfEnds`), 46 routes of `packed-grid` go around the board. The pairs went down by 99 to 199 for each router with the ladder.
+ * At a join of two legs with the same lanes, the narrower leg gives the offset. So two lanes in opposite directions shift on the same leg. `shared-all` went down by 390 points and 63 pairs.
  */
 const PAINTED: Record<string, readonly number[]> = {
   "corners": [33064, 31046, 0, 0, 0, 0],
   "trunks": [33858, 31589, 0, 0, 0, 1],
-  "shared": [35711, 32349, 273, 40, 1, 531],
-  "sections": [53928, 40358, 820, 488, 147, 2066],
-  "sections-site": [83839, 47199, 121, 68, 441, 2362],
-  "sections-site-no-ladder": [82002, 46559, 127, 119, 435, 2446],
-  "shared-all": [43428, 36044, 1426, 453, 0, 12064],
+  "shared": [35694, 32347, 275, 42, 1, 507],
+  "sections": [53909, 40352, 838, 502, 149, 2047],
+  "sections-site": [83800, 47179, 121, 84, 439, 2339],
+  "sections-site-no-ladder": [81957, 46543, 129, 139, 433, 2410],
+  "shared-all": [43038, 35981, 1396, 462, 0, 11730],
 };
 const keyOf = (r: Row): string => `${r.router} | ${r.family} | ${r.view}`;
 

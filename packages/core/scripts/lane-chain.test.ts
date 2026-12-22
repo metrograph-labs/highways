@@ -1,0 +1,93 @@
+// The gate of the chain of one lane width (`chainLanes`) on the boards of the families. The counts are deterministic, and no time is read.
+import { describe, expect, it } from "vitest";
+import { crossingPairs } from "../src/bench/measures/crossing-pairs.ts";
+import { checkRoutes, flagged } from "../src/bench/measures/through-check.ts";
+import { HIGHWAYS_FAMILIES, highwaysRegistry } from "../src/families/index.ts";
+import { chainLanes } from "../src/lane-chain.ts";
+import { ROUTERS } from "../src/routers/index.ts";
+import { laneOffset, laneRoutes, runKey, segmentsOf, type SegmentGraph } from "../src/segments.ts";
+import { LANES, painted } from "./through-check-rows.ts";
+
+/** The views of the lanes. */
+type View = "room" | "chain" | "narrow";
+
+/** The counts of one view of the lanes. `gap` is the mean distance between two lanes of a way, in units of the board. */
+interface Counts {
+  pairs: number;
+  points: number;
+  outOfRoom: number;
+  flagged: number;
+  gap: number;
+}
+
+/**
+ * The counts of the lanes on the families, with three seeds each.
+ * `room` has the lanes as the room gives them, and `chain` has one width along each chain.
+ * `narrow` has no room and no step of the width: each way has its lanes 1 unit apart. So `narrow` is the count that the narrowness alone gives.
+ * Without the room, `shared-all` has 35047 pairs, and its lanes go into the boxes. With the room, it has 934 pairs more.
+ * The chain removes 266 of them, and 13 pairs are left over the count of `narrow`. The rest of the rise comes from the narrow lanes, and no rule for the steps can remove it.
+ * `narrow` marks no lane, because its room is a value of this test and not the room of the board.
+ */
+const COUNTS: Record<string, Record<View, Counts>> = {
+  shared: {
+    room: { pairs: 32347, points: 35694, outOfRoom: 2, flagged: 301, gap: 3.845 },
+    chain: { pairs: 32352, points: 35583, outOfRoom: 2, flagged: 301, gap: 2.354 },
+    narrow: { pairs: 32340, points: 35489, outOfRoom: 0, flagged: 301, gap: 1 },
+  },
+  sections: {
+    room: { pairs: 40352, points: 53909, outOfRoom: 22, flagged: 316, gap: 3.318 },
+    chain: { pairs: 40204, points: 53006, outOfRoom: 22, flagged: 316, gap: 2.357 },
+    narrow: { pairs: 40037, points: 52487, outOfRoom: 0, flagged: 316, gap: 1 },
+  },
+  "shared-all": {
+    room: { pairs: 35981, points: 43038, outOfRoom: 724, flagged: 988, gap: 2.234 },
+    chain: { pairs: 35715, points: 41433, outOfRoom: 724, flagged: 988, gap: 1.191 },
+    narrow: { pairs: 35702, points: 41335, outOfRoom: 0, flagged: 988, gap: 0.983 },
+  },
+};
+
+const SEEDS = 3;
+
+/** This function gives the counts of a router over the boards. */
+function countsOf(name: string): Record<View, Counts> {
+  const router = ROUTERS.find((r) => r.name === name)!;
+  const registry = highwaysRegistry();
+  const sums: Partial<Record<View, Counts & { lanes: number }>> = {};
+  for (const family of HIGHWAYS_FAMILIES)
+    for (let seed = 0; seed < SEEDS; seed++) {
+      const { graph } = registry.generate(family.name, seed);
+      const room = segmentsOf(router.route(graph));
+      const open = new Set(room.segments.filter((s) => s.count > 1).map((s) => runKey(s.edges)));
+      // This room gives each lane the least distance.
+      const narrow: SegmentGraph = { ...room, segments: room.segments.map((s) => (s.count > 1 ? { ...s, room: { left: (s.count - 1) / 2 + 1, right: (s.count - 1) / 2 + 1 } } : s)) };
+      const views: Record<View, SegmentGraph> = { room, chain: chainLanes(room, open, LANES.width, LANES.maxWidth), narrow };
+      for (const [view, g] of Object.entries(views) as [View, SegmentGraph][]) {
+        const sum = (sums[view] ??= { pairs: 0, points: 0, outOfRoom: 0, flagged: 0, gap: 0, lanes: 0 });
+        const pairs = crossingPairs(painted(graph, g, open).lines);
+        sum.pairs += pairs.size;
+        for (const n of pairs.values()) sum.points += n;
+        const routes = laneRoutes(g, open, LANES.width, LANES.maxWidth);
+        sum.outOfRoom += routes.filter((r) => r.outOfRoom).length;
+        sum.flagged += checkRoutes(graph, routes).filter(flagged).length;
+        for (const s of g.segments) {
+          if (s.count < 2) continue;
+          const spacing = Math.min(LANES.width, LANES.maxWidth / (s.count - 1));
+          sum.gap += laneOffset(s, 0, spacing).offset - laneOffset(s, s.count - 1, spacing).offset;
+          sum.lanes += s.count - 1;
+        }
+      }
+    }
+  return Object.fromEntries(Object.entries(sums).map(([view, { lanes, gap, ...rest }]) => [view, { ...rest, gap: Math.round((gap / lanes) * 1000) / 1000 }])) as Record<View, Counts>;
+}
+
+describe("one lane width along a chain of ways, on the families", () => {
+  it.each(["shared", "sections", "shared-all"])("holds the painted crossings of %s", (name) => {
+    const counts = countsOf(name);
+    expect(counts).toEqual(COUNTS[name]);
+    // The chain makes no room larger, so it puts no more lanes in a box and marks no more lanes.
+    expect([counts.chain.outOfRoom, counts.chain.flagged]).toEqual([counts.room.outOfRoom, counts.room.flagged]);
+    expect(counts.chain.points).toBeLessThan(counts.room.points);
+    // The price of the chain: the lanes are nearer to each other.
+    expect(counts.chain.gap).toBeLessThan(counts.room.gap);
+  }, 180_000);
+});

@@ -69,6 +69,8 @@ interface Leg {
   readonly off: number;
   /** The number of lanes of the segment of the leg. A leg of a closed or private segment has 1. */
   readonly lanes: number;
+  /** The distance from the outer lane on the left to the outer lane on the right. */
+  readonly width: number;
   readonly segment: string;
   /** The indexes of the ends of the leg in the distinct points of its segment. */
   readonly from: number;
@@ -300,16 +302,25 @@ interface LanePlan {
   readonly at: readonly number[];
 }
 
+/** This function tells if the leg `A` gives the offset of the lanes at the vertex between `A` and `B`. */
+function leads(A: Leg, B: Leg): boolean {
+  if (A.lanes !== B.lanes) return A.lanes > B.lanes;
+  if (Math.abs(A.width - B.width) > SAME) return A.width < B.width;
+  return A.segment === B.segment || A.segment < B.segment;
+}
+
 /**
  * This function gives the offset of the lane at each vertex of its route. At a merge or a split, it is the offset on the leg with more lanes.
  * So a bundle keeps its spacing up to the vertex, and the lane shifts on the other leg.
+ * Two legs with the same number of lanes can have two widths, because each has its own room. Then the narrower leg gives the offset, and the lanes shift where they have more room.
+ * The choice does not depend on the direction of the route. So two lanes that go through the vertex in opposite directions shift on the same leg.
  */
 function offsetsAt(legs: readonly Leg[]): number[] {
   const at: number[] = new Array<number>(legs.length + 1).fill(0);
   for (let j = 1; j < legs.length; j++) {
     const A = legs[j - 1]!;
     const B = legs[j]!;
-    at[j] = A.lanes < B.lanes ? B.off : A.off;
+    at[j] = (leads(A, B) ? A : B).off;
   }
   return at;
 }
@@ -380,6 +391,7 @@ export function tracedHighwayCurves(
       const c = centerOf(s);
       const { offset } = laneOffset(s, ref.lane, sp);
       const off = ref.reverse ? -offset : offset;
+      const width = sp > 0 ? laneOffset(s, 0, sp).offset - laneOffset(s, s.count - 1, sp).offset : 0;
       const n = c.length;
       for (let j = 0; j + 1 < n; j++) {
         const from = ref.reverse ? n - 1 - j : j;
@@ -389,7 +401,7 @@ export function tracedHighwayCurves(
         const len = Math.hypot(b.x - a.x, b.y - a.y);
         if (len <= SAME) continue;
         const u = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
-        legs.push({ a, b, u, n: { x: u.y, y: -u.x }, len, off, lanes: sp > 0 ? s.count : 1, segment: s.id, from, to });
+        legs.push({ a, b, u, n: { x: u.y, y: -u.x }, len, off, lanes: sp > 0 ? s.count : 1, width, segment: s.id, from, to });
       }
     }
     if (legs.every((l) => l.lanes < 2)) return undefined;

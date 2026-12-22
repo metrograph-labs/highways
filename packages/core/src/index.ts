@@ -14,6 +14,7 @@ export * from "./channels.ts";
 export * from "./ways.ts";
 export * from "./lane-room.ts";
 export * from "./segments.ts";
+export { chainLanes } from "./lane-chain.ts";
 export * from "./sections.ts";
 export * from "./groups/index.ts";
 export * from "./pick.ts";
