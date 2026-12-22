@@ -2,6 +2,7 @@
 // ink saved inside the rule and the stretch cap of the caller. The combinator is `portfolio` of `@mark1russell7/layout-contract`.
 // The router is opt-in: it is not in the registry `STRATEGIES`, so no default output changes.
 import { pickMoves, portfolio, type Member, type PortfolioTrace } from "../bench/screen/portfolio-pick.ts";
+import { shareCornerGraphs, type CornerGraphCounts } from "../corner-graphs.ts";
 import type { Graph, Result, Router } from "../model.ts";
 import { asRouter, defineStrategy, type Strategy } from "../strategies/model.ts";
 import type { OptionSchema } from "../strategies/options.ts";
@@ -59,6 +60,8 @@ export interface PortfolioRoute {
   readonly band: string;
   /** The names of the members, in their order. */
   readonly members: readonly string[];
+  /** The corner graphs of the pick: the key and the members that ran share each equal graph. The counts are deterministic when the trace is. */
+  readonly graphs: CornerGraphCounts;
 }
 
 /** This function checks the options of the portfolio router, and gives them with their defaults. It throws a `RangeError` for a bad value. */
@@ -125,9 +128,10 @@ export function routePortfolio(graph: Graph, options: PortfolioRouterOptions = {
     ...(options.maxMembers === undefined ? {} : { maxMembers: options.maxMembers }),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const pick = p.pick(graph);
+  // The key and each member need the corner graph of the same boxes. One scope gives them one graph, and the graphs end with the pick.
+  const { value: pick, counts: graphs } = shareCornerGraphs(() => p.pick(graph));
   const moves = Object.fromEntries(Object.entries(pickMoves(pick.trace)).map(([k, v]) => [`move.${k}`, v]));
-  return { result: pick.output, winner: pick.winner, trace: pick.trace, moves, band: portfolioBand(graph.nodes.length).id, members: names };
+  return { result: pick.output, winner: pick.winner, trace: pick.trace, moves, band: portfolioBand(graph.nodes.length).id, members: names, graphs };
 }
 
 /** This function gives a router that routes each graph with `routePortfolio` and the options `options`. Its name is `portfolioName(options)`. */

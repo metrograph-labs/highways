@@ -1,4 +1,4 @@
-import type { Region } from "@mark1russell7/layout-contract";
+import type { Margin, Region } from "@mark1russell7/layout-contract";
 import type { Edge, Graph, Node, Port, Side } from "../../model.ts";
 import { documentHash, round3 } from "./hash.ts";
 
@@ -53,6 +53,10 @@ export interface LayoutBox {
   readonly ports?: readonly LayoutPort[];
   /** The shape of the box, relative to the top-left corner of the box. The router ignores it and uses `w` and `h` as the bounding box. */
   readonly shape?: Region;
+  /** The ring around the box: a number, or `top`, `right`, `bottom` and `left`. No box and no route goes into it, apart from the stub of a plug (`Node.margin`). */
+  readonly margin?: Margin;
+  /** With `true`, the packer can turn the box by 90 degrees. The file holds the turned box, so the router ignores it. */
+  readonly turnable?: boolean;
   /** The free data of the node. The grouping rule `keys` reads `data.group`. */
   readonly data?: Readonly<Record<string, unknown>>;
 }
@@ -112,6 +116,10 @@ export interface LayoutContainer {
   readonly aspect?: number;
   /** The shape of the container. */
   readonly shape?: Region;
+  /** The free space between the container and the boxes. Only the packer reads it. */
+  readonly inset?: number;
+  /** The weight of the `aspect` for the packer. */
+  readonly aspectWeight?: number;
 }
 
 /** The identity of an input in a set: the set, the family, the seed, and the base of a variant. */
@@ -279,6 +287,7 @@ export function graphInput(graph: Graph, head: LayoutInputHead, obstacles: reado
       ...(n.parent !== undefined ? { parent: n.parent } : {}),
       ...(n.ports ? { ports: n.ports.map((p) => portToFile(p, n)) } : {}),
       ...(n.shape !== undefined ? { shape: n.shape } : {}),
+      ...(n.margin !== undefined ? { margin: n.margin } : {}),
       ...(n.data ? { data: n.data } : {}),
     }),
   );
@@ -345,7 +354,7 @@ export function regionBounds(region: Region): { x: number; y: number; w: number;
 export type RouteInput = Pick<LayoutInput, "id" | "boxes" | "obstacles"> & { readonly edges?: LayoutInput["edges"] };
 
 /**
- * This function reads the graph of the router from an input file. The router reads the positions, the ports, the parents, the edges and the data.
+ * This function reads the graph of the router from an input file. The router reads the positions, the margins, the ports, the parents, the edges and the data.
  * Each obstacle becomes a node without edges, with the bounding box of its region, after the boxes.
  * The router ignores the other fields of the packer: `container`, `gap`, `locked`, `rank`, the `shape` of a box and the `move` of an obstacle.
  * A box without `x` and `y` is an error.
@@ -360,6 +369,7 @@ export function inputGraph(input: RouteInput): Graph {
       ...(b.data ? { data: b.data } : {}),
       ...(b.parent !== undefined ? { parent: b.parent } : {}),
       ...(b.shape !== undefined ? { shape: b.shape } : {}),
+      ...(b.margin !== undefined ? { margin: b.margin } : {}),
     };
   });
   for (const o of input.obstacles ?? []) {

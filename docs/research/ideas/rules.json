@@ -22,6 +22,9 @@
     "mechanism": "The base router gives a route. The route becomes a chain of points with a spring between each pair of neighbors. Each point gets a push away from the boxes from the distance field. The chain relaxes for a fixed number of steps. The ends stay on their plugs.",
     "math": "F_i = k_s (x_{i-1} + x_{i+1} - 2 x_i) + k_r max(0, d0 - φ(x_i)) ∇φ(x_i)",
     "cost": "O(I·V) for I steps and V route points. 100 nodes: 5 ms. 1000 nodes: 60 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "k_s spring stiffness 0.1 to 1",
       "k_r push strength 0.5 to 5",
@@ -85,6 +88,9 @@
     "mechanism": "Force-directed edge bundling pulls the points of compatible edges together. This variant adds the box distance field as a second force and a hard projection. A stretch budget limits the pull on each edge. So bundles form only in free space, not through a box.",
     "math": "F_i = k_s Δx_i + Σ_{q ∈ C(e)} c(e,q) (x_{q,i} - x_i) / ‖x_{q,i} - x_i‖ + k_b ∇φ(x_i), stop the pull when length(e) > s_max · length0(e)",
     "cost": "O(C·m·P·I) for C candidate partners, P points per edge and I steps. 100 nodes: 40 ms. 1000 nodes: 1.5 s with a grid of neighbors.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "compatibility threshold 0.4 to 0.8",
       "cycles 4 to 6",
@@ -1157,6 +1163,9 @@
     "mechanism": "Pair terms of route against route cost O(V²). Adam with a seeded sample of pairs makes each step O(V). The step size falls on a schedule, as in the SGD layouts of stress. A fixed seed and a fixed order keep the result the same each time.",
     "math": "m ← β1 m + (1 - β1) g, v ← β2 v + (1 - β2) g², x ← x - η_t m̂ / (√v̂ + ε), η_t = η0 e^{-λt}, g from a seeded sample of pairs",
     "cost": "O(I·V·s) for s samples of each point. 100 nodes: 30 ms. 1000 nodes: 400 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "η0 0.01 to 1",
       "β1 0.9, β2 0.999",
@@ -1284,6 +1293,10 @@
     "mechanism": "Each edge gets k candidate routes from the base router: the shortest, a detour on each side and a route along each near highway. Annealing changes the choice of one edge at a time. It accepts a worse total with a probability that falls with the temperature.",
     "math": "P(accept) = exp(-ΔE / T), T_k = T0 α^k. ΔE is local: the crossings of one edge come from a grid of segments",
     "cost": "O(S·k_n) for S changes and k_n segments near an edge. 100 nodes: 100 ms. 1000 nodes: 2 s.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The annealing has a limit in time, so the source gives no bound for it."
+    },
     "params": [
       "k candidates 3 to 8",
       "T0",
@@ -1747,6 +1760,9 @@
     "mechanism": "KDEEB moves each route point up the gradient of the density of all routes. Routes gather into ridges, and the ridges become highways. The rule version multiplies the density by a mask of the free space, so no ridge forms over a box.",
     "math": "ρ = K_h * Σ δ(x_i) by splat and blur, x_i ← x_i + η ∇ρ / ‖∇ρ‖, mask ρ · [φ > d0], then smooth along the route",
     "cost": "O(I·(R² + V)). 100 nodes: 40 ms. 1000 nodes: 150 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "h 8 to 64 px",
       "steps 5 to 20",
@@ -2380,6 +2396,10 @@
     "mechanism": "People pick the better drawing of each pair. A Bradley-Terry model fits the weights of the rule terms so that the energy ranks the drawings in the same order. The weights then drive the solver. The fit is offline, so the routes stay the same for each run.",
     "math": "P(a ≻ b) = σ(w · (m_b - m_a)), maximize the log likelihood with an L2 term. m = the vector of MEAS0 values",
     "cost": "A logistic fit, under 1 s. No cost at run time.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The fit is convex and has one optimum. The choice that it makes has no bound."
+    },
     "params": [
       "L2 weight",
       "the set of pairs"
@@ -2743,6 +2763,9 @@
     "mechanism": "The corner graph of today prices each arc by its length. This router adds rule prices: a turn, an arc near a box, an arc on a used lane and an arc along a highway. A* routes each edge. Then the worst edges route again with the prices of the others.",
     "math": "c(a) = ℓ(a) (1 + α [near box] + β use(a) - γ [on highway]) + τ turn(a). Rounds: route all, rank by E_e, remove the top q%, route them again",
     "cost": "O(R·q·m·A) for R rounds. 100 nodes: 50 ms. 1000 nodes: 1.5 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "α, β, γ, τ 0 to 2",
       "rounds 1 to 5",
@@ -3097,6 +3120,9 @@
     "mechanism": "The highway step gives a skeleton of trunks. Each route point near a trunk gets a pull toward its nearest lane slot. The pull is one rule term, so the solver trades it against detour and clearance. An edge that does not fit stays off the trunk.",
     "math": "E_h = k Σ_i w(d_i) ‖x_i - slot_i‖², w(d) = max(0, 1 - d / r), slot = trunk point + lane offset",
     "cost": "O(V log T) for T trunk segments. 100 nodes: 3 ms. 1000 nodes: 30 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "k",
       "reach r 8 to 64 px",
@@ -3216,6 +3242,9 @@
     "mechanism": "The solver starts with only the coarse rules: length and clearance from the boxes. It adds the fine rules one at a time: lane gaps, crossing angles and curvature. Each new rule starts from the last answer. This order avoids the poor local minima of the full energy from a raw start.",
     "math": "E_t = Σ_r s_r(t) w_r E_r, with s_r(t) going from 0 to 1 in stage r",
     "cost": "The same as the solver.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "the order of the rules",
       "the length of each stage"
@@ -3583,6 +3612,10 @@
     "mechanism": "The free plugs of one side push apart as equal charges. A spring pulls each plug to the place where it faces its far end. The plugs move along the side by damped steps and keep their order. A crowded side gets a soft spread, not a hard gap.",
     "math": "E = sum_i (x_i - ideal_i)^2 / 2 + sum_{i<j} q / |x_i - x_j|, with q = s^3 / 2, so two plugs at one place rest s apart. A Jacobi step divides the force by the curvature 1 + sum 2q / d^3.",
     "cost": "O(I k^2) for I steps and k plugs on a side.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The Jacobi steps go to a local balance of the forces."
+    },
     "params": [
       "spacing s 4 to 16, default 8",
       "steps 0 to 200, default 60",

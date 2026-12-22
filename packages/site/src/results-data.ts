@@ -144,7 +144,7 @@ export function compareReads(committed: Snapshot, read: Snapshot): ReadDiff[] {
  * The stamp goes after the line of the core, and it replaces an older stamp. The rows of the text stay as they are.
  * It throws an error when the text has no line of the core at the top level.
  */
-export function stampText(text: string, snapshot: Snapshot, read: Snapshot): string {
+export function stampText(text: string, snapshot: Snapshot, read: Pick<Snapshot, "core" | "run" | "commit" | "date">): string {
   const stamp = `  "verified": ${JSON.stringify({ core: read.core, run: read.run, commit: read.commit, date: read.date })},\n`;
   const kept = text.replace(/^ {2}"verified": .*\n/m, "");
   const core = `  "core": ${JSON.stringify(snapshot.core)},\n`;
@@ -176,6 +176,22 @@ export function stampSnapshots(files: readonly { readonly name: string; readonly
     if (diffs.length > 0) return { name, status: "differ", diffs, run: read.run, core: read.core };
     return { name, status: "stamped", text: stampText(text, snapshot, read), run: read.run, core: read.core };
   });
+}
+
+/**
+ * This function tells why a stamped snapshot cannot land on the committed snapshot. It gives `undefined` when it can land.
+ * Only the stamp can differ: each other byte is the byte of the committed text. An older read than the committed stamp does not land.
+ *
+ * @param committed - The text of the snapshot on the main branch.
+ * @param stamped - The text of the same snapshot from the job `stamps`.
+ */
+export function stampFault(committed: string, stamped: string): string | undefined {
+  const old = parseSnapshot(committed);
+  const read = parseSnapshot(stamped).verified;
+  if (read === undefined) return "it has no stamp";
+  if (stampText(committed, old, read) !== stamped) return "a line that is not the stamp differs from the committed snapshot";
+  if (old.verified !== undefined && read.run < old.verified.run) return `the committed stamp is of the later run ${old.verified.run}`;
+  return undefined;
 }
 
 /** The sign of one family as one character: `+` the strategy wins, `-` it loses, `0` a tie. */

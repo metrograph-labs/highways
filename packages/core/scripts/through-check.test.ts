@@ -12,19 +12,23 @@ const SITE_LANES = { wall: 38, band: 2, corner: 1, "plug-seam": 53 };
 /**
  * The painted crossings of the lanes of each router, at the time of LANE-ROOM: crossing points and pairs of the whole board, pairs added, pairs lost, and the two counts of the bundles.
  * The counts include the families of FAMILIES-WEEKLY.
- * A change of a count fails until this list changes too. The item LANE-WIDTH-CHAIN takes these counts down, or states why it cannot.
+ * A change of a count fails until this list changes too.
+ * The gate `lane-chain.test.ts` tells which part of the rise comes from the steps of the width (`chainLanes`), and which part comes from the narrow lanes.
  * Since `@mark1russell7/layout-contract` 0.9.5, `segmentsCross` reads the exact signs of `orient2dSign`. Lanes that are almost collinear then
  * cross, and the points and the pairs went up by 0 to 5 for each router.
  * Since the containment test reads the pad of a box in the next bucket, `sections` with the site settings has 2 fewer routes on a wall.
+ *
+ * Since the open sides (`wayOfEnds`), 46 routes of `packed-grid` go around the board. The pairs went down by 99 to 199 for each router with the ladder.
+ * At a join of two legs with the same lanes, the narrower leg gives the offset. So two lanes in opposite directions shift on the same leg. `shared-all` went down by 390 points and 63 pairs.
  */
 const PAINTED: Record<string, readonly number[]> = {
-  "corners": [33263, 31245, 0, 0, 0, 0],
-  "trunks": [34057, 31788, 0, 0, 0, 1],
-  "shared": [35910, 32548, 273, 40, 1, 531],
-  "sections": [54075, 40506, 815, 489, 147, 2069],
-  "sections-site": [84461, 47428, 122, 67, 438, 2365],
-  "sections-site-no-ladder": [82580, 46722, 126, 116, 432, 2443],
-  "shared-all": [43627, 36243, 1426, 453, 0, 12064],
+  "corners": [33064, 31046, 0, 0, 0, 0],
+  "trunks": [33858, 31589, 0, 0, 0, 1],
+  "shared": [35694, 32347, 275, 42, 1, 507],
+  "sections": [53909, 40352, 838, 502, 149, 2047],
+  "sections-site": [84302, 47309, 122, 83, 436, 2338],
+  "sections-site-no-ladder": [82535, 46706, 128, 136, 430, 2407],
+  "shared-all": [43038, 35981, 1396, 462, 0, 11730],
 };
 const keyOf = (r: Row): string => `${r.router} | ${r.family} | ${r.view}`;
 

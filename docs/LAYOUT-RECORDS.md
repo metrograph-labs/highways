@@ -43,7 +43,7 @@ The corpus is a folder of input files and a manifest `corpus.json`. Each input i
 | `boxes[].locked` | The value `true` makes the box an obstacle for the packer: its `x` and `y` stay. `false` is the same as no value. The router ignores it. |
 | `boxes[].rank` | The reading order that the caller wants. The router ignores it. |
 | `boxes[].parent`, `boxes[].group` | The nesting and the grouping. |
-| `boxes[].margin` | A ring around the box: a number, or `top`, `right`, `bottom` and `left`. No box enters it. A route enters it only at a plug stub, at a right angle. The default is 0. The router reads it after MARGIN-BOX. Until then, the router uses its option `margin` for each box. |
+| `boxes[].margin` | A ring around the box: a number, or `top`, `right`, `bottom` and `left`. No box enters it. A route enters it only at a plug stub, at a right angle. The default is 0. The option `margin` of a router counts from the ring. Thus a route fits between two boxes when the gap between their rings is at least the clearance of the router. |
 | `boxes[].turnable` | The value `true` lets the packer turn the box by 90 degrees. The record holds the turned box and the turned ports, so the router does not see a turn. |
 | `boxes[].shape` | The shape of the box, as a region relative to the top-left corner of the box. The router ignores it. |
 | `boxes[].ports` | The ports of a box. Each port has an `id` and a `side`: `top`, `right`, `bottom` or `left`. |
@@ -354,7 +354,7 @@ Each open gap has a `@ts-expect-error` with its id. When a gap closes, `pnpm typ
 | G4 | `locked` is a boolean in the contract and only `true` in `highways`. | The contract to `highways` | Closed: `locked` is a boolean in `highways`. |
 | G5 | `set`, `family`, `seed`, `source`, `hash` and `edges` are optional in the contract. `inputGraph` needs them. | The contract to `highways` | Closed: `inputGraph` takes a `RouteInput`. |
 | G6 | `ms` is optional in a contract record. `highways` needs it. | The contract to `highways` | Closed by the contract 0.2.0: `ms` is necessary. |
-| G7 | `highways` has no `margin` or `turnable` on a box, and no `inset` or `aspectWeight` on a container. | The contract to `highways` | Open, until the item MARGIN-BOX. |
+| G7 | `highways` has no `margin` or `turnable` on a box, and no `inset` or `aspectWeight` on a container. | The contract to `highways` | Closed: `highways` has the four fields. The router reads `margin`, and it ignores the other three. |
 | G8 | The contract has no `data` on a box, no `generator`, `cell` or `step` on an input, and no `skipped` on a record. | `highways` to the contract | Closed by the contract 0.2.0. The `containerSize` values of `highways` are the values of the contract. |
 | G9 | `highways` has no constant for the epsilon of a file. `round3` rounds to 0.001, the value of `RECORD_EPS`. | Both | Closed: `RECORD_EPS` of `bench/screen/hash.ts` has the value of the contract, and the test compares them. |
 | G10 | The contract 0.2.1 has no `compareMeasure` and no `minEffectOf`. `highways` has its own copy in `bench/screen/compare.ts`, and a test compares the copy with [the per-input classification](PROMOTION.md#the-per-input-classification). | The contract to `highways` | Closed by the contract 0.2.2. Since PORTFOLIO-FIT, `highways` imports the two functions from the contract. The label type is `Verdict` of the contract. |

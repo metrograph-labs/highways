@@ -18,6 +18,7 @@ export { ADAM_DEFAULTS, ADAM_SCHEMA, adamRouter, adamRoutes, adamStrategy, type 
 export { REROUTE_DEFAULTS, REROUTE_SCHEMA, rerouteRouter, rerouteStrategy, rerouteWays, turnsOf, type RerouteOptions } from "./reroute/index.ts";
 export { SEAM_DEFAULTS, seamGraph, seamsRouter, seamsStrategy, type SeamOptions } from "./seams/index.ts";
 export { TIGHT_DEFAULTS, TIGHT_FIRSTS, TIGHT_SCHEMA, TIGHT_TIES, tightRouter, tightStrategy, waySlacks, type TightFirst, type TightOptions, type TightTies } from "./tight/index.ts";
+export { IMAGE_DEFAULTS, IMAGE_LOSS_DEFAULTS, IMAGE_SCHEMA, imageBounds, imageCell, imageLoss, imageRouter, imageRoutes, imageStrategy, type ImageBounds, type ImageLoss, type ImageLossOptions, type ImageOptions, type ImageReport } from "./image/index.ts";
 export { ATTRACTION_DEFAULTS, ATTRACTION_SCHEMA, attractionRouter, attractionStrategy, type AttractionOptions } from "./attraction/index.ts";
 export { sectionsRouter, type SectionsOptions } from "./sections.ts";
 export { oneTrunkRouter, oneTrunkStrategy } from "./one-trunk/index.ts";

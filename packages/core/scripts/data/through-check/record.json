@@ -1585,7 +1585,7 @@
           "bundleBody": 0,
           "bundleEnds": 30,
           "fullBundleBody": 0,
-          "fullBundleEnds": 28
+          "fullBundleEnds": 27
         },
         {
           "seed": 1,
@@ -1600,15 +1600,15 @@
             "lost": 5
           },
           "painted": {
-            "points": 1480,
-            "beforePoints": 1449,
+            "points": 1478,
+            "beforePoints": 1463,
             "pairs": 1264,
-            "beforePairs": 1242,
+            "beforePairs": 1244,
             "added": 25,
-            "lost": 3
+            "lost": 5
           },
           "bundleBody": 0,
-          "bundleEnds": 52,
+          "bundleEnds": 48,
           "fullBundleBody": 0,
           "fullBundleEnds": 40
         },
@@ -1625,17 +1625,17 @@
             "lost": 3
           },
           "painted": {
-            "points": 1666,
-            "beforePoints": 1620,
+            "points": 1669,
+            "beforePoints": 1612,
             "pairs": 1486,
-            "beforePairs": 1462,
-            "added": 31,
+            "beforePairs": 1461,
+            "added": 32,
             "lost": 7
           },
           "bundleBody": 0,
-          "bundleEnds": 59,
+          "bundleEnds": 58,
           "fullBundleBody": 0,
-          "fullBundleEnds": 49
+          "fullBundleEnds": 46
         }
       ],
       "classes": {},
@@ -1725,15 +1725,15 @@
             "lost": 2
           },
           "painted": {
-            "points": 2004,
-            "beforePoints": 2011,
+            "points": 1998,
+            "beforePoints": 2003,
             "pairs": 1559,
-            "beforePairs": 1552,
-            "added": 24,
+            "beforePairs": 1550,
+            "added": 26,
             "lost": 17
           },
           "bundleBody": 5,
-          "bundleEnds": 40,
+          "bundleEnds": 37,
           "fullBundleBody": 0,
           "fullBundleEnds": 31
         },
@@ -1750,17 +1750,17 @@
             "lost": 2
           },
           "painted": {
-            "points": 1852,
-            "beforePoints": 1845,
+            "points": 1846,
+            "beforePoints": 1826,
             "pairs": 1467,
-            "beforePairs": 1445,
-            "added": 31,
+            "beforePairs": 1441,
+            "added": 35,
             "lost": 9
           },
           "bundleBody": 11,
           "bundleEnds": 35,
-          "fullBundleBody": 10,
-          "fullBundleEnds": 31
+          "fullBundleBody": 8,
+          "fullBundleEnds": 32
         },
         {
           "seed": 2,
@@ -1783,9 +1783,9 @@
             "lost": 12
           },
           "bundleBody": 17,
-          "bundleEnds": 85,
+          "bundleEnds": 84,
           "fullBundleBody": 11,
-          "fullBundleEnds": 60
+          "fullBundleEnds": 59
         }
       ],
       "classes": {
@@ -1912,7 +1912,7 @@
             "lost": 0
           },
           "bundleBody": 7,
-          "bundleEnds": 39,
+          "bundleEnds": 40,
           "fullBundleBody": 7,
           "fullBundleEnds": 37
         },
@@ -1929,15 +1929,15 @@
             "lost": 0
           },
           "painted": {
-            "points": 3812,
-            "beforePoints": 3783,
-            "pairs": 1998,
-            "beforePairs": 1996,
+            "points": 3827,
+            "beforePoints": 3796,
+            "pairs": 2002,
+            "beforePairs": 2000,
             "added": 2,
             "lost": 0
           },
           "bundleBody": 18,
-          "bundleEnds": 77,
+          "bundleEnds": 78,
           "fullBundleBody": 19,
           "fullBundleEnds": 75
         },
@@ -1962,9 +1962,9 @@
             "lost": 9
           },
           "bundleBody": 49,
-          "bundleEnds": 70,
+          "bundleEnds": 71,
           "fullBundleBody": 49,
-          "fullBundleEnds": 67
+          "fullBundleEnds": 68
         }
       ],
       "classes": {
@@ -2101,7 +2101,7 @@
             "lost": 0
           },
           "bundleBody": 7,
-          "bundleEnds": 39,
+          "bundleEnds": 40,
           "fullBundleBody": 7,
           "fullBundleEnds": 37
         },
@@ -2118,15 +2118,15 @@
             "lost": 0
           },
           "painted": {
-            "points": 3737,
-            "beforePoints": 3708,
-            "pairs": 1972,
-            "beforePairs": 1970,
+            "points": 3752,
+            "beforePoints": 3721,
+            "pairs": 1976,
+            "beforePairs": 1974,
             "added": 2,
             "lost": 0
           },
           "bundleBody": 16,
-          "bundleEnds": 78,
+          "bundleEnds": 79,
           "fullBundleBody": 17,
           "fullBundleEnds": 76
         },
@@ -2151,9 +2151,9 @@
             "lost": 9
           },
           "bundleBody": 49,
-          "bundleEnds": 70,
+          "bundleEnds": 71,
           "fullBundleBody": 49,
-          "fullBundleEnds": 67
+          "fullBundleEnds": 68
         }
       ],
       "classes": {
@@ -2271,17 +2271,17 @@
             "lost": 8
           },
           "painted": {
-            "points": 1482,
-            "beforePoints": 1440,
-            "pairs": 1288,
+            "points": 1472,
+            "beforePoints": 1437,
+            "pairs": 1287,
             "beforePairs": 1234,
-            "added": 71,
+            "added": 70,
             "lost": 17
           },
           "bundleBody": 0,
-          "bundleEnds": 368,
+          "bundleEnds": 363,
           "fullBundleBody": 0,
-          "fullBundleEnds": 274
+          "fullBundleEnds": 269
         },
         {
           "seed": 1,
@@ -2296,17 +2296,17 @@
             "lost": 11
           },
           "painted": {
-            "points": 1558,
-            "beforePoints": 1556,
-            "pairs": 1310,
+            "points": 1544,
+            "beforePoints": 1553,
+            "pairs": 1309,
             "beforePairs": 1273,
-            "added": 59,
+            "added": 58,
             "lost": 22
           },
           "bundleBody": 0,
-          "bundleEnds": 253,
+          "bundleEnds": 241,
           "fullBundleBody": 0,
-          "fullBundleEnds": 187
+          "fullBundleEnds": 186
         },
         {
           "seed": 2,
@@ -2321,17 +2321,17 @@
             "lost": 4
           },
           "painted": {
-            "points": 1771,
-            "beforePoints": 1656,
-            "pairs": 1490,
-            "beforePairs": 1422,
+            "points": 1757,
+            "beforePoints": 1674,
+            "pairs": 1489,
+            "beforePairs": 1421,
             "added": 79,
             "lost": 11
           },
           "bundleBody": 0,
-          "bundleEnds": 446,
+          "bundleEnds": 425,
           "fullBundleBody": 0,
-          "fullBundleEnds": 387
+          "fullBundleEnds": 374
         }
       ],
       "classes": {
@@ -2878,9 +2878,9 @@
             "lost": 10
           },
           "bundleBody": 1,
-          "bundleEnds": 99,
+          "bundleEnds": 97,
           "fullBundleBody": 0,
-          "fullBundleEnds": 99
+          "fullBundleEnds": 97
         },
         {
           "seed": 1,
@@ -2895,17 +2895,17 @@
             "lost": 9
           },
           "painted": {
-            "points": 3174,
-            "beforePoints": 3041,
-            "pairs": 2674,
-            "beforePairs": 2596,
-            "added": 92,
+            "points": 3172,
+            "beforePoints": 3042,
+            "pairs": 2675,
+            "beforePairs": 2593,
+            "added": 96,
             "lost": 14
           },
           "bundleBody": 0,
-          "bundleEnds": 156,
+          "bundleEnds": 151,
           "fullBundleBody": 1,
-          "fullBundleEnds": 107
+          "fullBundleEnds": 106
         },
         {
           "seed": 2,
@@ -2920,15 +2920,15 @@
             "lost": 5
           },
           "painted": {
-            "points": 3349,
-            "beforePoints": 3244,
-            "pairs": 2921,
+            "points": 3333,
+            "beforePoints": 3246,
+            "pairs": 2918,
             "beforePairs": 2855,
-            "added": 72,
+            "added": 69,
             "lost": 6
           },
           "bundleBody": 0,
-          "bundleEnds": 135,
+          "bundleEnds": 123,
           "fullBundleBody": 0,
           "fullBundleEnds": 90
         }
@@ -3037,17 +3037,17 @@
             "lost": 19
           },
           "painted": {
-            "points": 4018,
-            "beforePoints": 3995,
-            "pairs": 3183,
+            "points": 4005,
+            "beforePoints": 4016,
+            "pairs": 3176,
             "beforePairs": 3145,
-            "added": 65,
-            "lost": 27
+            "added": 67,
+            "lost": 36
           },
           "bundleBody": 5,
-          "bundleEnds": 97,
+          "bundleEnds": 100,
           "fullBundleBody": 7,
-          "fullBundleEnds": 73
+          "fullBundleEnds": 77
         },
         {
           "seed": 1,
@@ -3062,17 +3062,17 @@
             "lost": 23
           },
           "painted": {
-            "points": 4413,
-            "beforePoints": 4322,
+            "points": 4401,
+            "beforePoints": 4287,
             "pairs": 3304,
-            "beforePairs": 3250,
-            "added": 92,
+            "beforePairs": 3245,
+            "added": 97,
             "lost": 38
           },
           "bundleBody": 22,
-          "bundleEnds": 114,
-          "fullBundleBody": 14,
-          "fullBundleEnds": 77
+          "bundleEnds": 113,
+          "fullBundleBody": 17,
+          "fullBundleEnds": 70
         },
         {
           "seed": 2,
@@ -3087,7 +3087,7 @@
             "lost": 8
           },
           "painted": {
-            "points": 4384,
+            "points": 4390,
             "beforePoints": 4354,
             "pairs": 3399,
             "beforePairs": 3351,
@@ -3095,7 +3095,7 @@
             "lost": 20
           },
           "bundleBody": 7,
-          "bundleEnds": 104,
+          "bundleEnds": 105,
           "fullBundleBody": 5,
           "fullBundleEnds": 78
         }
@@ -3232,17 +3232,17 @@
             "lost": 2
           },
           "painted": {
-            "points": 6230,
-            "beforePoints": 6212,
-            "pairs": 3771,
-            "beforePairs": 3772,
-            "added": 7,
-            "lost": 8
+            "points": 6258,
+            "beforePoints": 6249,
+            "pairs": 3778,
+            "beforePairs": 3780,
+            "added": 8,
+            "lost": 10
           },
           "bundleBody": 39,
-          "bundleEnds": 131,
+          "bundleEnds": 127,
           "fullBundleBody": 40,
-          "fullBundleEnds": 125
+          "fullBundleEnds": 117
         },
         {
           "seed": 1,
@@ -3290,7 +3290,7 @@
             "lost": 2
           },
           "bundleBody": 45,
-          "bundleEnds": 100,
+          "bundleEnds": 98,
           "fullBundleBody": 45,
           "fullBundleEnds": 95
         }
@@ -3438,17 +3438,17 @@
             "lost": 2
           },
           "painted": {
-            "points": 6167,
-            "beforePoints": 6149,
-            "pairs": 3742,
-            "beforePairs": 3743,
-            "added": 7,
-            "lost": 8
+            "points": 6195,
+            "beforePoints": 6186,
+            "pairs": 3749,
+            "beforePairs": 3751,
+            "added": 8,
+            "lost": 10
           },
           "bundleBody": 39,
-          "bundleEnds": 131,
+          "bundleEnds": 127,
           "fullBundleBody": 40,
-          "fullBundleEnds": 125
+          "fullBundleEnds": 117
         },
         {
           "seed": 1,
@@ -3625,17 +3625,17 @@
             "lost": 15
           },
           "painted": {
-            "points": 3191,
-            "beforePoints": 3070,
-            "pairs": 2791,
+            "points": 3153,
+            "beforePoints": 3064,
+            "pairs": 2786,
             "beforePairs": 2663,
-            "added": 158,
-            "lost": 30
+            "added": 156,
+            "lost": 33
           },
           "bundleBody": 0,
-          "bundleEnds": 690,
+          "bundleEnds": 665,
           "fullBundleBody": 0,
-          "fullBundleEnds": 497
+          "fullBundleEnds": 482
         },
         {
           "seed": 1,
@@ -3650,17 +3650,17 @@
             "lost": 12
           },
           "painted": {
-            "points": 3227,
-            "beforePoints": 3138,
-            "pairs": 2701,
-            "beforePairs": 2607,
-            "added": 130,
-            "lost": 36
+            "points": 3201,
+            "beforePoints": 3136,
+            "pairs": 2696,
+            "beforePairs": 2610,
+            "added": 123,
+            "lost": 37
           },
           "bundleBody": 0,
-          "bundleEnds": 734,
+          "bundleEnds": 718,
           "fullBundleBody": 0,
-          "fullBundleEnds": 572
+          "fullBundleEnds": 567
         },
         {
           "seed": 2,
@@ -3675,8 +3675,8 @@
             "lost": 8
           },
           "painted": {
-            "points": 3524,
-            "beforePoints": 3495,
+            "points": 3512,
+            "beforePoints": 3483,
             "pairs": 3161,
             "beforePairs": 3104,
             "added": 93,
@@ -3685,7 +3685,7 @@
           "bundleBody": 0,
           "bundleEnds": 696,
           "fullBundleBody": 0,
-          "fullBundleEnds": 568
+          "fullBundleEnds": 567
         }
       ],
       "classes": {
@@ -4824,15 +4824,15 @@
             "lost": 0
           },
           "painted": {
-            "points": 197,
+            "points": 193,
             "beforePoints": 178,
-            "pairs": 170,
+            "pairs": 171,
             "beforePairs": 166,
-            "added": 13,
-            "lost": 9
+            "added": 12,
+            "lost": 7
           },
           "bundleBody": 0,
-          "bundleEnds": 79,
+          "bundleEnds": 77,
           "fullBundleBody": 0,
           "fullBundleEnds": 45
         },
@@ -4874,12 +4874,12 @@
             "lost": 2
           },
           "painted": {
-            "points": 136,
+            "points": 135,
             "beforePoints": 129,
             "pairs": 131,
             "beforePairs": 128,
-            "added": 5,
-            "lost": 2
+            "added": 4,
+            "lost": 1
           },
           "bundleBody": 0,
           "bundleEnds": 59,
@@ -5550,17 +5550,17 @@
             "lost": 13
           },
           "painted": {
-            "points": 2086,
-            "beforePoints": 2072,
-            "pairs": 1590,
-            "beforePairs": 1559,
-            "added": 63,
-            "lost": 32
+            "points": 2096,
+            "beforePoints": 2067,
+            "pairs": 1591,
+            "beforePairs": 1555,
+            "added": 66,
+            "lost": 30
           },
           "bundleBody": 8,
-          "bundleEnds": 100,
+          "bundleEnds": 106,
           "fullBundleBody": 3,
-          "fullBundleEnds": 78
+          "fullBundleEnds": 74
         },
         {
           "seed": 1,
@@ -5575,16 +5575,16 @@
             "lost": 16
           },
           "painted": {
-            "points": 1513,
-            "beforePoints": 1513,
-            "pairs": 1260,
-            "beforePairs": 1249,
-            "added": 28,
-            "lost": 17
+            "points": 1515,
+            "beforePoints": 1511,
+            "pairs": 1261,
+            "beforePairs": 1248,
+            "added": 29,
+            "lost": 16
           },
           "bundleBody": 1,
-          "bundleEnds": 49,
-          "fullBundleBody": 2,
+          "bundleEnds": 50,
+          "fullBundleBody": 3,
           "fullBundleEnds": 45
         },
         {
@@ -5725,17 +5725,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 1967,
-            "beforePoints": 1968,
-            "pairs": 1338,
-            "beforePairs": 1339,
+            "points": 1957,
+            "beforePoints": 1958,
+            "pairs": 1329,
+            "beforePairs": 1330,
             "added": 0,
             "lost": 1
           },
-          "bundleBody": 11,
-          "bundleEnds": 53,
-          "fullBundleBody": 11,
-          "fullBundleEnds": 53
+          "bundleBody": 12,
+          "bundleEnds": 51,
+          "fullBundleBody": 12,
+          "fullBundleEnds": 51
         },
         {
           "seed": 2,
@@ -5750,17 +5750,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 2410,
-            "beforePoints": 2411,
-            "pairs": 1592,
-            "beforePairs": 1593,
+            "points": 2419,
+            "beforePoints": 2420,
+            "pairs": 1595,
+            "beforePairs": 1596,
             "added": 0,
             "lost": 1
           },
           "bundleBody": 9,
-          "bundleEnds": 57,
+          "bundleEnds": 59,
           "fullBundleBody": 9,
-          "fullBundleEnds": 57
+          "fullBundleEnds": 59
         }
       ],
       "classes": {
@@ -5895,17 +5895,17 @@
             "lost": 1
           },
           "painted": {
-            "points": 1849,
-            "beforePoints": 1850,
-            "pairs": 1235,
-            "beforePairs": 1236,
+            "points": 1850,
+            "beforePoints": 1851,
+            "pairs": 1233,
+            "beforePairs": 1234,
             "added": 0,
             "lost": 1
           },
-          "bundleBody": 10,
-          "bundleEnds": 56,
-          "fullBundleBody": 10,
-          "fullBundleEnds": 56
+          "bundleBody": 11,
+          "bundleEnds": 55,
+          "fullBundleBody": 11,
+          "fullBundleEnds": 55
         },
         {
           "seed": 2,
@@ -5920,17 +5920,17 @@
             "lost": 1
           },
           "painted": {
-            "points": 2170,
-            "beforePoints": 2172,
-            "pairs": 1490,
-            "beforePairs": 1491,
+            "points": 2190,
+            "beforePoints": 2192,
+            "pairs": 1492,
+            "beforePairs": 1493,
             "added": 0,
             "lost": 1
           },
           "bundleBody": 9,
-          "bundleEnds": 61,
+          "bundleEnds": 58,
           "fullBundleBody": 8,
-          "fullBundleEnds": 61
+          "fullBundleEnds": 58
         }
       ],
       "classes": {},
@@ -6031,17 +6031,17 @@
             "lost": 10
           },
           "painted": {
-            "points": 1841,
-            "beforePoints": 1701,
-            "pairs": 1631,
-            "beforePairs": 1529,
-            "added": 117,
+            "points": 1834,
+            "beforePoints": 1702,
+            "pairs": 1630,
+            "beforePairs": 1530,
+            "added": 115,
             "lost": 15
           },
           "bundleBody": 0,
-          "bundleEnds": 387,
+          "bundleEnds": 379,
           "fullBundleBody": 0,
-          "fullBundleEnds": 324
+          "fullBundleEnds": 325
         },
         {
           "seed": 1,
@@ -6056,17 +6056,17 @@
             "lost": 7
           },
           "painted": {
-            "points": 1632,
-            "beforePoints": 1582,
-            "pairs": 1331,
-            "beforePairs": 1280,
-            "added": 73,
-            "lost": 22
+            "points": 1580,
+            "beforePoints": 1539,
+            "pairs": 1321,
+            "beforePairs": 1272,
+            "added": 72,
+            "lost": 23
           },
           "bundleBody": 0,
-          "bundleEnds": 620,
+          "bundleEnds": 570,
           "fullBundleBody": 0,
-          "fullBundleEnds": 380
+          "fullBundleEnds": 367
         },
         {
           "seed": 2,
@@ -6081,17 +6081,17 @@
             "lost": 10
           },
           "painted": {
-            "points": 1887,
-            "beforePoints": 1845,
-            "pairs": 1637,
-            "beforePairs": 1564,
+            "points": 1886,
+            "beforePoints": 1844,
+            "pairs": 1636,
+            "beforePairs": 1563,
             "added": 90,
             "lost": 17
           },
           "bundleBody": 0,
-          "bundleEnds": 365,
+          "bundleEnds": 364,
           "fullBundleBody": 0,
-          "fullBundleEnds": 250
+          "fullBundleEnds": 249
         }
       ],
       "classes": {
@@ -6238,12 +6238,12 @@
       "family": "packed-grid",
       "view": "routes",
       "routes": 403,
-      "marked": 292,
+      "marked": 246,
       "flagged": 53,
       "falseThrough": 0,
       "partFalse": 0,
-      "unnamed": 38,
-      "hairline": 3,
+      "unnamed": 30,
+      "hairline": 2,
       "hairlineClear": 0,
       "skipsFrame": 0,
       "inner": 0,
@@ -6281,7 +6281,7 @@
       "innerClasses": {},
       "unnamedClasses": {
         "corner": {
-          "routes": 38,
+          "routes": 30,
           "sample": [
             "0:e87",
             "0:e89",
@@ -6297,12 +6297,12 @@
       "family": "packed-grid",
       "view": "lanes",
       "routes": 403,
-      "marked": 292,
+      "marked": 246,
       "flagged": 53,
       "falseThrough": 0,
       "partFalse": 0,
-      "unnamed": 38,
-      "hairline": 3,
+      "unnamed": 30,
+      "hairline": 2,
       "hairlineClear": 0,
       "skipsFrame": 0,
       "inner": 0,
@@ -6318,30 +6318,30 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 96936.205,
-      "laneBends": -58,
-      "fullLength": 96936.205,
-      "fullBends": -58,
-      "laneCrossings": 873,
-      "fullCrossings": 873,
+      "laneLength": 110090.549,
+      "laneBends": 54,
+      "fullLength": 110090.549,
+      "fullBends": 54,
+      "laneCrossings": 674,
+      "fullCrossings": 674,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 225,
-          "fullCrossings": 225,
+          "laneCrossings": 206,
+          "fullCrossings": 206,
           "polyline": {
-            "points": 227,
-            "beforePoints": 227,
-            "pairs": 227,
-            "beforePairs": 227,
+            "points": 208,
+            "beforePoints": 208,
+            "pairs": 208,
+            "beforePairs": 208,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 227,
-            "beforePoints": 227,
-            "pairs": 227,
-            "beforePairs": 227,
+            "points": 208,
+            "beforePoints": 208,
+            "pairs": 208,
+            "beforePairs": 208,
             "added": 0,
             "lost": 0
           },
@@ -6352,21 +6352,21 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 298,
-          "fullCrossings": 298,
+          "laneCrossings": 201,
+          "fullCrossings": 201,
           "polyline": {
-            "points": 297,
-            "beforePoints": 297,
-            "pairs": 297,
-            "beforePairs": 297,
+            "points": 200,
+            "beforePoints": 200,
+            "pairs": 200,
+            "beforePairs": 200,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 297,
-            "beforePoints": 297,
-            "pairs": 297,
-            "beforePairs": 297,
+            "points": 200,
+            "beforePoints": 200,
+            "pairs": 200,
+            "beforePairs": 200,
             "added": 0,
             "lost": 0
           },
@@ -6377,21 +6377,21 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 350,
-          "fullCrossings": 350,
+          "laneCrossings": 267,
+          "fullCrossings": 267,
           "polyline": {
-            "points": 350,
-            "beforePoints": 350,
-            "pairs": 350,
-            "beforePairs": 350,
+            "points": 267,
+            "beforePoints": 267,
+            "pairs": 267,
+            "beforePairs": 267,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 350,
-            "beforePoints": 350,
-            "pairs": 350,
-            "beforePairs": 350,
+            "points": 267,
+            "beforePoints": 267,
+            "pairs": 267,
+            "beforePairs": 267,
             "added": 0,
             "lost": 0
           },
@@ -6416,7 +6416,7 @@
       "innerClasses": {},
       "unnamedClasses": {
         "corner": {
-          "routes": 38,
+          "routes": 30,
           "sample": [
             "0:e87",
             "0:e89",
@@ -6432,12 +6432,12 @@
       "family": "packed-grid",
       "view": "routes",
       "routes": 403,
-      "marked": 292,
+      "marked": 246,
       "flagged": 53,
       "falseThrough": 0,
       "partFalse": 0,
-      "unnamed": 38,
-      "hairline": 3,
+      "unnamed": 30,
+      "hairline": 2,
       "hairlineClear": 0,
       "skipsFrame": 0,
       "inner": 0,
@@ -6475,7 +6475,7 @@
       "innerClasses": {},
       "unnamedClasses": {
         "corner": {
-          "routes": 38,
+          "routes": 30,
           "sample": [
             "0:e87",
             "0:e89",
@@ -6491,12 +6491,12 @@
       "family": "packed-grid",
       "view": "lanes",
       "routes": 403,
-      "marked": 292,
+      "marked": 246,
       "flagged": 53,
       "falseThrough": 0,
       "partFalse": 0,
-      "unnamed": 38,
-      "hairline": 3,
+      "unnamed": 30,
+      "hairline": 2,
       "hairlineClear": 0,
       "skipsFrame": 0,
       "inner": 0,
@@ -6512,30 +6512,30 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 96936.205,
-      "laneBends": -58,
-      "fullLength": 96936.205,
-      "fullBends": -58,
-      "laneCrossings": 873,
-      "fullCrossings": 873,
+      "laneLength": 110090.549,
+      "laneBends": 54,
+      "fullLength": 110090.549,
+      "fullBends": 54,
+      "laneCrossings": 674,
+      "fullCrossings": 674,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 225,
-          "fullCrossings": 225,
+          "laneCrossings": 206,
+          "fullCrossings": 206,
           "polyline": {
-            "points": 227,
-            "beforePoints": 227,
-            "pairs": 227,
-            "beforePairs": 227,
+            "points": 208,
+            "beforePoints": 208,
+            "pairs": 208,
+            "beforePairs": 208,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 227,
-            "beforePoints": 227,
-            "pairs": 227,
-            "beforePairs": 227,
+            "points": 208,
+            "beforePoints": 208,
+            "pairs": 208,
+            "beforePairs": 208,
             "added": 0,
             "lost": 0
           },
@@ -6546,21 +6546,21 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 298,
-          "fullCrossings": 298,
+          "laneCrossings": 201,
+          "fullCrossings": 201,
           "polyline": {
-            "points": 297,
-            "beforePoints": 297,
-            "pairs": 297,
-            "beforePairs": 297,
+            "points": 200,
+            "beforePoints": 200,
+            "pairs": 200,
+            "beforePairs": 200,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 297,
-            "beforePoints": 297,
-            "pairs": 297,
-            "beforePairs": 297,
+            "points": 200,
+            "beforePoints": 200,
+            "pairs": 200,
+            "beforePairs": 200,
             "added": 0,
             "lost": 0
           },
@@ -6571,21 +6571,21 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 350,
-          "fullCrossings": 350,
+          "laneCrossings": 267,
+          "fullCrossings": 267,
           "polyline": {
-            "points": 350,
-            "beforePoints": 350,
-            "pairs": 350,
-            "beforePairs": 350,
+            "points": 267,
+            "beforePoints": 267,
+            "pairs": 267,
+            "beforePairs": 267,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 350,
-            "beforePoints": 350,
-            "pairs": 350,
-            "beforePairs": 350,
+            "points": 267,
+            "beforePoints": 267,
+            "pairs": 267,
+            "beforePairs": 267,
             "added": 0,
             "lost": 0
           },
@@ -6610,7 +6610,7 @@
       "innerClasses": {},
       "unnamedClasses": {
         "corner": {
-          "routes": 38,
+          "routes": 30,
           "sample": [
             "0:e87",
             "0:e89",
@@ -6626,12 +6626,12 @@
       "family": "packed-grid",
       "view": "routes",
       "routes": 403,
-      "marked": 292,
+      "marked": 246,
       "flagged": 53,
       "falseThrough": 0,
       "partFalse": 0,
-      "unnamed": 38,
-      "hairline": 3,
+      "unnamed": 30,
+      "hairline": 2,
       "hairlineClear": 0,
       "skipsFrame": 0,
       "inner": 0,
@@ -6669,7 +6669,7 @@
       "innerClasses": {},
       "unnamedClasses": {
         "corner": {
-          "routes": 38,
+          "routes": 30,
           "sample": [
             "0:e87",
             "0:e89",
@@ -6685,12 +6685,12 @@
       "family": "packed-grid",
       "view": "lanes",
       "routes": 403,
-      "marked": 292,
+      "marked": 246,
       "flagged": 53,
       "falseThrough": 0,
       "partFalse": 0,
-      "unnamed": 38,
-      "hairline": 3,
+      "unnamed": 30,
+      "hairline": 2,
       "hairlineClear": 0,
       "skipsFrame": 0,
       "inner": 0,
@@ -6706,30 +6706,30 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 96936.205,
-      "laneBends": -58,
-      "fullLength": 96936.205,
-      "fullBends": -58,
-      "laneCrossings": 873,
-      "fullCrossings": 873,
+      "laneLength": 110090.549,
+      "laneBends": 54,
+      "fullLength": 110090.549,
+      "fullBends": 54,
+      "laneCrossings": 674,
+      "fullCrossings": 674,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 225,
-          "fullCrossings": 225,
+          "laneCrossings": 206,
+          "fullCrossings": 206,
           "polyline": {
-            "points": 227,
-            "beforePoints": 227,
-            "pairs": 227,
-            "beforePairs": 227,
+            "points": 208,
+            "beforePoints": 208,
+            "pairs": 208,
+            "beforePairs": 208,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 227,
-            "beforePoints": 227,
-            "pairs": 227,
-            "beforePairs": 227,
+            "points": 208,
+            "beforePoints": 208,
+            "pairs": 208,
+            "beforePairs": 208,
             "added": 0,
             "lost": 0
           },
@@ -6740,21 +6740,21 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 298,
-          "fullCrossings": 298,
+          "laneCrossings": 201,
+          "fullCrossings": 201,
           "polyline": {
-            "points": 297,
-            "beforePoints": 297,
-            "pairs": 297,
-            "beforePairs": 297,
+            "points": 200,
+            "beforePoints": 200,
+            "pairs": 200,
+            "beforePairs": 200,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 297,
-            "beforePoints": 297,
-            "pairs": 297,
-            "beforePairs": 297,
+            "points": 200,
+            "beforePoints": 200,
+            "pairs": 200,
+            "beforePairs": 200,
             "added": 0,
             "lost": 0
           },
@@ -6765,21 +6765,21 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 350,
-          "fullCrossings": 350,
+          "laneCrossings": 267,
+          "fullCrossings": 267,
           "polyline": {
-            "points": 350,
-            "beforePoints": 350,
-            "pairs": 350,
-            "beforePairs": 350,
+            "points": 267,
+            "beforePoints": 267,
+            "pairs": 267,
+            "beforePairs": 267,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 350,
-            "beforePoints": 350,
-            "pairs": 350,
-            "beforePairs": 350,
+            "points": 267,
+            "beforePoints": 267,
+            "pairs": 267,
+            "beforePairs": 267,
             "added": 0,
             "lost": 0
           },
@@ -6804,7 +6804,7 @@
       "innerClasses": {},
       "unnamedClasses": {
         "corner": {
-          "routes": 38,
+          "routes": 30,
           "sample": [
             "0:e87",
             "0:e89",
@@ -6820,11 +6820,11 @@
       "family": "packed-grid",
       "view": "routes",
       "routes": 403,
-      "marked": 292,
+      "marked": 246,
       "flagged": 53,
       "falseThrough": 0,
       "partFalse": 0,
-      "unnamed": 30,
+      "unnamed": 25,
       "hairline": 1,
       "hairlineClear": 0,
       "skipsFrame": 0,
@@ -6833,7 +6833,7 @@
       "innerFlagged": 0,
       "innerFalse": 0,
       "innerUnnamed": 0,
-      "spikes": 33,
+      "spikes": 25,
       "innerSpikes": 0,
       "innerBends": 0,
       "innerLength": 0,
@@ -6863,7 +6863,7 @@
       "innerClasses": {},
       "unnamedClasses": {
         "corner": {
-          "routes": 26,
+          "routes": 22,
           "sample": [
             "0:e87",
             "0:e89",
@@ -6873,11 +6873,11 @@
           "mostDepth": 0
         },
         "band": {
-          "routes": 4,
+          "routes": 3,
           "sample": [
             "1:e99",
             "1:e104",
-            "2:e104"
+            "2:e111"
           ],
           "leastDepth": 0.06666666666660603,
           "mostDepth": 0.4291623578076269
@@ -6889,11 +6889,11 @@
       "family": "packed-grid",
       "view": "lanes",
       "routes": 403,
-      "marked": 292,
+      "marked": 246,
       "flagged": 53,
       "falseThrough": 0,
       "partFalse": 0,
-      "unnamed": 30,
+      "unnamed": 25,
       "hairline": 1,
       "hairlineClear": 0,
       "skipsFrame": 0,
@@ -6902,7 +6902,7 @@
       "innerFlagged": 0,
       "innerFalse": 0,
       "innerUnnamed": 0,
-      "spikes": 33,
+      "spikes": 25,
       "innerSpikes": 0,
       "innerBends": 0,
       "innerLength": 0,
@@ -6910,30 +6910,30 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 112343.853,
-      "laneBends": 152,
-      "fullLength": 112361.187,
-      "fullBends": 152,
-      "laneCrossings": 843,
-      "fullCrossings": 843,
+      "laneLength": 123141.269,
+      "laneBends": 201,
+      "fullLength": 123145.269,
+      "fullBends": 201,
+      "laneCrossings": 688,
+      "fullCrossings": 679,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 230,
-          "fullCrossings": 230,
+          "laneCrossings": 206,
+          "fullCrossings": 206,
           "polyline": {
-            "points": 231,
-            "beforePoints": 231,
-            "pairs": 226,
-            "beforePairs": 226,
+            "points": 207,
+            "beforePoints": 207,
+            "pairs": 203,
+            "beforePairs": 203,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 233,
-            "beforePoints": 233,
-            "pairs": 228,
-            "beforePairs": 228,
+            "points": 209,
+            "beforePoints": 209,
+            "pairs": 205,
+            "beforePairs": 205,
             "added": 0,
             "lost": 0
           },
@@ -6944,210 +6944,260 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 281,
-          "fullCrossings": 281,
+          "laneCrossings": 206,
+          "fullCrossings": 197,
           "polyline": {
-            "points": 278,
-            "beforePoints": 278,
-            "pairs": 265,
-            "beforePairs": 265,
+            "points": 207,
+            "beforePoints": 195,
+            "pairs": 194,
+            "beforePairs": 188,
+            "added": 6,
+            "lost": 0
+          },
+          "painted": {
+            "points": 209,
+            "beforePoints": 195,
+            "pairs": 197,
+            "beforePairs": 191,
+            "added": 6,
+            "lost": 0
+          },
+          "bundleBody": 0,
+          "bundleEnds": 2,
+          "fullBundleBody": 0,
+          "fullBundleEnds": 2
+        },
+        {
+          "seed": 2,
+          "laneCrossings": 276,
+          "fullCrossings": 276,
+          "polyline": {
+            "points": 274,
+            "beforePoints": 274,
+            "pairs": 268,
+            "beforePairs": 268,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 271,
-            "beforePoints": 271,
-            "pairs": 265,
-            "beforePairs": 265,
-            "added": 1,
-            "lost": 1
+            "points": 275,
+            "beforePoints": 275,
+            "pairs": 271,
+            "beforePairs": 271,
+            "added": 0,
+            "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 5,
+          "bundleEnds": 0,
+          "fullBundleBody": 0,
+          "fullBundleEnds": 0
+        }
+      ],
+      "classes": {
+        "plug-seam": {
+          "routes": 53,
+          "sample": [
+            "0:e1",
+            "0:e4",
+            "0:e13"
+          ],
+          "leastDepth": 0,
+          "mostDepth": 0
+        }
+      },
+      "innerClasses": {},
+      "unnamedClasses": {
+        "corner": {
+          "routes": 22,
+          "sample": [
+            "0:e87",
+            "0:e89",
+            "0:e93"
+          ],
+          "leastDepth": 0,
+          "mostDepth": 0
+        },
+        "band": {
+          "routes": 3,
+          "sample": [
+            "1:e99",
+            "1:e104",
+            "2:e111"
+          ],
+          "leastDepth": 0.06666666666660603,
+          "mostDepth": 0.4291623578076269
+        }
+      }
+    },
+    {
+      "router": "sections-site",
+      "family": "packed-grid",
+      "view": "routes",
+      "routes": 403,
+      "marked": 246,
+      "flagged": 53,
+      "falseThrough": 0,
+      "partFalse": 0,
+      "unnamed": 9,
+      "hairline": 1,
+      "hairlineClear": 0,
+      "skipsFrame": 0,
+      "inner": 0,
+      "innerMarked": 0,
+      "innerFlagged": 0,
+      "innerFalse": 0,
+      "innerUnnamed": 0,
+      "spikes": 66,
+      "innerSpikes": 0,
+      "innerBends": 0,
+      "innerLength": 0,
+      "crossings": 0,
+      "outOfRoom": 0,
+      "deepUnmarked": 0,
+      "silentLanes": 0,
+      "laneLength": 0,
+      "laneBends": 0,
+      "fullLength": 0,
+      "fullBends": 0,
+      "laneCrossings": 0,
+      "fullCrossings": 0,
+      "bySeed": [],
+      "classes": {
+        "plug-seam": {
+          "routes": 53,
+          "sample": [
+            "0:e1",
+            "0:e4",
+            "0:e13"
+          ],
+          "leastDepth": 0,
+          "mostDepth": 0
+        }
+      },
+      "innerClasses": {},
+      "unnamedClasses": {
+        "corner": {
+          "routes": 6,
+          "sample": [
+            "0:e96",
+            "0:e98",
+            "0:e114"
+          ],
+          "leastDepth": 0,
+          "mostDepth": 0
+        },
+        "band": {
+          "routes": 3,
+          "sample": [
+            "2:e94",
+            "2:e95",
+            "2:e138"
+          ],
+          "leastDepth": 0.05305039787799615,
+          "mostDepth": 0.4735883424407348
+        }
+      }
+    },
+    {
+      "router": "sections-site",
+      "family": "packed-grid",
+      "view": "lanes",
+      "routes": 403,
+      "marked": 246,
+      "flagged": 53,
+      "falseThrough": 0,
+      "partFalse": 0,
+      "unnamed": 9,
+      "hairline": 1,
+      "hairlineClear": 0,
+      "skipsFrame": 0,
+      "inner": 0,
+      "innerMarked": 0,
+      "innerFlagged": 0,
+      "innerFalse": 0,
+      "innerUnnamed": 0,
+      "spikes": 66,
+      "innerSpikes": 0,
+      "innerBends": 0,
+      "innerLength": 0,
+      "crossings": 0,
+      "outOfRoom": 0,
+      "deepUnmarked": 0,
+      "silentLanes": 0,
+      "laneLength": 159080.718,
+      "laneBends": 397,
+      "fullLength": 159080.718,
+      "fullBends": 397,
+      "laneCrossings": 862,
+      "fullCrossings": 862,
+      "bySeed": [
+        {
+          "seed": 0,
+          "laneCrossings": 229,
+          "fullCrossings": 229,
+          "polyline": {
+            "points": 225,
+            "beforePoints": 225,
+            "pairs": 194,
+            "beforePairs": 194,
+            "added": 0,
+            "lost": 0
+          },
+          "painted": {
+            "points": 224,
+            "beforePoints": 224,
+            "pairs": 201,
+            "beforePairs": 201,
+            "added": 0,
+            "lost": 0
+          },
+          "bundleBody": 0,
+          "bundleEnds": 0,
+          "fullBundleBody": 0,
+          "fullBundleEnds": 0
+        },
+        {
+          "seed": 1,
+          "laneCrossings": 263,
+          "fullCrossings": 263,
+          "polyline": {
+            "points": 263,
+            "beforePoints": 263,
+            "pairs": 219,
+            "beforePairs": 219,
+            "added": 0,
+            "lost": 0
+          },
+          "painted": {
+            "points": 269,
+            "beforePoints": 269,
+            "pairs": 239,
+            "beforePairs": 239,
+            "added": 0,
+            "lost": 0
+          },
+          "bundleBody": 0,
+          "bundleEnds": 4,
           "fullBundleBody": 0,
           "fullBundleEnds": 4
         },
         {
           "seed": 2,
-          "laneCrossings": 332,
-          "fullCrossings": 332,
+          "laneCrossings": 370,
+          "fullCrossings": 370,
           "polyline": {
-            "points": 329,
-            "beforePoints": 329,
-            "pairs": 321,
-            "beforePairs": 321,
+            "points": 366,
+            "beforePoints": 366,
+            "pairs": 315,
+            "beforePairs": 315,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 336,
-            "beforePoints": 336,
-            "pairs": 328,
-            "beforePairs": 328,
-            "added": 0,
-            "lost": 0
-          },
-          "bundleBody": 0,
-          "bundleEnds": 0,
-          "fullBundleBody": 0,
-          "fullBundleEnds": 0
-        }
-      ],
-      "classes": {
-        "plug-seam": {
-          "routes": 53,
-          "sample": [
-            "0:e1",
-            "0:e4",
-            "0:e13"
-          ],
-          "leastDepth": 0,
-          "mostDepth": 0
-        }
-      },
-      "innerClasses": {},
-      "unnamedClasses": {
-        "corner": {
-          "routes": 26,
-          "sample": [
-            "0:e87",
-            "0:e89",
-            "0:e93"
-          ],
-          "leastDepth": 0,
-          "mostDepth": 0
-        },
-        "band": {
-          "routes": 4,
-          "sample": [
-            "1:e99",
-            "1:e104",
-            "2:e104"
-          ],
-          "leastDepth": 0.06666666666660603,
-          "mostDepth": 0.4291623578076269
-        }
-      }
-    },
-    {
-      "router": "sections-site",
-      "family": "packed-grid",
-      "view": "routes",
-      "routes": 403,
-      "marked": 292,
-      "flagged": 53,
-      "falseThrough": 0,
-      "partFalse": 0,
-      "unnamed": 9,
-      "hairline": 1,
-      "hairlineClear": 0,
-      "skipsFrame": 0,
-      "inner": 0,
-      "innerMarked": 0,
-      "innerFlagged": 0,
-      "innerFalse": 0,
-      "innerUnnamed": 0,
-      "spikes": 78,
-      "innerSpikes": 0,
-      "innerBends": 0,
-      "innerLength": 0,
-      "crossings": 0,
-      "outOfRoom": 0,
-      "deepUnmarked": 0,
-      "silentLanes": 0,
-      "laneLength": 0,
-      "laneBends": 0,
-      "fullLength": 0,
-      "fullBends": 0,
-      "laneCrossings": 0,
-      "fullCrossings": 0,
-      "bySeed": [],
-      "classes": {
-        "plug-seam": {
-          "routes": 53,
-          "sample": [
-            "0:e1",
-            "0:e4",
-            "0:e13"
-          ],
-          "leastDepth": 0,
-          "mostDepth": 0
-        }
-      },
-      "innerClasses": {},
-      "unnamedClasses": {
-        "corner": {
-          "routes": 6,
-          "sample": [
-            "0:e96",
-            "0:e98",
-            "0:e114"
-          ],
-          "leastDepth": 0,
-          "mostDepth": 0
-        },
-        "band": {
-          "routes": 3,
-          "sample": [
-            "2:e94",
-            "2:e95",
-            "2:e138"
-          ],
-          "leastDepth": 0.05305039787799615,
-          "mostDepth": 0.4735883424407348
-        }
-      }
-    },
-    {
-      "router": "sections-site",
-      "family": "packed-grid",
-      "view": "lanes",
-      "routes": 403,
-      "marked": 292,
-      "flagged": 53,
-      "falseThrough": 0,
-      "partFalse": 0,
-      "unnamed": 9,
-      "hairline": 1,
-      "hairlineClear": 0,
-      "skipsFrame": 0,
-      "inner": 0,
-      "innerMarked": 0,
-      "innerFlagged": 0,
-      "innerFalse": 0,
-      "innerUnnamed": 0,
-      "spikes": 78,
-      "innerSpikes": 0,
-      "innerBends": 0,
-      "innerLength": 0,
-      "crossings": 0,
-      "outOfRoom": 0,
-      "deepUnmarked": 0,
-      "silentLanes": 0,
-      "laneLength": 154090.999,
-      "laneBends": 395,
-      "fullLength": 154090.999,
-      "fullBends": 395,
-      "laneCrossings": 1013,
-      "fullCrossings": 1013,
-      "bySeed": [
-        {
-          "seed": 0,
-          "laneCrossings": 251,
-          "fullCrossings": 251,
-          "polyline": {
-            "points": 247,
-            "beforePoints": 247,
-            "pairs": 206,
-            "beforePairs": 206,
-            "added": 0,
-            "lost": 0
-          },
-          "painted": {
-            "points": 237,
-            "beforePoints": 237,
-            "pairs": 209,
-            "beforePairs": 209,
+            "points": 355,
+            "beforePoints": 355,
+            "pairs": 324,
+            "beforePairs": 324,
             "added": 0,
             "lost": 0
           },
@@ -7155,56 +7205,6 @@
           "bundleEnds": 1,
           "fullBundleBody": 0,
           "fullBundleEnds": 1
-        },
-        {
-          "seed": 1,
-          "laneCrossings": 345,
-          "fullCrossings": 345,
-          "polyline": {
-            "points": 339,
-            "beforePoints": 339,
-            "pairs": 282,
-            "beforePairs": 282,
-            "added": 0,
-            "lost": 0
-          },
-          "painted": {
-            "points": 328,
-            "beforePoints": 328,
-            "pairs": 290,
-            "beforePairs": 290,
-            "added": 0,
-            "lost": 0
-          },
-          "bundleBody": 0,
-          "bundleEnds": 6,
-          "fullBundleBody": 0,
-          "fullBundleEnds": 6
-        },
-        {
-          "seed": 2,
-          "laneCrossings": 417,
-          "fullCrossings": 417,
-          "polyline": {
-            "points": 412,
-            "beforePoints": 412,
-            "pairs": 355,
-            "beforePairs": 355,
-            "added": 0,
-            "lost": 0
-          },
-          "painted": {
-            "points": 403,
-            "beforePoints": 403,
-            "pairs": 364,
-            "beforePairs": 364,
-            "added": 0,
-            "lost": 0
-          },
-          "bundleBody": 0,
-          "bundleEnds": 2,
-          "fullBundleBody": 0,
-          "fullBundleEnds": 2
         }
       ],
       "classes": {
@@ -7462,12 +7462,12 @@
       "family": "packed-grid",
       "view": "routes",
       "routes": 403,
-      "marked": 292,
+      "marked": 246,
       "flagged": 53,
       "falseThrough": 0,
       "partFalse": 0,
-      "unnamed": 38,
-      "hairline": 3,
+      "unnamed": 30,
+      "hairline": 2,
       "hairlineClear": 0,
       "skipsFrame": 0,
       "inner": 0,
@@ -7505,7 +7505,7 @@
       "innerClasses": {},
       "unnamedClasses": {
         "corner": {
-          "routes": 38,
+          "routes": 30,
           "sample": [
             "0:e87",
             "0:e89",
@@ -7521,12 +7521,12 @@
       "family": "packed-grid",
       "view": "lanes",
       "routes": 403,
-      "marked": 292,
+      "marked": 246,
       "flagged": 53,
       "falseThrough": 0,
       "partFalse": 0,
-      "unnamed": 38,
-      "hairline": 3,
+      "unnamed": 30,
+      "hairline": 2,
       "hairlineClear": 0,
       "skipsFrame": 0,
       "inner": 0,
@@ -7542,30 +7542,30 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 96936.205,
-      "laneBends": -58,
-      "fullLength": 96936.205,
-      "fullBends": -58,
-      "laneCrossings": 873,
-      "fullCrossings": 873,
+      "laneLength": 110090.549,
+      "laneBends": 54,
+      "fullLength": 110090.549,
+      "fullBends": 54,
+      "laneCrossings": 674,
+      "fullCrossings": 674,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 225,
-          "fullCrossings": 225,
+          "laneCrossings": 206,
+          "fullCrossings": 206,
           "polyline": {
-            "points": 227,
-            "beforePoints": 227,
-            "pairs": 227,
-            "beforePairs": 227,
+            "points": 208,
+            "beforePoints": 208,
+            "pairs": 208,
+            "beforePairs": 208,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 227,
-            "beforePoints": 227,
-            "pairs": 227,
-            "beforePairs": 227,
+            "points": 208,
+            "beforePoints": 208,
+            "pairs": 208,
+            "beforePairs": 208,
             "added": 0,
             "lost": 0
           },
@@ -7576,21 +7576,21 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 298,
-          "fullCrossings": 298,
+          "laneCrossings": 201,
+          "fullCrossings": 201,
           "polyline": {
-            "points": 297,
-            "beforePoints": 297,
-            "pairs": 297,
-            "beforePairs": 297,
+            "points": 200,
+            "beforePoints": 200,
+            "pairs": 200,
+            "beforePairs": 200,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 297,
-            "beforePoints": 297,
-            "pairs": 297,
-            "beforePairs": 297,
+            "points": 200,
+            "beforePoints": 200,
+            "pairs": 200,
+            "beforePairs": 200,
             "added": 0,
             "lost": 0
           },
@@ -7601,21 +7601,21 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 350,
-          "fullCrossings": 350,
+          "laneCrossings": 267,
+          "fullCrossings": 267,
           "polyline": {
-            "points": 350,
-            "beforePoints": 350,
-            "pairs": 350,
-            "beforePairs": 350,
+            "points": 267,
+            "beforePoints": 267,
+            "pairs": 267,
+            "beforePairs": 267,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 350,
-            "beforePoints": 350,
-            "pairs": 350,
-            "beforePairs": 350,
+            "points": 267,
+            "beforePoints": 267,
+            "pairs": 267,
+            "beforePairs": 267,
             "added": 0,
             "lost": 0
           },
@@ -7640,7 +7640,7 @@
       "innerClasses": {},
       "unnamedClasses": {
         "corner": {
-          "routes": 38,
+          "routes": 30,
           "sample": [
             "0:e87",
             "0:e89",
@@ -8321,17 +8321,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 168,
-            "beforePoints": 157,
-            "pairs": 145,
-            "beforePairs": 140,
+            "points": 176,
+            "beforePoints": 165,
+            "pairs": 148,
+            "beforePairs": 143,
             "added": 5,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 4,
+          "bundleEnds": 5,
           "fullBundleBody": 0,
-          "fullBundleEnds": 4
+          "fullBundleEnds": 5
         },
         {
           "seed": 1,
@@ -8471,17 +8471,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 239,
-            "beforePoints": 234,
+            "points": 241,
+            "beforePoints": 236,
             "pairs": 170,
             "beforePairs": 168,
             "added": 2,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 14,
+          "bundleEnds": 15,
           "fullBundleBody": 0,
-          "fullBundleEnds": 12
+          "fullBundleEnds": 13
         },
         {
           "seed": 1,
@@ -8621,17 +8621,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 239,
-            "beforePoints": 234,
+            "points": 241,
+            "beforePoints": 236,
             "pairs": 170,
             "beforePairs": 168,
             "added": 2,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 14,
+          "bundleEnds": 15,
           "fullBundleBody": 0,
-          "fullBundleEnds": 12
+          "fullBundleEnds": 13
         },
         {
           "seed": 1,
@@ -10616,12 +10616,12 @@
             "lost": 6
           },
           "painted": {
-            "points": 755,
-            "beforePoints": 804,
-            "pairs": 482,
+            "points": 751,
+            "beforePoints": 802,
+            "pairs": 480,
             "beforePairs": 497,
             "added": 10,
-            "lost": 25
+            "lost": 27
           },
           "bundleBody": 0,
           "bundleEnds": 15,
@@ -10791,16 +10791,16 @@
             "lost": 0
           },
           "painted": {
-            "points": 1077,
-            "beforePoints": 1077,
-            "pairs": 643,
-            "beforePairs": 643,
+            "points": 1075,
+            "beforePoints": 1075,
+            "pairs": 642,
+            "beforePairs": 642,
             "added": 0,
             "lost": 0
           },
-          "bundleBody": 4,
+          "bundleBody": 3,
           "bundleEnds": 20,
-          "fullBundleBody": 4,
+          "fullBundleBody": 3,
           "fullBundleEnds": 20
         }
       ],
@@ -10941,16 +10941,16 @@
             "lost": 0
           },
           "painted": {
-            "points": 1077,
-            "beforePoints": 1077,
-            "pairs": 643,
-            "beforePairs": 643,
+            "points": 1075,
+            "beforePoints": 1075,
+            "pairs": 642,
+            "beforePairs": 642,
             "added": 0,
             "lost": 0
           },
-          "bundleBody": 4,
+          "bundleBody": 3,
           "bundleEnds": 20,
-          "fullBundleBody": 4,
+          "fullBundleBody": 3,
           "fullBundleEnds": 20
         }
       ],
@@ -11041,12 +11041,12 @@
             "lost": 2
           },
           "painted": {
-            "points": 427,
+            "points": 429,
             "beforePoints": 442,
             "pairs": 338,
             "beforePairs": 334,
-            "added": 8,
-            "lost": 4
+            "added": 9,
+            "lost": 5
           },
           "bundleBody": 0,
           "bundleEnds": 72,
@@ -11937,17 +11937,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 2221,
-            "beforePoints": 2221,
-            "pairs": 1051,
-            "beforePairs": 1051,
+            "points": 2245,
+            "beforePoints": 2245,
+            "pairs": 1057,
+            "beforePairs": 1057,
             "added": 0,
             "lost": 0
           },
           "bundleBody": 2,
-          "bundleEnds": 18,
+          "bundleEnds": 19,
           "fullBundleBody": 2,
-          "fullBundleEnds": 18
+          "fullBundleEnds": 19
         },
         {
           "seed": 1,
@@ -12087,17 +12087,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 2221,
-            "beforePoints": 2221,
-            "pairs": 1051,
-            "beforePairs": 1051,
+            "points": 2245,
+            "beforePoints": 2245,
+            "pairs": 1057,
+            "beforePairs": 1057,
             "added": 0,
             "lost": 0
           },
           "bundleBody": 2,
-          "bundleEnds": 18,
+          "bundleEnds": 19,
           "fullBundleBody": 2,
-          "fullBundleEnds": 18
+          "fullBundleEnds": 19
         },
         {
           "seed": 1,
@@ -12237,17 +12237,17 @@
             "lost": 17
           },
           "painted": {
-            "points": 551,
-            "beforePoints": 562,
+            "points": 549,
+            "beforePoints": 565,
             "pairs": 395,
-            "beforePairs": 392,
-            "added": 16,
+            "beforePairs": 393,
+            "added": 15,
             "lost": 13
           },
           "bundleBody": 0,
-          "bundleEnds": 120,
+          "bundleEnds": 117,
           "fullBundleBody": 0,
-          "fullBundleEnds": 101
+          "fullBundleEnds": 100
         },
         {
           "seed": 1,
@@ -12263,16 +12263,16 @@
           },
           "painted": {
             "points": 461,
-            "beforePoints": 484,
-            "pairs": 359,
-            "beforePairs": 347,
+            "beforePoints": 482,
+            "pairs": 360,
+            "beforePairs": 348,
             "added": 25,
             "lost": 13
           },
           "bundleBody": 0,
           "bundleEnds": 160,
           "fullBundleBody": 0,
-          "fullBundleEnds": 154
+          "fullBundleEnds": 152
         },
         {
           "seed": 2,
@@ -12287,17 +12287,17 @@
             "lost": 11
           },
           "painted": {
-            "points": 486,
-            "beforePoints": 518,
-            "pairs": 364,
+            "points": 479,
+            "beforePoints": 513,
+            "pairs": 363,
             "beforePairs": 353,
-            "added": 25,
+            "added": 24,
             "lost": 14
           },
           "bundleBody": 0,
-          "bundleEnds": 195,
+          "bundleEnds": 190,
           "fullBundleBody": 1,
-          "fullBundleEnds": 197
+          "fullBundleEnds": 179
         }
       ],
       "classes": {
@@ -12975,13 +12975,13 @@
           "painted": {
             "points": 3490,
             "beforePoints": 3483,
-            "pairs": 2531,
+            "pairs": 2533,
             "beforePairs": 2506,
-            "added": 60,
-            "lost": 35
+            "added": 61,
+            "lost": 34
           },
           "bundleBody": 9,
-          "bundleEnds": 146,
+          "bundleEnds": 150,
           "fullBundleBody": 4,
           "fullBundleEnds": 83
         },
@@ -12998,17 +12998,17 @@
             "lost": 11
           },
           "painted": {
-            "points": 2832,
+            "points": 2828,
             "beforePoints": 2832,
             "pairs": 2133,
-            "beforePairs": 2110,
+            "beforePairs": 2109,
             "added": 59,
-            "lost": 36
+            "lost": 35
           },
           "bundleBody": 5,
-          "bundleEnds": 85,
+          "bundleEnds": 79,
           "fullBundleBody": 5,
-          "fullBundleEnds": 48
+          "fullBundleEnds": 45
         },
         {
           "seed": 2,
@@ -13023,17 +13023,17 @@
             "lost": 13
           },
           "painted": {
-            "points": 2520,
-            "beforePoints": 2539,
-            "pairs": 2003,
-            "beforePairs": 1997,
+            "points": 2523,
+            "beforePoints": 2548,
+            "pairs": 2004,
+            "beforePairs": 1999,
             "added": 18,
-            "lost": 12
+            "lost": 13
           },
           "bundleBody": 9,
-          "bundleEnds": 95,
-          "fullBundleBody": 3,
-          "fullBundleEnds": 90
+          "bundleEnds": 94,
+          "fullBundleBody": 2,
+          "fullBundleEnds": 85
         }
       ],
       "classes": {
@@ -13166,17 +13166,17 @@
             "lost": 8
           },
           "painted": {
-            "points": 4627,
-            "beforePoints": 4616,
-            "pairs": 2519,
-            "beforePairs": 2504,
-            "added": 31,
-            "lost": 16
+            "points": 4633,
+            "beforePoints": 4627,
+            "pairs": 2520,
+            "beforePairs": 2507,
+            "added": 30,
+            "lost": 17
           },
-          "bundleBody": 61,
-          "bundleEnds": 143,
+          "bundleBody": 60,
+          "bundleEnds": 141,
           "fullBundleBody": 51,
-          "fullBundleEnds": 152
+          "fullBundleEnds": 149
         },
         {
           "seed": 2,
@@ -13192,16 +13192,16 @@
           },
           "painted": {
             "points": 4657,
-            "beforePoints": 4552,
+            "beforePoints": 4543,
             "pairs": 2392,
-            "beforePairs": 2370,
-            "added": 25,
+            "beforePairs": 2369,
+            "added": 26,
             "lost": 3
           },
           "bundleBody": 50,
-          "bundleEnds": 172,
-          "fullBundleBody": 54,
-          "fullBundleEnds": 143
+          "bundleEnds": 161,
+          "fullBundleBody": 55,
+          "fullBundleEnds": 141
         }
       ],
       "classes": {},
@@ -13316,17 +13316,17 @@
             "lost": 8
           },
           "painted": {
-            "points": 4627,
-            "beforePoints": 4616,
-            "pairs": 2519,
-            "beforePairs": 2504,
-            "added": 31,
-            "lost": 16
+            "points": 4633,
+            "beforePoints": 4627,
+            "pairs": 2520,
+            "beforePairs": 2507,
+            "added": 30,
+            "lost": 17
           },
-          "bundleBody": 61,
-          "bundleEnds": 143,
+          "bundleBody": 60,
+          "bundleEnds": 141,
           "fullBundleBody": 51,
-          "fullBundleEnds": 152
+          "fullBundleEnds": 149
         },
         {
           "seed": 2,
@@ -13342,16 +13342,16 @@
           },
           "painted": {
             "points": 4657,
-            "beforePoints": 4552,
+            "beforePoints": 4543,
             "pairs": 2392,
-            "beforePairs": 2370,
-            "added": 25,
+            "beforePairs": 2369,
+            "added": 26,
             "lost": 3
           },
           "bundleBody": 50,
-          "bundleEnds": 172,
-          "fullBundleBody": 54,
-          "fullBundleEnds": 143
+          "bundleEnds": 161,
+          "fullBundleBody": 55,
+          "fullBundleEnds": 141
         }
       ],
       "classes": {},
@@ -13441,17 +13441,17 @@
             "lost": 6
           },
           "painted": {
-            "points": 2948,
-            "beforePoints": 2901,
-            "pairs": 2210,
-            "beforePairs": 2170,
+            "points": 2896,
+            "beforePoints": 2902,
+            "pairs": 2203,
+            "beforePairs": 2166,
             "added": 74,
-            "lost": 34
+            "lost": 37
           },
           "bundleBody": 0,
-          "bundleEnds": 977,
+          "bundleEnds": 932,
           "fullBundleBody": 0,
-          "fullBundleEnds": 760
+          "fullBundleEnds": 748
         },
         {
           "seed": 1,
@@ -13466,17 +13466,17 @@
             "lost": 6
           },
           "painted": {
-            "points": 2576,
-            "beforePoints": 2455,
-            "pairs": 2090,
-            "beforePairs": 2002,
-            "added": 108,
-            "lost": 20
+            "points": 2480,
+            "beforePoints": 2389,
+            "pairs": 2072,
+            "beforePairs": 1990,
+            "added": 103,
+            "lost": 21
           },
           "bundleBody": 0,
-          "bundleEnds": 1068,
+          "bundleEnds": 984,
           "fullBundleBody": 0,
-          "fullBundleEnds": 905
+          "fullBundleEnds": 860
         },
         {
           "seed": 2,
@@ -13491,17 +13491,17 @@
             "lost": 16
           },
           "painted": {
-            "points": 2402,
-            "beforePoints": 2454,
+            "points": 2394,
+            "beforePoints": 2442,
             "pairs": 1982,
-            "beforePairs": 1973,
+            "beforePairs": 1971,
             "added": 56,
-            "lost": 47
+            "lost": 45
           },
           "bundleBody": 0,
-          "bundleEnds": 757,
+          "bundleEnds": 747,
           "fullBundleBody": 0,
-          "fullBundleEnds": 629
+          "fullBundleEnds": 622
         }
       ],
       "classes": {
@@ -14213,10 +14213,10 @@
             "lost": 0
           },
           "painted": {
-            "points": 215,
-            "beforePoints": 211,
-            "pairs": 133,
-            "beforePairs": 131,
+            "points": 217,
+            "beforePoints": 213,
+            "pairs": 134,
+            "beforePairs": 132,
             "added": 2,
             "lost": 0
           },
@@ -14526,15 +14526,15 @@
           "painted": {
             "points": 220,
             "beforePoints": 231,
-            "pairs": 142,
+            "pairs": 143,
             "beforePairs": 146,
-            "added": 2,
-            "lost": 6
+            "added": 4,
+            "lost": 7
           },
           "bundleBody": 0,
           "bundleEnds": 4,
           "fullBundleBody": 0,
-          "fullBundleEnds": 6
+          "fullBundleEnds": 5
         },
         {
           "seed": 2,
@@ -14672,13 +14672,13 @@
           "painted": {
             "points": 139,
             "beforePoints": 133,
-            "pairs": 105,
+            "pairs": 104,
             "beforePairs": 98,
-            "added": 9,
+            "added": 8,
             "lost": 2
           },
           "bundleBody": 0,
-          "bundleEnds": 20,
+          "bundleEnds": 19,
           "fullBundleBody": 0,
           "fullBundleEnds": 12
         },
@@ -14696,14 +14696,14 @@
           },
           "painted": {
             "points": 161,
-            "beforePoints": 151,
-            "pairs": 115,
+            "beforePoints": 153,
+            "pairs": 114,
             "beforePairs": 108,
             "added": 10,
-            "lost": 3
+            "lost": 4
           },
           "bundleBody": 0,
-          "bundleEnds": 29,
+          "bundleEnds": 28,
           "fullBundleBody": 0,
           "fullBundleEnds": 21
         },
@@ -14720,17 +14720,17 @@
             "lost": 3
           },
           "painted": {
-            "points": 223,
-            "beforePoints": 211,
-            "pairs": 179,
+            "points": 219,
+            "beforePoints": 209,
+            "pairs": 177,
             "beforePairs": 166,
-            "added": 17,
+            "added": 15,
             "lost": 4
           },
           "bundleBody": 0,
-          "bundleEnds": 73,
+          "bundleEnds": 70,
           "fullBundleBody": 0,
-          "fullBundleEnds": 43
+          "fullBundleEnds": 41
         }
       ],
       "classes": {
@@ -15393,17 +15393,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 289,
-            "beforePoints": 289,
-            "pairs": 234,
+            "points": 291,
+            "beforePoints": 285,
+            "pairs": 235,
             "beforePairs": 232,
-            "added": 3,
+            "added": 4,
             "lost": 1
           },
           "bundleBody": 0,
-          "bundleEnds": 20,
+          "bundleEnds": 17,
           "fullBundleBody": 0,
-          "fullBundleEnds": 18
+          "fullBundleEnds": 15
         },
         {
           "seed": 1,
@@ -15543,17 +15543,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 356,
-            "beforePoints": 356,
+            "points": 354,
+            "beforePoints": 354,
             "pairs": 269,
             "beforePairs": 269,
             "added": 0,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 22,
+          "bundleEnds": 21,
           "fullBundleBody": 0,
-          "fullBundleEnds": 22
+          "fullBundleEnds": 21
         },
         {
           "seed": 1,
@@ -15576,9 +15576,9 @@
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 24,
+          "bundleEnds": 23,
           "fullBundleBody": 0,
-          "fullBundleEnds": 24
+          "fullBundleEnds": 23
         },
         {
           "seed": 2,
@@ -15693,17 +15693,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 356,
-            "beforePoints": 356,
+            "points": 354,
+            "beforePoints": 354,
             "pairs": 269,
             "beforePairs": 269,
             "added": 0,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 22,
+          "bundleEnds": 21,
           "fullBundleBody": 0,
-          "fullBundleEnds": 22
+          "fullBundleEnds": 21
         },
         {
           "seed": 1,
@@ -15726,9 +15726,9 @@
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 24,
+          "bundleEnds": 23,
           "fullBundleBody": 0,
-          "fullBundleEnds": 24
+          "fullBundleEnds": 23
         },
         {
           "seed": 2,
@@ -15893,7 +15893,7 @@
             "lost": 1
           },
           "painted": {
-            "points": 363,
+            "points": 361,
             "beforePoints": 355,
             "pairs": 347,
             "beforePairs": 341,
@@ -15901,7 +15901,7 @@
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 41,
+          "bundleEnds": 39,
           "fullBundleBody": 0,
           "fullBundleEnds": 36
         }
@@ -17737,17 +17737,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 459,
-            "beforePoints": 453,
-            "pairs": 378,
-            "beforePairs": 375,
+            "points": 460,
+            "beforePoints": 454,
+            "pairs": 379,
+            "beforePairs": 376,
             "added": 3,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 16,
+          "bundleEnds": 18,
           "fullBundleBody": 0,
-          "fullBundleEnds": 18
+          "fullBundleEnds": 20
         },
         {
           "seed": 2,
@@ -18855,7 +18855,7 @@
             "lost": 13
           },
           "bundleBody": 3,
-          "bundleEnds": 54,
+          "bundleEnds": 52,
           "fullBundleBody": 1,
           "fullBundleEnds": 44
         },
@@ -20050,17 +20050,17 @@
             "lost": 12
           },
           "painted": {
-            "points": 1293,
-            "beforePoints": 1282,
+            "points": 1297,
+            "beforePoints": 1276,
             "pairs": 988,
             "beforePairs": 993,
             "added": 10,
             "lost": 15
           },
           "bundleBody": 7,
-          "bundleEnds": 129,
+          "bundleEnds": 134,
           "fullBundleBody": 1,
-          "fullBundleEnds": 66
+          "fullBundleEnds": 64
         },
         {
           "seed": 1,
@@ -20075,17 +20075,17 @@
             "lost": 12
           },
           "painted": {
-            "points": 1934,
-            "beforePoints": 1984,
-            "pairs": 1396,
+            "points": 1918,
+            "beforePoints": 1989,
+            "pairs": 1390,
             "beforePairs": 1416,
             "added": 11,
-            "lost": 31
+            "lost": 37
           },
-          "bundleBody": 6,
-          "bundleEnds": 164,
-          "fullBundleBody": 6,
-          "fullBundleEnds": 105
+          "bundleBody": 4,
+          "bundleEnds": 145,
+          "fullBundleBody": 5,
+          "fullBundleEnds": 107
         },
         {
           "seed": 2,
@@ -20100,17 +20100,17 @@
             "lost": 20
           },
           "painted": {
-            "points": 2063,
-            "beforePoints": 2076,
-            "pairs": 1406,
-            "beforePairs": 1387,
+            "points": 2081,
+            "beforePoints": 2079,
+            "pairs": 1408,
+            "beforePairs": 1389,
             "added": 25,
             "lost": 6
           },
-          "bundleBody": 3,
-          "bundleEnds": 225,
+          "bundleBody": 6,
+          "bundleEnds": 222,
           "fullBundleBody": 3,
-          "fullBundleEnds": 138
+          "fullBundleEnds": 136
         }
       ],
       "classes": {
@@ -20217,17 +20217,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 1969,
-            "beforePoints": 1976,
-            "pairs": 1220,
-            "beforePairs": 1220,
+            "points": 1965,
+            "beforePoints": 1972,
+            "pairs": 1218,
+            "beforePairs": 1218,
             "added": 0,
             "lost": 0
           },
           "bundleBody": 10,
-          "bundleEnds": 148,
+          "bundleEnds": 147,
           "fullBundleBody": 10,
-          "fullBundleEnds": 146
+          "fullBundleEnds": 145
         },
         {
           "seed": 1,
@@ -20242,17 +20242,17 @@
             "lost": 1
           },
           "painted": {
-            "points": 3782,
-            "beforePoints": 3767,
-            "pairs": 1646,
-            "beforePairs": 1645,
+            "points": 3754,
+            "beforePoints": 3771,
+            "pairs": 1635,
+            "beforePairs": 1647,
             "added": 3,
-            "lost": 2
+            "lost": 15
           },
           "bundleBody": 20,
-          "bundleEnds": 226,
+          "bundleEnds": 229,
           "fullBundleBody": 20,
-          "fullBundleEnds": 227
+          "fullBundleEnds": 230
         },
         {
           "seed": 2,
@@ -20267,17 +20267,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 2613,
-            "beforePoints": 2600,
-            "pairs": 1434,
-            "beforePairs": 1433,
+            "points": 2546,
+            "beforePoints": 2533,
+            "pairs": 1421,
+            "beforePairs": 1420,
             "added": 2,
             "lost": 1
           },
           "bundleBody": 18,
-          "bundleEnds": 233,
+          "bundleEnds": 223,
           "fullBundleBody": 19,
-          "fullBundleEnds": 233
+          "fullBundleEnds": 223
         }
       ],
       "classes": {},
@@ -20367,17 +20367,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 1969,
-            "beforePoints": 1976,
-            "pairs": 1220,
-            "beforePairs": 1220,
+            "points": 1965,
+            "beforePoints": 1972,
+            "pairs": 1218,
+            "beforePairs": 1218,
             "added": 0,
             "lost": 0
           },
           "bundleBody": 10,
-          "bundleEnds": 148,
+          "bundleEnds": 147,
           "fullBundleBody": 10,
-          "fullBundleEnds": 146
+          "fullBundleEnds": 145
         },
         {
           "seed": 1,
@@ -20392,17 +20392,17 @@
             "lost": 1
           },
           "painted": {
-            "points": 3782,
-            "beforePoints": 3767,
-            "pairs": 1646,
-            "beforePairs": 1645,
+            "points": 3754,
+            "beforePoints": 3771,
+            "pairs": 1635,
+            "beforePairs": 1647,
             "added": 3,
-            "lost": 2
+            "lost": 15
           },
           "bundleBody": 20,
-          "bundleEnds": 226,
+          "bundleEnds": 229,
           "fullBundleBody": 20,
-          "fullBundleEnds": 227
+          "fullBundleEnds": 230
         },
         {
           "seed": 2,
@@ -20417,17 +20417,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 2613,
-            "beforePoints": 2600,
-            "pairs": 1434,
-            "beforePairs": 1433,
+            "points": 2546,
+            "beforePoints": 2533,
+            "pairs": 1421,
+            "beforePairs": 1420,
             "added": 2,
             "lost": 1
           },
           "bundleBody": 18,
-          "bundleEnds": 233,
+          "bundleEnds": 223,
           "fullBundleBody": 19,
-          "fullBundleEnds": 233
+          "fullBundleEnds": 223
         }
       ],
       "classes": {},
@@ -21730,17 +21730,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 48,
-            "beforePoints": 39,
-            "pairs": 29,
-            "beforePairs": 24,
-            "added": 6,
-            "lost": 1
+            "points": 44,
+            "beforePoints": 37,
+            "pairs": 27,
+            "beforePairs": 23,
+            "added": 4,
+            "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 22,
+          "bundleEnds": 17,
           "fullBundleBody": 0,
-          "fullBundleEnds": 12
+          "fullBundleEnds": 11
         },
         {
           "seed": 2,
@@ -21755,15 +21755,15 @@
             "lost": 0
           },
           "painted": {
-            "points": 54,
+            "points": 44,
             "beforePoints": 63,
-            "pairs": 30,
+            "pairs": 26,
             "beforePairs": 33,
-            "added": 2,
-            "lost": 5
+            "added": 0,
+            "lost": 7
           },
           "bundleBody": 0,
-          "bundleEnds": 23,
+          "bundleEnds": 15,
           "fullBundleBody": 0,
           "fullBundleEnds": 14
         }
@@ -24044,17 +24044,17 @@
             "lost": 1
           },
           "painted": {
-            "points": 40,
-            "beforePoints": 44,
-            "pairs": 21,
-            "beforePairs": 20,
+            "points": 39,
+            "beforePoints": 41,
+            "pairs": 20,
+            "beforePairs": 19,
             "added": 1,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 5,
-          "fullBundleBody": 1,
-          "fullBundleEnds": 4
+          "bundleEnds": 3,
+          "fullBundleBody": 0,
+          "fullBundleEnds": 3
         },
         {
           "seed": 2,
@@ -24072,14 +24072,14 @@
             "points": 31,
             "beforePoints": 28,
             "pairs": 28,
-            "beforePairs": 27,
-            "added": 2,
+            "beforePairs": 26,
+            "added": 3,
             "lost": 1
           },
           "bundleBody": 0,
           "bundleEnds": 16,
           "fullBundleBody": 0,
-          "fullBundleEnds": 11
+          "fullBundleEnds": 9
         }
       ],
       "classes": {},
@@ -25845,17 +25845,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 55,
-            "beforePoints": 51,
-            "pairs": 38,
-            "beforePairs": 37,
+            "points": 51,
+            "beforePoints": 49,
+            "pairs": 37,
+            "beforePairs": 36,
             "added": 1,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 9,
+          "bundleEnds": 5,
           "fullBundleBody": 0,
-          "fullBundleEnds": 7
+          "fullBundleEnds": 5
         },
         {
           "seed": 1,
@@ -26045,17 +26045,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 47,
-            "beforePoints": 47,
-            "pairs": 34,
-            "beforePairs": 34,
+            "points": 45,
+            "beforePoints": 45,
+            "pairs": 35,
+            "beforePairs": 35,
             "added": 0,
             "lost": 0
           },
           "bundleBody": 1,
-          "bundleEnds": 4,
+          "bundleEnds": 3,
           "fullBundleBody": 1,
-          "fullBundleEnds": 4
+          "fullBundleEnds": 3
         }
       ],
       "classes": {},
@@ -26195,17 +26195,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 47,
-            "beforePoints": 47,
-            "pairs": 34,
-            "beforePairs": 34,
+            "points": 45,
+            "beforePoints": 45,
+            "pairs": 35,
+            "beforePairs": 35,
             "added": 0,
             "lost": 0
           },
           "bundleBody": 1,
-          "bundleEnds": 4,
+          "bundleEnds": 3,
           "fullBundleBody": 1,
-          "fullBundleEnds": 4
+          "fullBundleEnds": 3
         }
       ],
       "classes": {},
@@ -26980,17 +26980,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 223,
-            "beforePoints": 213,
+            "points": 221,
+            "beforePoints": 210,
             "pairs": 140,
             "beforePairs": 140,
             "added": 2,
             "lost": 2
           },
           "bundleBody": 1,
-          "bundleEnds": 13,
+          "bundleEnds": 11,
           "fullBundleBody": 1,
-          "fullBundleEnds": 11
+          "fullBundleEnds": 8
         },
         {
           "seed": 1,
@@ -27012,10 +27012,10 @@
             "added": 0,
             "lost": 6
           },
-          "bundleBody": 9,
-          "bundleEnds": 35,
+          "bundleBody": 10,
+          "bundleEnds": 37,
           "fullBundleBody": 12,
-          "fullBundleEnds": 23
+          "fullBundleEnds": 26
         },
         {
           "seed": 2,
@@ -27030,12 +27030,12 @@
             "lost": 0
           },
           "painted": {
-            "points": 211,
-            "beforePoints": 213,
-            "pairs": 147,
-            "beforePairs": 146,
-            "added": 2,
-            "lost": 1
+            "points": 203,
+            "beforePoints": 211,
+            "pairs": 144,
+            "beforePairs": 145,
+            "added": 1,
+            "lost": 2
           },
           "bundleBody": 3,
           "bundleEnds": 11,
@@ -27316,17 +27316,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 146,
-            "beforePoints": 146,
-            "pairs": 123,
-            "beforePairs": 123,
+            "points": 147,
+            "beforePoints": 147,
+            "pairs": 124,
+            "beforePairs": 124,
             "added": 0,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 6,
+          "bundleEnds": 7,
           "fullBundleBody": 0,
-          "fullBundleEnds": 6
+          "fullBundleEnds": 7
         },
         {
           "seed": 2,
@@ -27452,17 +27452,17 @@
             "lost": 2
           },
           "painted": {
-            "points": 123,
-            "beforePoints": 121,
+            "points": 128,
+            "beforePoints": 130,
             "pairs": 109,
             "beforePairs": 107,
-            "added": 5,
-            "lost": 3
+            "added": 6,
+            "lost": 4
           },
           "bundleBody": 0,
-          "bundleEnds": 58,
+          "bundleEnds": 56,
           "fullBundleBody": 0,
-          "fullBundleEnds": 43
+          "fullBundleEnds": 42
         },
         {
           "seed": 1,
@@ -27477,17 +27477,17 @@
             "lost": 3
           },
           "painted": {
-            "points": 163,
-            "beforePoints": 167,
+            "points": 149,
+            "beforePoints": 161,
             "pairs": 136,
             "beforePairs": 131,
             "added": 5,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 100,
+          "bundleEnds": 92,
           "fullBundleBody": 1,
-          "fullBundleEnds": 57
+          "fullBundleEnds": 55
         },
         {
           "seed": 2,
@@ -27502,17 +27502,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 131,
-            "beforePoints": 145,
+            "points": 123,
+            "beforePoints": 144,
             "pairs": 114,
             "beforePairs": 109,
             "added": 8,
             "lost": 3
           },
           "bundleBody": 0,
-          "bundleEnds": 72,
+          "bundleEnds": 65,
           "fullBundleBody": 0,
-          "fullBundleEnds": 32
+          "fullBundleEnds": 30
         }
       ],
       "classes": {},
@@ -28623,15 +28623,15 @@
             "lost": 0
           },
           "painted": {
-            "points": 34,
+            "points": 32,
             "beforePoints": 34,
-            "pairs": 22,
+            "pairs": 21,
             "beforePairs": 20,
-            "added": 2,
+            "added": 1,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 4,
+          "bundleEnds": 2,
           "fullBundleBody": 0,
           "fullBundleEnds": 2
         },
@@ -28648,17 +28648,17 @@
             "lost": 0
           },
           "painted": {
-            "points": 46,
-            "beforePoints": 35,
-            "pairs": 25,
+            "points": 38,
+            "beforePoints": 33,
+            "pairs": 23,
             "beforePairs": 22,
-            "added": 3,
+            "added": 1,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 14,
+          "bundleEnds": 9,
           "fullBundleBody": 0,
-          "fullBundleEnds": 10
+          "fullBundleEnds": 9
         }
       ],
       "classes": {},
@@ -30443,9 +30443,9 @@
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 0,
+          "bundleEnds": 1,
           "fullBundleBody": 0,
-          "fullBundleEnds": 0
+          "fullBundleEnds": 1
         },
         {
           "seed": 1,
@@ -30585,10 +30585,10 @@
             "lost": 0
           },
           "painted": {
-            "points": 118,
-            "beforePoints": 118,
-            "pairs": 76,
-            "beforePairs": 76,
+            "points": 122,
+            "beforePoints": 122,
+            "pairs": 77,
+            "beforePairs": 77,
             "added": 0,
             "lost": 0
           },
@@ -30735,10 +30735,10 @@
             "lost": 0
           },
           "painted": {
-            "points": 118,
-            "beforePoints": 118,
-            "pairs": 76,
-            "beforePairs": 76,
+            "points": 122,
+            "beforePoints": 122,
+            "pairs": 77,
+            "beforePairs": 77,
             "added": 0,
             "lost": 0
           },
@@ -30936,16 +30936,16 @@
           },
           "painted": {
             "points": 29,
-            "beforePoints": 29,
+            "beforePoints": 31,
             "pairs": 27,
-            "beforePairs": 27,
+            "beforePairs": 28,
             "added": 0,
-            "lost": 0
+            "lost": 1
           },
           "bundleBody": 0,
           "bundleEnds": 5,
           "fullBundleBody": 0,
-          "fullBundleEnds": 5
+          "fullBundleEnds": 7
         }
       ],
       "classes": {},
@@ -33160,9 +33160,9 @@
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 9,
+          "bundleEnds": 8,
           "fullBundleBody": 0,
-          "fullBundleEnds": 10
+          "fullBundleEnds": 8
         },
         {
           "seed": 1,

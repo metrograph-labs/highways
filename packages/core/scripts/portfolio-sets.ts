@@ -3,6 +3,7 @@
 // The script chooses the greedy set of each rule, cap and size band, and writes them to `src/portfolio/sets.ts`.
 // With `--time`, it reads the times of the members from the workflow `Portfolio` (`portfolio:time --members`), and writes the summary of the times (`TIMES_PATH`).
 // Without `--time`, it reads that summary. The greedy pool of a band has only the members that take 50 ms or less with the key on their output. The fit goes to `src/portfolio/fit.ts`.
+// The target of the fit of each band comes from the residuals of the last router check (`RESIDUALS_PATH`, or `--residuals <file>`), which `pnpm portfolio:api --residuals` writes.
 // With `--records`, it reads the records of the workflow `Screen` on `exact-v1` and `exact-v1-bounds`, and writes the short table of the runs (`--runs`).
 // Without `--records`, it reads the short table of the runs. The test `src/portfolio/sets.test.ts` checks that `src/portfolio/sets.ts` is current.
 // With `--large`, it adds the records of `portfolio:time --guard-records` to the short table (PORTFOLIO-SPEED). Those boards have more than 40 nodes and no optima.
@@ -144,12 +145,61 @@ export function midValue(table: RunTable, short: ShortRuns, rule: GapRule, cap: 
 /** The time budget of one route of the portfolio router on the CI runner, in ms. A member that takes more alone at the top size of a band is not in the pool of the band. */
 export const BAND_BUDGET_MS = 50;
 
+/** The quantile of the residuals that sets the margin of the fit: 9 of 10 cells of the router check are at or below it. */
+export const FIT_MARGIN_QUANTILE = 0.9;
+
+/** One cell of a router check: one rule and cap at one node count, with the fit that ran. */
+export interface FitCell {
+  readonly rule: GapRule;
+  readonly cap: number;
+  readonly nodes: number;
+  /** The count of the members of the fit at this size, without the base. */
+  readonly members: number;
+  /** The median time of the router in the check, in ms. */
+  readonly ms: number;
+  /** The model time of the same fit at this size, in ms (`modelMs`). */
+  readonly modelMs: number;
+}
+
+/** The residuals of the model of the fit (`portfolio-residuals/1`): the time of the router in one check in CI, against the model. */
+export interface FitResiduals {
+  readonly schema: "portfolio-residuals/1";
+  /** The CI run of the router check. */
+  readonly source: string;
+  /** The CI run of the times that the model used. */
+  readonly times: string;
+  readonly cells: readonly FitCell[];
+}
+
+/** The target of one band, with the margin that gives it. */
+export interface FitTarget {
+  /** The largest model time of a fit in the band, in ms, with 1 decimal. It is `BAND_BUDGET_MS` over `factor`. */
+  readonly ms: number;
+  /** The quantile `FIT_MARGIN_QUANTILE` of the measured time over the model time. It is 1 or more. */
+  readonly factor: number;
+  /** The count of the cells behind the factor. */
+  readonly cells: number;
+  /** This flag tells that the band has no cell with a member, so the factor comes from the cells of all bands. */
+  readonly pooled: boolean;
+}
+
 /**
- * The target of the model of the time of the fit, in ms: the sum of the medians of the base, the setup of the key, each member with the key on its output,
- * and the hashes of a pick that moves (HASH-LAZY).
- * The margin of 5 ms below `BAND_BUDGET_MS` covers the noise between two CI machines. HASH-LAZY sets 45 ms, from two router checks in CI.
+ * This function gives the target of each band from the residuals of the model. No target is set by hand.
+ * A cell where the base runs alone has no member, so it tells nothing about the cost of a member and does not count.
+ * A band with no other cell takes the factor of all bands. A factor below 1 counts as 1, so no target goes above the budget.
  */
-export const FIT_TARGET_MS = 45;
+export function fitTargets(residuals: FitResiduals, bands: readonly PortfolioBand[] = PORTFOLIO_BANDS): Record<string, FitTarget> {
+  const cells = residuals.cells.filter((c) => c.members > 0);
+  if (cells.length === 0) throw new RangeError(`The router check ${residuals.source} has no cell with a member.`);
+  const out: Record<string, FitTarget> = {};
+  for (const band of bands) {
+    const mine = cells.filter((c) => portfolioBand(c.nodes, bands).id === band.id);
+    const from = mine.length > 0 ? mine : cells;
+    const factor = Math.max(1, quantile(from.map((c) => c.ms / c.modelMs), FIT_MARGIN_QUANTILE));
+    out[band.id] = { ms: Math.floor((10 * BAND_BUDGET_MS) / factor) / 10, factor: Math.round(factor * 1000) / 1000, cells: from.length, pooled: mine.length === 0 };
+  }
+  return out;
+}
 
 /** The summary of the times of the members (`portfolio-times/3`): the median time of each strategy at each size on the CI runner. */
 export interface MemberTimes {
@@ -255,13 +305,28 @@ export function hashIn(times: MemberTimes, strategy: string, nodes: number): num
 }
 
 /**
+ * This function gives the model time of the router at `nodes` nodes with the members `names`, in ms.
+ * With no member, it is the base alone. Else it adds the setup of the key, and each member with the key on its output.
+ * Then it also adds the hash of the base and the largest hash of the members.
+ * A member without a time there gives `NaN`.
+ */
+export function modelMs(names: readonly string[], times: MemberTimes, nodes: number): number {
+  const base = costIn(times, PORTFOLIO_BASE, nodes) ?? NaN;
+  if (names.length === 0) return base;
+  const setup = times.ms[KEY_SETUP]?.[String(nodes)] ?? NaN;
+  const runs = names.reduce((sum, s) => sum + (costIn(times, s, nodes) ?? NaN), 0);
+  return base + setup + runs + (hashIn(times, PORTFOLIO_BASE, nodes) ?? 0) + Math.max(...names.map((s) => hashIn(times, s, nodes) ?? 0));
+}
+
+/**
  * This function gives the fit of a set in a band: the members of the default of the router, each with its node limit.
- * At each size of the band, the prefix of the set runs while the model time stays at or below `FIT_TARGET_MS`.
+ * At each size of the band, the prefix of the set runs while the model time stays at or below `target`.
+ * The target of a band, in ms, comes from `fitTargets`.
  * The model time is the base, plus the setup of the key with the first member, plus each member. Each strategy counts its route alone and the key on its output (`costIn`).
  * The model also counts the hashes of a pick that moves (HASH-LAZY): the hash of the base and the largest hash of the members of the prefix.
  * A member leaves at the first size where it is not in the prefix. Its node limit is the last size where it is in the prefix. A member with no such size is not in the fit.
  */
-export function fitOf(set: readonly string[], times: MemberTimes, band: PortfolioBand, bands: readonly PortfolioBand[] = PORTFOLIO_BANDS): [string, number][] {
+export function fitOf(set: readonly string[], times: MemberTimes, band: PortfolioBand, target: number, bands: readonly PortfolioBand[] = PORTFOLIO_BANDS): [string, number][] {
   const alive = new Set(set);
   const limit = new Map<string, number>();
   for (const n of bandSizes(times, band, bands)) {
@@ -275,7 +340,7 @@ export function fitOf(set: readonly string[], times: MemberTimes, band: Portfoli
       const t = at(s);
       const add = t === undefined ? Infinity : t + (j === 0 ? (at(KEY_SETUP) ?? Infinity) : 0);
       const hash = Math.max(winnerHash, hashIn(times, s, n) ?? 0);
-      if (!open || !alive.has(s) || total + add + baseHash + hash > FIT_TARGET_MS) {
+      if (!open || !alive.has(s) || total + add + baseHash + hash > target) {
         open = false;
         alive.delete(s);
         continue;
@@ -335,11 +400,12 @@ export interface BandChoice {
  * An input counts at a cap only when the baseline `shared` has a value there.
  * The best single strategy has the best median on the train inputs. On an input where it fails the guard, the rule or the cap, it falls back to `shared`.
  * With the times `o.times`, the pool of a band has only the timed strategies that pass `fastIn`, and each choice gets its fit.
+ * The fit needs the targets `o.targets` of the bands (`fitTargets`).
  */
 export function chooseSets(
   short: ShortRuns,
   optima: readonly ExactOptimum[],
-  o: { readonly bands?: readonly PortfolioBand[]; readonly ks?: readonly number[]; readonly times?: MemberTimes } = {},
+  o: { readonly bands?: readonly PortfolioBand[]; readonly ks?: readonly number[]; readonly times?: MemberTimes; readonly targets?: Readonly<Record<string, FitTarget>> } = {},
 ): BandChoice[] {
   const bands = o.bands ?? PORTFOLIO_BANDS;
   const ks = o.ks ?? PORTFOLIO_KS_API;
@@ -385,7 +451,9 @@ export function chooseSets(
         const choice: BandChoice = { band: band.id, rule, cap, train: train.length, test: test.length, single, set, tests, base, slow };
         if (times === undefined) out.push(choice);
         else {
-          const members = fitOf(set, times, band, bands);
+          const target = o.targets?.[band.id];
+          if (target === undefined) throw new RangeError(`The band ${band.id} has times and no target of the fit.`);
+          const members = fitOf(set, times, band, target.ms, bands);
           out.push({ ...choice, fit: { members, test: testOf(members.length, members.map(([s]) => s)) } });
         }
       }
@@ -414,15 +482,17 @@ export function setsSource(choices: readonly BandChoice[], sources: readonly str
 }
 
 /** This function writes the source of `src/portfolio/fit.ts` from the choices with a fit. The key is `<rule>|<cap>|<band>`. */
-export function fitSource(choices: readonly BandChoice[], source: string): string {
+export function fitSource(choices: readonly BandChoice[], source: string, targets: Readonly<Record<string, FitTarget>>, check: string): string {
   const lines = [
     "// This file is generated by `scripts/portfolio-sets.ts` (`pnpm portfolio:sets`). Do not edit it. The test `sets.test.ts` checks that it is current.",
     `// The times come from the CI run ${source} (the workflow \`Portfolio\`, \`portfolio:time --members\`).`,
+    `// The targets come from the residuals of the router check ${check} (\`fitTargets\`).`,
     'import type { PortfolioCap, PortfolioRule } from "./bands.ts";',
     "",
     "/**",
     " * The fit of each rule, cap and size band, by the key `<rule>|<cap>|<band>`: the members of the default of the portfolio router, in their order.",
-    ` * Each member has a node limit: it runs only on an input with that many nodes or fewer. The limits keep the model time at or below ${FIT_TARGET_MS} ms.`,
+    ` * Each member has a node limit: it runs only on an input with that many nodes or fewer. The limits keep the model time at or below the target of the band.`,
+    ` * The targets: ${Object.entries(targets).map(([band, t]) => `${t.ms} ms for \`${band}\``).join(", ")}.`,
     " * The base `shared` is not in a fit: the portfolio always runs it first.",
     " */",
     "export const PORTFOLIO_FIT: Readonly<Record<`${PortfolioRule}|${PortfolioCap}|${string}`, readonly (readonly [string, number])[]>> = {",
@@ -438,7 +508,7 @@ const pct = (v: number | undefined): string => (v === undefined || Number.isNaN(
 const code = (s: string): string => `\`${s}\``;
 
 /** This function writes the tables of the choices as Markdown: the keep-rate of each band, rule, cap and k on the test seeds. */
-export function setsReport(choices: readonly BandChoice[], ks: readonly number[] = PORTFOLIO_KS_API): string {
+export function setsReport(choices: readonly BandChoice[], targets: Readonly<Record<string, FitTarget>>, ks: readonly number[] = PORTFOLIO_KS_API): string {
   const lines = [
     "## The share of the oracle gain on the test seeds (5 to 9)",
     "",
@@ -470,7 +540,13 @@ export function setsReport(choices: readonly BandChoice[], ks: readonly number[]
     lines.push(
       "## The fit of the default",
       "",
-      `Each member runs up to its node limit. The model time of the fit is at or below ${FIT_TARGET_MS} ms. The column \`slow\` counts the members that take more than ${BAND_BUDGET_MS} ms in the band, with the key on their output.`,
+      `Each member runs up to its node limit. The model time of the fit is at or below the target of its band. The column \`slow\` counts the members that take more than ${BAND_BUDGET_MS} ms in the band, with the key on their output.`,
+      "",
+      `The target is ${BAND_BUDGET_MS} ms over the q${100 * FIT_MARGIN_QUANTILE} of the measured time over the model time in the router check.`,
+      "",
+      "| band | target (ms) | factor | cells | from |",
+      "|---|---:|---:|---:|---|",
+      ...Object.entries(targets).map(([band, t]) => `| ${band} | ${t.ms} | ${t.factor} | ${t.cells} | ${t.pooled ? "all bands" : "the band"} |`),
       "",
       "| band | rule | cap | slow | members (node limit) | share at the fit | share at k = 5 |",
       "|---|---|---:|---:|---|---:|---:|",
@@ -489,6 +565,13 @@ export const RUNS_PATH = join(here, "data/portfolio-runs.json.gz");
 export const SETS_PATH = join(here, "../src/portfolio/sets.ts");
 export const FIT_PATH = join(here, "../src/portfolio/fit.ts");
 export const TIMES_PATH = join(here, "data/portfolio-times.json");
+
+export const RESIDUALS_PATH = join(here, "data/portfolio-residuals.json");
+
+/** This function reads the residuals of the model of the fit. */
+export function readResiduals(path: string = RESIDUALS_PATH): FitResiduals {
+  return JSON.parse(readFileSync(path, "utf8")) as FitResiduals;
+}
 
 /** This function reads the summary of the times of the members. */
 export function readTimes(path: string = TIMES_PATH): MemberTimes {
@@ -541,10 +624,12 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathS
     times = withSetup(times, memberTimes(lines, opt("--setup-source") ?? "local"));
     writeFileSync(TIMES_PATH, JSON.stringify(times, null, 1) + "\n");
   }
-  const choices = chooseSets(short, readOptima(), { times });
+  const residuals = readResiduals(opt("--residuals"));
+  const targets = fitTargets(residuals);
+  const choices = chooseSets(short, readOptima(), { times, targets });
   writeFileSync(opt("--sets") ?? SETS_PATH, setsSource(choices, short.sources));
-  writeFileSync(opt("--fit") ?? FIT_PATH, fitSource(choices, times.source));
-  const md = setsReport(choices);
+  writeFileSync(opt("--fit") ?? FIT_PATH, fitSource(choices, times.source, targets, residuals.source));
+  const md = setsReport(choices, targets);
   writeFileSync(opt("--out") ?? "portfolio-sets.md", md + "\n");
   if (opt("--json")) writeFileSync(opt("--json")!, JSON.stringify(choices, null, 1));
   console.log(md);

@@ -328,9 +328,10 @@ describe("screen", () => {
     const base = all.strategies.find((s) => s.strategy === "corners")!;
     expect(base.hardTotal).toBe(corners.hardTotal);
     expect(base.hardOverFloor).toBe(0);
-    // Each built-in breaks no-pass-through on this board, so the front is not empty. plugs breaks the rule more often than the floor.
+    // Each built-in breaks no-pass-through on this board, so the front is not empty.
+    // The routers on the corner graph go around the outside where they can, so `straight` and `plugs` break the rule more often than the floor.
     expect(all.front.length).toBeGreaterThan(0);
-    expect(all.excluded).toEqual(["plugs"]);
+    expect(all.excluded).toEqual(["straight", "plugs"]);
   });
 
   it("screens a curve and a grouping rule, and checks that each runs the same two times", () => {

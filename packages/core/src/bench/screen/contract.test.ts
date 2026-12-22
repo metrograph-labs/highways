@@ -87,13 +87,11 @@ holds<Fits<ReturnType<typeof C.applyPack>, Parameters<typeof inputGraph>[0]>>();
 holds<Fits<C.LayoutRecord["ms"], LayoutRecord["ms"]>>();
 
 // The fields that only one side has. An assignment keeps them, but the other side does not read them.
-// @ts-expect-error G7: highways has no `margin` on a box.
-holds<Has<LayoutBox, "margin">>();
-// @ts-expect-error G7: highways has no `turnable` on a box.
+// G7 is closed: a box has `margin` and `turnable`, and a container has `inset` and `aspectWeight`, with the types of the contract.
+holds<Fits<C.LayoutBox["margin"], LayoutBox["margin"]>>();
+holds<Fits<LayoutBox["margin"], C.LayoutBox["margin"]>>();
 holds<Has<LayoutBox, "turnable">>();
-// @ts-expect-error G7: highways has no `inset` on a container.
 holds<Has<LayoutContainer, "inset">>();
-// @ts-expect-error G7: highways has no `aspectWeight` on a container.
 holds<Has<LayoutContainer, "aspectWeight">>();
 // G10 is closed: the core imports `compareMeasure` and `minEffectOf` from the contract (PORTFOLIO-FIT). The local types are names of the contract types.
 holds<Fits<MeasureCompare, C.Verdict>>();

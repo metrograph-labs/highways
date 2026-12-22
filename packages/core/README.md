@@ -26,6 +26,10 @@ const result = cornersRouter({ name: "corners" }).route(graph);
 // Each route is a polyline: result.routes[0].points
 ```
 
+### Margins of the boxes
+
+A node can have a `margin`: a number, or one number for each side. No other route comes nearer to the box than its margin, if there is a way. See [LAYOUT-RECORDS.md](../../docs/LAYOUT-RECORDS.md) for the case with no way.
+
 ### Plugs
 
 A node can have `ports`, and an end of an edge can name one of them in `port`. Each plug has one of these forms:
@@ -174,6 +178,8 @@ A node can name a frame node in `parent`. A frame is a node that holds other nod
 - The space between two lanes is the margin of the router. In a narrow gap, the space becomes smaller.
 - Each way has the field `room`: the distance to the nearest box on each side. `laneRoutes` and `pullApart` keep the lanes of each side in it, in their order, and 1 unit from the box.
 - Two lanes of a side stay at least `LANE_LEAST` apart. A lane that then reaches a box gets the field `outOfRoom`. So a renderer can show that lane, and a count can read it.
+- Each way has its own room, so the lanes can change their width from one way to the next. `chainLanes(graph, open, laneWidth, maxWidth)` gives each chain of open ways its smallest width.
+- The painted lanes then cross less, and they are nearer to each other. On the 84 boards of the families, the crossing points of `shared-all` go down by 4%. The mean distance of two lanes goes down from 2.2 to 1.2 units. So no default uses it.
 - An edge with no way through the free room gets no route, as with `skip`. Rows that touch each other with gap 0 can block a way.
 
 ```ts
@@ -857,6 +863,20 @@ The router `attraction` is opt-in. It is not in `STRATEGIES`, so the default out
 - The options are `passes` (1 to 10), `attraction` (0 to 1), `capacityWeight` (0 to 10) and `laneWidth` (1 to 12).
 - A capacity term raises the cost of a link when its users are more than its width holds.
 - With 1 pass, `attraction: 0` and `capacityWeight: 0`, the routes are the routes of `shared`.
+
+### The router `image`
+
+The router `image` is opt-in, and it is not in `STRATEGIES`. It draws the routes of `shared` into a small image and reads a loss from the image. The free points of the routes then move down the gradient of the loss.
+
+- `imageLoss(boxes, lines, options, bounds)` gives the loss, its parts and its gradient by each point. Any other solver can use it as a term.
+- `density` and `boxInk` weigh the ink over the cap `cap` and the ink in the boxes (RULE-027). `clutter` weighs the ink with no common direction in a window (RULE-029).
+- With `symmetry: 4`, legs at right angles have a common direction. With the default 2, only parallel legs have it.
+- `levels` takes the mean of the loss over up to 4 zoom levels, each at half the scale of the level before it (RULE-031).
+- `imageRoutes(graph, result, options)` moves the routes of any router, and gives the loss before and after and the counts of the moved routes.
+- The runs, the trunks, the ends and the angles at the plugs stay. The repair step (RULE-046) mends a route that breaks a hard rule.
+- The output has no larger loss, no more crossings and no more breaks of a hard rule than its input.
+
+The record [`image-read`](scripts/data/image-read/record.json) has the medians on the 15 families of `screen-v3`. On these boards, no family reaches the fall of 30% of the peak ink that the idea asks for. The best family is `local-mesh` with 13%. The ink over the cap falls by 49% there and by 42% in `pipeline`, and by 28% in `sparse-long`. The router has no screen yet, so no chooser offers it. The screen module is `scripts/screens/image.ts`.
 
 ### The router `seams`
 

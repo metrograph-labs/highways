@@ -927,6 +927,58 @@ The share of the oracle gain at the fit, on the test seeds 5 to 9 (`portfolio:se
 | 4. `all` 1.5 at 41 to 64 nodes keeps `hw:growth` again. | Not met: the fit keeps it only at 50 ms, and that target fails the router check. |
 | 5. With the warm-up, the q95 of `collection` 1.1 at 10 nodes is 60 ms or less. | Met: 44 and 42 ms at 42 ms, and 47 and 47 ms at 45 ms. |
 
+## The margin of the fit
+
+One target of 45 ms for all bands leaves two shares below their value of 0.5.1. A target that a person sets has no reason either. So each band takes its target from the residuals of the model.
+
+- A residual is the median time of the router in one cell of the router check, over the model time of the same fit.
+- The factor of a band is the q90 of its residuals. The target is 50 ms over the factor.
+- A cell where `shared` runs alone tells nothing about the cost of a member, so it does not count.
+- A band with no other cell takes the factor of all bands. A factor below 1 counts as 1.
+- The file `packages/core/scripts/data/portfolio-residuals.json` keeps the residuals. `pnpm portfolio:api --residuals <file> --source <run>` writes it from the records of a router check, and `pnpm portfolio:sets` reads it.
+
+The residuals come from the router check [40684970091](https://github.com/metrograph-labs/highways/actions/runs/40684970091), whose table is above. Its times have a step of 1 ms:
+
+| band | cells | factor | target (ms) |
+|---|---:|---:|---:|
+| n1-12 | 12 | 1.205 | 41.5 |
+| n13-24 | 12 | 1.126 | 44.4 |
+| n25-40 | 5 | 1.071 | 46.6 |
+| n41-64 | 2 | 1.055 | 47.3 |
+| n65-128 | 31 of all bands | 1.147 | 43.5 |
+
+The small boards have the largest residuals: the model is 20% low there. So one margin is too small for them and too large for the boards above 24 nodes. The fit changes in 6 of 30 cells:
+
+- `all` 1.5, 41 to 64 nodes: `hw:growth` (64) comes back. The share goes from -2349% to 0%, the value of 0.5.1.
+- `collection` 1.25, 41 to 64 nodes: `hw:lanes` (64) comes in. The share goes from -88% to 0%.
+- `all` 1.1, 25 to 40 nodes: `w3a:spiral-a15` goes from 32 to 40. The share stays 3%.
+- `collection` 1.1, 13 to 24 nodes: `trunks-gilbert-a07` leaves. The share stays 4%.
+- `all` 1.1, 1 to 12 nodes: `hw:spiral` goes from 12 to 10. The share stays 95%.
+- `all` 1.25, 1 to 12 nodes: `hw:level-links` goes from 12 to 10, and `w3d:kdeeb-nomask` leaves. The share goes from 89% to 83%.
+The rule `collection` at the cap 1.5, the default, does not change in any band.
+
+`all` 1.25 at 13 to 24 nodes keeps 31%. No target gives it 74% again, because the set changed and not the fit: at 50 ms the share is 34%.
+
+The band of 41 to 64 nodes has only 2 cells with a member. The new fit has 4 such cells, so the next router check gives a better factor. That check is also the test of this fit: it must hold the median of each cell at 50 ms or less.
+
+## One corner graph for the pick
+
+The key and each member need the corner graph of the same boxes. Until 0.20.0, each of them built it again. One pick shares each equal graph (`shareCornerGraphs`), and the graphs end with the pick.
+Two graphs are equal when the boxes, their order and the options of the graph are equal. A member with another margin gets its own graph.
+
+The field `graphs` of `PortfolioRoute` counts the builds. These counts are deterministic. The set is the first eight members with the cap 1.5.
+
+| Board | Nodes | Rule | Builds before | Builds after |
+|---|---|---|---|---|
+| `clustered` | 12 | `collection` | 25 | 1 |
+| `hubs` | 24 | `collection` | 15 | 1 |
+| `fanout` | 40 | `all` | 17 | 1 |
+| `uniform` | 64 | `all` | 18 | 1 |
+| `clustered` | 128 | `all` | 12 | 1 |
+
+The outputs keep their bytes: the test `corner-graphs.test.ts` compares each member of a pick with the same member alone.
+The time of the pick has no new measurement. The times of each member in this file include the build, so the model of the fit gives a time that is too high. The next run of `portfolio-time.ts` in CI gives the new times.
+
 ## The defaults of 0.5.1 and 0.6.0
 
 Version 0.6.0 changes the default output of `routePortfolio`. This table gives the default of each rule, cap and band in the two versions. A default is the base `shared`, then the members of the fit, in their order. The number after each member is its node limit.

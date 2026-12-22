@@ -1,8 +1,9 @@
+import { cornerGraphOf } from "./corner-graphs.ts";
 import { inflectionCurve, roundCorners } from "./curves.ts";
 import { dist, inBox, type Box, type Point } from "./geom.ts";
 import type { Node } from "./model.ts";
 import type { Plug } from "./plugs.ts";
-import { CornerGraph, Obstacles } from "./visibility.ts";
+import { Obstacles, type CornerGraph } from "./visibility.ts";
 
 /**
  * The parts of the margin that the first step of a plug tries, in order (PLUG-OUT-BLOCKED).
@@ -71,7 +72,7 @@ export class WayFinder {
       ...(options.bounds === undefined ? {} : { bounds: options.bounds }),
       ...(options.linkCost === undefined ? {} : { linkCost: options.linkCost }),
     };
-    this.corners = new CornerGraph(nodes, this.obstacles, { margin: this.margin, ...this.#graphOptions });
+    this.corners = cornerGraphOf(nodes, this.obstacles, { margin: this.margin, ...this.#graphOptions });
   }
 
   /** This method gives the point at `margin` from the plug, along its normal. When that point gives no start, a part of the margin gives the point (`outStep`). */
@@ -86,11 +87,19 @@ export class WayFinder {
    */
   outStep(p: Plug): number {
     if (!this.outSteps) return 0;
-    for (let i = 0; i < OUT_STEPS.length; i++) {
-      const q = this.#at(p, i);
-      if (this.#fits(q) && !this.obstacles.inside(q, 0) && this.obstacles.clear(p.point, q, 0) && this.corners.sees(q)) return i;
-    }
+    for (let i = 0; i < OUT_STEPS.length; i++) if (this.#open(p, i)) return i;
     return 0;
+  }
+
+  /** This method tells if a step of `OUT_STEPS` is a good first step of the plug. */
+  #open(p: Plug, step: number): boolean {
+    const q = this.#at(p, step);
+    return this.#fits(q) && !this.obstacles.inside(q, 0) && this.obstacles.clear(p.point, q, 0) && this.corners.sees(q);
+  }
+
+  /** This method tells if a way can start at the plug. A step of `OUT_STEPS` then goes through no box, and its point sees a corner. */
+  opens(p: Plug): boolean {
+    return this.outStep(p) > 0 || this.#open(p, 0);
   }
 
   /**
@@ -118,7 +127,7 @@ export class WayFinder {
     const way = this.corners.path(end(from, 0), end(to, 0));
     if (way) return this.corners.pull(way);
     for (let step = 1; step < OUT_STEPS.length; step++) {
-      const graph = (this.#lower[step] ??= new CornerGraph(this.#nodes, this.obstacles, { margin: this.margin * OUT_STEPS[step]!, ...this.#graphOptions }));
+      const graph = (this.#lower[step] ??= cornerGraphOf(this.#nodes, this.obstacles, { margin: this.margin * OUT_STEPS[step]!, ...this.#graphOptions }));
       const low = graph.path(end(from, step), end(to, step));
       if (low) {
         this.lowerWays[step]!++;

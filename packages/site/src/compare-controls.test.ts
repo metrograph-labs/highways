@@ -17,9 +17,6 @@ const NO_EFFECT: Readonly<Record<string, string>> = {
   "sections.tightMargin": "Only a level link whose plugs at the middle of a side find no way uses the second corner graph. No link of these boards does.",
   "sections-tree.tightMargin": "Only a level link whose plugs at the middle of a side find no way uses the second corner graph. No link of these boards does.",
   "trunks.laneOrder": "On these boards, the trunks give each shared way the same lane order with `bundle` and with `run`.",
-  "shared.smooth": "The router `shared` finds its ways in the corner graph itself, and it does not read `smooth`. This is a gap of the core.",
-  "shared-all.smooth": "The router `shared` finds its ways in the corner graph itself, and it does not read `smooth`. This is a gap of the core.",
-  "shared-stretch.smooth": "The router `shared` finds its ways in the corner graph itself, and it does not read `smooth`. This is a gap of the core.",
   "portfolio.hashes": "The option changes only the output hashes of the trace of the router. The page reads the routes.",
   "tight.penalty": "The slack of a way orders the ways. On these boards, no value of `penalty` changes a route.",
   "canals.steps": "The updates of `canals` stop when the ways do not change for 3 updates. On these boards, they stop before the lowest limit of 30.",
@@ -41,14 +38,6 @@ const NO_EFFECT: Readonly<Record<string, string>> = {
   "corners-smooth.joinRegions": "The regions (JOIN-COST) skip only pairs that cannot link, so the drawing stays the same.",
   "sections.levelJoinWork": "The level graphs of these boards have no part that the join can link (JOIN-COST), so its limit changes no drawing.",
   "sections-tree.levelJoinWork": "The level graphs of these boards have no part that the join can link (JOIN-COST), so its limit changes no drawing.",
-  "corners.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "corners-smooth.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "trunks.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "shared.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "shared-all.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "shared-stretch.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "sections.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "sections-tree.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
 };
 
 /** The options that act only with another option. The test sets the other option in the base state and in the changed state. */

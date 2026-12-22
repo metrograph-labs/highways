@@ -1,7 +1,9 @@
+import { withBoxMargins } from "../box-margins.ts";
 import { center } from "../geom.ts";
 import { checkParents, nodeIndex, resolvePorts, splitFrames, type Edge, type Graph, type InnerEdge, type Node, type Result, type Route, type Router, type RouterSession } from "../model.ts";
 import { placePlug, type Plug } from "../plugs.ts";
 import { spacePlugs } from "../plugs/justify.ts";
+import { wayOfEnds } from "../plugs/open.ts";
 import { sidePlugs } from "../plugs/side.ts";
 import { DISPOSED, plainSession } from "../session.ts";
 import type { PlugPair, Strategy } from "../strategies/model.ts";
@@ -71,7 +73,7 @@ export function cornersRouter(options: CornersOptions): Router {
         if (!s || !t) continue;
         const ps = placePlug(s, e.source, center(t.box));
         const pt = placePlug(t, e.target, center(s.box));
-        routes.push({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([s, t])) });
+        routes.push({ edge: e.id, points: wayOfEnds(ways, s, e.source, t, e.target, ps, pt) });
       }
       return done();
     }
@@ -91,7 +93,7 @@ export function cornersRouter(options: CornersOptions): Router {
       ends.push([e, s, t, ps, pt]);
     }
     if ((options.plugGap ?? 0) > 0) spacePlugs(ends, options.plugGap!);
-    for (const [e, s, t, ps, pt] of ends) routes.push({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([s, t])) });
+    for (const [e, s, t, ps, pt] of ends) routes.push({ edge: e.id, points: wayOfEnds(ways, s, e.source, t, e.target, ps, pt) });
     return done();
   };
   const router: Router = {
@@ -124,7 +126,7 @@ export function cornersRouter(options: CornersOptions): Router {
       };
     },
   };
-  return options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes };
+  return withBoxMargins(options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes });
 }
 
 /** This function gives the plugs of a plug strategy by the edge id. Two edges with one id take the entries of that id in order. */

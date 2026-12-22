@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { absoluteLinks, ageText, baseWaysText, compareReads, coverageView, keptRows, keylessTies, linkHtml, parseSnapshot, QUEUE_TOP, readCore, queueView, recordAge, shippedRows, SHIPPED_COUNT, splitVerdicts, stageCounts, stampSnapshots } from "./results-data.ts";
+import { absoluteLinks, ageText, baseWaysText, compareReads, coverageView, keptRows, keylessTies, linkHtml, parseSnapshot, QUEUE_TOP, readCore, queueView, recordAge, shippedRows, SHIPPED_COUNT, splitVerdicts, stageCounts, stampFault, stampSnapshots, stampText } from "./results-data.ts";
 import type { VerdictTable } from "./results-data.ts";
 import { buildInfo, dataLineHtml, ideaRecords, readResults, snapshotFiles } from "./results-files.ts";
 
@@ -91,6 +91,26 @@ describe("results data", () => {
     expect(stamped.match(/"verified"/g)).toHaveLength(1);
     expect(stamped.split("\n").at(-2)).toBe(files[0]!.text.split("\n").at(-2));
     expect(out[1]).toMatchObject({ status: "differ", diffs: [{ key: "a R1 route.crossings", fields: ["label"] }] });
+  });
+
+  it("lets a stamped snapshot land only when no other line differs", () => {
+    const text = `{\n  "set": "s",\n  "step": "router",\n  "base": "shared",\n  "level": 0.05,\n  "run": 1,\n  "commit": "c",\n  "date": "2026-11-05",\n  "core": "0.9.2",\n  "rows": [\n    ${JSON.stringify(ROW)}\n  ]\n}\n`;
+    const read = (run: number) => ({ core: "0.16.0", run, commit: "f", date: "2026-11-08" });
+    const stamped = stampText(text, parseSnapshot(text), read(9));
+    expect(stampFault(text, stamped)).toBeUndefined();
+    expect(stampFault(stamped, stamped)).toBeUndefined();
+    expect(stampFault(text, text)).toBe("it has no stamp");
+    expect(stampFault(text, stamped.replace('"mean":-2', '"mean":-3'))).toMatch(/not the stamp differs/);
+    expect(stampFault(stampText(text, parseSnapshot(text), read(10)), stamped)).toMatch(/later run 10/);
+  });
+
+  it("finds that the stamp of each committed snapshot leaves its rows as they are", () => {
+    for (const { name, text } of snapshotFiles(root)) {
+      const s = parseSnapshot(text, name);
+      const next = stampText(text, s, { core: "99.0.0", run: Number.MAX_SAFE_INTEGER, commit: "f", date: "2099-01-01" });
+      expect(stampFault(text, next), name).toBeUndefined();
+      expect(parseSnapshot(next).rows, name).toEqual(s.rows);
+    }
   });
 
   it("counts the stages in the sequence of the page", () => {

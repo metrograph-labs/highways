@@ -1,9 +1,11 @@
 import { BACKTRACK_MIN, BACKTRACK_SHARE, backtrackOf, goesOutAndBack } from "../bench/links.ts";
+import { withBoxMargins } from "../box-margins.ts";
 import { center, dist, pointSegmentDistance, polylineLength, type Point } from "../geom.ts";
 import { LEVEL_LINK_DEFAULTS, type LevelLinkOptions } from "../levels.ts";
 import { depthLevels, type DepthLevelOptions } from "../levels/depths/index.ts";
 import { nodeIndex, outerGraph, type Graph, type Level, type Node, type Result, type Route, type Router, type SharedRun } from "../model.ts";
 import { placePlug } from "../plugs.ts";
+import { wayOfEnds } from "../plugs/open.ts";
 import { allSections, buildSections, checkSections, SECTION_DEFAULTS, type Section, type SectionOptions } from "../sections.ts";
 import { orderLanes, type RunOrder } from "../segments.ts";
 import type { Strategy } from "../strategies/model.ts";
@@ -187,7 +189,7 @@ export function sectionsRouter(options: SectionsOptions): Router {
         const lu = leafOf[iu]!;
         const lv = leafOf[iv]!;
         if (lu === lv) {
-          routes.push({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([s, t])) });
+          routes.push({ edge: e.id, points: wayOfEnds(ways, s, e.source, t, e.target, ps, pt) });
           continue;
         }
         const a = up(lu);
@@ -200,7 +202,7 @@ export function sectionsRouter(options: SectionsOptions): Router {
         const start = ways.out(ps);
         const chain = forward([...side(a), ...side(b).reverse()], start, pt.point);
         if (chain.length === 0) {
-          routes.push({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([s, t])) });
+          routes.push({ edge: e.id, points: wayOfEnds(ways, s, e.source, t, e.target, ps, pt) });
           continue;
         }
         const out: Point[] = [ps.point];
@@ -215,7 +217,7 @@ export function sectionsRouter(options: SectionsOptions): Router {
         // A way through the hubs that is too long, or that goes out and back, gives way to the direct way.
         // With `hubTest: "direct"`, the hub way stays when it is not too long for the direct way, and does not go farther back than that way.
         if (polylineLength(out) > stretch * dist(ps.point, pt.point) + stretchPad * ways.margin || goesOutAndBack(out)) {
-          const direct = ways.between(ps, pt, new Set<Node>([s, t]));
+          const direct = wayOfEnds(ways, s, e.source, t, e.target, ps, pt);
           if (options.hubTest !== "direct" || !holdsAgainst(out, direct, stretch, stretchPad * ways.margin)) {
             routes.push({ edge: e.id, points: direct });
             continue;
@@ -226,7 +228,7 @@ export function sectionsRouter(options: SectionsOptions): Router {
         // With `outSteps: false`, the routes keep their bytes from before PLUG-OUT-BLOCKED, so this test does not run.
         const ends = new Set<Node>([s, t]);
         if (ways.outSteps && (used.some((key) => blind.has(key)) || !ways.obstacles.clear(ps.point, start, 0, ends) || !ways.obstacles.clear(end, pt.point, 0, ends))) {
-          const direct = ways.between(ps, pt, ends);
+          const direct = wayOfEnds(ways, s, e.source, t, e.target, ps, pt);
           if (ways.obstacles.clearPath(direct, 0, ends)) {
             routes.push({ edge: e.id, points: direct });
             continue;
@@ -250,7 +252,7 @@ export function sectionsRouter(options: SectionsOptions): Router {
       return { routes: markThrough(graph, routes, ways.obstacles), runs: withLaneRoom(runs, ways.obstacles), levels: makeLevels(graph, root, routes, options), ...joinNote(ways) };
     },
   };
-  return options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes };
+  return withBoxMargins(options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes });
 }
 
 /**
