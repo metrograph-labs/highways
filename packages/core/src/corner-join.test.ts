@@ -4,9 +4,10 @@ import { FIXTURES, makeFixture } from "./fixtures.ts";
 import { edgePlugs } from "./highways/stretches.ts";
 import { levelLinks } from "./levels.ts";
 import type { Graph } from "./model.ts";
-import { cornersRouter } from "./routers/index.ts";
+import { cornersRouter, sectionsRouter } from "./routers/index.ts";
 import { CornerGraph, JOIN_WORK, Obstacles } from "./visibility.ts";
 import { WayFinder } from "./ways.ts";
+import { WORK } from "./work.ts";
 
 const reg = highwaysRegistry();
 
@@ -84,7 +85,8 @@ describe("the join of the parts of the corner graph (CORNER-REACH)", () => {
       const on = new WayFinder(graph.nodes);
       expect(on.corners.joinStopped, `${seed}`).toBe(false);
       expect(on.corners.linkCount, `${seed}`).toBeGreaterThan(new WayFinder(graph.nodes, { joinWork: 0 }).corners.linkCount);
-      expect(new WayFinder(graph.nodes, { joinWork: 256 * on.corners.points.length }).corners.joinStopped, `${seed}`).toBe(true);
+      // The join without labels and shadows needs more looks than that. With them, some of these boards need fewer (JOIN-SHADOW).
+      expect(new WayFinder(graph.nodes, { joinWork: 256 * on.corners.points.length, joinRegions: false }).corners.joinStopped, `${seed}`).toBe(true);
     }
   });
 
@@ -128,6 +130,21 @@ describe("the join of the parts of the corner graph (CORNER-REACH)", () => {
     expect(on.corners.joinStopped).toBe(false);
     expect(on.corners.linkCount).toBeGreaterThan(whole.corners.linkCount);
     expect(on.corners.linkCount).toBe(new WayFinder(graph.nodes).corners.linkCount);
+  });
+
+  it("gives the same links with and without the shadows, with fewer than 1 sight test for each 20 of the plain join (JOIN-SHADOW)", () => {
+    const links = (w: WayFinder): number[][] => w.corners.points.map((_, i) => [...w.corners.neighbours(i)]);
+    let [tests, plain] = [0, 0];
+    const boards = [...LARGE_STOPPED.map((seed) => reg.generate("maze", seed, LARGE).graph), ...[0, 1, 2, 3].map((seed) => reg.generate("walled-level", seed).graph)];
+    for (const graph of boards) {
+      const on = new WayFinder(graph.nodes);
+      const whole = new WayFinder(graph.nodes, { joinRegions: false });
+      expect(links(on)).toEqual(links(whole));
+      tests += on.corners.joinTests;
+      plain += whole.corners.joinTests;
+    }
+    expect(tests).toBeGreaterThan(0);
+    expect(tests * 20).toBeLessThan(plain);
   });
 
   it("does no labeling on a board of one part, and a small limit keeps the join without labels (JOIN-COST)", () => {
@@ -180,6 +197,16 @@ describe("levelJoinWork", () => {
 
   it("is 0 by default, so the level graphs have no join", () => {
     expect(levelLinks(items, pairs)).toEqual(levelLinks(items, pairs, { levelJoinWork: 0 }));
+  });
+
+  it("adds less than 1 % to the sight work of the levels of walled items (JOIN-SHADOW)", () => {
+    const board = reg.generate("walled-level", 0, LARGE).graph;
+    const sight = (levelJoinWork: number): number => {
+      const before = WORK.sight;
+      sectionsRouter({ name: "sections-tree", stretch: Infinity, levelJoinWork }).route(board);
+      return WORK.sight - before;
+    };
+    expect(sight(JOIN_WORK)).toBeLessThan(sight(0) * 1.01);
   });
 
   it("gives the level graphs the join when it has a value", () => {

@@ -12,6 +12,7 @@ import {
   type SpaceParam,
   type SpaceStage,
   type StageChoice,
+  type OptionSupports,
   type StageOption,
   type StrategyConfig,
   type StrategySpace,
@@ -67,6 +68,12 @@ const LIST_SOURCES: Readonly<Record<string, readonly string[]>> = Object.freeze(
   "hub-arcs.generators": ARC_SOURCES,
 });
 
+/** The options that are not a param, by `<strategy>.<option>`, with the reason of each. So the ids of the configs stay the same. */
+const NO_PARAM: Readonly<Record<string, string>> = Object.freeze({
+  "corners.trueShapes": "It reads the shapes of the nodes. Each option of the space supports only nodes with the shape `rect`, and there it changes no route.",
+  "sections.hubTest": "It is an option for boards with closed walls, and the screen sets have no such board.",
+});
+
 /** The name of the param of one source of a list option. */
 const sourceParam = (key: string, source: string): string => `${key}:${source}`;
 
@@ -99,6 +106,10 @@ function codecsOf(strategy: Strategy<Step, object>, skip: ReadonlySet<string>, l
   const codecs: Codec[] = [];
   for (const [key, d] of Object.entries(schema)) {
     if (skip.has(key)) continue;
+    if (`${strategy.name}.${key}` in NO_PARAM) {
+      left.push(`${strategy.name}.${key}`);
+      continue;
+    }
     const v = defaults[key];
     if (d.type === "number" || d.type === "integer") {
       if (d.values !== undefined) {
@@ -270,8 +281,11 @@ const STRETCH_PARAMS: readonly SpaceParam[] = [
   { name: "siftPasses", kind: "int", min: 1, max: 4, default: 2, when: { param: "order", in: ["sifting"] } },
 ];
 
-/** This function gives a stage option from its id and its params. */
-const option = (id: string, params: readonly SpaceParam[] = []): StageOption => ({ id, params });
+/** The inputs that each option of `routeSpace` supports. Each router reads a node as its box, so a node with another shape is not a supported input. */
+const SUPPORTS: OptionSupports = Object.freeze({ shape: Object.freeze(["rect"]) });
+
+/** This function gives a stage option from its id and its params, with the inputs that it supports. */
+const option = (id: string, params: readonly SpaceParam[] = []): StageOption => ({ id, params, supports: SUPPORTS });
 
 /** The stages of `routeSpace`, in the order of the pipeline. */
 const STAGES: readonly SpaceStage[] = [
@@ -403,6 +417,7 @@ const NAMED: Readonly<Record<string, StrategyConfig>> = (() => {
  * - An infinite limit is a `bool` param `limit<Key>` and a conditional param. An option without a default is a `bool` param `set<Key>` and a conditional param.
  * - A list of other plans is one `bool` param `<key>:<source>` for each source, in the order of the sources.
  * - `portfolio` is not in the space. It is a selector over the routers.
+ * - Each option declares `supports: { shape: ["rect"] }`. So `spaceShapeKinds` gives `rect` only, and a draw for boards with circles gets no config.
  */
 export const routeSpace: StrategySpace = Object.freeze({
   schema: STRATEGY_SPACE_SCHEMA,
@@ -423,6 +438,8 @@ export const ROUTE_SPACE_LEFT_OUT: Readonly<Record<string, string>> = Object.fre
       if (key === "soft-keys.attributes") return [key, "It is a list of the names of the number fields of the data of an edge. It is data of the input, not a choice."];
       if (key === "keys.split") return [key, "It is an object: the split of a key of the data into parts. It is data of the input, not a choice."];
       if (key === "keys.key") return [key, "It is a function of the caller. The option `data-keys` uses the default key, `byDataGroup`."];
+      const reason = NO_PARAM[key];
+      if (reason !== undefined) return [key, reason];
       return [key, "It is an object or a function of the caller, without a list of named values."];
     }),
   ),

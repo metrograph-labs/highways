@@ -167,7 +167,7 @@ The ratio is the time of the workspace over the old time. The columns give each 
 
 - The old arm is the core before `fa1dd82`. So the ratio also contains each change after `fa1dd82`.
 - On this board, the 2 jobs on EPYC 9V45 differ more than the CPU models. So the CPU model does not explain all of the spread here.
-- The open item SECTIONS-SLOW finds the change that makes `sections` and `sections-tree` slower.
+- The item SECTIONS-SLOW found the changes that made `sections` and `sections-tree` slower. The sections below give its steps.
 
 ### The profile of `sections-tree` and the second fix (SECTIONS-SLOW step 2)
 
@@ -240,4 +240,38 @@ The ratio is the time of the workspace over the old time. The CPU models are EPY
 - `sections` is below the A/A band in 4 jobs of 5, and in the band in job 1. So the regression of `sections` is gone.
 - `sections-tree` is slower in each job. Its ratio is near the ratio of 1.92 at `c6af859` in the bisect.
 - So most of the rest comes from the step at `e55dde1` (#7). That change routes the links of a level from box to box around the other items.
-- The next step prices #7 with a profile of `e55dde1` and its parent. Then it fixes the cost, or it keeps the cost as the cost of the feature.
+- [Step 5](#the-price-of-the-links-from-box-to-box-sections-slow-step-5) prices #7 with a profile of `e55dde1` and its parent.
+
+### The price of the links from box to box (SECTIONS-SLOW step 5)
+
+The workflow `Profile` (run 42172523936) timed `e55dde1` (#7), its parent and `c5ee4b7` of `main` in one job. The board is `large-clustered`, with 5 rounds in fresh processes.
+The router is the router of the example boards: `sections-tree` with `margin` 20, `stretch` 3 and `cap` 6.
+
+| Commit | Route | Level links alone | Route over the parent of #7 | Route over #7 |
+|---|---:|---:|---|---|
+| The parent of `e55dde1` | 107.9 s | no such function | 1 | |
+| `e55dde1` (#7) | 146.4 s | 62.3 s | 1.357, slower (A/A band 0.940 to 1.060) | 1 |
+| `c5ee4b7` | 59.7 s | 37.0 s | 0.554, faster (A/A band 0.940 to 1.060) | 0.594, faster (A/A band 0.932 to 1.068) |
+
+- #7 made the route 1.357 times slower. The later fixes took more than that back: `main` takes 0.554 times the time before #7.
+- The level links take 62 % of the route on `c5ee4b7`. The other parts take 22.7 s.
+- The step 4 remeasure gives 37.8 s for `sections-tree` and 17.8 s for the old core. With the same share, the parts without the links take approximately 14 s. This is an estimate, not a measure.
+- So the links from box to box explain the rest of the ratio of 1.93 to 2.31. The old core drew no such links.
+
+The profile of the level links has no single waste any more:
+
+| Part | Self time |
+|---|---:|
+| The search of the corner graph and its heap (`#search`, `#down`, `set`, `estimate`) | 41.9 % |
+| `Grid.#walk` | 16.3 % |
+| The search of the soft graph and its heap (`path`, `#down`) | 11.3 % |
+| `square` | 3.3 % |
+| `hitsRect` | 3.0 % |
+
+Two more changes with the same output were tried on one local machine, and neither is in the code:
+
+- A list of the last 4 boxes that stopped a leg of `square` cuts the sight tests by 14 % to 27 %. The local times show no gain.
+- A quick test of the bounding box in `hitsRect` was slower in each local run.
+
+**Decision:** the rest of the cost is the price of the feature. The links of a level go around the other items, and the old core drew no such links.
+The `Sections gate` keeps this price: it times each change of the route against its parent and against a fixed base.

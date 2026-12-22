@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { canonicalConfig, checkConfig, checkSpace, configId } from "@mark1russell7/layout-contract";
+import { SHAPE_KIND_IDS, canonicalConfig, checkConfig, checkSpace, configId, enumerateSpace, spaceShapeKinds, spaceSize } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
 import { CASES } from "./cases.ts";
 import { FIXTURES, makeFixture } from "./fixtures.ts";
@@ -77,8 +77,22 @@ describe("routeSpace (STAGE-DATA)", () => {
     expect(digest(routeConfig(CASES[0]!.make(), gated))).toBe(digest(asRouter(highwayRouterStrategy(gateStrategy(highwayStrategies["shared-ways"], stretchGate))).route(CASES[0]!.make())));
   });
 
+  // SHAPE-SUPPORTS: each router reads a node as its box.
+  it("declares that each option supports only boxes", () => {
+    for (const stage of routeSpace.stages) for (const o of stage.options) expect(o.supports, `${stage.name}/${o.id}`).toEqual({ shape: ["rect"] });
+    expect(checkSpace(routeSpace, { kinds: SHAPE_KIND_IDS })).toEqual([]);
+    expect(spaceShapeKinds(routeSpace, { kinds: SHAPE_KIND_IDS })).toEqual(["rect"]);
+  });
+
+  it("draws the same configs for boxes as with no shape, and none for circles", () => {
+    const draw = { mode: "sample", n: 40, seed: 7, draw: "walk" } as const;
+    expect(enumerateSpace(routeSpace, { ...draw, shapes: ["rect"] })).toEqual(enumerateSpace(routeSpace, draw));
+    expect(spaceSize(routeSpace, { levels: 1, shapes: ["rect"] })).toEqual(spaceSize(routeSpace, { levels: 1 }));
+    expect(() => enumerateSpace(routeSpace, { ...draw, shapes: ["circle"] })).toThrow(RangeError);
+  });
+
   it("lists the options that the space does not hold, with a reason", () => {
-    expect(Object.keys(ROUTE_SPACE_LEFT_OUT).sort()).toEqual(["keys.key", "keys.split", "soft-keys.attributes"]);
+    expect(Object.keys(ROUTE_SPACE_LEFT_OUT).sort()).toEqual(["corners.trueShapes", "keys.key", "keys.split", "sections.hubTest", "soft-keys.attributes"]);
   });
 
   it("gives the route hash of the router of today for each named point and each board", { timeout: 600_000 }, () => {
