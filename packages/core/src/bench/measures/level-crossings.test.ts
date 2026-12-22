@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Box } from "../../geom.ts";
 import type { Level, LevelItem } from "../../model.ts";
-import { freeSpace, levelCrossings } from "./level-crossings.ts";
+import { freeSpace } from "../../free-space.ts";
+import { levelCrossings } from "./level-crossings.ts";
 
 const item = (id: string, x: number, y: number, w: number, h: number, nodes = 1): LevelItem => ({ id, box: { x, y, w, h }, nodes: Array.from({ length: nodes }, (_, i) => `${id}${i}`) });
 

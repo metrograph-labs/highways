@@ -2,6 +2,7 @@
  * This script counts the level links that go through a box of an item of their level.
  * The first table is `maze` as one flat level, with one item for each node. The real routers do not make this level.
  * The second table is one router on each family, with the arms `base`, `join` (`levelJoinWork: JOIN_WORK`) and `far` (`throughCost: 0`).
+ * The links of the last level are the routes of the edges, and not links of `levelLinks`. The field `leaf` counts them apart.
  * The counts and the bytes are deterministic, and the script reads no time.
  * The environment gives `ROUTER` (`sections` or `sections-tree`), `FAMILIES`, `SEEDS`, `LARGE_SEEDS` and `SAMPLES`. The first argument is the out file. The script writes the file after each row.
  */
@@ -111,6 +112,7 @@ function row(family: string, dims: Record<string, number> | undefined, seeds: nu
   let cleanBoards = 0;
   let overlapPairs = 0;
   let overlapLevels = 0;
+  const leaf = { links: 0, crossedLinks: 0, clearWayLinks: 0 };
   const samples: object[] = [];
   for (let seed = 0; seed < seeds; seed++) {
     const { graph } = dims ? reg.generate(family, seed, dims as never) : reg.generate(family, seed);
@@ -120,6 +122,12 @@ function row(family: string, dims: Record<string, number> | undefined, seeds: nu
     let crossed = 0;
     b.forEach((level, i) => {
       const mb = levelCrossings(level, graph.nodes);
+      if (i === b.length - 1) {
+        leaf.links += level.links.length;
+        leaf.crossedLinks += mb.crossed.length;
+        leaf.clearWayLinks += mb.crossed.filter((c) => c.way === "clear").length;
+        return;
+      }
       const mj = levelCrossings(j[i]!, graph.nodes);
       const mf = levelCrossings(f[i]!, graph.nodes);
       links += level.links.length;
@@ -139,7 +147,7 @@ function row(family: string, dims: Record<string, number> | undefined, seeds: nu
     });
     if (crossed === 0) cleanBoards++;
   }
-  return { family, size: dims ? "largest" : "default", boards: seeds, cleanBoards, levels, overlapLevels, overlapPairs, links, change, base: a.base, join: a.join, far: a.far, samples };
+  return { family, size: dims ? "largest" : "default", boards: seeds, cleanBoards, levels, overlapLevels, overlapPairs, links, leaf, change, base: a.base, join: a.join, far: a.far, samples };
 }
 
 /** This function counts one member of `maze` as one flat level, with the join off and on. */
@@ -168,7 +176,7 @@ function flat(seed: number, large: boolean): object {
   };
 }
 
-const record = { schema: "level-crossings/2", router: ROUTER, seeds: SEEDS, largeSeeds: LARGE_SEEDS, flat: [] as object[], rows: [] as object[] };
+const record = { schema: "level-crossings/3", router: ROUTER, seeds: SEEDS, largeSeeds: LARGE_SEEDS, flat: [] as object[], rows: [] as object[] };
 /** This function writes the record, so that a stopped run keeps the rows that it has. */
 function save(): void {
   mkdirSync(dirname(OUT), { recursive: true });

@@ -25,6 +25,8 @@ export * from "./room/index.ts";
 export * from "./room/lanes.ts";
 export * from "./room/levels/index.ts";
 export { FILL_DEFAULTS, FILL_WEIGHTS, fillRoom, waterFill, type FillOptions, type FillWeight } from "./room/fill/index.ts";
+export { ROOM_SPRING_DEFAULTS, springBalance, springRoom, type RoomSpringOptions } from "./room/springs/index.ts";
+export { STRESS_DEFAULTS, stressBends, stressStrategy, type StressOptions, type StressResult } from "./routers/stress/index.ts";
 export { REMODEL_DEFAULTS, remodelRoom, type RemodelOptions } from "./room/remodel/index.ts";
 export * from "./plugs/facing/index.ts";
 export * from "./plugs/spread/index.ts";

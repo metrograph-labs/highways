@@ -9,8 +9,8 @@ This note counts the types of the router and defines each one. It gives the rule
 ## Summary
 
 - The model has 18 types: 4 for the board, 2 for the ports, 8 for the output and 4 for the machinery. An obstacle has no type of its own.
-- 14 rules hold for the input. The routers examine 5 of them, and they throw a `RangeError` for a bad value.
-- The routers do not examine the other 9 rules. A bad board then gives a result with no error. An edge to an unknown node gets no route, and a box with `NaN` gives a wrong route.
+- 15 rules hold for the input. The routers examine 7 of them, and they throw a `RangeError` for a bad value. Only `corners` examines IN14, and only for an edge between frames.
+- The routers do not examine the other 8 rules. A bad board then gives a result with no error. An edge to an unknown node gets no route, and a box with `NaN` gives a wrong route.
 - `checkProperties` examines 8 rules of the output. For an edge to an unknown node it reports nothing, except when the result has zoom levels.
 - 6 facts of the input have no dimension in the cell. The section [The gaps](#the-gaps) lists them.
 
@@ -40,7 +40,7 @@ Each row gives a type of `model.ts`, its fields and its definition. A type that 
 | Type | Fields | Definition |
 |---|---|---|
 | `Graph` | `nodes`, `edges` | A board: the full input of a router. |
-| `Node` | `id`, `box`, `ports`, `data`, `parent`, `shape` | A placed box. It is an end of its edges and an obstacle for the other edges. |
+| `Node` | `id`, `box`, `ports`, `data`, `parent`, `shape`, `margin` | A placed box. It is an end of its edges and an obstacle for the other edges. |
 | `Edge` | `id`, `source`, `target`, `data` | A link between two ends, with free data for the grouping rules. |
 | `End` | `node`, `port` | One end of an edge: a node, and optionally one port of that node. |
 
@@ -60,26 +60,26 @@ An obstacle has no type of its own. For one edge, each node is an obstacle, exce
 | Type | Fields | Definition |
 |---|---|---|
 | `Result` | `routes`, `levels`, `bundles`, `runs`, `joinStopped` | The full output of a router. |
-| `Route` | `edge`, `points`, `through`, `frame`, `outOfRoom` | The polyline of one edge, from the source to the target. |
+| `Route` | `edge`, `points`, `through`, `near`, `frame`, `outOfRoom` | The polyline of one edge, from the source to the target. |
 | `Bundle` | `id`, `key`, `node`, `edges`, `trunk`, `room` | Edges that leave one node by one port and share the start of their ways. |
 | `SharedRun` | `id`, `key`, `points`, `edges`, `room` | A stretch of way that two edges or more share, at any place. |
 | `LaneRoom` | `left`, `right` | The free room on the two sides of a shared way. |
 | `Level` | `depth`, `items`, `links` | One zoom level: the board with groups of nodes in place of nodes. |
 | `LevelItem` | `id`, `box`, `nodes` | A node or a group of nodes that a level shows as one box. |
-| `LevelLink` | `source`, `target`, `count`, `points` | All the edges between two items of a level, as one way. |
+| `LevelLink` | `source`, `target`, `count`, `points`, `through` | All the edges between two items of a level, as one way. |
 
 ### The machinery
 
 | Type | Fields | Definition |
 |---|---|---|
 | `Router` | `name`, `maxNodes`, `route`, `session` | A strategy with a name. It maps a board to a result. |
-| `RouterSession` | `route`, `dispose` | A router on a fixed set of nodes, for many sets of edges. |
+| `RouterSession` | `route`, `update`, `dispose` | A router on one set of nodes, for many sets of edges. `update` gives it new nodes. |
 | `GroupRule` | none | A function that gives an edge its group key, or no key. |
 | `InnerEdge` | `edge`, `frame`, `plug` | An edge that stays inside a frame. |
 
 ## The rules of the input
 
-The column "Held by" names the function that examines the rule. The value "nothing" tells that no router examines it. The last column gives the behavior of `corners`, `shared` and `sections` on a board that breaks the rule.
+The column "Held by" names the function that examines the rule. The value "nothing" tells that no router examines it. A name of a router after the function tells that only this router examines it. The last column gives the behavior of `corners`, `shared` and `sections` on a board that breaks the rule.
 
 | Rule | A good board | Held by | The result of a bad board |
 |---|---|---|---|
@@ -96,7 +96,8 @@ The column "Held by" names the function that examines the rule. The value "nothi
 | IN11 | Each number of a box is finite. | nothing | The route ends at a wrong place, or it has a number that is not finite. |
 | IN12 | The width and the height of a box are not negative. | nothing | The router gives a route with no error. |
 | IN13 | A fixed port is on its box. | nothing | The route starts away from its box, and the check of the output fails. |
-| IN14 | A frame holds the boxes of its children. | nothing | The router gives a route with no error. |
+| IN14 | A frame holds the boxes of its children. | `roomNodes`, only `corners` | `RangeError` for an edge between frames. The other two routers give a route with no error. |
+| IN15 | Each side of `margin` is a finite number that is not negative. | `checkMargin` | `RangeError` |
 
 These cases are good boards, and the routers accept them:
 
@@ -111,8 +112,9 @@ These cases are good boards, and the routers accept them:
 - Version 0.12.1 reports the rules IN3, IN6, IN8, IN12 and IN13.
 - The main branch of the contract also reports IN7 and IN11.
 - The two versions do not examine IN1, IN2, IN9, IN10 and IN14. These rules are about the parents, the ids of edges and ports, and the boxes of a frame.
+- Version 0.12.1 does not examine IN15, the margin of a node.
 - `checkInput` refuses a box with no area. The routers accept such a box.
-- `graphInput` writes no `range`, no `rowHeight` and no `shape`. Thus an input file of a board loses these fields, and `checkInput` cannot examine them.
+- `graphInput` writes no `range` and no `rowHeight`. Thus an input file of a board loses these fields, and `checkInput` cannot examine them.
 
 ## The rules of the output
 
@@ -161,6 +163,7 @@ The cell of an input has one value for each dimension. This table gives the fact
 | `groups` | `Node.parent` and the group of the box | yes, for a frame |
 | `ports` | `Port.at`, `Port.side` and `Port.along` | yes |
 | `edgeKey` | `Edge.data` | yes, with a `GroupRule` |
+| `itemShape` | `Node.shape` | yes, with the option `trueShapes` |
 
 ## The gaps
 
@@ -173,12 +176,12 @@ These facts of a board change the work of a router, but the cell has no dimensio
 | An edge that stays inside a frame | `InnerEdge` | The dimension `inner` of the family `frame-rows` |
 | More than one edge between two nodes | `Edge` | The dimension `copies` of the family `parallel-edges` |
 | An edge from a node to the same node | `Edge` | nothing |
-| The true shape of a node | `Node.shape` | nothing |
+| The margin of a node | `Node.margin` | nothing |
 
 The next steps, in the order of their worth:
 
-1. Add the rules IN1, IN2, IN9, IN10 and IN14 to `checkInput`, because the contract is the home of the check.
+1. Add the rules IN1, IN2, IN9, IN10, IN14 and IN15 to `checkInput`, because the contract is the home of the check.
 2. Tell a host in the README to start `checkInput` before the first route. A throw in `route` breaks the hosts of today.
 3. Make `checkProperties` report an edge with an unknown end, also without zoom levels.
-4. Write `range`, `rowHeight` and `shape` in `graphInput`. Read `range` and `rowHeight` back in `inputGraph`.
+4. Write `range` and `rowHeight` in `graphInput`. Read the two fields back in `inputGraph`.
 5. Add the dimensions of the gaps to the shared cell of the contract.

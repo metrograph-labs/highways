@@ -139,6 +139,11 @@ export interface LevelLink {
   readonly target: string;
   readonly count: number;
   readonly points: readonly Point[];
+  /**
+   * The ids of the items of the level that this link goes through, sorted. A clean link does not have the field.
+   * The two ends do not count. An item whose box holds a whole end does not count either, because each way goes through it.
+   */
+  readonly through?: readonly string[];
 }
 
 /** The output of a router. `levels` is present when the router makes zoom levels. */

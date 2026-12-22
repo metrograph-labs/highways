@@ -337,6 +337,7 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     const balance = routeBalance(routes);
     values["R16.cv"] = balance.cv;
     values["R16.low"] = balance.low;
+    values["R16.gap"] = balance.gap;
     values["R17.noGraph"] = noGraphRoutes(graph, routes);
     values["B5.crossings"] = laneCrossings(open.graph);
     const breaks = laneBreaks(open.graph, routes);

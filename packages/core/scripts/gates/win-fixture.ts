@@ -58,8 +58,9 @@ export function winTimes(arm: WinArm): string {
   const factor = arm === "slow" ? 2 : 1;
   const rounds = (scale: number, shift: number): { id: string; ms: number }[][] =>
     Array.from({ length: 4 }, (_, k) => INPUTS.map(({ id, size }, i) => ({ id, ms: (10 + size) * scale * (1 + 0.01 * (((i + k + shift) % 3) - 1)) })));
-  const reports = Array.from({ length: WIN_JOBS }, (_, job) =>
-    roundsReport(
+  // Each job has its own global rounds and the balanced order of the bench home, as the jobs of the workflow `Screen`.
+  const reports = Array.from({ length: WIN_JOBS }, (_, job) => ({
+    ...roundsReport(
       [
         { id: WIN_PAIR.base, rounds: rounds(1, job) },
         { id: WIN_PAIR.candidate, rounds: rounds(factor, job + 1) },
@@ -70,6 +71,9 @@ export function winTimes(arm: WinArm): string {
       env,
       "flip",
     ),
-  );
+    job: String(job + 1),
+    roundOffset: 4 * job,
+    order: "mirrored",
+  }));
   return `${reports.map((r) => JSON.stringify(r)).join("\n")}\n`;
 }

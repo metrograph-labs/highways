@@ -119,6 +119,7 @@ const BAD: Record<string, { readonly graph: Graph; readonly accepted?: Accepted 
       expect(checkProperties(g, r)).toEqual([]);
     },
   },
+  IN15: { graph: board([{ ...a, margin: -1 }, b]) },
 };
 
 const ROUTERS = BUILT_IN.filter((r) => ["corners", "shared", "sections"].includes(r.name));
@@ -167,6 +168,7 @@ describe("the note of the types", () => {
       groups: true,
       ports: true,
       edgeKey: true,
+      itemShape: true,
     };
     expect(rows(section("The dimensions of the input space")).map((r) => code(r[0]!)[0]!)).toEqual(Object.keys(cell));
   });
@@ -181,15 +183,19 @@ describe("the rules of the input", () => {
   });
 
   for (const [id, , heldBy] of rules)
-    for (const router of ROUTERS)
-      it(`${id}: ${router.name} ${heldBy === "nothing" ? "gives no error" : "throws a RangeError"}`, () => {
+    for (const router of ROUTERS) {
+      // A rule can name the one router that examines it, for example "`roomNodes`, only `corners`".
+      const only = /, only `([^`]+)`$/.exec(heldBy!)?.[1];
+      const held = heldBy !== "nothing" && (only === undefined || only === router.name);
+      it(`${id}: ${router.name} ${held ? "throws a RangeError" : "gives no error"}`, () => {
         const { graph, accepted } = BAD[id!]!;
-        if (heldBy !== "nothing") {
+        if (held) {
           expect(() => router.route(graph)).toThrow(RangeError);
           return;
         }
         accepted!(graph, router.route(graph));
       });
+    }
 
   it("names only rules that the check of the input file reports", () => {
     // A newer version of the contract can report more rules. The note stays true then, so only the listed rules count.

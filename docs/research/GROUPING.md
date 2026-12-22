@@ -347,53 +347,64 @@ The same run gives the other new rules. Their groups have any shape, so their it
 
 ## Level links through boxes
 
-A level link can go through an item box of its level. This section states that limit. The roadmap item LEVEL-CROSSINGS looks for the cause.
+A level link goes through an item box of its level only when the level has no clear way for it. This section gives the counts over all families, and the cause of each link that stays.
 
-At `levelJoinWork` 0, a level link of walled items can go through a wall box, and no link is lost. `levelLinks` gives one link for each pair of items, so the join changes the way of a link and not the number of links.
+**The rule.** A link that goes through a box takes the way of `SoftGraph` first, as before. When the link still goes through a box, it takes a clear way. The function `freeSpace` (`packages/core/src/free-space.ts`) cuts the plane at the edges of the boxes, so it finds a clear way whenever one exists. The corner graph joins only near corners, so it misses some of them.
+A frame is a box that holds a whole end of the link. Each way goes through it, so a frame does not count as a crossing.
+A level with more than 500 items keeps the first way, because the table grows with the square of the number of items.
 
-**The scope of the record.** The record is `packages/core/scripts/data/level-join/crossings.json`. It has 5 families with 4 seeds each, and 1 board of `maze` at the largest size. The count over all families is open, so these rows are a sample and not a total. The counts are deterministic, and one core on a local computer wrote them. The command, from `packages/core`:
+**The scope of the records.** The records are `all-families-sections-tree.json` and `all-families-sections.json` in `packages/core/scripts/data/level-join/`. Each one has the 31 families with 20 seeds each, and 4 boards of `maze` and `walled-level` at the largest size. The counts are deterministic, and one core on a local computer wrote them. The two routers have the same counts of level links. The command, from `packages/core`:
 
 ```sh
-FAMILIES=maze,spiral,comb,channel,bottleneck SEEDS=4 LARGE_SEEDS=1 SAMPLES=0 node scripts/level-crossings.ts scripts/data/level-join/crossings.json
+SEEDS=20 LARGE_SEEDS=4 SAMPLES=3 ROUTER=sections-tree node scripts/level-crossings.ts scripts/data/level-join/all-families-sections-tree.json
 ```
 
-A crossing is one segment through one item box. The measure `levelCrossings` asks `obstacles.through` for each segment. An item that is an end of its link counts too.
+**The counts.** This table has each family with a crossed link. The other 23 families have none. The column "before" is the count with the soft way only, from the record `all-families-soft-way-only.json` with the router `sections-tree`.
 
-**The flat level.** Each board of this table is one flat level, with one item for each node. The real routers do not make this level. In this record, it is the only place where the join removes a crossing.
+| Family | Size | Boards | Level links | Clear way exists, before | Clear way exists | The two ends overlap | No clear way in the level |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `maze` | default | 20 | 375 | 53 | 0 | 15 | 53 |
+| `comb` | default | 20 | 303 | 31 | 0 | 56 | 42 |
+| `spiral` | default | 20 | 402 | 28 | 0 | 2 | 50 |
+| `rings` | default | 20 | 401 | 33 | 0 | 27 | 9 |
+| `walled-level` | default | 20 | 944 | 64 | 0 | 12 | 75 |
+| `nested` | default | 20 | 477 | 4 | 0 | 0 | 0 |
+| `packed-grid` | default | 20 | 1732 | 0 | 0 | 0 | 99 |
+| `two-hubs` | default | 20 | 1568 | 0 | 0 | 10 | 0 |
+| `maze` | largest | 4 | 1063 | 60 | 0 | 56 | 470 |
+| `walled-level` | largest | 4 | 1957 | 47 | 0 | 48 | 597 |
 
-| `maze` member | Size | Level links | Links changed | Crossings at 0 | Crossings with `JOIN_WORK` |
+**The cause of each class.**
+
+- **A clear way exists.** The count is 0 of 320. The cause was the corner graph, which had no join between the parts of a walled level.
+- **The two ends overlap.** One section box goes into the other one, so no way between them is clear of both.
+- **No clear way in the level.** On the wall families, each of these links has a way between the nodes of the board. The box of a section also covers the doors between its walls, so the section boxes close the way. On `packed-grid`, the boxes of the board touch, so the board has no way too.
+
+**The last level.** The links of the last level are the routes of the edges, and the function `levelLinks` does not make them. The field `leaf` of the record counts them apart. On `packed-grid`, 1566 of 2662 routes go through a box, and none has a clear way. On `nested`, 135 of 406 routes of `sections-tree` go through a sibling box while a clear way exists, and 158 of 406 routes of `sections`. That is a fault of the routes on nested boards. It stays open.
+
+**The field.** A level link has the field `through` when it goes through a box: the sorted ids of those items. A clean link has no such field, so its bytes stay.
+The two ends do not count, and a frame of an end does not count. A test compares the field with the measure `levelCrossings` on each family and with each level strategy.
+On 477 of 620 default boards of the 31 families, no link has the field. The other 143 boards are from `packed-grid`, `two-hubs`, `nested` and the five wall families. So most records keep their bytes.
+
+**The time.** A paired read on a busy local computer gives a ratio of 1.02 to 1.05 for `sections-tree` on the wall families. On a board with no crossed link, the router makes no table. The read is rough, and no CI run confirms it yet.
+
+**The older records.** The records `crossings.json` and `walled-level-*.json` show the counts before the clear way. They also count a frame and the last level.
+
+### The join of the levels
+
+At `levelJoinWork` 0, the corner graph of a level has no join between its parts. The join changes the way of a link and not the number of links.
+
+**The flat level.** Each board of this table is one flat level, with one item for each node. The real routers do not make this level. The record `crossings.json` has the two columns with the soft way only.
+
+| `maze` member | Size | Level links | Crossings at 0, before | Crossings at 0 | Crossings with `JOIN_WORK` |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 60599 | default | 11 | 3 | 3 | 0 |
-| 39410 | default | 14 | 8 | 18 | 0 |
-| 10 | default | 12 | 5 | 7 | 0 |
-| 3086 | largest | 116 | 22 | 61 | 0 |
-| 7122 | largest | 113 | 52 | 0 | 0 |
+| 60599 | default | 11 | 3 | 0 | 0 |
+| 39410 | default | 14 | 18 | 0 | 0 |
+| 10 | default | 12 | 7 | 0 | 0 |
+| 3086 | largest | 116 | 61 | 0 | 0 |
+| 7122 | largest | 113 | 0 | 0 | 0 |
 
-**The real router.** This table has the router `sections` with its default options. Links through boxes occur on this path today, with or without the join. With `levelJoinWork: JOIN_WORK`, each row has the same counts and 0 changed links.
-
-| Family | Size | Boards | Level links | Links through a box | Crossings | The two ends overlap | A clear way exists | No clear way in the level |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `maze` | default | 4 | 129 | 26 | 59 | 6 | 0 | 20 |
-| `spiral` | default | 4 | 133 | 28 | 65 | 0 | 1 | 27 |
-| `comb` | default | 4 | 110 | 25 | 63 | 18 | 0 | 7 |
-| `channel` | default | 4 | 104 | 0 | 0 | 0 | 0 | 0 |
-| `bottleneck` | default | 4 | 309 | 0 | 0 | 0 | 0 | 0 |
-| `maze` | largest | 1 | 329 | 142 | 488 | 11 | 0 | 131 |
-
-The last three columns divide the links through a box into three classes. A clear way is a way in the free space of the level, around the boxes of its items.
-
-**The family `walled-level`.** This table has one family, so it is not a general result. The router is `sections-tree`. The record `walled-level-sections.json` has the same counts for `sections`. Both records are in the same folder.
-
-```sh
-ROUTER=sections-tree FAMILIES=walled-level SEEDS=20 LARGE_SEEDS=4 node scripts/level-crossings.ts scripts/data/level-join/walled-level-sections-tree.json
-```
-
-| Size | Boards | Level links | Crossings at 0 | Crossings with `JOIN_WORK` | Links changed | Better | Worse | Clear way at 0 | Clear way with `JOIN_WORK` |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| default | 20 | 1208 | 339 | 319 | 14 | 14 | 0 | 16 | 2 |
-| largest | 4 | 2414 | 2545 | 2545 | 0 | 0 | 0 | 1 | 1 |
-
-On this family, the join removes crossings on the real router. The roadmap items JOIN-SHADOW and LEVEL-CROSSINGS use this family as a test.
+**The real router.** With the clear way, `levelJoinWork: JOIN_WORK` changes 14 of the 944 links of `walled-level` at the default size, and it removes no crossing. It changes no link of the other families. So the join of the levels has no more crossing to remove on these boards.
 
 ### The shadows of the join
 

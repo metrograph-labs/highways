@@ -8,10 +8,11 @@ import { aaId, armOrder, type PairedReport } from "./paired.ts";
 /**
  * This function tells which of two arms ran first in a round of a report.
  * A report with `orders` gives the order of the run. A report with the order `mirrored` ran in the order of the bench home.
+ * That order takes the global round, so it adds the field `roundOffset` of the report.
  * A report with none of the two fields is older than them, so its order is that of `armOrder` of `paired.ts`.
  */
 export function firstOf(report: PairedReport, round: number, a: string, b: string): "a" | "b" {
-  const order = report.orders?.[round] ?? (report.order === "mirrored" ? mirrored(report.arms, round) : armOrder(report.arms.length, round, report.mode).map((at) => report.arms[at]!));
+  const order = report.orders?.[round] ?? (report.order === "mirrored" ? mirrored(report.arms, (report.roundOffset ?? 0) + round) : armOrder(report.arms.length, round, report.mode).map((at) => report.arms[at]!));
   const [atA, atB] = [order.indexOf(a), order.indexOf(b)];
   if (atA < 0 || atB < 0) throw new RangeError(`The order of round ${round} has no arm ${atA < 0 ? a : b}.`);
   return atA < atB ? "a" : "b";

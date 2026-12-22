@@ -4,6 +4,7 @@ import { nodeGrid } from "../grid.ts";
 import { fixedPortPoint, nodeIndex, type Bundle, type Edge, type Graph, type Level, type Node, type Result, type Route, type Router, type SharedRun } from "../model.ts";
 import { nearestSide, placePlug, SIDE_NORMAL } from "../plugs.ts";
 import { defineStrategy, type Strategy } from "../strategies/model.ts";
+import { markMoved } from "../through.ts";
 import { WayFinder } from "../ways.ts";
 import { BoundaryWalk, nearestOnBoundary } from "./walk.ts";
 
@@ -345,7 +346,7 @@ export function repairResult(graph: Graph, result: Result, options: RepairOption
         if (b) points[points.length - 1] = b;
         return { ...l, points };
       });
-      return touched ? { ...level, links } : level;
+      return touched ? { ...level, links: markMoved(level.items, level.links, links) } : level;
     });
   }
   return {

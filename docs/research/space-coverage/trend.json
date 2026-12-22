@@ -30,9 +30,9 @@
   {
     "date": "2026-12-22",
     "core": "0.20.0",
-    "cells": 196185,
+    "cells": 196662,
     "fitted": 1085,
-    "value": 0.005530494176415118,
-    "reason": "The space has many new cells: opt-in routers, curves, grouping rules, plans, catalog operators and options. The drawn sweeps fit 8 more cells, and no fit reads the other new cells."
+    "value": 0.005517080066306658,
+    "reason": "The space has many new cells: opt-in routers, curves, grouping rules, plans, catalog operators, two physical operators, one new measure and their options. The drawn sweeps fit 8 more cells, and no fit reads the other new cells."
   }
 ]

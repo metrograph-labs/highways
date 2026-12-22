@@ -476,11 +476,22 @@ export const ROUTE_SPACE_LEFT_OUT: Readonly<Record<string, string>> = Object.fre
   ...Object.fromEntries(Object.entries(PORTFOLIO_LEFT_OUT).map(([key, reason]) => [`portfolio.${key}`, reason])),
 });
 
+const CONTROL = "It is a control: a screen compares a router with it, and no chooser offers it.";
+const NO_SCREEN = "It has no recorded screen. It gets a point when its screen gives it a place in OPT_IN_STRATEGIES.";
+
 /**
- * The routers of the router table that are not a named point of `routeSpace`, with the reason of each. The list is empty: each router fits.
- * A test checks that each row of the table is a named point or a row of this list.
+ * The keyed routers that are not a named point of `routeSpace`, with the reason of each.
+ * A test reads the names of `KEYED_STRATEGIES`, so a new router needs a named point or a row of this list.
  */
-export const ROUTE_SPACE_MISFITS: Readonly<Record<string, string>> = Object.freeze({});
+export const ROUTE_SPACE_MISFITS: Readonly<Record<string, string>> = Object.freeze({
+  "one-trunk": CONTROL,
+  perimeter: CONTROL,
+  "border-walk": CONTROL,
+  image: NO_SCREEN,
+  "rip-up": NO_SCREEN,
+  "angle-cross": NO_SCREEN,
+  stress: NO_SCREEN,
+});
 
 /** This function gives the params of a canonical choice, or an empty record. */
 const paramsOf = (c: StageChoice | null | undefined): Readonly<Record<string, ParamValue>> => c?.params ?? {};
@@ -631,10 +642,10 @@ function formPoint(form: MemberForm): MemberPoint {
  * - The name `portfolio` gives the point `portfolio` of the stage `combine`, and that point cannot be a member of another point.
  * - A name without a form gets the named point of that name, for example `springs` or `shared-ways-all`. Another name gets a reason in place of a config.
  * - An option with no param and a break of `checkConfig` also give a reason.
- * - The reason is the row of `MEMBER_MISFITS` when the name has a row. The function examines the form first, so a test finds a row that is out of date.
+ * - The reason is the row of `MEMBER_MISFITS` or `ROUTE_SPACE_MISFITS` when the name has a row. The function examines the form first, so a test finds a row that is out of date.
  */
 export function configOfMember(name: string): MemberPoint {
-  const row = MEMBER_MISFITS[name];
+  const row = MEMBER_MISFITS[name] ?? ROUTE_SPACE_MISFITS[name];
   const form = MEMBER_FORMS[name];
   if (form === undefined) {
     const point = row === undefined ? NAMED[name] : undefined;

@@ -12,12 +12,13 @@ import { sharedStretchStrategy } from "./lane-orders/stretch/router.ts";
 import type { Graph, Result } from "./model.ts";
 import { PORTFOLIO_CAPS, PORTFOLIO_RULES } from "./portfolio/bands.ts";
 import { portfolioStrategy, routePortfolio } from "./portfolio/router.ts";
-import { ROUTE_SPACE_LEFT_OUT, ROUTE_SPACE_MISFITS, routeConfig, routeSpace } from "./route-space.ts";
+import { configOfMember, ROUTE_SPACE_LEFT_OUT, ROUTE_SPACE_MISFITS, routeConfig, routeSpace } from "./route-space.ts";
 import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ROUTERS, rulesStrategy, springsStrategy, tightStrategy } from "./routers/index.ts";
 import { seamsStrategy } from "./routers/seams/index.ts";
 import { laneRoutes, runKey, segmentsOf } from "./segments.ts";
 import { highwayStrategies } from "./strategies/builtins.ts";
-import { asRouter, type Strategy } from "./strategies/model.ts";
+import { asRouter, listStrategies, type Strategy } from "./strategies/model.ts";
+import { KEYED_STRATEGIES } from "./strategies/opt-in.ts";
 
 // STAGE-DATA: the routers of today as named points of `routeSpace`. Made-up boards only.
 
@@ -60,8 +61,15 @@ describe("routeSpace (STAGE-DATA)", () => {
     const rows = [...TABLE.keys()];
     expect(rows.filter((r) => !(r in named) && !(r in ROUTE_SPACE_MISFITS))).toEqual([]);
     expect(Object.keys(named).filter((n) => !TABLE.has(n))).toEqual([]);
-    expect(Object.keys(ROUTE_SPACE_MISFITS)).toEqual([]);
     expect(routeSpace.stages.find((s) => s.name === "routing")!.options.some((o) => o.id === "portfolio")).toBe(false);
+  });
+
+  // The router table above is a list by hand, and 11 keyed routers were not in it. So this test reads the registry.
+  it("has each keyed router and each keyed plan as a named point or a misfit, and no misfit that is a point", () => {
+    const keyed = [...listStrategies(KEYED_STRATEGIES, "router"), ...listStrategies(KEYED_STRATEGIES, "highway")].map((s) => s.name);
+    expect(keyed.filter((n) => !(n in named) && !(n in ROUTE_SPACE_MISFITS))).toEqual([]);
+    expect(Object.keys(ROUTE_SPACE_MISFITS).filter((n) => n in named || !keyed.includes(n))).toEqual([]);
+    for (const [name, reason] of Object.entries(ROUTE_SPACE_MISFITS)) expect(configOfMember(name)).toEqual({ ok: false, reason });
   });
 
   // The 3 numbers of layout-stack: the base size, the rows that share a configId and the misfits.

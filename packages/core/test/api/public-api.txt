@@ -718,6 +718,7 @@ RIP_UP_DEFAULTS: build/index.d.ts#RIP_UP_DEFAULTS
 RIP_UP_SCHEMA: build/index.d.ts#RIP_UP_SCHEMA
 ROAD_CLASS_DEFAULTS: build/index.d.ts#ROAD_CLASS_DEFAULTS
 ROOM_FAMILIES: build/index.d.ts#ROOM_FAMILIES
+ROOM_SPRING_DEFAULTS: build/index.d.ts#ROOM_SPRING_DEFAULTS
 ROUTED_STEPS: build/index.d.ts#ROUTED_STEPS
 ROUTERS: build/index.d.ts#ROUTERS
 ROUTE_SPACE_LEFT_OUT: build/index.d.ts#ROUTE_SPACE_LEFT_OUT
@@ -762,6 +763,7 @@ RoomMethod: build/index.d.ts#RoomMethod
 RoomOptions: build/index.d.ts#RoomOptions
 RoomPreset: build/index.d.ts#RoomPreset
 RoomSetting: build/index.d.ts#RoomSetting
+type RoomSpringOptions: build/index.d.ts#RoomSpringOptions
 type RoundedOptions: build/index.d.ts#RoundedOptions
 Route: build/index.d.ts#Route
 RouteBalance: build/index.d.ts#RouteBalance
@@ -857,6 +859,7 @@ STEP_DEFAULTS: build/index.d.ts#STEP_DEFAULTS
 STRATEGIES: build/index.d.ts#STRATEGIES
 STREET_DEFAULTS: build/index.d.ts#STREET_DEFAULTS
 STREET_SOURCES: build/index.d.ts#STREET_SOURCES
+STRESS_DEFAULTS: build/index.d.ts#STRESS_DEFAULTS
 STRETCH_DEFAULTS: build/index.d.ts#STRETCH_DEFAULTS
 STRETCH_SWEEP: build/index.d.ts#STRETCH_SWEEP
 STUB_DEFAULTS: build/index.d.ts#STUB_DEFAULTS
@@ -978,6 +981,8 @@ type StreetGraph: build/index.d.ts#StreetGraph
 type StreetOptions: build/index.d.ts#StreetOptions
 type StreetRide: build/index.d.ts#StreetRide
 type StreetSource: build/index.d.ts#StreetSource
+type StressOptions: build/index.d.ts#StressOptions
+type StressResult: build/index.d.ts#StressResult
 type StretchOptions: build/index.d.ts#StretchOptions
 type StubEnds: build/index.d.ts#StubEnds
 type StubOptions: build/index.d.ts#StubOptions
@@ -1870,6 +1875,8 @@ splitTargets: build/index.d.ts#splitTargets
 spread: build/index.d.ts#spread
 spreadEnds: build/index.d.ts#spreadEnds
 spreadWith: build/index.d.ts#spreadWith
+springBalance: build/index.d.ts#springBalance
+springRoom: build/index.d.ts#springRoom
 springsRouter: build/index.d.ts#springsRouter
 springsStrategy: build/index.d.ts#springsStrategy
 stableIdGate: build/index.d.ts#stableIdGate
@@ -1891,6 +1898,8 @@ streetGraph: build/index.d.ts#streetGraph
 streetPlan: build/index.d.ts#streetPlan
 streetPoint: build/index.d.ts#streetPoint
 streetRide: build/index.d.ts#streetRide
+stressBends: build/index.d.ts#stressBends
+stressStrategy: build/index.d.ts#stressStrategy
 stretchGate: build/index.d.ts#stretchGate
 stretchLaneOrders: build/index.d.ts#stretchLaneOrders
 stretchPlan: build/index.d.ts#stretchPlan
@@ -4877,6 +4886,7 @@ export interface LevelLink {
   readonly target: string;
   readonly count: number;
   readonly points: readonly Point[];
+  readonly through?: readonly string[];
 }
 
 ### build/index.d.ts#LevelPickOptions
@@ -5814,6 +5824,9 @@ export declare const ROAD_CLASS_DEFAULTS: Readonly<Required<Omit<RoadClassOption
 ### build/index.d.ts#ROOM_FAMILIES
 export declare const ROOM_FAMILIES: readonly RoomFamily[];
 
+### build/index.d.ts#ROOM_SPRING_DEFAULTS
+export declare const ROOM_SPRING_DEFAULTS: Readonly<Required<Pick<RoomSpringOptions, "tension">>>;
+
 ### build/index.d.ts#ROUTED_STEPS
 export declare const ROUTED_STEPS: readonly RoutedStep[];
 
@@ -6100,6 +6113,11 @@ export interface RoomSetting {
   readonly lanes?: LaneOrder;
 }
 
+### build/index.d.ts#RoomSpringOptions
+interface RoomSpringOptions extends Pick<RoomOptions, "gutter" | "spacing" | "router" | "lanes" | "snap" | "passes" | "bends"> {
+  readonly tension?: number;
+}
+
 ### build/index.d.ts#RoundedOptions
 interface RoundedOptions {
   readonly radius?: number;
@@ -6120,6 +6138,7 @@ export interface Route {
 export interface RouteBalance {
   readonly cv: number;
   readonly low: number;
+  readonly gap: number;
   readonly pairs: number;
 }
 
@@ -6474,6 +6493,9 @@ export declare const STREET_DEFAULTS: Readonly<StreetOptions>;
 
 ### build/index.d.ts#STREET_SOURCES
 export declare const STREET_SOURCES: readonly StreetSource[];
+
+### build/index.d.ts#STRESS_DEFAULTS
+export declare const STRESS_DEFAULTS: Readonly<StressOptions>;
 
 ### build/index.d.ts#STRETCH_DEFAULTS
 export declare const STRETCH_DEFAULTS: Readonly<StretchOptions>;
@@ -7333,6 +7355,20 @@ interface StreetRide {
 
 ### build/index.d.ts#StreetSource
 type StreetSource = "room" | "corners";
+
+### build/index.d.ts#StressOptions
+interface StressOptions {
+  readonly passes: number;
+  readonly exponent: number;
+  readonly gap: number;
+  readonly clearance: number;
+}
+
+### build/index.d.ts#StressResult
+interface StressResult {
+  readonly routes: readonly Route[];
+  readonly stress: readonly number[];
+}
 
 ### build/index.d.ts#StretchOptions
 interface StretchOptions {
@@ -8267,6 +8303,7 @@ export declare function caseSeed(base: number, k: number): number;
 
 ### build/index.d.ts#catalogOperators
 export declare const catalogOperators: {
+  readonly stress: Strategy<"router", StressOptions>;
   readonly spill: Strategy<"plugs", SpillOptions>;
   readonly golden: Strategy<"plugs", GoldenOptions>;
   readonly lines: Strategy<"group", LineGroupOptions>;
@@ -8280,6 +8317,7 @@ export declare const catalogOperators: {
   readonly ladder: Strategy<"levels", LadderOptions>;
   readonly fill: Strategy<"room", FillOptions>;
   readonly remodel: Strategy<"room", RemodelOptions>;
+  readonly springs: Strategy<"room", RoomSpringOptions>;
 };
 
 ### build/index.d.ts#cellCoverage
@@ -10546,6 +10584,12 @@ export declare function spreadEnds(input: PlugInput, options?: SpreadOptions): P
 ### build/index.d.ts#spreadWith
 export declare function spreadWith(input: PlugInput, options?: SpreadOptions, leader?: WallLeader, clear?: boolean): PlugPair[];
 
+### build/index.d.ts#springBalance
+export declare function springBalance(demand: readonly number[], stiffness: readonly number[], tension: number): number[];
+
+### build/index.d.ts#springRoom
+export declare function springRoom(items: readonly Boxed[], links: readonly RoomLink[], options?: RoomSpringOptions): Gap[];
+
 ### build/index.d.ts#springsRouter
 export declare function springsRouter(options: Partial<SpringsOptions> & {
   readonly name: string;
@@ -10611,6 +10655,12 @@ export declare function streetPoint(line: FreeLine, p: Point): Point;
 
 ### build/index.d.ts#streetRide
 export declare function streetRide(line: FreeLine, e: StreetEdge): StreetRide;
+
+### build/index.d.ts#stressBends
+export declare function stressBends(graph: Graph, start: readonly Route[], options?: Partial<StressOptions>): StressResult;
+
+### build/index.d.ts#stressStrategy
+export declare const stressStrategy: Strategy<"router", StressOptions>;
 
 ### build/index.d.ts#stretchGate
 export declare const stretchGate: Gate<StretchOptions>;

@@ -415,7 +415,9 @@ Each method answers a different question. The gap of the pair tells if a lane ho
 - `trunks-all` with `part` on `case-dense-groups` reads 0.8% on the gap and 33.5% on the fixed spacing 3.2, with 0 and 40 samples over 25%. The lanes hold their gap of 2.15, and that gap is narrower than the fixed spacing.
 - `trunks-all` with `split` on `case-many-groups` reads 102.7% on the gap and 62.7% on the fixed spacing 4. The table of 2026-10-27 read 68.2% in this cell, on the fixed spacing. The worst sample is on the same two lanes at each commit. Their distance fell from 6.73 to 6.51, and the denominator fell from 4 to 3.21. So the rise comes from the method. That sample is the only one of the 1,008 samples over 100% on the gap, and the fixed spacing reads none. Those lanes are too far apart at one sample, and they do not touch. This opening is older than LANE-ROOM.
 
-Each figure reads one board. The record `scripts/data/split-spacing/record.json` holds both methods on each row and the rows of the bisect. `scripts/split-spacing-bisect.ts` repeats the bisect.
+The set `screen-v3` tells how often lanes open to more than two times their gap on `trunks-all`. With `part`, no sample of its 150 boards does. With `split`, 13 boards have such a sample: each of the 10 boards of `two-hubs`, 2 of `many-groups` and 1 of `dense-groups`. On `two-hubs`, 1,155 of the 13,212 samples are open, and the worst distance is 5.28 gaps. So the opening belongs to `split`, and the default does not have it.
+
+Each figure of the table reads one board. The record `scripts/data/split-spacing/record.json` holds both methods on each row and the rows of the bisect. `scripts/split-spacing-bisect.ts` repeats the bisect.
 
 This table reads version 2 of the bundle counter, at the head of LANE-ROOM. `BUNDLE_COUNTER` gives the version. Version 1 read the middle of a sampled piece, so its body counts were a fault of the counter. The counts of two versions do not compare.
 
@@ -564,8 +566,8 @@ The router `sections` makes its hubs and its zoom levels from a tree of groups. 
 | `collapse` | 32 | `buildSections` | A cell shrinks to one quarter at most this many times without a split. |
 | `tightMargin` | 1 | `levelLinks` | The margin of the second corner graph of the level links. |
 | `plugInset` | 6 | `levelLinks` | A plug of a level link stays this far from the corners of its side. |
-| `throughCost` | 8 | `levelLinks` | The cost of a level link through a far box, in mean box sizes. The value 0 gives the links of version 0.1.5. |
-| `levelJoinWork` | 0 | `levelLinks` | The limit of the work of the join of parts on the level graphs. At 0, a level link of walled items can go through a wall box, and no link is lost. |
+| `throughCost` | 8 | `levelLinks` | The cost of a level link through a far box, in mean box sizes. A link that still goes through a box takes a clear way, if one exists. The value 0 gives the links of version 0.1.5. |
+| `levelJoinWork` | 0 | `levelLinks` | The limit of the work of the join of parts on the level graphs. At 0, a level link of walled items takes its clear way from the free space of the level. |
 | `routesAt`, `itemAt` | 22, 120 | `pickLevel` | The far-view thresholds, in pixels on the screen. `PICK` holds them. |
 
 `SECTIONS_DEFAULTS`, `SECTION_DEFAULTS`, `LEVEL_LINK_DEFAULTS` and `PICK` give the default numbers. `itemSizes(levels)` gives the sizes that `pickLevel(sizes, scale, options)` reads.
@@ -675,9 +677,10 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 
 ### Operators by key
 
-Thirteen strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+Fifteen strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
 They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has their first numbers.
 
+- `router/stress` pulls the bends of `shared` straight, up to a distance from each box. Its routes turn less and cross as often.
 - `plugs/golden` puts the plugs of a side on the places of the golden ratio. A new edge moves no old plug.
 - `plugs/spill` moves the plugs of a full side to the next side.
 - `group/lines` breaks a Hilbert curve through the nodes into groups, as a text breaks into lines.
@@ -691,6 +694,7 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `levels/frontier` opens the most useful groups of each level, up to a budget of items.
 - `room/fill` gives the free growth to the lowest gaps first.
 - `room/remodel` grows the gaps with a high load and shrinks the gaps with a low load, inside a fixed area.
+- `room/springs` balances the push of the lanes of each gap against the pull of the board. It has a price of the area, and no limit.
 
 ```ts
 import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";

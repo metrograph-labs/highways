@@ -1,5 +1,7 @@
+import { holdsBox } from "../../free-space.ts";
+import type { Box } from "../../geom.ts";
 import { levelLinks, type ItemPair, type LevelLinkOptions } from "../../levels.ts";
-import type { Level, Route } from "../../model.ts";
+import type { Level, LevelLink, Route } from "../../model.ts";
 import { levelCut, treeDepth, type LevelCut } from "../../sections.ts";
 import type { LevelInput } from "../../strategies/model.ts";
 
@@ -61,6 +63,22 @@ export function levelOfCut(input: LevelInput, { items, owner }: LevelCut, depth:
     const pairs: ItemPair[] = [...links.values()].map(({ source, target, count }) => ({ source, target, count }));
     return { depth, items, links: levelLinks(items, pairs, options) };
   }
+  const boxOf = new Map(items.map((i) => [i.id, i.box] as const));
   const routeOf = new Map<string, Route>(input.routes.map((r) => [r.edge, r]));
-  return { depth, items, links: [...links.values()].map(({ edge, ...l }) => ({ ...l, points: routeOf.get(edge)?.points ?? [] })) };
+  return { depth, items, links: [...links.values()].map(({ edge, ...l }) => lastLink(l, routeOf.get(edge), boxOf)) };
+}
+
+/**
+ * This function gives a link of the last level. The link has the points of the route of its first edge, and the boxes of that route.
+ * The field `through` of a route also names the frames of the two ends. The field of a link does not, so the frames go out of the list.
+ */
+function lastLink(link: Omit<LevelLink, "points" | "through">, route: Route | undefined, boxOf: ReadonlyMap<string, Box>): LevelLink {
+  const points = route?.points ?? [];
+  if (route?.through === undefined) return { ...link, points };
+  const [s, t] = [boxOf.get(link.source)!, boxOf.get(link.target)!];
+  const through = route.through.filter((id) => {
+    const box = boxOf.get(id);
+    return box !== undefined && !holdsBox(box, s) && !holdsBox(box, t);
+  });
+  return { ...link, points, ...(through.length === 0 ? {} : { through }) };
 }

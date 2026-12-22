@@ -6,6 +6,7 @@ import { dropStraightStops, segmentHitsBox, type Point } from "../../geom.ts";
 import type { Level, LevelItem, LevelLink } from "../../model.ts";
 import { itemSizes, PICK } from "../../pick.ts";
 import type { LevelInput } from "../../strategies/model.ts";
+import { markMoved } from "../../through.ts";
 import { depthLevels, type DepthLevelOptions } from "../depths/index.ts";
 
 /** The growth of the width of a stroke with the number of its edges. */
@@ -102,7 +103,7 @@ export function collapseLinks(items: readonly LevelItem[], links: readonly Level
       }
     }
   }
-  return links.map((l, i) => (points[i]!.every((q, k) => q === l.points[k]) ? l : { ...l, points: dropStraightStops(points[i]!) }));
+  return markMoved(items, links, links.map((l, i) => (points[i]!.every((q, k) => q === l.points[k]) ? l : { ...l, points: dropStraightStops(points[i]!) })));
 }
 
 /**

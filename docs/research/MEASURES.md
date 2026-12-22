@@ -370,6 +370,34 @@ A claim on `route.through` on a family needs a win over a walker on that family,
 - **The family `nested`.** Here a box can hold other boxes. Each walker reads 21, `corners` reads 0, and `shared` reads 25. So the floor of 0 does not apply to this family.
 - **A long way in narrow rooms.** On `maze`, `comb`, `spiral`, `rings` and `walled-level`, a walk with no clearance reads 0.32 to 0.54 of the length of `corners`. So the length of `corners` on these families is partly the price of its clearance. The item MAZE-WAYS reads the ways on `maze`.
 
+### The joint win
+
+A control wins almost each measure alone, so a win on one measure tells nothing. A joint win reads a set of measures together. A router has a joint win when these three conditions hold:
+
+1. No control dominates it. A control dominates a router when the router beats it on no measure, and it beats the router on one or more.
+2. It beats one or more controls on each measure of the set.
+3. No control ties it on each measure. A copy of a control beats the other controls, but it earned nothing.
+
+The set has six measures: `route.through`, `route.crossings.pairs`, `route.detour.q95`, `route.overlap.peak`, `route.clearance.tight` and `route.length`. The function `jointClaim` of rigor-bench gives the verdict, with a correction over all tests. The record `packages/core/scripts/data/joint-win/record.json` holds each value. It reads 6 routers and 5 controls on 25 families, on the seeds 3 to 23. The seeds 0 to 2 helped to choose the set, so they carry no claim.
+
+| Router | Whole read, 525 boards | Families with a joint win, of 25 |
+|---|---|---|
+| `corners` | Wins | 14 |
+| `shared` | Wins | 14 |
+| `shared-all` | Wins | 11 |
+| `seams` | Wins | 13 |
+| `sections` | No win: it beats no control on `route.crossings.pairs` | 9 |
+| `sections-site` | No win: it beats no control on `route.crossings.pairs` | 5 |
+
+- **Eleven families have no joint win at all.** They are `tiny-uniform`, `hub-chain`, `local-mesh`, `bipartite`, `bottleneck`, `maze`, `channel`, `comb`, `spiral`, `rings` and `walled-level`. A win on the whole read tells nothing about these families.
+- **`local-mesh` is the one family where controls dominate each router.** The controls are `straight`, `border-walk` and `border-walk-short`. The links there join near boxes, so the straight line is a good route.
+- **On `channel`, the same three controls dominate `sections`.**
+- **The pair count is the usual cause.** On ten of the eleven families, most routers beat no control on `route.crossings.pairs`. In the narrow rooms, the routers also lose on detour and length to the walkers, which keep no clearance.
+- **`seams` ties both walkers on `packed-grid`.** The verdict `survives` alone counts that family as a win, so the record lists it apart.
+- **The set without `route.through` gives the same verdicts on the whole read.** The forecast was that `straight` dominates each router there. It does not.
+
+The test `joint-win.test.ts` routes a part of the boards again, and it calculates each verdict from the stored values.
+
 ### The exact forms of MEAS3A
 
 Since MEAS3A, the screen computes ten more measures. Some formulas below leave a choice open, so the screen uses the forms of this list. The code is in [`measures/lanes.ts`](../../packages/core/src/bench/measures/lanes.ts) and [`measures/levels.ts`](../../packages/core/src/bench/measures/levels.ts).
@@ -453,7 +481,7 @@ The evidence for routes is strong. [Purchase 1997][purchase97] found that the nu
 | R13 | Outside | Routes in the bounding box of the board | `count(e : a point of r_e is more than 24 units outside the bounding box)` | count, `↓` | `linear` | fault | yes, `outside` | Own (QFIX, ER3c) |
 | R14 | Orthogonality | Legs parallel to the axes, for an orthogonal style | `orth = Σ L(legs within 1° of an axis) / Σ_e L(r_e)` | 0..1, `↑` for the orthogonal style | `linear` | score | yes, `R14.share` of the screen | [Purchase 2002][purchase02], [Kieffer 2016][kieffer16] |
 | R15 | Inflections | Turns in one direction | `count(i : sign(φ_i) ≠ sign(φ_(i-1)))` for each route | count, `↓` | `linear` | score | yes, `inflections` | Own (H1), [Levien 2009][levien09] |
-| R16 | Lane balance | Even gaps between parallel routes, also when each gap is wide | For each leg, the nearest leg of other edges at each side within 5° of parallel and 8 lane widths, with the overlap `w` and the gap `g`: `cv = sd_w(g) / mean_w(g)`, and `low` is the share of `w` with `g < median_w(g) / 2` | `cv` no unit and share 0..1, `↓` | `n log n` | score | yes, `R16.cv` and `R16.low` of the screen | [Wybrow 2009][wybrow09] (nudge), [Pupyrev 2016][pupyrev16] |
+| R16 | Lane balance | Even gaps between parallel routes, also when each gap is wide | For each leg, the nearest leg of other edges at each side within 5° of parallel and 8 lane widths, with the overlap `w` and the gap `g`: `cv = sd_w(g) / mean_w(g)`, and `low` is the share of `w` with `g < median_w(g) / 2` | `cv` no unit and share 0..1, `↓` | `n log n` | score | yes, `R16.cv`, `R16.low` and `R16.gap` (the median gap, `route.balance.gap`) of the screen | [Wybrow 2009][wybrow09] (nudge), [Pupyrev 2016][pupyrev16] |
 | R17 | Routes with no graph | Each route has a way to use | The routes with two points whose facing plugs have no way through the corner graph (`noGraphRoutes`) | count, `↓` | `extra run` | score | yes, `route.no-graph` of the screen | Own (PASS-GRID) |
 | R18 | Row room | Room on the wall for the row of each port | For the plugs of each wall with `rowHeight` `h_i`, centered on the plug: `fit = count(row in its wall, with no overlap of a row or a plug) / count(rows)`, and `gap = min (a_(i+1) - a_i) / mean(h_i, h_(i+1))`. For two plugs on the two walls of a corner: `corner = count(max(dx, dy) < mean(h_i, h_j))` | `fit` 0..1, `↑`, `gap` no unit, `↑`, `corner` a count, `↓` | `n log n` | score | yes, `R18.fit`, `R18.gap` and `R18.corner` of the screen, only on a board with rows | Own (PLUG-ROW-GAP) |
 

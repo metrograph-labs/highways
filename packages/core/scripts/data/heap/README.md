@@ -3,10 +3,12 @@
 The file `budgets.json` is the input of the heap gate `scripts/heap.ts` (HEAP-GATE). The job `heap` of the workflow `CI` runs the gate.
 
 - Each router of the file routes the dense board of ROUTE-SCALE in its own process.
-- The measures of a router are its peak RSS and its committed heap after the route, in MB, from the CI run `run`.
-- The heap cap of a router is its peak RSS times `margin`, and at least `floorMb`. V8 can need more old space than the peak RSS, so the cap has a floor.
-- The RSS budget of a router is the larger of its peak RSS times `margin` and its peak RSS plus `slackMb` (HEAP-BUDGET). The budget has no floor, so a small router keeps a tight budget.
-- The heap is for information only.
-- A router with the value `null` has no measure. It runs with the cap `measureCapMb`, and it fails the gate as a no read. The artifact holds its first measure.
+- A read of a router has two values: its peak RSS, and the bytes that the route allocated.
+- Each limit is the worst value of 5 or more CI runs plus their spread, with no margin factor. The spread is the largest value minus the smallest value.
+- A limit is at least one step above the worst run. A step is 16 MB for the peak and 5% for the count. A change below a step does not count.
+- V8 flags fix the order of the collections and the seeds, because the time of a collection moved the peak. Before the flags, the peak of `gaps` was 274 to 377 MB on three runs of one source.
+- A router whose peak varies by more than 10% has no limit on the peak. Its allocation count decides alone. Two processes give counts that differ by 0.3% or less.
+- The heap cap of a process is its worst peak times `capRatio`, and at least `capFloorMb`. The cap stops a process that grows without end, and it is not a limit.
+- A router with the value `null` has no read. It runs with the cap `measureCapMb`, and it fails the gate as a no read. The log and the artifact hold its first read.
 
-To change a measure, run the job `heap` in CI, and copy the values of its artifact `heap-gate` into the file. Do not measure on a local machine, because the load of other processes changes the RSS.
+To change the reads, take the artifact `heap-gate` or the log of the job `heap` of CI runs, and give them to `scripts/heap-budgets.ts`. Use `--replace` after a change that moves the memory of a router. Do not measure on a local machine, because the load of other processes changes the RSS.

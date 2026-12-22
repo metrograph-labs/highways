@@ -2,9 +2,13 @@
  * This module makes the rows of the record `split-spacing/1` (SPLIT-SPACING).
  * Each row reads the same samples with the two denominators of the spacing error, so the record shows the change of method on one run.
  * The record also holds the rows of `split-spacing-bisect.ts`, which read the older commits.
+ * The rows `openings` read each board of the set `screen-v3`. They count the samples whose lanes are more than two gaps apart (LANE-OPENING).
  */
 import { benchHighways, SPACING_METHOD, SPACING_WIDE, type SpacingSample } from "../src/bench/curves.ts";
+import { inputGraph } from "../src/bench/screen/forms.ts";
+import { SCREEN_V3, screenInputs } from "../src/bench/screen/set.ts";
 import { CASES } from "../src/cases.ts";
+import { outerGraph } from "../src/model.ts";
 import { byCollection, trunksRouter } from "../src/routers/trunks.ts";
 
 export const SCHEMA = "split-spacing/1";
@@ -108,6 +112,49 @@ export function spacingRows(): SpacingRow[] {
     }
   }
   return rows;
+}
+
+/** The openings of the lanes on the boards of one family, on `trunks-all`. */
+export interface OpeningRow {
+  readonly family: string;
+  readonly leave: (typeof LEAVES)[number];
+  readonly boards: number;
+  readonly samples: number;
+  /** The samples whose lanes are more than two times the gap of their pair apart. */
+  readonly open: number;
+  /** The pairs of lanes with such a sample, over the boards. */
+  readonly openPairs: number;
+  /** The boards with such a sample. */
+  readonly openBoards: number;
+  /** The largest distance of two lanes as a ratio to the gap of their pair. A family with no sample has `null`. */
+  readonly worst: number | null;
+}
+
+/** This function gives the openings of `trunks-all` for each family of the set `screen-v3` and each leave. */
+export function openingRows(): OpeningRow[] {
+  const rows = new Map<string, { -readonly [K in keyof OpeningRow]: OpeningRow[K] }>();
+  for (const input of screenInputs(SCREEN_V3)) {
+    const graph = outerGraph(inputGraph(input));
+    for (const leave of LEAVES) {
+      const key = `${input.family}/${leave}`;
+      const row = rows.get(key) ?? { family: input.family, leave, boards: 0, samples: 0, open: 0, openPairs: 0, openBoards: 0, worst: null };
+      rows.set(key, row);
+      const pairs = new Set<string>();
+      benchHighways(trunksRouter({ name: "trunks-all", rule: () => "all", leave }), input.family, graph, {
+        onSample: ({ distance, gap, edges }) => {
+          row.samples++;
+          row.worst = Math.max(row.worst ?? 0, round(distance / gap));
+          if (distance <= 2 * gap) return;
+          row.open++;
+          pairs.add([...edges].sort().join("|"));
+        },
+      });
+      row.boards++;
+      row.openPairs += pairs.size;
+      if (pairs.size > 0) row.openBoards++;
+    }
+  }
+  return [...rows.values()];
 }
 
 /** One row of `split-spacing-bisect.ts`: `trunks-all` on `case-many-groups` at one commit. */
