@@ -116,7 +116,7 @@ Each gap has a date or a reason. A gap with a reason has a measure in the screen
 
 ### The read of the painted count
 
-The record `paint-tie/1` reads 3 routers on 84 boards, with 5 drawn vectors for each move. `node packages/core/scripts/paint-tie.ts` writes it. Each figure of this section is of counter version 2, the value of `PAINT_COUNTER`.
+The record `paint-tie/1` reads 3 routers on 84 boards, with 5 drawn vectors for each move. `node packages/core/scripts/paint-tie.ts` writes it. Each figure of this section is of counter version 2, the value of `PAINT_COUNTER`. The figures are the read of PAINT-TIE, on 2026-11-05. The record follows the routes of today, so its counts differ a little.
 
 **The shared run in R1.** A route can join another route on a segment, go along it and leave it. The end of the route then lies on the segment, so its float sign is 0 or comes from rounding.
 
