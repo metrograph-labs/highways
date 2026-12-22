@@ -259,7 +259,8 @@ jobs:
   # The stamps of a read of the verdict snapshots (STAMP-ON-RELEASE). It runs after a dispatch with a list of sets and a list of steps.
   # The workflow `Read on release` starts that dispatch. The job reads each committed snapshot against the verdict of its set and step.
   # The artifact `stamps-<sha>` holds each snapshot with the same rows and its new stamp. A row that differs, or a snapshot with no read, fails the job.
-  # Apply the artifact on a branch. gh run download does not replace a file, so download it to an empty folder first:
+  # On main, the job `land` pushes these files to the branch verdict-data. The site build reads their stamps from that branch.
+  # To commit the stamps to main, apply the artifact on a branch. gh run download does not replace a file, so download it to an empty folder first:
   # `gh run download <run> -n stamps-<sha> -D <empty folder>`, then copy its files to docs/research/verdicts. Then open a pull request.
   stamps:
     needs: [changes, screen]
@@ -290,6 +291,45 @@ jobs:
           name: stamps-${{ github.sha }}
           path: docs/research/verdicts/*.json
           if-no-files-found: error
+
+  # The landing of a full read, so no person copies the stamps. It runs only when each snapshot has its stamp.
+  # The rules of main stop a direct push, and a pull request of the token of GitHub Actions starts no workflow. So the stamps have their own branch.
+  land:
+    needs: stamps
+    if: ${{ !cancelled() && needs.stamps.result == 'success' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # One landing at a time. The script refuses a read that is not later than the branch.
+    concurrency:
+      group: verdict-data
+      cancel-in-progress: false
+    # Only this job writes. It pushes to the branch verdict-data, never to main.
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: stamps-${{ github.sha }}
+          path: ${{ runner.temp }}/stamps
+      - name: Push the stamps to the branch verdict-data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tree="$RUNNER_TEMP/branch"
+          if git fetch --depth 1 origin verdict-data; then git worktree add -q "$tree" FETCH_HEAD; else git worktree add -q --orphan -b verdict-data "$tree"; fi
+          node packages/site/scripts/verdict-land.ts "$RUNNER_TEMP/stamps" "$tree" "$GITHUB_RUN_ID"
+          git -C "$tree" add .
+          git -C "$tree" commit -q -m "verdicts: the stamps of run $GITHUB_RUN_ID"
+          git push origin "$(git -C "$tree" rev-parse HEAD):refs/heads/verdict-data"
+      - name: Start the Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
 
   screen-ok:
     name: Screen OK
