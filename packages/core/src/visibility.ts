@@ -2,7 +2,7 @@ import { segmentThroughShape, type LayoutBox } from "@mark1russell7/layout-contr
 import { TOLERANCE } from "./bench/properties.ts";
 import { boxInDisc, discCorners, discOf, segmentHitsDisc, type Disc } from "./discs.ts";
 import { freeRegions } from "./free-regions.ts";
-import { dist, inBox, inflate, segmentBoxDistance, segmentHitsBox, segmentHitsRect, type Box, type Point } from "./geom.ts";
+import { dist, inBox, inflate, segmentBoxDistance, segmentHitsRect, type Box, type Point } from "./geom.ts";
 import { Grid } from "./grid.ts";
 import type { Node } from "./model.ts";
 import { boxInOutline, outlineCorners, outlineHolds, outlineOf, pointInOutline, segmentHitsOutline, segmentThroughOutline, type Outline } from "./outlines.ts";
@@ -124,14 +124,14 @@ export class Obstacles {
    */
   through(a: Point, b: Point, visit: (n: Node) => void): void {
     this.#grid.querySegment(a, b, 0, (n) => {
-      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE), TOLERANCE) && this.#throughShape(a, b, n)) visit(n);
+      if (hitsInside(a, b, n.box, TOLERANCE) && this.#throughShape(a, b, n)) visit(n);
     });
   }
 
   /** This method gives each node whose box the segment `ab` goes through to `visit`, with the test of the rule `no-pass-through`. */
   across(a: Point, b: Point, visit: (n: Node) => void): void {
     this.#grid.querySegment(a, b, 0, (n) => {
-      if (segmentHitsBox(a, b, inflate(n.box, -TOLERANCE)) && this.#throughShape(a, b, n)) visit(n);
+      if (hitsInside(a, b, n.box) && this.#throughShape(a, b, n)) visit(n);
     });
   }
 
@@ -151,7 +151,7 @@ export class Obstacles {
     this.#grid.querySegment(a, b, width, (n) => {
       const box = n.box;
       if (box.x > x1 || box.y > y1 || box.x + box.w < x0 || box.y + box.h < y0) return;
-      if (segmentHitsBox(a, b, inflate(box, -TOLERANCE)) && this.#throughShape(a, b, n)) visit(n, true);
+      if (hitsInside(a, b, box) && this.#throughShape(a, b, n)) visit(n, true);
       else if (segmentBoxDistance(a, b, box) < width && this.#nearShape(a, b, n, width)) visit(n, false);
     });
   }
@@ -189,6 +189,17 @@ export class Obstacles {
     });
     return hit;
   }
+}
+
+/**
+ * This function tells if a part of the segment `ab` longer than `eps` is inside the box, made smaller by `TOLERANCE`.
+ * The answer is that of `segmentHitsBox` on the box of `inflate`, with the same rounding.
+ * The function makes no box, because a walk calls it for each box on its way. On a dense board, a new box for each call adds 30 MB to the peak memory.
+ */
+function hitsInside(a: Point, b: Point, box: Box, eps?: number): boolean {
+  const x0 = box.x + TOLERANCE;
+  const y0 = box.y + TOLERANCE;
+  return segmentHitsRect(a, b, x0, y0, x0 + Math.max(0, box.w - 2 * TOLERANCE), y0 + Math.max(0, box.h - 2 * TOLERANCE), eps);
 }
 
 /** This function tells if the segment `ab` goes into the box of the node, made larger by `pad`. */

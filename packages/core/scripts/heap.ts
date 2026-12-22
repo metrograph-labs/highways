@@ -8,8 +8,6 @@
 // After the route, the process writes its peak RSS, its heap and its route hash.
 // The gate fails when a process stops with an error, or when a peak RSS is more than its budget (HEAP-BUDGET).
 // The budget is the larger of the measured peak RSS times `margin` and the measured peak RSS plus `slackMb`. It has no floor, so a router with a small peak keeps a tight budget.
-// A router with `semiMb` runs with a fixed limit of its young generation. V8 doubles that space in steps, and a step near the end of a short route adds about 31 MB to the peak RSS.
-// Without the limit, such a router passes or fails by the time of the step, not by the memory that it uses.
 // A router with no measure in the budget file runs with the cap `measureCapMb` and fails the gate as a no read. Its row in the artifact gives the first measure.
 //
 // One process: `node --max-old-space-size=<MB> scripts/heap.ts --router <name> [--fixture <file>] [--out <file>]` routes once and appends one row to `--out`.
@@ -35,8 +33,8 @@ interface Budgets {
   /** The least room of the RSS budget above the measured peak RSS, in MB (HEAP-BUDGET). */
   readonly slackMb: number;
   readonly measureCapMb: number;
-  /** The measures of each router: its peak RSS and its committed heap after the route, in MB. The heap is for information only. The field `semiMb` is the limit of a semi-space of the young generation, in MB. A router with `null` has no measure yet. */
-  readonly routers: Readonly<Record<string, { readonly rssMb: number; readonly heapMb: number; readonly semiMb?: number } | null>>;
+  /** The measures of each router: its peak RSS and its committed heap after the route, in MB. The heap is for information only. A router with `null` has no measure yet. */
+  readonly routers: Readonly<Record<string, { readonly rssMb: number; readonly heapMb: number } | null>>;
 }
 
 /** One row of a process. */
@@ -102,7 +100,7 @@ function gate(budgets: Budgets, fixture: string, out: string): number {
     rmSync(tmp, { force: true });
     let error = "";
     try {
-      execFileSync(process.execPath, [`--max-old-space-size=${cap}`, ...(measure?.semiMb === undefined ? [] : [`--max-semi-space-size=${measure.semiMb}`]), here("./heap.ts"), "--router", name, "--fixture", fixture, "--out", tmp], { stdio: ["ignore", "inherit", "inherit"] });
+      execFileSync(process.execPath, [`--max-old-space-size=${cap}`, here("./heap.ts"), "--router", name, "--fixture", fixture, "--out", tmp], { stdio: ["ignore", "inherit", "inherit"] });
     } catch (e) {
       error = `stopped (${(e as { status?: number }).status ?? "signal"})`;
     }

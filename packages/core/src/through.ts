@@ -1,6 +1,15 @@
-import { NEAR_WIDTH, nodeIndex, type Graph, type Route, type Result } from "./model.ts";
+import { NEAR_WIDTH, nodeIndex, type Graph, type Node, type Route, type Result } from "./model.ts";
 import { Obstacles } from "./visibility.ts";
 import type { WayFinder } from "./ways.ts";
+
+/** This function sorts the ids and gives each id one time. A route can go through the same box with more than one segment. */
+function sortedOnce(ids: string[]): readonly string[] {
+  ids.sort();
+  let kept = 0;
+  for (const id of ids) if (kept === 0 || id !== ids[kept - 1]) ids[kept++] = id;
+  // The copy has no free room at its end, and the routes keep it.
+  return ids.slice(0, kept);
+}
 
 /**
  * This function gives the route with the field `through` or the field `near`, when it has such boxes. A route with room stays the same object.
@@ -9,16 +18,23 @@ import type { WayFinder } from "./ways.ts";
  * The boxes at the ends of the edge do not count.
  */
 function mark(route: Route, ends: (id: string) => boolean, obstacles: Obstacles): Route {
-  let through: Set<string> | undefined;
+  let through: string[] | undefined;
   let near: Set<string> | undefined;
+  const goesIn = (n: Node): void => {
+    if (!ends(n.id)) (through ??= []).push(n.id);
+  };
+  const meets = (n: Node, inside: boolean): void => {
+    if (inside) goesIn(n);
+    else if (through === undefined && !ends(n.id)) (near ??= new Set<string>()).add(n.id);
+  };
   for (let i = 1; i < route.points.length; i++) {
-    obstacles.meets(route.points[i - 1]!, route.points[i]!, NEAR_WIDTH, (n, inside) => {
-      if (ends(n.id)) return;
-      if (inside) (through ??= new Set<string>()).add(n.id);
-      else if (through === undefined) (near ??= new Set<string>()).add(n.id);
-    });
+    const a = route.points[i - 1]!;
+    const b = route.points[i]!;
+    // A route through a box has no field `near`, so the rest of the route needs only the cheaper test.
+    if (through !== undefined) obstacles.across(a, b, goesIn);
+    else obstacles.meets(a, b, NEAR_WIDTH, meets);
   }
-  if (through !== undefined) return { ...route, through: [...through].sort() };
+  if (through !== undefined) return { ...route, through: sortedOnce(through) };
   return near === undefined ? route : { ...route, near: [...near].sort() };
 }
 

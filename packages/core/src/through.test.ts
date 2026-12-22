@@ -1,10 +1,10 @@
 import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
-import { checkProperties } from "./bench/properties.ts";
+import { checkProperties, TOLERANCE } from "./bench/properties.ts";
 import { highwaysRegistry } from "./families/index.ts";
 import { edgePlugs } from "./highways/stretches.ts";
 import { follow } from "./highways/follow.ts";
-import { segmentBoxDistance, type Point } from "./geom.ts";
+import { inflate, segmentBoxDistance, segmentHitsBox, type Point } from "./geom.ts";
 import { NEAR_WIDTH, type Graph, type Node, type Result, type Route } from "./model.ts";
 import { byCollection, cornersRouter, sectionsRouter, sharedRouter, trunksRouter } from "./routers/index.ts";
 import { seamsRouter } from "./routers/seams/index.ts";
@@ -187,6 +187,42 @@ describe("the field near of a route (THIN-GAP)", () => {
       named += got.near.length;
     }
     expect(named).toBeGreaterThan(1000);
+  });
+
+  it("names each box one time, as the test of each segment and each box does, on 2,000 seeded routes that bend and turn back", () => {
+    const rnd = mulberry32(20261223);
+    const board = Array.from({ length: 36 }, (_, i) => box(`n${i}`, (i % 6) * 70, Math.floor(i / 6) * 50));
+    const index = new Obstacles(board, 60);
+    // An offset from a wall: on it, at the depth of the tolerance, at the width of the field `near`, and in the box.
+    const off = [0, TOLERANCE, -TOLERANCE, TOLERANCE + 1e-6, 0.3, NEAR_WIDTH, -NEAR_WIDTH, 20];
+    const pick = (): number => off[Math.floor(rnd() * off.length)]!;
+    const at1 = (): Point => ({ x: Math.floor(rnd() * 6) * 70 + pick(), y: Math.floor(rnd() * 6) * 50 + pick() });
+    let twice = 0;
+    let near = 0;
+    for (let k = 0; k < 2000; k++) {
+      const points = [at1()];
+      while (points.length < 2 + (k % 4)) {
+        const last = points[points.length - 1]!;
+        const q = at1();
+        points.push(rnd() < 0.5 ? { x: q.x, y: last.y } : { x: last.x, y: q.y });
+      }
+      const inside: string[] = [];
+      const close = new Set<string>();
+      for (let i = 1; i < points.length; i++) {
+        for (const n of board) {
+          if (segmentHitsBox(points[i - 1]!, points[i]!, inflate(n.box, -TOLERANCE))) inside.push(n.id);
+          else if (segmentBoxDistance(points[i - 1]!, points[i]!, n.box) < NEAR_WIDTH) close.add(n.id);
+        }
+      }
+      const once = [...new Set(inside)].sort();
+      if (once.length < inside.length) twice++;
+      if (once.length === 0 && close.size > 0) near++;
+      const got = markRoute({ edge: "e", points }, index, () => false);
+      expect(got.through, `through ${k}`).toEqual(once.length > 0 ? once : undefined);
+      expect(got.near, `near ${k}`).toEqual(once.length === 0 && close.size > 0 ? [...close].sort() : undefined);
+    }
+    expect(twice).toBeGreaterThan(100);
+    expect(near).toBeGreaterThan(50);
   });
 
   it("does not name the boxes at the ends of the edge", () => {
