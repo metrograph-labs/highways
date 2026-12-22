@@ -21,6 +21,7 @@ export function quantile(values: readonly number[], p: number): number {
 export interface Spread {
   /** The number of values. */
   readonly n: number;
+  /** The middle value. */
   readonly median: number;
   /** The `0.25` quantile. */
   readonly q1: number;
@@ -28,7 +29,9 @@ export interface Spread {
   readonly q3: number;
   /** The interquartile range: `q3 - q1`. */
   readonly iqr: number;
+  /** The smallest value. */
   readonly min: number;
+  /** The largest value. */
   readonly max: number;
 }
 

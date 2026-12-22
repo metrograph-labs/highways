@@ -59,7 +59,9 @@ export function attraction(gamma: number, r2: number): number {
 
 /** One setting of the router `shared`: the option `discount` and the option `margin`. */
 export interface SwarmSetting {
+  /** The option `discount` of the router `shared`. */
   readonly discount: number;
+  /** The option `margin` of the router `shared`. */
   readonly margin: number;
 }
 
@@ -75,15 +77,21 @@ const HOME: readonly [number, number] = [9 / (DISCOUNTS - 1), 2 / (MARGINS - 1)]
 
 /** One setting that the search routed: its score and its output. A setting with a break of a hard rule has the score `Infinity`. */
 export interface SwarmEntry {
+  /** The setting that the search routed. */
   readonly setting: SwarmSetting;
+  /** The score of the output. A lower score is better. */
   readonly score: number;
+  /** The board and the routes of the setting. */
   readonly output: WholeOutput;
 }
 
 /** The result of `fireflies`: the output, the best setting and each setting that the search routed, in order. */
 export interface SwarmRun {
+  /** The output of the best setting. */
   readonly output: WholeOutput;
+  /** The setting with the lowest score. */
   readonly best: SwarmSetting;
+  /** Each setting that the search routed, in order. */
   readonly entries: readonly SwarmEntry[];
 }
 

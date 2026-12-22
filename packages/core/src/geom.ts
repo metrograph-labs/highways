@@ -4,7 +4,9 @@ import { predicateSink } from "./predicate-sink.ts";
 
 /** A point in the plane. */
 export interface Point {
+  /** The x coordinate. It grows to the right. */
   readonly x: number;
+  /** The y coordinate. It grows downward. */
   readonly y: number;
 }
 
@@ -18,9 +20,13 @@ export function snapToEps(p: Point): Point {
 
 /** A box with its top-left corner at (`x`, `y`). */
 export interface Box {
+  /** The x coordinate of the left side. */
   readonly x: number;
+  /** The y coordinate of the top side. */
   readonly y: number;
+  /** The width. */
   readonly w: number;
+  /** The height. */
   readonly h: number;
 }
 

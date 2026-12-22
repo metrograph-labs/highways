@@ -42,7 +42,12 @@ export function edgeEnds(input: HighwayInput): EdgeEnds[] {
  * This function gives the eigenvalues and the eigenvectors of a symmetric matrix of `n` rows (the Householder steps and the QL steps of JAMA).
  * The values are in increasing order. The column `j` of `vectors` (the values `vectors[i * n + j]`) is the unit vector of the value `j`.
  */
-export function symmetricEigen(n: number, a: Float64Array): { values: Float64Array; vectors: Float64Array } {
+export function symmetricEigen(n: number, a: Float64Array): {
+  /** The eigenvalues, in increasing order. */
+  values: Float64Array;
+  /** The eigenvectors: the column `j` is the unit vector of the value `j`. */
+  vectors: Float64Array;
+} {
   const V = Float64Array.from(a);
   const d = new Float64Array(n);
   const e = new Float64Array(n);

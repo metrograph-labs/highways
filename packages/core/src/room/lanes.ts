@@ -42,7 +42,9 @@ export interface GapLaneOptions {
 
 /** The lanes of one gap: the axis and the place of the gap, and the number of lanes that its pieces use. */
 export interface GapLaneCount {
+  /** The axis that the gap opens along. */
   readonly axis: "x" | "y";
+  /** The coordinate of the gap on its axis. */
   readonly at: number;
   /** The width of the gap. */
   readonly width: number;

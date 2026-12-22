@@ -40,6 +40,7 @@ export interface CountCrossingsOptions {
 
 /** The crossings of a set of segments, with the method of the count. */
 export interface CrossingCount {
+  /** The number of crossings. */
   readonly crossings: number;
   /** The value `full` tells that the count reads each crossing. The value `sample` tells that `crossings` is an estimate. */
   readonly method: "full" | "sample";

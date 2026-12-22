@@ -51,8 +51,11 @@ export const PORTFOLIO_BASE_MEMBER = "shared";
 
 /** The result of the portfolio router: the output of the winner, the winner, the trace of the pick, the move counts and the band. */
 export interface PortfolioRoute {
+  /** The output of the winner. */
   readonly result: Result;
+  /** The name of the member that won. */
   readonly winner: string;
+  /** The facts of the pick. */
   readonly trace: PortfolioTrace;
   /** The move count of the pick (ACTIVATION): `{ "move.pick": 1 }` when the winner is not the base and has another output. */
   readonly moves: Readonly<Record<string, number>>;

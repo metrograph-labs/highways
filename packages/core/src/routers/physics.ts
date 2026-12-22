@@ -306,7 +306,10 @@ const FALLBACK = cornersRouter({ name: "corners" });
  * If not, it gets its route in `backup`, with the same test. If not, it gets the route of `corners`.
  * The result has the routes in the order of the edges of the graph, and `fallbacks` counts the routes that are not from `routes`.
  */
-export function keepRules(graph: Graph, routes: readonly Route[], backup: readonly Route[] = []): Result & { readonly fallbacks: number } {
+export function keepRules(graph: Graph, routes: readonly Route[], backup: readonly Route[] = []): Result & {
+  /** The number of routes that are not from `routes`. */
+  readonly fallbacks: number;
+} {
   const byId = nodeIndex(graph);
   const grid = new Grid<Node>(180);
   for (const n of graph.nodes) grid.add(n, n.box);

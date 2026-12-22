@@ -8,10 +8,13 @@ export interface Section {
    * Such a rule puts a separator before the number of each child.
    */
   readonly id: string;
+  /** The number of steps from the root. The root has the depth 0. */
   readonly depth: number;
+  /** The box of the section. */
   readonly cell: Box;
   /** The indices of the nodes, in the order of the graph. */
   readonly nodes: readonly number[];
+  /** The sections in this section. A leaf has none. */
   readonly children: readonly Section[];
   /** The place of the hub of the section. The router `sections` takes the corner nearest to it. Without it, the router uses the mean of the centers of the nodes. */
   readonly hub?: Point;

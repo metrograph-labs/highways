@@ -57,7 +57,12 @@ export function resample(line: readonly Point[], k: number): Point[] {
  * The function compares the points in the same direction and in the opposite direction, and keeps the smaller mean.
  * `flip` is `true` when the opposite direction is smaller.
  */
-export function mdf(p: readonly Point[], q: readonly Point[]): { d: number; flip: boolean } {
+export function mdf(p: readonly Point[], q: readonly Point[]): {
+  /** The mean distance of the points. */
+  d: number;
+  /** This value is `true` when the opposite direction is smaller. */
+  flip: boolean;
+} {
   const n = p.length;
   let direct = 0;
   let back = 0;
