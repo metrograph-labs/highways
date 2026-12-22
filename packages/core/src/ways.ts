@@ -1,8 +1,9 @@
+import { cornerGraphOf } from "./corner-graphs.ts";
 import { inflectionCurve, roundCorners } from "./curves.ts";
 import { dist, inBox, type Box, type Point } from "./geom.ts";
 import type { Node } from "./model.ts";
 import type { Plug } from "./plugs.ts";
-import { CornerGraph, Obstacles } from "./visibility.ts";
+import { Obstacles, type CornerGraph } from "./visibility.ts";
 
 /**
  * The parts of the margin that the first step of a plug tries, in order (PLUG-OUT-BLOCKED).
@@ -66,7 +67,7 @@ export class WayFinder {
       ...(options.joinRegions === undefined ? {} : { joinRegions: options.joinRegions }),
       ...(options.bounds === undefined ? {} : { bounds: options.bounds }),
     };
-    this.corners = new CornerGraph(nodes, this.obstacles, { margin: this.margin, ...this.#graphOptions });
+    this.corners = cornerGraphOf(nodes, this.obstacles, { margin: this.margin, ...this.#graphOptions });
   }
 
   /** This method gives the point at `margin` from the plug, along its normal. When that point gives no start, a part of the margin gives the point (`outStep`). */
@@ -121,7 +122,7 @@ export class WayFinder {
     const way = this.corners.path(end(from, 0), end(to, 0));
     if (way) return this.corners.pull(way);
     for (let step = 1; step < OUT_STEPS.length; step++) {
-      const graph = (this.#lower[step] ??= new CornerGraph(this.#nodes, this.obstacles, { margin: this.margin * OUT_STEPS[step]!, ...this.#graphOptions }));
+      const graph = (this.#lower[step] ??= cornerGraphOf(this.#nodes, this.obstacles, { margin: this.margin * OUT_STEPS[step]!, ...this.#graphOptions }));
       const low = graph.path(end(from, step), end(to, step));
       if (low) {
         this.lowerWays[step]!++;

@@ -960,6 +960,24 @@ The rule `collection` at the cap 1.5, the default, does not change in any band.
 
 The band of 41 to 64 nodes has only 2 cells with a member. The new fit has 4 such cells, so the next router check gives a better factor. That check is also the test of this fit: it must hold the median of each cell at 50 ms or less.
 
+## One corner graph for the pick
+
+The key and each member need the corner graph of the same boxes. Until 0.20.0, each of them built it again. Now one pick shares each equal graph (`shareCornerGraphs`), and the graphs end with the pick.
+Two graphs are equal when the boxes, their order and the options of the graph are equal. A member with another margin gets its own graph.
+
+The field `graphs` of `PortfolioRoute` counts the builds. These counts are deterministic. The set is the first eight members with the cap 1.5.
+
+| Board | Nodes | Rule | Builds before | Builds now |
+|---|---|---|---|---|
+| `clustered` | 12 | `collection` | 25 | 1 |
+| `hubs` | 24 | `collection` | 15 | 1 |
+| `fanout` | 40 | `all` | 17 | 1 |
+| `uniform` | 64 | `all` | 18 | 1 |
+| `clustered` | 128 | `all` | 12 | 1 |
+
+The outputs keep their bytes: the test `corner-graphs.test.ts` compares each member of a pick with the same member alone.
+The time of the pick has no new measurement. The times of each member in this file include the build, so the model of the fit now gives a time that is too high. The next run of `portfolio-time.ts` in CI gives the new times.
+
 ## The defaults of 0.5.1 and 0.6.0
 
 Version 0.6.0 changes the default output of `routePortfolio`. This table gives the default of each rule, cap and band in the two versions. A default is the base `shared`, then the members of the fit, in their order. The number after each member is its node limit.
