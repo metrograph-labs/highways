@@ -229,7 +229,8 @@ export type SegmentTest = (a: Point, b: Point, c: Point, d: Point) => boolean;
  * This function visits each crossing of a set of drawn segments, with two segments of the crossing.
  *
  * Two segments with no end on each other cross by `cross`. An end that lies on the other segment, up to one step of the grid `EPS`, has no safe sign.
- * There the routes decide, by the rule of a shared run: the function compares the side where a route joins the run with the side where it leaves.
+ * There the routes decide, by the rule of a shared run.
+ * The function compares the side where a route joins the run with the side where it leaves.
  * Different sides are one crossing. The same side, or a route that ends on the run, is no crossing.
  * A crossing belongs to the drawn segment that joins the run or leaves it. So a bundle counts one time, and two bundles that leave on two segments count two times.
  *
@@ -271,7 +272,10 @@ export function paintedCrossings(
   for (const { w, out, along } of coverRuns([...runs.values()])) visit(w, out, w, along);
 }
 
-/** One end of a crossed run that lies on a segment: the point `w`, the next point `out` of the route that has `w` as a vertex, and an end `along` of the other segment. */
+/**
+ * One end of a crossed run that lies on a segment.
+ * `w` is the point, and `out` is the next point of the route that has `w` as a vertex. `along` is an end of the other segment.
+ */
 interface RunEnd {
   readonly id: string;
   readonly w: Point;

@@ -29,7 +29,8 @@ describe("benchRoom on the packed grid (ROOM)", () => {
     expect(open.faults.through).toBe(0);
     expect(open.faults.outside).toBe(0);
     expect(open.faults.backtrack).toBe(0);
-    expect(open.crossings).toBeLessThanOrEqual(276);
+    // The count was 276 when the float sign of an end on a shared line decided. The pairs of routes of this board cross 505 times.
+    expect(open.crossings).toBeLessThanOrEqual(464);
     expect(open.detour).toBeLessThanOrEqual(1.3214);
     expect(open.faults.worstDetour).toBeLessThanOrEqual(2.087);
     expect(open.area).toBeLessThanOrEqual(1.5042);
@@ -53,7 +54,8 @@ describe("the sweeps of the room on the packed grid (ROOM-A, ROOM-C, ROOM-D)", (
     const rows = sweepRoom("packed-grid", graph, growthSettings([0, 0.12, 0.25, 0.3, Infinity]));
     const [fair, zero, low, knee, met, free] = rows as [RoomBenchRow, RoomBenchRow, RoomBenchRow, RoomBenchRow, RoomBenchRow, RoomBenchRow];
     // LANE-ROOM: the lanes through a box go from 10 to 0.
-    expect([fair.crossings, fair.laneThrough]).toEqual([345, 0]);
+    // The crossings went from 345 to 467 with the rule of a shared run. The pairs of routes cross 530 times.
+    expect([fair.crossings, fair.laneThrough]).toEqual([467, 0]);
     // Each gap keeps its gutter, so the smallest board is the board open to the gutter.
     expect(zero.area).toBeCloseTo(fair.area, 6);
     expect(low.area).toBeGreaterThan(zero.area);
