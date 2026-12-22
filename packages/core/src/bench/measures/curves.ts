@@ -2,7 +2,7 @@ import type { CurveSegment } from "../../curves/model.ts";
 import { sampleCurve } from "../../curves/sample.ts";
 import type { CurveSpace } from "../../curves/space.ts";
 import { dist, frechet, polylineLength, segmentsCross, turns, type Box, type Point } from "../../geom.ts";
-import { Grid } from "../../grid.ts";
+import { Grid, pointCell } from "../../grid.ts";
 import { nearestOnLine } from "../../highways/sbeb/index.ts";
 import type { Route } from "../../model.ts";
 import { TOLERANCE } from "../properties.ts";
@@ -350,7 +350,7 @@ interface SampledCurve {
 /** This function gives the legs of the samples of a curve, with their grid and their bounds. A curve of one sample has one leg of length 0. */
 function sampledCurve(samples: readonly Point[]): SampledCurve {
   const legs: [Point, Point][] = [];
-  const grid = new Grid<number>(2 * NEAREST_REACH);
+  const grid = new Grid<number>(pointCell(samples, 2 * NEAREST_REACH));
   let x0 = Number.POSITIVE_INFINITY;
   let y0 = Number.POSITIVE_INFINITY;
   let x1 = Number.NEGATIVE_INFINITY;

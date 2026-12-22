@@ -1,6 +1,6 @@
 import { overlapOf, segmentThroughShape, shapesOverlap, type LayoutBox, type Region } from "@mark1russell7/layout-contract";
 import { dist, inflate, pointSegmentDistance, polylineLength, segmentHitsBox, type Box, type Point } from "../geom.ts";
-import { Grid } from "../grid.ts";
+import { Grid, gridCell } from "../grid.ts";
 import { framesOf, nodeIndex, type Graph, type Level, type Result } from "../model.ts";
 import { TOLERANCE } from "./properties.ts";
 
@@ -123,7 +123,7 @@ export function measureLinks(boxes: ReadonlyMap<string, Box>, links: readonly Me
     y1 = Math.max(y1, b.y + b.h);
   }
   // Large items cover many buckets of a small grid, so the buckets grow with the items.
-  const grid = new Grid<string>(Math.max(180, (2 * size) / Math.max(1, boxes.size)));
+  const grid = new Grid<string>(gridCell([...boxes.values()], Math.max(180, (2 * size) / Math.max(1, boxes.size))));
   for (const [id, b] of boxes) grid.add(id, b);
   let through = 0;
   let avoidable = 0;
@@ -204,7 +204,7 @@ export function measureRouteFaults(graph: Graph, result: Result, options: LinkFa
 export function countOverlaps(boxes: readonly Box[]): number {
   let size = 0;
   for (const b of boxes) size += Math.max(b.w, b.h);
-  const grid = new Grid<number>(Math.max(180, (2 * size) / Math.max(1, boxes.length)));
+  const grid = new Grid<number>(gridCell(boxes, Math.max(180, (2 * size) / Math.max(1, boxes.length))));
   boxes.forEach((b, i) => grid.add(i, b));
   let n = 0;
   boxes.forEach((a, i) => {

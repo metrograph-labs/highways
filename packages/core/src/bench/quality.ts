@@ -13,7 +13,7 @@ import {
 } from "../geom.ts";
 import { uStatisticInterval } from "@mark1russell7/rigor-statistics";
 import { rng } from "../fixtures.ts";
-import { Grid } from "../grid.ts";
+import { Grid, nodeGrid, pointCell } from "../grid.ts";
 import { readCrossings, type CountCrossingsOptions } from "./crossings.ts";
 import { nodeIndex, type Graph, type Node, type Result } from "../model.ts";
 import { predicateSink } from "../predicate-sink.ts";
@@ -85,8 +85,7 @@ export function drawnCrossings(routes: readonly (readonly Point[])[]): number {
 /** This function measures the quality of a result. `options` selects the method of the count of the crossings above 20 000 segments. */
 export function measureQuality(graph: Graph, result: Result, options: CountCrossingsOptions = {}): Quality {
   const byId = nodeIndex(graph);
-  const nodes = new Grid<Node>(180);
-  for (const n of graph.nodes) nodes.add(n, n.box);
+  const nodes = nodeGrid(graph.nodes);
 
   const { segs } = paintedSegments(result.routes);
   const clearance = clearances(nodes);
@@ -526,8 +525,9 @@ function snapPaths(routes: readonly { readonly points: readonly Point[] }[]): Sn
 function splitAtVertices({ xs, ys, paths }: SnappedPaths): SnappedPaths {
   const count = xs.length;
   const at = (i: number): Point => ({ x: xs[i]! / EPS_STEPS, y: ys[i]! / EPS_STEPS });
-  const grid = new Grid<number>(40);
-  for (let i = 0; i < count; i++) grid.add(i, { ...at(i), w: 0, h: 0 });
+  const places = xs.map((_, i) => at(i));
+  const grid = new Grid<number>(pointCell(places, 40));
+  places.forEach((p, i) => grid.add(i, { ...p, w: 0, h: 0 }));
   const cache = new Map<number, readonly number[]>();
   const pad = (2 * PAIR_ON_SEGMENT) / EPS_STEPS;
   const inner = (u: number, v: number): readonly number[] => {
