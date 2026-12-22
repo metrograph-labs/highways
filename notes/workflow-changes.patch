@@ -1,0 +1,301 @@
+The changes of the workflow files that this branch needs. The branch itself keeps the workflow files of main.
+Apply them with: git apply notes/workflow-changes.patch
+Then delete this file. The last part puts back the test that holds the secrets of ci.yml.
+
+- ci.yml: the job fingerprints, and the two secrets of the private names for the shared CI.
+- gate-flip.yml: the flip of the sentinel check.
+- remeasure.yml: the input and the job sentinels.
+- screen.yml: the input baselines.
+- xplat.yml: each cell compares the fingerprints with the table.
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 6f9f512..33cb7fb 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -9,6 +9,11 @@ on:
+   pull_request:
+   # release.yml starts these gates before a release
+   workflow_call:
++    secrets:
++      CONVENTIONS_PRIVATE_NAMES:
++        required: false
++      CONVENTIONS_PRIVATE_PATTERNS:
++        required: false
+   # A person starts a run on a branch with no pull request: gh workflow run ci.yml --ref <branch>
+   workflow_dispatch:
+ 
+@@ -29,6 +34,11 @@ jobs:
+     # The gate test of the atlas (atlas-history.test.ts) reads the commit that added the newest weekly record, so the checkout gets the whole history.
+     with:
+       fetch-depth: 0
++    # The private names that no file, no commit message and no pull request has. This repository is public (CLAUDE.md, "Scope").
++    # Without the secrets, the check shows "no read" and passes. The test scripts/gates/private-names.test.ts holds these lines.
++    secrets:
++      CONVENTIONS_PRIVATE_NAMES: ${{ secrets.CONVENTIONS_PRIVATE_NAMES }}
++      CONVENTIONS_PRIVATE_PATTERNS: ${{ secrets.CONVENTIONS_PRIVATE_PATTERNS }}
+ 
+   # The heap gate (HEAP-GATE, packages/core/scripts/heap.ts). Each router of the joint bench routes the dense board in its own process,
+   # with a heap cap from its measure in packages/core/scripts/data/heap/budgets.json. A memory regression of a router fails here.
+@@ -57,6 +67,34 @@ jobs:
+           path: ${{ runner.temp }}/heap.jsonl
+           if-no-files-found: warn
+ 
++  # The fingerprints of the keyed routers (ENTRY-FINGERPRINT, packages/core/scripts/fingerprints.ts). Each router and highway entry routes the
++  # probe boards, and the check compares each fingerprint with the table src/fingerprint/table.ts. The release starts this file, so each release
++  # holds a table that the code gives. The artifact holds the read: the table, the hash of each probe and the time of each entry.
++  fingerprints:
++    runs-on: ubuntu-latest
++    timeout-minutes: 20
++    permissions:
++      contents: read
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
++      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
++        with:
++          node-version: 26
++          cache: pnpm
++      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
++      - name: Compare the fingerprints with the table
++        working-directory: packages/core
++        run: node scripts/fingerprints.ts --out "$RUNNER_TEMP/fingerprints"
++      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        if: ${{ !cancelled() }}
++        with:
++          name: fingerprints
++          path: ${{ runner.temp }}/fingerprints/
++          if-no-files-found: warn
++
+   # The site of .github/site.json: the build, the site check and the probe, with no deploy (CI.md of the
+   # template, "The site config"). The Pages workflow deploys the same site from main.
+   site:
+@@ -72,7 +110,7 @@ jobs:
+   ci-ok:
+     name: CI OK
+     if: ${{ !cancelled() }}
+-    needs: [ci, heap, presets, site]
++    needs: [ci, heap, fingerprints, presets, site]
+     runs-on: ubuntu-latest
+     timeout-minutes: 10
+     permissions: {}
+diff --git a/.github/workflows/gate-flip.yml b/.github/workflows/gate-flip.yml
+index f0d0afa..ecf8be6 100644
+--- a/.github/workflows/gate-flip.yml
++++ b/.github/workflows/gate-flip.yml
+@@ -5,7 +5,7 @@
+ # - On a dispatch. The input `checks` selects `quick`, `sections` or `all`.
+ # - Each week on its own minute, because a gate that proves itself only when its code changes misses a drift of the runners and the bench.
+ # - On a push to main that changes gate code. The job `which` selects the jobs from the changed files:
+-#   - `quick` reads `scripts/heap.ts`, `scripts/data/heap/`, `scripts/search-work.ts`, `gates/same-stops.ts`, `scripts/screen-verdict.ts` and `search-work.yml`.
++#   - `quick` reads `scripts/arm-order.ts`, `scripts/arm-order-rows.ts`, `scripts/data/arm-order/`, `scripts/heap.ts`, `scripts/data/heap/`, `scripts/search-work.ts`, `gates/same-stops.ts`, `scripts/screen-verdict.ts` and `search-work.yml`.
+ #     The flip `parent` also reads `scripts/sections-gate-verdict.ts`, `gates/home-verdict.ts`, `gates/pair-confirm.ts`, `gates/paired.ts`, `gates/parent-flip.ts` and `scripts/data/gate-flip/`.
+ #   - `sections` reads `scripts/sections-bisect.ts`, `scripts/sections-gate-verdict.ts`, `scripts/sections-noise.ts`, the time gates of `gates/`, `scripts/data/sections-gate/` and `sections-gate.yml`.
+ #   - Both read `gates/flip.ts`, `gates/flip-memory.ts` and this file.
+@@ -77,7 +77,7 @@ jobs:
+           quick=false
+           sections=false
+           both='^(packages/core/scripts/gates/flip(-memory)?\.ts|\.github/workflows/gate-flip\.yml)$'
+-          quickFiles='^(packages/core/scripts/heap\.ts|packages/core/scripts/data/heap/|packages/core/scripts/sections-gate-verdict\.ts|packages/core/scripts/gates/(home-verdict|pair-confirm|paired|parent-flip)\.ts|packages/core/scripts/data/gate-flip/|packages/core/scripts/search-work\.ts|packages/core/scripts/screen-verdict\.ts|packages/core/scripts/gates/same-stops\.ts|\.github/workflows/search-work\.yml)'
++          quickFiles='^(packages/core/scripts/arm-order(-rows)?\.ts|packages/core/scripts/data/arm-order/|packages/core/scripts/heap\.ts|packages/core/scripts/data/heap/|packages/core/scripts/sections-gate-verdict\.ts|packages/core/scripts/gates/(home-verdict|pair-confirm|paired|parent-flip)\.ts|packages/core/scripts/data/gate-flip/|packages/core/scripts/search-work\.ts|packages/core/scripts/screen-verdict\.ts|packages/core/scripts/gates/same-stops\.ts|\.github/workflows/search-work\.yml)'
+           sectionsFiles='^(packages/core/scripts/sections-bisect\.ts|packages/core/scripts/sections-gate-verdict\.ts|packages/core/scripts/sections-noise\.ts|packages/core/scripts/gates/(commits|home-verdict|pair-confirm|paired|scope|time-gate)\.ts|packages/core/scripts/data/sections-gate/|\.github/workflows/sections-gate\.yml)'
+           if [ "$EVENT" = push ]; then
+             # A base that the checkout does not hold starts both jobs, so a push does not skip a flip.
+@@ -125,6 +125,9 @@ jobs:
+       - name: The flip of the check against the parent of the sections gate
+         if: ${{ !cancelled() }}
+         run: node packages/core/scripts/gates/flip.ts --check parent --out out/gate-flip
++      - name: The flip of the sentinel check
++        if: ${{ !cancelled() }}
++        run: node packages/core/scripts/gates/flip.ts --check sentinels --out out/gate-flip
+       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+         if: always()
+         with:
+diff --git a/.github/workflows/remeasure.yml b/.github/workflows/remeasure.yml
+index 4fc46b7..594b35c 100644
+--- a/.github/workflows/remeasure.yml
++++ b/.github/workflows/remeasure.yml
+@@ -16,6 +16,11 @@ on:
+         type: choice
+         options: [h3, portfolio-speed, route-scale]
+         default: h3
++      sentinels:
++        description: "run reads the jobs of this run. stored and stored-fault skip those jobs, and the job sentinels reads stored rows, plain or with a fault. The claim must be portfolio-speed."
++        type: choice
++        options: [run, stored, stored-fault]
++        default: run
+ 
+ permissions:
+   contents: read
+@@ -31,6 +36,7 @@ defaults:
+ 
+ jobs:
+   measure:
++    if: ${{ inputs.sentinels == 'run' }}
+     runs-on: ubuntu-latest
+     # One old route of shared-all on the dense board takes more than 13 min. Each round routes it two times: the old arm and the A/A arm.
+     timeout-minutes: 330
+@@ -79,7 +85,7 @@ jobs:
+   join:
+     needs: measure
+     # The join also runs when a job fails, and then it fails: each job of the 5 jobs must give its report (FAIL-CLOSED).
+-    if: ${{ !cancelled() }}
++    if: ${{ !cancelled() && inputs.sentinels == 'run' }}
+     runs-on: ubuntu-latest
+     timeout-minutes: 10
+     env:
+@@ -109,3 +115,49 @@ jobs:
+             remeasure.md
+             remeasure.json
+           if-no-files-found: warn
++
++  # The sentinels of the claim portfolio-speed: a job whose sentinels moved apart, or too many jobs with no read, turn this job red.
++  # An even slowdown passes, so no compare of ms across runs rests on this job.
++  # The flip reads the exit code of the script on stored rows, with no clock, before the read. The input sentinels shows this job red and green with no jobs of a run.
++  sentinels:
++    needs: measure
++    if: ${{ !cancelled() && inputs.claim == 'portfolio-speed' }}
++    runs-on: ubuntu-latest
++    timeout-minutes: 15
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
++      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
++        with:
++          node-version: 26
++          cache: pnpm
++      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
++      - name: The flip of the sentinel check
++        run: node packages/core/scripts/gates/flip.ts --check sentinels --out out/gate-flip
++      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
++        if: ${{ !cancelled() && inputs.sentinels == 'run' }}
++        with:
++          pattern: remeasure-portfolio-speed-job*
++          path: jobs
++      - name: Read the sentinels and the arm order
++        if: ${{ !cancelled() }}
++        env:
++          SENTINELS: ${{ inputs.sentinels }}
++        run: |
++          stored=packages/core/scripts/data/arm-order/narrow-42055478555
++          case "$SENTINELS" in
++            run) node packages/core/scripts/arm-order.ts jobs out/arm-order.json ;;
++            stored) node packages/core/scripts/arm-order.ts "$stored" out/arm-order.json ;;
++            stored-fault) node packages/core/scripts/arm-order.ts "$stored" out/arm-order.json --fault 1.2 ;;
++            *) echo "The input sentinels is run, stored or stored-fault, not $SENTINELS." >&2; exit 1 ;;
++          esac
++      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        if: always()
++        with:
++          name: remeasure-arm-order-${{ inputs.sentinels }}-${{ github.sha }}
++          path: |
++            out/arm-order.json
++            out/gate-flip/
++          if-no-files-found: warn
+diff --git a/.github/workflows/screen.yml b/.github/workflows/screen.yml
+index 204c81f..4bba870 100644
+--- a/.github/workflows/screen.yml
++++ b/.github/workflows/screen.yml
+@@ -14,7 +14,10 @@ on:
+         description: "The step: group, plugs, router, highway, levels, curve or whole. A JSON list, for example [\"router\",\"whole\"], runs each step in its own job (SCREEN-MATRIX). Not with paired."
+         default: "router"
+       strategy:
+-        description: "Names of the registry, with commas. Empty: the built-in strategies of the step."
++        description: "Names of the registry, with commas. Empty: the built-in strategies of the step. The screen also runs the baselines."
++        default: ""
++      baselines:
++        description: "The built-in strategies of the baseline, with commas (SCREEN-FILTER). Name the default of the step and the base of paired. Empty: each built-in strategy."
+         default: ""
+       module:
+         description: "Prototype files that export strategies, with commas, relative to the root of the repository. Empty: none."
+@@ -63,7 +66,7 @@ permissions:
+   contents: read
+ 
+ concurrency:
+-  group: screen-${{ github.ref }}-${{ inputs.step }}-${{ inputs.strategy }}-${{ inputs.families }}-${{ inputs.wrap }}-${{ inputs.shuffles }}-${{ inputs.edits }}-${{ inputs.module }}-${{ inputs.set }}-${{ inputs.members }}-${{ inputs.activation }}-${{ inputs.exact }}-${{ inputs.time }}-${{ inputs.report }}-${{ inputs.node }}
++  group: screen-${{ github.ref }}-${{ inputs.step }}-${{ inputs.strategy }}-${{ inputs.baselines }}-${{ inputs.families }}-${{ inputs.wrap }}-${{ inputs.shuffles }}-${{ inputs.edits }}-${{ inputs.module }}-${{ inputs.set }}-${{ inputs.members }}-${{ inputs.activation }}-${{ inputs.exact }}-${{ inputs.time }}-${{ inputs.report }}-${{ inputs.node }}
+   cancel-in-progress: true
+ 
+ defaults:
+@@ -133,6 +136,7 @@ jobs:
+       STEP: ${{ matrix.step }}
+       STRATEGY: ${{ inputs.strategy || '' }}
+       MODULE: ${{ inputs.module || '' }}
++      BASELINES: ${{ inputs.baselines || '' }}
+       FAMILIES: ${{ inputs.families || '' }}
+       WRAP: ${{ inputs.wrap || '' }}
+       SHUFFLES: ${{ inputs.shuffles || '0' }}
+@@ -170,6 +174,7 @@ jobs:
+             args+=(--module "$modules")
+           fi
+           [ -n "$FAMILIES" ] && args+=(--families "$FAMILIES")
++          [ -n "$BASELINES" ] && args+=(--baselines "$BASELINES")
+           [ -n "$MEMBERS" ] && args+=(--members "$MEMBERS")
+           [ -n "$WRAP" ] && args+=(--wrap "$WRAP")
+           [ "$SHUFFLES" != "0" ] && args+=(--shuffles "$SHUFFLES")
+diff --git a/.github/workflows/xplat.yml b/.github/workflows/xplat.yml
+index 7488703..2babf0b 100644
+--- a/.github/workflows/xplat.yml
++++ b/.github/workflows/xplat.yml
+@@ -69,7 +69,7 @@ jobs:
+         run: |
+           if [ "$EVENT" != "pull_request" ]; then echo "xplat=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+           files="$(git diff --name-only "$BASE...$HEAD")"
+-          if grep -qE '^(packages/core/src/|packages/core/scripts/data/xplat/|packages/core/scripts/xplat(-summary)?\.ts$|packages/core/scripts/gates/(flip|inputs|paired|pair-confirm)\.ts$|packages/core/scripts/sections-(gate|confirm)-verdict\.ts$|\.github/workflows/xplat\.yml$)' <<< "$files"; then echo "xplat=true" >> "$GITHUB_OUTPUT"; else echo "xplat=false" >> "$GITHUB_OUTPUT"; fi
++          if grep -qE '^(packages/core/src/|packages/core/scripts/data/xplat/|packages/core/scripts/xplat(-summary)?\.ts$|packages/core/scripts/fingerprints\.ts$|packages/core/scripts/gates/(flip|inputs|paired|pair-confirm)\.ts$|packages/core/scripts/sections-(gate|confirm)-verdict\.ts$|\.github/workflows/xplat\.yml$)' <<< "$files"; then echo "xplat=true" >> "$GITHUB_OUTPUT"; else echo "xplat=false" >> "$GITHUB_OUTPUT"; fi
+ 
+       - name: Collect the inputs
+         if: steps.diff.outputs.xplat == 'true'
+@@ -133,6 +133,13 @@ jobs:
+           node --version
+           cd packages/core
+           node scripts/xplat.ts --inputs "$GITHUB_WORKSPACE/inputs" --out "$GITHUB_WORKSPACE/trace" --extra shared-stretch
++      # The fingerprints of the keyed routers (ENTRY-FINGERPRINT) use exact numbers, so each cell must give the table of the release.
++      # The read goes into the artifact of the cell, in the folder fingerprints.
++      - name: Compare the fingerprints with the table
++        if: ${{ !cancelled() }}
++        run: |
++          cd packages/core
++          node scripts/fingerprints.ts --out "$GITHUB_WORKSPACE/trace/fingerprints"
+       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+         if: always()
+         with:
+diff --git a/scripts/gates/private-names.test.ts b/scripts/gates/private-names.test.ts
+index ed4fa76..77a6905 100644
+--- a/scripts/gates/private-names.test.ts
++++ b/scripts/gates/private-names.test.ts
+@@ -1,9 +1,9 @@
+ // The gate of the private names. The shared CI looks for private names in the files, in the commit messages and in the pull request.
+ // It reads the names from two secrets. A caller that does not pass the secrets gets a check with no read, and the check stays green.
+-// The tests start the check on a small repository with a made-up name.
++// The first test holds the pass of the secrets. The other tests start the check on a small repository with a made-up name.
+ import assert from "node:assert/strict";
+ import { execFileSync, spawnSync } from "node:child_process";
+-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
++import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { join, resolve } from "node:path";
+ import { test, type TestContext } from "node:test";
+@@ -12,6 +12,19 @@ const ROOT = resolve(import.meta.dirname, "../..");
+ const CLI = join(ROOT, "node_modules/@mark1russell7/conventions/build/cli.js");
+ /** A made-up private name. The pattern has a space, so a plain word of the code does not match it. */
+ const PATTERN = "Zorble Desk";
++const SECRETS = ["CONVENTIONS_PRIVATE_NAMES", "CONVENTIONS_PRIVATE_PATTERNS"];
++
++test("the CI passes the two secrets of the private names to the shared CI", () => {
++  const lines = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8").split(/\r?\n/);
++  const start = lines.indexOf("  ci:");
++  assert.ok(start >= 0, "ci.yml has the job ci");
++  const next = lines.findIndex((l, i) => i > start && /^ {2}\S/.test(l) && !l.startsWith("  #"));
++  const job = lines.slice(start, next < 0 ? undefined : next);
++  assert.ok(job.some((l) => l.includes("/reusable-ci.yml@")), "the job ci calls the shared CI");
++  const from = job.indexOf("    secrets:");
++  assert.ok(from >= 0, "the job ci has the key secrets");
++  for (const name of SECRETS) assert.ok(job.slice(from).includes(`      ${name}: \${{ secrets.${name} }}`), `the job ci passes ${name}`);
++});
+ 
+ /** This function makes a small repository with one commit on main, and gives a function that starts git in it. */
+ function repository(t: TestContext): { dir: string; git: (...args: string[]) => string; check: () => { status: number | null; text: string } } {
