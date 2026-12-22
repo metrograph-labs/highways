@@ -186,6 +186,27 @@ describe("the margin of a box", () => {
       }
   });
 
+  it("gives a session the result of a new session after an update that adds, changes or removes margins", () => {
+    const margins = board(4, 3, 60, mixed);
+    const plain: Graph = { ...margins, nodes: margins.nodes.map(({ margin: _, ...node }) => node) };
+    const wide: Graph = { ...margins, nodes: margins.nodes.map((node) => ({ ...node, margin: 12 })) };
+    for (const router of routers) {
+      const session = routerSession(router, plain);
+      const hashes = [plain, margins, wide, plain].map((g) => {
+        session.update(g.nodes);
+        const hash = resultHash(session.route(g.edges));
+        expect(hash, router.name).toBe(resultHash(router.route(g)));
+        return hash;
+      });
+      expect(new Set(hashes).size, router.name).toBe(3);
+      // Bad nodes keep the nodes of before. A session with no kept work reads the nodes at the next route, so it does not throw here.
+      if (router.session !== undefined) expect(() => session.update(wide.nodes.map((node) => ({ ...node, margin: -1 })))).toThrow(RangeError);
+      expect(resultHash(session.route(plain.edges)), router.name).toBe(hashes[3]);
+      session.dispose();
+      expect(() => session.update(plain.nodes)).toThrow("disposed");
+    }
+  });
+
   it("keeps an inner route in the box of its frame, and out of the ring of its children", () => {
     const frame: Node = { id: "f", box: { x: 0, y: 0, w: 400, h: 240 }, margin: 25, ports: [{ id: "p", side: "west", along: 0.5 }] };
     const child = (id: string, x: number, y: number): Node => ({ id, box: { x, y, w: 60, h: 40 }, parent: "f", margin: 8 });

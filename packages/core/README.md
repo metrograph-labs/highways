@@ -251,15 +251,24 @@ A caller that routes a few edges among the same nodes many times makes one sessi
 - The session of `corners` keeps the obstacles and the corner graph of the nodes. Thus a route of 2 edges does not make them again.
 - Each other router gets a session with no kept work. Its `route(edges)` is one whole `router.route`.
 - A wrapped router, for example `withRepair(router)`, also gets a session with no kept work.
-- The session holds a snapshot of the nodes. After a change of a node, make a new session.
+- The session holds a snapshot of the nodes. After a change of some nodes, `session.update(nodes)` gives it the whole new list.
+- After an update, `session.route(edges)` gives the result of a new session on the new nodes. An update with the same nodes keeps the work.
+- `edgesToReroute({ before, after, edges, routes })` gives the edges that need a new route after the change. Each other edge can keep its route.
+- For a router with shared ways, give the option `key` too. Then the edges of one trunk stay together.
 - `session.dispose()` releases the data of the session. After it, `session.route` throws an `Error`.
 
 ```ts
-import { cornersRouter, routerSession } from "@mark1russell7/highways";
+import { cornersRouter, edgesToReroute, routerSession } from "@mark1russell7/highways";
 
 const session = routerSession(cornersRouter({ name: "corners" }), graph);
 const first = session.route(graph.edges.slice(0, 2));
 const second = session.route(graph.edges.slice(2, 3));
+
+// The first node moves, and only the edges near it get a new route.
+const before = session.route(graph.edges).routes;
+const nodes = graph.nodes.map((node, i) => (i === 0 ? { ...node, box: { ...node.box, x: node.box.x + 80 } } : node));
+session.update(nodes);
+const again = session.route(edgesToReroute({ before: graph.nodes, after: nodes, edges: graph.edges, routes: before }));
 session.dispose();
 ```
 

@@ -6,7 +6,7 @@ import { spacePlugs } from "../plugs/justify/index.ts";
 import { wayOfEnds } from "../plugs/open.ts";
 import { sidePlugs } from "../plugs/side/index.ts";
 import { turnHooks } from "../plugs/turn.ts";
-import { DISPOSED, plainSession } from "../session.ts";
+import { DISPOSED, plainSession, sameNodes } from "../session.ts";
 import type { PlugPair, Strategy } from "../strategies/model.ts";
 import { joinNote, markRoute, markThrough } from "../through.ts";
 import { WayFinder } from "../ways.ts";
@@ -132,11 +132,14 @@ export function cornersRouter(options: CornersOptions): Router {
     session(this: Router | undefined, input: Graph): RouterSession {
       // A copy of this router with a different `route` gives other results. Its session routes with the `route` of the copy.
       if (this !== undefined && this.route !== router.route) return plainSession(this, input);
-      const resolved = resolvePorts(input);
-      const byId = nodeIndex(resolved);
-      // A bad parent throws here, as it does in `route`.
-      checkParents(resolved, byId);
-      let kept: { readonly resolved: Graph; readonly byId: ReadonlyMap<string, Node>; readonly ways: WayFinder } | undefined = { resolved, byId, ways: new WayFinder(resolved.nodes, options) };
+      const work = (graph: Graph): SessionWork => {
+        const resolved = resolvePorts(graph);
+        const byId = nodeIndex(resolved);
+        // A bad parent throws here, as it does in `route`.
+        checkParents(resolved, byId);
+        return { nodes: graph.nodes, resolved, byId, ways: new WayFinder(resolved.nodes, options) };
+      };
+      let kept: SessionWork | undefined = work(input);
       return {
         route(edges: readonly Edge[]): Result {
           if (kept === undefined) throw new Error(DISPOSED);
@@ -145,6 +148,10 @@ export function cornersRouter(options: CornersOptions): Router {
           kept.ways.lowerWays.fill(0);
           return routeOn(graph, inner, kept.byId, kept.ways);
         },
+        update(nodes: readonly Node[]): void {
+          if (kept === undefined) throw new Error(DISPOSED);
+          if (!sameNodes(kept.nodes, nodes)) kept = work({ ...input, nodes });
+        },
         dispose(): void {
           kept = undefined;
         },
@@ -152,6 +159,16 @@ export function cornersRouter(options: CornersOptions): Router {
     },
   };
   return withBoxMargins(options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes });
+}
+
+/** The work of a session of the corner router that reads only the nodes. */
+interface SessionWork {
+  /** The nodes of the caller. */
+  readonly nodes: readonly Node[];
+  /** The graph with the place of each plug. */
+  readonly resolved: Graph;
+  readonly byId: ReadonlyMap<string, Node>;
+  readonly ways: WayFinder;
 }
 
 /** This function gives the plugs of a plug strategy by the edge id. Two edges with one id take the entries of that id in order. */

@@ -4,7 +4,7 @@ import { dist, inflate, segmentHitsBox, type Box, type Point } from "./geom.ts";
 import { Grid } from "./grid.ts";
 import { fixedPortPoint, nodeIndex, resolvePorts, type Bundle, type Edge, type End, type Graph, type Level, type Node, type Port, type Result, type Route, type Router, type RouterSession, type SharedRun, type Side } from "./model.ts";
 import { nearestSide, SIDE_NORMAL } from "./plugs.ts";
-import { DISPOSED, plainSession, routerSession } from "./session.ts";
+import { DISPOSED, plainSession, routerSession, sameNodes } from "./session.ts";
 import { markBoard, markRoute } from "./through.ts";
 import { Obstacles } from "./visibility.ts";
 
@@ -360,28 +360,66 @@ export function withBoxMargins(router: Router): Router {
     ...out,
     session(this: Router | undefined, graph: Graph): RouterSession {
       if (this !== undefined && this.route !== out.route) return plainSession(this, graph);
-      if (!hasMargins(graph)) return routerSession(router, graph);
-      // Each form of the rings has its own nodes, so it has its own session. The session makes a form at its first use.
-      const sessions = new Map<string, RouterSession>();
-      const of = (g: Graph, form: string): RouterSession => {
-        let s = sessions.get(form);
-        if (s === undefined) sessions.set(form, (s = routerSession(router, g)));
-        return s;
-      };
-      // A bad node throws here, as it does in `route`.
-      of(ringBoard(resolvePorts(graph), { size: "whole", flatFrames: false }).graph, "whole");
-      let open = true;
+      let kept: MarginSession | undefined = marginSession(router, graph);
       return {
         route(edges: readonly Edge[]): Result {
-          if (!open) throw new Error(DISPOSED);
-          return routeRings({ ...graph, edges }, (g, form) => of(g, form).route(g.edges));
+          if (kept === undefined) throw new Error(DISPOSED);
+          return kept.route(edges);
+        },
+        update(nodes: readonly Node[]): void {
+          if (kept === undefined) throw new Error(DISPOSED);
+          const next = { ...graph, nodes };
+          if (kept.inner !== undefined && !hasMargins(next)) {
+            kept.inner.update(nodes);
+            kept = { ...kept, nodes };
+          } else if (!sameNodes(kept.nodes, nodes)) {
+            // The new nodes need new rings. Bad nodes throw here, before the old session goes away.
+            const old = kept;
+            kept = marginSession(router, next);
+            old.dispose();
+          }
         },
         dispose(): void {
-          open = false;
-          for (const s of sessions.values()) s.dispose();
-          sessions.clear();
+          kept?.dispose();
+          kept = undefined;
         },
       };
+    },
+  };
+}
+
+/** The kept work of a session of `withBoxMargins` for one list of nodes. */
+interface MarginSession {
+  /** The nodes of the caller. */
+  readonly nodes: readonly Node[];
+  /** The session of the inner router, when no node has a margin. It takes new nodes with `update`. */
+  readonly inner?: RouterSession;
+  route(edges: readonly Edge[]): Result;
+  dispose(): void;
+}
+
+/** This function gives the kept work for the nodes of the graph. Without margins, it is one session of the inner router. */
+function marginSession(router: Router, graph: Graph): MarginSession {
+  const { nodes } = graph;
+  if (!hasMargins(graph)) {
+    const inner = routerSession(router, graph);
+    return { nodes, inner, route: (edges) => inner.route(edges), dispose: () => inner.dispose() };
+  }
+  // Each form of the rings has its own nodes, so it has its own session. The session makes a form at its first use.
+  const sessions = new Map<string, RouterSession>();
+  const of = (g: Graph, form: string): RouterSession => {
+    let s = sessions.get(form);
+    if (s === undefined) sessions.set(form, (s = routerSession(router, g)));
+    return s;
+  };
+  // A bad node throws here, as it does in `route`.
+  of(ringBoard(resolvePorts(graph), { size: "whole", flatFrames: false }).graph, "whole");
+  return {
+    nodes,
+    route: (edges) => routeRings({ ...graph, edges }, (g, form) => of(g, form).route(g.edges)),
+    dispose(): void {
+      for (const s of sessions.values()) s.dispose();
+      sessions.clear();
     },
   };
 }
