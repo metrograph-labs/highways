@@ -2,15 +2,16 @@
 // The time verdict has the four outcomes faster, slower, same and cannot decide. The limit verdict has within, beyond and cannot decide.
 // This module maps the rounds of a report to the `PairedTime` records of the home.
 // Only the scripts that have the installed packages import this module. The sections gate imports it with `import()` in its job.
-import { limitVerdict, timeVerdict, type LimitVerdict, type PairedTime, type TimeVerdict, type VerdictOptions } from "@mark1russell7/rigor-bench";
+import { armOrder as mirrored, limitVerdict, timeVerdict, type LimitVerdict, type PairedTime, type TimeVerdict, type VerdictOptions } from "@mark1russell7/rigor-bench";
 import { aaId, armOrder, type PairedReport } from "./paired.ts";
 
 /**
  * This function tells which of two arms ran first in a round of a report.
- * A report with `orders` gives the order of the run. A report with no orders is older than the field, so its order is that of `armOrder`.
+ * A report with `orders` gives the order of the run. A report with the order `mirrored` ran in the order of the bench home.
+ * A report with none of the two fields is older than them, so its order is that of `armOrder` of `paired.ts`.
  */
 export function firstOf(report: PairedReport, round: number, a: string, b: string): "a" | "b" {
-  const order = report.orders?.[round] ?? armOrder(report.arms.length, round, report.mode).map((at) => report.arms[at]!);
+  const order = report.orders?.[round] ?? (report.order === "mirrored" ? mirrored(report.arms, round) : armOrder(report.arms.length, round, report.mode).map((at) => report.arms[at]!));
   const [atA, atB] = [order.indexOf(a), order.indexOf(b)];
   if (atA < 0 || atB < 0) throw new RangeError(`The order of round ${round} has no arm ${atA < 0 ? a : b}.`);
   return atA < atB ? "a" : "b";
@@ -39,7 +40,7 @@ function roundsOf(report: PairedReport, input: string, a: string, b: string, cas
  * This function gives the records of the home for one arm against the base of a report on one input.
  *
  * - Each round is one case of the home, with the name `<input> #<round>`. Each round is a pair of fresh processes, so the rounds are the samples.
- * - The arm `a` is the base, and the arm `b` is the other arm. The field `first` tells which of the two ran first in the round.
+ * - The arm `a` is the base, and the arm `b` is the other arm. The field `first` tells which of the two ran first in the round, by the order that the report states.
  * - A round with a time that is not a finite number above 0 is not in the list. An unknown input or arm gives an empty list.
  */
 export function pairedTimes(report: PairedReport, input: string, arm: string): PairedTime[] {
