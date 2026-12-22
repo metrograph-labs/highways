@@ -532,7 +532,7 @@ Since SCREEN-MEASURES, the screen adds 11 more measures. `docs/research/MEASURES
 - `route.symmetry` (H3) is the share of the routes that a mirror or a half turn of the board sends onto a route. Each record with routes gets it.
 - `route.room.*` (M2, M3 and M5) compare the board of the output of a whole strategy with the input board. Only the step `whole` writes them.
 
-Since MEAS3, the screen adds the measures that the research notes ask for. `docs/research/MEASURES.md` gives their exact forms.
+The screen also adds the measures that the research notes ask for. `docs/research/MEASURES.md` gives their exact forms.
 
 - Each record with routes gets `route.ink.floor-ratio` (W1), `route.tracing.*` (W4), `route.ink.hot-spots` (W5), `route.monotone` (W6) and `route.alignment` (P3).
 - `route.bundle.loops` and `route.bundle.loop-share` (P2) need one shared segment. `route.bundle.badge-overlaps` (P1) needs two.

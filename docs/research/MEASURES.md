@@ -326,9 +326,9 @@ SCREEN-MEASURES adds 11 measures to the screen: C4, C8, G4, G5, G7, H3, M2, M3, 
 - M5: The pairs are each box and its 4 nearest boxes on the input board.
 - M2: The records use M2 in two ways. `RULE-016` uses it for the order of the edges at a station. Five records use the order of the boxes, as this file does. The screen uses the order of the boxes.
 
-### The exact forms of MEAS3
+### The exact forms of the research measures
 
-MEAS3 adds the measures that the research notes ask for: W1, W4 to W7, P1 to P4 and C11. It also adds a second form of M1 and M4. The code is in [`network.ts`](../../packages/core/src/bench/measures/network.ts), [`zoom.ts`](../../packages/core/src/bench/measures/zoom.ts), [`lanes.ts`](../../packages/core/src/bench/measures/lanes.ts) and [`curves.ts`](../../packages/core/src/bench/measures/curves.ts).
+The screen has the measures that the research notes ask for: W1, W4 to W7, P1 to P4 and C11. It also adds a second form of M1 and M4. The code is in [`network.ts`](../../packages/core/src/bench/measures/network.ts), [`zoom.ts`](../../packages/core/src/bench/measures/zoom.ts), [`lanes.ts`](../../packages/core/src/bench/measures/lanes.ts) and [`curves.ts`](../../packages/core/src/bench/measures/curves.ts).
 
 - W1: `W1.ratio = ink(S) / floor`. A disc grows around each end while a pair is not joined, and discs that touch become one component. The floor is the sum of the growth. It is the dual of the [Agrawal, Klein and Ravi](https://doi.org/10.1137/S0097539792236237) method, so no drawing has less ink.
 - W1: The floor does not know the boxes, so a ratio of 1 is not always possible. Above 512 distinct ends, the measure has no value.

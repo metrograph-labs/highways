@@ -617,7 +617,7 @@ The `MEASURES` table of the screen (`packages/core/src/bench/screen/measures.ts`
 
 MEAS3A added `R12`, `M4`, `B7`, `M1`, `R14`, `B5`, `Z2`, `B8`, `Z9` and `B9`, ten ids of waves 1 to 3. `G5` of wave 3 and the ids of waves 4 to 7 are left.
 
-MEAS3 added `C11`, a second form of `M1` and `M4`, and each measure of the table below except `W2`. The exact forms are in [`MEASURES.md`](MEASURES.md).
+The screen has `C11`, a second form of `M1` and `M4`, and each measure of the table below except `W2`. The exact forms are in [`MEASURES.md`](MEASURES.md).
 
 The notes also propose new measures that MEAS0 does not have. The table gives their ids. `meas3.json` holds the ids that the screen does not have.
 

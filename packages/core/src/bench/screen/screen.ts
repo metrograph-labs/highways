@@ -271,7 +271,7 @@ function groupShapeValues(graph: Graph, levels: readonly Level[]): Record<string
   return values;
 }
 
-/** This function gives the measures of MEAS3 for a result: W1, W4, W5, W6 and P1 to P3. */
+/** This function gives the network measures of a result: W1, W4, W5, W6 and P1 to P3. */
 function networkValues(graph: Graph, result: Result, shared: SegmentGraph): Record<string, number> {
   const { routes } = result;
   const loads = [...tracingLoads(result).values()];

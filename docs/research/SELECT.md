@@ -1,6 +1,6 @@
 # A selector for each input
 
-This note is the result of the item SELECT of the [roadmap](../ROADMAP.md). It asks if the features of an input can pick the members of the portfolio.
+This note is the result of a study of the [roadmap](../ROADMAP.md). It asks if the features of an input can pick the members of the portfolio.
 
 - The module [`scripts/select-rows.ts`](../../packages/core/scripts/select-rows.ts) routes the boards and makes the comparison. The script [`scripts/select.ts`](../../packages/core/scripts/select.ts) writes the record and the tables.
 - The predictions of this note were in the repository before the record. A trial run on 5 boards gave the time of a board. It read the largest ink saved of those boards only.
@@ -83,7 +83,7 @@ The values are the mean ink saved over the test boards: 45 for `held-out`, 150 f
 
 ## The hypotheses
 
-Each cell has three values: the share of the boards where the rule names the winner, the same share for the constant choice, and the count of the boards. A board without a winner does not count.
+Each cell has the share of the boards where the rule names the winner, and the same share for the constant choice. The count of the boards follows. A board without a winner does not count.
 
 | hypothesis: the arm beats `shared` | side | threshold | held-out: rule / constant | unseen: rule / constant | holds |
 |---|---|---:|---:|---:|---|
