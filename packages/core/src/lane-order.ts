@@ -25,11 +25,13 @@ export interface PlacedRoute extends Placed {
   readonly route: Route;
 }
 
-/** The place of a run in a route: the index of its first point, and the way of the route through it. With `reversed`, `at` is an index in the reverse of the route. */
-export interface RunPlace {
-  readonly at: number;
-  readonly reversed: boolean;
-}
+/**
+ * The place of a run in a route, as one whole number (see `runPlace`). A dense board has more than 1,000,000 of these places, so a place is not an object.
+ */
+export type RunPlace = number;
+
+/** This function gives the place of a run from the index of its first point and the way of the route through it. With `reversed`, `at` is an index in the reverse of the route. */
+export const runPlace = (at: number, reversed: boolean): RunPlace => 2 * at + (reversed ? 1 : 0);
 
 /** This function gives the index where `p` holds the points of `part` in a row, from `from` on, or -1. */
 export function findRun(p: readonly Point[], part: readonly Point[], from: number): number {
@@ -76,7 +78,8 @@ export function placeKnown(run: readonly Point[], routes: readonly Route[], plac
   const placed: PlacedRoute[] = [];
   const lost: string[] = [];
   routes.forEach((r, k) => {
-    const { at, reversed } = places[k]!;
+    const at = places[k]! >> 1;
+    const reversed = places[k]! % 2 !== 0;
     const last = r.points.length - 1;
     if (tails.simple(r) && run.length > 1 && run.every((q, j) => holds(r.points[reversed ? last - at - j : at + j], q))) {
       WORK.lane += run.length;
