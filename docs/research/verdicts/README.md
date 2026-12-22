@@ -53,7 +53,17 @@ One run can read all 15 snapshots (SCREEN-MATRIX). Give `set` and `step` as JSON
 - The measure `results-lag` gives the most minors that the last read of a snapshot is behind the engine. A stamp is a read. The target is at most 1.
 - A test of CI holds the target. It reads the committed files, and it fails when `results-lag` on the version of the core is more than 1. Thus a release of a second minor waits for the stamps of the first.
 - The test also reads the benchmark record, with the rule of the Pages build: the later of the branch `bench-data` and `docs/research/bench/`. It starts no fetch. A checkout with no such branch keeps the committed snapshot, and the test tells it in its log.
+- The test reads only the committed stamps. A later stamp of the branch `verdict-data` counts only after a commit of it to this folder.
 - The field `core` of a snapshot names the core of its first run. It tells the source of the rows, and no measure reads it.
+
+## The branch `verdict-data`
+
+The branch `verdict-data` holds the stamped snapshots of the newest full read that landed. The first landing makes the branch.
+
+- `node packages/site/scripts/verdict-land.ts <stamps> <tree> <run>` prepares a landing. It refuses a read with a missing stamp, and a read that is not later than the branch.
+- The site build starts `verdict-overlay.ts` before it reads the snapshots. That script takes only the stamps from the branch. The rows always come from this folder.
+- A snapshot whose rows changed after the read keeps its committed stamp. Thus a pull request with new rows does not get the stamp of the old rows.
+- With no branch, the committed stamps stay. The freshness gate then reads their age, and it fails after 14 days.
 
 ## The rule
 

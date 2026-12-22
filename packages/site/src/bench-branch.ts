@@ -7,6 +7,11 @@ import { BENCH_BRANCH, type BranchRecord } from "./bench-land.ts";
 /** The ref of the branch in a checkout with each branch, as the checkout of CI with `fetch-depth: 0`. */
 export const BENCH_REF = `refs/remotes/origin/${BENCH_BRANCH}`;
 
+/** This function gives the record of the texts of its two files. */
+export function branchRecord(metaText: string, rowsText: string): BranchRecord {
+  return { metaText, rowsText, meta: JSON.parse(metaText) as BenchMeta, rows: JSON.parse(rowsText) as unknown };
+}
+
 /**
  * This function reads the record of a ref. It gives `undefined` when the checkout has no such ref. It starts no fetch.
  *
@@ -20,7 +25,5 @@ export function readBranchRecord(root: string, ref: string = BENCH_REF): BranchR
   } catch {
     return undefined;
   }
-  const metaText = git("show", `${ref}:bench-meta.json`);
-  const rowsText = git("show", `${ref}:bench.json`);
-  return { metaText, rowsText, meta: JSON.parse(metaText) as BenchMeta, rows: JSON.parse(rowsText) as unknown };
+  return branchRecord(git("show", `${ref}:bench-meta.json`), git("show", `${ref}:bench.json`));
 }

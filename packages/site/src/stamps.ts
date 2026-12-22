@@ -10,7 +10,7 @@ export const RESULTS_PAGE = "results.html";
 /** The workflow whose schedule reads each verdict again. Its schedule meets the age limit. */
 export const READ_WORKFLOW = ".github/workflows/read-on-release.yml";
 
-/** The age limit of the verdicts, in days. The read starts each week, so a missed week does not fail the gate. */
+/** The age limit of the verdicts, in days. A read each week does not hold it after a missed week, because the next read then ends after day 14. */
 export const VERDICT_AGE_DAYS = 14;
 
 /** The home page, which shows the table of the benchmark snapshot. */
