@@ -1552,6 +1552,7 @@ weiszfeldPlan: build/index.d.ts#weiszfeldPlan
 wholeBoard: build/index.d.ts#wholeBoard
 wholeStrategies: build/index.d.ts#wholeStrategies
 withBends: build/index.d.ts#withBends
+withFrames: build/index.d.ts#withFrames
 withLaneRoom: build/index.d.ts#withLaneRoom
 withRepair: build/index.d.ts#withRepair
 withStableOrder: build/index.d.ts#withStableOrder
@@ -8675,6 +8676,9 @@ export declare const wholeStrategies: {
 
 ### build/index.d.ts#withBends
 export declare function withBends(items: readonly Boxed[], links: readonly RoomLink[], gaps: readonly Gap[], bends: RoomBends, snap?: number): Gap[];
+
+### build/index.d.ts#withFrames
+export declare function withFrames(router: Router, options?: FrameOptions): Router;
 
 ### build/index.d.ts#withLaneRoom
 export declare function withLaneRoom<T extends SharedRun>(ways: readonly T[], obstacles: Obstacles): T[];
