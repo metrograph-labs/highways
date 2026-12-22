@@ -328,15 +328,13 @@ describe("the pin of the cells of Xplat", () => {
   });
 
   it("writes the check of the ruleset only from a run that reads the whole check", () => {
-    expect(workflow).toContain("name: ${{ ((inputs.all || 'true') == 'true' && (inputs.run || '40688908137') == '40688908137' && (inputs.fault || 'none') == 'none') && 'Xplat OK' || 'Xplat partial' }}");
+    expect(workflow).toContain("name: ${{ ((inputs.all || 'true') == 'true' && (inputs.fault || 'none') == 'none') && 'Xplat OK' || 'Xplat partial' }}");
     expect(workflow).not.toContain("name: Xplat OK");
-    expect(workflow).toContain('default: "40688908137"');
-    expect(workflow).toContain("RUN: ${{ inputs.run || '40688908137' }}");
   });
 
-  it("states the rows of each run, and a failed download ends the run with its own text", () => {
+  it("states the rows of each run, and reads its inputs from the repository only", () => {
     expect(workflow).toContain("ROWS: ${{ (inputs.all || 'true') == 'true' && '75' || '10' }}");
-    expect(workflow).toContain("::error::The job could not download the artifact xplat-graphs");
-    expect(workflow).not.toContain("Only the 3 inputs of the repository go to the matrix");
+    expect(workflow).toContain("cp packages/core/scripts/data/xplat/all/*.json.gz inputs/");
+    expect(workflow).not.toContain("gh run download");
   });
 });

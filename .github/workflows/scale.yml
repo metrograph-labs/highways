@@ -72,6 +72,7 @@ jobs:
             packages/core/scripts/scale-summary.ts
             packages/core/scripts/scale-sizes.ts
             packages/core/scripts/scale-screen.ts
+            packages/core/scripts/gates/parity.ts
             packages/core/scripts/data/scale/**
 
   routers:

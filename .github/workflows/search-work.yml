@@ -55,6 +55,7 @@ jobs:
             packages/core/src/visibility.ts
             packages/core/src/bench/measures/bundles.ts
             packages/core/scripts/search-work.ts
+            packages/core/scripts/gates/work-fit.ts
             .github/workflows/search-work.yml
 
   work:

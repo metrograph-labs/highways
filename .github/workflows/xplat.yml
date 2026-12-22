@@ -12,11 +12,8 @@ on:
   workflow_dispatch:
     inputs:
       all:
-        description: "Also route the 24 inputs of the artifact xplat-graphs of the layout-contract run below. With false, only the 3 inputs of packages/core/scripts/data/xplat."
+        description: "Route the 24 inputs of packages/core/scripts/data/xplat. With false, only the 3 inputs that are not in its folder all."
         default: "true"
-      run:
-        description: "The id of the layout-contract run with the artifact xplat-graphs."
-        default: "40688908137"
       fault:
         description: "The fault of the flip of the verdict: none, route or short. The job summary puts it on one real cell before the verdict, and the gate must go red."
         default: "none"
@@ -25,7 +22,6 @@ on:
         default: "false"
   # Each pull request starts this workflow, so the check "Xplat OK" of the ruleset is always there (CI-OK).
   # The job inputs skips the cells when the pull request does not change the core or the trace.
-  # Xplat is not a job of ci.yml: release.yml gives ci.yml only "contents: read", and the job inputs needs "actions: read".
   pull_request:
   schedule:
     - cron: "33 5 * * 2"
@@ -35,7 +31,7 @@ permissions:
 
 concurrency:
   # Each set of inputs has its own group, so the dispatches of a flip do not cancel each other.
-  group: xplat-${{ github.ref }}-${{ inputs.all }}-${{ inputs.run }}-${{ inputs.fault }}-${{ inputs.near }}
+  group: xplat-${{ github.ref }}-${{ inputs.all }}-${{ inputs.fault }}-${{ inputs.near }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
@@ -51,9 +47,6 @@ jobs:
   inputs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: read
     outputs:
       xplat: ${{ steps.diff.outputs.xplat }}
     steps:
@@ -75,20 +68,10 @@ jobs:
         if: steps.diff.outputs.xplat == 'true'
         env:
           ALL: ${{ inputs.all || 'true' }}
-          RUN: ${{ inputs.run || '40688908137' }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p inputs
           cp packages/core/scripts/data/xplat/*.json.gz inputs/
-          if [ "$ALL" = "true" ]; then
-            # The artifact of another public repository. A run with `all` true states 75 rows, so a failed download ends the run here, with its own text.
-            if gh run download "$RUN" -R mark1russell7/layout-contract -n xplat-graphs -D inputs/all; then
-              echo "The job downloaded the artifact xplat-graphs of the layout-contract run $RUN." >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "::error::The job could not download the artifact xplat-graphs of the layout-contract run $RUN, so it cannot read the 75 rows of this check."
-              exit 1
-            fi
-          fi
+          if [ "$ALL" = "true" ]; then cp packages/core/scripts/data/xplat/all/*.json.gz inputs/; fi
           echo "The inputs: $(find inputs -name '*.json*' | sed 's#.*/##; s#\.json.*##' | sort -u | wc -l) graphs." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.diff.outputs.xplat == 'true'
@@ -291,9 +274,9 @@ jobs:
 
   # The check of the ruleset (CI.md, "The check of the ruleset"). It needs each other job of this file.
   # A skipped job fails it (template #85), except the jobs of the cells on a pull request without changes to the core, and near and near-summary when no chunk differs.
-  # Only a run that reads the whole check writes that name. A dispatch with another `all`, `run` or `fault` writes `Xplat partial`, so it cannot satisfy the ruleset on any commit.
+  # Only a run that reads the whole check writes that name. A dispatch with another `all` or `fault` writes `Xplat partial`, so it cannot satisfy the ruleset on any commit.
   xplat-ok:
-    name: ${{ ((inputs.all || 'true') == 'true' && (inputs.run || '40688908137') == '40688908137' && (inputs.fault || 'none') == 'none') && 'Xplat OK' || 'Xplat partial' }}
+    name: ${{ ((inputs.all || 'true') == 'true' && (inputs.fault || 'none') == 'none') && 'Xplat OK' || 'Xplat partial' }}
     if: ${{ !cancelled() }}
     needs: [inputs, trace, summary, near, near-summary]
     runs-on: ubuntu-latest
