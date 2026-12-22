@@ -373,7 +373,22 @@ The shadows change no link, so the routes and the levels keep their bytes.
 | `screen-v3`, each fifth board | 30 | 752 | 146 | 5 934 499 | 5 925 709 |
 
 With the shadows, `levelJoinWork: JOIN_WORK` adds 0.06 % of the sight work on the largest `maze` boards and 0.02 % on the largest `walled-level` boards. On the default `maze` boards, it adds 0.2 %. A test holds the limit of 1 %.
-It changes no level of the 150 boards of `screen-v3`. These counts are deterministic. The time comes from the workflow `Join cost`, in the row of the levels alone.
+It changes no level of the 150 boards of `screen-v3`. These counts are deterministic.
+
+The time comes from [a run of the workflow `Join cost`](https://github.com/metrograph-labs/highways/actions/runs/50962496969) on 2026-12-22, with `sections-tree` and the join of the routes in both arms. A ratio above 1 is a slower route with `levelJoinWork: JOIN_WORK`. The A/A band is 0.980 to 1.021.
+
+| Boards | Time with the join of the levels, against no join of the levels |
+| --- | ---: |
+| `screen-v3` | 1.006 |
+| `maze`, default | 1.018 |
+| `maze`, default, 6 seeds that no result chose | 1.023 |
+| `maze`, twice the default | 1.008 |
+| `maze`, 4 times the default | 1.000 |
+| `maze`, largest | 0.998 |
+| `walled-level`, default | 1.031 |
+| `walled-level`, largest | 1.022 |
+
+Three groups are above the band: the two groups of `walled-level` and the unpicked `maze` boards. So the cost is small, but it is not zero, and the default of `levelJoinWork` stays 0.
 
 ## Sources
 
