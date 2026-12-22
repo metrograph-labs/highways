@@ -117,6 +117,7 @@ A port can have a `rowHeight`: the height of its row on the card, along the wall
 - A fixed port keeps its values, and a port of no edge stays free. A port of several ends takes the plug of its first end.
 - An end without a port stays free. With `newPorts: true`, it gets a new fixed port with the id `<edge id>:source` or `<edge id>:target`.
 - The output is a new graph. The function does not change the input.
+- With `plugs: true`, the output also has the field `plugs`: the node, the port, the point and the side of each port that the call fixed. So you do not read them back from the ports.
 - The routes of `corners` on the output are the routes of `corners` with the option `plug` on the input.
 - The option `ranges` tells what to do with a plug out of the range of its port. With `keep`, the plug moves into its range.
   - With `rule`, the plug stays where the rule puts it. The default is `keep`, but `rule` for `assign`.

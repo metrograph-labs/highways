@@ -240,6 +240,8 @@ type FdebOptions: build/index.d.ts#FdebOptions
 type FieldEnd: build/index.d.ts#FieldEnd
 FireflyOptions: build/index.d.ts#FireflyOptions
 FixPortsOptions: build/index.d.ts#FixPortsOptions
+FixedGraph: build/index.d.ts#FixedGraph
+FixedPlug: build/index.d.ts#FixedPlug
 FixtureKind: build/index.d.ts#FixtureKind
 FixtureSpec: build/index.d.ts#FixtureSpec
 type FlowClusterOptions: build/index.d.ts#FlowClusterOptions
@@ -2826,6 +2828,20 @@ export interface FixPortsOptions {
   readonly ways?: WayOptions;
   readonly newPorts?: boolean;
   readonly ranges?: "keep" | "rule";
+  readonly plugs?: boolean;
+}
+
+### build/index.d.ts#FixedGraph
+export interface FixedGraph extends Graph {
+  readonly plugs?: readonly FixedPlug[];
+}
+
+### build/index.d.ts#FixedPlug
+export interface FixedPlug {
+  readonly node: string;
+  readonly port: string;
+  readonly point: Point;
+  readonly side: Side;
 }
 
 ### build/index.d.ts#FixtureKind
@@ -6959,7 +6975,7 @@ export declare function firstLines(input: HighwayInput, finder: WayFinder, sourc
 export declare function fitPreferences(options?: Partial<PreferenceFit>): PreferenceModel;
 
 ### build/index.d.ts#fixPorts
-export declare function fixPorts(graph: Graph, rule: Strategy<"plugs"> | string, options?: FixPortsOptions): Graph;
+export declare function fixPorts(graph: Graph, rule: Strategy<"plugs"> | string, options?: FixPortsOptions): FixedGraph;
 
 ### build/index.d.ts#fixedPortPoint
 export declare function fixedPortPoint(node: Node, end: End): Point | undefined;

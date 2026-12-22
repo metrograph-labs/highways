@@ -100,3 +100,56 @@ describe("the plug rules of the registry (PLUG-REGISTER)", () => {
     expect(route({ plug: plugStrategies.justify, plugOptions: { plugGap: 4 } })).toEqual(route({ plugGap: 4 }));
   });
 });
+
+describe("the plugs of fixPorts", () => {
+  const board = rowCardsBoard();
+
+  it("gives the chosen plugs as data with the option plugs, equal to the fixed ports of the graph", () => {
+    const { plugs, ...graph } = fixPorts(board, "spread", { plugs: true });
+    expect(graph).toEqual(fixPorts(board, "spread"));
+    expect(fixPorts(board, "spread")).not.toHaveProperty("plugs");
+    const byId = nodeIndex(graph);
+    const read = board.nodes.flatMap((n) =>
+      (byId.get(n.id)!.ports ?? [])
+        .filter((p) => p.at !== undefined && n.ports!.find((q) => q.id === p.id)!.at === undefined)
+        .map((p) => ({ node: n.id, port: p.id, point: fixedPortPoint(byId.get(n.id)!, { node: n.id, port: p.id })!, side: p.side! })),
+    );
+    expect(plugs!.length).toBeGreaterThan(100);
+    expect(plugs).toEqual(read);
+  });
+
+  it("gives the plug of a new port, and not of a port that was fixed before", () => {
+    const graph: Graph = {
+      nodes: [
+        { id: "a", box: { x: 10, y: 20, w: 60, h: 100 }, ports: [{ id: "old", at: { x: 60, y: 10 } }, { id: "free" }, { id: "idle" }] },
+        { id: "b", box: { x: 300, y: 20, w: 60, h: 100 } },
+      ],
+      edges: [
+        { id: "e1", source: { node: "a", port: "old" }, target: { node: "b" } },
+        { id: "e2", source: { node: "a", port: "free" }, target: { node: "b" } },
+      ],
+    };
+    const y = expect.any(Number);
+    expect(fixPorts(graph, "spread", { plugs: true }).plugs).toEqual([{ node: "a", port: "free", point: { x: 70, y }, side: "east" }]);
+    expect(fixPorts(graph, "spread", { plugs: true, newPorts: true }).plugs).toEqual([
+      { node: "a", port: "free", point: { x: 70, y }, side: "east" },
+      { node: "b", port: "e1:target", point: { x: 300, y }, side: "west" },
+      { node: "b", port: "e2:target", point: { x: 300, y }, side: "west" },
+    ]);
+  });
+
+  it("gives the places after the move into the ranges", () => {
+    // The rule `facing` puts the plug at the height of the far box, which is out of the range.
+    const graph: Graph = {
+      nodes: [
+        { id: "a", box: { x: 0, y: 0, w: 60, h: 200 }, ports: [{ id: "p", side: "east", range: [0, 0.25] }] },
+        { id: "b", box: { x: 300, y: 150, w: 60, h: 40 } },
+      ],
+      edges: [{ id: "e", source: { node: "a", port: "p" }, target: { node: "b" } }],
+    };
+    const { plugs } = fixPorts(graph, "facing", { plugs: true });
+    expect(plugs).toHaveLength(1);
+    expect(plugs![0]!.point.x).toBe(60);
+    expect(plugs![0]!.point.y).toBeLessThanOrEqual(50);
+  });
+});
