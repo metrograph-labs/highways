@@ -812,6 +812,20 @@ The router `attraction` is opt-in. It is not in `STRATEGIES`, so the default out
 - A capacity term raises the cost of a link when its users are more than its width holds.
 - With 1 pass, `attraction: 0` and `capacityWeight: 0`, the routes are the routes of `shared`.
 
+### The router `image`
+
+The router `image` is opt-in, and it is not in `STRATEGIES`. It draws the routes of `shared` into a small image and reads a loss from the image. The free points of the routes then move down the gradient of the loss.
+
+- `imageLoss(boxes, lines, options, bounds)` gives the loss, its parts and its gradient by each point. Any other solver can use it as a term.
+- `density` and `boxInk` weigh the ink over the cap `cap` and the ink in the boxes (RULE-027). `clutter` weighs the ink with no common direction in a window (RULE-029).
+- With `symmetry: 4`, legs at right angles have a common direction. With the default 2, only parallel legs have it.
+- `levels` takes the mean of the loss over up to 4 zoom levels, each at half the scale of the level before it (RULE-031).
+- `imageRoutes(graph, result, options)` moves the routes of any router, and gives the loss before and after and the counts of the moved routes.
+- The runs, the trunks, the ends and the angles at the plugs stay. The repair step (RULE-046) mends a route that breaks a hard rule.
+- The output has no larger loss, no more crossings and no more breaks of a hard rule than its input.
+
+The record [`image-read`](scripts/data/image-read/record.json) has the medians on the 15 families of `screen-v3`. On these boards, no family reaches the fall of 30% of the peak ink that the idea asks for. The best family is `local-mesh` with 13%. The ink over the cap falls by 49% there and by 42% in `pipeline`, and by 28% in `sparse-long`. The router has no screen yet, so no chooser offers it. The screen module is `scripts/screens/image.ts`.
+
 ### The router `seams`
 
 The router `seams` is opt-in, and it is not in `STRATEGIES`. It is for boards with boxes that touch. The plain corner graph has no way on such a board, so each edge gets a straight line through the boxes. The router `seams` gives such an edge a way along the sides of the boxes, with a second corner graph on the real corners. Many routes can share one seam, because a seam has no room for lanes. Use `makeRoom` first when the layout can move.

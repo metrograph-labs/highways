@@ -72,7 +72,7 @@ function nearestOfBox(p: Point, b: Box): Point {
 }
 
 /** This function gives the crossings of the route `a` with itself and with the routes of `others`. It skips the route with the index `skip`. */
-function crossingsOf(a: readonly Point[], others: readonly (readonly Point[])[], skip: number): number {
+export function crossingsOf(a: readonly Point[], others: readonly (readonly Point[])[], skip: number): number {
   const [ax0, ay0, ax1, ay1] = boundsOf(a);
   let n = 0;
   for (let i = 1; i < a.length; i++) for (let k = i + 2; k < a.length; k++) if (segmentsCross(a[i - 1]!, a[i]!, a[k - 1]!, a[k]!)) n++;
