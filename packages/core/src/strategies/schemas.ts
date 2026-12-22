@@ -152,6 +152,11 @@ export const CORNERS_SCHEMA: OptionSchema<RouterPreset<CornersOptions>> = {
     default: 0,
     describe: "With a gap above 0, the free plugs of a side keep their order and at least this gap (WILD-002). 0 keeps each plug where it is.",
   },
+  turnHooks: {
+    type: "boolean",
+    default: false,
+    describe: "With `true`, a route that leaves a free plug and comes back tries the other sides of the box. It does nothing with the options `plug` and `plugGap`.",
+  },
   plug: { type: "strategy", step: "plugs", describe: "The plug rule: a strategy of the step `plugs`. Without it, the option `plugs` places the plugs." },
   plugOptions: { type: "object", describe: "The options of the strategy `plug`." },
   outside: {

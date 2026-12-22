@@ -298,6 +298,26 @@ An inner route marks `through` against the boxes of its room: the children of it
 
 The class `spike` reads the shape of a route, not a contact. The first leg goes in, and the next leg comes back by more than a right angle. `spikeEnds` reads the legs, so the test holds on both axes and at each wall. A curve of small legs reads no spike, so the row of `corners-smooth` is outside that claim. The gate fails at 1 inner route with the shape. The outer routes have the shape too, from a plug that faces away from the way. That cause is separate, so the record holds those rows with no claim.
 
+The record [`outer-hook.json`](research/outer-hook.json) gives the cause of each outer route with the shape, on 84 boards of the registry. The script is `packages/core/scripts/outer-hook.ts`.
+
+| Router | Routes | Hooks | Fixed plug | Close boxes | Shared way | Blocked |
+|---|---:|---:|---:|---:|---:|---:|
+| `corners` | 6307 | 25 | 7 | 17 | 0 | 1 |
+| `trunks` | 6307 | 23 | 5 | 16 | 1 | 1 |
+| `shared` | 6307 | 37 | 5 | 17 | 14 | 1 |
+| `sections` | 6307 | 115 | 5 | 13 | 96 | 1 |
+| `sections-tree` | 6307 | 218 | 4 | 11 | 202 | 1 |
+| `corners` with `turnHooks` | 6307 | 2 | 2 | 0 | 0 | 0 |
+
+- **Close boxes.** Two plugs face each other, with less than two margins between the walls. Each first step goes past the other plug, so the way comes back.
+- **Shared way.** The plug faces the far end, but the shared way starts on another side of the box. On `sections-tree` this cause gives 202 of the 218 hooks.
+- **Fixed plug.** The graph fixes the side, so a router cannot turn the plug. This limit stays.
+- **Blocked.** A box closes the front of the plug, so the shortest way goes back around its own box.
+
+The option `turnHooks` of `corners` puts a hooked free plug on the other sides of its box and keeps the best way. It removes each hook at a free plug. The 25 routes together get 2 % shorter.
+The option is off by default, because the routes of the default keep their bytes. The routers with shared ways do not have it, so their hooks stay a limit.
+With `smooth`, the round corners split a hook into small legs. The test of the option does not see such a hook, so `corners-smooth` keeps it.
+
 The gate `packages/core/scripts/through-check.test.ts` makes the whole record again and compares it with the file. A stale file fails, and the message gives the command that writes it.
 The gate also holds each router of `scored`, on each family of the registry. Its list of contacts with no `through` is 53 routes of class `plug-seam` on `packed-grid`, and no other class or family. No route has a name in `through` that it does not meet.
 

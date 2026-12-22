@@ -41,6 +41,7 @@ const NO_EFFECT: Readonly<Record<string, string>> = {
   "corners-smooth.joinRegions": "The regions (JOIN-COST) skip only pairs that cannot link, so the drawing stays the same.",
   "sections.levelJoinWork": "The level graphs of these boards have no part that the join can link (JOIN-COST), so its limit changes no drawing.",
   "sections-tree.levelJoinWork": "The level graphs of these boards have no part that the join can link (JOIN-COST), so its limit changes no drawing.",
+  "corners-smooth.turnHooks": "The round corners split a hook into small legs, and the option reads the angle of the first two legs.",
   "corners.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
   "corners-smooth.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
   "trunks.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
