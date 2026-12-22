@@ -1,5 +1,5 @@
 // The objective of `search` (SEARCH-OBJECTIVE): `node scripts/search-objective.ts [--set screen-v3] [--seeds 5] [--dense 60,125,250] [--variants <list>] [--fixture <file>] [--out <file>]
-// [--time-repeats <n>] [--paired <file>]`.
+// [--time-repeats <n>] [--paired <file>] [--first-seed 1] [--shard <i/n>] [--records <files>]`.
 // It runs `searchRun` with the default options and each seed on each input of the set, and on windows of the dense board.
 // For each measured plan it keeps the score, the four terms of the score and the bench measures ink, R1 and R4 of its routes.
 // Part 1: for each input, the Spearman correlation of the score delta of each move with the change of each measure, over the moves of all the seeds.
@@ -18,6 +18,8 @@
 // The workflow `Search objective` (.github/workflows/search-objective.yml) starts it. The runs go in CI, not on a local machine.
 // SEARCH-CROSS: `--variants search-cross` gives the candidate scores of `SEARCH_CROSS_VARIANTS`. Each record of a run has the work of each opt-in term.
 // The report splits B1 into the drawn ink and the length of the routes, and it gives the median ρ of each term for each variant.
+// `--first-seed 6` gives the seeds 6 to 10 with `--seeds 5`. The gate of a default reads seeds that no candidate used.
+// `--shard 2/4` runs each fourth input, from the second. `--records a.jsonl,b.jsonl` makes no run: it makes the report from the records of the shards.
 import { readFileSync, writeFileSync, writeSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
@@ -39,9 +41,13 @@ const opt = (name: string): string | undefined => {
 };
 const setId = opt("--set") ?? "screen-v3";
 const seeds = Math.max(1, Number(opt("--seeds") ?? 5));
+const firstSeed = Math.max(1, Number(opt("--first-seed") ?? 1));
 const dense = (opt("--dense") ?? "60,125,250").split(",").filter((x) => x.trim() !== "").map(Number);
 const fixture = opt("--fixture") ?? fileURLToPath(new URL("./data/scale/route-scale-fixture.json.gz", import.meta.url));
 const out = opt("--out");
+const recordFiles = (opt("--records") ?? "").split(",").filter((x) => x.trim() !== "");
+const [shard = 1, shards = 1] = (opt("--shard") ?? "1/1").split("/").map(Number);
+if (!(Number.isInteger(shard) && Number.isInteger(shards) && shard >= 1 && shard <= shards)) throw new Error("The option --shard has the form i/n, with i from 1 to n.");
 const timeRepeats = Math.max(0, Math.floor(Number(opt("--time-repeats") ?? 1)));
 const pairedOut = opt("--paired");
 // The time of a record comes from this process, with the measures of the plans in the timed run. Part 3 gives the paired times.
@@ -246,13 +252,13 @@ if (dense.length > 0) {
 
 const byVariant = new Map<string, InputRecord[]>(VARIANTS.map((v) => [v.name, []]));
 const lines: string[] = [];
-for (const { id, family, graph } of inputs) {
-  if (graph.edges.length === 0) continue;
+const withEdges = inputs.filter((i) => i.graph.edges.length > 0);
+for (const { id, family, graph } of recordFiles.length > 0 ? [] : withEdges.filter((_, i) => i % shards === shard - 1)) {
   const first = follow(graph, { highways: [] }).routes;
   const firstLength = lengthOf(first);
   for (const v of VARIANTS) {
     const runs: InputRecord["runs"] = [];
-    for (let seed = 1; seed <= seeds; seed++) {
+    for (let seed = firstSeed; seed < firstSeed + seeds; seed++) {
       const points: Point[] = [];
       const o = { ...v.options, seed };
       const t0 = performance.now();
@@ -269,7 +275,24 @@ for (const { id, family, graph } of inputs) {
     lines.push(JSON.stringify(record));
   }
 }
+// The records of the shards. Each variant needs a record on each input, so a missing shard fails here and gives no report.
+for (const file of recordFiles)
+  for (const line of readFileSync(file, "utf8").split("\n").filter(Boolean)) {
+    const record = JSON.parse(line) as InputRecord;
+    byVariant.get(record.variant)?.push(record);
+    lines.push(line);
+  }
+if (recordFiles.length > 0) {
+  const order = new Map(withEdges.map((i, k) => [i.id, k] as const));
+  for (const [name, list] of byVariant) {
+    list.sort((a, b) => (order.get(a.id) ?? -1) - (order.get(b.id) ?? -1));
+    const same = list.length === withEdges.length && list.every((r, i) => r.id === withEdges[i]!.id && r.runs.length === seeds && r.runs[0]!.seed === firstSeed);
+    if (!same) throw new Error(`The records of the variant "${name}" are not one record for each of the ${withEdges.length} inputs, with ${seeds} seeds from ${firstSeed}.`);
+  }
+}
 if (out) writeFileSync(out, lines.join("\n") + "\n");
+// One shard has no report, because the report reads all the inputs.
+if (shards > 1) process.exit(0);
 
 const f = (x: number, d = 3): string => (Number.isFinite(x) ? x.toFixed(d) : "-");
 const pct = (x: number): string => `${Math.round(100 * x)}%`;
@@ -323,7 +346,7 @@ function compare(label: string, m: MeasureKey, pairs: readonly (readonly [readon
 const base = byVariant.get("default")!;
 const report: string[] = [];
 report.push(`## SEARCH-OBJECTIVE on \`${setId}\` and the dense windows ${dense.join(", ") || "(none)"}`, "");
-report.push(`${base.length} inputs, ${seeds} seeds, ${VARIANTS.length} variants of the score. A positive correlation means that a higher score gives a better measure.`, "");
+report.push(`${base.length} inputs, ${seeds} seeds from ${firstSeed}, ${VARIANTS.length} variants of the score. A positive correlation means that a higher score gives a better measure.`, "");
 report.push("### The variants", "", "| Variant | Options |", "|---|---|");
 for (const v of VARIANTS) {
   const own = Object.entries(v.options).filter(([k, x]) => (SEARCH_DEFAULTS as unknown as Record<string, unknown>)[k] !== x);
@@ -405,7 +428,7 @@ for (const v of VARIANTS) {
 // Part 3: the variants on each input, with the A/A arm of the default (MEASURE-ISOLATE). Each variant, each input and each round gets its own fresh process.
 if (timeRepeats > 0 && VARIANTS.length > 1) {
   // Each child gets the options of this run, so it makes the same graph and the same variant. The A/A arm copies the command of the default.
-  const timed = inputs.filter((i) => i.graph.edges.length > 0).map((i) => ({ id: i.id, group: i.family }));
+  const timed = withEdges.map((i) => ({ id: i.id, group: i.family }));
   const script = fileURLToPath(import.meta.url);
   const arms = VARIANTS.map((v) => ({ id: v.name, command: [process.execPath, ...process.execArgv, script, ...process.argv.slice(2), "--time-child", v.name] }));
   const paired = await measureIsolated({ arms, inputs: timed, repeats: timeRepeats, warmup: 1, mode: "fresh" });
