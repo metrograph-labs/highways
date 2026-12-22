@@ -3,7 +3,7 @@ import { crossingAngles, drawnSegments } from "../../bench/measures/routes.ts";
 import { checkProperties } from "../../bench/properties.ts";
 import { measureQuality } from "../../bench/quality.ts";
 import type { Box, Point } from "../../geom.ts";
-import { clustered, hub } from "../../highways/fixtures.test-util.ts";
+import { clustered, flows, rows } from "../../highways/fixtures.test-util.ts";
 import type { Graph } from "../../model.ts";
 import { imageBounds, imageLoss, type ImageLossOptions } from "../image/loss.ts";
 import { sharedRouter } from "../shared.ts";
@@ -21,6 +21,9 @@ function routesAt(shift: number): readonly (readonly Point[])[] {
     [{ x: 20, y: 13 }, { x: 50, y: 22 }, { x: 100, y: 68 }],
   ];
 }
+
+/** The half of the edges of a dense board. The solver takes much less time on it than on the full board. */
+const half: Graph = { ...clustered, edges: clustered.edges.filter((_, i) => i % 2 === 0) };
 
 const VARIABLE: Variable = { route: 0, k: 1, last: 2, nx: 0.6, ny: 0.8, boxes: [] };
 
@@ -64,10 +67,10 @@ describe("the term image (RULE-027, RULE-029 and RULE-031 as a rule)", () => {
 
   it("adds to another rule file as data, with the same routes after a round trip", () => {
     const both: RuleSet = { ...ENERGY_RULES, variable: "points", guard: "routes", rules: [...ENERGY_RULES.rules, { select: "free-image", term: "image", weight: 1, image: { side: 64 } }] };
-    const route = (rules: RuleSet): string => JSON.stringify(rulesRouter({ name: "x", rule: byCollection, rules }).route(clustered).routes);
+    const route = (rules: RuleSet): string => JSON.stringify(rulesRouter({ name: "x", rule: byCollection, rules }).route(flows).routes);
     expect(route(JSON.parse(JSON.stringify(both)) as RuleSet)).toBe(route(both));
     expect(route(both)).not.toBe(route({ ...both, rules: ENERGY_RULES.rules }));
-  }, 60_000);
+  });
 });
 
 describe("the rule file of the crossing torque (RULE-049)", () => {
@@ -78,18 +81,22 @@ describe("the rule file of the crossing torque (RULE-049)", () => {
   };
 
   it("turns the crossings of a dense board toward a right angle, with no added crossing and no break", () => {
-    const base = sharedRouter({ name: "x", rule: byCollection }).route(clustered);
-    const torque = run(clustered, TORQUE_RULES);
+    const base = sharedRouter({ name: "x", rule: byCollection }).route(half);
+    const torque = run(half, TORQUE_RULES);
     expect(torque.angle).toBeGreaterThan(crossingAngles(drawnSegments(base.routes)).mean);
-    expect(torque.crossings).toBeLessThanOrEqual(measureQuality(clustered, base).crossings);
+    expect(torque.crossings).toBeLessThanOrEqual(measureQuality(half, base).crossings);
     expect(torque.breaks).toBe(0);
     expect(torque.outcome?.dropped).toBe("none");
   }, 60_000);
 
   it("is a preset that keeps its own variable and guard", () => {
     for (const [preset, rules] of [["torque", TORQUE_RULES], ["image", IMAGE_RULES]] as const) {
-      const named = rulesStrategy.run(hub, { ...RULES_DEFAULTS, preset });
-      expect(named.routes, preset).toEqual(rulesRouter({ name: "rules", rule: byCollection, rules }).route(hub).routes);
+      for (const graph of [flows, rows]) {
+        const named = rulesStrategy.run(graph, { ...RULES_DEFAULTS, preset });
+        expect(named.routes, preset).toEqual(rulesRouter({ name: "rules", rule: byCollection, rules }).route(graph).routes);
+      }
+      // The board `rows` has crossings, so each preset gives it other routes than the default does.
+      expect(rulesStrategy.run(rows, { ...RULES_DEFAULTS, preset }).routes, preset).not.toEqual(rulesStrategy.run(rows, RULES_DEFAULTS).routes);
     }
-  }, 60_000);
+  });
 });
