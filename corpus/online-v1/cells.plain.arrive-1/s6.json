@@ -1,0 +1,38 @@
+{
+  "base": "online-v1/cells.plain.arrive-0/s6",
+  "boxes": [
+    {"h": 32, "id": "b53", "w": 72, "x": 584, "y": 709},
+    {"h": 40, "id": "b39", "w": 64, "x": 699, "y": 81},
+    {"h": 40, "id": "b54", "w": 68, "x": 980, "y": 434},
+    {"h": 44, "id": "b10", "w": 40, "x": 332, "y": 294},
+    {"h": 40, "id": "b28", "w": 64, "x": 1084, "y": 69},
+    {"h": 36, "id": "b48", "w": 52, "x": 1274, "y": 80},
+    {"h": 40, "id": "b22", "w": 40, "x": 1185, "y": 433},
+    {"h": 36, "id": "b46", "w": 60, "x": 21, "y": 656},
+    {"h": 28, "id": "b9", "w": 56, "x": 705, "y": 654},
+    {"h": 44, "id": "b55", "w": 56, "x": 31, "y": 5},
+    {"h": 28, "id": "b41", "w": 44, "x": 703, "y": 132},
+    {"h": 32, "id": "b15", "w": 44, "x": 1005, "y": 721},
+    {"h": 44, "id": "b16", "w": 72, "x": 100, "y": 646},
+    {"h": 36, "id": "b32", "w": 56, "x": 780, "y": 650},
+    {"h": 36, "id": "b3", "w": 56, "x": 217, "y": 434},
+    {"h": 28, "id": "b52", "w": 68, "x": 295, "y": 669}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeAspect", "count": "10", "edgeDensity": "medium", "edgeShape": "clustered", "groups": "none", "itemShape": "rect", "mode": "online", "obstacles": "none", "ports": "free", "sizes": "uniform"},
+  "change": "add",
+  "edges": [
+    {"data": {"collection": "items"}, "id": "e30", "source": "b54", "target": "b48"},
+    {"data": {"collection": "users"}, "id": "e71", "source": "b46", "target": "b16"},
+    {"data": {"collection": "events"}, "id": "e35", "source": "b48", "target": "b32"},
+    {"data": {"collection": "users"}, "id": "e63", "source": "b3", "target": "b10"}
+  ],
+  "family": "cells.plain.arrive-1",
+  "generator": {"name": "arrival", "params": {"base": {"name": "family.cells", "params": {}, "version": 1}, "eighths": 2}, "seed": 6101, "version": 1},
+  "hash": "b9aecf2f5d213be3",
+  "id": "online-v1/cells.plain.arrive-1/s6",
+  "schema": "layout-input/1",
+  "seed": 6,
+  "set": "online-v1",
+  "source": "made-up",
+  "step": 1
+}

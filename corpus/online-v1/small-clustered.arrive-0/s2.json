@@ -1,0 +1,35 @@
+{
+  "boxes": [
+    {"h": 25, "id": "n89", "w": 34, "x": 682, "y": 593},
+    {"h": 21, "id": "n40", "w": 41, "x": 651, "y": 475},
+    {"h": 27, "id": "n33", "w": 45, "x": 744, "y": 452},
+    {"h": 18, "id": "n61", "w": 30, "x": 684, "y": -37},
+    {"h": 24, "id": "n4", "w": 39, "x": 740, "y": 582},
+    {"h": 18, "id": "n96", "ports": [{"id": "out", "side": "top", "x": 15, "y": 0}], "w": 58, "x": 1157, "y": 823},
+    {"h": 19, "id": "n29", "w": 57, "x": 376, "y": 220},
+    {"h": 24, "id": "n75", "w": 50, "x": 794, "y": 869},
+    {"h": 23, "id": "n9", "w": 52, "x": 468, "y": 788},
+    {"h": 20, "id": "n32", "w": 38, "x": 537, "y": 863},
+    {"h": 25, "id": "n12", "ports": [{"id": "out", "side": "bottom", "x": 26, "y": 25}], "w": 43, "x": 213, "y": 735},
+    {"h": 26, "id": "n51", "ports": [{"id": "out", "side": "left", "x": 0, "y": 11}], "w": 34, "x": 382, "y": 473},
+    {"h": 23, "id": "n10", "w": 31, "x": 575, "y": 149}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeAspect", "count": "10", "edgeDensity": "medium", "edgeShape": "clustered", "groups": "none", "mode": "online", "obstacles": "none", "ports": "fixed"},
+  "edges": [
+    {"data": {"collection": "modes"}, "id": "e133", "source": "n4", "target": "n89"},
+    {"data": {"collection": "users"}, "id": "e135", "source": "n40", "target": "n4"},
+    {"data": {"collection": "users"}, "id": "e39", "source": "n96", "sourcePort": "out", "target": "n75"},
+    {"data": {"collection": "modes"}, "id": "e86", "source": "n12", "sourcePort": "out", "target": "n9"},
+    {"data": {"collection": "modes"}, "id": "e191", "source": "n51", "sourcePort": "out", "target": "n89"},
+    {"data": {"collection": "teams"}, "id": "e100", "source": "n9", "target": "n10"},
+    {"data": {"collection": "scores"}, "id": "e177", "source": "n10", "target": "n61"}
+  ],
+  "family": "small-clustered.arrive-0",
+  "generator": {"name": "arrival", "params": {"base": {"name": "fixture", "params": {"edgesPerNode": 2, "fixedPorts": 0.2, "kind": "clustered", "nodes": 100}, "version": 1}, "eighths": 1}, "seed": 2020, "version": 1},
+  "hash": "6879a07e61b5c9bf",
+  "id": "online-v1/small-clustered.arrive-0/s2",
+  "schema": "layout-input/1",
+  "seed": 2,
+  "set": "online-v1",
+  "source": "made-up"
+}

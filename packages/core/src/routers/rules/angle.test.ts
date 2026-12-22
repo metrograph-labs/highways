@@ -31,7 +31,9 @@ describe("the term angle (RULE-019)", () => {
       random: () => 0,
       all: [],
       pointOf: (route, k) => routes[route]![k]!,
+      countOf: (route) => routes[route]!.length,
       nearOf: (route): readonly LegRef[] => (route === 0 ? [{ route: 1, k: 0 }] : []),
+      imageOf: () => [],
     };
     const a = routes[0]![2]!;
     const b = routes[0]![3]!;
@@ -41,6 +43,25 @@ describe("the term angle (RULE-019)", () => {
     const numeric = (energyOf(shift + h) - energyOf(shift - h)) / (2 * h);
     expect(term!(view, context, 0)).toBeCloseTo(numeric, 6);
     expect(numeric).not.toBe(0);
+  });
+
+  it("turns the next points of its window too, and each one takes half the part of the point before it (RULE-049)", () => {
+    // Route 1 crosses the leg 0 of route 0. The variable is the point 2, so that leg is one leg away.
+    const routes: readonly (readonly Point[])[] = [
+      [{ x: 0, y: 0 }, { x: 10, y: 30 }, { x: 40, y: 32 }, { x: 60, y: 32 }],
+      [{ x: -20, y: 10 }, { x: 40, y: 20 }],
+    ];
+    const at = (k: number, window: number): number => {
+      const context: TermContext = { clearance: 8, samples: 0, random: () => 0, all: [], pointOf: (r, i) => routes[r]![i]!, countOf: (r) => routes[r]!.length, nearOf: (): readonly LegRef[] => [{ route: 1, k: 0 }], imageOf: () => [] };
+      const a = routes[0]![k]!;
+      const [term] = compileRules({ rules: [{ select: "free-crossings", term: "angle", weight: 1, window }] });
+      return term!({ variable: { route: 0, k, last: k, nx: 1, ny: 0, boxes: [] }, shift: 0, a, b: a, mid: a, samples: [] }, context, 0);
+    };
+    expect(at(1, 1)).not.toBe(0);
+    expect(at(2, 1)).toBe(0);
+    expect(at(2, 2)).toBeCloseTo(at(1, 1) / 2, 12);
+    expect(at(2, 6)).toBe(at(2, 2));
+    expect(checkRules({ rules: [{ select: "free-crossings", term: "angle", weight: 1, window: 7 }, { select: "free", term: "hold", weight: 1, window: 2 }] })).toHaveLength(2);
   });
 
   it("reads the crossings only of the two legs next to a free leg", () => {

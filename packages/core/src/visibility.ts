@@ -269,6 +269,20 @@ export interface CornerGraphOptions {
  */
 export const JOIN_WORK: number = 3 * 2048 * 2048;
 
+/** This function gives the root of an element of a forest, and shortens the path to it. */
+function rootOf(forest: Int32Array, i: number): number {
+  while (forest[i] !== i) i = forest[i] = forest[forest[i]!]!;
+  return i;
+}
+
+/** This function joins the trees of two elements. The lower root stays a root. */
+function unite(forest: Int32Array, i: number, j: number): void {
+  const a = rootOf(forest, i);
+  const b = rootOf(forest, j);
+  if (a < b) forest[b] = a;
+  else forest[a] = b;
+}
+
 /**
  * A sparse visibility graph. Its vertices are the corners of the boxes, made larger by `margin`.
  * Each corner links to its `k` nearest corners that it can see. A lattice of free points links the groups of nodes.
@@ -386,14 +400,18 @@ export class CornerGraph {
     }
     this.#cells = this.#denseCells();
     const links: Set<number>[] = this.points.map(() => new Set<number>());
+    // The parts of the graph for the join: a forest in which the root of a part is its lowest corner.
+    const joinWork = options.joinWork ?? JOIN_WORK;
+    const parts = joinWork > 0 ? new Int32Array(this.points.length).map((_, i) => i) : undefined;
     for (let i = 0; i < this.points.length; i++) {
       // The k nearest corners of a corner in a long corridor are often all on one side. The cones add a link along the corridor.
       for (const j of this.#nearestVisible(this.points[i]!, this.#k, i, this.#pad, options.cones ?? false)) {
         links[i]!.add(j);
         links[j]!.add(i);
+        if (parts !== undefined) unite(parts, i, j);
       }
     }
-    this.#joinParts(links, options.joinWork ?? JOIN_WORK, options.joinRegions === false ? undefined : nodes);
+    if (parts !== undefined) this.#joinParts(links, parts, joinWork, options.joinRegions === false ? undefined : nodes);
     const count = this.points.length;
     this.#start = new Int32Array(count + 1);
     links.forEach((s, i) => {
@@ -422,34 +440,27 @@ export class CornerGraph {
    * This method links the parts of the graph that can see each other (CORNER-REACH). The largest part gets no links of its own.
    * The other parts go from large to small. Each of their corners links to the nearest corner in another part that it can see.
    * The order comes only from the indices of the corners and the sizes of the parts, and an equal distance goes to the lower index.
-   * A graph with one part does not change. When the work reaches its limit, the method stops and sets `joinStopped`.
+   * The forest `parts` has the parts. The constructor makes it with the links, so a graph with one part costs no walk of the links, and it does not change. When the work reaches its limit, the method stops and sets `joinStopped`.
    * With `nodes`, a corner looks only at the corners of its free region (JOIN-COST). The other corners cannot be in its sight, so the links stay the same.
    * Then each box that stops a sight test also gives a shadow (JOIN-SHADOW). A corner in a shadow has no sight, so it gets no test.
    * The number of sight tests of a corner is thus at most the number of boxes that it can see, plus 1.
    */
-  #joinParts(links: Set<number>[], work: number, nodes: readonly Node[] | undefined): void {
-    if (work <= 0) return;
+  #joinParts(links: Set<number>[], parts: Int32Array, work: number, nodes: readonly Node[] | undefined): void {
     const count = this.points.length;
-    const part = new Int32Array(count).fill(-1);
+    let split = false;
+    for (let i = 1; i < count && !split; i++) split = rootOf(parts, i) !== 0;
+    if (!split) return;
+    // The number of the part of each corner. A root is the lowest corner of its part, so it comes before the other corners.
+    const part = new Int32Array(count);
     const members: number[][] = [];
     for (let i = 0; i < count; i++) {
-      if (part[i] !== -1) continue;
-      const m = members.length;
-      const list: number[] = [];
-      const stack = [i];
-      part[i] = m;
-      while (stack.length > 0) {
-        const a = stack.pop()!;
-        list.push(a);
-        for (const b of links[a]!) {
-          if (part[b] !== -1) continue;
-          part[b] = m;
-          stack.push(b);
-        }
+      const root = rootOf(parts, i);
+      if (root === i) part[i] = members.push([i]) - 1;
+      else {
+        part[i] = part[root]!;
+        members[part[i]!]!.push(i);
       }
-      members.push(list.sort((a, b) => a - b));
     }
-    if (members.length < 2) return;
     const order = members.map((_, m) => m).sort((a, b) => members[b]!.length - members[a]!.length || a - b);
     const largest = order.shift()!;
     const poolOf = this.#joinPools(part, Math.min(work, count * (count - members[largest]!.length)), nodes);

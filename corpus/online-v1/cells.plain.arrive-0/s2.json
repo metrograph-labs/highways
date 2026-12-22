@@ -1,0 +1,28 @@
+{
+  "boxes": [
+    {"h": 32, "id": "b62", "w": 40, "x": 131, "y": 135},
+    {"h": 24, "id": "b21", "w": 40, "x": 705, "y": 6},
+    {"h": 24, "id": "b45", "w": 68, "x": 966, "y": 36},
+    {"h": 28, "id": "b50", "w": 56, "x": 1162, "y": 74},
+    {"h": 44, "id": "b61", "w": 64, "x": 487, "y": 142},
+    {"h": 40, "id": "b43", "w": 60, "x": 222, "y": 303},
+    {"h": 44, "id": "b35", "w": 40, "x": 17, "y": 12},
+    {"h": 32, "id": "b27", "w": 40, "x": 46, "y": 86}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeAspect", "count": "10", "edgeDensity": "medium", "edgeShape": "clustered", "groups": "none", "itemShape": "rect", "mode": "online", "obstacles": "none", "ports": "free", "sizes": "uniform"},
+  "edges": [
+    {"data": {"collection": "events"}, "id": "e64", "source": "b50", "target": "b45"},
+    {"data": {"collection": "orders"}, "id": "e39", "source": "b61", "target": "b21"},
+    {"data": {"collection": "items"}, "id": "e63", "source": "b43", "target": "b62"},
+    {"data": {"collection": "items"}, "id": "e43", "source": "b62", "target": "b35"},
+    {"data": {"collection": "items"}, "id": "e11", "source": "b27", "target": "b62"}
+  ],
+  "family": "cells.plain.arrive-0",
+  "generator": {"name": "arrival", "params": {"base": {"name": "family.cells", "params": {}, "version": 1}, "eighths": 1}, "seed": 2065, "version": 1},
+  "hash": "0e4b9bdacdedba8d",
+  "id": "online-v1/cells.plain.arrive-0/s2",
+  "schema": "layout-input/1",
+  "seed": 2,
+  "set": "online-v1",
+  "source": "made-up"
+}

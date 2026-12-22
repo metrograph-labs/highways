@@ -3,8 +3,9 @@ import { center, type Point } from "../../geom.ts";
 import type { Graph } from "../../model.ts";
 import type { Section } from "../../sections.ts";
 import { MinHeap } from "../../visibility.ts";
+import { levelCounts, treeOfMerges } from "../linkage.ts";
 import { mergedSections } from "../merge.ts";
-import { Joins, neighbourPairs, squared } from "../neighbours.ts";
+import { neighbourPairs, squared } from "../neighbours.ts";
 
 /** The distance of two groups of the rule `agglomerative`. */
 export type GroupLinkage = "ward" | "average" | "single" | "complete";
@@ -32,13 +33,6 @@ export interface AgglomerativeOptions {
 
 /** The default values of `AgglomerativeOptions`. */
 export const AGGLOMERATIVE_DEFAULTS: Readonly<Required<AgglomerativeOptions>> = Object.freeze({ linkage: "ward", alpha: 0, neighbours: 0, ratio: 4 });
-
-/** This function gives the numbers of groups of the levels, from the most to the fewest: `n / r`, `n / r^2` and so on. The last number is 2 or more. */
-function levelCounts(n: number, ratio: number): number[] {
-  const out: number[] = [];
-  for (let k = n / ratio; Math.round(k) >= 2; k /= ratio) if (Math.round(k) < (out[out.length - 1] ?? n)) out.push(Math.round(k));
-  return out;
-}
 
 /**
  * This function gives the merges of the nodes in their order. Each merge is a pair of nodes: a node of each group.
@@ -198,13 +192,5 @@ export function agglomerativeGroups(graph: Graph, options: AgglomerativeOptions 
     const b = index.get(e.target.node);
     if (a !== undefined && b !== undefined && a !== b) edges.push([a, b]);
   }
-  const joins = new Joins(nodes.length);
-  const levels: Int32Array[] = [];
-  let groups = nodes.length;
-  for (const [a, b] of merges(nodes.map((v) => center(v.box)), edges, o)) {
-    joins.join(a, b);
-    groups--;
-    if (groups === counts[levels.length]) levels.push(Int32Array.from(nodes, (_, i) => joins.root(i)));
-  }
-  return mergedSections(nodes, levels.reverse());
+  return treeOfMerges(nodes, merges(nodes.map((v) => center(v.box)), edges, o), counts);
 }

@@ -3,6 +3,7 @@ import { loadIdeas, type Idea } from "../../../scripts/ideas.ts";
 import { builders, strategyIdeas } from "../../../scripts/strategy-ideas.ts";
 import { STEPS, STRATEGIES, listStrategies } from "../../strategies/index.ts";
 import { spearman } from "@mark1russell7/rigor-statistics";
+import { UNSCREENED_STRATEGIES } from "../../strategies/opt-in.ts";
 import { type QueueRow, bootstrap, buildQueue, committedQueue, ENABLERS, gainOf, loadSnapshots, loadTaken, measuredGain, OPEN_STAGES, openIdeas, openTargets, queueText, readQueue, refillText, unblocked, type QueueSnapshot, WEEK_SLOTS } from "../../../scripts/queue.ts";
 
 const ideas = loadIdeas();
@@ -96,7 +97,7 @@ describe("the idea queue (IDEA-QUEUE)", () => {
   /**
    * The built ideas whose strategies wait for their first screen in CI. A row leaves this list when a verdict snapshot has its strategy, and the test fails until it leaves.
    */
-  const WAIT_FOR_SCREEN: readonly string[] = ["EDA-032", "NAT-010", "NAT-034", "NAT-037", "RULE-017", "RULE-051", "WILD-003", "WILD-033", "WILD-035", "WILD-054"];
+  const WAIT_FOR_SCREEN: readonly string[] = ["EDA-010", "EDA-032", "NAT-010", "NAT-034", "NAT-037", "RULE-017", "RULE-051", "WILD-003", "WILD-025", "WILD-033", "WILD-035", "WILD-054"];
 
   it("lists only built ideas with no verdict row as waiting for a screen", () => {
     for (const id of WAIT_FOR_SCREEN) {
@@ -132,6 +133,12 @@ describe("the idea queue (IDEA-QUEUE)", () => {
       expect(r.status, r.id).toBe("built");
       expect(r.strategy, r.id).toBe(built.get(r.canonical));
     }
+  });
+
+  it("never ranks an idea that an unscreened strategy builds", () => {
+    const built = builders(strategyIdeas(UNSCREENED_STRATEGIES));
+    expect(built.get("NAT-006")).toBe("desire");
+    expect(queue.rows.filter((r) => built.has(r.canonical) && r.status !== "built").map((r) => r.id)).toEqual([]);
   });
 
   it("maps only registered strategies to ideas that exist", () => {
