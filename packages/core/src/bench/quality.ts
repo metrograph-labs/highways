@@ -426,7 +426,9 @@ function crossedRuns(m: { readonly points: readonly Point[] }, n: { readonly poi
 
 /** The change between two results of the same graph: the Fréchet distance between the two routes of each edge. */
 export interface Stability {
+  /** The mean distance over the edges, in units of the board. */
   readonly mean: number;
+  /** The largest distance over the edges, in units of the board. */
   readonly max: number;
   /** The share of the routes that moved more than 1 unit. */
   readonly moved: number;

@@ -54,7 +54,9 @@ export interface RepairCounts {
 
 /** The result of `repairResult`: the repaired result and the counts. */
 export interface RepairReport {
+  /** The result with its faulty routes repaired. */
   readonly result: Result;
+  /** The counts of the repairs. */
   readonly counts: RepairCounts;
 }
 

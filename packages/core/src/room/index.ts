@@ -8,14 +8,19 @@ export { longStubs, type LongStubOptions } from "./stubs.ts";
 
 /** An item with a box: a node of a graph, an item of a level or a box of a host layout. */
 export interface Boxed {
+  /** The id of the item. */
   readonly id: string;
+  /** The box of the item. */
   readonly box: Box;
 }
 
 /** A link between two boxes. For a bundled link, `count` is the number of its edges. The default count is 1. */
 export interface RoomLink {
+  /** The id of the box where the link starts. */
   readonly source: string;
+  /** The id of the box where the link stops. */
   readonly target: string;
+  /** The number of edges of the link. */
   readonly count?: number;
 }
 
@@ -24,6 +29,7 @@ export interface RoomLink {
  * On the axis `x`, the gap is a vertical channel between two columns. On the axis `y`, it is a horizontal channel between two rows.
  */
 export interface Gap {
+  /** The axis that the gap opens along. */
   readonly axis: "x" | "y";
   /** The place of the gap in the order of the gaps on its axis, from 0. */
   readonly index: number;
@@ -84,7 +90,9 @@ export interface RoomOptions {
 
 /** The demand of a board and the board with its gaps open. */
 export interface Room<T extends Boxed> {
+  /** The gaps of the board with their demands. */
   readonly gaps: readonly Gap[];
+  /** The items with their boxes on the open board. */
   readonly items: T[];
 }
 

@@ -192,6 +192,7 @@ export interface DetourSpread {
   readonly median: number;
   /** The `0.95` quantile of `δ(e)`: the tail of bad routes. */
   readonly q95: number;
+  /** The mean of `δ(e)`. */
   readonly mean: number;
 }
 

@@ -12,7 +12,9 @@ export interface MeasureInfo {
   readonly id: string;
   /** The name in a record: lowercase, with a dot after the stage, for example `route.detour.median`. */
   readonly name: string;
+  /** The unit of the value. */
   readonly unit: string;
+  /** The better direction of the value. */
   readonly better: "lower" | "higher";
   /**
    * This value is `true` when the positions of the boxes alone can move the value, with the same router.
@@ -44,9 +46,11 @@ export interface MeasureInfo {
 
 /** One rule of `MIN_EFFECTS`: the units, the minimum effect of a measure with one of these units, and the reason. */
 export interface MinEffectRule {
+  /** The units that the rule applies to. */
   readonly units: readonly string[];
   /** The minimum effect. The value `undefined` gives the threshold `RECORD_EPS`. */
   readonly minEffect: MinEffect | undefined;
+  /** The reason for the minimum effect. */
   readonly reason: string;
 }
 
@@ -88,10 +92,13 @@ const MIN_EFFECT_BY_UNIT: ReadonlyMap<string, MinEffectRule> = new Map(MIN_EFFEC
 export interface RangeRule {
   /** The units of the rule. A rule with `keys` applies to those rows only, and it comes before the rule of their unit. */
   readonly units?: readonly string[];
+  /** The keys of the measures that the rule applies to. */
   readonly keys?: readonly string[];
+  /** The smallest value. */
   readonly min: number;
   /** The largest value. `Infinity` tells that the measure has no upper limit. */
   readonly max: number;
+  /** The reason for the range. */
   readonly reason: string;
 }
 

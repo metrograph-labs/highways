@@ -1,5 +1,6 @@
 /** One axis of a Pareto front: the key of a measure and the direction that is better. */
 export interface Objective {
+  /** The key of the measure. */
   readonly key: string;
   /** `min`: lower is better. `max`: higher is better. */
   readonly better: "min" | "max";

@@ -4,6 +4,7 @@ import type { SplitRecord } from "./gates/split-hysteresis/policy.ts";
 
 /** The input of a highway strategy: the boxes and the edges, and optionally the first routes of a router. */
 export interface HighwayInput {
+  /** The boxes and the edges. */
   readonly graph: Graph;
   /**
    * These routes are the first routes, from a router. A strategy that reads first routes makes them itself when this value is absent.
@@ -41,6 +42,7 @@ export interface SplitState {
  * When `on` is larger than `off`, the edge goes along the spine from its last point to its first point.
  */
 export interface HighwayMember {
+  /** The id of the edge. */
   readonly edge: string;
   /** The place of the merge point on the spine. */
   readonly on: number;
@@ -59,6 +61,7 @@ export interface HighwayMember {
 
 /** A highway: a shared way that a bundle of edges follows, from their merge points to their split points. */
 export interface Highway {
+  /** The id of the highway. */
   readonly id: string;
   /** The key of the highway, for example the key of the grouping rule or the index of a cluster. */
   readonly key: string;
@@ -98,6 +101,7 @@ export type LaneRule =
  * A plan without `laneRule` gives each run the bundle order, or the order of the option `laneOrder` of `follow`.
  */
 export interface HighwayPlan {
+  /** The highways of the plan. */
   readonly highways: readonly Highway[];
   /** The lane rule of the shared runs. Most strategies give no rule. */
   readonly laneRule?: LaneRule;

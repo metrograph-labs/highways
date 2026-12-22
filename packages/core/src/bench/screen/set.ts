@@ -9,6 +9,7 @@ import { MOVES_V1 } from "./moves-set.ts";
 
 /** A family of boards of a screen set. The member `k` of the family has the seed `k`. */
 export interface ScreenFamily {
+  /** The name of the family. */
   readonly name: string;
   /** The known hard case that the family shows, in a few words. */
   readonly shows: string;
@@ -37,6 +38,7 @@ export const familyCell = (input: { readonly family: string; readonly cell?: Lay
 
 /** The claims of a manifest. `declared` gives the count of the inputs of each family (`docs/CORPUS-CHECKS.md` of `layout-contract`). */
 export interface CorpusClaims {
+  /** The count of the inputs of each family. */
   readonly declared: DeclaredClaim;
 }
 
@@ -44,6 +46,7 @@ export interface CorpusClaims {
 export interface ScreenSet {
   /** The id of the set, for example `screen-v1`. The records name it in `set` and `corpus`. */
   readonly id: string;
+  /** The families of boards of the set. */
   readonly families: readonly ScreenFamily[];
   /** The claims of the manifest of the set. A set without claims has no field `claims` in its manifest. */
   readonly claims?: CorpusClaims;
@@ -399,18 +402,27 @@ export function screenInputs(set: ScreenSet = SCREEN_V1): LayoutInput[] {
 
 /** A spec of a manifest: one generator with its version and parameters, and the seeds that the corpus uses. */
 export interface CorpusSpec {
+  /** The name of the generator. */
   readonly generator: string;
+  /** The version of the generator. */
   readonly version: number;
+  /** The parameters of the generator. */
   readonly params: Readonly<Record<string, unknown>>;
+  /** The seeds that the corpus uses. */
   readonly seeds: readonly number[];
 }
 
 /** The manifest `corpus.json` of a corpus, of the form `layout-corpus/1`. */
 export interface LayoutCorpus {
+  /** The name of the format of the manifest. */
   readonly schema: "layout-corpus/1";
+  /** The id of the corpus. */
   readonly corpus: string;
+  /** The specs that make the inputs. */
   readonly specs: readonly CorpusSpec[];
+  /** The id, the hash and the cell of each input. */
   readonly inputs: readonly { readonly id: string; readonly hash: string; readonly cell: LayoutCell }[];
+  /** The claims of the corpus. */
   readonly claims?: CorpusClaims;
 }
 

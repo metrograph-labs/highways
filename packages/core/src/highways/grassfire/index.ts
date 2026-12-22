@@ -37,12 +37,19 @@ const DIAGONAL = 1.4142135623730951;
 
 /** The fire over a grid: the distance to the nearest box and the index of that box, for each cell. */
 export interface Fire {
+  /** The number of columns. */
   readonly w: number;
+  /** The number of rows. */
   readonly h: number;
+  /** The side of one cell, in units of the board. */
   readonly cell: number;
+  /** The x coordinate of the first cell. */
   readonly x0: number;
+  /** The y coordinate of the first cell. */
   readonly y0: number;
+  /** The distance of each cell to the nearest box, row by row. */
   readonly clearance: Float64Array;
+  /** The index of the nearest box of each cell, row by row. */
   readonly label: Int32Array;
 }
 

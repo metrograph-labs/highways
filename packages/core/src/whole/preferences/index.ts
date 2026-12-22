@@ -48,16 +48,21 @@ export const PREFERENCE_DEFAULTS: Readonly<PreferenceOptions> = Object.freeze({ 
 
 /** One made-up pair: the features of two routes, and 1 when the panel prefers the first one. */
 export interface PreferencePair {
+  /** The features of the first route. */
   readonly a: readonly number[];
+  /** The features of the second route. */
   readonly b: readonly number[];
+  /** The value 1 tells that the panel prefers the first route. */
   readonly first: 0 | 1;
 }
 
 /** The result of the fit: the weights, the agreement with held-out pairs, and the source of the pairs. */
 export interface PreferenceModel {
+  /** The weight of each feature. */
   readonly weights: readonly number[];
   /** The share of 50 held-out made-up pairs where the weights agree with the panel. */
   readonly agreement: number;
+  /** The source of the pairs of the fit. */
   readonly source: string;
 }
 

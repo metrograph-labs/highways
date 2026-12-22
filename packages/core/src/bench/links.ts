@@ -39,6 +39,7 @@ export interface LinkFaults {
 
 /** The faults of the links of one zoom level. */
 export interface LevelFaults extends LinkFaults {
+  /** The depth of the level. */
   readonly depth: number;
   /** The number of items of the level. */
   readonly items: number;
@@ -73,8 +74,11 @@ export const OUTSIDE_SLACK = 24;
 export interface MeasuredLink {
   /** The id of the link. `measureRouteFaults` gives the id of the edge. */
   readonly id?: string;
+  /** The id of the box where the link starts. */
   readonly source: string;
+  /** The id of the box where the link stops. */
   readonly target: string;
+  /** The points of the link. */
   readonly points: readonly Point[];
   /** The ids of the boxes that do not count for this link. They are the frames that hold an end: a route from a node in a frame must leave that frame. */
   readonly skip?: readonly string[];
