@@ -126,14 +126,28 @@ The merge sort of a run compares pairs of lanes. Each compare walked the common 
 
 On one shared workstation, a route of `shared` falls from 14.5 to 15.5 s to 6.6 to 7.7 s. These times are an indication only. A run of the workflow `Scale` gives the claim.
 
-### The next hot spots
+### The steps of the bench after the route
 
-These hot spots stay. Each fix is larger than this item, and each fix must keep each byte of the output.
+After the lane order, the three steps after a route cost more than the route. Each step gives the same values with less work.
 
-| Function | Share | Cause | Proposed fix |
-|---|---|---|---|
-| `distancesTo` of `bench/exact/index.ts` | approximately 25% of the self time of the steps of `shared`, before the guide cache | Each end point gets one search to all its partners. The guide goes to the nearest partner, so the search opens most of the network. | Use a guide with landmarks (ALT) for a tighter bound. Two paths of the same length can give other last digits, so compare the bits of each distance. |
-| `measureQuality` | approximately 3 s on `shared` | The grid query of each segment walks many cells on a dense board. | Measure the profile of the grid query first. |
+| Step | Cost before | Change |
+|---|---|---|
+| `exactStretches.use` | 3999 searches open 4096 of 16 507 nodes each. The straight distance is a weak guide between packed boxes. | `PairSearch` adds the bound of up to 16 landmarks (ALT). Each search reads the best 4. The links are in flat arrays. |
+| `measureQuality` | The clearance measures each segment of each route, and many routes share a segment. | The near boxes of each segment are found one time. Each route then drops its own ends. |
+| `checkProperties` | The check of a run looks at each place of each of its routes. | The check first looks at the place of the first point of the run. |
+
+The table gives the times in ms on one shared workstation, for the route of `shared`. They are an indication only.
+
+| Step | Before | After |
+|---|---:|---:|
+| `exactStretches.use` | 9147 to 15 282 | 1870 to 3703 |
+| `measureQuality` | 2136 to 2612 | 333 to 828 |
+| `checkProperties` | 2321 to 3508 | 639 to 709 |
+
+- Two ways of the same length can have different last digits. The guide of `PairSearch` stays below the true distance by more than the rounding error. Thus each distance is the least sum from the start, the value of Dijkstra.
+- On the dense board, the hashes of the stretches, the quality and the violations are equal to `main`. The check used the routes of `shared` and of `corners`.
+- The hash covers each digit of each value.
+- A run with a predicate sink measures each segment of each route as before. So the counts of the predicate dump do not change.
 
 ## The route time at each size (ROUTER-BUDGET step 1)
 
