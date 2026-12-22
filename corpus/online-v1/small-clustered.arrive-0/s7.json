@@ -1,0 +1,34 @@
+{
+  "boxes": [
+    {"h": 28, "id": "n94", "w": 33, "x": 674, "y": 522},
+    {"h": 22, "id": "n48", "w": 44, "x": 725, "y": 591},
+    {"h": 25, "id": "n32", "w": 59, "x": 198, "y": 486},
+    {"h": 27, "id": "n12", "w": 44, "x": 635, "y": 671},
+    {"h": 19, "id": "n86", "w": 50, "x": 62, "y": 278},
+    {"h": 22, "id": "n38", "w": 39, "x": 784, "y": 568},
+    {"h": 20, "id": "n98", "w": 40, "x": 329, "y": 351},
+    {"h": 18, "id": "n62", "ports": [{"id": "out", "side": "right", "x": 33, "y": 7}], "w": 33, "x": 31, "y": 401},
+    {"h": 20, "id": "n51", "w": 59, "x": 240, "y": -214},
+    {"h": 23, "id": "n7", "ports": [{"id": "out", "side": "right", "x": 54, "y": 9}], "w": 54, "x": 270, "y": 559},
+    {"h": 27, "id": "n52", "w": 32, "x": 372, "y": 413},
+    {"h": 24, "id": "n20", "w": 50, "x": 200, "y": 1012},
+    {"h": 29, "id": "n39", "w": 58, "x": 1126, "y": 882}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeAspect", "count": "10", "edgeDensity": "medium", "edgeShape": "clustered", "groups": "none", "mode": "online", "obstacles": "none", "ports": "fixed"},
+  "edges": [
+    {"data": {"collection": "speeds"}, "id": "e25", "source": "n12", "target": "n94"},
+    {"data": {"collection": "modes"}, "id": "e77", "source": "n48", "target": "n38"},
+    {"data": {"collection": "teams"}, "id": "e168", "source": "n32", "target": "n62"},
+    {"data": {"collection": "teams"}, "id": "e185", "source": "n86", "target": "n62"},
+    {"data": {"collection": "speeds"}, "id": "e134", "source": "n98", "target": "n52"},
+    {"data": {"collection": "scores"}, "id": "e183", "source": "n52", "target": "n32"}
+  ],
+  "family": "small-clustered.arrive-0",
+  "generator": {"name": "arrival", "params": {"base": {"name": "fixture", "params": {"edgesPerNode": 2, "fixedPorts": 0.2, "kind": "clustered", "nodes": 100}, "version": 1}, "eighths": 1}, "seed": 7065, "version": 1},
+  "hash": "fe8292e9bfbab6f3",
+  "id": "online-v1/small-clustered.arrive-0/s7",
+  "schema": "layout-input/1",
+  "seed": 7,
+  "set": "online-v1",
+  "source": "made-up"
+}

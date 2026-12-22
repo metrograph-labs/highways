@@ -22,6 +22,7 @@ ARC_ROW: build/index.d.ts#ARC_ROW
 ARC_SOURCES: build/index.d.ts#ARC_SOURCES
 AREA_DEFAULTS: build/index.d.ts#AREA_DEFAULTS
 AREA_WIDTHS: build/index.d.ts#AREA_WIDTHS
+ARRIVAL_EIGHTHS: build/index.d.ts#ARRIVAL_EIGHTHS
 ASSIGN_DEFAULTS: build/index.d.ts#ASSIGN_DEFAULTS
 ATTRACTION_DEFAULTS: build/index.d.ts#ATTRACTION_DEFAULTS
 ATTRACTION_SCHEMA: build/index.d.ts#ATTRACTION_SCHEMA
@@ -112,11 +113,13 @@ CAP_SWEEP: build/index.d.ts#CAP_SWEEP
 CASES: build/index.d.ts#CASES
 CATALOG_OPERATORS: build/index.d.ts#CATALOG_OPERATORS
 CELLS: build/index.d.ts#CELLS
+CELL_COUNTS: build/index.d.ts#CELL_COUNTS
 CELL_FAMILIES: build/index.d.ts#CELL_FAMILIES
 CELL_GROUPS: build/index.d.ts#CELL_GROUPS
 CELL_OBSTACLES: build/index.d.ts#CELL_OBSTACLES
 CELL_PORTS: build/index.d.ts#CELL_PORTS
 CELL_SHAPES: build/index.d.ts#CELL_SHAPES
+CELL_SIZES: build/index.d.ts#CELL_SIZES
 CHANGES_V1: build/index.d.ts#CHANGES_V1
 CHANGES_V1_HELD_OUT: build/index.d.ts#CHANGES_V1_HELD_OUT
 CHANGE_STEPS: build/index.d.ts#CHANGE_STEPS
@@ -140,6 +143,9 @@ CONSENSUS_DEFAULTS: build/index.d.ts#CONSENSUS_DEFAULTS
 CONSENSUS_LINKAGES: build/index.d.ts#CONSENSUS_LINKAGES
 CORRIDOR_DEFAULTS: build/index.d.ts#CORRIDOR_DEFAULTS
 CORRIDOR_GROUP_DEFAULTS: build/index.d.ts#CORRIDOR_GROUP_DEFAULTS
+COUNTS_10K_V1: build/index.d.ts#COUNTS_10K_V1
+COUNTS_V1: build/index.d.ts#COUNTS_V1
+COUNTS_V1_HELD_OUT: build/index.d.ts#COUNTS_V1_HELD_OUT
 COVERAGE_FAMILIES: build/index.d.ts#COVERAGE_FAMILIES
 CROP_DEFAULTS: build/index.d.ts#CROP_DEFAULTS
 CROSSBAR_DEFAULTS: build/index.d.ts#CROSSBAR_DEFAULTS
@@ -611,6 +617,8 @@ type NodeLinks: build/index.d.ts#NodeLinks
 type NudgeOptions: build/index.d.ts#NudgeOptions
 type NumberOption: @mark1russell7/layout-contract#NumberOption (external)
 OD_CELL_DEFAULTS: build/index.d.ts#OD_CELL_DEFAULTS
+ONLINE_V1: build/index.d.ts#ONLINE_V1
+ONLINE_V1_HELD_OUT: build/index.d.ts#ONLINE_V1_HELD_OUT
 OPTION_RECORDS: build/index.d.ts#OPTION_RECORDS
 OPT_IN_STRATEGIES: build/index.d.ts#OPT_IN_STRATEGIES
 OUTSIDE_SLACK: build/index.d.ts#OUTSIDE_SLACK
@@ -839,6 +847,8 @@ SCREEN_V6_INNER: build/index.d.ts#SCREEN_V6_INNER
 SCREEN_V7: build/index.d.ts#SCREEN_V7
 SCREEN_V7_ARMS: build/index.d.ts#SCREEN_V7_ARMS
 SCREEN_V7_HELD_OUT: build/index.d.ts#SCREEN_V7_HELD_OUT
+SCREEN_V8: build/index.d.ts#SCREEN_V8
+SCREEN_V8_HELD_OUT: build/index.d.ts#SCREEN_V8_HELD_OUT
 SCREEN_WRAPS: build/index.d.ts#SCREEN_WRAPS
 SEAM_DEFAULTS: build/index.d.ts#SEAM_DEFAULTS
 SEARCH_DEFAULTS: build/index.d.ts#SEARCH_DEFAULTS
@@ -1137,6 +1147,9 @@ arcCurve: build/index.d.ts#arcCurve
 arcsin: build/index.d.ts#arcsin
 areaPlan: build/index.d.ts#areaPlan
 aroundBox: build/index.d.ts#aroundBox
+arrivalBoard: build/index.d.ts#arrivalBoard
+arrivalFamilies: build/index.d.ts#arrivalFamilies
+arrivalFamily: build/index.d.ts#arrivalFamily
 asRouter: build/index.d.ts#asRouter
 assignEnds: build/index.d.ts#assignEnds
 assignWall: build/index.d.ts#assignWall
@@ -2050,6 +2063,9 @@ export declare const AREA_DEFAULTS: Readonly<Required<Omit<AreaOptions, "margin"
 ### build/index.d.ts#AREA_WIDTHS
 export declare const AREA_WIDTHS: readonly AreaWidth[];
 
+### build/index.d.ts#ARRIVAL_EIGHTHS
+export declare const ARRIVAL_EIGHTHS: readonly number[];
+
 ### build/index.d.ts#ASSIGN_DEFAULTS
 export declare const ASSIGN_DEFAULTS: Required<AssignOptions>;
 
@@ -2526,6 +2542,9 @@ export declare const CATALOG_OPERATORS: readonly AnyStrategy[];
 ### build/index.d.ts#CELLS
 export declare const CELLS: HighwaysFamily;
 
+### build/index.d.ts#CELL_COUNTS
+export declare const CELL_COUNTS: readonly ["1", "10", "100", "1k", "10k"];
+
 ### build/index.d.ts#CELL_FAMILIES
 export declare const CELL_FAMILIES: readonly HighwaysFamily[];
 
@@ -2540,6 +2559,9 @@ export declare const CELL_PORTS: readonly ["free", "sides", "fixed"];
 
 ### build/index.d.ts#CELL_SHAPES
 export declare const CELL_SHAPES: readonly ["rect", "polygon", "circle", "mixed"];
+
+### build/index.d.ts#CELL_SIZES
+export declare const CELL_SIZES: readonly ["uniform", "identical", "nearIdentical", "heavyTail", "bimodal", "extremeAspect"];
 
 ### build/index.d.ts#CHANGES_V1
 export declare const CHANGES_V1: ScreenSet;
@@ -2609,6 +2631,15 @@ export declare const CORRIDOR_DEFAULTS: Readonly<Required<Omit<CorridorOptions, 
 
 ### build/index.d.ts#CORRIDOR_GROUP_DEFAULTS
 export declare const CORRIDOR_GROUP_DEFAULTS: Readonly<CorridorGroupOptions>;
+
+### build/index.d.ts#COUNTS_10K_V1
+export declare const COUNTS_10K_V1: ScreenSet;
+
+### build/index.d.ts#COUNTS_V1
+export declare const COUNTS_V1: ScreenSet;
+
+### build/index.d.ts#COUNTS_V1_HELD_OUT
+export declare const COUNTS_V1_HELD_OUT: readonly number[];
 
 ### build/index.d.ts#COVERAGE_FAMILIES
 export declare const COVERAGE_FAMILIES: readonly HighwaysFamily[];
@@ -5356,6 +5387,12 @@ interface NudgeOptions {
 ### build/index.d.ts#OD_CELL_DEFAULTS
 export declare const OD_CELL_DEFAULTS: Readonly<OdCellOptions>;
 
+### build/index.d.ts#ONLINE_V1
+export declare const ONLINE_V1: ScreenSet;
+
+### build/index.d.ts#ONLINE_V1_HELD_OUT
+export declare const ONLINE_V1_HELD_OUT: readonly number[];
+
 ### build/index.d.ts#OPTION_RECORDS
 export declare const OPTION_RECORDS: readonly OptionRecord[];
 
@@ -6490,6 +6527,12 @@ export declare const SCREEN_V7_ARMS: readonly (readonly [dimension: "obstacles" 
 
 ### build/index.d.ts#SCREEN_V7_HELD_OUT
 export declare const SCREEN_V7_HELD_OUT: readonly number[];
+
+### build/index.d.ts#SCREEN_V8
+export declare const SCREEN_V8: ScreenSet;
+
+### build/index.d.ts#SCREEN_V8_HELD_OUT
+export declare const SCREEN_V8_HELD_OUT: readonly number[];
 
 ### build/index.d.ts#SCREEN_WRAPS
 export declare const SCREEN_WRAPS: readonly ScreenWrap[];
@@ -8195,6 +8238,15 @@ export declare function areaPlan(input: HighwayInput, o: Readonly<AreaOptions>):
 
 ### build/index.d.ts#aroundBox
 export declare function aroundBox(b: Box, m: number, a: Point, c: Point): Point[];
+
+### build/index.d.ts#arrivalBoard
+export declare function arrivalBoard(graph: Graph, step: number, seed: number): Graph;
+
+### build/index.d.ts#arrivalFamilies
+export declare function arrivalFamilies(family: ScreenFamily, set: string): ScreenFamily[];
+
+### build/index.d.ts#arrivalFamily
+export declare const arrivalFamily: (family: string, step: number) => string;
 
 ### build/index.d.ts#asRouter
 export declare function asRouter<O extends object>(strategy: Strategy<"router", O>, options?: Partial<O>): Router;

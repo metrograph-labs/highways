@@ -80,9 +80,11 @@ describe("the families of FAMILIES-WEEKLY", () => {
     for (const f of WEEKLY_FAMILIES) expect([f.version, f.owner, f.crossEngine], f.name).toEqual([1, "highways", "exact"]);
   });
 
-  it("puts no weekly family into a screen set", () => {
-    const names = Object.values(SCREEN_SETS).flatMap((set) => set.families.map((f) => f.name));
-    for (const f of WEEKLY_FAMILIES) expect(names, f.name).not.toContain(f.name);
+  it("puts only walled-level into a screen set, and only into screen-v8", () => {
+    for (const f of WEEKLY_FAMILIES) {
+      const sets = Object.values(SCREEN_SETS).filter((set) => set.families.some((m) => m.name === f.name)).map((set) => set.id);
+      expect(sets, f.name).toEqual(f.name === "walled-level" ? ["screen-v8"] : []);
+    }
   });
 
   it("gives the same board for the seed 0 at the defaults: the digest of each family", () => {

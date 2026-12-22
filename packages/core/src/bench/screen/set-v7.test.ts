@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { checkSplit } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
 import { cellCoverage, ROUTING_CELLS } from "./cell-coverage.ts";
-import { applyChange, CHANGE_STEPS } from "./changes-set.ts";
+import { applyChange, arrivalBoard, CHANGE_STEPS } from "./changes-set.ts";
 import { formatInput, inputGraph, type LayoutInput } from "./forms.ts";
 import { documentHash } from "./hash.ts";
 import { screen } from "./screen.ts";
-import { CHANGES_V1, checkFamilies, manifestHash, SCREEN_SETS, SCREEN_V3, SCREEN_V7, SCREEN_V7_ARMS, screenInputs, screenSplit, setManifest, splitPath, type LayoutCorpus, type ScreenSet } from "./set.ts";
+import { CHANGES_V1, checkFamilies, COUNTS_10K_V1, COUNTS_V1, manifestHash, ONLINE_V1, SCREEN_SETS, SCREEN_V3, SCREEN_V7, SCREEN_V7_ARMS, SCREEN_V8, screenInputs, screenSplit, setManifest, splitPath, type LayoutCorpus, type ScreenSet } from "./set.ts";
 
 const root = new URL("../../../../../corpus/", import.meta.url);
 const readJson = (path: string): unknown => JSON.parse(readFileSync(new URL(path, root), "utf8"));
@@ -50,6 +50,93 @@ describe("the screen set screen-v7", () => {
         expect(arm.obstacles !== undefined, arm.id).toBe(dimension === "obstacles");
         expect(inputGraph(arm).nodes).toHaveLength(64 + (arm.obstacles?.length ?? 0));
       }
+  });
+});
+
+describe("the screen set screen-v8", () => {
+  const v8 = screenInputs(SCREEN_V8);
+
+  it("has the control, the 5 other values of the sizes and walled-level, and matches its files", () => {
+    expect(SCREEN_V8.families.map((f) => f.name)).toEqual(["cells.plain", ...["identical", "nearIdentical", "heavyTail", "bimodal", "extremeAspect"].map((v) => `cells.sizes-${v}`), "walled-level"]);
+    expect(v8).toHaveLength(70);
+    expectFiles(SCREEN_V8, v8, "6535e3c308e7ffb7");
+  });
+
+  it("has the control of screen-v7, and each arm of the sizes changes one dimension of the cell and no edge", () => {
+    const at = new Map([...v7, ...v8].map((i) => [i.id, i]));
+    for (const arm of v8.filter((i) => i.family.startsWith("cells."))) {
+      const plain = at.get(`screen-v7/cells.plain/s${arm.seed}`)!;
+      expect(arm.edges, arm.id).toEqual(plain.edges);
+      if (arm.family === "cells.plain") expect(arm.boxes, arm.id).toEqual(plain.boxes);
+      else expect(arm.boxes, arm.id).not.toEqual(plain.boxes);
+      expect(arm.cell, arm.id).toEqual({ ...plain.cell, sizes: arm.family.replace(/^cells\.(sizes-|plain)/, "") || "uniform" });
+    }
+  });
+});
+
+describe("the sets of the counts", () => {
+  it("has boards of 1, 10 and 1000 boxes, and matches its files", () => {
+    const inputs = screenInputs(COUNTS_V1);
+    expect(inputs.map((i) => i.boxes.length)).toEqual([1, 10, 1000].flatMap((n) => Array<number>(10).fill(n)));
+    expectFiles(COUNTS_V1, inputs, "107a07086c28aa6f");
+  });
+
+  it("has 3 boards of 10,000 boxes with no files, so the hash of the manifest pins them", () => {
+    const inputs = screenInputs(COUNTS_10K_V1);
+    expect(inputs.map((i) => [i.boxes.length, i.edges.length])).toEqual(Array(3).fill([10_000, 15_000]));
+    const manifest = setManifest(COUNTS_10K_V1, inputs);
+    expect(manifestHash(manifest)).toBe("d3d410b053a065b7");
+    expect(checkFamilies(manifest, inputs)).toEqual([]);
+    expect(screenSplit(COUNTS_10K_V1, manifest)).toBeUndefined();
+  });
+
+  it("gives a deterministic record with no hard break for each router on a board of 1 box with no edge", () => {
+    const [input] = screenInputs({ ...COUNTS_V1, families: [{ ...COUNTS_V1.families[0]!, seeds: 1 }] });
+    const { records } = screen("router", [], { inputs: [input!] });
+    expect(records.length).toBeGreaterThanOrEqual(9);
+    for (const r of records) expect([r.skipped, r.deterministic, Object.values(r.hard).every((n) => n === 0)], r.strategy).toEqual([undefined, true, true]);
+  });
+});
+
+describe("the online sequences of online-v1", () => {
+  const online = screenInputs(ONLINE_V1);
+
+  it("has 20 sequences of 5 boards, and matches its files", () => {
+    expect(online).toHaveLength(100);
+    expectFiles(ONLINE_V1, online, "4dcd616ae25ab0bc");
+  });
+
+  it("starts each board with the board before it, and the last step has each box and each edge", () => {
+    const at = new Map(online.map((i) => [i.id, i]));
+    const sorted = <T extends { readonly id: string }>(list: readonly T[]): T[] => [...list].sort((a, b) => (a.id < b.id ? -1 : 1));
+    for (const input of online) {
+      expect(input.cell?.mode, input.id).toBe("online");
+      const ids = new Set(input.boxes.map((b) => b.id));
+      for (const e of input.edges) expect([ids.has(e.source), ids.has(e.target)], `${input.id} ${e.id}`).toEqual([true, true]);
+      if (input.step === undefined) expect([input.base, input.change, input.family.endsWith(".arrive-0")]).toEqual([undefined, undefined, true]);
+      else {
+        const base = at.get(input.base!)!;
+        expect([input.change, input.seed, base.step ?? 0]).toEqual(["add", base.seed, input.step - 1]);
+        expect(input.boxes.length).toBeGreaterThan(base.boxes.length);
+        expect(input.boxes.slice(0, base.boxes.length), input.id).toEqual(base.boxes);
+        expect(input.edges.slice(0, base.edges.length), input.id).toEqual(base.edges);
+      }
+      if (input.family === "cells.plain.arrive-4") {
+        const full = v7.find((i) => i.family === "cells.plain" && i.seed === input.seed)!;
+        expect(sorted(input.boxes), input.id).toEqual(sorted(full.boxes));
+        expect(sorted(input.edges), input.id).toEqual(sorted(full.edges));
+      }
+    }
+    expect(() => arrivalBoard({ nodes: [], edges: [] }, 5, 1)).toThrow(RangeError);
+    expect(arrivalBoard({ nodes: [], edges: [] }, 0, 1)).toEqual({ nodes: [], edges: [] });
+  });
+
+  it("gives the stability of a router at each arrival, and straight lines do not move", () => {
+    const inputs = online.filter((i) => i.seed === 0 && i.family.startsWith("cells.plain"));
+    const { records } = screen("router", [], { inputs, baselines: ["straight"] });
+    const moves = records.map((r) => Object.entries(r.measures ?? {}).filter(([k]) => k.startsWith("route.stability.base.")).length);
+    expect(moves[0]).toBe(0);
+    for (const n of moves.slice(1)) expect(n).toBeGreaterThan(0);
   });
 });
 
@@ -110,9 +197,11 @@ describe("the change sequences of changes-v1", () => {
 describe("the coverage of the routing cells", () => {
   const empty = (sets?: readonly ScreenSet[]): string[] => cellCoverage(sets).filter((c) => c.inputs === 0).map((c) => `${c.dimension}: ${c.value}`);
 
-  it("shows the gaps that screen-v7 and changes-v1 close, and the gaps that stay", () => {
-    const before = empty(Object.values(SCREEN_SETS).filter((s) => s !== SCREEN_V7 && s !== CHANGES_V1));
-    const now = empty();
+  it("shows the gaps that the sets of the cells close, and no gap stays", () => {
+    const later = [SCREEN_V8, ONLINE_V1, COUNTS_V1, COUNTS_10K_V1];
+    const old = Object.values(SCREEN_SETS).filter((s) => !later.includes(s));
+    const before = empty(old.filter((s) => s !== SCREEN_V7 && s !== CHANGES_V1));
+    const now = empty(old);
     expect(before.filter((g) => !now.includes(g))).toEqual([
       "groups: flat",
       "ports: sides",
@@ -122,6 +211,7 @@ describe("the coverage of the routing cells", () => {
       "mode: incremental",
     ]);
     expect(now).toEqual(["count: 1", "count: 1k", "count: 10k", "sizes: identical", "sizes: heavyTail", "sizes: nearIdentical", "mode: online"]);
+    expect(empty()).toEqual([]);
   });
 
   it("counts each input one time for each dimension, and knows each declared value", () => {

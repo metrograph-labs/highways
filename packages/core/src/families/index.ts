@@ -9,7 +9,7 @@ import type { HighwaysBoard, HighwaysFamily } from "./model.ts";
 
 export * from "./model.ts";
 export { DENSE_GROUPS, FIXTURE_LAYOUTS, FIXTURE_LOCALITY, fixtureParams, fixtureSpecOf, SMALL_CLUSTERED, TINY_UNIFORM } from "./fixtures.ts";
-export { CELL_GROUPS, CELL_OBSTACLES, CELL_PORTS, CELL_SHAPES, CELLS, cellsCell } from "./cells.ts";
+export { CELL_COUNTS, CELL_GROUPS, CELL_OBSTACLES, CELL_PORTS, CELL_SHAPES, CELL_SIZES, CELLS, cellsCell } from "./cells.ts";
 export { HUB_CHAIN, MANY_GROUPS, PACKED_GRID } from "./cases.ts";
 export { BIPARTITE, BIPARTITE_LAYOUTS, COVERAGE_FAMILIES, FAN_OUT, FRAME_ROWS, LOCAL_MESH, PIPELINE, SPARSE_LONG, THIN_BARS, TWO_HUBS, UNEVEN_SIZES } from "./coverage.ts";
 export { ARC_ROW, BOTTLENECK, CHANNEL, COMB, ESCAPE, GEOMETRIC, LATTICE_X, LAYERED, MAZE, NESTED, PARALLEL_EDGES, RINGS, SPIRAL, SWITCHBOX, TREE, WALLED_LEVEL, WEEKLY_FAMILIES } from "./weekly.ts";
@@ -34,7 +34,7 @@ export {
  * The corpus families of highways. The first 15 families have the order of the screen sets, and each one at its defaults makes the board of its screen family.
  * The first 6 families are the families of `screen-v1` and `screen-v2`. The 9 families of `COVERAGE_FAMILIES` follow them (CORPUS-FAMILIES).
  *
- * The families of `WEEKLY_FAMILIES` come last (FAMILIES-WEEKLY). They are in no screen set, so the list can grow and no set changes.
+ * The families of `WEEKLY_FAMILIES` come last (FAMILIES-WEEKLY). The list can grow, and no set changes. Only `walled-level` is in a screen set (`screen-v8`).
  *
  * An import registers nothing. A host makes a registry with `createFamilyRegistry(HIGHWAYS_FAMILIES)`, or with the lists of other engines too.
  */

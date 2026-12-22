@@ -1,0 +1,570 @@
+{
+  "schema": "layout-corpus/1",
+  "corpus": "counts-v1",
+  "specs": [
+    {
+      "generator": "family.cells",
+      "version": 1,
+      "params": {
+        "count": "1"
+      },
+      "seeds": [
+        47,
+        1056,
+        2065,
+        3074,
+        4083,
+        5092,
+        6101,
+        7110,
+        8119,
+        9128
+      ]
+    },
+    {
+      "generator": "family.cells",
+      "version": 1,
+      "params": {
+        "count": "10"
+      },
+      "seeds": [
+        47,
+        1056,
+        2065,
+        3074,
+        4083,
+        5092,
+        6101,
+        7110,
+        8119,
+        9128
+      ]
+    },
+    {
+      "generator": "family.cells",
+      "version": 1,
+      "params": {
+        "count": "1k"
+      },
+      "seeds": [
+        47,
+        1056,
+        2065,
+        3074,
+        4083,
+        5092,
+        6101,
+        7110,
+        8119,
+        9128
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "counts-v1/cells.count-1/s0",
+      "hash": "ab03dbcf2b803d02",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1/s1",
+      "hash": "0a23668727452c79",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1/s2",
+      "hash": "c28e8ef50b2e71de",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1/s3",
+      "hash": "80cf47604eee66f7",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1/s4",
+      "hash": "f58d382fb9615086",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1/s5",
+      "hash": "28cf399fa378e157",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1/s6",
+      "hash": "3af63a73d28a752c",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1/s7",
+      "hash": "97e33151e237f5fc",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1/s8",
+      "hash": "684db0008e594739",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1/s9",
+      "hash": "9310f7ea000d32ef",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-10/s0",
+      "hash": "4ec9a17232f24273",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "10",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-10/s1",
+      "hash": "c483dae7246f2fdf",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "10",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-10/s2",
+      "hash": "86da21a6a75a622d",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "10",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-10/s3",
+      "hash": "4ea15a7f42c7217c",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "10",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-10/s4",
+      "hash": "3bca001e7b07b78d",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "10",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-10/s5",
+      "hash": "9b8141c4105ea663",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "10",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-10/s6",
+      "hash": "caee6f623999de78",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "10",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-10/s7",
+      "hash": "c5e111e9b602044c",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "10",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-10/s8",
+      "hash": "4c883d968fe1d0bb",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "10",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-10/s9",
+      "hash": "49464b9cd356eb69",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "10",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1k/s0",
+      "hash": "b702edad0c7ba0d4",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1k",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1k/s1",
+      "hash": "3b7f78ba8b53acd6",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1k",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1k/s2",
+      "hash": "f25f6a5fa50d83c0",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1k",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1k/s3",
+      "hash": "9552a044ec24ea85",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1k",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1k/s4",
+      "hash": "c369ab455188a4c2",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1k",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1k/s5",
+      "hash": "0675044b0ad6cc8e",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1k",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1k/s6",
+      "hash": "a8b89a33f99b149c",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1k",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1k/s7",
+      "hash": "1832f55e3b11485a",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1k",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1k/s8",
+      "hash": "19bb03ca99b010bf",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1k",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    },
+    {
+      "id": "counts-v1/cells.count-1k/s9",
+      "hash": "c7afd491b82dd6a5",
+      "cell": {
+        "containerSize": "freeAspect",
+        "containerShape": "rect",
+        "mode": "offline",
+        "obstacles": "none",
+        "groups": "none",
+        "ports": "free",
+        "itemShape": "rect",
+        "sizes": "uniform",
+        "count": "1k",
+        "edgeDensity": "medium",
+        "edgeShape": "clustered"
+      }
+    }
+  ],
+  "claims": {
+    "declared": {
+      "minCount": 10,
+      "thin": [],
+      "counts": {
+        "cells.count-1": 10,
+        "cells.count-10": 10,
+        "cells.count-1k": 10
+      },
+      "familyBy": {
+        "*": []
+      },
+      "familyMin": 10
+    }
+  }
+}

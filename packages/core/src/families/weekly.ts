@@ -1,5 +1,5 @@
 // The families of FAMILIES-WEEKLY. Each batch adds worst cases that the families of the screen sets do not cover.
-// These families are in no screen set. Each family uses only the stream of the registry, whole numbers, `Math.floor` and `Math.min`. Thus each family is `exact`.
+// Only `walled-level` is in a screen set (`screen-v8`). Each family uses only the stream of the registry, whole numbers, `Math.floor` and `Math.min`. Thus each family is `exact`.
 import type { CorpusDimension } from "@mark1russell7/layout-contract";
 import type { Graph, Port, Side } from "../model.ts";
 import { caseFamily, count } from "./cases.ts";
