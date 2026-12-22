@@ -4,6 +4,7 @@ import { rng } from "../fixtures.ts";
 import { dist, segmentsCross, type Point } from "../geom.ts";
 import { Grid } from "../grid.ts";
 import { EXACT_CROSSINGS } from "./measures/sample.ts";
+import { paintedCrossings } from "./quality.ts";
 
 /** The number of segments of a sample. */
 const SAMPLE = 2_000;
@@ -30,6 +31,11 @@ export interface CountCrossingsOptions {
   readonly budget?: number;
   /** The seed of the draw of the sample. The default is the number of segments. */
   readonly seed?: number;
+  /**
+   * The routes that draw the segments. With them, a count of 20 000 segments or fewer reads an end that lies on another segment by the rule of `paintedCrossings`.
+   * Without them, the float sign of that end decides, and the sign can come from rounding. A count above that size always uses the sign.
+   */
+  readonly routes?: readonly { readonly points: readonly Point[] }[];
 }
 
 /** The crossings of a set of segments, with the method of the count. */
@@ -41,6 +47,8 @@ export interface CrossingCount {
   readonly low: number;
   /** The high end of the 95% interval. It equals `crossings` for a full count. */
   readonly high: number;
+  /** The value is `true` when a count with `routes` has more pairs of routes than `RUN_PAIRS`. The float signs then decide each contact. */
+  readonly signs?: true;
 }
 
 /** The test of two segments, and a reader of each crossing. A count can start again with a sample, and `begin` tells the reader to drop its values. */
@@ -62,6 +70,15 @@ export interface CrossingReader {
 export function readCrossings(segs: readonly (readonly [Point, Point])[], options: CountCrossingsOptions = {}, reader: CrossingReader = { cross: segmentsCross }): CrossingCount {
   reader.begin?.();
   if (segs.length < 2) return { crossings: 0, method: "full", low: 0, high: 0 };
+  if (options.routes !== undefined && segs.length <= (options.limit ?? EXACT_CROSSINGS)) {
+    let crossings = 0;
+    const visit = (a: Point, b: Point, c: Point, d: Point): void => {
+      crossings++;
+      reader.read?.(a, b, c, d);
+    };
+    const read = paintedCrossings(segs, options.routes, visit, reader.cross);
+    return { crossings, method: "full", low: crossings, high: crossings, ...(read ? {} : { signs: true as const }) };
+  }
   const len = segs.reduce((s, [a, b]) => s + dist(a, b), 0) / segs.length;
   const grid = new Grid<number>(Math.max(20, len));
   segs.forEach(([a, b], i) => grid.addSegment(i, a, b));
@@ -105,8 +122,8 @@ export function readCrossings(segs: readonly (readonly [Point, Point])[], option
   return full(budget) ?? (reader.read === undefined ? estimate : sample());
 }
 
-/** This function gives the count of `readCrossings`, and a flag that is true when the count is an estimate from a sample. */
+/** This function gives the count of `readCrossings`, and a flag that is true for an estimate from a sample or for a count from the signs. */
 export function countCrossings(segs: readonly (readonly [Point, Point])[], options: CountCrossingsOptions = {}): [number, boolean] {
-  const { crossings, method } = readCrossings(segs, options);
-  return [crossings, method === "sample"];
+  const { crossings, method, signs } = readCrossings(segs, options);
+  return [crossings, method === "sample" || signs === true];
 }

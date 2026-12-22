@@ -41,6 +41,7 @@ const NO_EFFECT: Readonly<Record<string, string>> = {
   "corners-smooth.joinRegions": "The regions (JOIN-COST) skip only pairs that cannot link, so the drawing stays the same.",
   "sections.levelJoinWork": "The level graphs of these boards have no part that the join can link (JOIN-COST), so its limit changes no drawing.",
   "sections-tree.levelJoinWork": "The level graphs of these boards have no part that the join can link (JOIN-COST), so its limit changes no drawing.",
+  "corners-smooth.turnHooks": "The round corners split a hook into small legs, and the option reads the angle of the first two legs.",
 };
 
 /** The options that act only with another option. The test sets the other option in the base state and in the changed state. */

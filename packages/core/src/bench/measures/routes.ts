@@ -117,13 +117,14 @@ export function crossingAngle(a: Point, b: Point, c: Point, d: Point): number {
 /**
  * This function measures the crossings of a set of segments and their angles (R1 and R2 of MEAS0).
  * It uses the count of `readCrossings`. Thus it reads each crossing, or a seeded sample of 2 000 segments when the full count goes past its budget.
+ * With the option `routes`, a full count reads an end that lies on another segment by the rule of `paintedCrossings`.
  * The cost is `n log n` and the number of the crossings.
  */
 export function crossingAngles(segs: readonly DrawnSegment[], options: CountCrossingsOptions = {}): CrossingAngles {
   let count = 0;
   let sum = 0;
   let min = 90;
-  const { crossings, method } = readCrossings(segs, options, {
+  const { crossings, method, signs } = readCrossings(segs, options, {
     cross: segmentsCrossInside,
     begin: () => {
       [count, sum, min] = [0, 0, 90];
@@ -135,7 +136,7 @@ export function crossingAngles(segs: readonly DrawnSegment[], options: CountCros
       min = Math.min(min, t);
     },
   });
-  return { crossings, estimated: method === "sample", mean: count ? sum / count / 90 : 1, min };
+  return { crossings, estimated: method === "sample" || signs === true, mean: count ? sum / count / 90 : 1, min };
 }
 
 /** This test is the test of `segmentsCross` of the home, so the count of `crossingAngles` is the count of `countCrossings`. The census has its own name here. */

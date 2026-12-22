@@ -41,7 +41,8 @@ const SHARING_PARTNERS: Readonly<Record<string, string>> = {
 /** This table gives, for each control and each measure that it wins, the measure that a reader takes with the win. The control loses that measure. */
 export const CONTROL_PARTNERS: Readonly<Record<(typeof CONTROLS)[number], Readonly<Record<string, string>>>> = {
   "one-trunk": SHARING_PARTNERS,
-  perimeter: SHARING_PARTNERS,
+  // The routes on the frame cross each other, so this control does not win the crossing count.
+  perimeter: Object.fromEntries(Object.entries(SHARING_PARTNERS).filter(([name]) => name.startsWith("route.crossing-angle") || name.startsWith("route.plug-spacing"))),
   straight: Object.fromEntries(
     [
       "route.crossings.pairs",

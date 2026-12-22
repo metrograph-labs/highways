@@ -23,9 +23,9 @@ import { PAIR_BASE, PairIds } from "./pair-ids.ts";
 export interface Quality {
   /** The length of all drawn lines. A segment that several routes share counts one time. */
   readonly ink: number;
-  /** The number of points where two drawn segments cross. */
+  /** The number of points where two drawn segments cross. A route that joins another route and leaves it on the other side crosses it one time. */
   readonly crossings: number;
-  /** This value is true when `crossings` is an estimate from a sample of the segments. */
+  /** This value is true when `crossings` is an estimate. It comes from a sample of the segments, or from the signs when the pairs of routes are too many (`RUN_PAIRS`). */
   readonly crossingsEstimated: boolean;
   /** The low end of the 95% interval of an estimate. A full count has no interval. */
   readonly crossingsLow?: number;
@@ -122,11 +122,11 @@ export function measureQuality(graph: Graph, result: Result, options: CountCross
   const n = Math.max(1, result.routes.length);
   let ink = 0;
   for (const [a, b] of segs) ink += dist(a, b);
-  const count = readCrossings(segs, options);
+  const count = readCrossings(segs, { routes: result.routes, ...options });
   return {
     ink,
     crossings: count.crossings,
-    crossingsEstimated: count.method === "sample",
+    crossingsEstimated: count.method === "sample" || count.signs === true,
     ...(count.method === "sample" ? { crossingsLow: count.low, crossingsHigh: count.high } : {}),
     bends: bends / n,
     inflections: infl / n,
@@ -233,6 +233,191 @@ export function sideAngle(box: Box, at: Point, next: Point): number | undefined 
 }
 
 export { CROSSING_BUDGET, countCrossings, readCrossings, type CountCrossingsOptions, type CrossingCount, type CrossingReader } from "./crossings.ts";
+
+/** The most routes of one segment that the rule of a shared run reads. A bundle of more routes gives its first routes. */
+const RUN_ROUTES = 32;
+
+/**
+ * The most pairs of routes that the rule of a shared run reads. No board of `exact-v1` or `screen-v1` has more.
+ * A dense board of 4 000 routes has 1.9 million pairs. The rule then takes minutes and more than 1 GB, so the float signs give the count.
+ */
+export const RUN_PAIRS = 20_000;
+
+/** The test of two segments that cross. A caller can give a test that also writes a record of each call. */
+export type SegmentTest = (a: Point, b: Point, c: Point, d: Point) => boolean;
+
+/**
+ * This function visits each crossing of a set of drawn segments, with two segments of the crossing.
+ *
+ * Two segments with no end on each other cross by `cross`. An end that lies on the other segment, up to one step of the grid `EPS`, has no safe sign.
+ * There the routes decide, by the rule of a shared run.
+ * The function compares the side where a route joins the run with the side where it leaves.
+ * Different sides are one crossing. The same side, or a route that ends on the run, is no crossing.
+ * A crossing belongs to the drawn segment that joins the run or leaves it. So a bundle counts one time, and two bundles that leave on two segments count two times.
+ *
+ * Two routes that share each end of the run as a vertex have no such end. `routePairCrossings` counts their crossing, and this function does not.
+ * An end of a route on its own line keeps the test `cross`, because one route has no side of itself.
+ *
+ * With more than `RUN_PAIRS` pairs of routes to read, `cross` decides each contact and the function gives `false`. In each other case it gives `true`.
+ */
+export function paintedCrossings(
+  segs: readonly (readonly [Point, Point])[],
+  routes: readonly { readonly points: readonly Point[] }[],
+  visit: (a: Point, b: Point, c: Point, d: Point) => void,
+  cross: SegmentTest = segmentsCross,
+): boolean {
+  if (segs.length < 2) return true;
+  const grid = new Grid<number>(Math.max(20, segs.reduce((s, [a, b]) => s + dist(a, b), 0) / segs.length));
+  segs.forEach(([a, b], i) => grid.addSegment(i, a, b));
+  const steps = new Float64Array(segs.length * 4);
+  segs.forEach(([a, b], i) => steps.set([Math.round(a.x * EPS_STEPS), Math.round(a.y * EPS_STEPS), Math.round(b.x * EPS_STEPS), Math.round(b.y * EPS_STEPS)], i * 4));
+  const runs = new SharedRunRule(routes);
+  segs.forEach(([a, b], i) => {
+    grid.querySegment(a, b, 0, (j) => {
+      if (j <= i) return;
+      const [c, d] = segs[j]!;
+      const contact = contactOf(steps, i * 4, j * 4);
+      if (contact === "vertex" || (contact === "touch" && runs.add(a, b, c, d))) return;
+      if (cross(a, b, c, d)) visit(a, b, c, d);
+    });
+  });
+  return runs.visit(visit, cross);
+}
+
+/** This function gives the contact of two segments on the grid `EPS`: a shared end (`vertex`), an end of one on the other (`touch`), or none. */
+export function segmentContact(a: Point, b: Point, c: Point, d: Point): "vertex" | "touch" | undefined {
+  return contactOf(Float64Array.from([a, b, c, d].flatMap((p) => [Math.round(p.x * EPS_STEPS), Math.round(p.y * EPS_STEPS)])), 0, 4);
+}
+
+/**
+ * The rule of a shared run for the contacts `touch` of the segments of one set of routes. `paintedCrossings` tells the rule.
+ * A caller adds each contact, and then it visits the crossings of the contacts that the routes decide.
+ */
+export class SharedRunRule {
+  readonly #routes: readonly { readonly points: readonly Point[] }[];
+  #owners: Map<string, number[]> | undefined;
+  /** The two routes of a pair, as one number: the lower route times the count of the routes, plus the other route. */
+  readonly #pairs = new Set<number>();
+  /** The contacts that the routes decide. The test `cross` reads them only when the pairs are too many. */
+  readonly #touches: (readonly [Point, Point, Point, Point])[] = [];
+
+  /** This constructor takes the routes that draw the segments. */
+  constructor(routes: readonly { readonly points: readonly Point[] }[]) {
+    this.#routes = routes;
+  }
+
+  /** This method takes a contact. It gives `false` when one route draws the two segments, because the test of the segments then decides. */
+  add(a: Point, b: Point, c: Point, d: Point): boolean {
+    const owners = (this.#owners ??= segmentOwners(this.#routes));
+    const [p, q] = [owners.get(segmentKeyOf(a, b)) ?? [], owners.get(segmentKeyOf(c, d)) ?? []];
+    if (p.length <= 1 && q.length <= 1 && p[0] === q[0]) return false;
+    this.#touches.push([a, b, c, d]);
+    if (this.#pairs.size > RUN_PAIRS) return true;
+    for (const m of p.slice(0, RUN_ROUTES)) for (const n of q.slice(0, RUN_ROUTES)) if (m !== n) this.#pairs.add(Math.min(m, n) * this.#routes.length + Math.max(m, n));
+    return true;
+  }
+
+  /** This method visits each crossing of the contacts. With more than `RUN_PAIRS` pairs of routes, `cross` decides each contact and the method gives `false`. */
+  visit(visit: (a: Point, b: Point, c: Point, d: Point) => void, cross: SegmentTest = segmentsCross): boolean {
+    if (this.#pairs.size > RUN_PAIRS) {
+      for (const [a, b, c, d] of this.#touches) if (cross(a, b, c, d)) visit(a, b, c, d);
+      return false;
+    }
+    const n = this.#routes.length;
+    const runs = new Map<string, readonly RunEnd[]>();
+    for (const pair of this.#pairs) for (const ends of crossedRuns(this.#routes[Math.floor(pair / n)]!, this.#routes[pair % n]!)) runs.set(ends.map((e) => e.id).join(" "), ends);
+    for (const { w, out, along } of coverRuns([...runs.values()])) visit(w, out, w, along);
+    return true;
+  }
+}
+
+/**
+ * One end of a crossed run that lies on a segment.
+ * `w` is the point, and `out` is the next point of the route that has `w` as a vertex. `along` is an end of the other segment.
+ */
+interface RunEnd {
+  readonly id: string;
+  readonly w: Point;
+  readonly out: Point;
+  readonly along: Point;
+}
+
+/**
+ * This function gives a small set of ends with one end or more of each run. Each end is one drawn crossing.
+ * A run with one end on a segment gives that end. Then the end with the most open runs comes first, and the lower id decides a tie. So the order of the routes does not matter.
+ */
+function coverRuns(runs: readonly (readonly RunEnd[])[]): RunEnd[] {
+  const chosen = new Map(runs.filter((ends) => ends.length === 1).map(([e]) => [e!.id, e!]));
+  let open = runs.filter((ends) => !ends.some((e) => chosen.has(e.id)));
+  while (open.length > 0) {
+    const counts = new Map<string, { readonly end: RunEnd; n: number }>();
+    for (const e of open.flat()) {
+      const c = counts.get(e.id);
+      if (c) c.n++;
+      else counts.set(e.id, { end: e, n: 1 });
+    }
+    const { end } = [...counts.values()].reduce((a, b) => (b.n > a.n || (b.n === a.n && b.end.id < a.end.id) ? b : a));
+    chosen.set(end.id, end);
+    open = open.filter((ends) => !ends.some((e) => e.id === end.id));
+  }
+  return [...chosen.values()];
+}
+
+/** This function gives the contact of two segments on the grid `EPS`: a shared end, an end on the other segment, or none. The offsets point to the four coordinates of each segment. */
+function contactOf(at: Float64Array, i: number, j: number): "vertex" | "touch" | undefined {
+  const [ax, ay, bx, by, cx, cy, dx, dy] = [at[i]!, at[i + 1]!, at[i + 2]!, at[i + 3]!, at[j]!, at[j + 1]!, at[j + 2]!, at[j + 3]!];
+  if ((ax === cx && ay === cy) || (ax === dx && ay === dy) || (bx === cx && by === cy) || (bx === dx && by === dy)) return "vertex";
+  if (onGridSegment(cx, cy, ax, ay, bx, by) || onGridSegment(dx, dy, ax, ay, bx, by) || onGridSegment(ax, ay, cx, cy, dx, dy) || onGridSegment(bx, by, cx, cy, dx, dy)) return "touch";
+  return undefined;
+}
+
+/** This function gives the key of a point on the grid of 1/8 of a unit. */
+const key = (p: Point): string => `${Math.round(p.x * 8)},${Math.round(p.y * 8)}`;
+
+/** This function gives the key of the drawn segment between two points. Two segments have the same key when `paintedSegments` paints them one time. */
+function segmentKeyOf(a: Point, b: Point): string {
+  const [ka, kb] = [key(a), key(b)];
+  return ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+}
+
+/** This function gives the numbers of the routes that draw each segment. */
+function segmentOwners(routes: readonly { readonly points: readonly Point[] }[]): Map<string, number[]> {
+  const owners = new Map<string, number[]>();
+  routes.forEach(({ points }, n) => {
+    for (let i = 1; i < points.length; i++) {
+      const k = segmentKeyOf(points[i - 1]!, points[i]!);
+      const list = owners.get(k);
+      if (!list) owners.set(k, [n]);
+      else if (list[list.length - 1] !== n) list.push(n);
+    }
+  });
+  return owners;
+}
+
+/** This function gives the ends on a segment of each run that two routes cross. A run with no such end is not in the list. */
+function crossedRuns(m: { readonly points: readonly Point[] }, n: { readonly points: readonly Point[] }): RunEnd[][] {
+  const snapped = snapPaths([m, n]);
+  const { xs, ys } = snapped;
+  const [first, second] = [snapped.paths[0]!, snapped.paths[1]!];
+  const at = (v: number): Point => ({ x: xs[v]! / EPS_STEPS, y: ys[v]! / EPS_STEPS });
+  // This function gives the end at the vertex `w`, where `p` and `q` are the next vertices out of the run. The route with no vertex `w` has a segment there.
+  const end = (w: number, p: number, q: number): RunEnd | undefined => {
+    const [own, other] = [first.includes(w), second.includes(w)];
+    if (own === other) return undefined;
+    const path = own ? second : first;
+    const out = own ? p : q;
+    const i = path.findIndex((v, k) => k > 0 && onGridSegment(xs[w]!, ys[w]!, xs[path[k - 1]!]!, ys[path[k - 1]!]!, xs[v]!, ys[v]!));
+    if (i < 0) return undefined;
+    const [c, d] = [path[i - 1]!, path[i]!].sort((a, b) => xs[a]! - xs[b]! || ys[a]! - ys[b]!) as [number, number];
+    return { id: [w, out, c, d].map((v) => `${xs[v]},${ys[v]}`).join("|"), w: at(w), out: at(out), along: at(d) };
+  };
+  const runs: RunEnd[][] = [];
+  contactPairCrossings(splitAtVertices(snapped), undefined, (run) => {
+    const ends = [end(run.join, run.a[0], run.b[0]), end(run.leave, run.a[1], run.b[1])].filter((e) => e !== undefined).sort((a, b) => (a.id < b.id ? -1 : 1));
+    if (ends.length > 0) runs.push(ends);
+  });
+  return runs;
+}
 
 /** The change between two results of the same graph: the Fréchet distance between the two routes of each edge. */
 export interface Stability {
@@ -437,11 +622,20 @@ function credit(a: readonly number[], b: readonly number[], w: number, totals: F
   }
 }
 
+/** A shared run that two routes cross. It has the vertices where the run starts and stops, and the vertices before it and after it on each route. */
+interface CrossedRun {
+  readonly join: number;
+  readonly leave: number;
+  readonly a: readonly [number, number];
+  readonly b: readonly [number, number];
+}
+
 /**
  * This function counts the crossings of two different routes at the vertices that they share.
  * Each interior vertex of a route is one pass, with the vertex before it and the vertex after it. A route does not cross at its own end.
+ * The function `visit` gets each crossed run. The caller gives it only for a few routes, because it gets each pair of routes by itself.
  */
-function contactPairCrossings({ xs, ys, paths }: SnappedPaths, totals?: Float64Array): { readonly total: number; readonly estimated: boolean } {
+function contactPairCrossings({ xs, ys, paths }: SnappedPaths, totals?: Float64Array, visit?: (run: CrossedRun) => void): { readonly total: number; readonly estimated: boolean } {
   const facing = (v: number, p: number, q: number): boolean => (xs[p]! - xs[v]!) * (xs[q]! - xs[v]!) + (ys[p]! - ys[v]!) * (ys[q]! - ys[v]!) > 0;
   const turn = (v: number, p: number, q: number): number => orient2dSign(xs[v]!, ys[v]!, xs[p]!, ys[p]!, xs[q]!, ys[q]!);
   // The side of the ray from `v` to `r`, for a path through `v`: 1 on the side from `out` to `back` in turn order, -1 on the other side, 0 on the path.
@@ -464,7 +658,9 @@ function contactPairCrossings({ xs, ys, paths }: SnappedPaths, totals?: Float64A
     const [next, other] = [a[i + t + 1], b[j + way * (t + 1)]];
     if (next === undefined || other === undefined) return 0;
     const last = side(a[i + t - 1]!, a[i + t]!, next, other);
-    return last !== 0 && last !== first ? 1 : 0;
+    if (last === 0 || last === first) return 0;
+    visit?.({ join: a[i]!, leave: a[i + t]!, a: [a[i - 1]!, next], b: [b[j - way]!, other] });
+    return 1;
   };
 
   interface Group {
@@ -539,8 +735,10 @@ function contactPairCrossings({ xs, ys, paths }: SnappedPaths, totals?: Float64A
           const first = side(g.back, v, g.out, h.back);
           const last = side(g.back, v, g.out, h.out);
           if (first === 0 || last === 0 || first === last) continue;
-          total += g.routes.length * h.routes.length - shared(g.routes, h.routes);
+          const crossed = g.routes.length * h.routes.length - shared(g.routes, h.routes);
+          total += crossed;
           if (totals) credit(g.routes, h.routes, 1, totals);
+          if (visit && crossed > 0) visit({ join: v, leave: v, a: [g.back, g.out], b: [h.back, h.out] });
         }
       }
     }
@@ -616,7 +814,7 @@ export interface PaintedOutsidePairs {
   readonly crossings: number;
   /** The crossings of two segments that one route alone draws. The pair count leaves out a route that crosses itself. */
   readonly self: number;
-  /** The other crossings that are not strict on the grid `EPS`: the segments touch, or an end of one lies on the other. */
+  /** The other crossings that are not strict on the grid `EPS`. The pair count has each crossing of a shared run, so such a run is not in this class. */
   readonly touch: number;
 }
 
@@ -639,17 +837,15 @@ function crossesOnGrid(s: readonly [Point, Point], t: readonly [Point, Point]): 
 /** This function reads each painted crossing and gives the two classes that the pair count can leave out. */
 export function paintedOutsidePairs(routes: readonly { readonly points: readonly Point[] }[]): PaintedOutsidePairs {
   const { segs, owners } = paintedSegments(routes);
-  if (segs.length < 2) return { crossings: 0, self: 0, touch: 0 };
-  const grid = new Grid<number>(Math.max(20, segs.reduce((sum, [a, b]) => sum + dist(a, b), 0) / segs.length));
-  segs.forEach(([a, b], i) => grid.addSegment(i, a, b));
+  const ownersOf = new Map(segs.map(([a, b], i) => [segmentKeyOf(a, b), owners[i]!]));
   let [crossings, self, touch] = [0, 0, 0];
-  segs.forEach((s, i) => {
-    grid.querySegment(s[0], s[1], 0, (j) => {
-      if (j <= i || !segmentsCross(s[0], s[1], segs[j]![0], segs[j]![1])) return;
-      crossings++;
-      if (owners[i]!.length === 1 && owners[j]!.length === 1 && owners[i]![0] === owners[j]![0]) self++;
-      else if (!crossesOnGrid(s, segs[j]!)) touch++;
-    });
+  paintedCrossings(segs, routes, (a, b, c, d) => {
+    crossings++;
+    // A crossing of a shared run has the same first point in its two segments.
+    if (a === c) return;
+    const [p, q] = [ownersOf.get(segmentKeyOf(a, b))!, ownersOf.get(segmentKeyOf(c, d))!];
+    if (p.length === 1 && q.length === 1 && p[0] === q[0]) self++;
+    else if (!crossesOnGrid([a, b], [c, d])) touch++;
   });
   return { crossings, self, touch };
 }

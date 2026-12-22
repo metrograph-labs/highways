@@ -34,7 +34,7 @@ Among: build/index.d.ts#Among
 type AnnealingOptions: build/index.d.ts#AnnealingOptions
 AnyCompareOptions: build/index.d.ts#AnyCompareOptions
 AnyCompareRow: build/index.d.ts#AnyCompareRow
-AnyOption: build/index.d.ts#AnyOption
+type AnyOption: @mark1russell7/layout-contract#AnyOption (external)
 AnyStepComparison: build/index.d.ts#AnyStepComparison
 AnyStrategy: build/index.d.ts#AnyStrategy
 type ApprovalOptions: build/index.d.ts#ApprovalOptions
@@ -78,7 +78,7 @@ type BiarcStrategyOptions: build/index.d.ts#BiarcStrategyOptions
 type Biclique: build/index.d.ts#Biclique
 BoardPortfolioOptions: build/index.d.ts#BoardPortfolioOptions
 BoardPortfolioRun: build/index.d.ts#BoardPortfolioRun
-BooleanOption: build/index.d.ts#BooleanOption
+type BooleanOption: @mark1russell7/layout-contract#BooleanOption (external)
 BootstrapMedian: build/index.d.ts#BootstrapMedian
 BoundaryWalk: build/index.d.ts#BoundaryWalk
 Box: build/index.d.ts#Box
@@ -234,7 +234,7 @@ type EdgePlugs: build/index.d.ts#EdgePlugs
 type ElasticOptions: build/index.d.ts#ElasticOptions
 type ElasticStrategyOptions: build/index.d.ts#ElasticStrategyOptions
 End: build/index.d.ts#End
-EnumOption: build/index.d.ts#EnumOption
+type EnumOption: @mark1russell7/layout-contract#EnumOption (external)
 EscapeMethod: build/index.d.ts#EscapeMethod
 EscapeOptions: build/index.d.ts#EscapeOptions
 ExactClass: build/index.d.ts#ExactClass
@@ -525,7 +525,7 @@ Node: build/index.d.ts#Node
 type NodeKey: build/index.d.ts#NodeKey
 type NodeLinks: build/index.d.ts#NodeLinks
 type NudgeOptions: build/index.d.ts#NudgeOptions
-NumberOption: build/index.d.ts#NumberOption
+type NumberOption: @mark1russell7/layout-contract#NumberOption (external)
 OD_CELL_DEFAULTS: build/index.d.ts#OD_CELL_DEFAULTS
 OPTION_RECORDS: build/index.d.ts#OPTION_RECORDS
 OPT_IN_STRATEGIES: build/index.d.ts#OPT_IN_STRATEGIES
@@ -542,7 +542,7 @@ OptionIssue: build/index.d.ts#OptionIssue
 OptionRecord: build/index.d.ts#OptionRecord
 OptionScale: build/index.d.ts#OptionScale
 OptionSchema: build/index.d.ts#OptionSchema
-OptionSetting: build/index.d.ts#OptionSetting
+type OptionSetting: @mark1russell7/layout-contract#OptionSetting (external)
 OrderFragility: build/index.d.ts#OrderFragility
 OrderFragilityOptions: build/index.d.ts#OrderFragilityOptions
 type Outline: build/index.d.ts#Outline
@@ -784,6 +784,7 @@ SectionsSettingOptions: build/index.d.ts#SectionsSettingOptions
 Segment: build/index.d.ts#Segment
 SegmentGraph: build/index.d.ts#SegmentGraph
 SegmentRef: build/index.d.ts#SegmentRef
+SegmentTest: build/index.d.ts#SegmentTest
 type SelectCandidate: @mark1russell7/layout-contract#SelectCandidate (external)
 type SelectLevel: @mark1russell7/layout-contract#SelectLevel (external)
 type SelectOptions: build/index.d.ts#SelectOptions
@@ -859,7 +860,7 @@ SwarmEntry: build/index.d.ts#SwarmEntry
 SwarmRun: build/index.d.ts#SwarmRun
 SwarmSearch: build/index.d.ts#SwarmSearch
 SwarmSetting: build/index.d.ts#SwarmSetting
-SweepOptions: build/index.d.ts#SweepOptions
+type SweepOptions: @mark1russell7/layout-contract#SweepOptions (external)
 TERRITORY_DEFAULTS: build/index.d.ts#TERRITORY_DEFAULTS
 TERRITORY_POINTS: build/index.d.ts#TERRITORY_POINTS
 THIN_BARS: build/index.d.ts#THIN_BARS
@@ -1041,7 +1042,7 @@ checkParents: build/index.d.ts#checkParents
 checkPlan: build/index.d.ts#checkPlan
 checkPort: build/index.d.ts#checkPort
 checkProperties: build/index.d.ts#checkProperties
-checkSchema: build/index.d.ts#checkSchema
+checkSchema: @mark1russell7/layout-contract#checkSchema (external)
 checkSections: build/index.d.ts#checkSections
 choice: build/index.d.ts#choice
 choiceCrossings: build/index.d.ts#choiceCrossings
@@ -1329,7 +1330,7 @@ linkCommunities: build/index.d.ts#linkCommunities
 linkCommunityGroups: build/index.d.ts#linkCommunityGroups
 linkCommunityPlan: build/index.d.ts#linkCommunityPlan
 linkDensity: build/index.d.ts#linkDensity
-listOptions: build/index.d.ts#listOptions
+listOptions: @mark1russell7/layout-contract#listOptions (external)
 listStrategies: build/index.d.ts#listStrategies
 longStubs: build/index.d.ts#longStubs
 madeUpPairs: build/index.d.ts#madeUpPairs
@@ -1415,7 +1416,7 @@ openGapsArea: build/index.d.ts#openGapsArea
 openLanes: build/index.d.ts#openLanes
 optimaFile: build/index.d.ts#optimaFile
 optimumKey: build/index.d.ts#optimumKey
-optionDefaults: build/index.d.ts#optionDefaults
+optionDefaults: @mark1russell7/layout-contract#optionDefaults (external)
 orderChanges: build/index.d.ts#orderChanges
 orderEdges: build/index.d.ts#orderEdges
 orderFragility: build/index.d.ts#orderFragility
@@ -1432,6 +1433,7 @@ pHubPlan: build/index.d.ts#pHubPlan
 pMedian: build/index.d.ts#pMedian
 packGroups: build/index.d.ts#packGroups
 packedGridBoard: build/index.d.ts#packedGridBoard
+paintedCrossings: build/index.d.ts#paintedCrossings
 paintedOutsidePairs: build/index.d.ts#paintedOutsidePairs
 pairCosts: build/index.d.ts#pairCosts
 paramProblem: @mark1russell7/layout-contract#paramProblem (external)
@@ -1642,6 +1644,7 @@ stepRouters: build/index.d.ts#stepRouters
 stepSeed: build/index.d.ts#stepSeed
 straightCurve: build/index.d.ts#straightCurve
 straightRouter: build/index.d.ts#straightRouter
+strategyCatalog: build/index.d.ts#strategyCatalog
 strategyKey: build/index.d.ts#strategyKey
 strategyOfKey: build/index.d.ts#strategyOfKey
 streetEdges: build/index.d.ts#streetEdges
@@ -1661,11 +1664,11 @@ summarizeRows: build/index.d.ts#summarizeRows
 superellipseCorner: build/index.d.ts#superellipseCorner
 superellipseCurve: build/index.d.ts#superellipseCurve
 swarmScore: build/index.d.ts#swarmScore
-sweepGrid: build/index.d.ts#sweepGrid
-sweepOf: build/index.d.ts#sweepOf
+sweepGrid: @mark1russell7/layout-contract#sweepGrid (external)
+sweepOf: @mark1russell7/layout-contract#sweepOf (external)
 sweepRoom: build/index.d.ts#sweepRoom
 sweepSections: build/index.d.ts#sweepSections
-sweepValues: build/index.d.ts#sweepValues
+sweepValues: @mark1russell7/layout-contract#sweepValues (external)
 symmetricEigen: build/index.d.ts#symmetricEigen
 territoryPlan: build/index.d.ts#territoryPlan
 thinLanes: build/index.d.ts#thinLanes
@@ -1708,6 +1711,10 @@ wspdGroups: build/index.d.ts#wspdGroups
 wspdPlan: build/index.d.ts#wspdPlan
 zipLegs: build/index.d.ts#zipLegs
 zipperPlan: build/index.d.ts#zipperPlan
+
+## ./strategy-catalog.json: no declaration file for ./build/strategy-catalog.json
+
+file ./strategy-catalog.json: build/strategy-catalog.json
 
 ## Declarations
 
@@ -1854,9 +1861,6 @@ export interface AnyCompareRow extends Omit<CompareRow, "step"> {
   readonly boxes?: readonly Box[];
   readonly links?: readonly LevelLink[];
 }
-
-### build/index.d.ts#AnyOption
-export type AnyOption = NumberOption | BooleanOption | EnumOption | ValueOption;
 
 ### build/index.d.ts#AnyStepComparison
 export interface AnyStepComparison extends Omit<StepComparison, "step" | "rows"> {
@@ -2071,12 +2075,6 @@ export interface BoardPortfolioRun {
   readonly output: WholeOutput;
   readonly pick: string;
   readonly entries: readonly PortfolioEntry[];
-}
-
-### build/index.d.ts#BooleanOption
-export interface BooleanOption extends OptionBase {
-  readonly type: "boolean";
-  readonly default?: boolean;
 }
 
 ### build/index.d.ts#BootstrapMedian
@@ -2467,6 +2465,7 @@ interface CornersOptions extends FrameOptions {
   readonly trueShapes?: boolean;
   readonly plugs?: PlugPlace;
   readonly plugGap?: number;
+  readonly turnHooks?: boolean;
   readonly plug?: Strategy<"plugs">;
   readonly plugOptions?: object;
 }
@@ -2499,6 +2498,9 @@ export interface CountCrossingsOptions {
   readonly limit?: number;
   readonly budget?: number;
   readonly seed?: number;
+  readonly routes?: readonly {
+    readonly points: readonly Point[];
+  }[];
 }
 
 ### build/index.d.ts#CropOptions
@@ -2936,14 +2938,6 @@ type ElasticStrategyOptions = Pick<ElasticOptions, "step" | "rounds" | "clearanc
 export interface End {
   readonly node: string;
   readonly port?: string;
-}
-
-### build/index.d.ts#EnumOption
-export interface EnumOption<V extends string = string> extends OptionBase {
-  readonly type: "enum";
-  readonly values: readonly V[];
-  readonly custom?: "function";
-  readonly default?: V;
 }
 
 ### build/index.d.ts#EscapeMethod
@@ -4636,19 +4630,6 @@ interface NudgeOptions {
   readonly spacing: number;
 }
 
-### build/index.d.ts#NumberOption
-export interface NumberOption extends OptionBase {
-  readonly type: "number" | "integer";
-  readonly min: number;
-  readonly max: number;
-  readonly step?: number;
-  readonly scale?: OptionScale;
-  readonly special?: readonly number[];
-  readonly marks?: readonly number[];
-  readonly values?: readonly number[];
-  readonly default?: number;
-}
-
 ### build/index.d.ts#OD_CELL_DEFAULTS
 export declare const OD_CELL_DEFAULTS: Readonly<OdCellOptions>;
 
@@ -4732,13 +4713,7 @@ export interface OptionRecord<O extends object = object> extends OptionHolder<O>
 export type OptionScale = "linear" | "log";
 
 ### build/index.d.ts#OptionSchema
-export type OptionSchema<O> = { readonly [K in keyof O]-?: OptionDeclaration<NonNullable<O[K]>>; };
-
-### build/index.d.ts#OptionSetting
-export interface OptionSetting<O extends object> {
-  readonly name: string;
-  readonly options: Partial<O>;
-}
+export type OptionSchema<O> = OptionSchema$1<O, Step>;
 
 ### build/index.d.ts#OrderFragility
 export interface OrderFragility {
@@ -5978,6 +5953,9 @@ export interface SegmentRef {
   readonly lane: number;
 }
 
+### build/index.d.ts#SegmentTest
+export type SegmentTest = (a: Point, b: Point, c: Point, d: Point) => boolean;
+
 ### build/index.d.ts#SelectOptions
 interface SelectOptions {
   readonly generators: readonly CandidateSource[];
@@ -6547,12 +6525,6 @@ export type SwarmSearch = "firefly" | "bees";
 export interface SwarmSetting {
   readonly discount: number;
   readonly margin: number;
-}
-
-### build/index.d.ts#SweepOptions
-export interface SweepOptions {
-  readonly count?: number;
-  readonly special?: boolean;
 }
 
 ### build/index.d.ts#TERRITORY_DEFAULTS
@@ -8612,6 +8584,11 @@ export declare function packGroups(graph: Graph, options?: PackOptions): Section
 ### build/index.d.ts#packedGridBoard
 export declare function packedGridBoard(options?: PackedGridOptions, random?: () => number): Graph;
 
+### build/index.d.ts#paintedCrossings
+export declare function paintedCrossings(segs: readonly (readonly [Point, Point])[], routes: readonly {
+  readonly points: readonly Point[];
+}[], visit: (a: Point, b: Point, c: Point, d: Point) => void, cross?: SegmentTest): boolean;
+
 ### build/index.d.ts#paintedOutsidePairs
 export declare function paintedOutsidePairs(routes: readonly {
   readonly points: readonly Point[];
@@ -9301,6 +9278,9 @@ export declare function straightCurve(points: readonly Point[]): CurveSegment[];
 ### build/index.d.ts#straightRouter
 export declare const straightRouter: Router;
 
+### build/index.d.ts#strategyCatalog
+export declare const strategyCatalog: StrategyCatalogSource;
+
 ### build/index.d.ts#strategyKey
 export declare function strategyKey(router: Strategy<"router">, step: Step): string | undefined;
 
@@ -9363,20 +9343,11 @@ export declare function superellipseCurve(points: readonly Point[], options?: Su
 ### build/index.d.ts#swarmScore
 export declare function swarmScore(output: WholeOutput, kind?: CrossingCountKind): number;
 
-### build/index.d.ts#sweepGrid
-export declare function sweepGrid<S extends Step, O extends object>(strategy: Strategy<S, O>, keys: readonly (keyof O & string)[], options?: SweepOptions): OptionSetting<O>[];
-
-### build/index.d.ts#sweepOf
-export declare function sweepOf<S extends Step, O extends object>(strategy: Strategy<S, O>, key: keyof O & string, options?: SweepOptions): OptionSetting<O>[];
-
 ### build/index.d.ts#sweepRoom
 export declare function sweepRoom(fixture: string, graph: Graph, settings: readonly RoomSetting[], baseline?: RoomOptions): RoomBenchRow[];
 
 ### build/index.d.ts#sweepSections
 export declare function sweepSections(fixture: string, graph: Graph, settings: readonly SectionsSetting[]): SectionsBenchRow[];
-
-### build/index.d.ts#sweepValues
-export declare function sweepValues(declaration: AnyOption, options?: SweepOptions): unknown[];
 
 ### build/index.d.ts#symmetricEigen
 export declare function symmetricEigen(n: number, a: Float64Array): {

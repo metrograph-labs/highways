@@ -451,13 +451,13 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 0,
+    "perimeter": 63,
     "straight": 77,
-    "corners": 69.5,
-    "shared": 69.5,
-    "shared-all": 20,
-    "sections": 36,
-    "sections-site": 80
+    "corners": 81.5,
+    "shared": 81.5,
+    "shared-all": 25,
+    "sections": 54.5,
+    "sections-site": 87.5
    },
    "sums": {
     "one-trunk": 0,
@@ -470,8 +470,7 @@
     "sections-site": 21275
    },
    "best": [
-    "one-trunk",
-    "perimeter"
+    "one-trunk"
    ]
   },
   {
@@ -480,13 +479,13 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 0,
+    "perimeter": 0.8461538461538461,
     "straight": 1.302606484424666,
-    "corners": 1.2641446267157685,
-    "shared": 1.2641446267157685,
-    "shared-all": 0.45208333333333334,
-    "sections": 1.0853365384615383,
-    "sections-site": 2.2476190476190476
+    "corners": 1.48099173553719,
+    "shared": 1.4603305785123966,
+    "shared-all": 0.6432506887052342,
+    "sections": 1.3484848484848484,
+    "sections-site": 2.5275641025641025
    },
    "sums": {
     "one-trunk": 0,
@@ -499,8 +498,7 @@
     "sections-site": 227.4279762688557
    },
    "best": [
-    "one-trunk",
-    "perimeter"
+    "one-trunk"
    ]
   },
   {
@@ -787,11 +785,11 @@
     "one-trunk": 90,
     "perimeter": 90,
     "straight": 9.128105487784524,
-    "corners": 3.8735579511012546,
-    "shared": 3.995638480806762,
-    "shared-all": 12.227718764421526,
-    "sections": 5.951310218966529,
-    "sections-site": 4.463334019437905
+    "corners": 3.445063058941733,
+    "shared": 3.445063058941733,
+    "shared-all": 11.555567902793552,
+    "sections": 5.768109318015519,
+    "sections-site": 3.2660596873974463
    },
    "sums": {
     "one-trunk": 7560,
@@ -1282,7 +1280,7 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 73,
+    "perimeter": 525,
     "straight": 650,
     "corners": 649,
     "shared": 503.5,
@@ -1292,7 +1290,7 @@
    },
    "sums": {
     "one-trunk": 0,
-    "perimeter": 146,
+    "perimeter": 1050,
     "straight": 1300,
     "corners": 1298,
     "shared": 1007,
@@ -1310,7 +1308,7 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 0.365,
+    "perimeter": 3.7444444444444445,
     "straight": 6.418888888888889,
     "corners": 5.7508333333333335,
     "shared": 5.023333333333333,
@@ -1320,7 +1318,7 @@
    },
    "sums": {
     "one-trunk": 0,
-    "perimeter": 0.73,
+    "perimeter": 7.488888888888889,
     "straight": 12.837777777777777,
     "corners": 11.501666666666667,
     "shared": 10.046666666666667,
@@ -1614,9 +1612,9 @@
     "one-trunk": 90,
     "perimeter": 90,
     "straight": 2.670898194739488,
-    "corners": 0.958675327126268,
-    "shared": 1.3722277265604577,
-    "shared-all": 15.32208488205736,
+    "corners": 0.8965376812402319,
+    "shared": 1.3100900806744216,
+    "shared-all": 12.621570566763925,
     "sections": 2.837295250988502,
     "sections-site": 1.1106289549841954
    },
@@ -1624,9 +1622,9 @@
     "one-trunk": 180,
     "perimeter": 180,
     "straight": 5.341796389478976,
-    "corners": 1.917350654252536,
-    "shared": 2.7444554531209153,
-    "shared-all": 30.64416976411472,
+    "corners": 1.7930753624804638,
+    "shared": 2.620180161348843,
+    "shared-all": 25.24314113352785,
     "sections": 5.674590501977004,
     "sections-site": 2.221257909968391
    },

@@ -51,7 +51,7 @@ import type { GroupSpine } from "../highways/grouped.ts";
 import type { HdbscanOptions } from "../highways/hdbscan/index.ts";
 import type { HierarchyOptions } from "../highways/hierarchy/index.ts";
 import type { HoughOptions } from "../highways/hough/index.ts";
-import type { HubArcOptions } from "../highways/hub-arcs/index.ts";
+import { ARC_SOURCES, type HubArcOptions } from "../highways/hub-arcs/index.ts";
 import type { KdeebOptions } from "../highways/kdeeb/index.ts";
 import type { LanesOptions } from "../highways/lanes/index.ts";
 import type { LevelHighwayOptions } from "../highways/level-links/index.ts";
@@ -74,7 +74,7 @@ import type { BronchialOptions } from "../highways/bronchial/index.ts";
 import type { SearchOptions } from "../highways/search/index.ts";
 import type { SteinerOptions } from "../highways/steiner/index.ts";
 import type { StreetOptions } from "../highways/streets/index.ts";
-import type { SelectOptions } from "../highways/select/index.ts";
+import { CANDIDATE_SOURCES, type SelectOptions } from "../highways/select/index.ts";
 import type { SoftKeyOptions } from "../highways/soft-keys/index.ts";
 import type { SpectralOptions } from "../highways/spectral/index.ts";
 import type { SpiralOptions } from "../highways/spiral/index.ts";
@@ -100,6 +100,7 @@ import type { PipelineOptions } from "../whole/pipeline/index.ts";
 import type { RunOrder } from "../segments.ts";
 import type { ClothoidStrategyOptions, HighwayStrategyOptions, LevelRoomPreset, RadiusOptions, RoomPreset, RouterPreset, SmoothStrategyOptions, TensionOptions } from "./builtins.ts";
 import { JOIN_WORK } from "../visibility.ts";
+import type { ListItem } from "@mark1russell7/layout-contract";
 import type { EnumOption, NumberOption, OptionSchema } from "./options.ts";
 
 // The declarations of the options of the built-in strategies. Each `default` is the value that the function uses without the option.
@@ -124,6 +125,15 @@ export const LANE_STRETCH_SCHEMA: OptionSchema<LaneStretchOptions> = {
   },
   passes: { type: "integer", min: 1, max: 4, step: 1, default: 2, describe: "The number of passes of the method `sifting`. In each pass, each edge moves to its best place." },
 };
+
+/** One item of a list of depths of a tree. The depth 0 is the root, and 32 is the largest `maxDepth`. */
+const LEVEL_DEPTH: ListItem = { type: "integer", min: 0, max: 32, step: 1 };
+
+/** One item of a list of highway strategies that propose candidates: the plain name of a source. */
+const CANDIDATE_ITEM: ListItem = { type: "enum", values: CANDIDATE_SOURCES };
+
+/** One item of the list of generators of `hub-arcs`: the plain name of a source. */
+const ARC_ITEM: ListItem = { type: "enum", values: ARC_SOURCES };
 
 /**
  * The declaration of the grouping rule of the edges: a name of `GROUP_RULE_NAMES`. A new name of the list needs no change here.
@@ -208,8 +218,13 @@ export const CORNERS_SCHEMA: OptionSchema<RouterPreset<CornersOptions>> = {
     default: 0,
     describe: "With a gap above 0, the free plugs of a side keep their order and at least this gap (WILD-002). 0 keeps each plug where it is.",
   },
-  plug: { type: "strategy", step: "plugs", describe: "The plug rule: a strategy of the step `plugs`. Without it, the option `plugs` places the plugs." },
-  plugOptions: { type: "object", describe: "The options of the strategy `plug`." },
+  turnHooks: {
+    type: "boolean",
+    default: false,
+    describe: "With `true`, a route that leaves a free plug and comes back tries the other sides of the box. It does nothing with the options `plug` and `plugGap`.",
+  },
+  plug: { type: "strategy", step: "plugs", describe: "The plug rule: a strategy of the step `plugs`. Without it, the option `plugs` places the plugs.", optionsKey: "plugOptions", noDefault: { reason: "unset", describe: "The option `plugs` places the plugs." } },
+  plugOptions: { type: "object", describe: "The options of the strategy `plug`.", noDefault: { reason: "unset", describe: "The strategy `plug` uses its defaults." } },
   outside: {
     type: "enum",
     values: ["throw", "skip", "clamp"],
@@ -222,6 +237,7 @@ export const CORNERS_SCHEMA: OptionSchema<RouterPreset<CornersOptions>> = {
     max: 20,
     step: 1,
     describe: "The distance from the walls of a frame to the bounds of its inner routes. Without a value, the inset is the margin.",
+    noDefault: { reason: "derived", describe: "The inset is the margin." },
   },
   inner: {
     type: "enum",
@@ -324,7 +340,7 @@ export const SHARED_SCHEMA: OptionSchema<RouterPreset<SharedOptions>> = {
 /** The declarations of the options of the router `shared-all`. It sets no rule, so all edges share. Thus its rule has no `default`. */
 export const SHARED_ALL_SCHEMA: OptionSchema<RouterPreset<SharedOptions>> = {
   ...SHARED_SCHEMA,
-  rule: { ...EDGE_RULE, describe: "The edges with one key share their ways. Without a rule, or with `all`, all edges share. With `collection`, the key is `data.collection`." },
+  rule: { ...EDGE_RULE, describe: "The edges with one key share their ways. Without a rule, or with `all`, all edges share. With `collection`, the key is `data.collection`.", noDefault: { reason: "unset", describe: "All edges share their ways." } },
 };
 
 /** The declarations of the options of the highway strategy `corridors` (HWY-031). */
@@ -398,11 +414,11 @@ export const SECTIONS_SCHEMA: OptionSchema<RouterPreset<SectionsOptions>> = {
     describe: "The cost of a level link through a far box, in mean box sizes. The value 0 gives the links of version 0.1.5.",
   },
   levelJoinWork: { type: "integer", min: 0, max: 268435456, step: 1048576, default: 0, describe: "The limit of the work of the join of parts on the level graphs. The value 0 turns that join off." },
-  group: { type: "strategy", step: "group", describe: "The grouping rule: a strategy of the step `group`. Without it, the router uses the quadtree." },
-  groupOptions: { type: "object", describe: "The options of the strategy `group`." },
-  levels: { type: "list", describe: "The depths of the tree that get a level with groups. Without it, each depth gets a level." },
-  level: { type: "strategy", step: "levels", describe: "The level rule: a strategy of the step `levels`. Without it, the router uses the strategy `depths`." },
-  levelOptions: { type: "object", describe: "The options of the strategy `level`. They go over the level options of the router." },
+  group: { type: "strategy", step: "group", describe: "The grouping rule: a strategy of the step `group`. Without it, the router uses the quadtree.", optionsKey: "groupOptions", noDefault: { reason: "unset", describe: "The router uses the quadtree." } },
+  groupOptions: { type: "object", describe: "The options of the strategy `group`.", noDefault: { reason: "unset", describe: "The strategy `group` uses its defaults." } },
+  levels: { type: "list", describe: "The depths of the tree that get a level with groups. Without it, each depth gets a level.", of: LEVEL_DEPTH, noDefault: { reason: "unset", describe: "Each depth gets a level." } },
+  level: { type: "strategy", step: "levels", describe: "The level rule: a strategy of the step `levels`. Without it, the router uses the strategy `depths`.", optionsKey: "levelOptions", noDefault: { reason: "unset", describe: "The router uses the strategy `depths`." } },
+  levelOptions: { type: "object", describe: "The options of the strategy `level`. They go over the level options of the router.", noDefault: { reason: "unset", describe: "The level rule uses the level options of the router." } },
   laneOrder: RUN_LANE_ORDER,
 };
 
@@ -489,20 +505,21 @@ export const ROOM_SCHEMA: OptionSchema<RoomPreset> = {
     default: Infinity,
     describe: "The largest growth of the board on each axis, as a share of its size. `Infinity` sets no limit.",
   },
-  router: { type: "object", describe: "The router of the method `routes`. Without it, the links go as the links of a zoom level." },
+  router: { type: "object", describe: "The router of the method `routes`. Without it, the links go as the links of a zoom level.", noDefault: { reason: "unset", describe: "The links go as the links of a zoom level." } },
   lanes: { type: "enum", values: ["link", "count"], default: "link", describe: "With `count`, a link takes one lane for each of its edges. With `link`, a link takes one lane." },
   snap: { type: "number", min: 0, max: 4, step: 0.25, default: 0.5, describe: "Two box edges nearer than this distance make one boundary of the sweep." },
   passes: { type: "integer", min: 1, max: 4, step: 1, marks: [1, 2], default: 1, describe: "The number of passes of the demand. Each pass after the first finds the lanes on the open board." },
   bends: {
     type: "object",
     describe: "The room for the bends of the bundles: a router that bundles, and the lane options of `highwayCurves`. Without it, the bends get no room.",
+    noDefault: { reason: "unset", describe: "The bends get no room." },
   },
 };
 
 /** The declarations of the options of the room strategy `levels`. They are the options of the room, the levels with room and the limits of the quadtree. */
 export const LEVEL_ROOM_SCHEMA: OptionSchema<LevelRoomPreset> = {
   ...ROOM_SCHEMA,
-  depths: { type: "list", describe: "The depths of the tree that get room. Without it, each depth with groups gets room." },
+  depths: { type: "list", describe: "The depths of the tree that get room. Without it, each depth with groups gets room.", of: LEVEL_DEPTH, noDefault: { reason: "unset", describe: "Each depth with groups gets room." } },
   nodes: { type: "boolean", default: false, describe: "With `true`, the last level, with each node alone, also gets room." },
   board: { type: "enum", values: ["shared", "each"], default: "shared", describe: "With `shared`, each level uses the board of the nearest level. With `each`, each level has its own board." },
   ...SECTION_SCHEMA,
@@ -510,8 +527,8 @@ export const LEVEL_ROOM_SCHEMA: OptionSchema<LevelRoomPreset> = {
 
 /** The declarations of the options of the grouping rule `keys`. */
 export const KEY_SCHEMA: OptionSchema<KeyOptions> = {
-  key: { type: "function", describe: "This function gives the key of the group of each node." },
-  split: { type: "object", describe: "With these limits of the quadtree, a large group splits into cells. Without them, each group is one leaf." },
+  key: { type: "function", describe: "This function gives the key of the group of each node.", noDefault: { reason: "function", describe: "The default is the rule `byDataGroup`: the text `data.group` of the node." } },
+  split: { type: "object", describe: "With these limits of the quadtree, a large group splits into cells. Without them, each group is one leaf.", noDefault: { reason: "unset", describe: "Each group is one leaf." } },
 };
 
 /** The declarations of the limits of the tree of the grouping rules `kd` and `cut`. */
@@ -678,7 +695,7 @@ export const OD_CELL_SCHEMA: OptionSchema<OdCellOptions> = {
 
 /** The declarations of the options of the highway strategy `select` (HWY-045). */
 export const SELECT_SCHEMA: OptionSchema<SelectOptions> = {
-  generators: { type: "list", default: ["corridors", "quickbundles", "wspd", "road-classes"], describe: "The highway strategies that propose the candidates." },
+  generators: { type: "list", default: ["corridors", "quickbundles", "wspd", "road-classes"], describe: "The highway strategies that propose the candidates.", of: CANDIDATE_ITEM },
   lambda: { type: "number", min: 0, max: 4, step: 0.25, marks: [0.5, 1, 2], default: 1, describe: "The weight of the added length of the edges against the ink that a highway saves." },
   swaps: { type: "integer", min: 0, max: 5, step: 1, default: 2, describe: "The number of passes of the local search with one swap." },
 };
@@ -829,7 +846,7 @@ export const HUB_ARC_SCHEMA: OptionSchema<HubArcOptions> = {
   stretch: { type: "number", min: 1, max: 2, step: 0.05, marks: [1.25], default: 1.25, describe: "An edge rides an arc only when its way is this many times its first route or less." },
   swaps: { type: "integer", min: 0, max: 5, step: 1, default: 1, describe: "The number of passes of the local search with one swap." },
   minSize: { type: "integer", min: 2, max: 16, step: 1, default: 2, describe: "An arc with fewer edges than this number is not a highway." },
-  generators: { type: "list", default: ["runs", "corridors", "road-classes"], describe: "The generators of the candidate arcs." },
+  generators: { type: "list", default: ["runs", "corridors", "road-classes"], describe: "The generators of the candidate arcs.", of: ARC_ITEM },
 };
 
 /** The declarations of the options of the highway strategy `divided` (HWY-011). */
@@ -1060,7 +1077,7 @@ export const TERRITORY_SCHEMA: OptionSchema<TerritoryOptions> = {
 
 /** The declarations of the options of the highway strategy `consensus` (HWY-035). */
 export const CONSENSUS_SCHEMA: OptionSchema<ConsensusOptions> = {
-  members: { type: "list", default: ["corridors", "quickbundles", "wspd", "road-classes"], describe: "The finders that vote." },
+  members: { type: "list", default: ["corridors", "quickbundles", "wspd", "road-classes"], describe: "The finders that vote.", of: CANDIDATE_ITEM },
   cut: { type: "number", min: 0.1, max: 0.9, step: 0.05, marks: [0.3, 0.5, 0.7], default: 0.5, describe: "Two clusters join while their distance `1 - A` is below this value." },
   linkage: { type: "enum", values: ["average", "single"], default: "average", describe: "The linkage of the clusters: the mean distance of the pairs, or the nearest pair." },
   minSize: { type: "integer", min: 2, max: 16, step: 1, default: 2, describe: "A cluster with this number of edges or more gets highways." },
@@ -1131,18 +1148,18 @@ export const ASSIGN_SCHEMA: OptionSchema<AssignOptions> = {
 
 /** The declarations of the options of the whole strategy `pipeline`. */
 export const PIPELINE_SCHEMA: OptionSchema<PipelineOptions> = {
-  router: { type: "strategy", step: "router", describe: "The router. A highway plan takes its place." },
-  routerOptions: { type: "object", describe: "The options of the router." },
-  highway: { type: "strategy", step: "highway", describe: "The highway strategy. With it, the plan and `follow` give the routes. Without it, the router routes." },
-  highwayOptions: { type: "object", describe: "The options of the highway strategy." },
-  group: { type: "strategy", step: "group", describe: "The grouping rule of a router that reads one, for example `sections`." },
-  groupOptions: { type: "object", describe: "The options of the grouping rule." },
-  plugs: { type: "strategy", step: "plugs", describe: "The plug rule of a router that reads one, for example `corners`." },
-  plugOptions: { type: "object", describe: "The options of the plug rule." },
-  levels: { type: "strategy", step: "levels", describe: "The level rule of a router that reads one, for example `sections`." },
-  levelOptions: { type: "object", describe: "The options of the level rule." },
-  room: { type: "strategy", step: "room", describe: "The room strategy. With it, the gaps of the board open before the routes. Without it, the board stays." },
-  roomOptions: { type: "object", describe: "The options of the room strategy." },
+  router: { type: "strategy", step: "router", describe: "The router. A highway plan takes its place.", optionsKey: "routerOptions" },
+  routerOptions: { type: "object", describe: "The options of the router.", noDefault: { reason: "unset", describe: "The router uses its defaults." } },
+  highway: { type: "strategy", step: "highway", describe: "The highway strategy. With it, the plan and `follow` give the routes. Without it, the router routes.", optionsKey: "highwayOptions", noDefault: { reason: "unset", describe: "The router routes the edges." } },
+  highwayOptions: { type: "object", describe: "The options of the highway strategy.", noDefault: { reason: "unset", describe: "The highway strategy uses its defaults." } },
+  group: { type: "strategy", step: "group", describe: "The grouping rule of a router that reads one, for example `sections`.", optionsKey: "groupOptions", noDefault: { reason: "unset", describe: "The router uses its own grouping rule." } },
+  groupOptions: { type: "object", describe: "The options of the grouping rule.", noDefault: { reason: "unset", describe: "The grouping rule uses its defaults." } },
+  plugs: { type: "strategy", step: "plugs", describe: "The plug rule of a router that reads one, for example `corners`.", optionsKey: "plugOptions", noDefault: { reason: "unset", describe: "The router uses its own plug rule." } },
+  plugOptions: { type: "object", describe: "The options of the plug rule.", noDefault: { reason: "unset", describe: "The plug rule uses its defaults." } },
+  levels: { type: "strategy", step: "levels", describe: "The level rule of a router that reads one, for example `sections`.", optionsKey: "levelOptions", noDefault: { reason: "unset", describe: "The router uses its own level rule." } },
+  levelOptions: { type: "object", describe: "The options of the level rule.", noDefault: { reason: "unset", describe: "The level rule uses its defaults." } },
+  room: { type: "strategy", step: "room", describe: "The room strategy. With it, the gaps of the board open before the routes. Without it, the board stays.", optionsKey: "roomOptions", noDefault: { reason: "unset", describe: "The board stays as it is." } },
+  roomOptions: { type: "object", describe: "The options of the room strategy.", noDefault: { reason: "unset", describe: "The room strategy uses its defaults." } },
 };
 
 /** The declarations of the options of the highway strategy `steiner` (HWY-036 with EDA-015). */
@@ -1175,7 +1192,7 @@ export const STREET_SCHEMA: OptionSchema<StreetOptions> = {
 /** The declarations of the options of the highway strategy `search` (HWY-059). */
 export const SEARCH_SCHEMA: OptionSchema<SearchOptions> = {
   from: { type: "enum", values: ["corridors", "quickbundles", "wspd", "road-classes", "flow-field", "od-cells", "shared-ways"], default: "corridors", describe: "The plan where the search starts." },
-  pool: { type: "list", default: ["quickbundles", "road-classes"], describe: "The generators of the highways that the move `add` takes." },
+  pool: { type: "list", default: ["quickbundles", "road-classes"], describe: "The generators of the highways that the move `add` takes.", of: CANDIDATE_ITEM },
   evaluations: { type: "integer", min: 0, max: 400, step: 4, marks: [0, 16, 64], default: 16, describe: "The number of plans that the search measures. The value 0 gives the start plan." },
   temperature: { type: "number", min: 0, max: 0.2, step: 0.005, marks: [0, 0.02, 0.05], default: 0.02, describe: "The first temperature of the annealing, on the scale of the score." },
   inkWeight: { type: "number", min: 0, max: 4, step: 0.25, marks: [1], default: 1, describe: "The weight of the ink that the routes save (B1)." },

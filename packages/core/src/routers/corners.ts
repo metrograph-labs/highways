@@ -1,10 +1,11 @@
 import { withBoxMargins } from "../box-margins.ts";
-import { center } from "../geom.ts";
+import { center, type Point } from "../geom.ts";
 import { checkParents, nodeIndex, resolvePorts, splitFrames, type Edge, type Graph, type InnerEdge, type Node, type Result, type Route, type Router, type RouterSession } from "../model.ts";
 import { placePlug, type Plug } from "../plugs.ts";
 import { spacePlugs } from "../plugs/justify.ts";
 import { wayOfEnds } from "../plugs/open.ts";
 import { sidePlugs } from "../plugs/side.ts";
+import { turnHooks } from "../plugs/turn.ts";
 import { DISPOSED, plainSession } from "../session.ts";
 import type { PlugPair, Strategy } from "../strategies/model.ts";
 import { joinNote, markThrough } from "../through.ts";
@@ -41,6 +42,11 @@ export interface CornersOptions extends FrameOptions {
    */
   readonly plugGap?: number;
   /**
+   * With `true`, a route that leaves a plug and comes back tries the other sides of its free plugs (`turnHooks` of `plugs/turn.ts`).
+   * The default is `false`: each plug keeps its side. The options `plug` and `plugGap` own the places of the plugs, so this option does nothing with them.
+   */
+  readonly turnHooks?: boolean;
+  /**
    * The plug rule: a strategy of the step `plugs` that places the plugs of each edge. It takes the place of the option `plugs`.
    * Without it, the router places the plugs with the option `plugs`. An edge without plugs from the strategy gets the plugs of `facing`.
    */
@@ -59,6 +65,11 @@ export interface CornersOptions extends FrameOptions {
  * Each `route(edges)` of that session then makes only the ways of its edges, so a few edges among many nodes take a short time.
  */
 export function cornersRouter(options: CornersOptions): Router {
+  const turn = options.turnHooks === true && !options.plug && !((options.plugGap ?? 0) > 0);
+  const wayOf = (ways: WayFinder, e: Edge, s: Node, t: Node, ps: Plug, pt: Plug): Point[] => {
+    const way = wayOfEnds(ways, s, e.source, t, e.target, ps, pt);
+    return turn ? turnHooks(ways, s, e.source, t, e.target, ps, pt, way) : way;
+  };
   // The routes of the edges of `graph`. The index `byId` and the ways `ways` are those of the nodes of `graph`.
   const routeOn = (graph: Graph, inner: readonly InnerEdge[], byId: ReadonlyMap<string, Node>, ways: WayFinder): Result => {
     const routes: Route[] = [];
@@ -74,7 +85,7 @@ export function cornersRouter(options: CornersOptions): Router {
         if (!s || !t) continue;
         const ps = placePlug(s, e.source, center(t.box));
         const pt = placePlug(t, e.target, center(s.box));
-        routes.push({ edge: e.id, points: wayOfEnds(ways, s, e.source, t, e.target, ps, pt) });
+        routes.push({ edge: e.id, points: wayOf(ways, e, s, t, ps, pt) });
       }
       return done();
     }
@@ -94,7 +105,7 @@ export function cornersRouter(options: CornersOptions): Router {
       ends.push([e, s, t, ps, pt]);
     }
     if ((options.plugGap ?? 0) > 0) spacePlugs(ends, options.plugGap!);
-    for (const [e, s, t, ps, pt] of ends) routes.push({ edge: e.id, points: wayOfEnds(ways, s, e.source, t, e.target, ps, pt) });
+    for (const [e, s, t, ps, pt] of ends) routes.push({ edge: e.id, points: wayOf(ways, e, s, t, ps, pt) });
     return done();
   };
   const router: Router = {

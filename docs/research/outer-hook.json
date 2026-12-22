@@ -1,0 +1,140 @@
+{
+  "schema": "outer-hook/1",
+  "seeds": 3,
+  "boards": 84,
+  "margin": 5,
+  "rows": [
+    {
+      "router": "corners",
+      "routes": 6307,
+      "hooks": 25,
+      "causes": {
+        "fixed": 7,
+        "close": 17,
+        "shared-way": 0,
+        "blocked": 1
+      },
+      "families": {
+        "small-clustered": 8,
+        "dense-groups": 4,
+        "two-hubs": 7,
+        "uneven-sizes": 1,
+        "thin-bars": 4,
+        "rings": 1
+      }
+    },
+    {
+      "router": "trunks",
+      "routes": 6307,
+      "hooks": 23,
+      "causes": {
+        "fixed": 5,
+        "close": 16,
+        "shared-way": 1,
+        "blocked": 1
+      },
+      "families": {
+        "small-clustered": 7,
+        "dense-groups": 3,
+        "two-hubs": 7,
+        "uneven-sizes": 1,
+        "thin-bars": 4,
+        "rings": 1
+      }
+    },
+    {
+      "router": "shared",
+      "routes": 6307,
+      "hooks": 37,
+      "causes": {
+        "fixed": 5,
+        "close": 17,
+        "shared-way": 14,
+        "blocked": 1
+      },
+      "families": {
+        "small-clustered": 9,
+        "dense-groups": 15,
+        "two-hubs": 7,
+        "uneven-sizes": 1,
+        "thin-bars": 4,
+        "rings": 1
+      }
+    },
+    {
+      "router": "sections",
+      "routes": 6307,
+      "hooks": 115,
+      "causes": {
+        "fixed": 5,
+        "close": 13,
+        "shared-way": 96,
+        "blocked": 1
+      },
+      "families": {
+        "tiny-uniform": 3,
+        "small-clustered": 18,
+        "dense-groups": 21,
+        "packed-grid": 33,
+        "fan-out": 1,
+        "two-hubs": 3,
+        "uneven-sizes": 7,
+        "thin-bars": 5,
+        "sparse-long": 4,
+        "bottleneck": 9,
+        "parallel-edges": 6,
+        "escape": 1,
+        "rings": 1,
+        "layered": 3
+      }
+    },
+    {
+      "router": "sections-tree",
+      "routes": 6307,
+      "hooks": 218,
+      "causes": {
+        "fixed": 4,
+        "close": 11,
+        "shared-way": 202,
+        "blocked": 1
+      },
+      "families": {
+        "tiny-uniform": 4,
+        "small-clustered": 22,
+        "dense-groups": 28,
+        "packed-grid": 103,
+        "pipeline": 1,
+        "fan-out": 3,
+        "two-hubs": 1,
+        "uneven-sizes": 9,
+        "thin-bars": 5,
+        "sparse-long": 4,
+        "local-mesh": 5,
+        "bottleneck": 10,
+        "parallel-edges": 13,
+        "escape": 2,
+        "rings": 1,
+        "layered": 4,
+        "lattice-x": 3
+      }
+    },
+    {
+      "router": "corners+turnHooks",
+      "routes": 6307,
+      "hooks": 2,
+      "causes": {
+        "fixed": 2,
+        "close": 0,
+        "shared-way": 0,
+        "blocked": 0
+      },
+      "families": {
+        "small-clustered": 2
+      }
+    }
+  ],
+  "turnedLength": {
+    "before": 5474.909,
+    "after": 5368.016
+  }
+}

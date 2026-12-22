@@ -275,7 +275,7 @@ export function levelMeasures(graph: Graph, result: Result): Record<string, numb
 export function routeMeasures(graph: Graph, result: Result, row: BenchRow): Record<string, number> {
   const routes = result.routes;
   const m = Math.max(1, graph.edges.length);
-  const ca = crossingAngles(drawnSegments(routes));
+  const ca = crossingAngles(drawnSegments(routes), { routes });
   const turn = totalTurn(routes);
   const detour = detourSpread(routes);
   const plugs = plugSpacing(graph, routes);

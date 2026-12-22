@@ -1,6 +1,6 @@
 import { withBoxMargins } from "../box-margins.ts";
 import { center, dist, type Point } from "../geom.ts";
-import { nodeIndex, outerGraph, type Edge, type Graph, type GroupRule, type Result, type Route, type Router, type SharedRun } from "../model.ts";
+import { nodeIndex, outerGraph, type Edge, type Graph, type GroupRule, type Node, type Result, type Route, type Router, type SharedRun } from "../model.ts";
 import { channelWidth } from "../channels.ts";
 import { orderKnown, orderRun, type RunPlace } from "../lane-order.ts";
 import { RouteTails } from "../lane-tails.ts";

@@ -1,7 +1,7 @@
 import { segmentsCross } from "@mark1russell7/layout-contract";
 import { EXACT_CROSSINGS, nodePick } from "../../bench/measures/sample.ts";
 import { quantile } from "../../bench/measures/stats.ts";
-import { countCrossings, routePairCrossings } from "../../bench/quality.ts";
+import { countCrossings, routePairCrossings, segmentContact, SharedRunRule } from "../../bench/quality.ts";
 import { PAIR_BASE, PairIds } from "../../bench/pair-ids.ts";
 import { dist, polylineLength, turns, type Point } from "../../geom.ts";
 import { Grid } from "../../grid.ts";
@@ -69,6 +69,7 @@ function roomFor(from: Int32Array, size: number): Int32Array {
  * - Each route keeps its length, its stretch, its turns and the numbers of its drawn segments.
  * - A drawn segment keeps the set of its edges. The ambiguity counts again only the nodes at the segments with a change.
  * - The count of the crossings loses the pairs of the removed segments and gets the pairs of the new segments.
+ *   A pair with an end of one segment on the other stays in a list, and the routes of each plan decide it by the rule of a shared run.
  * - With `crossingCount` `pairs`, the count reads the routes of each plan again.
  *
  * Each sum adds the same numbers in the same order as the full measures, so each score has the same bits as `searchScore`.
@@ -121,7 +122,10 @@ export class ScoreKeeper {
   #grid: Grid<number> | undefined;
   #inGrid: Set<number> = new Set();
   #alive: Set<number> = new Set();
+  /** The crossings of the pairs of live segments with no end on each other. */
   #crossings = 0;
+  /** The pairs of live segments with an end of one on the other. The routes of each plan decide them. */
+  #contacts = new Map<number, readonly [number, number]>();
 
   /** The number of the nodes that the ambiguity counted. A full count of each plan examines each node. */
   counted = 0;
@@ -204,7 +208,7 @@ export class ScoreKeeper {
         stretch: st.length === 0 ? 1 : quantile(st, 0.95),
         ambiguity,
         angle,
-        cross: !crossing ? 0 : (painted === undefined ? routePairCrossings(routes).pairs : this.#cross(painted)) / Math.max(1, routes.length),
+        cross: !crossing ? 0 : (painted === undefined ? routePairCrossings(routes).pairs : this.#cross(painted, routes)) / Math.max(1, routes.length),
         turn: routes.length ? turn / routes.length : 0,
       },
       o,
@@ -402,13 +406,13 @@ export class ScoreKeeper {
     return max;
   }
 
-  /** This method gives the number of the crossings of the painted segments, as `countCrossings` does. */
-  #cross(painted: readonly number[]): number {
+  /** This method gives the number of the crossings of the painted segments, as `countCrossings` does with the routes. */
+  #cross(painted: readonly number[], routes: readonly Route[]): number {
     const drawn = this.#drawn;
     if (painted.length > EXACT_CROSSINGS) {
       // Above this size, the count can be a sample. A sample depends on the order of all segments, so no part of it stays.
       this.#clear();
-      return countCrossings(painted.map((id) => drawn[id]!))[0];
+      return countCrossings(painted.map((id) => drawn[id]!), { routes })[0];
     }
     if (this.#inGrid.size > 2 * painted.length + 64) this.#clear();
     if (this.#grid === undefined) {
@@ -420,16 +424,25 @@ export class ScoreKeeper {
     for (const id of this.#alive) {
       if (next.has(id)) continue;
       this.#alive.delete(id);
-      this.#crossings -= this.#crossingsOf(id, grid);
+      this.#crossings -= this.#crossingsOf(id, grid, false);
     }
     for (const id of painted) {
       if (this.#alive.has(id)) continue;
-      this.#crossings += this.#crossingsOf(id, grid);
+      this.#crossings += this.#crossingsOf(id, grid, true);
       this.#alive.add(id);
       if (!this.#inGrid.has(id)) grid.addSegment(id, ...drawn[id]!);
       this.#inGrid.add(id);
     }
-    return this.#crossings;
+    let crossings = this.#crossings;
+    if (this.#contacts.size === 0) return crossings;
+    const runs = new SharedRunRule(routes);
+    for (const [i, j] of this.#contacts.values()) {
+      const [a, b] = drawn[i]!;
+      const [c, d] = drawn[j]!;
+      if (!runs.add(a, b, c, d) && segmentsCross(a, b, c, d)) crossings++;
+    }
+    runs.visit(() => crossings++);
+    return crossings;
   }
 
   #clear(): void {
@@ -437,17 +450,27 @@ export class ScoreKeeper {
     this.#inGrid = new Set();
     this.#alive = new Set();
     this.#crossings = 0;
+    this.#contacts = new Map();
   }
 
-  /** This method gives the number of the live segments that cross one segment. */
-  #crossingsOf(id: number, grid: Grid<number>): number {
+  /**
+   * This method gives the number of the live segments that cross one segment, without the contacts.
+   * With `added`, it puts each contact in the list. Otherwise it takes each contact out of the list.
+   */
+  #crossingsOf(id: number, grid: Grid<number>, added: boolean): number {
     this.compared++;
     const [a, b] = this.#drawn[id]!;
     let count = 0;
     grid.querySegment(a, b, 0, (j) => {
       if (j === id || !this.#alive.has(j)) return;
       const [c, d] = this.#drawn[j]!;
-      if (segmentsCross(a, b, c, d)) count++;
+      const contact = segmentContact(a, b, c, d);
+      if (contact === "vertex") return;
+      if (contact === "touch") {
+        const key = Math.min(id, j) * PAIR_BASE + Math.max(id, j);
+        if (added) this.#contacts.set(key, [id, j]);
+        else this.#contacts.delete(key);
+      } else if (segmentsCross(a, b, c, d)) count++;
     });
     return count;
   }
