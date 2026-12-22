@@ -174,6 +174,43 @@ The times are medians of 4 routes. The A/A ratios are 0.93 to 1.03, except `houg
 - The packed board costs 7 to 480 times the uniform board of the same size. `growth` stops at the limit. `search` and `ridges` are over the budget.
 - So the cost comes from the packed layout, not from the count of nodes or edges. The packed board has one route for each router and no A/A arm. Step 2 profiles each router on it.
 
+## Why `search` is slow on some placements
+
+On placements of the packer `maxrects-cp`, `search` took a median of 10.1 times the time of the median other packer. That read had 25 inputs, which were picked because they were slow. The record `search-placement/1` reads the cause on the packed board of the section above.
+
+The packed board is one column. 977 of its 1000 boxes stand at the left wall, because the packer has a free height and its rule rewards contact with a wall. The record takes a window of 250 boxes and 620 edges, and each arm changes one property of the window. The cost is the count of units of work, so it is the same on each machine.
+
+| Arm | Units of work (millions) | Most routes on one segment of the start plan | Points of the routes of the start plan |
+|---|---:|---:|---:|
+| The placement of the packer | 2094 | 172 | 45,336 |
+| One column, pitch 33 | 2375 | 260 | 59,162 |
+| One column, each box moved by up to 1 unit | 2070 | 277 | 59,462 |
+| One column, pitch 66 | 2723 | 341 | 59,378 |
+| 2 columns | 2214 | 277 | 45,736 |
+| 4 columns | 957 | 161 | 21,631 |
+| 16 columns (a square) | 524 | 35 | 8,284 |
+| The square, each box moved by up to 1 unit | 529 | 32 | 8,486 |
+| One column, edges between near boxes | 412 | 8 | 3,739 |
+
+The predictions were written before the first run:
+
+| Prediction | Limit | Read | Answer |
+|---|---|---:|---|
+| The one column drives the work. | square ÷ column < 0.333 | 0.221 | met |
+| Ties do not drive the work. | moved ÷ column in 0.75 to 1.25 | 0.872 | met |
+| The gap does not drive the work. | wide ÷ column in 0.75 to 1.25 | 1.147 | met |
+| The length of the edges carries the column. | near ÷ column < 0.333 | 0.174 | met |
+| The squares of the counts on the segments of `corners` follow the work. | rank correlation ≥ 0.9 | 0.65 | not met |
+
+- The cause is a column of boxes with long edges. Such edges have only one corridor, so the start plan puts 28 % to 55 % of the routes on one segment. Each of them passes each box between its ends.
+- The lane order and the measures of the score read each point of each route, and the pairs of routes on a segment. So their work grows with both.
+- The same sum over the start plan has a rank correlation of 0.883 with the work. This read was chosen after the first run, so it is not a prediction.
+- Near-equal costs, ties and a dense grid are not the cause. The packed board covers 1 % of its area with boxes.
+
+**A real input can reach it.** A list or a file tree is one column of boxes, and its cross links are long edges. The option `work` of `search` limits the cost of such a board. A host that can place the boxes in 4 columns or more also removes most of the cost.
+
+The read has one board and one window size. It says nothing about the quality of the routes.
+
 ## The tree of sections at 10 000 nodes (H3)
 
 H3 made each router faster at 10 000 nodes with a profile fix. Its old claim, 2 to 2.5 times faster, came from separate jobs.
