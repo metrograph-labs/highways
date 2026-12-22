@@ -955,6 +955,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 | `lane-order` | `bundle`, `run`, `stretch` | `trunks`, `shared`, `sections`, `keys`, `shared-ways`. Only `shared` and `shared-ways` take `stretch`. |
 | `smoothing` | `smooth` | Each router with the option `smooth` |
 | `levels` | `depths`, `venation`, `detail` | `sections` |
+| `combine` | `portfolio` | No router: the portfolio replaces the other stages. |
 
 - Each router of the router table is a point of `routeSpace.named`, with its name. `routeConfig` of the point gives the same routes as the router.
 - `routeConfig(graph, config)` checks the config with `checkConfig`. A config with a break causes a `RangeError`.
@@ -966,7 +967,8 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 - `ROUTE_SPACE_MISFITS` gives each router of the table that is not a named point. The list is empty.
 - `configOfMember(name)` gives the point of a member of `MEMBER_FORMS`, or a reason. `routeConfig` of the point gives the routes of the member.
 - `MEMBER_MISFITS` gives each name with no point, with its reason.
-- The portfolio router is not in the space. It is a selector over the routers.
+- The portfolio router is the point `portfolio` of the stage `combine`, with the params `rule` and `cap`. It chooses its members from the size of the input, so its config has an empty list `members`.
+- The stage `combine` replaces the other stages. A sample or a count without meta options does not hold it, so name the point when you race it.
 
 ```ts
 import { checkSpace, configId } from "@mark1russell7/layout-contract";

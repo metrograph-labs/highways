@@ -25,9 +25,9 @@ describe("configOfMember (MEMBER-POINTS)", () => {
     expect(differ).toEqual([]);
   });
 
-  it("has a row of MEMBER_MISFITS for each refused form, and no other row but portfolio", () => {
+  it("has a row of MEMBER_MISFITS for each refused form, and no other row", () => {
     const refused = points.flatMap(([name, point]) => (point.ok ? [] : [name]));
-    expect(refused.sort()).toEqual(Object.keys(MEMBER_MISFITS).filter((n) => n !== "portfolio").sort());
+    expect(refused.sort()).toEqual(Object.keys(MEMBER_MISFITS).sort());
     for (const name of refused) expect(configOfMember(name)).toEqual({ ok: false, reason: MEMBER_MISFITS[name] });
   });
 
@@ -42,9 +42,12 @@ describe("configOfMember (MEMBER-POINTS)", () => {
     expect(ids.size).toBe(points.filter(([, point]) => point.ok).length);
   });
 
-  it("gives a reason for `portfolio` and for an unknown name", () => {
+  it("gives the point of the stage `combine` for `portfolio`, and a reason for an unknown name", () => {
     expect(MEMBER_FORMS["portfolio"]).toBeUndefined();
-    expect(configOfMember("portfolio")).toEqual({ ok: false, reason: MEMBER_MISFITS["portfolio"] });
+    expect(configOfMember("portfolio")).toEqual({
+      ok: true,
+      config: canonicalConfig(routeSpace, { space: "highways", stages: { combine: { option: "portfolio", params: { rule: "collection", cap: 1.5 }, members: [] } } }),
+    });
     expect(configOfMember("no-such-member")).toEqual({ ok: false, reason: "The name no-such-member is not a member of MEMBER_FORMS." });
   });
 });
