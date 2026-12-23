@@ -1,5 +1,20 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.22.0
+
+### Minor Changes
+
+- af394fa: The router `rules` has the term `image` on the selection `free-image`: the image loss of the router `image` is a term of a rule file. A rule with the term `angle` can have a `window`, the number of legs that it reads on each side of a crossing. The presets `torque` (RULE-049) and `image` are new. `TermContext` has two new fields, `countOf` and `imageOf`, so a caller that makes its own context adds them. The other presets give the same routes.
+
+### Patch Changes
+
+- af394fa: The setup of the join of the corner graph is cheaper. The parts of the graph come with its links, and the labels of the free regions join runs of cells. The links, the routes and the counts of the join stay the same.
+- af394fa: The corpus gets four new sets. `screen-v8` has one board under each value of the sizes of the boxes, and the family `walled-level`. `counts-v1` has boards of 1, 10 and 1000 boxes, and `counts-10k-v1` has boards of 10,000 boxes. `online-v1` has boards that grow box by box, so a screen measures the stability of a router at each arrival. The family `cells` gets the dimensions `sizes` and `count`. The new exports are `SCREEN_V8`, `COUNTS_V1`, `COUNTS_10K_V1`, `ONLINE_V1`, `CELL_SIZES`, `CELL_COUNTS`, `arrivalBoard` and `arrivalFamilies`.
+- c791ccf: The router `corners-smooth` keeps its routes near the board when a free plug moves to an open side. The curve between two outer sides went up to 780 units out of the board on `packed-grid`. Now the way around with round corners also takes part, and the shorter way wins.
+  
+  The class `WayFinder` gets the method `around`: the way through the corner graph, also when the plugs are in clear view.
+- af394fa: PATCH: thirteen new strategies by key, with no change of a default: `room/rudy`, `room/desire`, `room/sandpile`, `room/prices`, `curve/schematic`, `curve/pegs`, `curve/rod`, `curve/pick`, `group/vote`, `group/corridors`, `plugs/diagonal`, `levels/simplify` and `levels/medoid`. `catalogOperators` gives them with their typed options. New exports: the function and the option types of each strategy.
+
 ## 0.21.0
 
 ### Minor Changes
