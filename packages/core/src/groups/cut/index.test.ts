@@ -125,21 +125,20 @@ describe("the grouping rule cut", () => {
       }
   });
 
-  it("puts no route of a level through an item when `boxCost` keeps the lines off the boxes", () => {
-    // A line of the default goes through the boxes of one column of the grid: the centers of the column differ by the rounding alone.
-    for (const [name, graph] of [
-      ["grid-400", fixture("grid-400")],
-      ["case-dense-groups", CASES.find((c) => c.name === "case-dense-groups")!.make()],
-    ] as const) {
-      const at = (groupOptions: CutOptions): { through: number; overlaps: number } => {
-        const row = sweepSections(name, graph, [{ name: "cut", options: { group: groupStrategies.cut as Strategy<"group">, groupOptions } }]).at(-1)!;
-        return { through: row.levelFaults.through, overlaps: row.overlaps };
-      };
-      const [plain, off] = [at({}), at({ boxCost: 1 })];
-      expect(plain.through, name).toBeGreaterThan(0);
-      expect(off.through, name).toBe(0);
-      expect(off.overlaps, name).toBeLessThan(plain.overlaps);
-    }
+  // A line of the default goes through the boxes of one column of the grid: the centers of the column differ by the rounding alone.
+  it.each([
+    ["grid-400", () => fixture("grid-400")],
+    ["case-dense-groups", () => CASES.find((c) => c.name === "case-dense-groups")!.make()],
+  ] as const)("puts no route of a level through an item when `boxCost` keeps the lines off the boxes: %s", (name, make) => {
+    const graph = make();
+    const at = (groupOptions: CutOptions): { through: number; overlaps: number } => {
+      const row = sweepSections(name, graph, [{ name: "cut", options: { group: groupStrategies.cut as Strategy<"group">, groupOptions } }]).at(-1)!;
+      return { through: row.levelFaults.through, overlaps: row.overlaps };
+    };
+    const [plain, off] = [at({}), at({ boxCost: 1 })];
+    expect(plain.through, name).toBeGreaterThan(0);
+    expect(off.through, name).toBe(0);
+    expect(off.overlaps, name).toBeLessThan(plain.overlaps);
   });
 
   it("never cuts more edges with `refine`, keeps the balance and moves only the nodes near the line", () => {

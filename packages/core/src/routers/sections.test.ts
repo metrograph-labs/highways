@@ -42,27 +42,26 @@ describe("sectionsRouter", () => {
     expect([...(widest?.edges ?? [])].sort()).toEqual(["e00", "e01", "e10", "e11"]);
   });
 
-  it("keeps the hard rules on generated graphs, without routes that go out and back (property, 5 kinds × 3 seeds)", () => {
-    const kinds: FixtureKind[] = ["uniform", "clustered", "grid", "hubs", "collections"];
-    for (const stretch of [2, Infinity]) {
-      for (const kind of kinds) {
-        for (let seed = 1; seed <= 3; seed++) {
-          const g = makeFixture({ name: "t", kind, nodes: 120, edgesPerNode: 2, seed, fixedPorts: 0.2 });
-          const result = sectionsRouter({ name: "sections", stretch }).route(g);
-          const tag = `${stretch} ${kind} ${seed}`;
-          expect(checkProperties(g, result), tag).toEqual([]);
-          expect(measureRouteFaults(g, result).backtrack, tag).toBe(0);
-          const levels = result.levels ?? [];
-          expect(levels).toHaveLength(treeDepth(buildSections(g.nodes)) + 2);
-          // The first level is one item with all the nodes. The last level shows each node alone.
-          expect(levels[0]!.items).toHaveLength(1);
-          expect(levels[0]!.links).toHaveLength(0);
-          expect(levels[levels.length - 1]!.items).toHaveLength(g.nodes.length);
-          if (stretch === Infinity) expect((result.runs ?? []).length, tag).toBeGreaterThan(0);
-        }
+  const kinds: FixtureKind[] = ["uniform", "clustered", "grid", "hubs", "collections"];
+  it.each([2, Infinity].flatMap((stretch) => kinds.map((kind) => ({ stretch, kind }))))(
+    "keeps the hard rules on generated graphs, without routes that go out and back (property, 3 seeds, kind $kind, stretch $stretch)",
+    ({ stretch, kind }) => {
+      for (let seed = 1; seed <= 3; seed++) {
+        const g = makeFixture({ name: "t", kind, nodes: 120, edgesPerNode: 2, seed, fixedPorts: 0.2 });
+        const result = sectionsRouter({ name: "sections", stretch }).route(g);
+        const tag = `${stretch} ${kind} ${seed}`;
+        expect(checkProperties(g, result), tag).toEqual([]);
+        expect(measureRouteFaults(g, result).backtrack, tag).toBe(0);
+        const levels = result.levels ?? [];
+        expect(levels).toHaveLength(treeDepth(buildSections(g.nodes)) + 2);
+        // The first level is one item with all the nodes. The last level shows each node alone.
+        expect(levels[0]!.items).toHaveLength(1);
+        expect(levels[0]!.links).toHaveLength(0);
+        expect(levels[levels.length - 1]!.items).toHaveLength(g.nodes.length);
+        if (stretch === Infinity) expect((result.runs ?? []).length, tag).toBeGreaterThan(0);
       }
-    }
-  });
+    },
+  );
 
   it("measures the hub way on the direct way with hubTest direct, so a maze keeps ways through the hubs", () => {
     const maze = outerGraph(highwaysRegistry().generate("maze", 59, { cols: 24, rows: 16, nodes: 60, edges: 120 } as never).graph);

@@ -29,7 +29,7 @@ import { requireGrid } from "./gates/inputs.ts";
 /** The significance level of each verdict. */
 const LEVEL = 0.05;
 
-/** The steps that the workflow `Screen` gives a verdict for. A test pins this list against the condition of the step in `screen.yml`. */
+/** The steps that the workflow `Screen` gives a verdict for. A test pins this list against the condition of the step in `screen-run.yml`. */
 export const VERDICT_STEPS: readonly string[] = ["router", "highway", "plugs", "levels", "whole"];
 
 /** The default base of each step. The committed snapshots of `docs/research/verdicts` use these bases. */

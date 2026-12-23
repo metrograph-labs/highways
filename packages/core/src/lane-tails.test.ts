@@ -200,24 +200,22 @@ describe("mergeSort in one buffer", () => {
 });
 
 describe("the router shared with the table", () => {
-  it("gives each run the lane order of the walk", () => {
-    for (const seed of [1, 2, 3]) {
-      const graph = makeFixture({ name: "lane-walk", kind: "clustered", nodes: 40, edgesPerNode: 40, seed });
-      for (const options of [{}, { merge: "snell" }, { passes: 2 }] as const) {
-        const router = sharedRouter({ name: "shared", ...options });
-        const table = router.route(graph);
-        let runs = 0;
-        // With an observer, the sort walks the common points of each pair.
-        observeLanes((start) => {
-          if (start.length >= 64) runs++;
-        });
-        try {
-          expect(router.route(graph)).toEqual(table);
-        } finally {
-          observeLanes(undefined);
-        }
-        expect(runs).toBeGreaterThan(5);
+  it.each([1, 2, 3])("gives each run the lane order of the walk, on the board of seed %i", (seed) => {
+    const graph = makeFixture({ name: "lane-walk", kind: "clustered", nodes: 40, edgesPerNode: 40, seed });
+    for (const options of [{}, { merge: "snell" }, { passes: 2 }] as const) {
+      const router = sharedRouter({ name: "shared", ...options });
+      const table = router.route(graph);
+      let runs = 0;
+      // With an observer, the sort walks the common points of each pair.
+      observeLanes((start) => {
+        if (start.length >= 64) runs++;
+      });
+      try {
+        expect(router.route(graph)).toEqual(table);
+      } finally {
+        observeLanes(undefined);
       }
+      expect(runs).toBeGreaterThan(5);
     }
   });
 });

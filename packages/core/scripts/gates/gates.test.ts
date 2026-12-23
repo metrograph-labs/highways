@@ -300,11 +300,12 @@ describe("the pin of the cells of Xplat", () => {
     expect(workflow).not.toContain("node: [24, 26]");
   });
 
-  it("writes the check of the ruleset only from a run that reads the whole check", () => {
-    expect(workflow).toContain("name: ${{ ((inputs.all || 'true') == 'true' && (inputs.run || '40688908137') == '40688908137' && (inputs.fault || 'none') == 'none') && 'Xplat OK' || 'Xplat partial' }}");
-    expect(workflow).not.toContain("name: Xplat OK");
+  it("reads the whole check with no input, so a pull request and the schedule give the full claim", () => {
+    // The check "Xplat OK" is in gates.yml. A dispatch with another input writes no check of the ruleset.
+    expect(workflow).not.toContain("Xplat OK");
     expect(workflow).toContain('default: "40688908137"');
     expect(workflow).toContain("RUN: ${{ inputs.run || '40688908137' }}");
+    expect(workflow).toContain("ALL: ${{ inputs.all || 'true' }}");
   });
 
   it("states the rows of each run, and a failed download ends the run with its own text", () => {

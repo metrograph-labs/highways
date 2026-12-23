@@ -3,7 +3,7 @@ import { checkInput } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
 import { checkProperties, type Violation } from "./bench/properties.ts";
 import { graphInput, type LayoutCell } from "./bench/screen/forms.ts";
-import { ROUTERS as BUILT_IN, type Graph, type Node, type Port, type Result } from "./index.ts";
+import { cornersRouter, ROUTERS as BUILT_IN, type Graph, type Node, type Port, type Result } from "./index.ts";
 
 const doc = readFileSync(new URL("../../../docs/research/TAXONOMY.md", import.meta.url), "utf8");
 const read = (path: string): string => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -119,9 +119,16 @@ const BAD: Record<string, { readonly graph: Graph; readonly accepted?: Accepted 
       expect(checkProperties(g, r)).toEqual([]);
     },
   },
+  IN15: { graph: board([{ ...a, margin: -1 }, b]) },
 };
 
 const ROUTERS = BUILT_IN.filter((r) => ["corners", "shared", "sections"].includes(r.name));
+
+/** The names of the routers after "only in" in a cell of the column "Held by". A cell without these words gives no name. */
+const onlyIn = (heldBy: string): string[] => code(heldBy.split("only in")[1] ?? "");
+
+/** This function tells if a router examines the rule with this cell "Held by". */
+const holds = (heldBy: string, router: string): boolean => heldBy !== "nothing" && (onlyIn(heldBy).length === 0 || onlyIn(heldBy).includes(router));
 
 describe("the note of the types", () => {
   const listed = new Map(rows(section("The types")).map((r) => [code(r[0]!)[0]!, code(r[1]!)]));
@@ -141,7 +148,10 @@ describe("the note of the types", () => {
     );
     const rules = rows(section("The rules of the input"));
     const open = rules.filter((r) => r[2] === "nothing").length;
-    expect(section("Summary")).toContain(`${rules.length} rules hold for the input. The routers examine ${rules.length - open} of them`);
+    const partly = rules.filter((r) => onlyIn(r[2]!).length > 0);
+    expect(section("Summary")).toContain(`${rules.length} rules hold for the input. The routers examine ${rules.length - open - partly.length} of them`);
+    expect(partly.map((r) => r[0])).toEqual(["IN14"]);
+    for (const [id, , heldBy] of partly) expect(section("Summary")).toContain(`Only \`${onlyIn(heldBy!).join("`, `")}\` examines ${id}`);
     expect(section("Summary")).toContain(`do not examine the other ${open} rules`);
     expect(section("Summary")).toContain(`${size("The gaps")} facts of the input have no dimension`);
   });
@@ -167,6 +177,7 @@ describe("the note of the types", () => {
       groups: true,
       ports: true,
       edgeKey: true,
+      itemShape: true,
     };
     expect(rows(section("The dimensions of the input space")).map((r) => code(r[0]!)[0]!)).toEqual(Object.keys(cell));
   });
@@ -182,14 +193,31 @@ describe("the rules of the input", () => {
 
   for (const [id, , heldBy] of rules)
     for (const router of ROUTERS)
-      it(`${id}: ${router.name} ${heldBy === "nothing" ? "gives no error" : "throws a RangeError"}`, () => {
+      it(`${id}: ${router.name} ${holds(heldBy!, router.name) ? "throws a RangeError" : "gives no error"}`, () => {
         const { graph, accepted } = BAD[id!]!;
-        if (heldBy !== "nothing") {
+        if (holds(heldBy!, router.name)) {
           expect(() => router.route(graph)).toThrow(RangeError);
           return;
         }
         accepted!(graph, router.route(graph));
       });
+
+  it("IN14: corners throws only when it routes in the frame, and the option outside turns the error off", () => {
+    const { graph } = BAD["IN14"]!;
+    const [child, other, frame] = graph.nodes as [Node, Node, Node];
+    const corners = ROUTERS.find((r) => r.name === "corners")!;
+    const good = (router: typeof corners, g: Graph): void => {
+      const r = router.route(g);
+      expect(r.routes).toHaveLength(1);
+      expect(checkProperties(g, r)).toEqual([]);
+    };
+    expect(() => corners.route(graph)).toThrow(/"a" is not inside the box of its frame "f"/);
+    // A frame that holds the box of its child is a valid input.
+    good(corners, { ...graph, nodes: [child, other, { ...frame, box: { x: -20, y: -20, w: 100, h: 60 } }] });
+    // The board still breaks the rule, but no end of its edge is in the frame.
+    good(corners, { nodes: [...graph.nodes, { id: "c", box: { x: 200, y: 90, w: 40, h: 20 } }], edges: [{ id: "1", source: { node: "b" }, target: { node: "c" } }] });
+    for (const outside of ["skip", "clamp"] as const) good(cornersRouter({ name: "corners", outside }), graph);
+  });
 
   it("names only rules that the check of the input file reports", () => {
     // A newer version of the contract can report more rules. The note stays true then, so only the listed rules count.

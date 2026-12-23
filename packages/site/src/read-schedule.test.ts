@@ -20,7 +20,7 @@ describe("the scheduled read of the verdicts", () => {
 
   it("lands on main: the job land of Screen starts after the stamps", () => {
     const text = readFileSync(new URL(".github/workflows/screen.yml", root), "utf8");
-    const job = /^ {2}land:\n([\s\S]*?)^ {2}\S/m.exec(text)?.[1] ?? "";
+    const job = /^ {2}land:\n((?: {4}.*\n|\n)*)/m.exec(text)?.[1] ?? "";
     expect(job).toContain("needs: stamps");
     expect(job).toContain("needs.stamps.result == 'success'");
     expect(job).toContain("scripts/verdict-land.ts");

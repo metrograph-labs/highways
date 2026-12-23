@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { STRATEGIES } from "../../strategies/builtins.ts";
 import { ROUTERS } from "../../routers/index.ts";
-import { defineStrategy, findStrategy, getStrategy } from "../../strategies/model.ts";
+import { defineStrategy, findStrategy, getStrategy, listStrategies } from "../../strategies/model.ts";
 import { canonicalJson, documentHash, fnv1a32, mulberry32, round3, sha256Hex, stepSeed } from "./hash.ts";
 import { checkLayoutRecord, createFamilyRegistry, RECT_SCATTERED } from "@mark1russell7/layout-contract";
 import { rectScattered } from "./generators.ts";
@@ -379,8 +379,10 @@ describe("screen", () => {
     expect(Object.keys(group.measures).filter((k) => k.startsWith("route.other."))).toEqual([]);
   });
 
+  // The order of all the strategies comes from a board of one edge. The rules and the measures come from the board `tiny`, with a part of the strategies in each test, because all of them on one board are a long test.
   it("screens the highway strategies with follow, after the base routers (HWY-STEP)", () => {
-    const { records, summary } = screen("highway", [], { inputs: [tiny] });
+    const oneEdge = graphInput({ nodes: [{ id: "a", box: { x: 0, y: 0, w: 40, h: 20 } }, { id: "b", box: { x: 200, y: 0, w: 40, h: 20 } }], edges: [{ id: "e", source: { node: "a" }, target: { node: "b" } }] }, { id: "one-edge", set: "test", family: "one-edge", seed: 0 });
+    const { records, summary } = screen("highway", [], { inputs: [oneEdge] });
     expect(records.map((r) => [r.step, r.strategy])).toEqual([
       ["router", "corners"],
       ["router", "shared"],
@@ -459,14 +461,22 @@ describe("screen", () => {
       ["highway", "corridors+ids"],
       ["highway", "corridors+split-hysteresis"],
     ]);
+    expect(summary.step).toBe("highway");
+    expect(summary.strategies.filter((s) => s.candidate)).toEqual([]);
+    expect(formatScreen(summary)).toContain("## Screen of the step `highway`");
+  });
+
+  const highways = listStrategies(STRATEGIES, "highway").map((s) => s.name);
+  it.each([0, 1, 2, 3])("keeps the rules and gives the measures of the highway strategies on the board tiny (HWY-STEP), part %i of 4", (part) => {
+    const baselines = highways.filter((_, i) => i % 4 === part);
+    const { records, summary } = screen("highway", [], { inputs: [tiny], baselines });
+    expect(records.map((r) => [r.step, r.strategy])).toEqual([...["corners", "shared", "trunks"].map((name) => ["router", name]), ...baselines.map((name) => ["highway", name])]);
     for (const r of records.filter((x) => x.step === "highway")) {
       expect(Object.keys(r.hard), r.strategy).toEqual([...SCREEN_RULES.highway]);
       expect(r.deterministic, r.strategy).toBe(true);
       for (const name of ["route.ink", "route.crossings", "route.bends"]) expect(typeof r.measures[name], `${r.strategy} ${name}`).toBe("number");
     }
-    expect(summary.step).toBe("highway");
     expect(summary.strategies.filter((s) => s.candidate)).toEqual([]);
-    expect(formatScreen(summary)).toContain("## Screen of the step `highway`");
   });
 
   it("measures the highway strategies over a sequence of seeded edits, only with the option edits (HWY-046, HWY-054)", () => {
