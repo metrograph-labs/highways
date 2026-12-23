@@ -562,13 +562,48 @@
     "placementDependent": true,
     "screen": "packedGridBoard and nestedGridBoard. Against roomDemand at the same M1: keep if R5 q95 is 5% lower or better.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-042",
       "NAT-005",
       "EDA-018"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/room-routes@28250a81",
+        "screen-v1/*/room-desire@28250a81"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 17.774
+          },
+          "new": {
+            "all": 16.342
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 1222
+          },
+          "new": {
+            "all": 1320
+          }
+        },
+        "R5, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 24.237
+          },
+          "new": {
+            "all": 25.056
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `desire` of the step `room`. The detour is higher on 12 of 14 boards, so the prediction of a 5% lower detour is not met. It takes 8% less area. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "NAT-007",
@@ -833,14 +868,49 @@
     "placementDependent": true,
     "screen": "sections with hubs at the peaks against today's hubs on mid-hubs and case-hub-chain. Keep if R5 q95 drops by 5% with R7 not worse.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-040",
       "NAT-004",
       "NAT-020",
       "EDA-028"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/sections@28250a81",
+        "screen-v1/*/sections-termites@28250a81"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against sections": {
+          "base": {
+            "all": 7961
+          },
+          "new": {
+            "all": 6673
+          }
+        },
+        "B1, sum over screen-v1, against sections": {
+          "base": {
+            "all": 3.494
+          },
+          "new": {
+            "all": 3.806
+          }
+        },
+        "R5, sum over screen-v1, against sections": {
+          "base": {
+            "all": 25.662
+          },
+          "new": {
+            "all": 25.799
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The hubs of the operator `termites` of the step `group`, in the router `sections`. The two trees are equal, so only the hubs differ. The crossings are lower on 11 of 14 boards. The detour q0.95 rises by 1%, and the keep rule asks for a fall of 5%. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "NAT-011",
@@ -2905,13 +2975,56 @@
     "placementDependent": true,
     "screen": "Against cut on the 10 boards of GRP-R at the same k. Keep if G2 at the far view is lower on 6 of 10 and G5 is not worse.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-033",
       "NAT-039",
       "NAT-034"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/cut@d559a3a4",
+        "screen-v1/*/cracks@d559a3a4"
+      ],
+      "measures": {
+        "G2, sum over screen-v1, against cut": {
+          "base": {
+            "all": 5.896
+          },
+          "new": {
+            "all": 5.558
+          }
+        },
+        "G5, sum over screen-v1, against cut": {
+          "base": {
+            "all": 190
+          },
+          "new": {
+            "all": 154
+          }
+        },
+        "Z3, sum over screen-v1, against cut": {
+          "base": {
+            "all": 179
+          },
+          "new": {
+            "all": 107
+          }
+        },
+        "Z9, sum over screen-v1, against cut": {
+          "base": {
+            "all": 87.114
+          },
+          "new": {
+            "all": 62.13
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `cracks` of the step `group`. The share of the cut edges is lower on 10 of 14 boards, as predicted. The sum of the overlaps falls, and the prediction was a rise. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "NAT-030",
@@ -3817,14 +3930,68 @@
     "placementDependent": true,
     "screen": "Hubs from the spots against the hubs of the quadtree in sections. Keep if the spread of log(Z5) drops by 30% with G2 worse by 0.03 at most.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-010",
       "NAT-033",
       "NAT-041",
       "EDA-028"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/cut@90dda26b",
+        "screen-v1/*/spots@90dda26b"
+      ],
+      "measures": {
+        "G2, sum over screen-v1, against cut": {
+          "base": {
+            "all": 5.896
+          },
+          "new": {
+            "all": 7.3
+          }
+        },
+        "G5, sum over screen-v1, against cut": {
+          "base": {
+            "all": 190
+          },
+          "new": {
+            "all": 212
+          }
+        },
+        "Z5 spread, sum over screen-v1, against cut": {
+          "base": {
+            "all": 6.211
+          },
+          "new": {
+            "all": 9.134
+          }
+        },
+        "Z3, sum over screen-v1, against cut": {
+          "base": {
+            "all": 179
+          },
+          "new": {
+            "all": 266
+          }
+        },
+        "Z9, sum over screen-v1, against cut": {
+          "base": {
+            "all": 87.114
+          },
+          "new": {
+            "all": 61.934
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `spots` of the step `group`. The share of the cut edges is higher on 12 of 14 boards, as predicted. The overlaps rise, and the prediction was a fall. The spread of the level ratio rises on 13 boards, and the keep rule asks for a fall of 30%. This is a local read on one set of 14 boards. No gain test ran."
+    },
+    "guarantee": {
+      "kind": "none"
+    }
   },
   {
     "id": "NAT-041",

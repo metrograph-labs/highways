@@ -1011,14 +1011,49 @@
     "placementDependent": true,
     "screen": "The Spearman correlation of the RUDY demand and the demand of roomDemand with the method routes, on 5 boards. Keep if rho >= 0.8 at 10x less time.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-051",
       "EDA-008",
       "EDA-039",
       "NAT-006"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/room-routes@28250a81",
+        "screen-v1/*/room-rudy@28250a81"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 17.774
+          },
+          "new": {
+            "all": 45.429
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 1222
+          },
+          "new": {
+            "all": 658
+          }
+        },
+        "R5, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 24.237
+          },
+          "new": {
+            "all": 21.624
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `rudy` of the step `room`. It takes 2.6 times the area of `routes` and leaves 46% fewer lanes in a box. The areas are not equal, so the two sums do not rank the operators. The prediction of an area at most 10% above `routes` is not met. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "EDA-019",
@@ -1394,13 +1429,48 @@
     "placementDependent": true,
     "screen": "Against the curve arc on corners. Keep if the min R8 >= clearance on each route and C7 = 0 at a length rise <= 1%.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-020",
       "EDA-043",
       "RULE-001"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/arc@28250a81",
+        "screen-v1/*/pegs@28250a81"
+      ],
+      "measures": {
+        "C3, sum over screen-v1, against arc": {
+          "base": {
+            "all": 206.461
+          },
+          "new": {
+            "all": 206.975
+          }
+        },
+        "C6, sum over screen-v1, against arc": {
+          "base": {
+            "all": 13.946
+          },
+          "new": {
+            "all": 13.934
+          }
+        },
+        "C8, sum over screen-v1, against arc": {
+          "base": {
+            "all": 2.172
+          },
+          "new": {
+            "all": 2.582
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `pegs` of the step `curve`. The sum of the lengths does not rise, and no curve goes through a box. The predictions are met. The read has no value for the least clearance (R8) of each route. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "EDA-025",
@@ -1548,12 +1618,47 @@
     "placementDependent": true,
     "screen": "On the routes of corners. Keep if R3 falls >= 30% with R9 = 0 and C8 max <= 2 u.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-025",
       "EDA-037"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/arc@28250a81",
+        "screen-v1/*/schematic@28250a81"
+      ],
+      "measures": {
+        "C3, sum over screen-v1, against arc": {
+          "base": {
+            "all": 206.461
+          },
+          "new": {
+            "all": 1071.618
+          }
+        },
+        "C6, sum over screen-v1, against arc": {
+          "base": {
+            "all": 13.946
+          },
+          "new": {
+            "all": 14.352
+          }
+        },
+        "C8, sum over screen-v1, against arc": {
+          "base": {
+            "all": 2.172
+          },
+          "new": {
+            "all": 7.678
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `schematic` of the step `curve`. No curve goes through a box. The step `curve` has no value for the bends (R3), so the keep rule has no answer. The legs with sharp corners raise the bending. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "EDA-028",
@@ -2777,12 +2882,39 @@
     "placementDependent": true,
     "screen": "The levels of small-clustered. Keep if the points fall >= 40% with no rise of the Z3 faults.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-027",
       "EDA-038"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/depths@28250a81",
+        "screen-v1/*/simplify@28250a81"
+      ],
+      "measures": {
+        "Z3, sum over screen-v1, against depths": {
+          "base": {
+            "all": 14
+          },
+          "new": {
+            "all": 14
+          }
+        },
+        "Z9, sum over screen-v1, against depths": {
+          "base": {
+            "all": 87.402
+          },
+          "new": {
+            "all": 88.088
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `simplify` of the step `levels`. The level links through a box do not rise, as predicted. The record has no count of the points, so the keep rule has no answer. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "EDA-038",
@@ -3973,7 +4105,7 @@
     "placementDependent": true,
     "screen": "packedGridBoard: the area at M4 = 0 against roomDemand with passes. Keep if M1 falls >= 10% at M4 = 0.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-012",
       "EDA-009",
@@ -3981,6 +4113,41 @@
       "EDA-039",
       "NAT-042"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/room-fill@28250a81",
+        "screen-v1/*/room-prices@28250a81"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-fill": {
+          "base": {
+            "all": 16.318
+          },
+          "new": {
+            "all": 16.373
+          }
+        },
+        "M4, sum over screen-v1, against room-fill": {
+          "base": {
+            "all": 1318
+          },
+          "new": {
+            "all": 1332
+          }
+        },
+        "R5, sum over screen-v1, against room-fill": {
+          "base": {
+            "all": 25.217
+          },
+          "new": {
+            "all": 24.048
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `prices` of the step `room`. At nearly the same area, it leaves 1% more lanes in a box than `fill`. The prediction is not met. This is a local read on one set of 14 boards. No gain test ran."
+    }
   }
 ]

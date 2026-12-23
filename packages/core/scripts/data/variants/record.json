@@ -17,20 +17,20 @@
   "screen-v1/packed-grid/s2"
  ],
  "total": {
-  "variants": 636,
-  "distinct": 263,
+  "variants": 651,
+  "distinct": 268,
   "duplicates": 14,
-  "same": 359,
+  "same": 369,
   "noRead": 0
  },
  "steps": [
   {
    "step": "group",
-   "operators": 13,
-   "variants": 78,
-   "distinct": 31,
+   "operators": 15,
+   "variants": 90,
+   "distinct": 36,
    "duplicates": 2,
-   "same": 45,
+   "same": 52,
    "noRead": 0
   },
   {
@@ -62,11 +62,11 @@
   },
   {
    "step": "levels",
-   "operators": 7,
-   "variants": 22,
+   "operators": 8,
+   "variants": 25,
    "distinct": 4,
    "duplicates": 0,
-   "same": 18,
+   "same": 21,
    "noRead": 0
   },
   {
@@ -82,26 +82,26 @@
  "kinds": [
   {
    "kind": "metric",
-   "variants": 26,
-   "distinct": 22,
+   "variants": 30,
+   "distinct": 26,
    "duplicates": 2,
    "same": 2,
    "noRead": 0
   },
   {
    "kind": "neighbors",
-   "variants": 114,
-   "distinct": 99,
+   "variants": 116,
+   "distinct": 100,
    "duplicates": 8,
-   "same": 7,
+   "same": 8,
    "noRead": 0
   },
   {
    "kind": "edge-order",
-   "variants": 447,
+   "variants": 456,
    "distinct": 98,
    "duplicates": 1,
-   "same": 348,
+   "same": 357,
    "noRead": 0
   },
   {
@@ -134,6 +134,12 @@
   {"step":"group","id":"corridors+rank","operator":"corridors","kind":"metric","verdict":"distinct","boards":14},
   {"step":"group","id":"corridors+short","operator":"corridors","kind":"edge-order","verdict":"same","boards":0,"canonical":"corridors+long"},
   {"step":"group","id":"corridors+stable","operator":"corridors","kind":"edge-order","verdict":"same","boards":0,"canonical":"corridors+long"},
+  {"step":"group","id":"cracks+diamond","operator":"cracks","kind":"metric","verdict":"distinct","boards":14},
+  {"step":"group","id":"cracks+gabriel","operator":"cracks","kind":"neighbors","verdict":"distinct","boards":13},
+  {"step":"group","id":"cracks+long","operator":"cracks","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"group","id":"cracks+rank","operator":"cracks","kind":"metric","verdict":"distinct","boards":11},
+  {"step":"group","id":"cracks+short","operator":"cracks","kind":"edge-order","verdict":"same","boards":0,"canonical":"cracks+long"},
+  {"step":"group","id":"cracks+stable","operator":"cracks","kind":"edge-order","verdict":"same","boards":0,"canonical":"cracks+long"},
   {"step":"group","id":"cut+diamond","operator":"cut","kind":"metric","verdict":"distinct","boards":14},
   {"step":"group","id":"cut+gabriel","operator":"cut","kind":"neighbors","verdict":"distinct","boards":12},
   {"step":"group","id":"cut+long","operator":"cut","kind":"edge-order","verdict":"same","boards":0},
@@ -188,6 +194,12 @@
   {"step":"group","id":"sorting+rank","operator":"sorting","kind":"metric","verdict":"distinct","boards":14},
   {"step":"group","id":"sorting+short","operator":"sorting","kind":"edge-order","verdict":"same","boards":0,"canonical":"sorting+long"},
   {"step":"group","id":"sorting+stable","operator":"sorting","kind":"edge-order","verdict":"same","boards":0,"canonical":"sorting+long"},
+  {"step":"group","id":"spots+diamond","operator":"spots","kind":"metric","verdict":"distinct","boards":14},
+  {"step":"group","id":"spots+gabriel","operator":"spots","kind":"neighbors","verdict":"same","boards":0},
+  {"step":"group","id":"spots+long","operator":"spots","kind":"edge-order","verdict":"same","boards":0,"canonical":"spots+gabriel"},
+  {"step":"group","id":"spots+rank","operator":"spots","kind":"metric","verdict":"distinct","boards":14},
+  {"step":"group","id":"spots+short","operator":"spots","kind":"edge-order","verdict":"same","boards":0,"canonical":"spots+gabriel"},
+  {"step":"group","id":"spots+stable","operator":"spots","kind":"edge-order","verdict":"same","boards":0,"canonical":"spots+gabriel"},
   {"step":"group","id":"termites+diamond","operator":"termites","kind":"metric","verdict":"distinct","boards":14,"canonical":"quadtree+diamond"},
   {"step":"group","id":"termites+gabriel","operator":"termites","kind":"neighbors","verdict":"same","boards":0,"canonical":"quadtree+gabriel"},
   {"step":"group","id":"termites+long","operator":"termites","kind":"edge-order","verdict":"same","boards":0,"canonical":"quadtree+gabriel"},
@@ -696,6 +708,9 @@
   {"step":"highway","id":"zipper+long","operator":"zipper","kind":"edge-order","verdict":"same","boards":0},
   {"step":"highway","id":"zipper+short","operator":"zipper","kind":"edge-order","verdict":"distinct","boards":1},
   {"step":"highway","id":"zipper+stable","operator":"zipper","kind":"edge-order","verdict":"same","boards":0,"canonical":"zipper+long"},
+  {"step":"levels","id":"anchor+long","operator":"anchor","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"levels","id":"anchor+short","operator":"anchor","kind":"edge-order","verdict":"same","boards":0,"canonical":"anchor+long"},
+  {"step":"levels","id":"anchor+stable","operator":"anchor","kind":"edge-order","verdict":"same","boards":0,"canonical":"anchor+long"},
   {"step":"levels","id":"depths+long","operator":"depths","kind":"edge-order","verdict":"same","boards":0},
   {"step":"levels","id":"depths+short","operator":"depths","kind":"edge-order","verdict":"same","boards":0,"canonical":"depths+long"},
   {"step":"levels","id":"depths+stable","operator":"depths","kind":"edge-order","verdict":"same","boards":0,"canonical":"depths+long"},

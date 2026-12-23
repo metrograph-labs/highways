@@ -20,7 +20,7 @@ export const boards: [string, Graph][] = [
 ];
 
 /** This function adds the tests that each grouping rule of the catalog has. */
-export function testGroupRule(name: "lines" | "foam" | "sorting" | "vote" | "corridors"): void {
+export function testGroupRule(name: "lines" | "foam" | "sorting" | "vote" | "corridors" | "cracks" | "spots"): void {
   // The levels of a merge tree are cuts of the whole tree, so a group that does not split at a level gives one child.
   const merged = name === "vote" || name === "corridors";
   describe(`the grouping rule ${name}`, () => {

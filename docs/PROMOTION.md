@@ -284,12 +284,29 @@ The quality measures are deterministic: two runs of one input give the same valu
 | `timeFloorMs` | A route below 5 ms is too short to be a cost to the user. |
 | `timeMargin`, `noiseCap`, `timeTail` | A choice by hand. The A/A pair of the 5 jobs decides if a run can use them. |
 | `timeRatio` | No rule of highways uses it. |
+| `jobs` | The count of jobs of the workflow `Screen`. It is also the least count of CI runs of a limit. |
+| `cases` | No value: each input of the corpus where each arm runs. |
+| `rounds` | The default of the screen. No record gives a reason for the value. |
+| `timeTailQ` | A choice by hand, as `timeTail`. |
+| `timeTailLevel` | The default of the home. The level of 0.95 is a convention. |
 | `medianWorse`, `tailWorse`, `tailShare`, `gainMin` | A choice by hand. No record gives a reason for the value. A change needs a prediction and a screen, and the three projects agree first. |
 | `cellMin`, `flipRate` | A choice by hand, as above. |
 
 ### The rule of three
 
 A run with no break of a hard rule does not show a rate of 0. With no break on `n` inputs, the rate is below approximately `3 / n` at the level 0.95. The record of a promotion gives this bound beside each pass of the hard rules. A claim of fewer than 1 break in 100 inputs needs 299 inputs with no break. The function `unseenRate` of `scripts/gates/rare.ts` calculates the exact bound with `clopperPearson` of rigor-statistics.
+
+### The limits of the search work
+
+The workflow `Search work` fits its time to its units of work. Each limit comes from the 38 CI runs of [`work-fit-2026-12-22.json`](../packages/core/scripts/data/gate-noise/work-fit-2026-12-22.json).
+
+| Limit | Value | The CI runs | Effect |
+|---|---|---|---|
+| `FIT_R2` | 0.95 | The lowest R² is 0.986. | A run below it fails the gate. |
+| `WINDOW_NOTE` | 0.2 | 24 of 38 runs go over it. | The run writes a warning. |
+| `WINDOW_LIMIT` | 0.4 | 0 of 38 runs go over it. The largest distance is 0.272. | A run over it fails the gate. |
+
+The [heap gate](../packages/core/scripts/data/heap/README.md) and the [sections time gate](#the-sections-time-gate) have their own runs.
 
 ## The floors
 

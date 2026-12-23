@@ -1,0 +1,40 @@
+{
+  "boxes": [
+    {"h": 136, "id": "b0", "w": 68, "x": 0, "y": 0},
+    {"h": 136, "id": "b1", "ports": [{"id": "out", "side": "left", "x": 0, "y": 40.352}], "w": 68, "x": 84, "y": 0},
+    {"h": 136, "id": "b2", "w": 204, "x": 168, "y": 0},
+    {"h": 136, "id": "b3", "w": 68, "x": 388, "y": 0},
+    {"h": 68, "id": "b4", "w": 136, "x": 472, "y": 0},
+    {"h": 68, "id": "b5", "w": 68, "x": 624, "y": 0},
+    {"h": 68, "id": "b6", "ports": [{"id": "out", "side": "bottom", "x": 10.43, "y": 68}], "w": 68, "x": 708, "y": 0},
+    {"h": 68, "id": "b7", "w": 68, "x": 792, "y": 0},
+    {"h": 68, "id": "b8", "w": 68, "x": 876, "y": 0},
+    {"h": 68, "id": "b9", "ports": [{"id": "out", "side": "left", "x": 0, "y": 19.723}], "w": 68, "x": 960, "y": 0}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeHeight", "count": "10", "edgeDensity": "medium", "edgeShape": "bundled", "groups": "none", "mode": "offline", "obstacles": "none", "ports": "fixed"},
+  "edges": [
+    {"data": {"collection": "orders-1"}, "id": "e0", "source": "b0", "target": "b4"},
+    {"data": {"collection": "orders-1"}, "id": "e1", "source": "b0", "target": "b5"},
+    {"data": {"collection": "orders-1"}, "id": "e2", "source": "b3", "target": "b5"},
+    {"data": {"collection": "orders-1"}, "id": "e3", "source": "b3", "target": "b4"},
+    {"data": {"collection": "orders-1"}, "id": "e4", "source": "b1", "sourcePort": "out", "target": "b4"},
+    {"data": {"collection": "orders-1"}, "id": "e5", "source": "b1", "sourcePort": "out", "target": "b5"},
+    {"data": {"collection": "orders-1"}, "id": "e6", "source": "b6", "sourcePort": "out", "target": "b5"},
+    {"data": {"collection": "orders-1"}, "id": "e7", "source": "b6", "sourcePort": "out", "target": "b4"},
+    {"data": {"collection": "orders-1"}, "id": "e8", "source": "b9", "sourcePort": "out", "target": "b4"},
+    {"data": {"collection": "orders-1"}, "id": "e9", "source": "b9", "sourcePort": "out", "target": "b5"},
+    {"data": {"collection": "users-0"}, "id": "e10", "source": "b6", "sourcePort": "out", "target": "b0"},
+    {"data": {"collection": "users-0"}, "id": "e11", "source": "b8", "target": "b9"},
+    {"data": {"collection": "users-0"}, "id": "e12", "source": "b7", "target": "b1"},
+    {"data": {"collection": "users-0"}, "id": "e13", "source": "b2", "target": "b9"},
+    {"data": {"collection": "users-0"}, "id": "e14", "source": "b6", "sourcePort": "out", "target": "b8"}
+  ],
+  "family": "dashboard",
+  "generator": {"name": "packed", "params": {"base": {"name": "dashboard", "params": {"containerSize": "freeHeight", "count": 10}, "version": 1}, "edges": {"edgeDensity": "medium", "edgeShape": "bundled", "groups": "none", "ports": "fixed"}, "gap": 16}, "seed": 7134, "version": 1},
+  "hash": "41170c9749650027",
+  "id": "packed-v1/dashboard/s7",
+  "schema": "layout-input/1",
+  "seed": 7,
+  "set": "packed-v1",
+  "source": "made-up"
+}
