@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { bestKey, TUNE_OBJECTIVES, TUNE_TARGETS, TUNE_SCHEMA, type TunedSetting, type TuneRecord } from "@mark1russell7/highways/tune";
+import { bestKey, percentOf, TUNE_OBJECTIVES, TUNE_TARGETS, TUNE_SCHEMA, type TunedSetting, type TuneRecord } from "@mark1russell7/highways/tune";
 import { ALL_STRATEGIES, listStrategies, type Step } from "@mark1russell7/highways";
 import { describe, expect, it } from "vitest";
 import { changesOf, changeText, choiceOf, orderCards, ranksOf, searchOf, settingText, tunedCount, tuneView } from "./objective.ts";
@@ -11,6 +11,7 @@ const PHYSICAL = ["router/nudge", "router/repel", "router/springs", "router/stre
 const setting = (options: Record<string, number>, length: number, crossings: number, gaps: readonly number[] = [0, 0, 0]): TunedSetting => ({
   options,
   ratios: { length: Math.log(length), crossings: Math.log(crossings), clearance: 0, bends: 0 },
+  percents: { length: percentOf(Math.log(length)), crossings: percentOf(Math.log(crossings)), clearance: 0, bends: 0 },
   gaps,
   through: 0,
 });
@@ -76,9 +77,9 @@ describe("the objective selector", () => {
   });
 
   it("gives the numbers and the settings as text", () => {
-    expect(changeText(Math.log(1.12))).toBe("+12%");
-    expect(changeText(Math.log(0.5))).toBe("−50%");
-    expect(changeText(-0.001)).toBe("0%");
+    expect(changeText(percentOf(Math.log(1.12)))).toBe("+12%");
+    expect(changeText(percentOf(Math.log(0.5)))).toBe("−50%");
+    expect(changeText(percentOf(-0.001))).toBe("0%");
     expect(settingText({})).toBe("its defaults");
     expect(settingText({ penalty: 12, depth: 0 })).toBe("penalty = 12, depth = 0");
     expect(changesOf(ranksOf(view, { objective: crossings }).get("router/calm")!, crossings).map((c) => `${c.label} ${c.text}`)).toEqual(["crossings −50%", "ink +20%", "routes near a box 0%", "bends 0%"]);

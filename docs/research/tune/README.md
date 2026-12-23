@@ -17,6 +17,7 @@ A weighted sum of all the measures does not put one measure first. A ratio of cr
 ## The rules
 
 - The first half of the boards chooses the setting. The setting stays only when it also beats the defaults on the other half.
+- The field `ratios` has the mean logarithm of each ratio. The field `percents` has the same change in whole percent, and a page shows it.
 - The field `front` names the settings that no other setting of the strategy dominates.
 - The field `noRead` names each strategy with no value on some board. A strategy with no sweep is not in the record. A baseline and a control of the screens are not in it, because no chooser offers them.
 - The time is not in an objective, because it changes from one computer to the next.

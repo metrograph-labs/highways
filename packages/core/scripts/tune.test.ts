@@ -1,13 +1,14 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { compareScores, gapPenalty, parseTune, rankStep, restOf, scoreOf, settingsOf, TUNE_OBJECTIVES, tuneStep, tuneText, type SettingRuns, type SweepPoint, type TuneScore } from "./tune-rows.ts";
-import { joinSweeps } from "./tune.ts";
+import { compareScores, gapPenalty, parseTune, percentOf, rankStep, restOf, scoreOf, settingsOf, TUNE_OBJECTIVES, tuneStep, tuneText, type SettingRuns, type SweepPoint, type TuneScore } from "./tune-rows.ts";
+import { joinSweeps, TUNE_FILE } from "./tune.ts";
 
 const [ink, crossings] = TUNE_OBJECTIVES as [(typeof TUNE_OBJECTIVES)[number], (typeof TUNE_OBJECTIVES)[number]];
 const measures = (over: Record<string, number | null> = {}): Record<string, number | null> => ({ length: 100, crossings: 9, clearance: 0.1, bends: 2, gap: 8, through: 0, ...over });
 const point = (strategy: string, setting: string, input: number, m: Record<string, number | null>): SweepPoint => ({ id: `${strategy}/${setting}/drawn/f/d${input}`, values: { step: "router", strategy }, measures: m, group: `drawn/f/d${input}` });
 /** This function gives the points of one setting on 4 inputs. */
 const four = (strategy: string, setting: string, of: (input: number) => Record<string, number | null>): SweepPoint[] => [0, 1, 2, 3].map((i) => point(strategy, setting, i, measures(of(i))));
-const score = (ratios: Partial<TuneScore["ratios"]>, over: Partial<TuneScore> = {}): TuneScore => ({ ratios: { length: 0, crossings: 0, clearance: 0, bends: 0, ...ratios }, gaps: [0, 0, 0], through: 0, ...over });
+const score = (ratios: Partial<TuneScore["ratios"]>, over: Partial<TuneScore> = {}): TuneScore => ({ ratios: { length: 0, crossings: 0, clearance: 0, bends: 0, ...ratios }, percents: { length: 0, crossings: 0, clearance: 0, bends: 0 }, gaps: [0, 0, 0], through: 0, ...over });
 
 describe("the settings of a sweep record", () => {
   it("reads the options from the id of a point, with the defaults first", () => {
@@ -37,6 +38,14 @@ describe("the score of a setting", () => {
     expect(s.ratios.length).toBeCloseTo(Math.log(0.5), 3);
     expect(s.ratios.crossings).toBeCloseTo(Math.log(1 / 10), 3);
     expect(s.ratios.bends).toBe(0);
+    expect(s.percents).toEqual({ length: -50, crossings: -90, clearance: 0, bends: 0 });
+  });
+
+  it("gives each ratio as a change in whole percent, and the committed record has the same numbers", () => {
+    expect([1.12, 0.5, 1, 0.999].map((r) => percentOf(Math.log(r)))).toEqual([12, -50, 0, 0]);
+    const settings = parseTune(readFileSync(TUNE_FILE, "utf8")).steps.flatMap((step) => step.strategies.flatMap((x) => x.settings));
+    expect(settings.length).toBeGreaterThan(0);
+    for (const x of settings) expect(x.percents).toEqual(Object.fromEntries(Object.entries(x.ratios).map(([m, log]) => [m, percentOf(log)])));
   });
 
   it("has no value when one input has no value", () => {

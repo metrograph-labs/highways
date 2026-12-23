@@ -92,6 +92,8 @@ export function settingsOf(points: readonly SweepPoint[]): Map<string, SettingRu
 export interface TuneScore {
   /** The mean logarithm of the ratio to the reference strategy at its defaults, on the same input. A value below 0 is better than the reference. */
   readonly ratios: Readonly<Record<TuneMeasure, number>>;
+  /** Each ratio as a change in whole percent, from `percentOf`. A page shows this number, so it calculates no exponent. */
+  readonly percents: Readonly<Record<TuneMeasure, number>>;
   /** The mean penalty of the gap for each target of `TUNE_TARGETS`, in their order. */
   readonly gaps: readonly number[];
   /** The mean count of routes through a box. */
@@ -100,6 +102,9 @@ export interface TuneScore {
 
 /** This function rounds a value to 4 decimals, so a record is small and two runs on two machines give the same text. */
 const round = (x: number): number => Number(x.toFixed(4)) + 0;
+
+/** This function gives the logarithm of a ratio as a change in whole percent, for example 12 for the ratio 1.12. */
+export const percentOf = (log: number): number => Math.round((Math.exp(log) - 1) * 100) + 0;
 
 /**
  * This function gives the numbers of a setting over the inputs, against the runs of the reference strategy at its defaults.
@@ -125,8 +130,10 @@ export function scoreOf(runs: SettingRuns["runs"], reference: SettingRuns["runs"
     TUNE_TARGETS.forEach((target, i) => (gaps[i]! += gapPenalty(own?.["gap"] ?? null, target)));
   }
   const n = inputs.length;
+  const ratios = Object.fromEntries(TUNE_MEASURES.map((m) => [m, round(sums[m] / n)])) as Record<TuneMeasure, number>;
   return {
-    ratios: Object.fromEntries(TUNE_MEASURES.map((m) => [m, round(sums[m] / n)])) as Record<TuneMeasure, number>,
+    ratios,
+    percents: Object.fromEntries(TUNE_MEASURES.map((m) => [m, percentOf(ratios[m])])) as Record<TuneMeasure, number>,
     gaps: gaps.map((g) => round(g / n)),
     through: round(through / n),
   };

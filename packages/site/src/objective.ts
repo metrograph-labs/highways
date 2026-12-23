@@ -76,9 +76,8 @@ export function orderCards<T extends { readonly step: string; readonly name: str
 /** The name of each measure on the pages. */
 export const MEASURE_LABELS: Readonly<Record<TuneMeasure, string>> = Object.freeze({ length: "ink", crossings: "crossings", clearance: "routes near a box", bends: "bends" });
 
-/** This function gives a mean logarithm of a ratio as a percentage, for example `+12%`. A change below half of a percent is `0%`. */
-export function changeText(log: number): string {
-  const percent = Math.round((Math.exp(log) - 1) * 100);
+/** This function gives a change in whole percent as text, for example `+12%`. The record has the number, from `percentOf` of the harness. */
+export function changeText(percent: number): string {
   return percent > 0 ? `+${percent}%` : percent < 0 ? `−${-percent}%` : "0%";
 }
 
@@ -91,7 +90,7 @@ export function settingText(options: Readonly<Record<string, number>>): string {
 /** This function gives the changes of a rank against the reference, with the first measure of the objective first. */
 export function changesOf(rank: Pick<StrategyRank, "score">, objective: TuneObjective): { readonly measure: TuneMeasure; readonly label: string; readonly text: string }[] {
   const measures = Object.keys(MEASURE_LABELS) as TuneMeasure[];
-  return [objective.first, ...measures.filter((m) => m !== objective.first)].map((m) => ({ measure: m, label: MEASURE_LABELS[m], text: changeText(rank.score.ratios[m]) }));
+  return [objective.first, ...measures.filter((m) => m !== objective.first)].map((m) => ({ measure: m, label: MEASURE_LABELS[m], text: changeText(rank.score.percents[m]) }));
 }
 
 /** This function gives the count of the strategies whose best setting under a choice is not their defaults. */
