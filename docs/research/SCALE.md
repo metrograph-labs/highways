@@ -133,7 +133,7 @@ After the lane order, the three steps after a route cost more than the route. Ea
 | Step | Cost before | Change |
 |---|---|---|
 | `exactStretches.use` | 3999 searches open 4096 of 16 507 nodes each. The straight distance is a weak guide between packed boxes. | `PairSearch` adds the bound of up to 16 landmarks (ALT). Each search reads the best 4. The links are in flat arrays. |
-| `measureQuality` | The clearance measures each segment of each route, and many routes share a segment. | The near boxes of each segment are found one time. Each route then drops its own ends. |
+| `measureQuality` | The clearance measures each segment of each route, and many routes share a segment. | The near boxes of a shared segment are found one time. Each route then drops its own ends. |
 | `checkProperties` | The check of a run looks at each place of each of its routes. | The check first looks at the place of the first point of the run. |
 
 The table gives the times in ms on one shared workstation, for the route of `shared`. They are an indication only.
@@ -148,6 +148,23 @@ The table gives the times in ms on one shared workstation, for the route of `sha
 - On the dense board, the hashes of the stretches, the quality and the violations are equal to `main`. The check used the routes of `shared` and of `corners`.
 - The hash covers each digit of each value.
 - A run with a predicate sink measures each segment of each route as before. So the counts of the predicate dump do not change.
+
+#### The memory of the near boxes (BENCH-HEAP)
+
+The first version of `measureQuality` kept the near boxes of each segment, also of a segment that one route draws. On the nightly board of 100 000 nodes, that list used all of the heap of 4 GB in the router `plugs`.
+
+- [Bench 51317039628](https://github.com/metrograph-labs/highways/actions/runs/51317039628) stopped with an error of memory after 1130 seconds. The three nightly runs before the change passed the same part.
+- Each of the segments that `plugs` draws is different. So the kept lists had no second use, and they grew with the board.
+- The lists of `plugs` took 129, 274, 567 and 1220 MB at 5000, 10 000, 20 000 and 40 000 nodes. A straight line through the last two values gives approximately 3 GB at 100 000 nodes.
+
+After the repair, `measureQuality` keeps the near boxes only for a segment that two or more routes draw. The kept lists also have a limit of 1 000 000 entries (`KEPT_MAX`). Above it, each route measures its own segments, with the same values.
+
+| Cell at 10 000 nodes | Least heap before | Least heap after |
+|---|---:|---:|
+| `plugs`, the routes, the hard rules and the quality | 478 MB | 239 MB |
+| `straight`, the same part | 100 MB | 50 MB |
+
+The least heap is the smallest heap cap that the cell passes, to 5%. The gate `scripts/bench-heap.ts` holds the least heap of each router of the nightly board ([its caps](../../packages/core/scripts/data/bench-heap/README.md)).
 
 ## The route time at each size (ROUTER-BUDGET step 1)
 
