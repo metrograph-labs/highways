@@ -8065,6 +8065,7 @@ export declare class WayFinder {
   opens(p: Plug): boolean;
   way(from: Plug | Point, to: Plug | Point, ends?: ReadonlySet<Node>): Point[] | undefined;
   between(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[];
+  around(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[];
   clearCurve(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[] | undefined;
   rounded(poly: readonly Point[], ends: ReadonlySet<Node>): Point[];
   fromPlug(ps: Plug, to: Point): Point[] | undefined;

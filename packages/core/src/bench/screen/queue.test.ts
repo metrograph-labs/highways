@@ -97,7 +97,7 @@ describe("the idea queue (IDEA-QUEUE)", () => {
   /**
    * The built ideas whose strategies wait for their first screen in CI. A row leaves this list when a verdict snapshot has its strategy, and the test fails until it leaves.
    */
-  const WAIT_FOR_SCREEN: readonly string[] = ["EDA-010", "EDA-032", "NAT-010", "NAT-034", "NAT-037", "RULE-017", "RULE-051", "WILD-003", "WILD-025", "WILD-033", "WILD-035", "WILD-054"];
+  const WAIT_FOR_SCREEN: readonly string[] = ["EDA-010", "NAT-010", "WILD-025"];
 
   it("lists only built ideas with no verdict row as waiting for a screen", () => {
     for (const id of WAIT_FOR_SCREEN) {
