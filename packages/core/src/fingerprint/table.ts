@@ -91,7 +91,7 @@ export const ENTRY_FINGERPRINTS: Readonly<Record<string, string>> = Object.freez
   "router/border-walk": "c9353419c73069dd",
   "router/canals": "971e18be661a2f6f",
   "router/corners": "a24f10a83ab36a5b",
-  "router/corners-smooth": "caf511ac23216d54",
+  "router/corners-smooth": "f5b88bc9bc7599fb",
   "router/image": "f2b971b78c18c12c",
   "router/nudge": "076aff7a4b842579",
   "router/one-trunk": "ea049975ffae1f71",

@@ -38,6 +38,7 @@ function openPlugs(ways: WayFinder, node: Node, end: End, toward: Point, plug: P
 /**
  * This function gives the way between two nodes from their plugs, as `WayFinder.between` does.
  * When that way goes through a box, the function tries the open sides of the free ends. The shortest way that goes through no box wins.
+ * With `smooth`, the curve between two outer sides can go far out of the board. So the way around with round corners also takes part, and the shorter one wins.
  * With no such way, the function gives the first way, and the field `through` of its route names the boxes.
  * With `outSteps: false`, the function does not try the sides.
  */
@@ -53,12 +54,14 @@ export function wayOfEnds(ways: WayFinder, s: Node, source: End, t: Node, target
   for (const a of from) {
     for (const b of to) {
       if (a === ps && b === pt) continue;
-      const way = ways.between(a, b, ends);
-      const l = polylineLength(way);
-      // The test takes the two end boxes too, because a plug on an outer side can see the target through its own box.
-      if (l >= length || !ways.obstacles.clearPath(way, 0)) continue;
-      best = way;
-      length = l;
+      const curve = ways.clearCurve(a, b, ends);
+      for (const way of curve ? [curve, ways.around(a, b, ends)] : [ways.around(a, b, ends)]) {
+        const l = polylineLength(way);
+        // The test takes the two end boxes too, because a plug on an outer side can see the target through its own box.
+        if (l >= length || !ways.obstacles.clearPath(way, 0)) continue;
+        best = way;
+        length = l;
+      }
     }
   }
   return best ?? first;

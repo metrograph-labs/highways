@@ -209,9 +209,9 @@ The routers do not use this grid today. Thus a route still depends on a shift wi
 
 **Verdicts.** The record `packages/core/scripts/data/route-pairs/claims.json` names each verdict row.
 
-- 282 verdict rows read `route.crossings`: 113 `better`, 99 `worse`, 67 with no verdict and 3 that depend on the mix.
-- In 111 of the 113 `better` rows, the strategy also saves more ink than its base. These rows cover 45 strategies. The 2 other rows are `adam` on `screen-v2` and `screen-v3`.
-- 70 of the 99 `worse` rows have no more ink saved. A router that shares less can read `worse` by the same count.
+- 315 verdict rows read `route.crossings`: 130 `better`, 103 `worse`, 78 with no verdict and 4 that depend on the mix.
+- In 128 of the 130 `better` rows, the strategy also saves more ink than its base. These rows cover 51 strategies. The 2 other rows are `adam` on `screen-v2` and `screen-v3`.
+- 78 of the 103 `worse` rows have no more ink saved. A router that shares less can read `worse` by the same count.
 - These counts show a risk and do not show a cause. A Screen with `route.crossings.pairs` tells which verdicts move.
 
 **Code that chooses by the measure.**
