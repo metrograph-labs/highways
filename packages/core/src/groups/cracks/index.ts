@@ -74,7 +74,8 @@ export const beforeCrack = (crack: Crack, p: Point, axis: 0 | 1): boolean => coo
 
 /**
  * This function gives the cheapest crack through the nodes of the list, across the axis `axis`. The result is `undefined` when no place keeps the balance.
- * The crack has one place in each band. A place is between two centers or on a side of a box, and it leaves the share `balance` of the nodes on each side in each band.
+ * The crack has one place in each band. A place is between two centers or on a side of a box.
+ * In each band, a place leaves the share `balance` of the nodes on each of its two sides.
  * The cost counts the straight edge lines that the crack crosses, and `lambda` for each unit of a side step. A dynamic program over the bands gives the least cost.
  */
 export function cheapestCrack(nodes: readonly Node[], list: readonly number[], pairs: readonly (readonly [number, number])[], axis: 0 | 1, unit: number, o: Pick<CrackOptions, "balance" | "lambda" | "turns">): Crack | undefined {

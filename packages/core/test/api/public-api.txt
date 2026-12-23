@@ -12,6 +12,7 @@ ADAM_SCHEMA: build/index.d.ts#ADAM_SCHEMA
 AGGLOMERATIVE_DEFAULTS: build/index.d.ts#AGGLOMERATIVE_DEFAULTS
 ALL_STRATEGIES: build/index.d.ts#ALL_STRATEGIES
 AMBIGUITY_GUARD_DEFAULTS: build/index.d.ts#AMBIGUITY_GUARD_DEFAULTS
+ANCHOR_DEFAULTS: build/index.d.ts#ANCHOR_DEFAULTS
 ANGLE_CROSS_DEFAULTS: build/index.d.ts#ANGLE_CROSS_DEFAULTS
 ANGLE_CROSS_SCHEMA: build/index.d.ts#ANGLE_CROSS_SCHEMA
 ANNEALING_DEFAULTS: build/index.d.ts#ANNEALING_DEFAULTS
@@ -36,6 +37,7 @@ Ambiguity: build/index.d.ts#Ambiguity
 type AmbiguityGuardOptions: build/index.d.ts#AmbiguityGuardOptions
 AmbiguityOptions: build/index.d.ts#AmbiguityOptions
 Among: build/index.d.ts#Among
+type AnchorOptions: build/index.d.ts#AnchorOptions
 type AngleCrossOptions: build/index.d.ts#AngleCrossOptions
 type AnnealingOptions: build/index.d.ts#AnnealingOptions
 AnyCompareOptions: build/index.d.ts#AnyCompareOptions
@@ -150,6 +152,7 @@ COUNTS_10K_V1: build/index.d.ts#COUNTS_10K_V1
 COUNTS_V1: build/index.d.ts#COUNTS_V1
 COUNTS_V1_HELD_OUT: build/index.d.ts#COUNTS_V1_HELD_OUT
 COVERAGE_FAMILIES: build/index.d.ts#COVERAGE_FAMILIES
+CRACK_DEFAULTS: build/index.d.ts#CRACK_DEFAULTS
 CROP_DEFAULTS: build/index.d.ts#CROP_DEFAULTS
 CROSSBAR_DEFAULTS: build/index.d.ts#CROSSBAR_DEFAULTS
 CROSSING_BUDGET: build/index.d.ts#CROSSING_BUDGET
@@ -204,6 +207,7 @@ CorpusSpec: build/index.d.ts#CorpusSpec
 type CorridorGroupOptions: build/index.d.ts#CorridorGroupOptions
 type CorridorOptions: build/index.d.ts#CorridorOptions
 CountCrossingsOptions: build/index.d.ts#CountCrossingsOptions
+type CrackOptions: build/index.d.ts#CrackOptions
 CropOptions: build/index.d.ts#CropOptions
 CropRun: build/index.d.ts#CropRun
 type Crossbar: build/index.d.ts#Crossbar
@@ -891,6 +895,7 @@ SPIRAL: build/index.d.ts#SPIRAL
 SPIRAL_DEFAULTS: build/index.d.ts#SPIRAL_DEFAULTS
 SPLIT_DEFAULTS: build/index.d.ts#SPLIT_DEFAULTS
 SPLIT_HYSTERESIS_DEFAULTS: build/index.d.ts#SPLIT_HYSTERESIS_DEFAULTS
+SPOT_DEFAULTS: build/index.d.ts#SPOT_DEFAULTS
 SPREAD_DEFAULTS: build/index.d.ts#SPREAD_DEFAULTS
 SPRINGS_DEFAULTS: build/index.d.ts#SPRINGS_DEFAULTS
 SPRINGS_SCHEMA: build/index.d.ts#SPRINGS_SCHEMA
@@ -1010,6 +1015,7 @@ type SplitReason: build/index.d.ts#SplitReason
 type SplitRecord: build/index.d.ts#SplitRecord
 type SplitState: build/index.d.ts#SplitState
 SplitTree: build/index.d.ts#SplitTree
+type SpotOptions: build/index.d.ts#SpotOptions
 Spread: build/index.d.ts#Spread
 SpreadOptions: build/index.d.ts#SpreadOptions
 type SpringsOptions: build/index.d.ts#SpringsOptions
@@ -1154,6 +1160,7 @@ ambiguity: build/index.d.ts#ambiguity
 ambiguityGate: build/index.d.ts#ambiguityGate
 ambiguityPlan: build/index.d.ts#ambiguityPlan
 anchorBound: build/index.d.ts#anchorBound
+anchorLevels: build/index.d.ts#anchorLevels
 angleCrossRouter: build/index.d.ts#angleCrossRouter
 angleCrossStrategy: build/index.d.ts#angleCrossStrategy
 angleCrossWays: build/index.d.ts#angleCrossWays
@@ -1306,6 +1313,7 @@ corridorLinks: build/index.d.ts#corridorLinks
 corridorPlan: build/index.d.ts#corridorPlan
 countCrossings: build/index.d.ts#countCrossings
 countOverlaps: build/index.d.ts#countOverlaps
+crackGroups: build/index.d.ts#crackGroups
 createFamilyRegistry: @mark1russell7/layout-contract#createFamilyRegistry (external)
 createRegistry: build/index.d.ts#createRegistry
 cropWindow: build/index.d.ts#cropWindow
@@ -1949,6 +1957,7 @@ splitPath: build/index.d.ts#splitPath
 splitPoint: build/index.d.ts#splitPoint
 splitStateOf: build/index.d.ts#splitStateOf
 splitTargets: build/index.d.ts#splitTargets
+spotGroups: build/index.d.ts#spotGroups
 spread: build/index.d.ts#spread
 spreadEnds: build/index.d.ts#spreadEnds
 spreadWith: build/index.d.ts#spreadWith
@@ -2069,6 +2078,9 @@ export declare const ALL_STRATEGIES: Registry;
 ### build/index.d.ts#AMBIGUITY_GUARD_DEFAULTS
 export declare const AMBIGUITY_GUARD_DEFAULTS: Readonly<AmbiguityGuardOptions>;
 
+### build/index.d.ts#ANCHOR_DEFAULTS
+export declare const ANCHOR_DEFAULTS: Readonly<AnchorOptions>;
+
 ### build/index.d.ts#ANGLE_CROSS_DEFAULTS
 export declare const ANGLE_CROSS_DEFAULTS: Readonly<AngleCrossOptions>;
 
@@ -2186,6 +2198,12 @@ export interface Among {
   readonly from: number;
   readonly to: number;
   readonly cost: number;
+}
+
+### build/index.d.ts#AnchorOptions
+interface AnchorOptions {
+  readonly mu: number;
+  readonly kappa: number;
 }
 
 ### build/index.d.ts#AngleCrossOptions
@@ -2689,6 +2707,9 @@ export declare const COUNTS_V1_HELD_OUT: readonly number[];
 ### build/index.d.ts#COVERAGE_FAMILIES
 export declare const COVERAGE_FAMILIES: readonly HighwaysFamily[];
 
+### build/index.d.ts#CRACK_DEFAULTS
+export declare const CRACK_DEFAULTS: Readonly<CrackOptions>;
+
 ### build/index.d.ts#CROP_DEFAULTS
 export declare const CROP_DEFAULTS: Readonly<CropOptions>;
 
@@ -3018,6 +3039,16 @@ export interface CountCrossingsOptions {
   readonly routes?: readonly {
     readonly points: readonly Point[];
   }[];
+}
+
+### build/index.d.ts#CrackOptions
+interface CrackOptions {
+  readonly cap: number;
+  readonly maxDepth: number;
+  readonly fanout: number;
+  readonly balance: number;
+  readonly lambda: number;
+  readonly turns: number;
 }
 
 ### build/index.d.ts#CropOptions
@@ -6723,6 +6754,9 @@ export declare const SPLIT_DEFAULTS: Readonly<SplitOptions>;
 ### build/index.d.ts#SPLIT_HYSTERESIS_DEFAULTS
 export declare const SPLIT_HYSTERESIS_DEFAULTS: Readonly<SplitHysteresisOptions>;
 
+### build/index.d.ts#SPOT_DEFAULTS
+export declare const SPOT_DEFAULTS: Readonly<SpotOptions>;
+
 ### build/index.d.ts#SPREAD_DEFAULTS
 export declare const SPREAD_DEFAULTS: Required<SpreadOptions>;
 
@@ -7474,6 +7508,14 @@ export declare class SplitTree {
   constructor(points: readonly Point[]);
   holds(cell: SplitCell, i: number): boolean;
   pairOf(u: number, v: number, s: number): [SplitCell, SplitCell] | undefined;
+}
+
+### build/index.d.ts#SpotOptions
+interface SpotOptions {
+  readonly cap: number;
+  readonly maxDepth: number;
+  readonly ratio: number;
+  readonly steps: number;
 }
 
 ### build/index.d.ts#Spread
@@ -8331,6 +8373,9 @@ export declare function ambiguityPlan(input: HighwayInput, plan: HighwayPlan, op
 ### build/index.d.ts#anchorBound
 export declare function anchorBound(ends: readonly WallEnd[], room: readonly [number, number], s: number, fixed?: readonly number[]): number;
 
+### build/index.d.ts#anchorLevels
+export declare function anchorLevels(input: LevelInput, options?: Partial<AnchorOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
+
 ### build/index.d.ts#angleCrossRouter
 export declare function angleCrossRouter(options: Partial<AngleCrossOptions> & {
   readonly name: string;
@@ -8666,6 +8711,9 @@ export declare const catalogOperators: {
   readonly simplify: Strategy<"levels", SimplifyOptions>;
   readonly medoid: Strategy<"levels", MedoidOptions>;
   readonly springs: Strategy<"room", RoomSpringOptions>;
+  readonly cracks: Strategy<"group", CrackOptions>;
+  readonly anchor: Strategy<"levels", AnchorOptions>;
+  readonly spots: Strategy<"group", SpotOptions>;
 };
 
 ### build/index.d.ts#cellCoverage
@@ -8840,6 +8888,9 @@ export declare function countCrossings(segs: readonly (readonly [Point, Point])[
 
 ### build/index.d.ts#countOverlaps
 export declare function countOverlaps(boxes: readonly Box[]): number;
+
+### build/index.d.ts#crackGroups
+export declare function crackGroups(graph: Graph, options?: Partial<CrackOptions>): Section;
 
 ### build/index.d.ts#createRegistry
 export declare function createRegistry(strategies: readonly AnyStrategy[]): Registry;
@@ -10976,6 +11027,9 @@ export declare function splitStateOf(memory: SplitMemory, base: HighwayPlan): Sp
 
 ### build/index.d.ts#splitTargets
 export declare function splitTargets(tip: Point, targets: readonly Point[], ids: readonly number[], split: BronchialSplit): [number[], number[]];
+
+### build/index.d.ts#spotGroups
+export declare function spotGroups(graph: Graph, options?: Partial<SpotOptions>): Section;
 
 ### build/index.d.ts#spread
 export declare function spread(places: readonly number[], widths: readonly number[], spacing: number): number[];

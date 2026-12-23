@@ -113,7 +113,7 @@ export function spotActivator(s: SpotGrid, ratio: number, steps: number): Float6
 }
 
 /**
- * This function gives the spots of a list of points in a box: the `MOST` strongest local maxima of the activator over its mean, in the order of the rows.
+ * This function gives the spots of a list of points in a box, in the order of the rows. The spots are the `MOST` strongest local maxima of the activator over its mean.
  * The density counts each point in its cell.
  */
 export function spotsOf(points: readonly Point[], box: Box, ratio: number, steps: number): Point[] {

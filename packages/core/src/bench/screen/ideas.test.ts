@@ -32,7 +32,7 @@ describe("the idea catalog (IDEA0)", () => {
     const steps = new Set(["room", "curve", "group", "plugs", "levels"]);
     const built = new Set(strategyIdeas(UNSCREENED_STRATEGIES.filter((s) => steps.has(s.step))).flatMap((s) => s.ideas));
     expect(built.size).toBeGreaterThanOrEqual(22);
-    expect(ideas.filter((r) => built.has(r.id) && (r.stage === "cataloged" || (r.result?.records.length ?? 0) === 0)).map((r) => r.id)).toEqual([]);
+    expect(ideas.filter((r) => built.has(r.id) && (r.stage === "cataloged" || ((r["result"] as { records?: readonly string[] } | undefined)?.records ?? []).length === 0)).map((r) => r.id)).toEqual([]);
   });
 
   it("finds a guarantee that is not correct", () => {
