@@ -1,0 +1,152 @@
+# The runs of the screen: one job for each step, each set and each job of a paired screen.
+# `screen.yml` calls this workflow with the inputs of a dispatch, and `gates.yml` calls it with no input for a pull request.
+# It is a file of its own, because a called workflow gets no more rights than its caller. The job `land` of `screen.yml` writes, and a pull request gives no such right.
+name: Screen run
+
+on:
+  # The inputs are the inputs of screen.yml, with the same names. Their texts are there.
+  workflow_call:
+    inputs:
+      activation:
+        type: string
+        default: ""
+      baselines:
+        type: string
+        default: ""
+      edits:
+        type: string
+        default: ""
+      families:
+        type: string
+        default: ""
+      members:
+        type: string
+        default: ""
+      minutes:
+        type: string
+        default: ""
+      module:
+        type: string
+        default: ""
+      node:
+        type: string
+        default: ""
+      paired:
+        type: string
+        default: ""
+      set:
+        type: string
+        default: ""
+      shuffles:
+        type: string
+        default: ""
+      step:
+        type: string
+        default: ""
+      strategy:
+        type: string
+        default: ""
+      wrap:
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    # A paired job starts a fresh process for each arm, each input and each round (BENCH-FRESH-CASES), so it gets 60 minutes or more.
+    timeout-minutes: ${{ fromJSON(inputs.paired && fromJSON(inputs.minutes || '15') < 60 && '60' || inputs.minutes || '15') }}
+    strategy:
+      fail-fast: false
+      # The account runs at most 40 jobs at one time across all repositories, and heavy work keeps 28 of them at most. So a heavy matrix runs 3 cells at most (RUNNER-SLOTS).
+      max-parallel: 3
+      matrix:
+        # A pull request screens both steps. A dispatch screens its own step, or each step of a JSON list (SCREEN-MATRIX).
+        step: ${{ fromJSON(github.event_name == 'pull_request' && '["router","highway"]' || (startsWith(inputs.step, '[') && inputs.step || format('["{0}"]', inputs.step || 'router'))) }}
+        # A dispatch screens its set, or each set of a JSON list (SCREEN-MATRIX). Thus one run reads each snapshot again after a release.
+        set: ${{ fromJSON(startsWith(inputs.set, '[') && inputs.set || format('["{0}"]', inputs.set || 'screen-v1')) }}
+        # A paired screen runs 5 jobs, because the promotion time test reads 5 reports (MEASURE-ISOLATE). Each job is a full screen with its own report.
+        job: ${{ fromJSON(inputs.paired && '[1,2,3,4,5]' || '[1]') }}
+    env:
+      STEP: ${{ matrix.step }}
+      STRATEGY: ${{ inputs.strategy || '' }}
+      MODULE: ${{ inputs.module || '' }}
+      BASELINES: ${{ inputs.baselines || '' }}
+      FAMILIES: ${{ inputs.families || '' }}
+      WRAP: ${{ inputs.wrap || '' }}
+      SHUFFLES: ${{ inputs.shuffles || '0' }}
+      EDITS: ${{ inputs.edits || '0' }}
+      SET: ${{ matrix.set }}
+      ACTIVATION: ${{ inputs.activation || '' }}
+      MEMBERS: ${{ inputs.members || '' }}
+      PAIRED: ${{ inputs.paired || '' }}
+      JOB: ${{ matrix.job }}
+    steps:
+      # The promotion job reads the reports of one set and one step. So a paired screen of a list fails here (SCREEN-MATRIX).
+      - name: A paired screen takes one set and one step
+        if: ${{ inputs.paired && (startsWith(inputs.set, '[') || startsWith(inputs.step, '[')) }}
+        run: |
+          echo "::error::A paired screen takes one set and one step, not a JSON list."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ inputs.node || '26' }}
+          cache: pnpm
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+      - name: Run the screen
+        run: |
+          set -o pipefail
+          args=(--step "$STEP" --set "$SET" --out "$GITHUB_WORKSPACE/screen.jsonl" --summary "$GITHUB_WORKSPACE/screen.md")
+          [ -n "$STRATEGY" ] && args+=(--strategy "$STRATEGY")
+          if [ -n "$MODULE" ]; then
+            modules=""
+            IFS=',' read -ra list <<< "$MODULE"
+            for m in "${list[@]}"; do modules="${modules:+$modules,}$GITHUB_WORKSPACE/$m"; done
+            args+=(--module "$modules")
+          fi
+          [ -n "$FAMILIES" ] && args+=(--families "$FAMILIES")
+          [ -n "$BASELINES" ] && args+=(--baselines "$BASELINES")
+          [ -n "$MEMBERS" ] && args+=(--members "$MEMBERS")
+          [ -n "$WRAP" ] && args+=(--wrap "$WRAP")
+          [ "$SHUFFLES" != "0" ] && args+=(--shuffles "$SHUFFLES")
+          [ "$EDITS" != "0" ] && args+=(--edits "$EDITS")
+          [ -n "$ACTIVATION" ] && args+=(--activation "$ACTIVATION")
+          # The paired time runs the arms of the comparison in this job (MEASURE-ISOLATE), one fresh process at a time.
+          # Each job of a paired screen writes its own report, in mode fresh with the A/A arm (BENCH-FRESH-CASES).
+          [ -n "$PAIRED" ] && args+=(--paired "$GITHUB_WORKSPACE/paired-job$JOB.json" --paired-base "$PAIRED")
+          start=$SECONDS
+          pnpm --filter @mark1russell7/highways screen "${args[@]}"
+          {
+            cat screen.md
+            echo
+            echo "The job ran the screen in $((SECONDS - start)) s."
+          } >> "$GITHUB_STEP_SUMMARY"
+      # The verdict over families of the step (VERDICT-RUN). It runs only on a screen of the whole step, in the job 1. A test pins the list of steps.
+      # The file verdict.json has the rows of the page: the built-in strategies of the step. The file verdict-all.json has the rows of each strategy.
+      - name: The verdict
+        if: ${{ contains(fromJSON('["router","highway","plugs","levels","whole"]'), matrix.step) && !inputs.strategy && !inputs.module && !inputs.members && matrix.job == 1 }}
+        run: |
+          set -o pipefail
+          node packages/core/scripts/screen-verdict.ts screen.jsonl --json verdict.json --all-json verdict-all.json --run "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" | tee verdict.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screen-${{ matrix.set }}-${{ matrix.step }}-${{ inputs.wrap || 'none' }}-${{ inputs.shuffles || '0' }}-${{ inputs.edits || '0' }}-${{ github.sha }}${{ inputs.paired && format('-job{0}', matrix.job) || '' }}
+          path: |
+            screen.jsonl
+            screen.md
+            paired-job*.json
+            verdict.json
+            verdict-all.json
+            verdict.md
+          if-no-files-found: warn

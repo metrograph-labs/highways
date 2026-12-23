@@ -6,10 +6,8 @@
 name: Search objective
 
 on:
-  # A pull request that changes search or this script gets the screen with the default inputs.
-  # Each pull request starts this workflow, so its summary check is always there. The job changes skips the
-  # work when the pull request changes no file of the gate (CI.md of the template, "A gate with paths").
-  pull_request:
+  # gates.yml calls this workflow for a pull request that changes an input of the gate (gate-plan.ts).
+  workflow_call:
   workflow_dispatch:
     inputs:
       set:
@@ -29,31 +27,12 @@ permissions:
   contents: read
 
 concurrency:
-  # One run for each ref (RUNNER-SLOTS). A new head of a pull request cancels the old run. A dispatch waits for the run before it.
-  group: search-objective-${{ github.ref }}
+  # One run for each pull request, and one for each commit of a branch (RUNNER-SLOTS). A new head of a pull request cancels the old run.
+  group: search-objective-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      match: ${{ steps.changes.outputs.match }}
-    steps:
-      - id: changes
-        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
-        with:
-          paths: |
-            packages/core/src/highways/search/**
-            packages/core/scripts/search-objective.ts
-            .github/workflows/search-objective.yml
-
   objective:
-    needs: changes
-    if: needs.changes.outputs.match == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -85,15 +64,3 @@ jobs:
             ${{ runner.temp }}/search-objective.jsonl
             ${{ runner.temp }}/search-objective-time.json
           if-no-files-found: warn
-
-  search-objective-ok:
-    name: Search objective OK
-    if: ${{ !cancelled() }}
-    needs: [changes, objective]
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions: {}
-    steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
-        with:
-          needs: ${{ toJSON(needs) }}

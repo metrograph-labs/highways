@@ -64,13 +64,11 @@ describe("routerEntries", () => {
 });
 
 describe("readEntry", () => {
-  it("gives the same fingerprints on a second read", () => {
-    for (const key of ["router/straight", "router/corners", "highway/shared-ways"]) {
-      const a = readEntry(entry(key), PROBES);
-      const b = readEntry(entry(key), PROBES);
-      expect(b.hashes, key).toEqual(a.hashes);
-      expect(b.fingerprint, key).toBe(a.fingerprint);
-    }
+  it.each(["router/straight", "router/corners", "highway/shared-ways"])("gives the same fingerprints on a second read: %s", (key) => {
+    const a = readEntry(entry(key), PROBES);
+    const b = readEntry(entry(key), PROBES);
+    expect(b.hashes, key).toEqual(a.hashes);
+    expect(b.fingerprint, key).toBe(a.fingerprint);
   });
 
   it("gives the fingerprints of the table for two entries", () => {

@@ -31,7 +31,16 @@ const SHAPES = { DIAMOND, FRAME, CUP, NEEDLE, ELLIPSE, PART };
 /** This function gives the distance from a point to the solid of an outline, from its definition. */
 function gap(p: Point, o: Outline): number {
   if (pointInRings(p.x, p.y, o.rings)) return 0;
-  return Math.min(...o.rings.flatMap((r) => r.map(([x, y], i) => pointSegmentDistance(p, { x, y }, { x: r[(i + 1) % r.length]![0], y: r[(i + 1) % r.length]![1] }))));
+  // The test of a segment asks for 600,000 gaps, so this loop makes no array.
+  let least = Infinity;
+  for (const r of o.rings) {
+    let [ax, ay] = r[r.length - 1]!;
+    for (const [x, y] of r) {
+      least = Math.min(least, pointSegmentDistance(p, { x: ax, y: ay }, { x, y }));
+      [ax, ay] = [x, y];
+    }
+  }
+  return least;
 }
 
 describe("the outline of a node", () => {
@@ -165,13 +174,12 @@ describe("the corners and the inner box of an outline", () => {
 describe("the router corners with polygons, holes and ellipses", () => {
   const packs: readonly OutlinePack[] = ["loose", "diamonds", "ellipses", "rings"];
 
-  it("changes no route by default, and no route of a board of boxes", () => {
-    for (const pack of packs) {
-      const g = outlinePack(pack, 1);
-      expect(bytes(boxed.route(g)), pack).toBe(bytes(boxed.route(plain(g))));
-      expect(bytes(shaped.route(plain(g))), pack).toBe(bytes(boxed.route(plain(g))));
-      expect(bytes(shaped.route(g)), pack).not.toBe(bytes(boxed.route(g)));
-    }
+  it.each(packs)("changes no route by default, and no route of a board of boxes: the pack %s", (pack) => {
+    const g = outlinePack(pack, 1);
+    const [byBox, byPlainBox] = [bytes(boxed.route(g)), bytes(boxed.route(plain(g)))];
+    expect(byBox).toBe(byPlainBox);
+    expect(bytes(shaped.route(plain(g)))).toBe(byPlainBox);
+    expect(bytes(shaped.route(g))).not.toBe(byBox);
   });
 
   it("goes through no shape of a loose pack and of a pack of frames, and it names no such node", () => {
@@ -208,14 +216,12 @@ describe("the router corners with polygons, holes and ellipses", () => {
     }
   });
 
-  it("joins the same links with and without the labels of the free regions", () => {
-    for (const pack of packs) {
-      for (let seed = 1; seed <= 2; seed++) {
-        const { nodes } = outlinePack(pack, seed);
-        const labeled = new WayFinder(nodes, { trueShapes: true, k: 2 }).corners;
-        const whole = new WayFinder(nodes, { trueShapes: true, k: 2, joinRegions: false }).corners;
-        expect(bytes(labeled.points.map((_, i) => labeled.neighbours(i))), `${pack} ${seed}`).toBe(bytes(whole.points.map((_, i) => whole.neighbours(i))));
-      }
+  it.each(packs)("joins the same links with and without the labels of the free regions: the pack %s", (pack) => {
+    for (let seed = 1; seed <= 2; seed++) {
+      const { nodes } = outlinePack(pack, seed);
+      const labeled = new WayFinder(nodes, { trueShapes: true, k: 2 }).corners;
+      const whole = new WayFinder(nodes, { trueShapes: true, k: 2, joinRegions: false }).corners;
+      expect(bytes(labeled.points.map((_, i) => labeled.neighbours(i))), `${pack} ${seed}`).toBe(bytes(whole.points.map((_, i) => whole.neighbours(i))));
     }
   });
 

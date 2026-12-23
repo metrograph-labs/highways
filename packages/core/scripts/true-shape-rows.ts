@@ -2,7 +2,7 @@
 import { rng } from "../src/fixtures.ts";
 import { measureRouteFaults } from "../src/bench/links.ts";
 import { measureQuality } from "../src/bench/quality.ts";
-import type { Edge, Graph, Node } from "../src/model.ts";
+import type { Edge, Graph, Node, Result } from "../src/model.ts";
 import { cornersRouter } from "../src/routers/corners.ts";
 import { WORK } from "../src/work.ts";
 
@@ -76,14 +76,14 @@ export interface ShapeRow {
   readonly disc: ShapeRead;
 }
 
-/** This function routes a pack with one arm, and gives the read and the points of each route. */
-export function readArm(graph: Graph, trueShapes: boolean): { readonly read: ShapeRead; readonly points: string[] } {
+/** This function routes a pack with one arm, and gives the read, the points of each route and the result itself. A caller that reads more of the routes takes the result, so it does not route the pack again. */
+export function readArm(graph: Graph, trueShapes: boolean): { readonly read: ShapeRead; readonly points: string[]; readonly result: Result } {
   const before = { corner: WORK.corner, sight: WORK.sight };
   const result = cornersRouter({ name: "corners", trueShapes }).route(graph);
   const corners = WORK.corner - before.corner;
   const sight = WORK.sight - before.sight;
   const { ink, detour, bends, crossings } = measureQuality(graph, result);
-  return { read: { ink, detour, bends, crossings, through: measureRouteFaults(graph, result).through, corners, sight }, points: result.routes.map((r) => JSON.stringify(r.points)) };
+  return { read: { ink, detour, bends, crossings, through: measureRouteFaults(graph, result).through, corners, sight }, points: result.routes.map((r) => JSON.stringify(r.points)), result };
 }
 
 /** This function gives the row of one pack and one seed. */

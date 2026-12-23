@@ -33,8 +33,8 @@ describe("STEP_BASE", () => {
 });
 
 describe("VERDICT_STEPS", () => {
-  it("is the list of steps in the condition of the verdict step of screen.yml", () => {
-    const text = readFileSync(new URL(".github/workflows/screen.yml", root), "utf8");
+  it("is the list of steps in the condition of the verdict step of screen-run.yml", () => {
+    const text = readFileSync(new URL(".github/workflows/screen-run.yml", root), "utf8");
     const lists = [...text.matchAll(/contains\(fromJSON\('(\[[^\]]*\])'\), matrix\.step\)/g)].map((m) => JSON.parse(m[1]!) as string[]);
     expect(lists).toEqual([[...VERDICT_STEPS]]);
   });

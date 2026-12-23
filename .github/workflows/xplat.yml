@@ -2,7 +2,7 @@
 # of layout-contract with `scripts/xplat.ts`: the route hash, the exact routes and the hashes of the Math calls. The job summary finds the first chunk
 # of 1000 calls that differs between two cells, then compares the cells with `scripts/xplat-summary.ts` and writes the summary.
 # Only when a chunk differs, the job near routes those inputs again and writes each call of those chunks in full. The job near-summary reads those logs.
-# Each stage waits in the queue of the account again. So a run with no chunk that differs has 4 stages: inputs, trace, summary and the check.
+# Each stage waits in the queue of the account again. So a run with no chunk that differs has 3 stages: inputs, trace and summary.
 # The note `docs/research/XPLAT.md` gives the result.
 # The claim of the check is byte-equal routes on each cell. A route that differs, a repeat that differs or a cell with another count of rows ends the job red, and `CI.md` tells what a red means.
 # The check also runs each week on its own minute, because a runner image can move with no change here. The node versions do not float.
@@ -23,10 +23,9 @@ on:
       near:
         description: "With true, the jobs near and near-summary also start when no chunk differs. The verdict does not change."
         default: "false"
-  # Each pull request starts this workflow, so the check "Xplat OK" of the ruleset is always there (CI-OK).
-  # The job inputs skips the cells when the pull request does not change the core or the trace.
+  # gates.yml calls this workflow for a pull request that changes an input of the gate (gate-plan.ts).
+  workflow_call:
   # Xplat is not a job of ci.yml: release.yml gives ci.yml only "contents: read", and the job inputs needs "actions: read".
-  pull_request:
   schedule:
     - cron: "33 5 * * 2"
 
@@ -35,7 +34,7 @@ permissions:
 
 concurrency:
   # Each set of inputs has its own group, so the dispatches of a flip do not cancel each other.
-  group: xplat-${{ github.ref }}-${{ inputs.all }}-${{ inputs.run }}-${{ inputs.fault }}-${{ inputs.near }}
+  group: xplat-${{ inputs.all }}-${{ inputs.run }}-${{ inputs.fault }}-${{ inputs.near }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
@@ -47,32 +46,18 @@ env:
   CELLS: linux-node24,linux-node26,win32-node24,win32-node26
 
 jobs:
-  # The paths that start the cells, then the inputs of the cells. A dispatch always starts the cells.
+  # The inputs of the cells.
   inputs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       actions: read
-    outputs:
-      xplat: ${{ steps.diff.outputs.xplat }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
-      - id: diff
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [ "$EVENT" != "pull_request" ]; then echo "xplat=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          files="$(git diff --name-only "$BASE...$HEAD")"
-          if grep -qE '^(packages/core/src/|packages/core/scripts/data/xplat/|packages/core/scripts/xplat(-summary)?\.ts$|packages/core/scripts/fingerprints\.ts$|packages/core/scripts/gates/(flip|inputs|paired|pair-confirm)\.ts$|packages/core/scripts/sections-(gate|confirm)-verdict\.ts$|\.github/workflows/xplat\.yml$)' <<< "$files"; then echo "xplat=true" >> "$GITHUB_OUTPUT"; else echo "xplat=false" >> "$GITHUB_OUTPUT"; fi
-
       - name: Collect the inputs
-        if: steps.diff.outputs.xplat == 'true'
         env:
           ALL: ${{ inputs.all || 'true' }}
           RUN: ${{ inputs.run || '40688908137' }}
@@ -91,14 +76,12 @@ jobs:
           fi
           echo "The inputs: $(find inputs -name '*.json*' | sed 's#.*/##; s#\.json.*##' | sort -u | wc -l) graphs." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.diff.outputs.xplat == 'true'
         with:
           name: xplat-inputs
           path: inputs/
 
   trace:
     needs: inputs
-    if: needs.inputs.outputs.xplat == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     strategy:
@@ -149,7 +132,7 @@ jobs:
 
   summary:
     needs: [inputs, trace]
-    if: ${{ !cancelled() && needs.inputs.outputs.xplat == 'true' }}
+    if: ${{ !cancelled() && needs.inputs.result == 'success' }}
     runs-on: ubuntu-latest
     outputs:
       differs: ${{ steps.find.outputs.differs }}
@@ -288,33 +271,3 @@ jobs:
           path: |
             xplat-near.md
             xplat-near.json
-
-  # The check of the ruleset (CI.md, "The check of the ruleset"). It needs each other job of this file.
-  # A skipped job fails it (template #85), except the jobs of the cells on a pull request without changes to the core, and near and near-summary when no chunk differs.
-  # Only a run that reads the whole check writes that name. A dispatch with another `all`, `run` or `fault` writes `Xplat partial`, so it cannot satisfy the ruleset on any commit.
-  xplat-ok:
-    name: ${{ ((inputs.all || 'true') == 'true' && (inputs.run || '40688908137') == '40688908137' && (inputs.fault || 'none') == 'none') && 'Xplat OK' || 'Xplat partial' }}
-    if: ${{ !cancelled() }}
-    needs: [inputs, trace, summary, near, near-summary]
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions: {}
-    steps:
-      - name: Each job passed
-        env:
-          NEEDS: ${{ toJSON(needs) }}
-          # The jobs that their own if may skip, separated by spaces. Each other job must pass.
-          ALLOW_SKIP: ${{ needs.inputs.outputs.xplat != 'true' && 'trace summary near near-summary' || needs.summary.outputs.differs != 'true' && 'near near-summary' || '' }}
-        run: |
-          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key) \(.value.result)"' > results
-          cat results
-          if [ ! -s results ]; then echo "::error::no job in needs"; exit 1; fi
-          bad=0
-          while read -r job result; do
-            case "$result" in
-              success) ;;
-              skipped) case " $ALLOW_SKIP " in *" $job "*) ;; *) echo "::error::$job was skipped, and ALLOW_SKIP does not name it"; bad=1 ;; esac ;;
-              *) echo "::error::$job: $result"; bad=1 ;;
-            esac
-          done < results
-          exit $bad

@@ -141,15 +141,14 @@ describe("the family cells", () => {
     expect(two.filter((a) => a >= 76 * 48).length / two.length).toBeCloseTo(0.25, 1);
   });
 
-  it("gives the count of boxes that the value names, with a free block and no box on another box, also with obstacles", () => {
-    for (const count of CELL_COUNTS)
-      for (const obstacles of count === "10k" ? ["none"] : CELL_OBSTACLES) {
-        const b = board(1, { count, obstacles });
-        const boxes = b.graph.nodes.map((n) => n.box).sort((p, q) => p.x - q.x);
-        expect(b.graph.edges).toHaveLength(count === "1" ? 0 : 1.5 * boxesOf(b).length);
-        // A sweep from left to right: two boxes can overlap only when their x ranges do.
-        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length && boxes[j]!.x < boxes[i]!.x + boxes[i]!.w; j++) expect(boxesOverlap(boxes[i]!, boxes[j]!), `${count} ${obstacles}`).toBe(false);
-      }
+  it.each(CELL_COUNTS)("gives the count of boxes that the value %s names, with a free block and no box on another box, also with obstacles", (count) => {
+    for (const obstacles of count === "10k" ? ["none"] : CELL_OBSTACLES) {
+      const b = board(1, { count, obstacles });
+      const boxes = b.graph.nodes.map((n) => n.box).sort((p, q) => p.x - q.x);
+      expect(b.graph.edges).toHaveLength(count === "1" ? 0 : 1.5 * boxesOf(b).length);
+      // A sweep from left to right: two boxes can overlap only when their x ranges do.
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length && boxes[j]!.x < boxes[i]!.x + boxes[i]!.w; j++) expect(boxesOverlap(boxes[i]!, boxes[j]!), `${count} ${obstacles}`).toBe(false);
+    }
   });
 
   it("makes the walls and the corridors longer ways for corners, and no route goes through a node", () => {

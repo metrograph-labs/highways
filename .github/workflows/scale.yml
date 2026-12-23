@@ -37,16 +37,15 @@ on:
       cap:
         description: "The time limit of one route of the sizes, in minutes."
         default: "10"
-  # Each pull request starts this workflow, so its summary check is always there. The job changes skips the
-  # work when the pull request changes no file of the gate (CI.md of the template, "A gate with paths").
-  pull_request:
+  # gates.yml calls this workflow for a pull request that changes an input of the gate (gate-plan.ts).
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  # One run for each ref (RUNNER-SLOTS). A new head of a pull request cancels the old run. A dispatch waits for the run before it.
-  group: scale-${{ github.ref }}
+  # One run for each pull request, and one for each commit of a branch (RUNNER-SLOTS). A new head of a pull request cancels the old run.
+  group: scale-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
@@ -54,29 +53,7 @@ defaults:
     shell: bash
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      match: ${{ steps.changes.outputs.match }}
-    steps:
-      - id: changes
-        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
-        with:
-          paths: |
-            .github/workflows/scale.yml
-            packages/core/scripts/scale.ts
-            packages/core/scripts/scale-summary.ts
-            packages/core/scripts/scale-sizes.ts
-            packages/core/scripts/scale-screen.ts
-            packages/core/scripts/data/scale/**
-
   routers:
-    needs: changes
-    if: needs.changes.outputs.match == 'true'
     runs-on: ubuntu-latest
     outputs:
       list: ${{ steps.list.outputs.list }}
@@ -87,8 +64,7 @@ jobs:
         run: echo "list=$(echo "$ROUTERS" | jq -Rc 'split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
 
   time:
-    if: needs.changes.outputs.match == 'true'
-    needs: [changes, routers]
+    needs: routers
     runs-on: ubuntu-latest
     # The router shared-all took 27 min for two routes of this board on highways 0.7.0. The cell routes it up to four times.
     timeout-minutes: 150
@@ -176,8 +152,8 @@ jobs:
           if-no-files-found: warn
 
   summary:
-    needs: [changes, routers, time]
-    if: ${{ needs.changes.outputs.match == 'true' && (!cancelled()) }}
+    needs: [routers, time]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -219,9 +195,8 @@ jobs:
             rows.jsonl
 
   screen:
-    needs: changes
     # A run of the sizes times the routers only, so it does not start the screen.
-    if: needs.changes.outputs.match == 'true' && (inputs.sizes || '') == ''
+    if: (inputs.sizes || '') == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -264,17 +239,3 @@ jobs:
           name: scale-screen
           path: out/
           if-no-files-found: warn
-
-  scale-ok:
-    name: Scale OK
-    if: ${{ !cancelled() }}
-    needs: [changes, routers, time, summary, screen]
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions: {}
-    steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
-        with:
-          needs: ${{ toJSON(needs) }}
-          # A run of the sizes skips the job screen on purpose.
-          allow-skip: ${{ inputs.sizes != '' && 'summary screen' || 'summary' }}
