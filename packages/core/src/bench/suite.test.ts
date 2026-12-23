@@ -69,6 +69,17 @@ describe("runSuite (MEAS1)", () => {
     expect(router.excluded).toContain("straight");
   });
 
+  it("names the router and the part of a large cell before the part starts", () => {
+    const lines = (seedsMaxNodes: number): string[] => {
+      const log: string[] = [];
+      runSuite({ max: 20, seeds: 1, repeat: 1, fixtures: [tiny], routers: ["straight", "plugs"], steps: ["router"], seedsMaxNodes, log: (line) => log.push(line) });
+      return log;
+    };
+    const large = lines(1);
+    expect(large.slice(1, -1)).toEqual(["straight", "plugs"].flatMap((r) => ["routes, hard rules and quality", "the other measures"].map((part) => `tiny-uniform seed 0: router/${r}: ${part}`)));
+    expect(lines(1000)).toHaveLength(2);
+  });
+
   it("writes the tables", () => {
     for (const step of ["router", "curve", "room", "group"] as const) expect(formatSummaries(report.summaries, step).split("\n").length).toBeGreaterThan(2);
     expect(formatFronts(report.fronts).split("\n")).toHaveLength(2 + report.fronts.length);

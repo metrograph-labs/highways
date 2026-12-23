@@ -92,7 +92,7 @@ export interface SuiteOptions {
   readonly pair?: string;
   /** The paired arm routes only the fixtures up to this number of nodes. The default is 1000. */
   readonly pairMax?: number;
-  /** This function gets one line of progress for each fixture and seed. */
+  /** This function gets one line of progress for each fixture and seed, and one before each part of a cell of a fixture above `seedsMaxNodes`. */
   readonly log?: (line: string) => void;
 }
 
@@ -597,6 +597,10 @@ export function runSuite(options: SuiteOptions = {}): {
       const graph = makeFixture({ ...spec, seed });
       const change = changeGraph(graph, seed);
       log(`${spec.name} seed ${k}: ${graph.nodes.length} nodes, ${graph.edges.length} edges`);
+      // A large cell can use all of the heap, and V8 then stops the process. So the log names the router and the part before the part starts.
+      const cellLog = (step: Step, strategy: string, part: string): void => {
+        if (graph.nodes.length > seedsMaxNodes) log(`${spec.name} seed ${k}: ${step}/${strategy}: ${part}`);
+      };
       const first = rows.length;
       // The step `router`: the hard rules and the measures of today, then the new measures.
       for (const [place, strategy] of routers.entries()) {
@@ -605,10 +609,12 @@ export function runSuite(options: SuiteOptions = {}): {
         if (overCap("router", strategy.name, spec.name, graph.nodes.length, k)) continue;
         const router = asRouter(strategy);
         const paired = k === 0 && graph.nodes.length <= pairMax ? pair : undefined;
+        cellLog("router", strategy.name, "routes, hard rules and quality");
         const t0 = now();
         const { row, result } = benchRun(router, spec.name, graph, k === 0 ? repeat : 1, cellLimit, paired);
         const ms = now() - t0;
         if (k === 0) bench.push(row);
+        cellLog("router", strategy.name, "the other measures");
         const t1 = now();
         const values: Record<string, number> = routeMeasures(graph, result, row);
         const measureMs = now() - t1;
@@ -645,9 +651,11 @@ export function runSuite(options: SuiteOptions = {}): {
         if (overCap("highway", strategy.name, spec.name, graph.nodes.length, k)) continue;
         const router = asRouter(strategy);
         const paired = k === 0 && graph.nodes.length <= pairMax ? pair : undefined;
+        cellLog("highway", strategy.name, "routes, hard rules and quality");
         const t0 = now();
         const { row, result } = benchRun(router, spec.name, graph, 2, cellLimit, paired);
         const ms = now() - t0;
+        cellLog("highway", strategy.name, "the other measures");
         const t1 = now();
         const values: Record<string, number> = routeMeasures(graph, result, row);
         const measureMs = now() - t1;
@@ -677,6 +685,7 @@ export function runSuite(options: SuiteOptions = {}): {
       }
       // The step `group`: the router `sections` with each grouping rule, and the grouping of the changed graph (G9).
       for (const strategy of groups) {
+        cellLog("group", strategy.name, "routes and measures");
         const opts = fixtureGroupOptions(strategy.name, graph);
         const changed = { graph: change.graph, options: fixtureGroupOptions(strategy.name, change.graph) };
         rows.push(groupRun(graph, strategy, opts, changed, { fixture: spec.name, seed: k }).row);

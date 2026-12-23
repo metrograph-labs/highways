@@ -90,7 +90,8 @@ const suite = runSuite({
   ...(shard ? { shard } : {}),
   caps,
   ...(pair ? { pair, pairMax: number("--pair-max", 1000) } : {}),
-  log: (line) => process.stderr.write(line + "\n"),
+  // Each line has the heap in use, so the log of a run that stops shows the memory before each part.
+  log: (line) => process.stderr.write(`${line} (heap ${Math.round(process.memoryUsage().heapUsed / 2 ** 20)} MB)\n`),
 });
 // Each timing record names the computer and the mode (MEASURE-ISOLATE). The benchmark times each route in this process.
 const env = envOf("process");
