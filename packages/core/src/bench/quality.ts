@@ -6,7 +6,6 @@ import {
   frechet,
   inflectionCount,
   polylineLength,
-  segmentBoxDistance,
   segmentsCross,
   type Box,
   type Point,
@@ -14,9 +13,9 @@ import {
 import { uStatisticInterval } from "@mark1russell7/rigor-statistics";
 import { rng } from "../fixtures.ts";
 import { Grid, nodeGrid, pointCell } from "../grid.ts";
+import { Clearances, type DrawnSegments, type Ends } from "./clearances.ts";
 import { readCrossings, type CountCrossingsOptions } from "./crossings.ts";
 import { nodeIndex, type Graph, type Node, type Result } from "../model.ts";
-import { predicateSink } from "../predicate-sink.ts";
 import { PAIR_BASE, PairIds } from "./pair-ids.ts";
 
 /** The quality of a result. Lower is better for each value except `clearance`. */
@@ -49,10 +48,17 @@ export interface Quality {
 export const CLEARANCE_CAP = 40;
 const TIGHT = 4;
 
-/** This function gives the painted segments, one for each distinct pair of ends, and the numbers of the routes that draw each one. */
-function paintedSegments(routes: readonly { readonly points: readonly Point[] }[]): { readonly segs: [Point, Point][]; readonly owners: number[][] } {
+/** The painted segments of routes, one for each distinct pair of ends. */
+interface Painted extends DrawnSegments {
+  readonly segs: [Point, Point][];
+}
+
+/** This function gives the painted segments of routes. */
+function paintedSegments(routes: readonly { readonly points: readonly Point[] }[]): Painted {
   const segs: [Point, Point][] = [];
   const owners: number[][] = [];
+  const drawn = new Int32Array(routes.reduce((sum, r) => sum + Math.max(0, r.points.length - 1), 0)).fill(-1);
+  let next = 0;
   const seen = new Map<number, number>();
   // The ends of a segment are on a grid of 1/8 of a unit.
   const ids = new PairIds();
@@ -61,11 +67,13 @@ function paintedSegments(routes: readonly { readonly points: readonly Point[] }[
     const p = route.points;
     let kb = p.length > 0 ? key(p[0]!) : 0;
     for (let i = 1; i < p.length; i++) {
+      const here = next++;
       const ka = kb;
       kb = key(p[i]!);
       if (ka === kb) continue;
       const k = ka < kb ? ka * PAIR_BASE + kb : kb * PAIR_BASE + ka;
       const at = seen.get(k);
+      drawn[here] = at ?? segs.length;
       if (at === undefined) {
         seen.set(k, segs.length);
         segs.push([p[i - 1]!, p[i]!]);
@@ -73,7 +81,7 @@ function paintedSegments(routes: readonly { readonly points: readonly Point[] }[
       } else if (owners[at]![owners[at]!.length - 1] !== n) owners[at]!.push(n);
     }
   });
-  return { segs, owners };
+  return { segs, owners, drawn };
 }
 
 /** This function gives the crossings of the drawn segments of routes. It is the count of `measureQuality`, with no other measure. */
@@ -87,8 +95,9 @@ export function measureQuality(graph: Graph, result: Result, options: CountCross
   const byId = nodeIndex(graph);
   const nodes = nodeGrid(graph.nodes);
 
-  const { segs } = paintedSegments(result.routes);
-  const clearance = clearances(nodes);
+  const painted = paintedSegments(result.routes);
+  const { segs } = painted;
+  const clearances = new Clearances(nodes, CLEARANCE_CAP, painted);
   let bends = 0;
   let infl = 0;
   let clear = 0;
@@ -102,7 +111,7 @@ export function measureQuality(graph: Graph, result: Result, options: CountCross
     bends += bendCount(p);
     infl += inflectionCount(p);
     const ends = endNodes(graph, byId, r.edge);
-    const c = clearance(p, ends);
+    const c = clearances.next(p, ends);
     clear += c;
     if (c < TIGHT) tight++;
     if (p.length >= 2) {
@@ -140,65 +149,6 @@ export function measureQuality(graph: Graph, result: Result, options: CountCross
     detour: detourN ? detour / detourN : 1,
     plugAngle: angleN ? angle / angleN : 0,
   };
-}
-
-interface Ends {
-  readonly source: Node | undefined;
-  readonly target: Node | undefined;
-}
-
-/**
- * This function gives the function of the clearance of a route.
- * The clearance is the distance to the nearest node that is not one of its ends, up to `CLEARANCE_CAP`.
- * On a dense board, many routes share one segment. So the function keeps the near nodes of each segment, with their distances.
- * With a predicate sink, it measures each segment of each route again, because the sink counts the tests of each route.
- */
-function clearances(nodes: Grid<Node>): (points: readonly Point[], ends: Ends) => number {
-  const ids = new PairIds();
-  const near = new Map<number, readonly { readonly node: Node; readonly d: number }[]>();
-  const nearOf = (a: Point, b: Point): readonly { readonly node: Node; readonly d: number }[] => {
-    const found: { node: Node; d: number }[] = [];
-    nodes.querySegment(a, b, CLEARANCE_CAP, (node) => {
-      if (boxGap(a, b, node.box) > CLEARANCE_CAP + GAP_SLACK) return;
-      const d = segmentBoxDistance(a, b, node.box);
-      if (d < CLEARANCE_CAP) found.push({ node, d });
-    });
-    return found.sort((s, t) => s.d - t.d);
-  };
-  return (p, ends) => {
-    let c = CLEARANCE_CAP;
-    let to = p.length > 0 ? ids.id(p[0]!.x, p[0]!.y) : 0;
-    for (let i = 1; i < p.length; i++) {
-      const a = p[i - 1]!;
-      const b = p[i]!;
-      if (predicateSink !== null) {
-        nodes.querySegment(a, b, c, (n) => {
-          if (n !== ends.source && n !== ends.target) c = Math.min(c, segmentBoxDistance(a, b, n.box));
-        });
-        continue;
-      }
-      const from = to;
-      to = ids.id(b.x, b.y);
-      const k = from * PAIR_BASE + to;
-      let list = near.get(k);
-      if (list === undefined) near.set(k, (list = nearOf(a, b)));
-      for (const { node, d } of list) {
-        if (d >= c) break;
-        if (node !== ends.source && node !== ends.target) c = d;
-      }
-    }
-    return c;
-  };
-}
-
-/** This margin is larger than the rounding error of a distance near `CLEARANCE_CAP`. */
-const GAP_SLACK = 1e-6;
-
-/** This function gives the gap between the bounding box of the segment `ab` and a box, along the axis with the larger gap. The distance of the segment is not smaller. */
-function boxGap(a: Point, b: Point, box: Box): number {
-  const x = Math.max(box.x - Math.max(a.x, b.x), Math.min(a.x, b.x) - box.x - box.w);
-  const y = Math.max(box.y - Math.max(a.y, b.y), Math.min(a.y, b.y) - box.y - box.h);
-  return Math.max(x, y);
 }
 
 function endNodes(graph: Graph, byId: Map<string, Node>, edgeId: string): Ends {

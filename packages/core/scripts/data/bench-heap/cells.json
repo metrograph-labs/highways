@@ -1,0 +1,10 @@
+{
+ "cells": [
+  {"router":"straight","part":"run","leastMb":50},
+  {"router":"straight","part":"all","leastMb":50},
+  {"router":"plugs","part":"run","leastMb":239},
+  {"router":"plugs","part":"all","leastMb":437},
+  {"router":"sections","part":"run","leastMb":262},
+  {"router":"sections-tree","part":"run","leastMb":273}
+ ]
+}
