@@ -2,6 +2,7 @@
 // and measured strategies, the input families and the fitted share (SPACE-KPI). Each value comes from the registry or from a committed record.
 // This module reads no file. The module `kpi-files.ts` gives it the facts.
 import type { SiteMeasure } from "./kpi.ts";
+import { target, TARGET_DATES } from "./kpi-targets.ts";
 
 /** The record of the count of the grammar, relative to the root of the repository. The script `space-size.ts` of the core writes it. */
 export const SPACE_SIZE_FILE = "docs/research/space-size/record.json";
@@ -130,6 +131,18 @@ export const SPACE_NOT_COUNTED = {
   solved: "Each part of the space, because no part has a verdict that a solver proves.",
 } as const;
 
+/** The reasons of the layout space measures that have no target. */
+const SPACE_NO_TARGET = {
+  operators: "The plan is on steps-with-20-operators, so that no step stays thin behind a large total.",
+  grammar: "This count follows the declared options. A larger space is not better by itself. The plan is on grammar-points-screened.",
+  distinct: "This count is the result of a screen, not a plan. The plan is on grammar-points-screened.",
+  views: "No tool generates the views yet. The target comes with the tool.",
+  solved: "No solver proves a part of the space yet. The target comes with the solver.",
+} as const;
+
+/** The first power of ten of each count above its value of 2026-12-22. */
+export const SPACE_RUNGS = Object.freeze({ variants: 1000, grammarPoints: 10_000, families: 100, fittedPercent: 10 });
+
 /**
  * This function gives the layout space measures of `kpi.json`, in a fixed order.
  * The measures of the views and the solved share read 0 until their tools and records exist, and each says so.
@@ -142,23 +155,23 @@ export function spaceMeasures(facts: SpaceFacts, at?: string): SiteMeasure[] {
   const steps = Object.keys(facts.operators).sort();
   const total = steps.reduce((sum, s) => sum + facts.operators[s]!, 0);
   return [
-    { id: "operators", value: total, unit: "operators", notCounted: SPACE_NOT_COUNTED.operators, ...dated },
-    ...steps.map((s) => ({ id: `operators-${s}`, value: facts.operators[s]!, unit: "operators", notCounted: SPACE_NOT_COUNTED.operators, ...dated })),
-    { id: "steps-with-20-operators", value: steps.filter((s) => facts.operators[s]! >= STEP_OPERATOR_BAR).length, unit: "steps", ...dated },
-    { id: "distinct-variants", value: facts.variants ?? 0, unit: "variants", notCounted: SPACE_NOT_COUNTED.variants, ...dated },
+    { id: "operators", value: total, unit: "operators", notCounted: SPACE_NOT_COUNTED.operators, noTarget: SPACE_NO_TARGET.operators, ...dated },
+    ...steps.map((s) => ({ id: `operators-${s}`, value: facts.operators[s]!, unit: "operators", notCounted: SPACE_NOT_COUNTED.operators, noTarget: SPACE_NO_TARGET.operators, ...dated })),
+    { id: "steps-with-20-operators", value: steps.filter((s) => facts.operators[s]! >= STEP_OPERATOR_BAR).length, unit: "steps", targets: target(steps.length, TARGET_DATES.rung), ...dated },
+    { id: "distinct-variants", value: facts.variants ?? 0, unit: "variants", notCounted: SPACE_NOT_COUNTED.variants, targets: target(SPACE_RUNGS.variants, TARGET_DATES.rung), ...dated },
     // The count of the grammar has the date of its record, because a script writes it and not the build.
-    ...(facts.grammar === undefined ? [] : [{ id: "grammar-strategies", value: facts.grammar.points, unit: "configs", notCounted: SPACE_NOT_COUNTED.grammar, at: facts.grammar.date }]),
+    ...(facts.grammar === undefined ? [] : [{ id: "grammar-strategies", value: facts.grammar.points, unit: "configs", notCounted: SPACE_NOT_COUNTED.grammar, noTarget: SPACE_NO_TARGET.grammar, at: facts.grammar.date }]),
     ...(facts.grammarScreen === undefined
       ? []
       : [
-          { id: "grammar-points-screened", value: facts.grammarScreen.points, unit: "configs", notCounted: SPACE_NOT_COUNTED.grammarScreen, ...dated },
-          { id: "grammar-points-distinct", value: facts.grammarScreen.distinct, unit: "configs", notCounted: SPACE_NOT_COUNTED.grammarScreen, ...dated },
+          { id: "grammar-points-screened", value: facts.grammarScreen.points, unit: "configs", notCounted: SPACE_NOT_COUNTED.grammarScreen, targets: target(SPACE_RUNGS.grammarPoints, TARGET_DATES.rung), ...dated },
+          { id: "grammar-points-distinct", value: facts.grammarScreen.distinct, unit: "configs", notCounted: SPACE_NOT_COUNTED.grammarScreen, noTarget: SPACE_NO_TARGET.distinct, ...dated },
         ]),
-    { id: "strategies-screened", value: facts.screened, unit: "strategies", notCounted: SPACE_NOT_COUNTED.screened, ...dated },
-    { id: "strategies-measured-full", value: facts.measuredFull, unit: "strategies", notCounted: SPACE_NOT_COUNTED.measuredFull, ...dated },
-    { id: "input-families", value: facts.inputFamilies, unit: "families", notCounted: SPACE_NOT_COUNTED.families, ...dated },
-    { id: "fitted-share", value: facts.fittedShare, unit: "%", notCounted: SPACE_NOT_COUNTED.fitted, ...dated },
-    { id: "views-generated", value: 0, unit: "views", notCounted: SPACE_NOT_COUNTED.views, ...dated },
-    { id: "solved-share", value: 0, unit: "%", notCounted: SPACE_NOT_COUNTED.solved, ...dated },
+    { id: "strategies-screened", value: facts.screened, unit: "strategies", notCounted: SPACE_NOT_COUNTED.screened, targets: target(total, TARGET_DATES.runs), ...dated },
+    { id: "strategies-measured-full", value: facts.measuredFull, unit: "strategies", notCounted: SPACE_NOT_COUNTED.measuredFull, targets: target(total, TARGET_DATES.rung), ...dated },
+    { id: "input-families", value: facts.inputFamilies, unit: "families", notCounted: SPACE_NOT_COUNTED.families, targets: target(SPACE_RUNGS.families, TARGET_DATES.rung), ...dated },
+    { id: "fitted-share", value: facts.fittedShare, unit: "%", notCounted: SPACE_NOT_COUNTED.fitted, targets: target(SPACE_RUNGS.fittedPercent, TARGET_DATES.rung), ...dated },
+    { id: "views-generated", value: 0, unit: "views", notCounted: SPACE_NOT_COUNTED.views, noTarget: SPACE_NO_TARGET.views, ...dated },
+    { id: "solved-share", value: 0, unit: "%", notCounted: SPACE_NOT_COUNTED.solved, noTarget: SPACE_NO_TARGET.solved, ...dated },
   ];
 }

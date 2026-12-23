@@ -2,6 +2,7 @@
 // So no reader copies a number from a page, and no number has a person as its source.
 import { parseResponseRecord } from "@mark1russell7/rigor-statistics";
 import type { BenchMeta } from "./bench-label.ts";
+import { LAG_TARGET, type SiteTarget, target, TARGET_DATES } from "./kpi-targets.ts";
 import { spaceMeasures, type SpaceFacts } from "./space-kpi.ts";
 
 /** The name of the project in the file. */
@@ -146,7 +147,10 @@ export function latestAt(dates: readonly (string | undefined)[]): string | undef
 /** This function gives the field `at` of a measure, or no field when the time is not known. */
 const dated = (at: string | undefined): { at?: string } => (at === undefined ? {} : { at });
 
-/** One measure of the file. */
+/** The reason that the count `cards-with-curves` has no target. */
+const CARDS_NO_TARGET = "This count follows the registry. The plan is on cards-curve-share.";
+
+/** One measure of the file. Each measure has `targets` or `noTarget`, and a test holds this rule. */
 export interface SiteMeasure {
   readonly id: string;
   readonly value: number;
@@ -155,6 +159,10 @@ export interface SiteMeasure {
   readonly at?: string;
   /** The things that this count does not read. */
   readonly notCounted?: string;
+  /** The planned values, in the order of their dates. */
+  targets?: SiteTarget[];
+  /** The reason that the measure has no target. */
+  readonly noTarget?: string;
 }
 
 /** The input of the writer of `kpi.json`. */
@@ -227,7 +235,7 @@ export function resultsUnread(reads: readonly (string | undefined)[], engine: st
 export function siteKpiInput(meta: BenchMeta, core: string, hasPage: (file: string) => boolean, facts: KpiFacts): SiteKpi | undefined {
   if (meta.date === undefined) return undefined;
   // The lag reads the last read of each snapshot: its stamp `verified`, or else its run. A read with the same rows is a current result.
-  // The target is at most 1 minor. The workflow `Read on release` starts the reads after a release.
+  // The target is at most `LAG_TARGET` minor. The workflow `Read on release` starts the reads after a release.
   const reads = [meta.core, ...facts.verdictReads];
   const lag = resultsLag(reads, core);
   // The lag has the date of the oldest read that gives it.
@@ -241,17 +249,18 @@ export function siteKpiInput(meta: BenchMeta, core: string, hasPage: (file: stri
     project: KPI_PROJECT,
     at: `${meta.date}T00:00:00Z`,
     measures: [
-      ...(lag === undefined ? [] : [{ id: "results-lag", value: lag, unit: "releases", notCounted: LAG_NOT_COUNTED, ...dated(lagAt) }]),
+      ...(lag === undefined ? [] : [{ id: "results-lag", value: lag, unit: "releases", notCounted: LAG_NOT_COUNTED, targets: target(LAG_TARGET, TARGET_DATES.held), ...dated(lagAt) }]),
       // A read of the verdicts is not a run of the benchmark, so this measure has the time of its last read (KPI-CARDS).
-      { id: "results-unread", value: resultsUnread(facts.verdictReads, core), unit: "snapshots", ...dated(latestAt(facts.verdictReadDates ?? [])) },
-      { id: "playground-live", value: facts.demoComplete ? 1 : 0 },
-      { id: "coverage-shown", value: facts.coverageCells > 0 ? 1 : 0 },
-      ...Object.entries(KPI_PAGES).map(([id, file]) => ({ id, value: hasPage(file) ? 1 : 0, ...dated(latestAt([facts.commitDate])) })),
+      { id: "results-unread", value: resultsUnread(facts.verdictReads, core), unit: "snapshots", targets: target(0, TARGET_DATES.runs), ...dated(latestAt(facts.verdictReadDates ?? [])) },
+      { id: "playground-live", value: facts.demoComplete ? 1 : 0, targets: target(1, TARGET_DATES.held) },
+      { id: "coverage-shown", value: facts.coverageCells > 0 ? 1 : 0, targets: target(1, TARGET_DATES.held) },
+      ...Object.entries(KPI_PAGES).map(([id, file]) => ({ id, value: hasPage(file) ? 1 : 0, targets: target(1, TARGET_DATES.held), ...dated(latestAt([facts.commitDate])) })),
       {
         id: "cards-with-curves",
         value: cardsWithCurves(sweeps, cardsOf),
         unit: "cards",
         notCounted: CARDS_NOT_COUNTED,
+        noTarget: CARDS_NO_TARGET,
         ...curvesAt,
       },
       // The share has the built-in strategies with a number option as its base, so a new strategy without a card lowers it (CARDS-SHARE).
@@ -260,6 +269,7 @@ export function siteKpiInput(meta: BenchMeta, core: string, hasPage: (file: stri
         value: cardShare(sweeps, facts.cardStrategies ?? [], cardsOf),
         unit: "%",
         notCounted: CARDS_SHARE_NOT_COUNTED,
+        targets: target(100, TARGET_DATES.runs),
         ...curvesAt,
       },
       // The layout space measures count the registry and the committed records of the build, so they have the time of its commit.
