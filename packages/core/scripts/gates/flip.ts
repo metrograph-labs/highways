@@ -3,7 +3,7 @@
 // The exit code is 0 only when each arm gives its stated exit code and its stated reason. So a crash is not a red, and a run that cannot decide is not a green.
 // An arm that ends on a run that cannot decide is a no read of the flip: the exit code is 3, so the job shows red. A no read is not a pass, and it shows no fault of the gate.
 //
-// - `heap` runs the gate of `scripts/heap.ts` on `corners` at its real budget: clean, with a fault of `HEAP_FAULT_MB`, and with a budget of `null`.
+// - `heap` runs the gate of `scripts/heap.ts` on `corners` at its real budget: clean, with a fault of `HEAP_FAULT_MB`, and with a budget of `null`. It also runs `scripts/bench-heap.ts` on `HEAP_CELL` at its cap and at half of its cap.
 // - `work` runs the compare of `same-stops.ts` on real stops: the same file twice, and a copy with one stop changed.
 // - `fit` runs gate (a) of `search-work.ts` on the points of a CI run: as recorded, with a window that is slower than its units, and with no point.
 //   The recorded run is the run of 38 with the largest distance of a window, so the clean arm is the hardest clean read (`data/gate-noise/work-fit-2026-12-22.json`).
@@ -40,6 +40,8 @@ import { WIN_ARMS, WIN_PAIR, winRecords, winTimes, type WinArm } from "./win-fix
 export const SCHEMA = "gate-flip/2";
 /** The router of the flip of the heap gate. */
 export const HEAP_ROUTER = "corners";
+/** The cell of the flip of the heap gate of the bench. It is the cell that ran out of its heap at 100 000 nodes. */
+export const HEAP_CELL = "plugs:run";
 /** The fault of the peak RSS in the heap gate, in MB. It is above the spread of the peak of `corners` and above one step of the limit. */
 export const HEAP_FAULT_MB = 150;
 /** The fault of the allocation count in the heap gate, as a share of the count of `corners`. The limit is one step above the worst run, and one step is 5%. */
@@ -211,11 +213,16 @@ function heapFlip(dir: string): FlipArm[] {
   const fault = (size: Record<string, string>): NodeJS.ProcessEnv => ({ ...process.env, NODE_OPTIONS: `--import=${pathToFileURL(here("./flip-memory.ts")).href}`, ...size });
   // The churn is a share of the count of the clean arm, so the size of the fault follows the router.
   const churn = (): string => String(Math.ceil(HEAP_CHURN_SHARE * (JSON.parse(readFileSync(join(dir, "heap-clean.jsonl"), "utf8").trim()) as { allocMb: number }).allocMb));
+  const benchCell = (id: string, share: number): { exit: number | null; text: string } =>
+    runNode([here("../bench-heap.ts"), "--cells", HEAP_CELL, "--cap-share", String(share), "--out", join(dir, `heap-${id}.jsonl`)]);
   return [
     judge({ id: "clean", fault: null, ...gate("clean", real) }, { exit: 0, reason: ", pass." }),
     judge({ id: "memory", fault: `${HEAP_FAULT_MB} MB held in the process`, ...gate("memory", real, fault({ FLIP_ALLOCATE_MB: String(HEAP_FAULT_MB) })) }, { exit: 1, reason: "fail: the peak RSS" }),
     judge({ id: "churn", fault: `${HEAP_CHURN_SHARE * 100}% more bytes allocated and dropped`, ...gate("churn", real, fault({ FLIP_CHURN_MB: churn() })) }, { exit: 1, reason: "the allocation count" }),
     judge({ id: "no-budget", fault: "the budget of the router is null", ...gate("no-budget", null) }, { exit: 1, reason: "fail: no read" }),
+    // The heap gate of the bench reads its own caps. Half of a cap is the same fault as a cell that needs twice its memory.
+    judge({ id: "bench-clean", fault: null, ...benchCell("bench-clean", 1) }, { exit: 0, reason: ", pass." }),
+    judge({ id: "bench-memory", fault: `${HEAP_CELL} with half of its heap cap`, ...benchCell("bench-memory", 0.5) }, { exit: 1, reason: "it needs more heap than its cap" }),
   ];
 }
 

@@ -284,7 +284,7 @@ A gate check holds a gain only when it can fail on that gain. Each check below s
 
 | Check | It can fail on | It cannot fail on | Flip test |
 |---|---|---|---|
-| `CI OK` | The tests, the types and the lint. On `main` and in a release, also the heap gate. | Time. | `heap`: a fault of 150 MB, and a budget of `null`. |
+| `CI OK` | The tests, the types and the lint. On `main` and in a release, also the heap gate. | Time. | `heap`: a fault of 150 MB, a budget of `null`, and a cell of the bench with half of its heap cap. |
 | `Sections gate OK` | The time of `sections-tree` at 10 000 nodes, against the parent and against the fixed base. A second run that cannot decide fails. On a pull request, also the heap gate and the plan of the gates. A router with no budget fails as a no read. | The time of other routers. | `sections`: a spin of 70% of the route time, which the check against the fixed base must find. This flip holds only the check against the fixed base. `parent`: a replay of a quiet gate run of CI from `scripts/data/gate-flip/parent-run.json`, as recorded and with each head time times the margin of the check against the parent in the fixture. The clean replay passes, and the slower replay fails on the check against the parent only. The clean replay fails when the code gives other verdicts than the record, so a wider margin or noise cap turns the flip red. After a correct change of the verdict code, `scripts/gates/parent-fixture.ts` records the fixture again. The replay has no runner noise, so a test of `CI OK` holds it too. An arm that ends on a run that cannot decide gives the outcome no read (exit 3). The job then shows red in Actions, and its table says "no read". A no read is not a pass. |
 | `Search work OK` | Gate (b): the stops of Linux and Windows differ. Gate (a): an R² below 0.95, a window off the slope by more than 40%, or a fit with no point. | A window off the slope by 20% to 40%. It writes a warning. | `work`: a copy with one stop changed. `fit`: the points of a CI run, with one window that takes 2 times its time, and with no point. |
 | `Scale OK` | A missing input, or a job that stops. The parity: a router of the head gives another record than the base, or the two runs of the base differ. | The time. The tables only report it. A route over the time limit writes a warning "No read". | `scale`: a moved route, a missing record and a base that does not repeat, against a copy and a stated change. |
@@ -371,6 +371,7 @@ The line gives the count of the cases, the name of each case, the reason and the
 
 - `Sections gate`: a first run that cannot decide writes a warning with the case, the A/A spread, the noise cap, the rounds and the CPU model. A pass of the retry does not hide it.
 - The heap gate: one error names each router that breaks, with the reason, the cap and the CPU model.
+- The heap gate of the bench: one error names each cell that needs more heap than its cap.
 - The time test of `promotion.ts` writes a warning for too few jobs, or a check that cannot decide. A tail with no input above the floor, or a fail, also writes a warning.
 - The verdicts of `screen-verdict.ts` and `promotion.ts`: an input whose records pair an estimate with a full count writes a warning.
 - `exact.ts`: a solve that stops with an error writes a warning, and the summary gives the same line.
