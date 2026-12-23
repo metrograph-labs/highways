@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildIndex, checkIdeas, FAMILIES, indexText, INDEX_URL, loadIdeas, loadMeas3, loadSchema, validate, type Idea } from "../../../scripts/ideas.ts";
 import { strategyIdeas } from "../../../scripts/strategy-ideas.ts";
+import { UNSCREENED_STRATEGIES } from "../../strategies/opt-in.ts";
 
 const ideas = loadIdeas();
 const schema = loadSchema();
@@ -25,6 +26,13 @@ describe("the idea catalog (IDEA0)", () => {
   it("has a guarantee on each idea that a strategy builds", () => {
     const built = new Set(strategyIdeas().flatMap((s) => [...s.ideas, ...Object.values(s.options ?? {}).flat()]));
     expect(ideas.filter((r) => built.has(r.id) && r.guarantee === undefined).map((r) => r.id)).toEqual([]);
+  });
+
+  it("has a first read on each idea that an operator of the catalog builds in the steps room, curve, group, plugs and levels", () => {
+    const steps = new Set(["room", "curve", "group", "plugs", "levels"]);
+    const built = new Set(strategyIdeas(UNSCREENED_STRATEGIES.filter((s) => steps.has(s.step))).flatMap((s) => s.ideas));
+    expect(built.size).toBeGreaterThanOrEqual(22);
+    expect(ideas.filter((r) => built.has(r.id) && (r.stage === "cataloged" || (r.result?.records.length ?? 0) === 0)).map((r) => r.id)).toEqual([]);
   });
 
   it("finds a guarantee that is not correct", () => {

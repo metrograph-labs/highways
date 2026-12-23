@@ -2129,7 +2129,7 @@ No operator gets a verdict here. The sums come from one set of 14 boards, and no
 ## Thirteen more operators from the catalog
 
 These ideas had a full rule in their records, and no code. The steps with the largest gaps came first: `room`, `curve`, `group`, `plugs` and `levels`.
-Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule. Its idea keeps the stage `cataloged` until the first screen in CI.
+Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule. Its idea has the stage `screened` from the first read below. The screen in CI on the larger sets gives the verdict.
 
 | Idea | Key | What it does | How it differs from the idea |
 |---|---|---|---|
@@ -2166,6 +2166,69 @@ The table comes from a short run on 6 boards of the families `tiny-uniform` and 
 
 - `rod` bends more than `smooth` here, against its prediction.
 - `rudy` does not hold the keep rule of its idea on 7 boards. Its ranks agree with the lanes of the routes at 0.17 to 0.70, and the rule asks 0.8.
+
+### The first read on screen-v1
+
+This read has the 14 small boards of `screen-v1`, on one shared computer. It is deterministic and it has no times. Each value is the sum over the boards.
+The columns `higher` and `lower` count the boards against the baseline. The modules are `catalog-operators.ts` and, for the hubs, `build-w6-hubs.ts`.
+The table also has `springs` of the next section, and `auction` and the hubs of `termites` from the two waves of twelve.
+
+| Operator | Baseline | Measure | Baseline → operator | Higher | Lower |
+|---|---|---|---|---:|---:|
+| `rudy` | `routes` (room) | area (M1) | 17.774 → 45.429 | 13 | 0 |
+| | | lanes through a box (M4) | 1222 → 658 | 3 | 10 |
+| | | detour q0.95 (R5) | 24.237 → 21.624 | 0 | 13 |
+| `desire` | `routes` (room) | area (M1) | 17.774 → 16.342 | 4 | 7 |
+| | | lanes through a box (M4) | 1222 → 1320 | 8 | 5 |
+| | | detour q0.95 (R5) | 24.237 → 25.056 | 12 | 1 |
+| `sandpile` | `routes` (room) | area (M1) | 17.774 → 23.954 | 11 | 2 |
+| | | lanes through a box (M4) | 1222 → 968 | 3 | 8 |
+| | | detour q0.95 (R5) | 24.237 → 24.580 | 5 | 8 |
+| `prices` | `fill` (room) | area (M1) | 16.318 → 16.373 | 8 | 4 |
+| | | lanes through a box (M4) | 1318 → 1332 | 6 | 6 |
+| | | detour q0.95 (R5) | 25.217 → 24.048 | 7 | 6 |
+| `springs` | `routes` (room) | area (M1) | 17.774 → 21.637 | 10 | 2 |
+| | | lanes through a box (M4) | 1222 → 1037 | 4 | 9 |
+| | | detour q0.95 (R5) | 24.237 → 24.272 | 5 | 8 |
+| `schematic` | `arc` | bending (C3, median) | 206.461 → 1071.618 | 11 | 0 |
+| | | length (C6) | 13.946 → 14.352 | 14 | 0 |
+| | | largest distance from the route (C8) | 2.172 → 7.678 | 14 | 0 |
+| `pegs` | `arc` | bending (C3, median) | 206.461 → 206.975 | 3 | 5 |
+| | | length (C6) | 13.946 → 13.934 | 3 | 11 |
+| | | largest distance from the route (C8) | 2.172 → 2.582 | 8 | 6 |
+| `rod` | `smooth` | bending (C3, median) | 335.816 → 385.130 | 11 | 2 |
+| | | length (C6) | 13.955 → 13.988 | 7 | 7 |
+| | | largest distance from the route (C8) | 1.884 → 2.971 | 11 | 3 |
+| `pick` | `arc` | bending (C3, median) | 206.461 → 204.623 | 0 | 4 |
+| | | length (C6) | 13.946 → 13.947 | 8 | 0 |
+| | | largest distance from the route (C8) | 2.172 → 3.739 | 7 | 1 |
+| `vote` | `cut` | share of the cut edges (G2) | 5.896 → 4.170 | 1 | 13 |
+| | | silhouette (G4) | 3.139 → 5.200 | 12 | 2 |
+| | | overlaps of the groups | 190 → 137 | 3 | 7 |
+| `corridors` | `cut` | share of the cut edges (G2) | 5.896 → 3.261 | 1 | 13 |
+| | | silhouette (G4) | 3.139 → 5.004 | 11 | 3 |
+| | | link agreement (Z9) | 87.114 → 95.146 | 10 | 4 |
+| `sections-termites` | `sections` | crossings (R1) | 7961 → 6673 | 1 | 11 |
+| | | ink saved (B1) | 3.494 → 3.806 | 12 | 2 |
+| | | detour q0.95 (R5) | 25.662 → 25.799 | 9 | 2 |
+| `diagonal` | `facing` | crossings (R1) | 11650 → 11385 | 3 | 8 |
+| | | mean turn (R4) | 6.354 → 5.191 | 0 | 11 |
+| | | tight share (R8) | 2.846 → 2.921 | 4 | 3 |
+| | | breaks of `no-pass-through` | 239 → 203 | 0 | 3 |
+| `auction` | `facing` | crossings (R1) | 11650 → 11964 | 8 | 5 |
+| | | plug spacing q0.05 (R11) | 2.298 → 5.571 | 14 | 0 |
+| | | breaks of `no-pass-through` | 239 → 258 | 3 | 0 |
+| `simplify` | `depths` | level links through a box (Z3) | 14 → 14 | 0 | 0 |
+| | | link agreement (Z9) | 87.402 → 88.088 | 4 | 8 |
+| `medoid` | `depths` | level links through a box (Z3) | 14 → 14 | 0 | 0 |
+| | | link agreement (Z9) | 87.402 → 72.552 | 0 | 14 |
+
+- `diagonal`, `vote`, `corridors` and `medoid` have the clearest gains. Each one is better on 11 boards or more in the measure of its prediction.
+- The predictions of `rudy`, `desire`, `prices`, `rod` and `medoid` are not met. `medoid` lowers the link agreement by 17%, and its prediction is 50%.
+- `rudy`, `sandpile` and `springs` buy fewer lanes in a box with more area. These sums do not rank them against `routes`, because the areas are not equal.
+- `prices` and `fill` have the same limit of the area, and `prices` gives no fewer lanes in a box.
+- The hubs of `termites` give 16% fewer crossings and 9% more saved ink in the router `sections`. The detour does not fall.
+- The keep rules of the ideas name larger boards, so no idea is kept or dropped here. The records hold the stage `screened`.
 
 ### The ideas with no operator yet
 

@@ -516,7 +516,7 @@
     "placementDependent": true,
     "screen": "On `shared-all` and `case-hub-chain`, after the curve `smooth`: keep it if C3 falls by 20% with 0 faults of C7.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "RULE-001",
       "RULE-022",
@@ -525,7 +525,42 @@
     "wave": 7,
     "rules": "Smallest radius, small curvature change, no tangent break.",
     "hardRules": "project with φ ≥ clearance. The end tangents stay on SIDE_NORMAL.",
-    "zoom": "anchor. The rod of the parent level is the start."
+    "zoom": "anchor. The rod of the parent level is the start.",
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/smooth@28250a81",
+        "screen-v1/*/rod@28250a81"
+      ],
+      "measures": {
+        "C3, sum over screen-v1, against smooth": {
+          "base": {
+            "all": 335.816
+          },
+          "new": {
+            "all": 385.13
+          }
+        },
+        "C6, sum over screen-v1, against smooth": {
+          "base": {
+            "all": 13.955
+          },
+          "new": {
+            "all": 13.988
+          }
+        },
+        "C8, sum over screen-v1, against smooth": {
+          "base": {
+            "all": 1.884
+          },
+          "new": {
+            "all": 2.971
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `rod` of the step `curve`. The bending is higher on 11 of 14 boards, so the prediction of a 20% fall is not met. No curve goes through a box. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "RULE-008",
@@ -2179,7 +2214,7 @@
     "placementDependent": true,
     "screen": "On the gaps of `case-dense-groups`: keep it if each cell holds its capacity or less and R12 rises by 20%.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "RULE-025",
       "RULE-009",
@@ -2188,7 +2223,42 @@
     "wave": 7,
     "rules": "Capacity of a gap, an even spread of crowded lanes.",
     "hardRules": "Box cells are walls, so no lane goes into a box. The routes then follow the cells that they get.",
-    "zoom": "Each level has its own capacity. The state of the parent level adds as grains."
+    "zoom": "Each level has its own capacity. The state of the parent level adds as grains.",
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/room-routes@28250a81",
+        "screen-v1/*/room-sandpile@28250a81"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 17.774
+          },
+          "new": {
+            "all": 23.954
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 1222
+          },
+          "new": {
+            "all": 968
+          }
+        },
+        "R5, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 24.237
+          },
+          "new": {
+            "all": 24.58
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `sandpile` of the step `room`. It leaves 21% fewer lanes in a box, as predicted, and it takes 35% more area. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "RULE-034",
@@ -3837,7 +3907,7 @@
     "placementDependent": true,
     "screen": "On the whole strategy with the room of `routes`: keep it if M4 falls by 10% at the same area M1.",
     "prototype": "S",
-    "stage": "prototyped",
+    "stage": "screened",
     "related": [
       "WILD-017",
       "NAT-042",
@@ -3846,6 +3916,41 @@
     "wave": 7,
     "rules": "Room for each lane, at a price of the area.",
     "hardRules": "No gap becomes smaller than its width, so no two boxes overlap.",
-    "zoom": "Native. Each level has its own gaps and lanes."
+    "zoom": "Native. Each level has its own gaps and lanes.",
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/room-routes@28250a81",
+        "screen-v1/*/room-springs@28250a81"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 17.774
+          },
+          "new": {
+            "all": 21.637
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 1222
+          },
+          "new": {
+            "all": 1037
+          }
+        },
+        "R5, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 24.237
+          },
+          "new": {
+            "all": 24.272
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `springs` of the step `room`. It buys fewer lanes in a box with more area. The keep rule asks for the same area. This is a local read on one set of 14 boards. No gain test ran."
+    }
   }
 ]

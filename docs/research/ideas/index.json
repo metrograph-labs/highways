@@ -26,9 +26,9 @@
       "whole": 29
     },
     "byStage": {
-      "cataloged": 145,
-      "screened": 102,
-      "prototyped": 2,
+      "cataloged": 130,
+      "screened": 118,
+      "prototyped": 1,
       "built": 0,
       "kept": 12,
       "dropped": 15
@@ -1059,14 +1059,49 @@
       "placementDependent": true,
       "screen": "The Spearman correlation of the RUDY demand and the demand of roomDemand with the method routes, on 5 boards. Keep if rho >= 0.8 at 10x less time.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-051",
         "EDA-008",
         "EDA-039",
         "NAT-006"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/room-routes@28250a81",
+          "screen-v1/*/room-rudy@28250a81"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 17.774
+            },
+            "new": {
+              "all": 45.429
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1222
+            },
+            "new": {
+              "all": 658
+            }
+          },
+          "R5, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 24.237
+            },
+            "new": {
+              "all": 21.624
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `rudy` of the step `room`. It takes 2.6 times the area of `routes` and leaves 46% fewer lanes in a box. The areas are not equal, so the two sums do not rank the operators. The prediction of an area at most 10% above `routes` is not met. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "EDA-019",
@@ -1442,13 +1477,48 @@
       "placementDependent": true,
       "screen": "Against the curve arc on corners. Keep if the min R8 >= clearance on each route and C7 = 0 at a length rise <= 1%.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-020",
         "EDA-043",
         "RULE-001"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/arc@28250a81",
+          "screen-v1/*/pegs@28250a81"
+        ],
+        "measures": {
+          "C3, sum over screen-v1, against arc": {
+            "base": {
+              "all": 206.461
+            },
+            "new": {
+              "all": 206.975
+            }
+          },
+          "C6, sum over screen-v1, against arc": {
+            "base": {
+              "all": 13.946
+            },
+            "new": {
+              "all": 13.934
+            }
+          },
+          "C8, sum over screen-v1, against arc": {
+            "base": {
+              "all": 2.172
+            },
+            "new": {
+              "all": 2.582
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `pegs` of the step `curve`. The sum of the lengths does not rise, and no curve goes through a box. The predictions are met. The read has no value for the least clearance (R8) of each route. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "EDA-025",
@@ -1596,12 +1666,47 @@
       "placementDependent": true,
       "screen": "On the routes of corners. Keep if R3 falls >= 30% with R9 = 0 and C8 max <= 2 u.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-025",
         "EDA-037"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/arc@28250a81",
+          "screen-v1/*/schematic@28250a81"
+        ],
+        "measures": {
+          "C3, sum over screen-v1, against arc": {
+            "base": {
+              "all": 206.461
+            },
+            "new": {
+              "all": 1071.618
+            }
+          },
+          "C6, sum over screen-v1, against arc": {
+            "base": {
+              "all": 13.946
+            },
+            "new": {
+              "all": 14.352
+            }
+          },
+          "C8, sum over screen-v1, against arc": {
+            "base": {
+              "all": 2.172
+            },
+            "new": {
+              "all": 7.678
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `schematic` of the step `curve`. No curve goes through a box. The step `curve` has no value for the bends (R3), so the keep rule has no answer. The legs with sharp corners raise the bending. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "EDA-028",
@@ -2825,12 +2930,39 @@
       "placementDependent": true,
       "screen": "The levels of small-clustered. Keep if the points fall >= 40% with no rise of the Z3 faults.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-027",
         "EDA-038"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/depths@28250a81",
+          "screen-v1/*/simplify@28250a81"
+        ],
+        "measures": {
+          "Z3, sum over screen-v1, against depths": {
+            "base": {
+              "all": 14
+            },
+            "new": {
+              "all": 14
+            }
+          },
+          "Z9, sum over screen-v1, against depths": {
+            "base": {
+              "all": 87.402
+            },
+            "new": {
+              "all": 88.088
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `simplify` of the step `levels`. The level links through a box do not rise, as predicted. The record has no count of the points, so the keep rule has no answer. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "EDA-038",
@@ -4021,7 +4153,7 @@
       "placementDependent": true,
       "screen": "packedGridBoard: the area at M4 = 0 against roomDemand with passes. Keep if M1 falls >= 10% at M4 = 0.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-012",
         "EDA-009",
@@ -4029,7 +4161,42 @@
         "EDA-039",
         "NAT-042"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/room-fill@28250a81",
+          "screen-v1/*/room-prices@28250a81"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-fill": {
+            "base": {
+              "all": 16.318
+            },
+            "new": {
+              "all": 16.373
+            }
+          },
+          "M4, sum over screen-v1, against room-fill": {
+            "base": {
+              "all": 1318
+            },
+            "new": {
+              "all": 1332
+            }
+          },
+          "R5, sum over screen-v1, against room-fill": {
+            "base": {
+              "all": 25.217
+            },
+            "new": {
+              "all": 24.048
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `prices` of the step `room`. At nearly the same area, it leaves 1% more lanes in a box than `fill`. The prediction is not met. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "HWY-001",
@@ -17176,13 +17343,48 @@
       "placementDependent": true,
       "screen": "packedGridBoard and nestedGridBoard. Against roomDemand at the same M1: keep if R5 q95 is 5% lower or better.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-042",
         "NAT-005",
         "EDA-018"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/room-routes@28250a81",
+          "screen-v1/*/room-desire@28250a81"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 17.774
+            },
+            "new": {
+              "all": 16.342
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1222
+            },
+            "new": {
+              "all": 1320
+            }
+          },
+          "R5, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 24.237
+            },
+            "new": {
+              "all": 25.056
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `desire` of the step `room`. The detour is higher on 12 of 14 boards, so the prediction of a 5% lower detour is not met. It takes 8% less area. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "NAT-007",
@@ -17447,14 +17649,49 @@
       "placementDependent": true,
       "screen": "sections with hubs at the peaks against today's hubs on mid-hubs and case-hub-chain. Keep if R5 q95 drops by 5% with R7 not worse.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-040",
         "NAT-004",
         "NAT-020",
         "EDA-028"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/sections@28250a81",
+          "screen-v1/*/sections-termites@28250a81"
+        ],
+        "measures": {
+          "R1, sum over screen-v1, against sections": {
+            "base": {
+              "all": 7961
+            },
+            "new": {
+              "all": 6673
+            }
+          },
+          "B1, sum over screen-v1, against sections": {
+            "base": {
+              "all": 3.494
+            },
+            "new": {
+              "all": 3.806
+            }
+          },
+          "R5, sum over screen-v1, against sections": {
+            "base": {
+              "all": 25.662
+            },
+            "new": {
+              "all": 25.799
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The hubs of the operator `termites` of the step `group`, in the router `sections`. The two trees are equal, so only the hubs differ. The crossings are lower on 11 of 14 boards. The detour q0.95 rises by 1%, and the keep rule asks for a fall of 5%. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "NAT-011",
@@ -21479,7 +21716,7 @@
       "placementDependent": true,
       "screen": "On `shared-all` and `case-hub-chain`, after the curve `smooth`: keep it if C3 falls by 20% with 0 faults of C7.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-001",
         "RULE-022",
@@ -21488,7 +21725,42 @@
       "wave": 7,
       "rules": "Smallest radius, small curvature change, no tangent break.",
       "hardRules": "project with φ ≥ clearance. The end tangents stay on SIDE_NORMAL.",
-      "zoom": "anchor. The rod of the parent level is the start."
+      "zoom": "anchor. The rod of the parent level is the start.",
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/smooth@28250a81",
+          "screen-v1/*/rod@28250a81"
+        ],
+        "measures": {
+          "C3, sum over screen-v1, against smooth": {
+            "base": {
+              "all": 335.816
+            },
+            "new": {
+              "all": 385.13
+            }
+          },
+          "C6, sum over screen-v1, against smooth": {
+            "base": {
+              "all": 13.955
+            },
+            "new": {
+              "all": 13.988
+            }
+          },
+          "C8, sum over screen-v1, against smooth": {
+            "base": {
+              "all": 1.884
+            },
+            "new": {
+              "all": 2.971
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `rod` of the step `curve`. The bending is higher on 11 of 14 boards, so the prediction of a 20% fall is not met. No curve goes through a box. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "RULE-008",
@@ -23142,7 +23414,7 @@
       "placementDependent": true,
       "screen": "On the gaps of `case-dense-groups`: keep it if each cell holds its capacity or less and R12 rises by 20%.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-025",
         "RULE-009",
@@ -23151,7 +23423,42 @@
       "wave": 7,
       "rules": "Capacity of a gap, an even spread of crowded lanes.",
       "hardRules": "Box cells are walls, so no lane goes into a box. The routes then follow the cells that they get.",
-      "zoom": "Each level has its own capacity. The state of the parent level adds as grains."
+      "zoom": "Each level has its own capacity. The state of the parent level adds as grains.",
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/room-routes@28250a81",
+          "screen-v1/*/room-sandpile@28250a81"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 17.774
+            },
+            "new": {
+              "all": 23.954
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1222
+            },
+            "new": {
+              "all": 968
+            }
+          },
+          "R5, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 24.237
+            },
+            "new": {
+              "all": 24.58
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `sandpile` of the step `room`. It leaves 21% fewer lanes in a box, as predicted, and it takes 35% more area. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "RULE-034",
@@ -24800,7 +25107,7 @@
       "placementDependent": true,
       "screen": "On the whole strategy with the room of `routes`: keep it if M4 falls by 10% at the same area M1.",
       "prototype": "S",
-      "stage": "prototyped",
+      "stage": "screened",
       "related": [
         "WILD-017",
         "NAT-042",
@@ -24809,7 +25116,42 @@
       "wave": 7,
       "rules": "Room for each lane, at a price of the area.",
       "hardRules": "No gap becomes smaller than its width, so no two boxes overlap.",
-      "zoom": "Native. Each level has its own gaps and lanes."
+      "zoom": "Native. Each level has its own gaps and lanes.",
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/room-routes@28250a81",
+          "screen-v1/*/room-springs@28250a81"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 17.774
+            },
+            "new": {
+              "all": 21.637
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1222
+            },
+            "new": {
+              "all": 1037
+            }
+          },
+          "R5, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 24.237
+            },
+            "new": {
+              "all": 24.272
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `springs` of the step `room`. It buys fewer lanes in a box with more area. The keep rule asks for the same area. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-001",
@@ -25160,14 +25502,49 @@
       "placementDependent": true,
       "screen": "On case-dense-groups and small-clustered, keep it when R1 drops by 5% or more and the minimum of R11 is 1.0, with the q95 of R5 up by less than 3%.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-002",
         "WILD-004",
         "WILD-024",
         "EDA-022"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/facing@28250a81",
+          "screen-v1/*/auction@28250a81"
+        ],
+        "measures": {
+          "R1, sum over screen-v1, against facing": {
+            "base": {
+              "all": 11650
+            },
+            "new": {
+              "all": 11964
+            }
+          },
+          "R11, sum over screen-v1, against facing": {
+            "base": {
+              "all": 2.298
+            },
+            "new": {
+              "all": 5.571
+            }
+          },
+          "R9, sum over screen-v1, against facing": {
+            "base": {
+              "all": 239
+            },
+            "new": {
+              "all": 258
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `auction` of the step `plugs`. The spacing rises on each board. The crossings rise by 3%, and 19 breaks of `no-pass-through` are added on 3 boards. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-004",
@@ -25546,11 +25923,54 @@
       "placementDependent": true,
       "screen": "On grid-400 and small-clustered, keep it when the mean of R4 drops by 10% or more and the tight share of R8 does not rise.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-001"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/facing@28250a81",
+          "screen-v1/*/diagonal@28250a81"
+        ],
+        "measures": {
+          "R1, sum over screen-v1, against facing": {
+            "base": {
+              "all": 11650
+            },
+            "new": {
+              "all": 11385
+            }
+          },
+          "R4, sum over screen-v1, against facing": {
+            "base": {
+              "all": 6.354
+            },
+            "new": {
+              "all": 5.191
+            }
+          },
+          "R8, sum over screen-v1, against facing": {
+            "base": {
+              "all": 2.846
+            },
+            "new": {
+              "all": 2.921
+            }
+          },
+          "R9, sum over screen-v1, against facing": {
+            "base": {
+              "all": 239
+            },
+            "new": {
+              "all": 203
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `diagonal` of the step `plugs`. The mean turn falls by 18%, and the breaks of `no-pass-through` do not rise on a board. The tight share rises by 3%, and the keep rule asks for no rise. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-007",
@@ -25581,13 +26001,48 @@
       "placementDependent": true,
       "screen": "Against cut on the 10 boards of GRP-R, at the same k: keep it when G2 at the far view is lower on 6 boards or more and Z9 drops.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-012",
         "WILD-034",
         "HWY-031"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/cut@28250a81",
+          "screen-v1/*/corridors@28250a81"
+        ],
+        "measures": {
+          "G2, sum over screen-v1, against cut": {
+            "base": {
+              "all": 5.896
+            },
+            "new": {
+              "all": 3.261
+            }
+          },
+          "G4, sum over screen-v1, against cut": {
+            "base": {
+              "all": 3.139
+            },
+            "new": {
+              "all": 5.004
+            }
+          },
+          "Z9, sum over screen-v1, against cut": {
+            "base": {
+              "all": 87.114
+            },
+            "new": {
+              "all": 95.146
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `corridors` of the step `group`. The share of the cut edges is lower on 13 of 14 boards, as predicted. The link agreement is worse on 10 boards, and the keep rule asks for a drop. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-008",
@@ -25702,13 +26157,48 @@
       "placementDependent": true,
       "screen": "Under the seeded moves of MEAS0: keep it when the ARI of G9 is 0.05 or more above the best single rule, with G2 not worse than the median rule.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-008",
         "WILD-010",
         "HWY-035"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/cut@28250a81",
+          "screen-v1/*/vote@28250a81"
+        ],
+        "measures": {
+          "G2, sum over screen-v1, against cut": {
+            "base": {
+              "all": 5.896
+            },
+            "new": {
+              "all": 4.17
+            }
+          },
+          "G4, sum over screen-v1, against cut": {
+            "base": {
+              "all": 3.139
+            },
+            "new": {
+              "all": 5.2
+            }
+          },
+          "G5, sum over screen-v1, against cut": {
+            "base": {
+              "all": 190
+            },
+            "new": {
+              "all": 137
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `vote` of the step `group`. The share of the cut edges is lower on 13 of 14 boards. This read has no seeded moves, so the keep rule on G9 has no answer. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-010",
@@ -25870,7 +26360,7 @@
       "placementDependent": true,
       "screen": "On mid-clustered and case-dense-groups: keep it when Z9 drops by 50% or more and the avoidable level through of Z3 does not rise.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-027",
         "WILD-034",
@@ -25879,7 +26369,34 @@
         "NAT-049",
         "HWY-056"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/depths@28250a81",
+          "screen-v1/*/medoid@28250a81"
+        ],
+        "measures": {
+          "Z3, sum over screen-v1, against depths": {
+            "base": {
+              "all": 14
+            },
+            "new": {
+              "all": 14
+            }
+          },
+          "Z9, sum over screen-v1, against depths": {
+            "base": {
+              "all": 87.402
+            },
+            "new": {
+              "all": 72.552
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `medoid` of the step `levels`. The link agreement is better on each board. It falls by 17%, and the prediction and the keep rule ask for 50%. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-013",
@@ -28663,11 +29180,46 @@
       "placementDependent": true,
       "screen": "On case-dense-groups and small-clustered: keep it when the median score beats the best single type by 5%, with less than 30% of the routes in a second style.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-045"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/arc@28250a81",
+          "screen-v1/*/pick@28250a81"
+        ],
+        "measures": {
+          "C3, sum over screen-v1, against arc": {
+            "base": {
+              "all": 206.461
+            },
+            "new": {
+              "all": 204.623
+            }
+          },
+          "C6, sum over screen-v1, against arc": {
+            "base": {
+              "all": 13.946
+            },
+            "new": {
+              "all": 13.947
+            }
+          },
+          "C8, sum over screen-v1, against arc": {
+            "base": {
+              "all": 2.172
+            },
+            "new": {
+              "all": 3.739
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `pick` of the step `curve`. The bending is 1% lower than with `arc`, and the largest distance from the route is higher on 7 boards. The keep rule asks for a gain of 5%. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-045",
