@@ -152,8 +152,11 @@ export class WayFinder {
 
   /** This method gives a way from plug to plug. Without a way in the graph, it gives the straight line. */
   between(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[] {
-    const curve = this.clearCurve(ps, pt, ends);
-    if (curve) return curve;
+    return this.clearCurve(ps, pt, ends) ?? this.around(ps, pt, ends);
+  }
+
+  /** This method gives a way from plug to plug through the corner graph, also when the plugs are in clear view. Without a way in the graph, it gives the straight line. */
+  around(ps: Plug, pt: Plug, ends: ReadonlySet<Node>): Point[] {
     const way = this.way(ps, pt, ends);
     if (!way) return [ps.point, pt.point];
     // A plug with no step lies on the way. A plug that faces it can step to the same point.

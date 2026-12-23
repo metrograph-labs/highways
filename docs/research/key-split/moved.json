@@ -1,16 +1,23 @@
 {
  "schema": "key-split-moved/1",
- "about": "The labels of screen-v3 that move when the base changes from shared to corners. The column shared is the label with the base shared, and the column corners is the label with the base corners. The 299 labels are the 304 rows of the two snapshots, without the 5 rows of corners.",
+ "about": "The labels of screen-v3 that move when the base changes from shared to corners. The column shared is the label with the base shared, and the column corners is the label with the base corners. The 327 labels are the 332 rows of the two snapshots, without the 5 rows of corners.",
  "runs": {
-  "router": 40804553123,
-  "highway": 41508652642
+  "router": 51263720131,
+  "highway": 51251303323
  },
  "method": "node packages/core/scripts/screen-verdict.ts <screen.jsonl> --default <base> --json <out>, on the records of each run, with the base shared and with the base corners. A row counts when it has a label with both bases. The read over the 12 families with no key takes the same command on the records of those families. 0 labels move there.",
- "labels": 299,
- "moved": 92,
+ "labels": 327,
+ "moved": 102,
  "rows": [
   {
    "step": "router",
+   "strategy": "straight",
+   "guard": "R1",
+   "shared": "worse",
+   "corners": "no verdict"
+  },
+  {
+   "step": "router",
    "strategy": "corners-smooth",
    "guard": "R4",
    "shared": "better",
@@ -134,13 +141,6 @@
    "guard": "B6 max",
    "shared": "better",
    "corners": "worse"
-  },
-  {
-   "step": "highway",
-   "strategy": "weiszfeld",
-   "guard": "R1",
-   "shared": "worse",
-   "corners": "better"
   },
   {
    "step": "highway",
@@ -320,6 +320,13 @@
   {
    "step": "highway",
    "strategy": "fdeb",
+   "guard": "R1",
+   "shared": "no verdict",
+   "corners": "better"
+  },
+  {
+   "step": "highway",
+   "strategy": "sbeb",
    "guard": "R1",
    "shared": "no verdict",
    "corners": "better"
@@ -543,6 +550,48 @@
   },
   {
    "step": "highway",
+   "strategy": "cut-streets",
+   "guard": "R1",
+   "shared": "worse",
+   "corners": "better"
+  },
+  {
+   "step": "highway",
+   "strategy": "cut-streets",
+   "guard": "B1",
+   "shared": "no verdict",
+   "corners": "better"
+  },
+  {
+   "step": "highway",
+   "strategy": "cut-streets",
+   "guard": "B6 max",
+   "shared": "no verdict",
+   "corners": "worse"
+  },
+  {
+   "step": "highway",
+   "strategy": "grassfire",
+   "guard": "R1",
+   "shared": "worse",
+   "corners": "no verdict"
+  },
+  {
+   "step": "highway",
+   "strategy": "grassfire",
+   "guard": "B1",
+   "shared": "worse",
+   "corners": "better"
+  },
+  {
+   "step": "highway",
+   "strategy": "grassfire",
+   "guard": "B6 max",
+   "shared": "no verdict",
+   "corners": "worse"
+  },
+  {
+   "step": "highway",
    "strategy": "corridors+breakeven",
    "guard": "R1",
    "shared": "no verdict",
@@ -615,7 +664,7 @@
    "step": "highway",
    "strategy": "corridors+hysteresis",
    "guard": "R1",
-   "shared": "worse",
+   "shared": "no verdict",
    "corners": "better"
   },
   {
@@ -649,6 +698,27 @@
   {
    "step": "highway",
    "strategy": "corridors+ids",
+   "guard": "B6 max",
+   "shared": "no verdict",
+   "corners": "worse"
+  },
+  {
+   "step": "highway",
+   "strategy": "corridors+split-hysteresis",
+   "guard": "R1",
+   "shared": "no verdict",
+   "corners": "better"
+  },
+  {
+   "step": "highway",
+   "strategy": "corridors+split-hysteresis",
+   "guard": "B3 q0.95",
+   "shared": "no verdict",
+   "corners": "worse"
+  },
+  {
+   "step": "highway",
+   "strategy": "corridors+split-hysteresis",
    "guard": "B6 max",
    "shared": "no verdict",
    "corners": "worse"

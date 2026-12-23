@@ -36,7 +36,7 @@ To make a snapshot by hand:
 GitHub keeps the artifact of a run for 90 days. The folder [`records/`](records/) keeps the records of each snapshot with no time limit.
 
 - The name of a file is `<run>-<set>-<step>.jsonl.gz`, from the header of the snapshot.
-- A line has only the fields that a verdict reads. The 33 files have 1.2 MB in total.
+- A line has only the fields that a verdict reads. The 45 files have 1.8 MB in total.
 - Each new snapshot needs its file. In `packages/core`, start `node scripts/verdict-records.ts <screen.jsonl> --for <snapshot>`.
 - The script reads the rows from the full records and from the small records. A difference stops it.
 - A test reads the snapshots again from these files, except the step `highway`. The workflow `Verdict check` reads all of them.
