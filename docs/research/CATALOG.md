@@ -2232,10 +2232,22 @@ The table also has `springs` of the next section, and `auction` and the hubs of 
 
 ### The ideas with no operator yet
 
-- WILD-019 (squeeze) is the room strategy `routes` with a spacing at the floor. A new part needs a field for the lane spacing on `Gap`.
-- EDA-039, WILD-020 and WILD-021 give moves of the boxes, and the step `room` gives widths of gaps only.
-- WILD-041 and WILD-043 need a change of the ribbons in `highwayCurves`. WILD-010 needs the groups of the drawing before it.
-- The other records with the stage `cataloged` wait. `pnpm ideas` gives their count.
+27 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Most of them need more than the input of their step gives.
+
+| What the idea needs | Ideas | Why |
+|---|---|---|
+| The lane rules of `gapLanes` (`LaneTracks`) | `EDA-005`, `EDA-006`, `EDA-007`, `EDA-013` | A piece has one lane in its gap today. These rules change the lane inside a gap or at a junction of two gaps. |
+| A field of `Gap` for the lane spacing | `WILD-019` | The other part of the idea is the room strategy `routes` with a spacing at the floor. |
+| A move of each box | `EDA-039`, `WILD-020`, `WILD-021` | The step `room` gives the widths of whole gaps only. |
+| Routes and room in one loop | `WILD-018` | The step `room` reads the links one time. The market needs new routes after each change of a price. |
+| The places of the badges of the host | `EDA-042` | The step `room` does not know the size of a badge. The idea also needs a new measure. |
+| The ribbons of `highwayCurves` | `EDA-016`, `NAT-013`, `WILD-041`, `WILD-043` | A curve strategy gets one route. These ideas read or change all lanes of a highway. |
+| The curves of the other routes | `WILD-042` | A curve strategy gets one route. `RULE-049` is the same move in the step `router`. |
+| The groups of the drawing before the edit | `WILD-010` | The step `group` gets the board only. |
+| The scale of the reader over time | `EDA-040`, `WILD-014`, `WILD-015` | The step `levels` gives a list of levels. The host picks the level and draws the change. |
+| A level that can hide links | `EDA-014`, `EDA-036` | Each level shows each link between two of its items today, and a hard rule checks that. |
+| The router in the step `levels` | `EDA-049`, `NAT-049`, `RULE-024`, `RULE-031`, `RULE-053` | The step `levels` starts after the routes. These ideas give the state of one level to the search of the next one. |
+| No change | `NAT-040` | The step `group` can hold it. It is the next one to build. |
 
 ## Two more operators: cracks and anchor
 

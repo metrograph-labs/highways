@@ -21,6 +21,9 @@
 // - cracks: the share of the cut edges (G2) is lower than with cut on 8 of 14 boards or more, and the overlaps of the groups (G5) rise.
 // - anchor: the level links through a box (Z3) do not rise, and the link agreement (Z9) rises by 5% or less against depths.
 //
+// The prediction of the operator spots, from before its first run.
+// - spots: the share of the cut edges (G2) is higher than with cut on 8 of 14 boards or more, and the overlaps of the groups (G5) fall.
+//
 // The step `router` (`--strategy shared,springs`), and the steps `group` (`--strategy quadtree,kd,cut`), `levels` (`--strategy depths`) and `whole` (`--strategy pipeline`) start the same way.
 // The screen has no step `room`, so each room strategy runs in the whole strategy `pipeline`. The arms share one growth of each axis: the area 1.25.
 import { STRATEGIES } from "../../src/strategies/builtins.ts";

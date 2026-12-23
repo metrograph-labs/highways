@@ -677,7 +677,7 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 
 ### Operators by key
 
-These 30 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+These 31 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
 They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has the first numbers of them.
 
 - `router/stress` pulls the bends of `shared` straight, up to a distance from each box. Its routes turn less and cross as often.
@@ -710,6 +710,7 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `room/springs` balances the push of the lanes of each gap against the pull of the board. It has a price of the area, and no limit.
 - `group/cracks` splits each section along a crack through the gaps between the boxes. The crack can bend around a group.
 - `levels/anchor` pulls each link of a level toward the link of the level before it.
+- `group/spots` puts the hubs on the spots of a reaction-diffusion pattern. The spots keep an even spacing.
 
 ```ts
 import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";

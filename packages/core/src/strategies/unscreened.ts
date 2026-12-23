@@ -12,6 +12,7 @@ import { foamGroups, FOAM_DEFAULTS, FOAM_SCHEMA, type FoamOptions } from "../gro
 import { LINE_GROUP_DEFAULTS, LINE_GROUP_SCHEMA, lineGroups, type LineGroupOptions } from "../groups/lines/index.ts";
 import { SORTING_DEFAULTS, SORTING_SCHEMA, sortingGroups, type SortingOptions } from "../groups/sorting/index.ts";
 import { VOTE_DEFAULTS, VOTE_SCHEMA, voteGroups, type VoteOptions } from "../groups/vote/index.ts";
+import { SPOT_DEFAULTS, SPOT_SCHEMA, spotGroups, type SpotOptions } from "../groups/spots/index.ts";
 import { BRANCHED_DEFAULTS, BRANCHED_SCHEMA, branchedPlan, type BranchedOptions } from "../highways/branched/index.ts";
 import { COLONY_DEFAULTS, COLONY_SCHEMA, colonyPlan, type ColonyOptions } from "../highways/colonies/index.ts";
 import { DRAINAGE_DEFAULTS, DRAINAGE_SCHEMA, drainagePlan, type DrainageOptions } from "../highways/drainage/index.ts";
@@ -74,6 +75,7 @@ export const catalogOperators: {
   readonly springs: Strategy<"room", RoomSpringOptions>;
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
+  readonly spots: Strategy<"group", SpotOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -317,6 +319,15 @@ export const catalogOperators: {
     defaults: { ...ANCHOR_DEFAULTS },
     schema: ANCHOR_SCHEMA,
     run: (input, o) => anchorLevels(input, o),
+  }),
+  spots: defineStrategy<"group", SpotOptions>({
+    step: "group",
+    name: "spots",
+    describe: "A reaction with a short range of growth and a long range of brake makes spots at an even spacing (NAT-040). The spots are the hubs, and each node goes to the nearest one.",
+    defaults: { ...SPOT_DEFAULTS },
+    schema: SPOT_SCHEMA,
+    maxNodes: 2000,
+    run: (graph, o) => spotGroups(graph, o),
   }),
 });
 
