@@ -11,3 +11,4 @@ export { SORTING_DEFAULTS, sortingGroups, type SortingOptions } from "./sorting/
 export { depositPeaks, growDeposit, TERMITE_DEFAULTS, termiteGroups, termitePeaks, type TermiteOptions, type TermitePeak } from "./termites/index.ts";
 export { VOTE_DEFAULTS, voteGroups, type VoteOptions } from "./vote/index.ts";
 export { CORRIDOR_GROUP_DEFAULTS, corridorGroups, type CorridorGroupOptions } from "./corridors/index.ts";
+export { CRACK_DEFAULTS, crackGroups, type CrackOptions } from "./cracks/index.ts";
