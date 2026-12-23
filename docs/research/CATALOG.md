@@ -2237,6 +2237,33 @@ The table also has `springs` of the next section, and `auction` and the hubs of 
 - WILD-041 and WILD-043 need a change of the ribbons in `highwayCurves`. WILD-010 needs the groups of the drawing before it.
 - The other records with the stage `cataloged` wait. `pnpm ideas` gives their count.
 
+## Two more operators: cracks and anchor
+
+These two ideas had no code. Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule and a prediction in `catalog-operators.ts`.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| NAT-029 | `group/cracks` | Each split follows the cheapest crack through the gaps between the boxes | The crack takes one place in each band of the section, on a grid of 24 bands and 64 places. A dynamic program gives the least cost on this grid |
+| RULE-045 | `levels/anchor` | Each link of a level moves toward the link of its parents in the level before it | The own way of the link stands for the energy of the rules. Thus the least value has a closed form |
+
+### The first read of the two
+
+This read has the 14 boards of `screen-v1`, on one shared computer. It has no times. Each value is the sum over the boards.
+
+| Operator | Baseline | Measure | Baseline → operator | Higher | Lower |
+|---|---|---|---|---:|---:|
+| `cracks` | `cut` | share of the cut edges (G2) | 5.896 → 5.558 | 3 | 10 |
+| | | overlaps of the groups | 190 → 154 | 5 | 7 |
+| | | level links through a box (Z3) | 179 → 107 | 0 | 6 |
+| | | link agreement (Z9) | 87.114 → 62.130 | 6 | 8 |
+| `anchor` | `depths` | level links through a box (Z3) | 14 → 14 | 0 | 0 |
+| | | link agreement (Z9) | 87.402 → 87.183 | 5 | 6 |
+
+- `cracks` cuts fewer edges than `cut` on 10 boards. Its level links go through 40% fewer boxes, and no board has more of them.
+- The option `turns: 0` gives straight cracks. On a board with two groups that fit into each other, the straight crack cuts edges and the bent one cuts none.
+- `anchor` changes the two measures of the screen by less than 1%. No measure of the screen reads the distance between two levels in sequence, so the gain of its idea has no value here.
+- The boxes stop many moves of `anchor`. On `small-clustered`, the distance of the links from their parents falls by 11%.
+
 ## Two physical operators
 
 The steps `router` and `room` had no operator for two physical ideas: stress on the bends and springs on the gaps. They are in `UNSCREENED_STRATEGIES`, as the nine operators above.

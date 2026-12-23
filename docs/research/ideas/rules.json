@@ -3010,7 +3010,7 @@
     "placementDependent": true,
     "screen": "On `nestedGridBoard` and `mid-clustered`: keep it if Z10 falls by 40% with the energy of each level up by 5% or less.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "RULE-024",
       "RULE-031",
@@ -3021,7 +3021,34 @@
     "wave": 7,
     "rules": "Stability between levels.",
     "hardRules": "The same as the base solver.",
-    "zoom": "Native."
+    "zoom": "Native.",
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/depths@d559a3a4",
+        "screen-v1/*/anchor@d559a3a4"
+      ],
+      "measures": {
+        "Z3, sum over screen-v1, against depths": {
+          "base": {
+            "all": 14
+          },
+          "new": {
+            "all": 14
+          }
+        },
+        "Z9, sum over screen-v1, against depths": {
+          "base": {
+            "all": 87.402
+          },
+          "new": {
+            "all": 87.183
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `anchor` of the step `levels`. The two predictions are met. The keep rule asks for the stability (Z10) between the levels, and the screen has no value for it. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "RULE-046",

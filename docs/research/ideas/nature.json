@@ -2975,13 +2975,56 @@
     "placementDependent": true,
     "screen": "Against cut on the 10 boards of GRP-R at the same k. Keep if G2 at the far view is lower on 6 of 10 and G5 is not worse.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-033",
       "NAT-039",
       "NAT-034"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/cut@d559a3a4",
+        "screen-v1/*/cracks@d559a3a4"
+      ],
+      "measures": {
+        "G2, sum over screen-v1, against cut": {
+          "base": {
+            "all": 5.896
+          },
+          "new": {
+            "all": 5.558
+          }
+        },
+        "G5, sum over screen-v1, against cut": {
+          "base": {
+            "all": 190
+          },
+          "new": {
+            "all": 154
+          }
+        },
+        "Z3, sum over screen-v1, against cut": {
+          "base": {
+            "all": 179
+          },
+          "new": {
+            "all": 107
+          }
+        },
+        "Z9, sum over screen-v1, against cut": {
+          "base": {
+            "all": 87.114
+          },
+          "new": {
+            "all": 62.13
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `cracks` of the step `group`. The share of the cut edges is lower on 10 of 14 boards, as predicted. The sum of the overlaps falls, and the prediction was a rise. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "NAT-030",

@@ -26,8 +26,8 @@
       "whole": 29
     },
     "byStage": {
-      "cataloged": 130,
-      "screened": 118,
+      "cataloged": 128,
+      "screened": 120,
       "prototyped": 1,
       "built": 0,
       "kept": 12,
@@ -19756,13 +19756,56 @@
       "placementDependent": true,
       "screen": "Against cut on the 10 boards of GRP-R at the same k. Keep if G2 at the far view is lower on 6 of 10 and G5 is not worse.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-033",
         "NAT-039",
         "NAT-034"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/cut@d559a3a4",
+          "screen-v1/*/cracks@d559a3a4"
+        ],
+        "measures": {
+          "G2, sum over screen-v1, against cut": {
+            "base": {
+              "all": 5.896
+            },
+            "new": {
+              "all": 5.558
+            }
+          },
+          "G5, sum over screen-v1, against cut": {
+            "base": {
+              "all": 190
+            },
+            "new": {
+              "all": 154
+            }
+          },
+          "Z3, sum over screen-v1, against cut": {
+            "base": {
+              "all": 179
+            },
+            "new": {
+              "all": 107
+            }
+          },
+          "Z9, sum over screen-v1, against cut": {
+            "base": {
+              "all": 87.114
+            },
+            "new": {
+              "all": 62.13
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `cracks` of the step `group`. The share of the cut edges is lower on 10 of 14 boards, as predicted. The sum of the overlaps falls, and the prediction was a rise. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "NAT-030",
@@ -24210,7 +24253,7 @@
       "placementDependent": true,
       "screen": "On `nestedGridBoard` and `mid-clustered`: keep it if Z10 falls by 40% with the energy of each level up by 5% or less.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-024",
         "RULE-031",
@@ -24221,7 +24264,34 @@
       "wave": 7,
       "rules": "Stability between levels.",
       "hardRules": "The same as the base solver.",
-      "zoom": "Native."
+      "zoom": "Native.",
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/depths@d559a3a4",
+          "screen-v1/*/anchor@d559a3a4"
+        ],
+        "measures": {
+          "Z3, sum over screen-v1, against depths": {
+            "base": {
+              "all": 14
+            },
+            "new": {
+              "all": 14
+            }
+          },
+          "Z9, sum over screen-v1, against depths": {
+            "base": {
+              "all": 87.402
+            },
+            "new": {
+              "all": 87.183
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `anchor` of the step `levels`. The two predictions are met. The keep rule asks for the stability (Z10) between the levels, and the screen has no value for it. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "RULE-046",
