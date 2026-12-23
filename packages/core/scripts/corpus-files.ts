@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { documentHash, screenInputs, type LayoutCorpus, type LayoutInput, type ScreenSet } from "../src/bench/screen/index.ts";
+import { documentHash, SCREEN_SETS, screenInputs, type LayoutCorpus, type LayoutInput, type ScreenSet } from "../src/bench/screen/index.ts";
 
 /** The folder of the corpora at the root of the repository. */
 export const CORPUS_ROOT: string = fileURLToPath(new URL("../../../corpus/", import.meta.url));
@@ -27,6 +27,19 @@ export function corpusInputs(id: string, root: string = CORPUS_ROOT): LayoutInpu
     if (input.hash !== entry.hash || documentHash(input) !== entry.hash) throw new Error(`The file ${file} does not have the hash ${entry.hash} of the manifest.`);
     return input;
   });
+}
+
+/**
+ * This function gives the screen set `id`: a set of `SCREEN_SETS`, or a set whose generators need a devDependency.
+ * It loads `packed-set.ts` only for an id that `SCREEN_SETS` does not have. It throws an error that lists each id for an unknown id.
+ */
+export async function screenSet(id: string): Promise<ScreenSet> {
+  const core = SCREEN_SETS[id];
+  if (core !== undefined) return core;
+  const { PACKED_SETS } = await import("./packed-set.ts");
+  const packed = PACKED_SETS[id];
+  if (packed !== undefined) return packed;
+  throw new Error(`There is no screen set "${id}". The sets are ${[...Object.keys(SCREEN_SETS), ...Object.keys(PACKED_SETS)].join(", ")}.`);
 }
 
 /** This function gives the inputs of a screen set: its files when `corpus/<set>/` has them, else the boards of its generator. */

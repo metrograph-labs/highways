@@ -6,7 +6,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { formatInput, manifestHash, SCREEN_SETS, screenInputs, screenSplit, setManifest, splitPath, type LayoutCorpus } from "../src/bench/screen/index.ts";
+import { formatInput, manifestHash, screenInputs, screenSplit, setManifest, splitPath, type LayoutCorpus } from "../src/bench/screen/index.ts";
+import { screenSet } from "./corpus-files.ts";
 
 const args = process.argv.slice(2);
 const opt = (name: string): string | undefined => {
@@ -14,8 +15,7 @@ const opt = (name: string): string | undefined => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const id = opt("--set") ?? "screen-v1";
-const set = SCREEN_SETS[id];
-if (!set) throw new Error(`There is no screen set "${id}". The sets are ${Object.keys(SCREEN_SETS).join(", ")}.`);
+const set = await screenSet(id);
 const out = resolve(opt("--out") ?? join(dirname(fileURLToPath(import.meta.url)), "../../../corpus"));
 const inputs = screenInputs(set);
 const manifest = setManifest(set, inputs);

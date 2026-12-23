@@ -40,7 +40,6 @@ import {
   parseLines,
   recordLines,
   screen,
-  SCREEN_SETS,
   SCREEN_STEPS,
   SCREEN_WRAPS,
   type ExactOptimaFile,
@@ -53,7 +52,7 @@ import {
 } from "../src/bench/screen/index.ts";
 import { isRoutedStep, stepRouterStrategy, type RoutedStep } from "../src/bench/compare.ts";
 import { graphInput, HIGHWAY_BASE_ROUTERS, inputGraph, inputId, screenInputs } from "../src/bench/screen/index.ts";
-import { corpusInputs } from "./corpus-files.ts";
+import { corpusInputs, screenSet } from "./corpus-files.ts";
 import type { Graph, Router } from "../src/model.ts";
 import { highwayStrategies, STRATEGIES } from "../src/strategies/builtins.ts";
 import { asRouter, getStrategy, type Strategy } from "../src/strategies/model.ts";
@@ -114,8 +113,7 @@ const files = (dir: string): string[] =>
 const inputs = inputsDir ? files(inputsDir).map((f) => JSON.parse(readFileSync(f, "utf8")) as LayoutInput) : undefined;
 
 const setId = opt("--set") ?? "screen-v1";
-const named = SCREEN_SETS[setId];
-if (!named) throw new Error(`There is no screen set "${setId}". The sets are ${Object.keys(SCREEN_SETS).join(", ")}.`);
+const named = await screenSet(setId);
 const members = opt("--members");
 const set: ScreenSet = (() => {
   if (members === undefined) return named;
