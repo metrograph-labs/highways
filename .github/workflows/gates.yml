@@ -1,0 +1,190 @@
+# The timed gates of a pull request. Each gate has its own workflow file, which a schedule or a person can also start.
+# This workflow decides which gates a pull request needs, and calls them.
+#
+# A draft starts no timed gate, so it takes no runner here. The gates start when the pull request is ready for review, and on each later push.
+#
+# The job `changes` starts a gate when the pull request changes an input of the gate. `packages/core/scripts/gates/gate-plan.ts` reads the inputs
+# from the imports of the programs of the gate, so this file has no list of paths. A gate that does not start skips its check too.
+# A skipped check counts as a pass, and it takes no runner.
+#
+# The ruleset of main requires "Sections gate OK". That job waits for each other check, so no pull request merges before its gates end.
+# It fails for the plan, the sections gate and the heap gate. Each other gate has its own check.
+name: Gates
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new head of a pull request cancels the old run with each gate that it called.
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  changes:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      gates: ${{ steps.plan.outputs.gates }}
+    steps:
+      # HEAD is the merge commit of the pull request, and its first parent is the base.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      # The plan needs no installed package. Only a change of the lockfile needs its reader, and a failed install starts each gate that reads the lockfile.
+      - name: Get the reader of the lockfile
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- pnpm-lock.yaml; then exit 0; fi
+          npm install --prefix "$RUNNER_TEMP/lock" --no-save --no-audit --no-fund --ignore-scripts @mark1russell7/package-id@0.1.4 || echo "::warning::The job could not install the reader of the lockfile."
+          echo "LOCK_READER=$RUNNER_TEMP/lock/node_modules/@mark1russell7/package-id/build/lockfile.js" >> "$GITHUB_ENV"
+      - name: Find the gates whose inputs change
+        id: plan
+        run: node packages/core/scripts/gates/gate-plan.ts
+
+  sections-gate:
+    needs: changes
+    if: contains(needs.changes.outputs.gates, 'sections-gate')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/sections-gate.yml
+
+  heap:
+    needs: changes
+    if: contains(needs.changes.outputs.gates, 'heap')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/heap.yml
+
+  xplat:
+    needs: changes
+    if: contains(needs.changes.outputs.gates, 'xplat')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/xplat.yml
+
+  screen:
+    needs: changes
+    if: contains(needs.changes.outputs.gates, 'screen')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/screen-run.yml
+
+  scale:
+    needs: changes
+    if: contains(needs.changes.outputs.gates, 'scale')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/scale.yml
+
+  search-objective:
+    needs: changes
+    if: contains(needs.changes.outputs.gates, 'search-objective')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/search-objective.yml
+
+  search-work:
+    needs: changes
+    if: contains(needs.changes.outputs.gates, 'search-work')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/search-work.yml
+
+  join-cost:
+    needs: changes
+    if: contains(needs.changes.outputs.gates, 'join-cost')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/join-cost.yml
+
+  xplat-ok:
+    name: Xplat OK
+    if: ${{ !cancelled() && contains(needs.changes.outputs.gates, 'xplat') }}
+    needs: [changes, xplat]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          needs: '{"xplat": ${{ toJSON(needs.xplat) }}}'
+
+  screen-ok:
+    name: Screen OK
+    if: ${{ !cancelled() && contains(needs.changes.outputs.gates, 'screen') }}
+    needs: [changes, screen]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          needs: '{"screen": ${{ toJSON(needs.screen) }}}'
+
+  scale-ok:
+    name: Scale OK
+    if: ${{ !cancelled() && contains(needs.changes.outputs.gates, 'scale') }}
+    needs: [changes, scale]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          needs: '{"scale": ${{ toJSON(needs.scale) }}}'
+
+  search-objective-ok:
+    name: Search objective OK
+    if: ${{ !cancelled() && contains(needs.changes.outputs.gates, 'search-objective') }}
+    needs: [changes, search-objective]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          needs: '{"search-objective": ${{ toJSON(needs.search-objective) }}}'
+
+  search-work-ok:
+    name: Search work OK
+    if: ${{ !cancelled() && contains(needs.changes.outputs.gates, 'search-work') }}
+    needs: [changes, search-work]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          needs: '{"search-work": ${{ toJSON(needs.search-work) }}}'
+
+  # The required check. On a draft it has another name, so a draft has no "Sections gate OK" that a merge can take for a pass of the gates.
+  # A job name with an expression has its value only when the job runs, so the job also runs when no gate starts.
+  sections-gate-ok:
+    name: ${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Sections gate OK' }}
+    if: ${{ !cancelled() && !github.event.pull_request.draft }}
+    needs: [changes, sections-gate, heap, join-cost, xplat-ok, screen-ok, scale-ok, search-objective-ok, search-work-ok]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          gate: speed
+          # The job heap can start with no sections gate, and the sections gate with no heap gate.
+          allow-skip: ${{ !contains(needs.changes.outputs.gates, 'heap') && 'heap' || '' }} ${{ !contains(needs.changes.outputs.gates, 'sections-gate') && 'sections-gate' || '' }}
+          needs: >-
+            {"changes": {"result": "${{ needs.changes.result }}", "outputs":
+            {"match": "${{ contains(needs.changes.outputs.gates, 'sections-gate') || contains(needs.changes.outputs.gates, 'heap') }}"}},
+            "sections-gate": ${{ toJSON(needs.sections-gate) }}, "heap": ${{ toJSON(needs.heap) }}}

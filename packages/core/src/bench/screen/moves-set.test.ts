@@ -139,16 +139,20 @@ describe("the screen set moves-v1 (REBUILD-SILENT)", () => {
     expect(manifest).toEqual(corpusManifest("moves-v1", inputs));
   });
 
-  it("exercises each of the 15 silent strategies on its own board in a screen, with no break of a hard rule", () => {
+  it("has a board for each of the 15 silent strategies", () => {
     expect([...SCREENED].sort()).toEqual([...SILENT].sort());
-    const { records } = screen("router", screenedStrategies, { set: MOVES_V1, moves: screenMoves, baseline: false });
+  });
+
+  // Each board screens all the strategies, so no strategy breaks a hard rule on a board of another strategy.
+  it.each(MOVE_BOARDS.map((b) => [b.name, b.strategies] as const))("exercises the silent strategies of the board %s in a screen, with no break of a hard rule", (name, names) => {
+    const { records } = screen("router", screenedStrategies, { set: MOVES_V1, families: [name], moves: screenMoves, baseline: false });
+    expect(new Set(records.map((r) => r.strategy))).toEqual(new Set(screenedStrategies.map((s) => s.name)));
     expect(records.filter((r) => Object.values(r.hard).some((n) => n > 0)).map((r) => `${r.strategy} on ${r.input}`)).toEqual([]);
     const rows = new Map(activationReport(records).rows.map((r) => [r.strategy, r]));
-    for (const { name, strategies: names } of MOVE_BOARDS)
-      for (const strategy of names) {
-        const row = rows.get(strategy)!;
-        expect(row.verdict, strategy).toBe("exercised");
-        expect([...row.moved, ...row.differs], strategy).toContain(`moves-v1/${name}/s0`);
-      }
+    for (const strategy of names) {
+      const row = rows.get(strategy)!;
+      expect(row.verdict, strategy).toBe("exercised");
+      expect([...row.moved, ...row.differs], strategy).toContain(`moves-v1/${name}/s0`);
+    }
   });
 });

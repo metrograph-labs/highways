@@ -264,19 +264,33 @@ The job `publish` of `release.yml` uses the pinned form of `npm-publish`, also i
 
 `new-repo.ps1` does not copy the shared workflows, the actions or `actions-test.yml`. It changes each local path and each pin of the template to the pinned form, with the commit of the template that it copies.
 
+## How a pull request of this repository starts its gates
+
+The workflow `Gates` (`.github/workflows/gates.yml`) starts each timed gate of a pull request. No gate workflow starts on its own for a pull request.
+
+- A draft starts `CI` and `Security` only. The timed gates start when the pull request is ready, and on each push after that.
+- One job, `changes`, starts `packages/core/scripts/gates/gate-plan.ts`. This script finds the inputs of each gate from the scripts of its workflow, their imports and the data that they name.
+- A path that the plan does not know starts each gate. A walk of the imports that fails starts its gate.
+- The summary of the job `changes` gives the reason for each gate. For the inputs of each gate, start `node scripts/gates/gate-plan.ts --list` in `packages/core`.
+- On a ready pull request, a gate that no change starts is skipped. A skipped check counts as a pass.
+- On a draft, no check has the name `Sections gate OK`. So the necessary check does not report, and a pull request cannot merge on gates that did not run.
+- `Sections gate OK` also needs the plan. A plan that fails turns it red, so a fault of the plan cannot skip the other gates in silence.
+
+To add a gate, add a row to `GATES` in the script and a job to `gates.yml`. A test holds the two lists equal.
+
 ## What each gate check of this repository reads
 
 A gate check holds a gain only when it can fail on that gain. Each check below states what it reads. The workflow `Gate flip` holds the flip tests.
 
 | Check | It can fail on | It cannot fail on | Flip test |
 |---|---|---|---|
-| `CI OK` | The tests, the types, the lint and the heap gate. A router with no budget fails as a no read. | Time. | `heap`: a fault of 150 MB, and a budget of `null`. |
-| `Sections gate OK` | The time of `sections-tree` at 10 000 nodes, against the parent and against the fixed base. A second run that cannot decide fails. | The time of other routers. | `sections`: a spin of 70% of the route time, which the check against the fixed base must find. This flip holds only the check against the fixed base. `parent`: a replay of a quiet gate run of CI from `scripts/data/gate-flip/parent-run.json`, as recorded and with each head time times the margin of the check against the parent in the fixture. The clean replay passes, and the slower replay fails on the check against the parent only. The clean replay fails when the code gives other verdicts than the record, so a wider margin or noise cap turns the flip red. After a correct change of the verdict code, `scripts/gates/parent-fixture.ts` records the fixture again. The replay has no runner noise, so a test of `CI OK` holds it too. An arm that ends on a run that cannot decide gives the outcome no read (exit 3). The job then shows red in Actions, and its table says "no read". A no read is not a pass. |
+| `CI OK` | The tests, the types and the lint. On `main` and in a release, also the heap gate. | Time. | `heap`: a fault of 150 MB, and a budget of `null`. |
+| `Sections gate OK` | The time of `sections-tree` at 10 000 nodes, against the parent and against the fixed base. A second run that cannot decide fails. On a pull request, also the heap gate and the plan of the gates. A router with no budget fails as a no read. | The time of other routers. | `sections`: a spin of 70% of the route time, which the check against the fixed base must find. This flip holds only the check against the fixed base. `parent`: a replay of a quiet gate run of CI from `scripts/data/gate-flip/parent-run.json`, as recorded and with each head time times the margin of the check against the parent in the fixture. The clean replay passes, and the slower replay fails on the check against the parent only. The clean replay fails when the code gives other verdicts than the record, so a wider margin or noise cap turns the flip red. After a correct change of the verdict code, `scripts/gates/parent-fixture.ts` records the fixture again. The replay has no runner noise, so a test of `CI OK` holds it too. An arm that ends on a run that cannot decide gives the outcome no read (exit 3). The job then shows red in Actions, and its table says "no read". A no read is not a pass. |
 | `Search work OK` | Gate (b): the stops of Linux and Windows differ. Gate (a): an R² below 0.95, a window off the slope by more than 40%, or a fit with no point. | A window off the slope by 20% to 40%. It writes a warning. | `work`: a copy with one stop changed. `fit`: the points of a CI run, with one window that takes 2 times its time, and with no point. |
 | `Scale OK` | A missing input, or a job that stops. The parity: a router of the head gives another record than the base, or the two runs of the base differ. | The time. The tables only report it. A route over the time limit writes a warning "No read". | `scale`: a moved route, a missing record and a base that does not repeat, against a copy and a stated change. |
 | `Search objective OK` | A missing set or input, or a job that stops. | The correlation, the variants and the time. The tables only report them. | None at this time. |
 | `Screen OK` | A missing input, or a job that stops. | Each measure. A screen writes records, and `promotion.ts` writes the win test as text. A time test or a verdict with no read of a case writes a warning. | `win`: `promotion.ts --decide` on a pair with a known win, and on 5 pairs with a known loss. It holds the win test, not the check. |
-| `Xplat OK` | A route, an exact result or a repeat that differs between the cells. A cell that does not hold the stated rows. A failed download of the inputs. A missing cell, or a job that stops. | The time and the quality. The tables only report them. | `xplat`: a route, an exact result and a repeat that differ, one short cell and 4 short cells, against a copy with no fault. |
+| `Xplat OK` | A route, an exact result or a repeat that differs between the cells. A cell that does not hold the stated rows. A missing cell, or a job that stops. | The time and the quality. The tables only report them. | `xplat`: a route, an exact result and a repeat that differ, one short cell and 4 short cells, against a copy with no fault. |
 | `Security OK` | The dependency review, the scan of the packages and the scan of the code. | Each measure of a route. It reads no measure. | Not applicable. |
 
 Two rulesets make all 8 checks of this table necessary on `main`, so one ruleset alone does not hold the list. Read the list with `gh api repos/metrograph-labs/highways/rules/branches/main`.
@@ -324,22 +338,20 @@ A red on a pull request that moves a pin of node: hold the pin, or remove the Ma
 
 A move in the field `ulps` only, with equal routes, goes to the owner of this repository.
 
-A dispatch with another `all`, `run` or `fault` names its gate job `Xplat partial`, so it cannot write the check `Xplat OK`. A run with `all` false claims only its 10 rows.
-
-A test pins the expression of that name. If the expression gives another name on a pull request, the necessary check does not report and the pull request waits. So this fault stops a merge.
+Only the workflow `Gates` writes the check `Xplat OK`, and it calls `Xplat` with no input. So a dispatch with another `all` or `fault` cannot write that check. A run with `all` false claims only its 10 rows. A test holds both rules.
 
 The flip on the whole workflow has 3 dispatches, each with `all` false:
 
 - [No fault](https://github.com/metrograph-labs/highways/actions/runs/42055629759): the run is green.
-- [A route that differs](https://github.com/metrograph-labs/highways/actions/runs/42055671579): `summary` and `Xplat partial` are red.
+- [A route that differs](https://github.com/metrograph-labs/highways/actions/runs/42055671579): `summary` is red.
 - [A failed download](https://github.com/metrograph-labs/highways/actions/runs/42055704453): the run is red with its own text.
 
 Each job of a workflow waits in the queue of the account again. So a run of `Xplat` has 4 stages when no chunk of Math calls differs:
 
-1. `inputs` finds the changed paths and collects the inputs.
+1. `inputs` collects the inputs.
 2. `trace` routes the inputs on each cell.
 3. `summary` finds the chunks that differ, then gives the verdict and the flip.
-4. The check `Xplat OK` reads each job.
+4. The check `Xplat OK` of the workflow `Gates` reads the result of the whole workflow.
 
 When a chunk differs, `near` logs its calls and `near-summary` gives the first call that differs. These two jobs add detail only, and the verdict does not read them. The dispatch input `near` starts them also with no chunk that differs.
 

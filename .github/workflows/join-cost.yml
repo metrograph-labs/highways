@@ -4,8 +4,8 @@
 name: Join cost
 
 on:
-  # Each pull request starts this workflow. The job changes skips the work when the pull request changes no file of the join.
-  pull_request:
+  # gates.yml calls this workflow for a pull request that changes an input of the gate (gate-plan.ts).
+  workflow_call:
   workflow_dispatch:
     inputs:
       rounds:
@@ -16,38 +16,16 @@ permissions:
   contents: read
 
 concurrency:
-  # One run for each workflow and ref (RUNNER-SLOTS). A new push cancels the run of the push before it.
-  group: join-cost-${{ github.ref }}
-  cancel-in-progress: true
+  # One run for each pull request, and one for each commit of a branch (RUNNER-SLOTS). A new head of a pull request cancels the old run.
+  group: join-cost-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
     shell: bash
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      match: ${{ steps.changes.outputs.match }}
-    steps:
-      - id: changes
-        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
-        with:
-          paths: |
-            packages/core/src/visibility.ts
-            packages/core/src/free-regions.ts
-            packages/core/src/levels.ts
-            packages/core/src/routers/sections.ts
-            packages/core/scripts/join-cost.ts
-            .github/workflows/join-cost.yml
-
   measure:
-    needs: changes
-    if: needs.changes.outputs.match == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:

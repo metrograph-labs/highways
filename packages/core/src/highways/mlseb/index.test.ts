@@ -22,10 +22,11 @@ describe("the highway strategy mlseb (HWY-008)", () => {
     expect(mlsebPlan({ graph: parallel }, MLSEB_DEFAULTS).highways.length).toBeGreaterThan(0);
   });
 
-  it("gives a correct plan with the fit parabola and with the first routes", () => {
-    for (const o of [{ ...MLSEB_DEFAULTS, fit: "parabola" as const }, { ...MLSEB_DEFAULTS, source: "routes" as const }]) {
-      expect(checkPlan(clustered, mlsebPlan({ graph: clustered }, o))).toEqual([]);
-    }
+  it.each([
+    ["the fit parabola", { ...MLSEB_DEFAULTS, fit: "parabola" as const }],
+    ["the first routes", { ...MLSEB_DEFAULTS, source: "routes" as const }],
+  ])("gives a correct plan with %s", (_name, o) => {
+    expect(checkPlan(clustered, mlsebPlan({ graph: clustered }, o))).toEqual([]);
   });
 
   commonTests("mlseb", MLSEB_DEFAULTS, mlsebPlan, [flows, parallel]);

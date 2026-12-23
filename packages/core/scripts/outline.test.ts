@@ -8,15 +8,15 @@ const FILE = new URL("../../../docs/research/true-shape/outlines.json", import.m
 describe("the record true-shape-outlines/1", () => {
   const record = JSON.parse(readFileSync(FILE, "utf8")) as { schema: string; rows: OutlineRow[] };
 
-  it("has each pack with the seeds 1 to 5", () => {
+  it("has a row for each pack and each of the 5 seeds", () => {
     expect(record.schema).toBe("true-shape-outlines/1");
     expect(record.rows.map((r) => `${r.pack}/${r.seed}`)).toEqual(OUTLINE_PACKS.flatMap((p) => [1, 2, 3, 4, 5].map((s) => `${p}/${s}`)));
   });
 
-  // Each pack has its own test, so the time limit of a test holds for the routes of one pack.
-  it.each(OUTLINE_PACKS)("holds the row of the current code for %s", (pack) => {
+  // Each pack is a test of its own, because one row routes its pack two times.
+  it.each(OUTLINE_PACKS)("holds the row of the current code for seed 1 of the pack %s", (pack) => {
     const row = record.rows.find((r) => r.pack === pack && r.seed === 1)!;
-    const now = outlineRow(row.pack, row.seed);
+    const now = outlineRow(pack, 1);
     expect([now.moved, now.box.through, now.shape.through, now.box.crossings, now.shape.crossings]).toEqual([row.moved, row.box.through, row.shape.through, row.box.crossings, row.shape.crossings]);
     expect(now.shape.ink / row.shape.ink).toBeCloseTo(1, 9);
     expect(now.shape.detour).toBeCloseTo(row.shape.detour, 9);

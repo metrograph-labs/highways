@@ -325,7 +325,7 @@ This file does not copy the floors of the other projects:
 
 ## The sections time gate
 
-The workflow `Sections gate` (`.github/workflows/sections-gate.yml`) fails a pull request when `sections-tree` gets slower at 10 000 nodes (GATE-LIMITS slices 1 to 3). It starts on each pull request that changes `packages/core/src`.
+The workflow `Sections gate` (`.github/workflows/sections-gate.yml`) fails a pull request when `sections-tree` gets slower at 10 000 nodes (GATE-LIMITS slices 1 to 3). It starts on each ready pull request that changes a file or a package that its route loads.
 
 - One job times four arms in turn: the parent of the pull request, the head, the A/A copy of the parent and the fixed base. Each route has its own fresh process.
 - Each arm routes the same board: the fixture `large-clustered` of `fa1dd82~1`. Each arm has 10 rounds, and 20 rounds in the retry.
@@ -340,7 +340,7 @@ The workflow `Sections gate` (`.github/workflows/sections-gate.yml`) fails a pul
 |---|---|---|---|
 | The noise cap | log(1.06) = 0.058 on \|log r\| | A run with an A/A spread above the cap cannot decide. | The quiet run 41542329976 (#257) had the spread 0.027. The cap is approximately 2 times that spread. |
 | The second run | 1, with 2 times the rounds, at most 20 | After a run that cannot decide, the job `retry` starts the gate once more on a fresh runner, with 20 rounds. A second run that cannot decide is a no read, for example "no read: cannot decide at 20 rounds". A no read fails the gate. | A noisy runner is often one bad runner. More rounds make the interval of a median narrower. A run that cannot decide does not pass at any time. |
-| The paths | `scripts/gates/scope.ts` | The job `changes` reads the imports of the measured route. A change outside them skips the gate. A walk that fails gives `**`, so the gate runs. | A change of a router that the gate does not measure gave a noise result on #303. Of the last 30 pull requests on the old paths, 10 skip. |
+| The paths | `scripts/gates/gate-plan.ts` and `scripts/gates/scope.ts` | The job `changes` of the workflow `Gates` reads the imports of the measured route. A change outside them skips the gate. A walk that fails starts the gate. | A change of a router that the gate does not measure gave a noise result on #303. Of the last 30 pull requests on the old paths, 10 skip. |
 | The daily run | 1 for each day on main | The schedule times main in full. The check against the fixed base shows a rise that many pull requests made together. | A skip shows no missed effect for later pull requests. |
 | Against the parent | `timeVerdict`, rule `difference`, margin max(log(1.05), the pooled A/A spread) | The outcome `slower` fails. The outcome `cannot decide` starts the second run. The outcomes `same` and `faster` pass. | The home decides with an interval, not with one ratio. The floor log(1.05) keeps the step of 5 % of slice 1 as the band `same`. |
 | Against the fixed base | `limitVerdict`, limit 1.10, the A/A band of the same rounds | The outcome `beyond` fails. The outcome `cannot decide` starts the second run. The outcome `within` passes. | A check against the parent misses a slow drift in many small steps. SECTIONS-SLOW found such a drift: each step stays below its minimum effect. The fixed base adds the steps. |
