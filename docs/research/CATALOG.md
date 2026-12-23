@@ -2447,7 +2447,7 @@ This table has the sums over the 10 boards of `packed-grid` in `screen-v3`. The 
 
 - The new routes are better on the hard rule `no-pass-through` and on the crossings. They are longer, with more bends and more overlap, because they go around the boxes.
 - `corners-smooth` was worse. Its curve between two outer sides went up to 780 units out of the board, and its detour q0.95 went from 10.00 to 23.63. With the repair, the shorter of the curve and the way around wins, and the detour q0.95 is 12.07.
-- The repair moves only the 10 boards of `packed-grid`, and only for `corners-smooth`. Their crossings go from 2,329 to 2,190, and the pass-throughs stay at 783. The mean turn goes from 1.27 to 1.36, because the way around has more corners.
+- The repair moves only the 10 boards of `packed-grid`, and only for `corners-smooth`. Their crossings go from 2,329 to 2,190, and the pass-throughs stay at 783. The mean turn of a board goes from 0.127 to 0.136, the value of `corners`.
 - With the repair, `R5` of `corners-smooth` reads `better` on `screen-v2` and `no verdict` on `screen-v3`, as before core 0.21.0.
 - Over all the `better` verdicts of `screen-v1`, 33 of 127 have 1 or more families against them. Over all the `better` and `worse` verdicts, 57 of 245 have.
 - Over all the `better` verdicts of `screen-v2`, 59 of 162 have 1 or more families against them. Over all the `better` and `worse` verdicts, 134 of 336 have.
