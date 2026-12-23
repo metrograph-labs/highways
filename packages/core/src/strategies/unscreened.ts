@@ -7,14 +7,17 @@ import { PICK_DEFAULTS, PICK_SCHEMA, pickCurve, type PickStrategyOptions } from 
 import { ROD_DEFAULTS, ROD_SCHEMA, rodCurve, type RodStrategyOptions } from "../curves/rod/index.ts";
 import { SCHEMATIC_DEFAULTS, SCHEMATIC_SCHEMA, schematicCurve, type SchematicStrategyOptions } from "../curves/schematic/index.ts";
 import { CORRIDOR_GROUP_DEFAULTS, CORRIDOR_GROUP_SCHEMA, corridorGroups, type CorridorGroupOptions } from "../groups/corridors/index.ts";
+import { CRACK_DEFAULTS, CRACK_SCHEMA, crackGroups, type CrackOptions } from "../groups/cracks/index.ts";
 import { foamGroups, FOAM_DEFAULTS, FOAM_SCHEMA, type FoamOptions } from "../groups/foam/index.ts";
 import { LINE_GROUP_DEFAULTS, LINE_GROUP_SCHEMA, lineGroups, type LineGroupOptions } from "../groups/lines/index.ts";
 import { SORTING_DEFAULTS, SORTING_SCHEMA, sortingGroups, type SortingOptions } from "../groups/sorting/index.ts";
 import { VOTE_DEFAULTS, VOTE_SCHEMA, voteGroups, type VoteOptions } from "../groups/vote/index.ts";
+import { SPOT_DEFAULTS, SPOT_SCHEMA, spotGroups, type SpotOptions } from "../groups/spots/index.ts";
 import { BRANCHED_DEFAULTS, BRANCHED_SCHEMA, branchedPlan, type BranchedOptions } from "../highways/branched/index.ts";
 import { COLONY_DEFAULTS, COLONY_SCHEMA, colonyPlan, type ColonyOptions } from "../highways/colonies/index.ts";
 import { DRAINAGE_DEFAULTS, DRAINAGE_SCHEMA, drainagePlan, type DrainageOptions } from "../highways/drainage/index.ts";
 import { VASCULAR_DEFAULTS, VASCULAR_SCHEMA, vascularPlan, type VascularOptions } from "../highways/vascular/index.ts";
+import { ANCHOR_DEFAULTS, ANCHOR_SCHEMA, anchorLevels, type AnchorOptions } from "../levels/anchor/index.ts";
 import { FRONTIER_DEFAULTS, FRONTIER_SCHEMA, frontierLevels, type FrontierOptions } from "../levels/frontier/index.ts";
 import { LADDER_DEFAULTS, LADDER_SCHEMA, ladderLevels, type LadderOptions } from "../levels/ladder/index.ts";
 import { MEDOID_DEFAULTS, MEDOID_SCHEMA, medoidLevels, type MedoidOptions } from "../levels/medoid/index.ts";
@@ -70,6 +73,9 @@ export const catalogOperators: {
   readonly simplify: Strategy<"levels", SimplifyOptions>;
   readonly medoid: Strategy<"levels", MedoidOptions>;
   readonly springs: Strategy<"room", RoomSpringOptions>;
+  readonly cracks: Strategy<"group", CrackOptions>;
+  readonly anchor: Strategy<"levels", AnchorOptions>;
+  readonly spots: Strategy<"group", SpotOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -296,6 +302,32 @@ export const catalogOperators: {
     defaults: { ...ROOM_SPRING_DEFAULTS },
     schema: { gutter, spacing, router, lanes, snap, passes, bends, ...ROOM_SPRING_OWN_SCHEMA } as Strategy<"room", RoomSpringOptions>["schema"] & object,
     run: (input, o) => springRoom(input.items, input.links, o),
+  }),
+  cracks: defineStrategy<"group", CrackOptions>({
+    step: "group",
+    name: "cracks",
+    describe: "Each split follows a crack through the gaps between the boxes (NAT-029). The crack can bend around a group that a straight line cuts.",
+    defaults: { ...CRACK_DEFAULTS },
+    schema: CRACK_SCHEMA,
+    maxNodes: 2000,
+    run: (graph, o) => crackGroups(graph, o),
+  }),
+  anchor: defineStrategy<"levels", AnchorOptions>({
+    step: "levels",
+    name: "anchor",
+    describe: "Each link of a level stays near the link of the level before it (RULE-045). The links then move less when the reader zooms.",
+    defaults: { ...ANCHOR_DEFAULTS },
+    schema: ANCHOR_SCHEMA,
+    run: (input, o) => anchorLevels(input, o),
+  }),
+  spots: defineStrategy<"group", SpotOptions>({
+    step: "group",
+    name: "spots",
+    describe: "A reaction with a short range of growth and a long range of brake makes spots at an even spacing (NAT-040). The spots are the hubs, and each node goes to the nearest one.",
+    defaults: { ...SPOT_DEFAULTS },
+    schema: SPOT_SCHEMA,
+    maxNodes: 2000,
+    run: (graph, o) => spotGroups(graph, o),
   }),
 });
 

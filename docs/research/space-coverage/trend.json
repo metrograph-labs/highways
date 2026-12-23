@@ -34,5 +34,13 @@
     "fitted": 1127,
     "value": 0.005371731442026292,
     "reason": "The space has many new cells: opt-in routers, curves, grouping rules, plans, catalog operators, four trees of a fan, two physical operators, one new measure and their options. The drawn sweeps fit 50 more cells, and no fit reads the other new cells."
+  },
+  {
+    "date": "2026-12-23",
+    "core": "0.22.0",
+    "cells": 211992,
+    "fitted": 1127,
+    "value": 0.005316238348616929,
+    "reason": "The space has three new strategies, group/cracks, levels/anchor and group/spots, with 12 options. No fit reads their cells yet."
   }
 ]

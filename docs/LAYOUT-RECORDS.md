@@ -869,6 +869,29 @@ The set `counts-10k-v1` has 3 boards of 10,000 boxes and 15,000 edges. It has no
 - A run on 1000 boxes or more is a run for CI. The workflow `Screen` takes the id of the set.
 - The split file [`corpus/splits/counts-v1.107a07086c28aa6f.json`](../corpus/splits/counts-v1.107a07086c28aa6f.json) holds out the seeds 7 to 9 of each family.
 
+### The screen set `packed-v1`
+
+The set `packed-v1` has 80 boards in 8 families of 10 members. A packer gives each box its place, so a board is the board that a viewer routes after a pack. Its files are in [`corpus/packed-v1`](../corpus/packed-v1). `PACKED_V1` of `packages/core/scripts/packed-set.ts` makes them.
+
+| Family | The boxes | The edges |
+|---|---|---|
+| `rect-scattered` | The shared family of the contract, around its obstacles | clustered |
+| `rect-grid` | Boxes of uniform sizes in dense rows | random |
+| `gallery` | The pictures of a gallery | long range |
+| `dashboard` | A few panels, with fixed plugs | bundled |
+| `cards` | Tall cards in a feed, in flat groups | a tree |
+| `word-cloud` | Wide and low words | a chain of hubs |
+| `edge-cases` | Boxes next to obstacles that touch, with a side for each plug | dense and random |
+| `edge-cases.gap-0` | An exact tiling with a gap of 0 | random |
+
+- The families of the boxes come from `corpusFamilies` of `@mark1russell7/packing`. highways has no copy of a generator.
+- `edgeStep` of the contract adds the edges, the groups and the ports. `packDefault` places the boxes alone, and `applyPack` writes the places.
+- `edge-cases.gap-0` is the stress family. Its boxes touch, so no route has a channel, and the hard rule `through` can break. Do not use it for a verdict on that rule.
+- The gap is 16. `rect-scattered` has the gap 4, because its fixed container has no place for each box at the gap 16.
+- packing is a devDependency, so the set is not in `SCREEN_SETS`. The function `screenSet` of `scripts/corpus-files.ts` finds it, and the workflow `Screen` takes its id.
+- A new version of packing can give other places. Thus the files are the set, and a test compares the boxes and the edges with them.
+- The split file [`corpus/splits/packed-v1.0c1f1fc8882457d8.json`](../corpus/splits/packed-v1.0c1f1fc8882457d8.json) holds out the seeds 7 to 9 of each family.
+
 ### The online sequences `online-v1`
 
 The set `online-v1` has 20 sequences of 5 boards: 10 on `small-clustered` and 10 on `cells.plain`. Its files are in [`corpus/online-v1`](../corpus/online-v1).
