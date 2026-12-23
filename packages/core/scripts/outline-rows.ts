@@ -5,7 +5,6 @@ import { rng } from "../src/fixtures.ts";
 import type { Point } from "../src/geom.ts";
 import type { Edge, Graph, Node, Result } from "../src/model.ts";
 import { outlineOf, segmentThroughOutline } from "../src/outlines.ts";
-import { cornersRouter } from "../src/routers/corners.ts";
 import { packEdges, readArm, SIDE, type ShapeRead } from "./true-shape-rows.ts";
 
 /** The packs of the study. In `loose`, diamonds and ellipses take turns, and no two boxes touch. In `diamonds` and `ellipses`, the boxes of two rows overlap, but no two shapes touch. In `rings`, each frame has a hole with 5 boxes in it. */
@@ -86,13 +85,12 @@ export function outlineRow(pack: OutlinePack, seed: number): OutlineRow {
   const graph = outlinePack(pack, seed);
   const box = readArm(graph, false);
   const shape = readArm(graph, true);
-  const through = (trueShapes: boolean): number => throughShapes(graph, cornersRouter({ name: "corners", trueShapes }).route(graph));
   return {
     pack,
     seed,
     edges: graph.edges.length,
     moved: box.points.filter((p, i) => p !== shape.points[i]).length,
-    box: { ...box.read, through: through(false) },
-    shape: { ...shape.read, through: through(true) },
+    box: { ...box.read, through: throughShapes(graph, box.result) },
+    shape: { ...shape.read, through: throughShapes(graph, shape.result) },
   };
 }
