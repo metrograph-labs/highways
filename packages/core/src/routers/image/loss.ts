@@ -236,9 +236,13 @@ function levelLoss(f: Frame, solid: readonly Box[], lines: readonly (readonly Po
 
 /** The bounds of a drawing. The image of a loss covers them. */
 export interface ImageBounds {
+  /** The x coordinate of the left side. */
   readonly x: number;
+  /** The y coordinate of the top side. */
   readonly y: number;
+  /** The width. */
   readonly w: number;
+  /** The height. */
   readonly h: number;
 }
 

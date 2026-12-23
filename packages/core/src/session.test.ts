@@ -2,11 +2,12 @@ import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { highwaysRegistry } from "./families/index.ts";
 import { makeFixture, type FixtureKind } from "./fixtures.ts";
+import { segmentHitsBox } from "./geom.ts";
 import type { Edge, End, Graph, Node, Port, Result, Router } from "./model.ts";
 import { withStableOrder } from "./order/index.ts";
 import { withRepair } from "./repair/index.ts";
-import { byCollection, cornersRouter, plugsRouter, straightRouter, trunksRouter, type CornersOptions } from "./routers/index.ts";
-import { routerSession } from "./session.ts";
+import { byCollection, cornersRouter, plugsRouter, sharedRouter, straightRouter, trunksRouter, type CornersOptions } from "./routers/index.ts";
+import { edgesToReroute, routerSession } from "./session.ts";
 import { STAMP_END, STAMPS } from "./stamps.ts";
 import { plugStrategies } from "./strategies/builtins.ts";
 import { defineStrategy } from "./strategies/model.ts";
@@ -369,6 +370,141 @@ describe("routerSession with a router that has no session", () => {
     for (const router of [turned, withRepair(corners), withStableOrder(corners), withStableOrder(withRepair(corners))]) {
       expect(sameAsPlain(router, graph, sets, router.name)).toBeGreaterThan(100);
     }
+  });
+});
+
+/** This function gives the nodes with some nodes at a different place, one node fewer and one new node. */
+function changed(graph: Graph, random: () => number): Node[] {
+  const at = (): number => Math.floor(random() * graph.nodes.length);
+  const move = new Set([at(), at(), at()]);
+  const lost = at();
+  const nodes = graph.nodes.flatMap((node, i): Node[] => (i === lost ? [] : move.has(i) ? [{ ...node, box: { ...node.box, x: node.box.x + 30, y: node.box.y - 45 } }] : [node]));
+  return [...nodes, { id: "new", box: { x: 200 + 100 * random(), y: 200 + 100 * random(), w: 80, h: 40 } }];
+}
+
+describe("update of a session", () => {
+  it("gives the result of a new session on the new nodes, after each of some updates (property, 4 routers × 5 kinds)", () => {
+    const routers: readonly Router[] = [cornersRouter({ name: "corners" }), cornersRouter({ name: "corners-side", plugs: "side", plugGap: 6 }), straightRouter, trunksRouter({ name: "trunks", rule: byCollection })];
+    let different = 0;
+    for (const router of routers) {
+      KINDS.forEach((kind, i) => {
+        const graph = makeFixture({ name: "t", kind, nodes: 40, edgesPerNode: 2, seed: i + 1, fixedPorts: 0.3 });
+        const random = mulberry32(50 + i);
+        const session = routerSession(router, graph);
+        const first = JSON.stringify(session.route(graph.edges));
+        let now: Graph = graph;
+        for (let step = 0; step < 3; step++) {
+          now = { ...now, nodes: changed({ ...now, nodes: now.nodes.filter((node) => node.id !== "new") }, random) };
+          const ids = new Set(now.nodes.map((node) => node.id));
+          const edges = now.edges.filter((edge) => ids.has(edge.source.node) && ids.has(edge.target.node));
+          session.update(now.nodes);
+          const got = JSON.stringify(session.route(edges));
+          expect(got, `${router.name} ${kind} ${step}`).toBe(JSON.stringify(router.route({ ...now, edges })));
+          if (got !== first) different++;
+        }
+        session.update(graph.nodes);
+        expect(JSON.stringify(session.route(graph.edges)), `${router.name} ${kind}: back`).toBe(first);
+      });
+    }
+    expect(different).toBe(60);
+  });
+
+  it("keeps the nodes of before when the new nodes are bad, and it is an error after dispose", () => {
+    const graph = makeFixture({ name: "t", kind: "uniform", nodes: 20, edgesPerNode: 2, seed: 1 });
+    const router = cornersRouter({ name: "corners" });
+    const session = routerSession(router, graph);
+    expect(() => {
+      session.update([...graph.nodes, { id: "in", parent: "no-such-node", box: { x: 0, y: 0, w: 1, h: 1 } }]);
+    }).toThrow("no-such-node");
+    expect(session.route(graph.edges)).toStrictEqual(router.route(graph));
+    for (const each of [session, routerSession(straightRouter, graph)]) {
+      each.dispose();
+      expect(() => {
+        each.update(graph.nodes);
+      }).toThrow("The session is disposed");
+    }
+  });
+
+  it("keeps the corner graph when no node is different", () => {
+    const seen: WayFinder[] = [];
+    const look = defineStrategy<"plugs", object>({
+      step: "plugs",
+      name: "look",
+      describe: "This rule records the ways of the router.",
+      defaults: {},
+      run: (input) => {
+        seen.push(input.ways as WayFinder);
+        return [];
+      },
+    });
+    const graph = makeFixture({ name: "t", kind: "uniform", nodes: 20, edgesPerNode: 2, seed: 1 });
+    const session = routerSession(cornersRouter({ name: "corners", plug: look }), graph);
+    session.route(graph.edges);
+    session.update(graph.nodes.map((node) => ({ ...node })));
+    session.route(graph.edges);
+    session.update(graph.nodes.slice(1));
+    session.route([]);
+    expect(seen[1]).toBe(seen[0]);
+    expect(seen[2]).not.toBe(seen[0]);
+  });
+});
+
+describe("edgesToReroute", () => {
+  const box = (id: string, x: number, y: number): Node => ({ id, box: { x, y, w: 40, h: 40 } });
+  const edge = (id: string, source: string, target: string, collection?: string): Edge => ({ id, source: { node: source }, target: { node: target }, ...(collection === undefined ? {} : { data: { collection } }) });
+  // Three rows: the edge of each row goes from the left box to the right box.
+  const nodes = [0, 1, 2].flatMap((row) => [box(`l${row}`, 0, row * 200), box(`r${row}`, 600, row * 200)]);
+  const edges = [edge("e0", "l0", "r0", "one"), edge("e1", "l1", "r1"), edge("e2", "l2", "r2", "one")];
+  const routes = straightRouter.route({ nodes, edges }).routes;
+  const ids = (after: readonly Node[], more: { key?: typeof byCollection; margin?: number } = {}, before: readonly Node[] = nodes): string[] => edgesToReroute({ before, after, edges, routes, ...more }).map((e) => e.id);
+
+  it("gives no edge when no node is different", () => {
+    expect(ids(nodes)).toEqual([]);
+    expect(ids(nodes.map((node) => ({ ...node })))).toEqual([]);
+  });
+
+  it("gives the edges of a node that moved, and the edges near its old and its new place", () => {
+    expect(ids(nodes.map((node) => (node.id === "r1" ? box("r1", 600, 260) : node)))).toEqual(["e1"]);
+    // The free box goes from the way of one edge to the way of the next edge.
+    const free = [...nodes, box("free", 300, 0)];
+    expect(ids([...nodes, box("free", 300, 200)], {}, free)).toEqual(["e0", "e1"]);
+    // A new box and a box that goes away change the edges near them.
+    expect(ids(free)).toEqual(["e0"]);
+    expect(ids(nodes, {}, free)).toEqual(["e0"]);
+  });
+
+  it("reads the margin around a box", () => {
+    // The box is 15 above the way at y = 20.
+    const near = [...nodes, box("free", 300, -35)];
+    expect(ids(near)).toEqual([]);
+    expect(ids(near, { margin: 15 })).toEqual(["e0"]);
+    // The margin of the node itself is a part of its box.
+    expect(ids([...nodes, { ...box("free", 300, -35), margin: 10 }])).toEqual(["e0"]);
+  });
+
+  it("gives each edge of a key, and an edge with no route", () => {
+    expect(ids([...nodes, box("free", 300, 0)], { key: byCollection })).toEqual(["e0", "e2"]);
+    expect(edgesToReroute({ before: nodes, after: nodes, edges, routes: routes.slice(1) }).map((e) => e.id)).toEqual(["e0"]);
+  });
+
+  it.each([sharedRouter({ name: "shared", rule: byCollection }), cornersRouter({ name: "corners" })])("leaves no route that goes through a new box, for the router $name (property)", (router) => {
+    let crossed = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const graph = makeFixture({ name: "t", kind: "collections", nodes: 50, edgesPerNode: 1, seed });
+      const before = router.route(graph).routes;
+      const base = graph.nodes[Math.floor(mulberry32(seed)() * graph.nodes.length)]!.box;
+      const box = { x: base.x + base.w + 14, y: base.y, w: 60, h: 60 };
+      const hits = (points: Result["routes"][number]["points"]): boolean => points.some((p, i) => i > 0 && segmentHitsBox(points[i - 1]!, p, box));
+      const again = new Set(edgesToReroute({ before: graph.nodes, after: [...graph.nodes, { id: "new", box }], edges: graph.edges, routes: before, key: byCollection }).map((e) => e.id));
+      for (const route of before) if (hits(route.points)) crossed++;
+      expect(before.filter((route) => !again.has(route.edge) && hits(route.points)), `seed ${seed}`).toEqual([]);
+      // A trunk stays whole: each edge of a key routes again, or no edge of it does.
+      for (const e of graph.edges) {
+        const mates = graph.edges.filter((other) => byCollection(other) === byCollection(e));
+        expect(new Set(mates.map((mate) => again.has(mate.id))).size, `seed ${seed} ${e.id}`).toBe(1);
+      }
+    }
+    expect(crossed).toBeGreaterThan(5);
   });
 });
 

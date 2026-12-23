@@ -290,7 +290,7 @@ A gate check holds a gain only when it can fail on that gain. Each check below s
 | `Scale OK` | A missing input, or a job that stops. The parity: a router of the head gives another record than the base, or the two runs of the base differ. | The time. The tables only report it. A route over the time limit writes a warning "No read". | `scale`: a moved route, a missing record and a base that does not repeat, against a copy and a stated change. |
 | `Search objective OK` | A missing set or input, or a job that stops. | The correlation, the variants and the time. The tables only report them. | None at this time. |
 | `Screen OK` | A missing input, or a job that stops. | Each measure. A screen writes records, and `promotion.ts` writes the win test as text. A time test or a verdict with no read of a case writes a warning. | `win`: `promotion.ts --decide` on a pair with a known win, and on 5 pairs with a known loss. It holds the win test, not the check. |
-| `Xplat OK` | A route, an exact result or a repeat that differs between the cells. A cell that does not hold the stated rows. A failed download of the inputs. A missing cell, or a job that stops. | The time and the quality. The tables only report them. | `xplat`: a route, an exact result and a repeat that differ, one short cell and 4 short cells, against a copy with no fault. |
+| `Xplat OK` | A route, an exact result or a repeat that differs between the cells. A cell that does not hold the stated rows. A missing cell, or a job that stops. | The time and the quality. The tables only report them. | `xplat`: a route, an exact result and a repeat that differ, one short cell and 4 short cells, against a copy with no fault. |
 | `Security OK` | The dependency review, the scan of the packages and the scan of the code. | Each measure of a route. It reads no measure. | Not applicable. |
 
 Two rulesets make all 8 checks of this table necessary on `main`, so one ruleset alone does not hold the list. Read the list with `gh api repos/metrograph-labs/highways/rules/branches/main`.
@@ -338,7 +338,7 @@ A red on a pull request that moves a pin of node: hold the pin, or remove the Ma
 
 A move in the field `ulps` only, with equal routes, goes to the owner of this repository.
 
-Only the workflow `Gates` writes the check `Xplat OK`, and it calls `Xplat` with no input. So a dispatch with another `all`, `run` or `fault` cannot write that check. A run with `all` false claims only its 10 rows. A test holds both rules.
+Only the workflow `Gates` writes the check `Xplat OK`, and it calls `Xplat` with no input. So a dispatch with another `all` or `fault` cannot write that check. A run with `all` false claims only its 10 rows. A test holds both rules.
 
 The flip on the whole workflow has 3 dispatches, each with `all` false:
 

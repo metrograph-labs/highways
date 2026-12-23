@@ -6,13 +6,17 @@ export type SpaceKind = "strategy" | "option" | "input";
 
 /** One dimension of the space. The `id` has the form `strategy:<key>`, `option:<key>.<name>` or `input:<family>.<dimension>`. */
 export interface SpaceDimension {
+  /** The id of the dimension. */
   readonly id: string;
+  /** The kind of the dimension. */
   readonly kind: SpaceKind;
 }
 
 /** The part of an input family that the space reads. */
 export interface SpaceFamily {
+  /** The name of the family. */
   readonly name: string;
+  /** The dimensions of the family. */
   readonly dimensions: readonly { readonly name: string }[];
 }
 
@@ -33,6 +37,7 @@ export interface SpaceFit {
   readonly measure: string;
   /** The id of the measure in the record of the fit, when it is not the key. A ratio measure has the key of its raw measure. */
   readonly source?: string;
+  /** The ids of the dimensions that the model reads. */
   readonly dimensions: readonly string[];
   /** The error of the model on the inputs that the fit did not read. */
   readonly heldOutError: number;
@@ -49,10 +54,15 @@ export interface SpaceFit {
 
 /** The result of `spaceCoverage`. A cell is one measure on one dimension. */
 export interface SpaceCoverage {
+  /** The number of measures of the space. */
   readonly measures: number;
+  /** The number of dimensions of the kind `strategy`. */
   readonly strategies: number;
+  /** The number of dimensions of the kind `option`. */
   readonly options: number;
+  /** The number of dimensions of the kind `input`. */
   readonly inputs: number;
+  /** The number of cells of the space. */
   readonly cells: number;
   /** The number of cells with a fit that counts. */
   readonly fitted: number;

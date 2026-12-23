@@ -1,12 +1,18 @@
 # The sweep of the strategy options (EXPLORER-1). One job runs `packages/core/scripts/sweep.ts` on a step, its strategies and families of `screen-v1`.
 # The script changes one number option at a time, and it writes one record of the format `response-records/1`.
 # The artifact `sweep` keeps the record. Its owner commits it to `docs/research/sweeps/`, and the explorer page of the site shows it.
-# The job is light: one runner, no matrix. A large sweep belongs in its own workflow with slots.
+# With the input `plan`, one dispatch makes each drawn record that `docs/research/sweeps` does not have (SPACE-INPUTS).
+# GitHub keeps one pending run of a concurrency group, so one dispatch for each record loses most of them. The matrix of one run loses none.
+# Each record then has its own artifact `sweep-<record>`. `node scripts/sweep-plan.ts --land <folder> --run <id>` examines the records and copies them.
 name: Sweep
 
 on:
   workflow_dispatch:
     inputs:
+      plan:
+        description: "True: one job for each drawn record that docs/research/sweeps does not have. The inputs step, strategies, families and draw then have no effect."
+        type: boolean
+        default: false
       step:
         description: "The step of the strategies: group, plugs, router, highway, levels, curve, room or whole. A room strategy runs in the strategy pipeline of whole."
         default: "router"
@@ -35,18 +41,63 @@ defaults:
     shell: bash
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+      - name: Plan the jobs
+        id: plan
+        working-directory: packages/core
+        env:
+          PLAN: ${{ inputs.plan }}
+          STEP: ${{ inputs.step }}
+          STRATEGIES: ${{ inputs.strategies }}
+          FAMILIES: ${{ inputs.families }}
+          DRAW: ${{ inputs.draw }}
+        run: |
+          if [ "$PLAN" = true ]; then
+            node scripts/sweep-plan.ts >> "$GITHUB_OUTPUT"
+          else
+            cell=$(jq -nc '[{ record: "sweep.json", step: env.STEP, strategies: env.STRATEGIES, families: env.FAMILIES, draw: env.DRAW }]')
+            echo "matrix=$cell" >> "$GITHUB_OUTPUT"
+          fi
+
   sweep:
+    needs: plan
+    # A plan with no record left gives no job, because GitHub refuses an empty matrix.
+    if: ${{ needs.plan.outputs.matrix != '[]' }}
+    strategy:
+      # A record that fails does not stop the other records.
+      fail-fast: false
+      # A heavy matrix runs 3 cells at most (RUNNER-SLOTS).
+      max-parallel: 3
+      matrix:
+        cell: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ubuntu-latest
     # The sweep of 3 routers on 2 families took 46 s on a shared local machine. The limit keeps a large margin for the install and more families.
     # A large draw or a long list of strategies sets a higher limit with the input minutes.
-    timeout-minutes: ${{ fromJSON(inputs.minutes || '20') }}
+    timeout-minutes: ${{ inputs.plan && 340 || fromJSON(inputs.minutes || '20') }}
     permissions:
       contents: read
     env:
-      STEP: ${{ inputs.step }}
-      STRATEGIES: ${{ inputs.strategies }}
-      FAMILIES: ${{ inputs.families }}
-      DRAW: ${{ inputs.draw }}
+      RECORD: ${{ matrix.cell.record }}
+      STEP: ${{ matrix.cell.step }}
+      STRATEGIES: ${{ matrix.cell.strategies }}
+      FAMILIES: ${{ matrix.cell.families }}
+      DRAW: ${{ matrix.cell.draw }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,7 +113,7 @@ jobs:
         run: |
           set -o pipefail
           SECONDS=0
-          args=(--step "$STEP" --strategy "$STRATEGIES" --out "$GITHUB_WORKSPACE/out/sweep.json")
+          args=(--step "$STEP" --strategy "$STRATEGIES" --out "$GITHUB_WORKSPACE/out/$RECORD")
           if [ -n "$FAMILIES" ]; then args+=(--families "$FAMILIES"); fi
           if [ -n "$DRAW" ]; then args+=(--draw "$DRAW"); fi
           # The log streams each progress line, so a run that ends at its limit still shows the time of each setting.
@@ -72,6 +123,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: sweep
-          path: out/sweep.json
+          name: ${{ inputs.plan && format('sweep-{0}', matrix.cell.record) || 'sweep' }}
+          path: out/${{ matrix.cell.record }}
           if-no-files-found: error

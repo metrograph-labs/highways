@@ -14,11 +14,15 @@ export type FixtureKind = "uniform" | "clustered" | "grid" | "hubs" | "collectio
 
 /** The parameters of a generated graph. */
 export interface FixtureSpec {
+  /** The name of the fixture. */
   readonly name: string;
+  /** The kind of the graph that the fixture makes. */
   readonly kind: FixtureKind;
+  /** The number of nodes. */
   readonly nodes: number;
   /** The number of edges is about `nodes × edgesPerNode`. */
   readonly edgesPerNode: number;
+  /** The seed of the generator. */
   readonly seed: number;
   /** This share of the edges, from 0 to 1, joins a node near the source. */
   readonly locality?: number;

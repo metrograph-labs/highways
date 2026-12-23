@@ -1,12 +1,13 @@
+import { mulberry32 as seeded } from "@mark1russell7/rigor-generators";
 import { expect, it } from "vitest";
 import { checkProperties } from "../bench/properties.ts";
 import { inputGraph } from "../bench/screen/forms.ts";
 import { screenInputs } from "../bench/screen/set.ts";
 import { CASES } from "../cases.ts";
-import type { Box } from "../geom.ts";
+import type { Box, Point } from "../geom.ts";
 import type { Graph } from "../model.ts";
-import { STRATEGIES } from "../strategies/builtins.ts";
 import { getStrategy } from "../strategies/model.ts";
+import { KEYED_STRATEGIES } from "../strategies/opt-in.ts";
 import { checkPlan, type HighwayInput, type HighwayPlan } from "./model.ts";
 import { highwayRouterStrategy } from "./router.ts";
 
@@ -62,13 +63,25 @@ export const rows: Graph = {
   ],
 };
 
+/** One node on the left with edges to four nodes on the right. */
+export const fan: Graph = {
+  nodes: [{ id: "s", box: box(0, 150) }, ...[0, 1, 2, 3].map((i) => ({ id: `t${i}`, box: box(500, 100 * i) }))],
+  edges: [0, 1, 2, 3].map((i) => ({ id: `e${i}`, source: { node: "s" }, target: { node: `t${i}` } })),
+};
+
+/** This function gives seeded sets of targets around the point (0, 0), for the tests of the trees of a fan. */
+export function targetSets(count: number, seed = 1): Point[][] {
+  const random = seeded(seed);
+  return Array.from({ length: count }, () => Array.from({ length: 2 + Math.floor(random() * 9) }, () => ({ x: 1000 * (random() - 0.3), y: 1000 * (random() - 0.5) })));
+}
+
 /**
- * This function adds the common tests of a highway strategy. The strategy is in the registry, and it gives a correct plan the same each time.
+ * This function adds the common tests of a highway strategy. The strategy has a key, and it gives a correct plan the same each time.
  * Its routes break no hard rule after `follow`.
  */
 export function commonTests<O extends object>(name: string, defaults: O, plan: (input: HighwayInput, o: O) => HighwayPlan, graphs: readonly Graph[]): void {
-  it("is in the registry, and gives a correct plan, the same each time", () => {
-    const strategy = getStrategy(STRATEGIES, "highway", name);
+  it("has a key, and gives a correct plan, the same each time", () => {
+    const strategy = getStrategy(KEYED_STRATEGIES, "highway", name);
     for (const graph of [...graphs, hub, clustered]) {
       const made = strategy.run({ graph }, { ...defaults });
       expect(checkPlan(graph, made)).toEqual([]);
@@ -77,7 +90,7 @@ export function commonTests<O extends object>(name: string, defaults: O, plan: (
   });
 
   it("gives routes with no break of a hard rule after follow", () => {
-    const router = highwayRouterStrategy(getStrategy(STRATEGIES, "highway", name));
+    const router = highwayRouterStrategy(getStrategy(KEYED_STRATEGIES, "highway", name));
     expect(checkProperties(hub, router.run(hub), 1_000_000)).toEqual([]);
     expect(checkProperties(clustered, router.run(clustered), 1_000_000)).toEqual([]);
   });

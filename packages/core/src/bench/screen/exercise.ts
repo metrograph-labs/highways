@@ -161,6 +161,7 @@ export function activationBase(name: string, known: ReadonlySet<string>): string
 
 /** The activation of one strategy over the decision inputs of a screen. */
 export interface ActivationRow {
+  /** The name of the strategy. */
   readonly strategy: string;
   /** The base of the fallback test, or `undefined` when the strategy has none. */
   readonly base?: string;
@@ -172,6 +173,7 @@ export interface ActivationRow {
   readonly differs: readonly string[];
   /** The sum of each move count over the decision inputs. */
   readonly moves: Readonly<Record<string, number>>;
+  /** The verdict: `exercised` when the inputs make the strategy act. */
   readonly verdict: "exercised" | "not-exercised";
   /** The id of the output group of the strategy on the decision inputs. */
   readonly group: string;
@@ -179,7 +181,9 @@ export interface ActivationRow {
 
 /** The groups of the strategies with equal output on each input of one cell (a family of boards). They are diagnostics only. */
 export interface CellGroups {
+  /** The name of the cell. */
   readonly cell: string;
+  /** The groups of the strategies with equal output in the cell. */
   readonly groups: readonly OutputGroup[];
 }
 
@@ -187,6 +191,7 @@ export interface CellGroups {
 export interface ActivationReport {
   /** The decision inputs, in sorted order. */
   readonly inputs: readonly string[];
+  /** The activation of each strategy. */
   readonly rows: readonly ActivationRow[];
   /** The output groups with more than one strategy: equal output hashes on each decision input. */
   readonly groups: readonly OutputGroup[];

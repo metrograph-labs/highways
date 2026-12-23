@@ -2,6 +2,7 @@
 // This module has no access to the file system and to the network, so the page and the tests use the same rules.
 import { STEP_DEFAULTS, type Step } from "@mark1russell7/highways";
 import { median } from "@mark1russell7/rigor-statistics";
+import type { TuneView } from "./objective.ts";
 import type { Snapshot, VerdictLabel } from "./results-data.ts";
 
 /** This pattern finds the id of an idea record in a text, for example `HWY-031`. */
@@ -144,6 +145,8 @@ export interface StrategiesData {
   readonly ideas: Readonly<Record<string, CardIdea>>;
   /** The run and the date of the benchmark snapshot. */
   readonly bench: { readonly run?: number; readonly date?: string };
+  /** The best settings of each strategy, for the rank under an objective. */
+  readonly tune: TuneView;
 }
 
 /** The inputs of `strategiesData`. */
@@ -155,6 +158,7 @@ export interface StrategiesInput {
   readonly snapshots: readonly Snapshot[];
   readonly bench: readonly { readonly router: string; readonly fixture: string; readonly ms?: number }[];
   readonly benchMeta: { readonly run?: number; readonly date?: string };
+  readonly tune: TuneView;
 }
 
 /** This function gives the short text of a guarantee: `optimal`, `at most 2 times the optimum`, `a bound` or `none`. A record with no field gives `not read`. */
@@ -309,7 +313,7 @@ export function strategiesData(input: StrategiesInput): StrategiesData {
       verdict: result?.verdict ?? "",
     };
   }
-  return { steps: input.steps, cards, ideas, bench: input.benchMeta };
+  return { steps: input.steps, cards, ideas, bench: input.benchMeta, tune: input.tune };
 }
 
 /** This function counts the cards of each status, in the sequence of `STATUSES`. */

@@ -100,14 +100,6 @@ export function placeKnown(run: readonly Point[], routes: readonly Route[], plac
 /** This function gives true when `p` is the point `q` of a run. */
 const holds = (p: Point | undefined, q: Point): boolean => p === q || (p !== undefined && dist(p, q) <= SAME);
 
-/** The place where two routes part past one end of their common stretch, and the side of the first route there. */
-interface Parting {
-  /** The last common point. */
-  readonly at: Point;
-  /** This value is below 0 when the first route goes to the left of the second route. It is above 0 when it goes to the right. */
-  readonly side: number;
-}
-
 /** The angle, from -π to π, of the turn at `base` from the direction `from` → `base` to the point `to`. */
 function turn(from: Point, base: Point, to: Point): number {
   const dx = base.x - from.x;
@@ -121,45 +113,61 @@ function turn(from: Point, base: Point, to: Point): number {
 // so the check `a !== b` skips the distance and keeps each result (ROUTE-SCALE).
 
 /**
- * This function gives the place where the routes `P` and `Q` part after the last point of the run, or nothing.
+ * This function gives the count of the points past the run up to the point where the routes `P` and `Q` part after it. The value 0 tells that they do not part.
  * The caller knows that the first `same` points past the run are equal, so the walk starts after them. The count of the steps stays the count of the full walk.
+ * The lane order compares millions of pairs on a dense board, so these functions give numbers and make no object (ALLOC-CHURN).
  */
-function partAfter(P: Placed, Q: Placed, same: number): Parting | undefined {
+function partAfter(P: Placed, Q: Placed, same: number): number {
   for (let j = same + 1; ; j++) {
     const a = P.p[P.e + j];
     const b = Q.p[Q.e + j];
     if (a === undefined || b === undefined) {
       WORK.lane += j;
-      return undefined;
+      return 0;
     }
     if (a !== b && dist(a, b) > SAME) {
       WORK.lane += j;
-      const from = P.p[P.e + j - 2]!;
-      const at = P.p[P.e + j - 1]!;
-      const side = turn(from, at, a) - turn(from, at, b);
-      return side === 0 ? undefined : { at, side };
+      return j;
     }
   }
 }
 
-/** This function gives the place where the routes `P` and `Q` part before the first point of the run, or nothing. `same` is as in `partAfter`. */
-function partBefore(P: Placed, Q: Placed, same: number): Parting | undefined {
+/** This function gives the count of the points before the run up to the point where the routes `P` and `Q` part. The value 0 and `same` are as in `partAfter`. */
+function partBefore(P: Placed, Q: Placed, same: number): number {
   for (let j = same + 1; ; j++) {
     const a = P.p[P.s - j];
     const b = Q.p[Q.s - j];
     if (a === undefined || b === undefined) {
       WORK.lane += j;
-      return undefined;
+      return 0;
     }
     if (a !== b && dist(a, b) > SAME) {
       WORK.lane += j;
-      const from = P.p[P.s - j + 2]!;
-      const at = P.p[P.s - j + 1]!;
-      // Seen backward, the left side is the right side. Thus the order turns around.
-      const side = turn(from, at, b) - turn(from, at, a);
-      return side === 0 ? undefined : { at, side };
+      return j;
     }
   }
+}
+
+/**
+ * This function gives the side of `P` where the routes part after the run, from the count `j` of `partAfter`.
+ * It is below 0 when `P` goes to the left of `Q`, and above 0 when it goes to the right. The value 0 tells that the routes have no side there.
+ */
+function sideAfter(P: Placed, Q: Placed, j: number): number {
+  if (j === 0) return 0;
+  const from = P.p[P.e + j - 2]!;
+  const at = P.p[P.e + j - 1]!;
+  const side = turn(from, at, P.p[P.e + j]!) - turn(from, at, Q.p[Q.e + j]!);
+  return side === 0 ? 0 : side;
+}
+
+/** This function gives the side of `P` where the routes part before the run, from the count `j` of `partBefore`. The values are as in `sideAfter`. */
+function sideBefore(P: Placed, Q: Placed, j: number): number {
+  if (j === 0) return 0;
+  const from = P.p[P.s - j + 2]!;
+  const at = P.p[P.s - j + 1]!;
+  // Seen backward, the left side is the right side. Thus the order turns around.
+  const side = turn(from, at, Q.p[Q.s - j]!) - turn(from, at, P.p[P.s - j]!);
+  return side === 0 ? 0 : side;
 }
 
 /** This function compares two placed routes by their edge ids. */
@@ -172,7 +180,7 @@ const firstPoint = (a: Point, b: Point): boolean => a.x < b.x - SAME || (Math.ab
  * This function is the relation of the order `run`. The side after the run tells the order first, then the side before the run, then the edges.
  * A value below 0 puts `P` before `Q`. The relation is not transitive: three lanes can make a cycle.
  */
-export const byRun = (P: Placed, Q: Placed): number => partAfter(P, Q, 0)?.side ?? partBefore(P, Q, 0)?.side ?? byEdge(P, Q);
+export const byRun = (P: Placed, Q: Placed): number => sideAfter(P, Q, partAfter(P, Q, 0)) || sideBefore(P, Q, partBefore(P, Q, 0)) || byEdge(P, Q);
 
 /**
  * This function is the relation of the order `bundle`. When the two ends disagree, the end with the smaller x, then the smaller y, tells the side.
@@ -180,10 +188,13 @@ export const byRun = (P: Placed, Q: Placed): number => partAfter(P, Q, 0)?.side 
  */
 export const byBundle = (P: Placed, Q: Placed): number => bundleSide(P, Q, partAfter(P, Q, 0), partBefore(P, Q, 0));
 
-/** This function gives the value of `byBundle` from the two places where the routes part. */
-function bundleSide(P: Placed, Q: Placed, after: Parting | undefined, before: Parting | undefined): number {
-  if (after && before && Math.sign(after.side) !== Math.sign(before.side)) return firstPoint(after.at, before.at) ? after.side : before.side;
-  return after?.side ?? before?.side ?? byEdge(P, Q);
+/** This function gives the value of `byBundle` from the counts of `partAfter` and `partBefore`. */
+function bundleSide(P: Placed, Q: Placed, after: number, before: number): number {
+  const last = sideAfter(P, Q, after);
+  const first = sideBefore(P, Q, before);
+  // The last common point at each end of the common stretch tells which end decides.
+  if (last !== 0 && first !== 0 && Math.sign(last) !== Math.sign(first)) return firstPoint(P.p[P.e + after - 1]!, P.p[P.s - before + 1]!) ? last : first;
+  return last || first || byEdge(P, Q);
 }
 
 /**
@@ -219,9 +230,9 @@ export function laneRelation(lanes: readonly PlacedRoute[], order: "run" | "bund
   });
   const commonAfter = commonOf(after, tails);
   const commonBefore = commonOf(before, tails);
-  const partA = (i: number, j: number): Parting | undefined => partAfter(lanes[i]!, lanes[j]!, commonAfter(i, j));
-  const partB = (i: number, j: number): Parting | undefined => partBefore(lanes[i]!, lanes[j]!, commonBefore(i, j));
-  if (order === "run") return (i, j) => partA(i, j)?.side ?? partB(i, j)?.side ?? byEdge(lanes[i]!, lanes[j]!);
+  const partA = (i: number, j: number): number => partAfter(lanes[i]!, lanes[j]!, commonAfter(i, j));
+  const partB = (i: number, j: number): number => partBefore(lanes[i]!, lanes[j]!, commonBefore(i, j));
+  if (order === "run") return (i, j) => sideAfter(lanes[i]!, lanes[j]!, partA(i, j)) || sideBefore(lanes[i]!, lanes[j]!, partB(i, j)) || byEdge(lanes[i]!, lanes[j]!);
   return (i, j) => bundleSide(lanes[i]!, lanes[j]!, partA(i, j), partB(i, j));
 }
 
@@ -246,7 +257,7 @@ export function commonWay(P: Placed, Q: Placed): CommonWay {
   while (same(start - 1, Q.s - P.s + start - 1)) start--;
   let end = P.e;
   while (same(end + 1, Q.e - P.e + end + 1)) end++;
-  return { start, end, before: Math.sign(partBefore(P, Q, 0)?.side ?? 0), after: Math.sign(partAfter(P, Q, 0)?.side ?? 0) };
+  return { start, end, before: Math.sign(sideBefore(P, Q, partBefore(P, Q, 0))), after: Math.sign(sideAfter(P, Q, partAfter(P, Q, 0))) };
 }
 
 /**

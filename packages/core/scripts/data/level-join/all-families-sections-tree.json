@@ -1,0 +1,2319 @@
+{
+  "schema": "level-crossings/3",
+  "router": "sections-tree",
+  "seeds": 20,
+  "largeSeeds": 4,
+  "flat": [
+    {
+      "seed": 60599,
+      "size": "default",
+      "links": {
+        "off": 11,
+        "on": 11
+      },
+      "changed": 3,
+      "crossings": {
+        "off": 0,
+        "on": 0
+      }
+    },
+    {
+      "seed": 39410,
+      "size": "default",
+      "links": {
+        "off": 14,
+        "on": 14
+      },
+      "changed": 8,
+      "crossings": {
+        "off": 0,
+        "on": 0
+      }
+    },
+    {
+      "seed": 10,
+      "size": "default",
+      "links": {
+        "off": 12,
+        "on": 12
+      },
+      "changed": 5,
+      "crossings": {
+        "off": 0,
+        "on": 0
+      }
+    },
+    {
+      "seed": 3086,
+      "size": "largest",
+      "links": {
+        "off": 116,
+        "on": 116
+      },
+      "changed": 22,
+      "crossings": {
+        "off": 0,
+        "on": 0
+      }
+    },
+    {
+      "seed": 7122,
+      "size": "largest",
+      "links": {
+        "off": 113,
+        "on": 113
+      },
+      "changed": 52,
+      "crossings": {
+        "off": 0,
+        "on": 0
+      }
+    }
+  ],
+  "rows": [
+    {
+      "family": "tiny-uniform",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 40,
+      "overlapLevels": 5,
+      "overlapPairs": 5,
+      "links": 150,
+      "leaf": {
+        "links": 300,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "small-clustered",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 80,
+      "overlapLevels": 60,
+      "overlapPairs": 298,
+      "links": 5001,
+      "leaf": {
+        "links": 4000,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "dense-groups",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 88,
+      "overlapLevels": 66,
+      "overlapPairs": 467,
+      "links": 8629,
+      "leaf": {
+        "links": 6000,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "hub-chain",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 0,
+      "overlapPairs": 0,
+      "links": 636,
+      "leaf": {
+        "links": 2386,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "many-groups",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 0,
+      "overlapPairs": 0,
+      "links": 1711,
+      "leaf": {
+        "links": 3789,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "packed-grid",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 0,
+      "levels": 60,
+      "overlapLevels": 0,
+      "overlapPairs": 0,
+      "links": 1732,
+      "leaf": {
+        "links": 2662,
+        "crossedLinks": 1566,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 61,
+          "better": 0,
+          "worse": 61,
+          "added": 61,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 99,
+        "crossedLinks": 99,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 99,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 99,
+        "crossedLinks": 99,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 99,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 160,
+        "crossedLinks": 160,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 160,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "frame-rows",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 40,
+      "overlapPairs": 220,
+      "links": 713,
+      "leaf": {
+        "links": 518,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "pipeline",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 0,
+      "overlapPairs": 0,
+      "links": 531,
+      "leaf": {
+        "links": 1572,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "fan-out",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 73,
+      "overlapLevels": 42,
+      "overlapPairs": 149,
+      "links": 1822,
+      "leaf": {
+        "links": 2078,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "two-hubs",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 10,
+      "levels": 69,
+      "overlapLevels": 40,
+      "overlapPairs": 158,
+      "links": 1568,
+      "leaf": {
+        "links": 2420,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 10,
+        "crossedLinks": 10,
+        "endsOverlapLinks": 10,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 10,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 10,
+        "crossedLinks": 10,
+        "endsOverlapLinks": 10,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 10,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 10,
+        "crossedLinks": 10,
+        "endsOverlapLinks": 10,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 10,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "uneven-sizes",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 79,
+      "overlapLevels": 54,
+      "overlapPairs": 240,
+      "links": 4311,
+      "leaf": {
+        "links": 2645,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "thin-bars",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 62,
+      "overlapLevels": 42,
+      "overlapPairs": 267,
+      "links": 1055,
+      "leaf": {
+        "links": 1207,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "sparse-long",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 5,
+      "overlapPairs": 5,
+      "links": 814,
+      "leaf": {
+        "links": 683,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "local-mesh",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 75,
+      "overlapLevels": 43,
+      "overlapPairs": 97,
+      "links": 3811,
+      "leaf": {
+        "links": 3777,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "bipartite",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 0,
+      "overlapPairs": 0,
+      "links": 1305,
+      "leaf": {
+        "links": 1154,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "bottleneck",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 67,
+      "overlapLevels": 33,
+      "overlapPairs": 41,
+      "links": 687,
+      "leaf": {
+        "links": 924,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "parallel-edges",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 0,
+      "overlapPairs": 0,
+      "links": 805,
+      "leaf": {
+        "links": 670,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "maze",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 0,
+      "levels": 60,
+      "overlapLevels": 40,
+      "overlapPairs": 517,
+      "links": 375,
+      "leaf": {
+        "links": 273,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 84,
+          "better": 0,
+          "worse": 82,
+          "added": 158,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 119,
+        "crossedLinks": 68,
+        "endsOverlapLinks": 15,
+        "clearWayLinks": 0,
+        "noWayLinks": 53,
+        "noWayBoardWayLinks": 53,
+        "overlapEnd": 84,
+        "single": 23,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 119,
+        "crossedLinks": 68,
+        "endsOverlapLinks": 15,
+        "clearWayLinks": 0,
+        "noWayLinks": 53,
+        "noWayBoardWayLinks": 53,
+        "overlapEnd": 84,
+        "single": 23,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 277,
+        "crossedLinks": 137,
+        "endsOverlapLinks": 15,
+        "clearWayLinks": 68,
+        "noWayLinks": 54,
+        "noWayBoardWayLinks": 54,
+        "overlapEnd": 138,
+        "single": 88,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "channel",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 40,
+      "overlapLevels": 0,
+      "overlapPairs": 0,
+      "links": 79,
+      "leaf": {
+        "links": 446,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "comb",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 0,
+      "levels": 53,
+      "overlapLevels": 33,
+      "overlapPairs": 248,
+      "links": 303,
+      "leaf": {
+        "links": 271,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 80,
+          "better": 0,
+          "worse": 80,
+          "added": 311,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 214,
+        "crossedLinks": 98,
+        "endsOverlapLinks": 56,
+        "clearWayLinks": 0,
+        "noWayLinks": 42,
+        "noWayBoardWayLinks": 42,
+        "overlapEnd": 98,
+        "single": 117,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 214,
+        "crossedLinks": 98,
+        "endsOverlapLinks": 56,
+        "clearWayLinks": 0,
+        "noWayLinks": 42,
+        "noWayBoardWayLinks": 42,
+        "overlapEnd": 98,
+        "single": 117,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 525,
+        "crossedLinks": 151,
+        "endsOverlapLinks": 56,
+        "clearWayLinks": 53,
+        "noWayLinks": 42,
+        "noWayBoardWayLinks": 42,
+        "overlapEnd": 104,
+        "single": 392,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "spiral",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 2,
+      "levels": 60,
+      "overlapLevels": 40,
+      "overlapPairs": 362,
+      "links": 402,
+      "leaf": {
+        "links": 282,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 65,
+          "better": 0,
+          "worse": 63,
+          "added": 148,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 132,
+        "crossedLinks": 52,
+        "endsOverlapLinks": 2,
+        "clearWayLinks": 0,
+        "noWayLinks": 50,
+        "noWayBoardWayLinks": 50,
+        "overlapEnd": 29,
+        "single": 89,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 132,
+        "crossedLinks": 52,
+        "endsOverlapLinks": 2,
+        "clearWayLinks": 0,
+        "noWayLinks": 50,
+        "noWayBoardWayLinks": 50,
+        "overlapEnd": 29,
+        "single": 89,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 280,
+        "crossedLinks": 95,
+        "endsOverlapLinks": 2,
+        "clearWayLinks": 43,
+        "noWayLinks": 50,
+        "noWayBoardWayLinks": 50,
+        "overlapEnd": 34,
+        "single": 175,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "switchbox",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 28,
+      "overlapPairs": 46,
+      "links": 455,
+      "leaf": {
+        "links": 320,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "escape",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 80,
+      "overlapLevels": 20,
+      "overlapPairs": 160,
+      "links": 1314,
+      "leaf": {
+        "links": 600,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "rings",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 5,
+      "levels": 60,
+      "overlapLevels": 40,
+      "overlapPairs": 452,
+      "links": 401,
+      "leaf": {
+        "links": 282,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 74,
+          "better": 0,
+          "worse": 74,
+          "added": 172,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 46,
+        "crossedLinks": 36,
+        "endsOverlapLinks": 27,
+        "clearWayLinks": 0,
+        "noWayLinks": 9,
+        "noWayBoardWayLinks": 9,
+        "overlapEnd": 39,
+        "single": 7,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 46,
+        "crossedLinks": 36,
+        "endsOverlapLinks": 27,
+        "clearWayLinks": 0,
+        "noWayLinks": 9,
+        "noWayBoardWayLinks": 9,
+        "overlapEnd": 39,
+        "single": 7,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 218,
+        "crossedLinks": 107,
+        "endsOverlapLinks": 27,
+        "clearWayLinks": 71,
+        "noWayLinks": 9,
+        "noWayBoardWayLinks": 9,
+        "overlapEnd": 55,
+        "single": 88,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "walled-level",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 0,
+      "levels": 105,
+      "overlapLevels": 44,
+      "overlapPairs": 545,
+      "links": 944,
+      "leaf": {
+        "links": 264,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 14,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 103,
+          "better": 0,
+          "worse": 100,
+          "added": 227,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 125,
+        "crossedLinks": 87,
+        "endsOverlapLinks": 12,
+        "clearWayLinks": 0,
+        "noWayLinks": 75,
+        "noWayBoardWayLinks": 75,
+        "overlapEnd": 71,
+        "single": 51,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 125,
+        "crossedLinks": 87,
+        "endsOverlapLinks": 12,
+        "clearWayLinks": 0,
+        "noWayLinks": 75,
+        "noWayBoardWayLinks": 75,
+        "overlapEnd": 71,
+        "single": 51,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 352,
+        "crossedLinks": 168,
+        "endsOverlapLinks": 12,
+        "clearWayLinks": 80,
+        "noWayLinks": 76,
+        "noWayBoardWayLinks": 76,
+        "overlapEnd": 120,
+        "single": 193,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "layered",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 47,
+      "overlapLevels": 8,
+      "overlapPairs": 9,
+      "links": 300,
+      "leaf": {
+        "links": 540,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "lattice-x",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 0,
+      "overlapPairs": 0,
+      "links": 646,
+      "leaf": {
+        "links": 615,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "arc-row",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 0,
+      "overlapPairs": 0,
+      "links": 149,
+      "leaf": {
+        "links": 441,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "nested",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 20,
+      "overlapPairs": 320,
+      "links": 477,
+      "leaf": {
+        "links": 406,
+        "crossedLinks": 135,
+        "clearWayLinks": 135
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 36,
+          "better": 0,
+          "worse": 36,
+          "added": 57,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 57,
+        "crossedLinks": 36,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 36,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 11,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "tree",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 50,
+      "overlapLevels": 11,
+      "overlapPairs": 15,
+      "links": 343,
+      "leaf": {
+        "links": 539,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "geometric",
+      "size": "default",
+      "boards": 20,
+      "cleanBoards": 20,
+      "levels": 60,
+      "overlapLevels": 32,
+      "overlapPairs": 58,
+      "links": 555,
+      "leaf": {
+        "links": 989,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        }
+      },
+      "base": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 0,
+        "crossedLinks": 0,
+        "endsOverlapLinks": 0,
+        "clearWayLinks": 0,
+        "noWayLinks": 0,
+        "noWayBoardWayLinks": 0,
+        "overlapEnd": 0,
+        "single": 0,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "maze",
+      "size": "largest",
+      "boards": 4,
+      "cleanBoards": 0,
+      "levels": 18,
+      "overlapLevels": 14,
+      "overlapPairs": 636,
+      "links": 1063,
+      "leaf": {
+        "links": 465,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 302,
+          "better": 3,
+          "worse": 284,
+          "added": 1164,
+          "removed": 3
+        }
+      },
+      "base": {
+        "crossings": 1787,
+        "crossedLinks": 526,
+        "endsOverlapLinks": 56,
+        "clearWayLinks": 0,
+        "noWayLinks": 470,
+        "noWayBoardWayLinks": 470,
+        "overlapEnd": 921,
+        "single": 228,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 1787,
+        "crossedLinks": 526,
+        "endsOverlapLinks": 56,
+        "clearWayLinks": 0,
+        "noWayLinks": 470,
+        "noWayBoardWayLinks": 470,
+        "overlapEnd": 921,
+        "single": 228,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 2948,
+        "crossedLinks": 619,
+        "endsOverlapLinks": 56,
+        "clearWayLinks": 93,
+        "noWayLinks": 470,
+        "noWayBoardWayLinks": 470,
+        "overlapEnd": 1129,
+        "single": 491,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    },
+    {
+      "family": "walled-level",
+      "size": "largest",
+      "boards": 4,
+      "cleanBoards": 0,
+      "levels": 26,
+      "overlapLevels": 16,
+      "overlapPairs": 648,
+      "links": 1957,
+      "leaf": {
+        "links": 457,
+        "crossedLinks": 0,
+        "clearWayLinks": 0
+      },
+      "change": {
+        "join": {
+          "changed": 0,
+          "better": 0,
+          "worse": 0,
+          "added": 0,
+          "removed": 0
+        },
+        "far": {
+          "changed": 428,
+          "better": 2,
+          "worse": 415,
+          "added": 1839,
+          "removed": 2
+        }
+      },
+      "base": {
+        "crossings": 2209,
+        "crossedLinks": 645,
+        "endsOverlapLinks": 48,
+        "clearWayLinks": 0,
+        "noWayLinks": 597,
+        "noWayBoardWayLinks": 597,
+        "overlapEnd": 944,
+        "single": 623,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "join": {
+        "crossings": 2209,
+        "crossedLinks": 645,
+        "endsOverlapLinks": 48,
+        "clearWayLinks": 0,
+        "noWayLinks": 597,
+        "noWayBoardWayLinks": 597,
+        "overlapEnd": 944,
+        "single": 623,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "far": {
+        "crossings": 4046,
+        "crossedLinks": 727,
+        "endsOverlapLinks": 48,
+        "clearWayLinks": 82,
+        "noWayLinks": 597,
+        "noWayBoardWayLinks": 597,
+        "overlapEnd": 1115,
+        "single": 1463,
+        "flatLevelLinks": 0,
+        "flatClearWayLinks": 0
+      },
+      "samples": []
+    }
+  ]
+}

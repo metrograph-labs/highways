@@ -33,7 +33,12 @@ const BLOCK = 2500;
  * This function gives the flow distance of two edges (Zhu and Guo 2014): `max(|s_e - s_f|, |t_e - t_f|) / min(len e, len f)`.
  * Without `directed`, it is the smaller value of the two directions of `f`, and `flip` is `true` when the opposite direction is smaller.
  */
-export function flowDistance(s1: Point, t1: Point, s2: Point, t2: Point, directed: boolean): { d: number; flip: boolean } {
+export function flowDistance(s1: Point, t1: Point, s2: Point, t2: Point, directed: boolean): {
+  /** The flow distance. */
+  d: number;
+  /** This value is `true` when the opposite direction is smaller. */
+  flip: boolean;
+} {
   const len = Math.max(1e-9, Math.min(dist(s1, t1), dist(s2, t2)));
   const direct = Math.max(dist(s1, s2), dist(t1, t2)) / len;
   if (directed) return { d: direct, flip: false };

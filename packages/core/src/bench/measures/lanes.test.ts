@@ -345,7 +345,8 @@ describe("routeBalance (R16)", () => {
     expect(even.pairs).toBe(2);
     expect(even.cv).toBeCloseTo(0);
     expect(even.low).toBe(0);
-    expect(routeBalance([route("a", [0, 0], [100, 0]), route("b", [0, 0], [0, 100])])).toEqual({ cv: 0, low: 0, pairs: 0 });
+    expect(even.gap).toBe(10);
+    expect(routeBalance([route("a", [0, 0], [100, 0]), route("b", [0, 0], [0, 100])])).toEqual({ cv: 0, low: 0, gap: NaN, pairs: 0 });
   });
 
   it("gives a spread for uneven gaps, and counts only the nearest neighbor at each side", () => {
@@ -355,6 +356,7 @@ describe("routeBalance (R16)", () => {
     // The mean gap is 10, and the standard deviation is 6.
     expect(uneven.cv).toBeCloseTo(0.6);
     // The weighted median is 4, so no gap is less than 2.
+    expect(uneven.gap).toBe(4);
     expect(uneven.low).toBe(0);
   });
 

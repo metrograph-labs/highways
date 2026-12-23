@@ -14,10 +14,12 @@ export interface StampRule {
   gridStarts: number;
   /** The number of times that a corner graph or a soft graph started the stamps of its search again. */
   searchStarts: number;
+  /** The number of buckets that all grids filled. A test reads it: the count must not grow with the scale of a board. */
+  gridBuckets: number;
 }
 
 /** The largest value of an entry of an `Int32Array`. */
 export const STAMP_END = 0x7fff_ffff;
 
 /** The rule and its counts. The package does not export them. */
-export const STAMPS: StampRule = { limit: STAMP_END, gridStarts: 0, searchStarts: 0 };
+export const STAMPS: StampRule = { limit: STAMP_END, gridStarts: 0, searchStarts: 0, gridBuckets: 0 };

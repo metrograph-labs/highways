@@ -95,7 +95,9 @@ export interface CompareOptions {
 
 /** One strategy of one step on one graph: its measures and its output. */
 export interface CompareRow {
+  /** The step that the strategy implements. */
   readonly step: CompareStep;
+  /** The name of the strategy. */
   readonly strategy: string;
   /** The violations of the hard rules, as `runSuite` counts them. A strategy with a violation does not enter the front. */
   readonly violations: number;
@@ -122,6 +124,7 @@ export interface CompareRow {
 
 /** The comparison of the strategies of one step on one graph. */
 export interface StepComparison {
+  /** The step that the strategies implement. */
   readonly step: CompareStep;
   /** One row for each strategy of the step, in the order of the registry. */
   readonly rows: readonly CompareRow[];
@@ -287,6 +290,7 @@ export function stepRouters(registry: Registry, step: RoutedStep): Strategy<"rou
 
 /** One strategy of any step on one graph: a row of `compareStep`, or a row of the steps `highway` and `room`. */
 export interface AnyCompareRow extends Omit<CompareRow, "step"> {
+  /** The step that the strategy implements. */
   readonly step: Step;
   /** The boxes of the board that the room strategy opens, in the order of the nodes, for the step `room`. */
   readonly boxes?: readonly Box[];
@@ -296,6 +300,7 @@ export interface AnyCompareRow extends Omit<CompareRow, "step"> {
 
 /** The comparison of the strategies of any step on one graph. */
 export interface AnyStepComparison extends Omit<StepComparison, "step" | "rows"> {
+  /** The step that the strategies implement. */
   readonly step: Step;
   /** One row for each strategy of the step, in the order of the registry. */
   readonly rows: readonly AnyCompareRow[];

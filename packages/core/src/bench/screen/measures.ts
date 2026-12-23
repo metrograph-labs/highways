@@ -12,7 +12,9 @@ export interface MeasureInfo {
   readonly id: string;
   /** The name in a record: lowercase, with a dot after the stage, for example `route.detour.median`. */
   readonly name: string;
+  /** The unit of the value. */
   readonly unit: string;
+  /** The better direction of the value. */
   readonly better: "lower" | "higher";
   /**
    * This value is `true` when the positions of the boxes alone can move the value, with the same router.
@@ -44,9 +46,11 @@ export interface MeasureInfo {
 
 /** One rule of `MIN_EFFECTS`: the units, the minimum effect of a measure with one of these units, and the reason. */
 export interface MinEffectRule {
+  /** The units that the rule applies to. */
   readonly units: readonly string[];
   /** The minimum effect. The value `undefined` gives the threshold `RECORD_EPS`. */
   readonly minEffect: MinEffect | undefined;
+  /** The reason for the minimum effect. */
   readonly reason: string;
 }
 
@@ -88,10 +92,13 @@ const MIN_EFFECT_BY_UNIT: ReadonlyMap<string, MinEffectRule> = new Map(MIN_EFFEC
 export interface RangeRule {
   /** The units of the rule. A rule with `keys` applies to those rows only, and it comes before the rule of their unit. */
   readonly units?: readonly string[];
+  /** The keys of the measures that the rule applies to. */
   readonly keys?: readonly string[];
+  /** The smallest value. */
   readonly min: number;
   /** The largest value. `Infinity` tells that the measure has no upper limit. */
   readonly max: number;
+  /** The reason for the range. */
   readonly reason: string;
 }
 
@@ -199,6 +206,7 @@ const ROWS: readonly Row[] = [
   // BALANCE-STABILITY. R16 is the spread of the gaps between neighbor parallel legs of two edges, also when each gap is wide.
   ["R16.cv", "R16", "route.balance.cv", "no unit", "lower", true, "The spread of the gaps between parallel routes: the standard deviation of the gaps over their mean. A value of 0 is even."],
   ["R16.low", "R16", "route.balance.low", "share", "lower", true, "The share of the parallel overlap with a gap less than half of the median gap."],
+  ["R16.gap", "R16", "route.balance.gap", "units", "higher", true, "The median gap between parallel routes, weighted by their overlap. It has no value when no two routes are parallel. An objective compares it with a target gap, because a wide gap is not always better."],
   // PASS-GRID. R17 tells that a route went straight because the corner graph had no way. The hard rule R9 alone does not tell the reason.
   ["R17.noGraph", "R17", "route.no-graph", "count", "lower", true, "The count of the routes that are one straight line because the corner graph of the board has no way between their plugs. A value of 0 is good."],
   // PLUG-ROW-GAP. R18 reads the `rowHeight` of the ports, so a board without rows has no value.

@@ -72,8 +72,6 @@ jobs:
     if: contains(needs.changes.outputs.gates, 'xplat')
     permissions:
       contents: read
-      # The job inputs downloads an artifact of another repository.
-      actions: read
     uses: ./.github/workflows/xplat.yml
 
   screen:

@@ -1,6 +1,7 @@
 // The data of the atlas of solved regions (SOLVED-ATLAS). The build and the script `atlas-week.ts` give the committed files to these functions.
 // This module has no access to the file system and to the network, so the page, the script and the tests use the same rules.
 import type { WeekGap, WeekSource } from "./atlas-weeks.ts";
+import type { TuneView } from "./objective.ts";
 import { parseSnapshot, readCore, type Snapshot } from "./results-data.ts";
 
 /** The format of a weekly record of the leaders. */
@@ -199,6 +200,8 @@ export interface AtlasPage {
   readonly sources: readonly WeekSource[];
   /** Each week that the build did not derive, with the reason. */
   readonly skipped: readonly WeekGap[];
+  /** The best settings of each strategy, for the rank under an objective. */
+  readonly tune: TuneView;
 }
 
 /** This function gives the count of days from `from` to `to`. */

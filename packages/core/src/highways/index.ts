@@ -134,4 +134,10 @@ export { CONCAVE_DEFAULTS, CONCAVE_KEYS, CONCAVE_MAX_CAP, concaveCost, concaveMa
 export { CURRENT_DEFAULTS, CURRENT_MAX_CELLS, cellOf, currentOf, currentPlan, directionClass, nearestFree, partsOf, solveSheet, type CurrentOptions, type Sheet } from "./currents/index.ts";
 export { CURRENT_CORRIDOR_DEFAULTS, corridorLinks, currentCorridorPlan, linkCurrents, type CurrentCorridorOptions } from "./current-corridors/index.ts";
 export { axisGraph, axisPoints, burn, clearanceAt, GRASSFIRE_DEFAULTS, grassfirePlan, type Fire, type GrassfireOptions } from "./grassfire/index.ts";
+export type { FanOptions } from "./fan-plan.ts";
+export { branchCost, type FanTree } from "./fan-tree.ts";
+export { BRANCHED_DEFAULTS, branchedPlan, branchedTree, type BranchedOptions } from "./branched/index.ts";
+export { VASCULAR_DEFAULTS, VASCULAR_ORDERS, vascularPlan, vascularTree, type VascularOptions, type VascularOrder } from "./vascular/index.ts";
+export { COLONY_DEFAULTS, colonyPlan, colonyTree, type ColonyOptions } from "./colonies/index.ts";
+export { DRAINAGE_DEFAULTS, drainageEnergy, drainageNetwork, drainagePlan, drainageTree, type Drainage, type DrainageOptions } from "./drainage/index.ts";
 export { fairMerge, SAVINGS_DEFAULTS, SAVINGS_SHARES, savingsBundles, savingsPlan, type SavingsOptions, type SavingsRider, type SavingsShare } from "./savings/index.ts";

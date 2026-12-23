@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { aaId, armOrder, childResult, cpuFacts, envOf, measureIsolated, speedProbe, quantileOf, runChild, type Arm, type ChildResult } from "./paired.ts";
+import { firstOf } from "./home-verdict.ts";
 
 const env = { cpu: "Test CPU", cores: 2, os: "test", arch: "x64", node: "v0" };
 
@@ -151,6 +152,23 @@ describe("measureIsolated in mode fresh", () => {
     // Each round is 4 starts. The A/A arm starts the command of the base, so this test reads the pair B and C.
     const rounds = Array.from({ length: 10 }, (_, k) => log.slice(k * 4, k * 4 + 4).map((l) => l.split(":")[0]!));
     expect(rounds.filter((round) => round.indexOf("B") < round.indexOf("C"))).toHaveLength(5);
+  });
+
+  it("writes the job and the round offset, and turns the order over the global rounds", async () => {
+    const run = async (roundOffset?: number) => {
+      const log: string[] = [];
+      const arms = ["A", "B"].map((id) => ({ id, command: [id] }));
+      const report = await measureIsolated({ arms, inputs: [{ id: "x" }], repeats: 2, mode: "fresh", ...(roundOffset === undefined ? {} : { roundOffset, job: "2" }), startChild: fakeStart({ A: 1, B: 1 }, log), env });
+      return { report, log: log.map((l) => l.split(":")[0]) };
+    };
+    const [first, second] = [await run(), await run(2)];
+    expect([first.report.job, first.report.roundOffset, first.report.order]).toEqual([undefined, undefined, "mirrored"]);
+    expect([second.report.job, second.report.roundOffset, second.report.order]).toEqual(["2", 2, "mirrored"]);
+    // The local round 0 is the global round 0 in the first run, and the global round 2 in the second run.
+    expect([0, 1].map((k) => firstOf(first.report, k, "A", "B"))).toEqual(["a", "b"]);
+    expect([0, 1].map((k) => firstOf(second.report, k, "A", "B"))).toEqual(["b", "a"]);
+    expect(first.log.slice(0, 3)).not.toEqual(second.log.slice(0, 3));
+    await expect(run(-1)).rejects.toThrow("round offset");
   });
 
   it("passes the warm-up count to the child, and adds the A/A arm with the command of the base", async () => {

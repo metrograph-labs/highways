@@ -3,7 +3,7 @@ import { TOLERANCE } from "./bench/properties.ts";
 import { boxInDisc, discCorners, discOf, segmentHitsDisc, type Disc } from "./discs.ts";
 import { freeRegions } from "./free-regions.ts";
 import { dist, inBox, inflate, segmentBoxDistance, segmentHitsRect, type Box, type Point } from "./geom.ts";
-import { Grid } from "./grid.ts";
+import { Grid, nodeGrid } from "./grid.ts";
 import type { Node } from "./model.ts";
 import { boxInOutline, outlineCorners, outlineHolds, outlineOf, pointInOutline, segmentHitsOutline, segmentThroughOutline, type Outline } from "./outlines.ts";
 import { Shadows } from "./shadows.ts";
@@ -27,10 +27,9 @@ export class Obstacles {
   // The outlines of the nodes with a polygon, an ellipse or a part of the box as their shape, with the same rule.
   readonly #outlines: ReadonlyMap<Node, Outline> | undefined;
 
-  /** This constructor indexes the boxes of the nodes. */
+  /** This constructor indexes the boxes of the nodes. The value `cell` is the least side of a bucket, and large boxes get larger buckets (`gridCell`). */
   constructor(nodes: readonly Node[], cell: number, options: ObstacleOptions = {}) {
-    this.#grid = new Grid<Node>(cell);
-    for (const n of nodes) this.#grid.add(n, n.box);
+    this.#grid = nodeGrid(nodes, cell);
     if (options.trueShapes !== true) return;
     const discs = new Map<Node, Disc>();
     const outlines = new Map<Node, Outline>();
@@ -126,6 +125,11 @@ export class Obstacles {
     this.#grid.querySegment(a, b, 0, (n) => {
       if (hitsInside(a, b, n.box, TOLERANCE) && this.#throughShape(a, b, n)) visit(n);
     });
+  }
+
+  /** This method tells if the segment `ab` goes through a node, with the test of `through`, that `known` does not hold. The walk stops at the first such node. */
+  throughOther(a: Point, b: Point, known: (n: Node) => boolean): boolean {
+    return this.#grid.someSegment(a, b, 0, (n) => hitsInside(a, b, n.box, TOLERANCE) && !known(n) && this.#throughShape(a, b, n));
   }
 
   /** This method gives each node whose box the segment `ab` goes through to `visit`, with the test of the rule `no-pass-through`. */
@@ -1022,6 +1026,9 @@ export class SoftGraph {
   readonly #start: Int32Array;
   readonly #to: Int32Array;
   readonly #length: Float64Array;
+  // The coordinates of the vertices, in the order of `points`.
+  readonly #x: Float64Array;
+  readonly #y: Float64Array;
   // The indices of the nodes that link `m` goes through are at the indices `#boxStart[m]` to `#boxStart[m + 1] - 1` of `#boxes`.
   readonly #boxStart: Int32Array;
   readonly #boxes: Int32Array;
@@ -1032,6 +1039,8 @@ export class SoftGraph {
   // The value 0 is the stamp of no search.
   readonly #g: Float64Array;
   readonly #gAt: Int32Array;
+  // The distance from each open vertex to the end of the path. A vertex keeps it while its `#gAt` has the stamp of the search.
+  readonly #h: Float64Array;
   readonly #parent: Int32Array;
   readonly #closed: Int32Array;
   readonly #goalTail: Float64Array;
@@ -1040,7 +1049,7 @@ export class SoftGraph {
   readonly #cost: Float64Array;
   readonly #costAt: Int32Array;
   #stamp = 0;
-  readonly #heap = new MinHeap();
+  readonly #heap = new CornerHeap();
 
   /** This constructor makes the graph of the nodes. */
   constructor(nodes: readonly Node[], obstacles: Obstacles, options: SoftGraphOptions) {
@@ -1112,6 +1121,9 @@ export class SoftGraph {
     this.#boxes = Int32Array.from(boxes);
     this.#g = new Float64Array(count);
     this.#gAt = new Int32Array(count);
+    this.#h = new Float64Array(count);
+    this.#x = Float64Array.from(this.points, (p) => p.x);
+    this.#y = Float64Array.from(this.points, (p) => p.y);
     this.#parent = new Int32Array(count);
     this.#closed = new Int32Array(count);
     this.#goalTail = new Float64Array(count);
@@ -1163,6 +1175,9 @@ export class SoftGraph {
     const stamp = ++this.#stamp;
     const g = this.#g;
     const gAt = this.#gAt;
+    const h = this.#h;
+    const X = this.#x;
+    const Y = this.#y;
     const parent = this.#parent;
     const closed = this.#closed;
     const goalTail = this.#goalTail;
@@ -1180,21 +1195,26 @@ export class SoftGraph {
       goalTail[j] = dist(points[j]!, to) + extra(points[j]!, to);
       goalAt[j] = stamp;
     }
+    // The heap keeps one entry for each open vertex, as in `CornerGraph`. A lower cost moves the entry up, so the vertices come out by key, and equal keys by index.
     const heap = this.#heap;
-    heap.clear();
-    for (const j of this.#nearest(from, 2 * this.#k)) {
-      const c = dist(from, points[j]!) + extra(from, points[j]!);
-      if (c < (gAt[j] === stamp ? g[j]! : Infinity)) {
-        g[j] = c;
+    heap.reset(points.length);
+    const open = (j: number, c: number, before: number): void => {
+      const known = gAt[j] === stamp;
+      if (!(c < (known ? g[j]! : Infinity))) return;
+      if (!known) {
         gAt[j] = stamp;
-        parent[j] = -1;
-        heap.push(c + dist(points[j]!, to), j);
+        const dx = X[j]! - to.x;
+        const dy = Y[j]! - to.y;
+        h[j] = Math.sqrt(dx * dx + dy * dy);
       }
-    }
+      g[j] = c;
+      parent[j] = before;
+      heap.set(c + h[j]!, j);
+    };
+    for (const j of this.#nearest(from, 2 * this.#k)) open(j, dist(from, points[j]!) + extra(from, points[j]!), -1);
     while (heap.size > 0) {
       if (heap.topKey >= best) break;
       const i = heap.pop();
-      if (closed[i] === stamp) continue;
       closed[i] = stamp;
       const gi = g[i]!;
       if (goalAt[i] === stamp && gi + goalTail[i]! < best) {
@@ -1216,12 +1236,7 @@ export class SoftGraph {
           }
           c += boxCost[b]!;
         }
-        if (c < (gAt[j] === stamp ? g[j]! : Infinity)) {
-          g[j] = c;
-          gAt[j] = stamp;
-          parent[j] = i;
-          heap.push(c + dist(points[j]!, to), j);
-        }
+        open(j, c, i);
       }
     }
     const out: Point[] = [to];

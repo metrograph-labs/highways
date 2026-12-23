@@ -20,8 +20,11 @@ export const MOAT_DEFAULTS: Readonly<MoatOptions> = Object.freeze({ settings: 4 
 
 /** The ink floor of a set of plug pairs: the dual value `floor`, the number of pairs that it reads and the number of pairs. */
 export interface InkFloor {
+  /** The dual value: no drawing of the pairs has less ink. */
   readonly floor: number;
+  /** The number of pairs. */
   readonly pairs: number;
+  /** The number of pairs that the floor reads. */
   readonly read: number;
 }
 

@@ -58,7 +58,7 @@ export const GATES: readonly Gate[] = [
     within: [`${CORE}src/`, `${CORE}scripts/screen`, `${CORE}scripts/corpus-files.ts`],
   },
   // The screen of the gate compares two commits for five routers, for more than one hour. It starts for a change of the bench of the dense board only.
-  { id: "scale", workflows: [workflow("scale")], within: [`${CORE}scripts/scale`, `${CORE}scripts/data/scale/`] },
+  { id: "scale", workflows: [workflow("scale")], within: [`${CORE}scripts/scale`, `${CORE}scripts/gates/parity.ts`, `${CORE}scripts/data/scale/`] },
   { id: "search-objective", workflows: [workflow("search-objective")], within: [`${CORE}src/highways/search/`, `${CORE}scripts/search-objective.ts`] },
   {
     id: "search-work",

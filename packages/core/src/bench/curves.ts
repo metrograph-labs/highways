@@ -528,6 +528,7 @@ export interface JogMeasures {
   readonly biarcs: number;
   /** The median and the largest of the peak curvature of each S curve with the shape of the row. */
   readonly peakMedian: number;
+  /** The largest peak curvature of the S curves with the shape of the row. */
   readonly peakMax: number;
   /** The median ratio of the peak curvature of each S curve of the row to the peak curvature of the same biarc S curve. */
   readonly peakRatio?: number;

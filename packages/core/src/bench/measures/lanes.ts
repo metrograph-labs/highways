@@ -1,6 +1,6 @@
 import { byText } from "../../compare.ts";
 import { dist, frechet, pointSegmentDistance, segmentsCross, type Point } from "../../geom.ts";
-import { Grid } from "../../grid.ts";
+import { Grid, pointCell } from "../../grid.ts";
 import { byBundle, commonWay, placeRoutes } from "../../lane-order.ts";
 import type { Graph, GroupRule, Result, Route } from "../../model.ts";
 import { byCollection } from "../../routers/trunks.ts";
@@ -94,7 +94,7 @@ export function routeSeparation(routes: readonly Route[], near: number = MEASURE
   let ink = 0;
   for (const l of legs) ink += dist(l.a, l.b);
   if (ink <= 0) return 0;
-  const grid = new Grid<number>(Math.max(16, 4 * near));
+  const grid = new Grid<number>(pointCell(legs.flatMap((l) => [l.a, l.b]), Math.max(16, 4 * near)));
   legs.forEach((l, i) => grid.addSegment(i, l.a, l.b));
   const sin = parallelSine(maxAngle);
   let close = 0;
@@ -254,7 +254,7 @@ export function falseJoins(graph: Graph, routes: readonly Route[], options: Fals
   // The one key of each leg with one key. A leg with two keys or more has `undefined`.
   const only = legs.map((l) => (l.keys.size === 1 ? [...l.keys][0] : undefined));
   const lengths = legs.map((l) => dist(l.a, l.b));
-  const grid = new Grid<number>(Math.max(16, 4 * near));
+  const grid = new Grid<number>(pointCell(legs.flatMap((l) => [l.a, l.b]), Math.max(16, 4 * near)));
   legs.forEach((l, i) => grid.addSegment(i, l.a, l.b));
   // The length of the false-join part of each leg.
   const joined = legs.map((s, i) => {
@@ -311,6 +311,8 @@ export interface RouteBalance {
   readonly cv: number;
   /** The share of the overlap with a gap less than half of the weighted median gap. */
   readonly low: number;
+  /** The weighted median gap, in units of the board: the usual distance between two parallel routes. It is `NaN` when no pair is there. */
+  readonly gap: number;
   /** The count of the pairs of neighbor legs. */
   readonly pairs: number;
 }
@@ -331,7 +333,7 @@ export const MEASURE_BALANCE_REACH: number = 8 * MEASURE_LANE_WIDTH;
  */
 export function routeBalance(routes: readonly Route[], reach: number = MEASURE_BALANCE_REACH, maxAngle = 5): RouteBalance {
   const legs = legsOf(routes);
-  const grid = new Grid<number>(Math.max(16, reach));
+  const grid = new Grid<number>(pointCell(legs.flatMap((l) => [l.a, l.b]), Math.max(16, reach)));
   legs.forEach((l, i) => grid.addSegment(i, l.a, l.b));
   const sin = parallelSine(maxAngle);
   // The key of a pair is the two indices in order, so a pair that each leg finds counts one time.
@@ -376,7 +378,7 @@ export function routeBalance(routes: readonly Route[], reach: number = MEASURE_B
   });
   const list = [...gaps.values()];
   const W = list.reduce((sum, x) => sum + x.w, 0);
-  if (list.length === 0 || W <= 0) return { cv: 0, low: 0, pairs: 0 };
+  if (list.length === 0 || W <= 0) return { cv: 0, low: 0, gap: Number.NaN, pairs: 0 };
   const mean = list.reduce((sum, x) => sum + x.w * x.g, 0) / W;
   const variance = list.reduce((sum, x) => sum + x.w * (x.g - mean) ** 2, 0) / W;
   // The weighted median: the gap where the sorted weights reach half of the sum.
@@ -391,7 +393,7 @@ export function routeBalance(routes: readonly Route[], reach: number = MEASURE_B
     }
   }
   const low = list.filter((x) => x.g < median / 2).reduce((sum, x) => sum + x.w, 0) / W;
-  return { cv: mean > 0 ? Math.sqrt(variance) / mean : 0, low, pairs: list.length };
+  return { cv: mean > 0 ? Math.sqrt(variance) / mean : 0, low, gap: median, pairs: list.length };
 }
 
 /**

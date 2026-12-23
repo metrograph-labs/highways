@@ -42,7 +42,9 @@ export interface LaneBoard {
 
 /** The input of a room strategy: the boxes of a board and the links between them. */
 export interface RoomInput {
+  /** The boxes of the board. */
   readonly items: readonly Boxed[];
+  /** The links between the boxes. */
   readonly links: readonly RoomLink[];
   /**
    * The tree of sections of the items, for a strategy that gives room to each zoom level. The indices of its nodes are the indices of `items`.
@@ -53,6 +55,7 @@ export interface RoomInput {
 
 /** The input of a plug strategy: the graph, and optionally the way finder of the router that reads the plugs. */
 export interface PlugInput {
+  /** The graph that needs plugs. */
   readonly graph: Graph;
   /** The ways around the nodes of the graph, for a strategy that reads the free space. The default strategy `facing` does not read it. */
   readonly ways?: WayFinder;
@@ -60,13 +63,17 @@ export interface PlugInput {
 
 /** The plugs of the two ends of one edge: the output of a plug strategy for that edge. */
 export interface PlugPair {
+  /** The id of the edge. */
   readonly edge: string;
+  /** The plug at the source. */
   readonly source: Plug;
+  /** The plug at the target. */
   readonly target: Plug;
 }
 
 /** The input of a level strategy: the graph, the tree of sections of its grouping rule and the routes of the router. */
 export interface LevelInput {
+  /** The graph of the routes. */
   readonly graph: Graph;
   /** The tree of sections. The indices of its nodes are the indices of `graph.nodes`. */
   readonly root: Section;
@@ -78,6 +85,7 @@ export interface LevelInput {
 export interface WholeOutput {
   /** The board: the graph, or the graph with the gaps that a room strategy opened. It has the edges of the input. */
   readonly graph: Graph;
+  /** The routes on the board. */
   readonly result: Result;
 }
 

@@ -149,6 +149,50 @@ describe("frechet", () => {
   });
 });
 
+describe("dropStraightStops with its options", () => {
+  const p = (x: number, y: number): Point => ({ x, y });
+
+  it("drops the tip of a turn back only with the option", () => {
+    const line = [p(0, 0), p(9, 0), p(4, 0), p(4, 7)];
+    expect(dropStraightStops(line)).toEqual(line);
+    expect(dropStraightStops(line, { turnsBack: "drop" })).toEqual([p(0, 0), p(4, 0), p(4, 7)]);
+    // The way comes back to a stop, so the tip and the repeated stop go.
+    expect(dropStraightStops([p(0, 0), p(0, 5), p(6, 5), p(0, 5), p(0, 9)], { turnsBack: "drop" })).toEqual([p(0, 0), p(0, 9)]);
+    // A way that ends where it starts keeps two points.
+    expect(dropStraightStops([p(1, 1), p(6, 1), p(1, 1)], { turnsBack: "drop" })).toEqual([p(1, 1), p(1, 1)]);
+  });
+
+  it("takes two near points as one with the option same, and keeps the two ends", () => {
+    const line = [p(0, 0), p(1e-7, 1e-7), p(5, 0), p(5, 4), p(5, 4 + 1e-7)];
+    expect(dropStraightStops(line)).toHaveLength(4);
+    expect(dropStraightStops(line, { same: 1e-6 })).toEqual([p(0, 0), p(5, 0), p(5, 4 + 1e-7)]);
+  });
+
+  it("gives the same stops at each scale (property, 200 polylines at 4 scales)", () => {
+    const R = rng(47);
+    for (let n = 0; n < 200; n++) {
+      const pts = Array.from({ length: 2 + Math.floor(R() * 8) }, () => p(Math.floor(R() * 5), Math.floor(R() * 5)));
+      for (const turnsBack of ["keep", "drop"] as const) {
+        const one = dropStraightStops(pts, { turnsBack });
+        for (const k of [2 ** -30, 2 ** -10, 2 ** 10, 2 ** 30]) {
+          expect(dropStraightStops(pts.map((q) => p(q.x * k, q.y * k)), { turnsBack }), `polyline ${n} at ${k}`).toEqual(one.map((q) => p(q.x * k, q.y * k)));
+        }
+      }
+    }
+  });
+
+  it("leaves no tip with the option drop, and gives the same polyline when it reads its own output (property, 200 polylines)", () => {
+    const R = rng(53);
+    for (let n = 0; n < 200; n++) {
+      const pts = Array.from({ length: 2 + Math.floor(R() * 8) }, () => p(4 * Math.floor(R() * 4), 4 * Math.floor(R() * 4)));
+      const out = dropStraightStops(pts, { turnsBack: "drop" });
+      expect([out[0], out.at(-1)]).toEqual([pts[0], pts.at(-1)]);
+      expect(dropStraightStops(out, { turnsBack: "drop" })).toEqual(out);
+      for (const t of turns(out)) expect(Math.abs(Math.sin(t)), `polyline ${n}`).toBeGreaterThan(1e-9);
+    }
+  });
+});
+
 describe("dropStraightStops (INNER-STRAIGHT-STOPS)", () => {
   it("removes the repeated points and the stops on a straight line, and keeps the bends, the turns back and the two ends", () => {
     const p = (x: number, y: number): Point => ({ x, y });

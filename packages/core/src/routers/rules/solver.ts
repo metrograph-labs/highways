@@ -3,7 +3,7 @@ import { checkProperties } from "../../bench/properties.ts";
 import { drawnCrossings, routePairCrossings } from "../../bench/quality.ts";
 import { rng } from "../../fixtures.ts";
 import { segmentsCross, type Box, type Point } from "../../geom.ts";
-import { Grid } from "../../grid.ts";
+import { Grid, pointCell } from "../../grid.ts";
 import { outerGraph, type Graph, type Result, type Route } from "../../model.ts";
 import type { RuleSet } from "./language.ts";
 import { imageBounds, imageLoss, type ImageLossOptions } from "../image/loss.ts";
@@ -192,7 +192,7 @@ function lazyGrid(routes: readonly (readonly Point[])[], cell: number): () => Gr
   let grid: Grid<LegRef> | undefined;
   return () => {
     if (grid === undefined) {
-      const made = new Grid<LegRef>(Math.max(1, 4 * cell));
+      const made = new Grid<LegRef>(pointCell(routes.flat(), Math.max(1, 4 * cell)));
       routes.forEach((pts, route) => {
         for (let k = 0; k + 1 < pts.length; k++) made.addSegment({ route, k }, pts[k]!, pts[k + 1]!);
       });

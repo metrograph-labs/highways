@@ -2,6 +2,7 @@ import { center, dist, polylineLength, type Box, type Point } from "../../geom.t
 import { levelLinks, type ItemPair } from "../../levels.ts";
 import type { Level, LevelItem, LevelLink } from "../../model.ts";
 import type { LevelInput } from "../../strategies/model.ts";
+import { markMoved } from "../../through.ts";
 import { depthLevels, type DepthLevelOptions } from "../depths/index.ts";
 
 /** The graph of the backbone of a level: the relative neighbourhood graph, or the Gabriel graph of the centers of the items. */
@@ -178,7 +179,7 @@ export function venationLinks(items: readonly LevelItem[], direct: readonly Leve
     for (const h of hops) used[h.link] = 1;
     out[k] = { ...l, points };
   }
-  return out;
+  return markMoved(items, direct, out);
 }
 
 /**

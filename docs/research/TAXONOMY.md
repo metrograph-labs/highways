@@ -67,14 +67,14 @@ An obstacle has no type of its own. For one edge, each node is an obstacle, exce
 | `LaneRoom` | `left`, `right` | The free room on the two sides of a shared way. |
 | `Level` | `depth`, `items`, `links` | One zoom level: the board with groups of nodes in place of nodes. |
 | `LevelItem` | `id`, `box`, `nodes` | A node or a group of nodes that a level shows as one box. |
-| `LevelLink` | `source`, `target`, `count`, `points` | All the edges between two items of a level, as one way. |
+| `LevelLink` | `source`, `target`, `count`, `points`, `through` | All the edges between two items of a level, as one way. |
 
 ### The machinery
 
 | Type | Fields | Definition |
 |---|---|---|
 | `Router` | `name`, `maxNodes`, `route`, `session` | A strategy with a name. It maps a board to a result. |
-| `RouterSession` | `route`, `dispose` | A router on a fixed set of nodes, for many sets of edges. |
+| `RouterSession` | `route`, `update`, `dispose` | A router on one set of nodes, for many sets of edges. `update` gives it new nodes. |
 | `GroupRule` | none | A function that gives an edge its group key, or no key. |
 | `InnerEdge` | `edge`, `frame`, `plug` | An edge that stays inside a frame. |
 

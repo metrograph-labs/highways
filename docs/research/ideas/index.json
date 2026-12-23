@@ -1,19 +1,19 @@
 {
   "counts": {
-    "records": 275,
-    "distinct": 252,
+    "records": 276,
+    "distinct": 253,
     "duplicateGroups": 26,
     "byFamily": {
       "fields": 51,
       "highway": 61,
       "nature": 49,
-      "rules": 54,
+      "rules": 55,
       "wild": 60
     },
     "byKind": {
       "hybrid": 76,
       "literature": 90,
-      "ours": 86
+      "ours": 87
     },
     "byStep": {
       "curve": 8,
@@ -21,14 +21,14 @@
       "highway": 96,
       "levels": 20,
       "plugs": 9,
-      "room": 17,
+      "room": 18,
       "router": 64,
       "whole": 29
     },
     "byStage": {
-      "cataloged": 150,
-      "screened": 98,
-      "prototyped": 0,
+      "cataloged": 145,
+      "screened": 102,
+      "prototyped": 2,
       "built": 0,
       "kept": 12,
       "dropped": 15
@@ -40,7 +40,7 @@
       "4": 50,
       "5": 41,
       "6": 43,
-      "7": 44
+      "7": 45
     },
     "meas3": {
       "H1": 1
@@ -17504,7 +17504,7 @@
       "placementDependent": true,
       "screen": "trunks against this tree on mid-fanout and small-clustered. Keep if its (B1, B3 q95) point is on the front against the trunks rule at each split.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-012",
         "NAT-014",
@@ -17512,7 +17512,50 @@
         "NAT-004",
         "EDA-029"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v2/*/trunks@09ca573",
+          "screen-v2/*/drainage@09ca573"
+        ],
+        "measures": {
+          "R1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 502
+            },
+            "new": {
+              "all": 456
+            }
+          },
+          "B1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 0.064
+            },
+            "new": {
+              "all": 0.154
+            }
+          },
+          "B3 q95, median over screen-v2, against trunks": {
+            "base": {
+              "all": 1
+            },
+            "new": {
+              "all": 1.232
+            }
+          },
+          "B6 max, median over screen-v2, against trunks": {
+            "base": {
+              "all": 90
+            },
+            "new": {
+              "all": 128.7
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The strategy `drainage` of the step `highway`. It saves more ink than `trunks` and has a longer stretch, so it is on the front. It has more crossings than `shared`. No gain test ran."
+      }
     },
     {
       "id": "NAT-012",
@@ -17562,7 +17605,7 @@
       "placementDependent": true,
       "screen": "trunks with these junctions against split on mid-fanout and small-clustered. Keep if B6 max <= 60 degrees and B1 >= trunks, with 0 rule violations after the repair.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-013",
         "NAT-014",
@@ -17573,7 +17616,50 @@
         "HWY-043",
         "EDA-029"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v2/*/trunks@09ca573",
+          "screen-v2/*/branched@09ca573"
+        ],
+        "measures": {
+          "R1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 502
+            },
+            "new": {
+              "all": 466.5
+            }
+          },
+          "B1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 0.064
+            },
+            "new": {
+              "all": 0.172
+            }
+          },
+          "B3 q95, median over screen-v2, against trunks": {
+            "base": {
+              "all": 1
+            },
+            "new": {
+              "all": 1.104
+            }
+          },
+          "B6 max, median over screen-v2, against trunks": {
+            "base": {
+              "all": 90
+            },
+            "new": {
+              "all": 130.7
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The strategy `branched` of the step `highway`. It saves the most ink of the four new trees. The largest merge angle is far above the 60 degrees of the test. No gain test ran."
+      }
     },
     {
       "id": "NAT-013",
@@ -17671,13 +17757,56 @@
       "placementDependent": true,
       "screen": "Same boards as NAT-012. Keep if B1 is higher than NAT-012 at an equal B3 q95. Otherwise merge it into NAT-012 as its construction order.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-012",
         "NAT-013",
         "NAT-017"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v2/*/trunks@09ca573",
+          "screen-v2/*/vascular@09ca573"
+        ],
+        "measures": {
+          "R1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 502
+            },
+            "new": {
+              "all": 453
+            }
+          },
+          "B1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 0.064
+            },
+            "new": {
+              "all": 0.164
+            }
+          },
+          "B3 q95, median over screen-v2, against trunks": {
+            "base": {
+              "all": 1
+            },
+            "new": {
+              "all": 1.068
+            }
+          },
+          "B6 max, median over screen-v2, against trunks": {
+            "base": {
+              "all": 90
+            },
+            "new": {
+              "all": 124.1
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The strategy `vascular` of the step `highway`. It saves less ink than NAT-012 and has a lower stretch, so its own test does not pass. No gain test ran."
+      }
     },
     {
       "id": "NAT-015",
@@ -17721,7 +17850,7 @@
       "placementDependent": true,
       "screen": "mid-fanout and small-clustered against trunks. Keep if B1 rises by 0.05 with B3 q95 within +0.10 and 0 rule violations.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-017",
         "NAT-019",
@@ -17729,7 +17858,50 @@
         "NAT-016",
         "HWY-017"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v2/*/trunks@09ca573",
+          "screen-v2/*/colonies@09ca573"
+        ],
+        "measures": {
+          "R1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 502
+            },
+            "new": {
+              "all": 474
+            }
+          },
+          "B1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 0.064
+            },
+            "new": {
+              "all": 0.153
+            }
+          },
+          "B3 q95, median over screen-v2, against trunks": {
+            "base": {
+              "all": 1
+            },
+            "new": {
+              "all": 1.121
+            }
+          },
+          "B6 max, median over screen-v2, against trunks": {
+            "base": {
+              "all": 90
+            },
+            "new": {
+              "all": 144.5
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The strategy `colonies` of the step `highway`. B1 passes its own test, and B3 rises by 0.121 against `trunks`, above the limit of 0.10. No gain test ran."
+      }
     },
     {
       "id": "NAT-016",
@@ -21360,7 +21532,7 @@
       "placementDependent": true,
       "screen": "On `mid-clustered`, after `corner`: keep it if R6 and R4 fall by 10% and R1 does not rise.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "prototyped",
       "related": [
         "RULE-009",
         "RULE-011",
@@ -24592,6 +24764,52 @@
         "summary": "No variant passes the rule against both facing and justify. charges passes against facing, and charges-s12 passes against justify.",
         "note": "Medians over the 14 inputs of screen-v1. Against facing, charges raises R11 from 0.0717 to 0.4613 with R1 up 4.6%. Against justify, it raises R11 by 13% only. charges-s12 raises R11 by 62% over justify with R1 up 0.9%, but R1 is up 5.03% over facing, above the limit of 5%. No variant is on the Pareto front of the medians. A screen of charges-s12 and a spacing of 16 on screen-v2 and screen-v3 is the next test."
       }
+    },
+    {
+      "id": "RULE-055",
+      "family": "rules",
+      "name": "Springs on the gaps of the lanes, against one spring of the board",
+      "kind": "ours",
+      "sources": [
+        {
+          "title": "Graph drawing by force-directed placement",
+          "authors": "T. M. J. Fruchterman, E. M. Reingold",
+          "year": 1991,
+          "url": "https://doi.org/10.1002/spe.4380211102"
+        }
+      ],
+      "step": "room",
+      "mechanism": "Each gap between two columns or rows is a spring that pushes for the room of its lanes, and its stiffness is its number of lanes. One spring on each axis pulls the board together. The gaps rest where the push of each gap equals the pull of the board. A gap with many lanes gets almost all of its need, and no option limits the growth.",
+      "math": "min sum_g s_g (d_g - x_g)^2 / 2 + (T / n) (sum_g x_g)^2 / 2 with x_g >= 0. At the balance, s_g (d_g - x_g) = (T / n) sum x for each gap with x_g > 0.",
+      "cost": "O(G log G) for G gaps, after the demand of the lanes.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The balance is the exact least energy of the springs. It says nothing on the routes."
+      },
+      "params": [
+        "tension T 0 to 16 lanes, default 1"
+      ],
+      "wins": [
+        "M4",
+        "M1"
+      ],
+      "risks": [
+        "M1",
+        "M3"
+      ],
+      "placementDependent": true,
+      "screen": "On the whole strategy with the room of `routes`: keep it if M4 falls by 10% at the same area M1.",
+      "prototype": "S",
+      "stage": "prototyped",
+      "related": [
+        "WILD-017",
+        "NAT-042",
+        "RULE-054"
+      ],
+      "wave": 7,
+      "rules": "Room for each lane, at a price of the area.",
+      "hardRules": "No gap becomes smaller than its width, so no two boxes overlap.",
+      "zoom": "Native. Each level has its own gaps and lanes."
     },
     {
       "id": "WILD-001",

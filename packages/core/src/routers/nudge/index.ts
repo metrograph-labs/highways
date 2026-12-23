@@ -1,6 +1,6 @@
 import { type Point } from "../../geom.ts";
-import { Grid } from "../../grid.ts";
-import { nodeIndex, outerGraph, type Graph, type Node, type Result, type Route, type Router } from "../../model.ts";
+import { nodeGrid } from "../../grid.ts";
+import { nodeIndex, outerGraph, type Graph, type Result, type Route, type Router } from "../../model.ts";
 import { defineStrategy, type Strategy } from "../../strategies/model.ts";
 import type { OptionSchema } from "../../strategies/options.ts";
 import { keepRules, passesThrough } from "../physics.ts";
@@ -160,8 +160,7 @@ function directionClasses(routes: readonly (readonly Point[])[]): { readonly rou
 export function nudgeRoutes(graph: Graph, start: readonly Route[], o: Readonly<NudgeOptions>): Route[] {
   const routes = start.map((r) => r.points.map((p) => ({ x: p.x, y: p.y })));
   const byId = nodeIndex(graph);
-  const grid = new Grid<Node>(180);
-  for (const n of graph.nodes) grid.add(n, n.box);
+  const grid = nodeGrid(graph.nodes);
   const ends = new Map(graph.edges.map((e) => [e.id, [byId.get(e.source.node), byId.get(e.target.node)] as const]));
   for (const ids of directionClasses(routes)) {
     // The direction of the class is the direction of its longest leg. A track moves along the normal `n`.
