@@ -292,15 +292,11 @@ function pullThrough(ways: Ways, p: readonly Point[], s: Node, t: Node, lookahea
   while (i < p.length - 1) {
     let next = i + 1;
     const last = Math.min(p.length - 1, i + lookahead);
-    // The boxes of the path from vertex i to each vertex j.
-    const along: Set<Node>[] = [];
-    let seen = new Set<Node>();
-    for (let j = i + 1; j <= last; j++) {
-      seen = new Set([...seen, ...legs[j]!]);
-      along[j] = seen;
-    }
+    // The first leg after vertex i that goes through each box. The path from vertex i to vertex j goes through a box when its first leg is not after j.
+    const first = new Map<Node, number>();
+    for (let j = i + 1; j <= last; j++) for (const n of legs[j]!) if (!first.has(n)) first.set(n, j);
     for (let j = last; j > i + 1; j--) {
-      if (boxesOf(p[i]!, p[j]!).every((n) => along[j]!.has(n))) {
+      if (!ways.obstacles.throughOther(p[i]!, p[j]!, (n) => n === s || n === t || (first.get(n) ?? Infinity) <= j)) {
         next = j;
         break;
       }

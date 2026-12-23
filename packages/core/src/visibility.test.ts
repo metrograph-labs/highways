@@ -163,6 +163,27 @@ describe("the containment test of the obstacles", () => {
   });
 });
 
+describe("the test for a box that a path does not know", () => {
+  it("gives the answer of `through` with the known boxes left out", () => {
+    const nodes = board(21, 60, 900);
+    const obstacles = new Obstacles(nodes, 100);
+    const random = rng(22);
+    const count = { yes: 0, no: 0 };
+    for (let i = 0; i < 2000; i++) {
+      const a = pointOf(random, nodes);
+      const b = pointOf(random, nodes);
+      const hits: Node[] = [];
+      obstacles.through(a, b, (n) => hits.push(n));
+      // In half of the cases, each box of the segment is known. In the others, a random part is known.
+      const known = new Set(hits.filter(() => i % 2 === 0 || random() < 0.5));
+      const want = hits.some((n) => !known.has(n));
+      expect(obstacles.throughOther(a, b, (n) => known.has(n))).toBe(want);
+      count[want ? "yes" : "no"]++;
+    }
+    expect(Math.min(count.yes, count.no)).toBeGreaterThan(200);
+  });
+});
+
 describe("the search of the corner graph (SEARCH-SPEED)", () => {
   for (const [seed, count, side, far, options] of BOARDS) {
     const nodes = board(seed, count, side, far);
