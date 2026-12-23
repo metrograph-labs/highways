@@ -53,12 +53,17 @@ describe("the screen set screen-v5 (COLLECTION-KEY)", () => {
     expect(again.map(keyOf)).toEqual(v5.map(keyOf));
   });
 
-  it("matches the files in corpus/screen-v5 and its split file, and keeps the hashes of the other sets", () => {
-    for (const input of v5) {
+  it.each(SCREEN_V5_KEYS)("matches the files in corpus/screen-v5 of the key %s", (key) => {
+    const inputs = v5.filter((i) => i.cell?.edgeKey === key);
+    expect(inputs).toHaveLength(150);
+    for (const input of inputs) {
       const file = readJson(`screen-v5/${input.family}/s${input.seed}.json`) as LayoutInput;
       expect(file, input.id).toEqual(input);
       expect(JSON.parse(formatInput(input))).toEqual(input);
     }
+  });
+
+  it("matches the manifest of screen-v5 and its split file, and keeps the hash of screen-v3", () => {
     const manifest = readJson("screen-v5/corpus.json") as LayoutCorpus;
     expect(manifest).toEqual(setManifest(SCREEN_V5, v5));
     expect(manifestHash(manifest)).toBe("82066dd4b30c5449");

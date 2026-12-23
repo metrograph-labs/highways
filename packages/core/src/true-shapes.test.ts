@@ -73,13 +73,11 @@ describe("the obstacles with true shapes", () => {
     expect(new Obstacles([node], 180, { trueShapes: true }).clear(a, b, 0)).toBe(true);
   });
 
-  it("join the same links with and without the labels of the free regions", () => {
-    for (let seed = 1; seed <= 6; seed++) {
-      const { nodes } = circlePack("tight", seed);
-      const labeled = new WayFinder(nodes, { trueShapes: true, k: 2 }).corners;
-      const whole = new WayFinder(nodes, { trueShapes: true, k: 2, joinRegions: false }).corners;
-      expect(bytes(labeled.points.map((_, i) => labeled.neighbours(i))), `${seed}`).toBe(bytes(whole.points.map((_, i) => whole.neighbours(i))));
-    }
+  it.each([1, 2, 3, 4, 5, 6])("join the same links with and without the labels of the free regions, on the pack of seed %i", (seed) => {
+    const { nodes } = circlePack("tight", seed);
+    const labeled = new WayFinder(nodes, { trueShapes: true, k: 2 }).corners;
+    const whole = new WayFinder(nodes, { trueShapes: true, k: 2, joinRegions: false }).corners;
+    expect(bytes(labeled.points.map((_, i) => labeled.neighbours(i)))).toBe(bytes(whole.points.map((_, i) => whole.neighbours(i))));
   });
 });
 

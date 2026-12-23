@@ -172,11 +172,13 @@ describe("the limit of work of assignWall (ASSIGN-BOUND)", () => {
 });
 
 describe("assignWall (PLUG-ASSIGN)", () => {
-  it("anchors the most ends: the count of a brute force over each order, on 300 seeded walls of up to 8 ends", () => {
-    const rand = seeded(20261029);
+  const rand = seeded(20261029);
+  const walls = Array.from({ length: 300 }, () => randomWall(rand));
+
+  it.each([0, 100, 200])("anchors the most ends: the count of a brute force over each order, on 300 seeded walls of up to 8 ends, from wall %i", (from) => {
     let cores = 0;
-    for (let w = 0; w < 300; w++) {
-      const { ends, room, gap, fixed } = randomWall(rand);
+    for (let w = from; w < from + 100; w++) {
+      const { ends, room, gap, fixed } = walls[w]!;
       const plan = assignWall(ends, room, gap, fixed);
       const s = plan.gap;
       const got = plan.anchored.filter(Boolean).length;
@@ -196,7 +198,7 @@ describe("assignWall (PLUG-ASSIGN)", () => {
       if (got < ends.length) cores++;
     }
     // Many walls cannot anchor each end, so the test covers the exact core.
-    expect(cores).toBeGreaterThan(30);
+    expect(cores).toBeGreaterThan(10);
   });
 
   it("keeps the order of the keys when each interval is the room", () => {
@@ -284,13 +286,16 @@ describe("the gap of a short range of assignWall (ASSIGN-BOUND)", () => {
     expect(plan).toEqual(assignWall(ends, room, 8));
   });
 
-  it("holds its rules on 300 seeded walls of up to 8 ends", () => {
-    const rand = seeded(5150);
-    for (let t = 0; t < 300; t++) {
-      const { ends, room, gap, fixed } = randomWall(rand);
+  const rand = seeded(5150);
+  const walls = Array.from({ length: 300 }, () => {
+    const wall = randomWall(rand);
+    return { ...wall, floor: rand() < 0.5 ? 0 : wall.gap / 2 };
+  });
+
+  it.each([0, 100, 200])("holds its rules on 300 seeded walls of up to 8 ends, from wall %i", (from) => {
+    for (const { ends, room, gap, fixed, floor } of walls.slice(from, from + 100)) {
       const plain = assignWall(ends, room, gap, fixed);
       expect(assignWall(ends, room, gap, fixed, "auto", gap)).toEqual(plain);
-      const floor = rand() < 0.5 ? 0 : gap / 2;
       const plan = assignWall(ends, room, gap, fixed, "auto", floor);
       expect(plan.anchored.filter(Boolean).length).toBeGreaterThanOrEqual(plain.anchored.filter(Boolean).length);
       expect(plan.gap).toBeGreaterThanOrEqual(Math.min(floor, plain.gap) - 1e-9);
