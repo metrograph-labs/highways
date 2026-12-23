@@ -189,7 +189,7 @@ describe("the committed files of the results page", () => {
       expect(Object.keys(t.baseWays!.families).sort(), `${t.set} ${t.step}`).toEqual([...t.families].sort());
       if (t.keyless !== undefined) expect(t.families.filter((f) => t.baseWays!.families[f] === 0), `${t.set} ${t.step}`).toEqual(t.keyless);
     }
-    expect(baseWaysText(tables.find((t) => t.set === "screen-v3" && t.step === "router")!.baseWays)).toBe("The base has 2039 shared ways, on 24 of 150 boards. It has none on 12 of 15 families.");
+    expect(baseWaysText(tables.find((t) => t.set === "screen-v3" && t.step === "router")!.baseWays)).toBe("The base has 2035 shared ways, on 24 of 150 boards. It has none on 12 of 15 families.");
     expect(baseWaysText(undefined)).toBe("");
   });
 
@@ -201,7 +201,7 @@ describe("the committed files of the results page", () => {
       rows: { step: string; strategy: string; guard: string; shared: string; corners: string }[];
     };
     const flips = list.rows.filter((r) => [r.shared, r.corners].sort().join() === "better,worse").length;
-    expect([list.schema, list.labels, list.moved, list.rows.length, flips]).toEqual(["key-split-moved/1", 299, 92, 92, 33]);
+    expect([list.schema, list.labels, list.moved, list.rows.length, flips]).toEqual(["key-split-moved/1", 327, 101, 101, 33]);
     const text = readFileSync(join(root, "packages/site/content/results.md"), "utf8");
     expect(text).toContain(`${list.moved} of ${list.labels} labels of \`screen-v3\` move, and ${flips} of them`);
     expect(text).toContain("blob/main/docs/research/key-split/moved.json");

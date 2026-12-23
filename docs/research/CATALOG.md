@@ -2428,6 +2428,30 @@ The 3 snapshots of the step `plugs` hold the 35 rows of that run. Each old row k
 - The line of `screen-v1` in [wave 4D](#wave-4d-build-w4d) gives 34 of 112 and 61 of 222. The snapshots of that wave give 33 of 112 and 60 of 222.
 - The open targets of the newest set go from 87 to 89.
 
+## The snapshots on core 0.21.0
+
+Run 51251303323 read the 15 snapshots on core 0.21.0. The 3 snapshots of the step `levels` have the same rows, so they have its stamp. The other 12 are new. The snapshot of `router` on `screen-v1` is from run 51253417171, which has the repair of `corners-smooth`.
+
+Two changes of core 0.21.0 move the rows:
+
+- **The crossing count reads a shared run from its two sides.** The routes are the same, and only `R1` moves. Each moved label of the step `highway` is a label of `R1`, except `hough` on `B6`.
+- **A free plug moves to an open side when its facing side is closed.** This changes the routes on `packed-grid`. Before, such a route went through the boxes.
+
+This table has the sums over the 10 boards of `packed-grid` in `screen-v3`. The new crossing count reads both sides of each arrow. `trunks`, `shared` and `shared-all` have the numbers of `corners` there.
+
+| Router | Pass-throughs | Crossings | Length | Bends | Overlap share | Detour q0.95 |
+|---|---:|---:|---:|---:|---:|---:|
+| `corners` | 924 → 783 | 2,691 → 2,189 | 315,449 → 361,838 | 0.0 → 2.7 | 0.39 → 2.43 | 10.00 → 12.15 |
+| `sections` | 924 → 783 | 2,451 → 2,073 | 375,544 → 415,087 | 5.5 → 7.2 | 1.69 → 3.75 | 18.42 → 18.10 |
+| `sections-tree` | 924 → 783 | 2,520 → 2,264 | 530,889 → 543,883 | 12.2 → 12.5 | 3.30 → 4.55 | 31.15 → 28.96 |
+
+- The new routes are better on the hard rule `no-pass-through` and on the crossings. They are longer, with more bends and more overlap, because they go around the boxes.
+- `corners-smooth` was worse. Its curve between two outer sides went up to 780 units out of the board, and its detour q0.95 went from 10.00 to 23.63. With the repair, the shorter of the curve and the way around wins, and the detour q0.95 is 12.07.
+- The snapshots of `router` on `screen-v2` and `screen-v3` are from before that repair. So their 4 rows of `corners-smooth` are old, and `R5` reads `worse` there. A local read with the repair gives `better` on `screen-v2` and `no verdict` on `screen-v3`, as before core 0.21.0.
+- Over all the `better` verdicts of `screen-v1`, 33 of 127 have 1 or more families against them. Over all the `better` and `worse` verdicts, 57 of 245 have.
+- Over all the `better` verdicts of `screen-v2`, 58 of 161 have 1 or more families against them. Over all the `better` and `worse` verdicts, 134 of 336 have.
+- Over all the `better` verdicts of `screen-v3`, 96 of 157 have 1 or more families against them. Over all the `better` and `worse` verdicts, 183 of 329 have.
+
 ## Gaps
 
 - The screen does not have `G5` and the 12 ids of waves 4 to 7 yet.
