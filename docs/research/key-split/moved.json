@@ -2,12 +2,12 @@
  "schema": "key-split-moved/1",
  "about": "The labels of screen-v3 that move when the base changes from shared to corners. The column shared is the label with the base shared, and the column corners is the label with the base corners. The 327 labels are the 332 rows of the two snapshots, without the 5 rows of corners.",
  "runs": {
-  "router": 51251303323,
+  "router": 51263720131,
   "highway": 51251303323
  },
  "method": "node packages/core/scripts/screen-verdict.ts <screen.jsonl> --default <base> --json <out>, on the records of each run, with the base shared and with the base corners. A row counts when it has a label with both bases. The read over the 12 families with no key takes the same command on the records of those families. 0 labels move there.",
  "labels": 327,
- "moved": 101,
+ "moved": 102,
  "rows": [
   {
    "step": "router",
@@ -22,6 +22,13 @@
    "guard": "R4",
    "shared": "better",
    "corners": "no verdict"
+  },
+  {
+   "step": "router",
+   "strategy": "corners-smooth",
+   "guard": "R5 q0.95",
+   "shared": "no verdict",
+   "corners": "worse"
   },
   {
    "step": "router",

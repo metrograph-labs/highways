@@ -2430,7 +2430,7 @@ The 3 snapshots of the step `plugs` hold the 35 rows of that run. Each old row k
 
 ## The snapshots on core 0.21.0
 
-Run 51251303323 read the 15 snapshots on core 0.21.0. The 3 snapshots of the step `levels` have the same rows, so they have its stamp. The other 12 are new. The snapshot of `router` on `screen-v1` is from run 51253417171, which has the repair of `corners-smooth`.
+Run 51251303323 read the 15 snapshots on core 0.21.0. The 3 snapshots of the step `levels` have the same rows, so they have its stamp. The other 12 are new. The 3 snapshots of `router` are from later runs, which have the repair of `corners-smooth`. Run 51253417171 gives `screen-v1`, and run 51263720131 gives `screen-v2` and `screen-v3`.
 
 Two changes of core 0.21.0 move the rows:
 
@@ -2447,10 +2447,11 @@ This table has the sums over the 10 boards of `packed-grid` in `screen-v3`. The 
 
 - The new routes are better on the hard rule `no-pass-through` and on the crossings. They are longer, with more bends and more overlap, because they go around the boxes.
 - `corners-smooth` was worse. Its curve between two outer sides went up to 780 units out of the board, and its detour q0.95 went from 10.00 to 23.63. With the repair, the shorter of the curve and the way around wins, and the detour q0.95 is 12.07.
-- The snapshots of `router` on `screen-v2` and `screen-v3` are from before that repair. So their 4 rows of `corners-smooth` are old, and `R5` reads `worse` there. A local read with the repair gives `better` on `screen-v2` and `no verdict` on `screen-v3`, as before core 0.21.0.
+- The repair moves only the 10 boards of `packed-grid`, and only for `corners-smooth`. Their crossings go from 2,329 to 2,190, and the pass-throughs stay at 783. The mean turn goes from 1.27 to 1.36, because the way around has more corners.
+- With the repair, `R5` of `corners-smooth` reads `better` on `screen-v2` and `no verdict` on `screen-v3`, as before core 0.21.0.
 - Over all the `better` verdicts of `screen-v1`, 33 of 127 have 1 or more families against them. Over all the `better` and `worse` verdicts, 57 of 245 have.
-- Over all the `better` verdicts of `screen-v2`, 58 of 161 have 1 or more families against them. Over all the `better` and `worse` verdicts, 134 of 336 have.
-- Over all the `better` verdicts of `screen-v3`, 96 of 157 have 1 or more families against them. Over all the `better` and `worse` verdicts, 183 of 329 have.
+- Over all the `better` verdicts of `screen-v2`, 59 of 162 have 1 or more families against them. Over all the `better` and `worse` verdicts, 134 of 336 have.
+- Over all the `better` verdicts of `screen-v3`, 96 of 157 have 1 or more families against them. Over all the `better` and `worse` verdicts, 182 of 328 have.
 
 ## Gaps
 

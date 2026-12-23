@@ -21,7 +21,7 @@ The rows of this page are the built-in strategies of each step at the commit of 
 With no key, `shared` is `corners` with other tie breaks. Any difference on those boards is a tie and not a win. The base `shared` makes ways only from the key `data.collection` of an edge. 12 of the 15 families of `screen-v3` have no key, so the base has 0 ways there.
 
 - The row `corners` marks each family with no key as a tie by cause, until the item ROUTE-TIE closes. Its labels stay as the run gave them, and they read all the families.
-- With `corners` as the base, 101 of 327 labels of `screen-v3` move, and 33 of them change between `better` and `worse`. On the 12 families with no key alone, 0 labels move. The [list of the 101 labels](https://github.com/metrograph-labs/highways/blob/main/docs/research/key-split/moved.json) tells each one.
+- With `corners` as the base, 102 of 327 labels of `screen-v3` move, and 33 of them change between `better` and `worse`. On the 12 families with no key alone, 0 labels move. The [list of the 102 labels](https://github.com/metrograph-labs/highways/blob/main/docs/research/key-split/moved.json) tells each one.
 
 ## Where no single default wins
 

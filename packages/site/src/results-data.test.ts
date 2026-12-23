@@ -201,7 +201,7 @@ describe("the committed files of the results page", () => {
       rows: { step: string; strategy: string; guard: string; shared: string; corners: string }[];
     };
     const flips = list.rows.filter((r) => [r.shared, r.corners].sort().join() === "better,worse").length;
-    expect([list.schema, list.labels, list.moved, list.rows.length, flips]).toEqual(["key-split-moved/1", 327, 101, 101, 33]);
+    expect([list.schema, list.labels, list.moved, list.rows.length, flips]).toEqual(["key-split-moved/1", 327, 102, 102, 33]);
     const text = readFileSync(join(root, "packages/site/content/results.md"), "utf8");
     expect(text).toContain(`${list.moved} of ${list.labels} labels of \`screen-v3\` move, and ${flips} of them`);
     expect(text).toContain("blob/main/docs/research/key-split/moved.json");
