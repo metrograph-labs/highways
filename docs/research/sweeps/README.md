@@ -67,14 +67,20 @@ The format `response-records/1` refuses a field that it does not have. Thus a re
 
 These records have 10 drawn inputs of each of the 2 families `tiny-uniform` and `small-clustered`, so 20 inputs and 10 folds. They have the same strategies and settings as the record `-screen-v1` of their step.
 
-A local machine made them at the commit `bcb5af2`, with no run of the workflow. The route measures are deterministic. The times `ms` and `ms.ratio` come from a shared machine, so do not compare them with a record of a run.
+The column `Source` gives the run of the workflow `Sweep`. A local machine made the records with the source `local`: `whole-drawn.json` at the commit `374399c`, and the others at `bcb5af2`. The route measures are deterministic. The times `ms` and `ms.ratio` come from a shared machine, so do not compare them with a record of a run.
 
-| File | Settings | Points | Input dimensions |
-|---|---|---|---|
-| `group-drawn.json` | 43 | 860 | 8 |
-| `router-drawn.json` | 268 | 5360 | 8 |
-| `curve-drawn.json` | 54 | 1080 | 8 |
-| `plugs-drawn.json` | 67 | 1340 | 8 |
-| `levels-drawn.json` | 101 | 2020 | 8 |
+| File | Settings | Points | Input dimensions | Source |
+|---|---|---|---|---|
+| `group-drawn.json` | 43 | 860 | 8 | local |
+| `router-drawn.json` | 268 | 5360 | 8 | local |
+| `curve-drawn.json` | 54 | 1080 | 8 | local |
+| `plugs-drawn.json` | 67 | 1340 | 8 | local |
+| `levels-drawn.json` | 101 | 2020 | 8 | local |
+| `whole-drawn.json` | 74 | 1480 | 8 | local |
 
-- The steps `highway`, `room` and `whole` have no drawn record. Their sweeps take too long for a local machine, so they need the workflow `Sweep` with `draw` 10.
+- The step `highway` (3 parts) and the step `room` have no drawn record. Their sweeps take hours, so they are for CI.
+- Start the workflow `Sweep` with the input `plan`. It runs one job for each record that this folder does not have, and each job gives one artifact.
+- `node scripts/sweep-plan.ts` prints the plan. It reads the strategies of each record `-screen-v1`, so a new record gets its drawn twin with no list to change.
+- `node scripts/sweep-plan.ts --land <folder> --run <id>` examines the records of a folder against the plan, copies them here and prints their rows. One bad record stops the landing.
+- After the landing, run `node scripts/space-fits.ts` and `node scripts/space-coverage.ts --point`.
+- In `whole-drawn.json`, the fit of the crossings beats the mean on each of the 10 folds, so it counts. The fits of the ratios do not beat the mean.

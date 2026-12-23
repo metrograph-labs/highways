@@ -1,0 +1,40 @@
+{
+  "boxes": [
+    {"h": 28, "id": "b0", "w": 68, "x": 696, "y": 77},
+    {"h": 28, "id": "b1", "w": 68, "x": 788, "y": 79},
+    {"h": 40, "id": "b2", "w": 44, "x": 315, "y": 70},
+    {"h": 44, "id": "b3", "w": 48, "x": 197, "y": 132},
+    {"h": 40, "id": "b4", "w": 44, "x": 224, "y": 20},
+    {"h": 40, "id": "b5", "w": 52, "x": 300, "y": 142},
+    {"h": 44, "id": "b6", "w": 68, "x": 15, "y": 72},
+    {"h": 44, "id": "b7", "w": 52, "x": 320, "y": 11},
+    {"h": 44, "id": "b8", "w": 72, "x": 207, "y": 80},
+    {"h": 24, "id": "b9", "w": 72, "x": 108, "y": 68}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeAspect", "count": "10", "edgeDensity": "medium", "edgeShape": "clustered", "groups": "none", "itemShape": "rect", "mode": "offline", "obstacles": "none", "ports": "free", "sizes": "uniform"},
+  "edges": [
+    {"data": {"collection": "events"}, "id": "e0", "source": "b8", "target": "b6"},
+    {"data": {"collection": "items"}, "id": "e1", "source": "b4", "target": "b2"},
+    {"data": {"collection": "items"}, "id": "e2", "source": "b7", "target": "b9"},
+    {"data": {"collection": "users"}, "id": "e3", "source": "b3", "target": "b4"},
+    {"data": {"collection": "orders"}, "id": "e4", "source": "b7", "target": "b8"},
+    {"data": {"collection": "users"}, "id": "e5", "source": "b2", "target": "b3"},
+    {"data": {"collection": "orders"}, "id": "e6", "source": "b3", "target": "b7"},
+    {"data": {"collection": "events"}, "id": "e7", "source": "b1", "target": "b0"},
+    {"data": {"collection": "users"}, "id": "e8", "source": "b5", "target": "b3"},
+    {"data": {"collection": "users"}, "id": "e9", "source": "b7", "target": "b4"},
+    {"data": {"collection": "items"}, "id": "e10", "source": "b9", "target": "b2"},
+    {"data": {"collection": "users"}, "id": "e11", "source": "b6", "target": "b5"},
+    {"data": {"collection": "events"}, "id": "e12", "source": "b4", "target": "b6"},
+    {"data": {"collection": "users"}, "id": "e13", "source": "b4", "target": "b5"},
+    {"data": {"collection": "events"}, "id": "e14", "source": "b2", "target": "b6"}
+  ],
+  "family": "cells.count-10",
+  "generator": {"name": "family.cells", "params": {"count": "10"}, "seed": 8119, "version": 1},
+  "hash": "4c883d968fe1d0bb",
+  "id": "counts-v1/cells.count-10/s8",
+  "schema": "layout-input/1",
+  "seed": 8,
+  "set": "counts-v1",
+  "source": "made-up"
+}

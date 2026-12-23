@@ -1,7 +1,21 @@
 // The operators from the catalog of ideas that have no recorded numbers, against the built-in strategies of their steps.
 // Start: `pnpm screen --step plugs --strategy facing,spread,assign --module scripts/screens/catalog-operators.ts --set screen-v1 --activation all`.
-// The steps `group` (`--strategy quadtree,kd,cut`), `levels` (`--strategy depths`) and `whole` (`--strategy pipeline`) start the same way.
-// The screen has no step `room`, so each room strategy runs in the whole strategy `pipeline`. The arms share one growth of each axis: the area 1.25.
+// The steps `group` (`--strategy quadtree,kd,cut`), `levels` (`--strategy depths`), `curve` (`--strategy arc,smooth`) and `whole` (`--strategy pipeline`) start the same way.
+//
+// The predictions of the second wave of 13 operators, from before its first run. The keep rule of each idea is the field `screen` of its record.
+// - room-rudy: the area (M1) is at most 10% above room-routes, and more lanes stay in a box (M4). Its ranks agree less with the routes than the rule asks (0.8).
+// - room-desire: the detour q95 (R5) is 5% lower than with room-routes.
+// - room-sandpile: M4 is lower than with room-routes, because the lanes spread over the gaps.
+// - room-prices: M4 is lower than with room-fill at the same area.
+// - schematic: the bends (R3) fall by 30% against arc, and the distance from the route (C8) stays small.
+// - pegs: the length rises by 1% or less against arc, with no curve through a box (C7).
+// - rod: the bending (C3) falls by 20% against smooth, with no curve through a box (C7).
+// - pick: the median of C3 is near the best single curve type, and C8 is lower than with spline.
+// - vote: the share of the cut edges (G2) is at most the median of quadtree, kd and cut.
+// - corridors: G2 is lower than with cut on 6 boards or more.
+// - diagonal: the angle of the plugs (R4) falls by 10%, and the tight share (R8) does not rise.
+// - simplify: the level links through a box (Z3) do not rise.
+// - medoid: the link agreement (Z9) falls by 50% against depths, and Z3 does not rise.
 import { STRATEGIES } from "../../src/strategies/builtins.ts";
 import { defineStrategy, getStrategy, type AnyStrategy, type Strategy } from "../../src/strategies/model.ts";
 import { CATALOG_OPERATORS, catalogOperators } from "../../src/strategies/unscreened.ts";
@@ -23,5 +37,6 @@ export const strategies: readonly AnyStrategy[] = [
   ...CATALOG_OPERATORS.filter((s) => s.step !== "room"),
   roomArm("room-routes", getStrategy(STRATEGIES, "room", "routes") as Strategy<"room", never>, { maxGrowth: GROWTH }),
   roomArm("room-fill", catalogOperators.fill as unknown as Strategy<"room", never>, { maxGrowth: GROWTH }),
+  ...(["rudy", "desire", "sandpile", "prices"] as const).map((name) => roomArm(`room-${name}`, catalogOperators[name] as unknown as Strategy<"room", never>, name === "rudy" || name === "sandpile" ? { maxGrowth: GROWTH } : { area: 1.25 })),
   roomArm("room-remodel", catalogOperators.remodel as unknown as Strategy<"room", never>, { area: 1.25 }),
 ];

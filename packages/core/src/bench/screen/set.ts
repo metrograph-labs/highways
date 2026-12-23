@@ -1,8 +1,8 @@
 import { checkDeclared, corpusHashOf, EDGE_KEY_STEP_VERSION, edgeKeyStep, SPLIT_SCHEMA, splitFileName, type ClaimBreak, type CorpusSplit, type DeclaredClaim, type EdgeKey, type FamilyBy, type FamilyCell } from "@mark1russell7/layout-contract";
-import { CELL_FAMILIES, CELL_GROUPS, CELL_OBSTACLES, CELL_PORTS, CELL_SHAPES, cellsCell, createFamilyRegistry, HIGHWAYS_FAMILIES, type HighwaysBoard } from "../../families/index.ts";
+import { CELL_FAMILIES, CELL_GROUPS, CELL_OBSTACLES, CELL_PORTS, CELL_SHAPES, CELL_SIZES, cellsCell, createFamilyRegistry, HIGHWAYS_FAMILIES, type HighwaysBoard } from "../../families/index.ts";
 import type { Graph } from "../../model.ts";
 import { makeRoom, roomLinks } from "../../room/index.ts";
-import { changeFamilies } from "./changes-set.ts";
+import { arrivalFamilies, changeFamilies } from "./changes-set.ts";
 import { EXACT_V1, EXACT_V1_BOUNDS } from "./exact-set.ts";
 import { graphInput, type LayoutCell, type LayoutGenerator, type LayoutInput, type LayoutInputHead } from "./forms.ts";
 import { MOVES_V1 } from "./moves-set.ts";
@@ -336,6 +336,58 @@ export const SCREEN_V7: ScreenSet = {
   heldOut: SCREEN_V7_HELD_OUT,
 };
 
+/** This function gives the claims of a set: the count of the inputs of each family, with `minCount` inputs or more. */
+const claimsOf = (families: readonly ScreenFamily[], minCount: number): CorpusClaims => ({
+  declared: { minCount, thin: [], counts: Object.fromEntries(families.map((f) => [f.name, f.seeds])), familyBy: SCREEN_FAMILY_BY, familyMin: minCount },
+});
+
+/** This function gives the family `cells` with one dimension at one value, under the name `cells.<dimension>-<value>`. */
+const cellsArm = (dimension: string, value: string, seeds: number): ScreenFamily =>
+  registryFamily("cells", 47, `The board of cells.plain with the cell ${dimension} at ${value}.`, seeds, cellsCell({ [dimension]: value }), { [dimension]: value }, `cells.${dimension}-${value}`);
+
+/** The member seeds of each family of `screen-v8` that the split `default` holds out. */
+export const SCREEN_V8_HELD_OUT: readonly number[] = [7, 8, 9];
+
+const V8_FAMILIES = [
+  CELLS_PLAIN,
+  ...CELL_SIZES.slice(1).map((value) => cellsArm("sizes", value, 10)),
+  registryFamily("walled-level", 53, "A maze with one tiny knot of nodes: a zoom level shows each wall as one item.", 10, { ...BASE, count: "100", edgeDensity: "sparse", edgeShape: "random", ports: "free" }),
+];
+
+/**
+ * The screen set `screen-v8` has the family `cells` at its defaults, and under each other value of `sizes`. It also has the family `walled-level`.
+ * It has 7 families with the 10 members 0 to 9, thus 70 boards. The sets before it have no boxes of one size, no nearly equal sizes and no heavy tail.
+ *
+ * The member `k` of each family of `cells` has its boxes in the same slots, and its edges join the same boxes. Thus each arm makes a pair with `cells.plain`.
+ * Only the levels of `walled-level` have the walls of a maze. Thus a screen of this set shows a change of the join on a level.
+ *
+ * The manifest declares 10 inputs for each family. The split `default` holds out the members 7 to 9 of each family.
+ * This set does not change. The tests compare it with the files in `corpus/screen-v8`.
+ */
+export const SCREEN_V8: ScreenSet = { id: "screen-v8", families: V8_FAMILIES, claims: claimsOf(V8_FAMILIES, 10), heldOut: SCREEN_V8_HELD_OUT };
+
+/** The member seeds of each family of `counts-v1` that the split `default` holds out. */
+export const COUNTS_V1_HELD_OUT: readonly number[] = [7, 8, 9];
+
+const COUNTS_V1_FAMILIES = ["1", "10", "1k"].map((value) => cellsArm("count", value, 10));
+
+/**
+ * The set `counts-v1` has the family `cells` with 1 box, 10 boxes and 1000 boxes, each with 10 members, thus 30 boards.
+ * The board with 1 box has no edge. It examines that a strategy gives an empty result, not an error.
+ * The set is for the laws of the time and for the limits `maxNodes`. Do not use it for a verdict on the ink, because its families are 3 sizes of one board.
+ * This set does not change. The tests compare it with the files in `corpus/counts-v1`.
+ */
+export const COUNTS_V1: ScreenSet = { id: "counts-v1", families: COUNTS_V1_FAMILIES, claims: claimsOf(COUNTS_V1_FAMILIES, 10), heldOut: COUNTS_V1_HELD_OUT };
+
+const COUNTS_10K_V1_FAMILIES = [cellsArm("count", "10k", 3)];
+
+/**
+ * The set `counts-10k-v1` has 3 boards of the family `cells` with 10,000 boxes and 15,000 edges.
+ * It has no files in `corpus`, because one board takes approximately 2 MB. The generator is `exact` and does not read a router, so it gives the same boards on each engine.
+ * A test keeps the hash of its manifest. A run on this set takes minutes for each strategy, so start it in CI only.
+ */
+export const COUNTS_10K_V1: ScreenSet = { id: "counts-10k-v1", families: COUNTS_10K_V1_FAMILIES, claims: claimsOf(COUNTS_10K_V1_FAMILIES, 3) };
+
 /** The member seeds of each family of `changes-v1` that the split `default` holds out. A member is one sequence, so a sequence stays in one part. */
 export const CHANGES_V1_HELD_OUT: readonly number[] = [7, 8, 9];
 
@@ -359,6 +411,24 @@ export const CHANGES_V1: ScreenSet = {
   heldOut: CHANGES_V1_HELD_OUT,
 };
 
+/** The member seeds of each family of `online-v1` that the split `default` holds out. A member is one sequence, so a sequence stays in one part. */
+export const ONLINE_V1_HELD_OUT: readonly number[] = [7, 8, 9];
+
+const ONLINE_V1_FAMILIES = [V3_FAMILIES.find((f) => f.name === "small-clustered")!, CELLS_PLAIN].flatMap((f) => arrivalFamilies(f, "online-v1"));
+
+/**
+ * The set `online-v1` has 20 online sequences: 10 on `small-clustered` and 10 on `cells.plain`. Each sequence has 5 boards, thus the set has 100 boards.
+ * The boxes of a board come in a random order. The steps have 1, 2, 4, 6 and 8 of 8 parts of the boxes, and no box moves or goes.
+ * Each family is one step of the sequences of one board, for example `small-clustered.arrive-2`.
+ *
+ * Each step names the step before it in `base`. Thus the screen gives `route.stability.base.*` for each arrival.
+ * Use the set for the stability of a router while a board grows. Do not use it for a verdict on the ink, because its boards are parts of one board.
+ *
+ * The manifest declares 10 inputs for each family. The split `default` holds out the sequences 7 to 9 of each board.
+ * This set does not change. The tests compare it with the files in `corpus/online-v1`.
+ */
+export const ONLINE_V1: ScreenSet = { id: "online-v1", families: ONLINE_V1_FAMILIES, claims: claimsOf(ONLINE_V1_FAMILIES, 10), heldOut: ONLINE_V1_HELD_OUT };
+
 /**
  * The screen sets by id. `screen-v1`, its larger version `screen-v2` (CORPUS-SEEDS) and `screen-v3` with 15 families (CORPUS-FAMILIES) have the boards of the screen.
  * `screen-v4` has the boards of `screen-v2` after `makeRoom` (PASS-GRID).
@@ -366,6 +436,9 @@ export const CHANGES_V1: ScreenSet = {
  *
  * `screen-v6` has boards of `frame-rows` with inner edges (SCREEN-INNER).
  * `screen-v7` has one board under each value of the cells of obstacles, groups, ports and shapes. `changes-v1` has change sequences.
+ * `screen-v8` has one board under each value of the cell of the sizes, and `walled-level`. `online-v1` has boards that grow box by box.
+ * `counts-v1` has boards of 1, 10 and 1000 boxes, and `counts-10k-v1` has boards of 10,000 boxes.
+ *
  * `exact-v1` has small boards with a known optimum (MEAS2). `exact-v1-bounds` has larger boards with bounds (EXACT-BOUNDS).
  * `moves-v1` has one small board for each reason of REBUILD-SILENT.
  */
@@ -378,6 +451,10 @@ export const SCREEN_SETS: Readonly<Record<string, ScreenSet>> = {
   [SCREEN_V6.id]: SCREEN_V6,
   [SCREEN_V7.id]: SCREEN_V7,
   [CHANGES_V1.id]: CHANGES_V1,
+  [SCREEN_V8.id]: SCREEN_V8,
+  [ONLINE_V1.id]: ONLINE_V1,
+  [COUNTS_V1.id]: COUNTS_V1,
+  [COUNTS_10K_V1.id]: COUNTS_10K_V1,
   [EXACT_V1.id]: EXACT_V1,
   [EXACT_V1_BOUNDS.id]: EXACT_V1_BOUNDS,
   [MOVES_V1.id]: MOVES_V1,

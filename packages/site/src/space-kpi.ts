@@ -46,6 +46,12 @@ export function fullCorpusSets(sets: readonly { readonly id: string; readonly fa
   return sets.filter((set) => families.every((f) => set.families.some((m) => m.name === f.name))).map((set) => set.id).sort();
 }
 
+/** The record of the distinctness gate, relative to the root of the repository. The script `variants.ts` of the core writes it. */
+export const VARIANTS_FILE = "packages/core/scripts/data/variants/record.json";
+
+/** The record of the grammar screen, relative to the root of the repository. The script `grammar-land.ts` of the core writes it from a run of `Grammar screen`. */
+export const GRAMMAR_SCREEN_FILE = "packages/core/scripts/data/grammar-screen/record.json";
+
 /** The count of the grammar from its record. */
 export interface GrammarCount {
   readonly points: number;
@@ -64,12 +70,42 @@ export function spaceSizeOf(record: unknown): GrammarCount | undefined {
   return { points: Number(base), levels, date };
 }
 
+/**
+ * This function gives the count of the distinct variants of the record of the distinctness gate, in the form `variant-gate/1`.
+ * It gives `undefined` for a value that is not such a record. Then the measure reads 0.
+ */
+export function distinctVariantsOf(record: unknown): number | undefined {
+  if (typeof record !== "object" || record === null) return undefined;
+  const { schema, total } = record as { readonly schema?: unknown; readonly total?: { readonly distinct?: unknown } };
+  const distinct = total?.distinct;
+  return schema === "variant-gate/1" && typeof distinct === "number" && Number.isInteger(distinct) && distinct >= 0 ? distinct : undefined;
+}
+
+/** The result of the grammar screen from its record. */
+export interface GrammarScreenCount {
+  /** The points of the grammar in the screen. */
+  readonly points: number;
+  /** The points with an output of their own. */
+  readonly distinct: number;
+}
+
+/** This function gives the counts of the record of the grammar screen, in the form `grammar-screen/1`. It gives `undefined` for a value that is not such a record. */
+export function grammarScreenOf(record: unknown): GrammarScreenCount | undefined {
+  if (typeof record !== "object" || record === null) return undefined;
+  const { schema, n, distinct } = record as { readonly schema?: unknown; readonly n?: unknown; readonly distinct?: unknown };
+  return schema === "grammar-screen/1" && Number.isInteger(n) && Number.isInteger(distinct) ? { points: n as number, distinct: distinct as number } : undefined;
+}
+
 /** The facts of the layout space measures. */
 export interface SpaceFacts {
   /** The operators of each step, from `operatorsByStep`. */
   readonly operators: Readonly<Record<string, number>>;
   /** The count of the grammar, from `spaceSizeOf`. Without it, the file has no measure `grammar-strategies`. */
   readonly grammar?: GrammarCount;
+  /** The distinct variants, from `distinctVariantsOf`. Without them, the measure `distinct-variants` reads 0. */
+  readonly variants?: number;
+  /** The counts of the grammar screen, from `grammarScreenOf`. Without them, the file has no measure of the screened points. */
+  readonly grammarScreen?: GrammarScreenCount;
   /** The distinct strategies of the verdict snapshots, from `screenedStrategies`. */
   readonly screened: number;
   /** The distinct strategies of the snapshots of the sets of the full corpus, from `screenedStrategies` and `fullCorpusSets`. */
@@ -83,8 +119,9 @@ export interface SpaceFacts {
 /** The things that each layout space measure does not count, by its id. */
 export const SPACE_NOT_COUNTED = {
   operators: "A param value, a preset and a variant of an operator. The registry gives each operator once, with its step.",
-  variants: "Each variant. A variant counts only when the gate `distinctness` of `strategy-space` gives it the verdict `distinct`. The grammar screen gives the gate its hashes.",
+  variants: "Each variant. A variant counts only when the gate `distinctness` of `strategy-space` gives it the verdict `distinct`, and duplicates count one time.",
   grammar: "A combinator of two or more strategies, because the space has none. Each numeric param has a few levels, so most configs differ only in a param value.",
+  grammarScreen: "A point of the grammar with the same output as another point on each input, or with a skipped input. The points are a sample of the space.",
   screened: "A strategy that a screen ran with no committed verdict snapshot.",
   measuredFull: "A strategy of a screen set without each family of the corpus. The benchmark has 12 fixtures and not the families, so it does not count.",
   families: "A generator outside the corpus registry of the core.",
@@ -95,7 +132,7 @@ export const SPACE_NOT_COUNTED = {
 
 /**
  * This function gives the layout space measures of `kpi.json`, in a fixed order.
- * The measures of the variants, the views and the solved share read 0 until their tools and records exist, and each says so.
+ * The measures of the views and the solved share read 0 until their tools and records exist, and each says so.
  *
  * @param facts - The facts of the registry and of the committed records.
  * @param at - The time of the data of the registry: the date of the commit of the build.
@@ -108,9 +145,15 @@ export function spaceMeasures(facts: SpaceFacts, at?: string): SiteMeasure[] {
     { id: "operators", value: total, unit: "operators", notCounted: SPACE_NOT_COUNTED.operators, ...dated },
     ...steps.map((s) => ({ id: `operators-${s}`, value: facts.operators[s]!, unit: "operators", notCounted: SPACE_NOT_COUNTED.operators, ...dated })),
     { id: "steps-with-20-operators", value: steps.filter((s) => facts.operators[s]! >= STEP_OPERATOR_BAR).length, unit: "steps", ...dated },
-    { id: "distinct-variants", value: 0, unit: "variants", notCounted: SPACE_NOT_COUNTED.variants, ...dated },
+    { id: "distinct-variants", value: facts.variants ?? 0, unit: "variants", notCounted: SPACE_NOT_COUNTED.variants, ...dated },
     // The count of the grammar has the date of its record, because a script writes it and not the build.
     ...(facts.grammar === undefined ? [] : [{ id: "grammar-strategies", value: facts.grammar.points, unit: "configs", notCounted: SPACE_NOT_COUNTED.grammar, at: facts.grammar.date }]),
+    ...(facts.grammarScreen === undefined
+      ? []
+      : [
+          { id: "grammar-points-screened", value: facts.grammarScreen.points, unit: "configs", notCounted: SPACE_NOT_COUNTED.grammarScreen, ...dated },
+          { id: "grammar-points-distinct", value: facts.grammarScreen.distinct, unit: "configs", notCounted: SPACE_NOT_COUNTED.grammarScreen, ...dated },
+        ]),
     { id: "strategies-screened", value: facts.screened, unit: "strategies", notCounted: SPACE_NOT_COUNTED.screened, ...dated },
     { id: "strategies-measured-full", value: facts.measuredFull, unit: "strategies", notCounted: SPACE_NOT_COUNTED.measuredFull, ...dated },
     { id: "input-families", value: facts.inputFamilies, unit: "families", notCounted: SPACE_NOT_COUNTED.families, ...dated },

@@ -1,5 +1,6 @@
 import { nearestOnSegment } from "@mark1russell7/layout-contract";
 import { segmentsCross, type Box, type Point } from "../../geom.ts";
+import type { ImageLossOptions } from "../image/loss.ts";
 import { checkRules, type Rule, type RuleSet } from "./language.ts";
 
 /**
@@ -37,8 +38,15 @@ export interface TermContext {
   readonly all: readonly LegRef[];
   /** This function gives a point of a route at this step. */
   readonly pointOf: (route: number, k: number) => Point;
+  /** This function gives the number of points of a route. */
+  readonly countOf: (route: number) => number;
   /** This function gives the legs of other routes that a leg can reach at any step. */
   readonly nearOf: (route: number, k: number) => readonly LegRef[];
+  /**
+   * This function draws the routes of this step into the image of the board one time.
+   * It gives the gradient of the loss: for each route, the x part and the y part of each point.
+   */
+  readonly imageOf: (options: Partial<ImageLossOptions>) => readonly Float64Array[];
 }
 
 /** A place that a term `gap` reads near boxes, and the part of the move of the variable that it takes. */
@@ -161,12 +169,37 @@ function addAngle(sum: number, w: number, p: Point, q: Point, side: number, v: V
   return out;
 }
 
-/** This function compiles `w cos²θ` at each crossing of the two legs at the ends of a variable (RULE-019, RULE-049). These two legs turn, and a leg between two moved points does not. */
-function angleTerm(w: number): CompiledTerm {
+/**
+ * This function compiles `w cos²θ` at each crossing of the two legs at the ends of a variable (RULE-019, RULE-049). These two legs turn, and a leg between two moved points does not.
+ * With a window of `n` points, a variable also takes a part of the turn of the next `n - 1` legs on each side. The part halves at each leg.
+ */
+function angleTerm(w: number, window: number): CompiledTerm {
   return ({ variable: v, a, b }, context, g) => {
     const before = context.pointOf(v.route, v.k - 1);
     const after = context.pointOf(v.route, v.last + 1);
-    return addAngle(addAngle(g, w, before, a, 1, v, context, v.k - 1), w, b, after, -1, v, context, v.last);
+    let sum = addAngle(addAngle(g, w, before, a, 1, v, context, v.k - 1), w, b, after, -1, v, context, v.last);
+    let part = w;
+    for (let j = 1; j < window; j++) {
+      part /= 2;
+      const k = v.k - 1 - j;
+      if (k >= 0) sum = addAngle(sum, part, context.pointOf(v.route, k), context.pointOf(v.route, k + 1), 1, v, context, k);
+      const last = v.last + j;
+      if (last + 1 < context.countOf(v.route)) sum = addAngle(sum, part, context.pointOf(v.route, last), context.pointOf(v.route, last + 1), -1, v, context, last);
+    }
+    return sum;
+  };
+}
+
+/**
+ * This function compiles `w L`, with `L` the loss of the drawn image (RULE-027, RULE-029, RULE-031).
+ * The loss has a derivative by each point, so the slope of a variable is the sum over its points along its direction.
+ */
+function imageTerm(w: number, options: Partial<ImageLossOptions>): CompiledTerm {
+  return ({ variable: v }, context, g) => {
+    const slope = context.imageOf(options)[v.route]!;
+    let sum = g;
+    for (let k = v.k; k <= v.last; k++) sum += w * (slope[2 * k]! * v.nx + slope[2 * k + 1]! * v.ny);
+    return sum;
   };
 }
 
@@ -174,7 +207,8 @@ function angleTerm(w: number): CompiledTerm {
 function compileRule(rule: Rule): CompiledTerm {
   if (rule.term === "hold") return holdTerm(rule.weight);
   if (rule.term === "spring") return springTerm(rule.weight);
-  if (rule.term === "angle") return angleTerm(rule.weight);
+  if (rule.term === "angle") return angleTerm(rule.weight, rule.window ?? 1);
+  if (rule.term === "image") return imageTerm(rule.weight, rule.image ?? {});
   return rule.select === "free-pairs" ? pairGapTerm(rule.weight, rule.distance) : boxGapTerm(rule.weight, rule.distance);
 }
 

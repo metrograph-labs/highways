@@ -1,0 +1,24 @@
+{
+  "boxes": [
+    {"h": 32, "id": "b25", "w": 48, "x": 1186, "y": 314},
+    {"h": 32, "id": "b28", "w": 72, "x": 969, "y": 660},
+    {"h": 28, "id": "b33", "w": 60, "x": 975, "y": 155},
+    {"h": 28, "id": "b34", "w": 52, "x": 1068, "y": 581},
+    {"h": 36, "id": "b59", "w": 40, "x": 1079, "y": 726},
+    {"h": 36, "id": "b5", "w": 56, "x": 108, "y": 368},
+    {"h": 44, "id": "b39", "w": 60, "x": 311, "y": 8},
+    {"h": 32, "id": "b32", "w": 40, "x": 300, "y": 599}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeAspect", "count": "10", "edgeDensity": "medium", "edgeShape": "clustered", "groups": "none", "itemShape": "rect", "mode": "online", "obstacles": "none", "ports": "free", "sizes": "uniform"},
+  "edges": [
+    {"data": {"collection": "events"}, "id": "e71", "source": "b28", "target": "b34"}
+  ],
+  "family": "cells.plain.arrive-0",
+  "generator": {"name": "arrival", "params": {"base": {"name": "family.cells", "params": {}, "version": 1}, "eighths": 1}, "seed": 7110, "version": 1},
+  "hash": "f0aff581fd68e830",
+  "id": "online-v1/cells.plain.arrive-0/s7",
+  "schema": "layout-input/1",
+  "seed": 7,
+  "set": "online-v1",
+  "source": "made-up"
+}

@@ -1,0 +1,34 @@
+{
+  "boxes": [
+    {"h": 20, "id": "n42", "w": 56, "x": 800, "y": 471},
+    {"h": 21, "id": "n4", "w": 56, "x": 336, "y": 434},
+    {"h": 20, "id": "n71", "w": 45, "x": 483, "y": -227},
+    {"h": 22, "id": "n65", "w": 44, "x": 338, "y": 98},
+    {"h": 18, "id": "n29", "ports": [{"id": "out", "side": "left", "x": 0, "y": 6}], "w": 38, "x": 483, "y": 473},
+    {"h": 22, "id": "n76", "w": 55, "x": 313, "y": 266},
+    {"h": 26, "id": "n7", "w": 51, "x": 880, "y": 723},
+    {"h": 29, "id": "n6", "w": 53, "x": 574, "y": 357},
+    {"h": 27, "id": "n12", "w": 50, "x": 680, "y": -36},
+    {"h": 26, "id": "n58", "w": 39, "x": 275, "y": 145},
+    {"h": 22, "id": "n19", "w": 39, "x": 678, "y": 554},
+    {"h": 20, "id": "n20", "w": 59, "x": 645, "y": 361},
+    {"h": 22, "id": "n34", "ports": [{"id": "out", "side": "right", "x": 30, "y": 15}], "w": 30, "x": 564, "y": 567}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeAspect", "count": "10", "edgeDensity": "medium", "edgeShape": "clustered", "groups": "none", "mode": "online", "obstacles": "none", "ports": "fixed"},
+  "edges": [
+    {"data": {"collection": "users"}, "id": "e142", "source": "n65", "target": "n71"},
+    {"data": {"collection": "scores"}, "id": "e194", "source": "n29", "sourcePort": "out", "target": "n6"},
+    {"data": {"collection": "scores"}, "id": "e29", "source": "n6", "target": "n20"},
+    {"data": {"collection": "scores"}, "id": "e117", "source": "n4", "target": "n20"},
+    {"data": {"collection": "modes"}, "id": "e24", "source": "n34", "sourcePort": "out", "target": "n4"},
+    {"data": {"collection": "teams"}, "id": "e129", "source": "n7", "target": "n34"}
+  ],
+  "family": "small-clustered.arrive-0",
+  "generator": {"name": "arrival", "params": {"base": {"name": "fixture", "params": {"edgesPerNode": 2, "fixedPorts": 0.2, "kind": "clustered", "nodes": 100}, "version": 1}, "eighths": 1}, "seed": 1011, "version": 1},
+  "hash": "5951d092870708d2",
+  "id": "online-v1/small-clustered.arrive-0/s1",
+  "schema": "layout-input/1",
+  "seed": 1,
+  "set": "online-v1",
+  "source": "made-up"
+}

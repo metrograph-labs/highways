@@ -2,19 +2,37 @@
  * The operators from the catalog of ideas that have code and tests, and no recorded numbers yet. A caller reaches each one by its key, for example `plugs/golden`.
  * They are not in `STRATEGIES`, so the space of the strategies, its counts and its default routes stay the same. An operator moves there after its screen.
  */
+import { PEGS_DEFAULTS, PEGS_SCHEMA, pegsCurve, type PegsStrategyOptions } from "../curves/pegs/index.ts";
+import { PICK_DEFAULTS, PICK_SCHEMA, pickCurve, type PickStrategyOptions } from "../curves/pick/index.ts";
+import { ROD_DEFAULTS, ROD_SCHEMA, rodCurve, type RodStrategyOptions } from "../curves/rod/index.ts";
+import { SCHEMATIC_DEFAULTS, SCHEMATIC_SCHEMA, schematicCurve, type SchematicStrategyOptions } from "../curves/schematic/index.ts";
+import { CORRIDOR_GROUP_DEFAULTS, CORRIDOR_GROUP_SCHEMA, corridorGroups, type CorridorGroupOptions } from "../groups/corridors/index.ts";
 import { foamGroups, FOAM_DEFAULTS, FOAM_SCHEMA, type FoamOptions } from "../groups/foam/index.ts";
 import { LINE_GROUP_DEFAULTS, LINE_GROUP_SCHEMA, lineGroups, type LineGroupOptions } from "../groups/lines/index.ts";
 import { SORTING_DEFAULTS, SORTING_SCHEMA, sortingGroups, type SortingOptions } from "../groups/sorting/index.ts";
+import { VOTE_DEFAULTS, VOTE_SCHEMA, voteGroups, type VoteOptions } from "../groups/vote/index.ts";
 import { FRONTIER_DEFAULTS, FRONTIER_SCHEMA, frontierLevels, type FrontierOptions } from "../levels/frontier/index.ts";
 import { LADDER_DEFAULTS, LADDER_SCHEMA, ladderLevels, type LadderOptions } from "../levels/ladder/index.ts";
+import { MEDOID_DEFAULTS, MEDOID_SCHEMA, medoidLevels, type MedoidOptions } from "../levels/medoid/index.ts";
+import { SIMPLIFY_DEFAULTS, SIMPLIFY_SCHEMA, simplifyLevels, type SimplifyOptions } from "../levels/simplify/index.ts";
+import { DIAGONAL_DEFAULTS, DIAGONAL_SCHEMA, diagonalEnds, type DiagonalOptions } from "../plugs/diagonal/index.ts";
 import { GOLDEN_DEFAULTS, GOLDEN_SCHEMA, goldenEnds, type GoldenOptions } from "../plugs/golden/index.ts";
 import { SPILL_DEFAULTS, SPILL_SCHEMA, spillEnds, type SpillOptions } from "../plugs/spill/index.ts";
+import { DESIRE_DEFAULTS, DESIRE_OWN_SCHEMA, desireRoom, type DesireOptions } from "../room/desire/index.ts";
 import { FILL_DEFAULTS, FILL_OWN_SCHEMA, fillRoom, type FillOptions } from "../room/fill/index.ts";
+import { PRICES_DEFAULTS, PRICES_OWN_SCHEMA, pricesRoom, type PricesOptions } from "../room/prices/index.ts";
 import { REMODEL_DEFAULTS, REMODEL_OWN_SCHEMA, remodelRoom, type RemodelOptions } from "../room/remodel/index.ts";
-import { defineStrategy, type AnyStrategy, type Strategy } from "./model.ts";
+import { RUDY_DEFAULTS, RUDY_OWN_SCHEMA, rudyRoom, type RudyOptions } from "../room/rudy/index.ts";
+import { SANDPILE_DEFAULTS, SANDPILE_OWN_SCHEMA, sandpileRoom, type SandpileOptions } from "../room/sandpile/index.ts";
+import { defineStrategy, type AnyStrategy, type CurveInput, type Strategy } from "./model.ts";
 import { ROOM_SCHEMA } from "./schemas.ts";
 
 const { gutter, spacing, router, lanes, snap, passes, bends } = ROOM_SCHEMA;
+
+/** This function gives the context of a route: the normals of its plugs and the free space of the board. A field that is not there stays out. */
+function curveContext({ startNormal, endNormal, space }: CurveInput): Pick<CurveInput, "startNormal" | "endNormal" | "space"> {
+  return { ...(startNormal ? { startNormal } : {}), ...(endNormal ? { endNormal } : {}), ...(space ? { space } : {}) };
+}
 
 /** The operators from the catalog without recorded numbers, one record for each step. */
 export const catalogOperators: {
@@ -27,6 +45,19 @@ export const catalogOperators: {
   readonly ladder: Strategy<"levels", LadderOptions>;
   readonly fill: Strategy<"room", FillOptions>;
   readonly remodel: Strategy<"room", RemodelOptions>;
+  readonly rudy: Strategy<"room", RudyOptions>;
+  readonly desire: Strategy<"room", DesireOptions>;
+  readonly sandpile: Strategy<"room", SandpileOptions>;
+  readonly prices: Strategy<"room", PricesOptions>;
+  readonly schematic: Strategy<"curve", SchematicStrategyOptions>;
+  readonly pegs: Strategy<"curve", PegsStrategyOptions>;
+  readonly rod: Strategy<"curve", RodStrategyOptions>;
+  readonly pick: Strategy<"curve", PickStrategyOptions>;
+  readonly vote: Strategy<"group", VoteOptions>;
+  readonly corridors: Strategy<"group", CorridorGroupOptions>;
+  readonly diagonal: Strategy<"plugs", DiagonalOptions>;
+  readonly simplify: Strategy<"levels", SimplifyOptions>;
+  readonly medoid: Strategy<"levels", MedoidOptions>;
 } = Object.freeze({
   spill: defineStrategy<"plugs", SpillOptions>({
     step: "plugs",
@@ -100,6 +131,114 @@ export const catalogOperators: {
     defaults: { ...REMODEL_DEFAULTS },
     schema: { gutter, spacing, router, lanes, snap, ...REMODEL_OWN_SCHEMA } as Strategy<"room", RemodelOptions>["schema"] & object,
     run: (input, o) => remodelRoom(input.items, input.links, o),
+  }),
+  rudy: defineStrategy<"room", RudyOptions>({
+    step: "room",
+    name: "rudy",
+    describe: "The demand of a gap comes from an even wire density over the box of each link, with no route (EDA-018).",
+    defaults: { ...RUDY_DEFAULTS },
+    schema: { gutter, spacing, lanes, snap, ...RUDY_OWN_SCHEMA } as Strategy<"room", RudyOptions>["schema"] & object,
+    run: (input, o) => rudyRoom(input.items, input.links, o),
+  }),
+  desire: defineStrategy<"room", DesireOptions>({
+    step: "room",
+    name: "desire",
+    describe: "The gaps on the straight lines of the edges with a long detour open first, inside an area budget (NAT-006).",
+    defaults: { ...DESIRE_DEFAULTS },
+    schema: { gutter, spacing, router, snap, ...DESIRE_OWN_SCHEMA } as Strategy<"room", DesireOptions>["schema"] & object,
+    run: (input, o) => desireRoom(input.items, input.links, o),
+  }),
+  sandpile: defineStrategy<"room", SandpileOptions>({
+    step: "room",
+    name: "sandpile",
+    describe: "The lanes of a gap are grains of sand (RULE-033). A place with too many lanes topples, and its lanes go to the gaps next to it.",
+    defaults: { ...SANDPILE_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, ...SANDPILE_OWN_SCHEMA } as Strategy<"room", SandpileOptions>["schema"] & object,
+    run: (input, o) => sandpileRoom(input.items, input.links, o),
+  }),
+  prices: defineStrategy<"room", PricesOptions>({
+    step: "room",
+    name: "prices",
+    describe: "The price of a gap is the share of its lanes that do not fit (EDA-051). The gaps with the highest price open first, until the area is spent.",
+    defaults: { ...PRICES_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, ...PRICES_OWN_SCHEMA } as Strategy<"room", PricesOptions>["schema"] & object,
+    run: (input, o) => pricesRoom(input.items, input.links, o),
+  }),
+  schematic: defineStrategy<"curve", SchematicStrategyOptions>({
+    step: "curve",
+    name: "schematic",
+    describe: "A path with few directions and few legs, as a line of a metro map (EDA-027). A dynamic program puts each stretch of the route on one line.",
+    defaults: { ...SCHEMATIC_DEFAULTS },
+    schema: SCHEMATIC_SCHEMA,
+    run: (input, o) => schematicCurve(input.points, { ...o, ...curveContext(input) }),
+  }),
+  pegs: defineStrategy<"curve", PegsStrategyOptions>({
+    step: "curve",
+    name: "pegs",
+    curveRules: { g1: true },
+    describe: "A rubber band around round pegs (EDA-024). Straight tangents and circle arcs go around the box corners that the route passes.",
+    defaults: { ...PEGS_DEFAULTS },
+    schema: PEGS_SCHEMA,
+    run: (input, o) => pegsCurve(input.points, { ...o, ...curveContext(input) }),
+  }),
+  rod: defineStrategy<"curve", RodStrategyOptions>({
+    step: "curve",
+    name: "rod",
+    curveRules: { g1: true, normals: true },
+    describe: "An elastic rod (RULE-007). The bending energy spreads each sharp turn over the samples near it, and a projection keeps the clearance.",
+    defaults: { ...ROD_DEFAULTS },
+    schema: ROD_SCHEMA,
+    run: (input, o) => rodCurve(input.points, { ...o, ...curveContext(input) }),
+  }),
+  pick: defineStrategy<"curve", PickStrategyOptions>({
+    step: "curve",
+    name: "pick",
+    curveRules: { g1: true },
+    describe: "Each route tries the curves arc, smooth, clothoid and spline, and a score of the curve measures picks the best one (WILD-044).",
+    defaults: { ...PICK_DEFAULTS },
+    schema: PICK_SCHEMA,
+    run: (input, o) => pickCurve(input.points, { ...o, ...curveContext(input) }),
+  }),
+  vote: defineStrategy<"group", VoteOptions>({
+    step: "group",
+    name: "vote",
+    describe: "The rules quadtree, kd, cut and keys vote (WILD-009). Two neighbours merge early when most rules put them in one group.",
+    defaults: { ...VOTE_DEFAULTS },
+    schema: VOTE_SCHEMA,
+    run: (graph, o) => voteGroups(graph, o),
+  }),
+  corridors: defineStrategy<"group", CorridorGroupOptions>({
+    step: "group",
+    name: "corridors",
+    describe: "Two nodes are similar when their edges use the same corridors of the board (WILD-007). Similar neighbours merge from the bottom up.",
+    defaults: { ...CORRIDOR_GROUP_DEFAULTS },
+    schema: CORRIDOR_GROUP_SCHEMA,
+    maxNodes: 2000,
+    run: (graph, o) => corridorGroups(graph, o),
+  }),
+  diagonal: defineStrategy<"plugs", DiagonalOptions>({
+    step: "plugs",
+    name: "diagonal",
+    describe: "A box also has a plug at each of its four corners, with a diagonal normal (WILD-006). An edge near 45 degrees leaves from a corner.",
+    defaults: { ...DIAGONAL_DEFAULTS },
+    schema: DIAGONAL_SCHEMA,
+    run: (input, o) => diagonalEnds(input, o),
+  }),
+  simplify: defineStrategy<"levels", SimplifyOptions>({
+    step: "levels",
+    name: "simplify",
+    describe: "The links of a far level lose their small steps (EDA-037). A point stays when its removal changes the side of a box or a link.",
+    defaults: { ...SIMPLIFY_DEFAULTS },
+    schema: SIMPLIFY_SCHEMA,
+    run: (input, o) => simplifyLevels(input, o),
+  }),
+  medoid: defineStrategy<"levels", MedoidOptions>({
+    step: "levels",
+    name: "medoid",
+    describe: "A link of a far level follows the most central route of its edges (WILD-012). The far view then agrees with the near view.",
+    defaults: { ...MEDOID_DEFAULTS },
+    schema: MEDOID_SCHEMA,
+    run: (input, o) => medoidLevels(input, o),
   }),
 });
 
