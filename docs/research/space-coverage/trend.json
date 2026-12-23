@@ -38,9 +38,9 @@
   {
     "date": "2026-12-23",
     "core": "0.22.0",
-    "cells": 211262,
+    "cells": 211992,
     "fitted": 1127,
-    "value": 0.0053346082116045475,
-    "reason": "The space has two new strategies, group/cracks and levels/anchor, with 8 options. No fit reads their cells yet."
+    "value": 0.005316238348616929,
+    "reason": "The space has three new strategies, group/cracks, levels/anchor and group/spots, with 12 options. No fit reads their cells yet."
   }
 ]

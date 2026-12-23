@@ -2232,7 +2232,7 @@ The table also has `springs` of the next section, and `auction` and the hubs of 
 
 ### The ideas with no operator yet
 
-27 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Most of them need more than the input of their step gives.
+26 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
 
 | What the idea needs | Ideas | Why |
 |---|---|---|
@@ -2247,18 +2247,18 @@ The table also has `springs` of the next section, and `auction` and the hubs of 
 | The scale of the reader over time | `EDA-040`, `WILD-014`, `WILD-015` | The step `levels` gives a list of levels. The host picks the level and draws the change. |
 | A level that can hide links | `EDA-014`, `EDA-036` | Each level shows each link between two of its items today, and a hard rule checks that. |
 | The router in the step `levels` | `EDA-049`, `NAT-049`, `RULE-024`, `RULE-031`, `RULE-053` | The step `levels` starts after the routes. These ideas give the state of one level to the search of the next one. |
-| No change | `NAT-040` | The step `group` can hold it. It is the next one to build. |
 
-## Two more operators: cracks and anchor
+## Three more operators: cracks, anchor and spots
 
-These two ideas had no code. Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule and a prediction in `catalog-operators.ts`.
+These three ideas had no code. Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule and a prediction in `catalog-operators.ts`.
 
 | Idea | Key | What it does | How it differs from the idea |
 |---|---|---|---|
 | NAT-029 | `group/cracks` | Each split follows the cheapest crack through the gaps between the boxes | The crack takes one place in each band of the section, on a grid of 24 bands and 64 places. A dynamic program gives the least cost on this grid |
 | RULE-045 | `levels/anchor` | Each link of a level moves toward the link of its parents in the level before it | The own way of the link stands for the energy of the rules. Thus the least value has a closed form |
+| NAT-040 | `group/spots` | The spots of a reaction-diffusion pattern are the hubs, and each node goes to the nearest spot | Each section runs the reaction on its own grid of 32 cells. So a deeper level gets a smaller spacing with no ladder of ranges. A section has 8 spots or fewer |
 
-### The first read of the two
+### The first read of the three
 
 This read has the 14 boards of `screen-v1`, on one shared computer. It has no times. Each value is the sum over the boards.
 
@@ -2270,11 +2270,18 @@ This read has the 14 boards of `screen-v1`, on one shared computer. It has no ti
 | | | link agreement (Z9) | 87.114 → 62.130 | 6 | 8 |
 | `anchor` | `depths` | level links through a box (Z3) | 14 → 14 | 0 | 0 |
 | | | link agreement (Z9) | 87.402 → 87.183 | 5 | 6 |
+| `spots` | `cut` | share of the cut edges (G2) | 5.896 → 7.300 | 12 | 2 |
+| | | overlaps of the groups | 190 → 212 | 9 | 5 |
+| | | spread of the level ratio (Z5) | 6.211 → 9.134 | 13 | 1 |
+| | | level links through a box (Z3) | 179 → 266 | 6 | 1 |
+| | | link agreement (Z9) | 87.114 → 61.934 | 2 | 12 |
 
 - `cracks` cuts fewer edges than `cut` on 10 boards. Its level links go through 40% fewer boxes, and no board has more of them.
 - The option `turns: 0` gives straight cracks. On a board with two groups that fit into each other, the straight crack cuts edges and the bent one cuts none.
 - `anchor` changes the two measures of the screen by less than 1%. No measure of the screen reads the distance between two levels in sequence, so the gain of its idea has no value here.
 - The boxes stop many moves of `anchor`. On `small-clustered`, the distance of the links from their parents falls by 11%.
+- `spots` is worse than `cut` on each measure of its idea. It cuts more edges on 12 boards, and the spread of the level ratio rises on 13.
+- The two rises of the overlaps and of the spread are against the prediction. The keep rule of NAT-040 fails on this set, and a larger set decides.
 
 ## Two physical operators
 

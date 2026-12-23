@@ -3930,14 +3930,68 @@
     "placementDependent": true,
     "screen": "Hubs from the spots against the hubs of the quadtree in sections. Keep if the spread of log(Z5) drops by 30% with G2 worse by 0.03 at most.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-010",
       "NAT-033",
       "NAT-041",
       "EDA-028"
     ],
-    "wave": 6
+    "wave": 6,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/cut@90dda26b",
+        "screen-v1/*/spots@90dda26b"
+      ],
+      "measures": {
+        "G2, sum over screen-v1, against cut": {
+          "base": {
+            "all": 5.896
+          },
+          "new": {
+            "all": 7.3
+          }
+        },
+        "G5, sum over screen-v1, against cut": {
+          "base": {
+            "all": 190
+          },
+          "new": {
+            "all": 212
+          }
+        },
+        "Z5 spread, sum over screen-v1, against cut": {
+          "base": {
+            "all": 6.211
+          },
+          "new": {
+            "all": 9.134
+          }
+        },
+        "Z3, sum over screen-v1, against cut": {
+          "base": {
+            "all": 179
+          },
+          "new": {
+            "all": 266
+          }
+        },
+        "Z9, sum over screen-v1, against cut": {
+          "base": {
+            "all": 87.114
+          },
+          "new": {
+            "all": 61.934
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `spots` of the step `group`. The share of the cut edges is higher on 12 of 14 boards, as predicted. The overlaps rise, and the prediction was a fall. The spread of the level ratio rises on 13 boards, and the keep rule asks for a fall of 30%. This is a local read on one set of 14 boards. No gain test ran."
+    },
+    "guarantee": {
+      "kind": "none"
+    }
   },
   {
     "id": "NAT-041",
