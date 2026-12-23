@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { highwaysRegistry } from "../families/index.ts";
+import { polylineLength, type Point } from "../geom.ts";
 import type { Edge, Graph, Node, Router } from "../model.ts";
 import { cornersRouter } from "../routers/corners.ts";
 import { sectionsRouter } from "../routers/sections.ts";
@@ -36,6 +37,20 @@ describe("the open sides of a free plug", () => {
     const count = (router: Router): number => [0, 1, 2].reduce((sum, seed) => sum + router.route(highwaysRegistry().generate("packed-grid", seed).graph).routes.filter((r) => r.through !== undefined).length, 0);
     expect(ROUTERS.slice(0, 3).map(count)).toEqual([246, 246, 246]);
     expect(count(cornersRouter({ name: "off", outSteps: false }))).toBe(292);
+  });
+
+  it.each([0, 1, 2])("gives a smooth route around `packed-grid` no more length than the route with corners, on the seed %i", (seed) => {
+    const { graph } = highwaysRegistry().generate("packed-grid", seed);
+    const plain = new Map(cornersRouter({ name: "corners" }).route(graph).routes.map((r) => [r.edge, r.points]));
+    const far = (points: readonly Point[]): number => Math.max(...points.map((p) => Math.max(...[-p.x, -p.y, p.x - 1680, p.y - 720])));
+    const around = cornersRouter({ name: "smooth", smooth: true }).route(graph).routes.filter((r) => plain.get(r.edge)!.length > 2);
+    expect(around.length).toBeGreaterThan(5);
+    for (const r of around) {
+      expect(r.through, r.edge).toBeUndefined();
+      expect(polylineLength(r.points), r.edge).toBeLessThanOrEqual(polylineLength(plain.get(r.edge)!));
+      // The margin is 5. The curve of the inflection rule went 780 units out of the board here.
+      expect(far(r.points), r.edge).toBeLessThanOrEqual(5);
+    }
   });
 
   it("goes from an outer side around the box between, and not through it", () => {

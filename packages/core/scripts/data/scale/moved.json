@@ -11,31 +11,31 @@
     },
     "corners": {
       "digest": "6fdb838ae8a98094",
-      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, the boxes stand one margin apart. The first step from a plug takes half of the margin and does not end on the wall of the next box, so 11 to 15 routes of each board have a new form and fewer routes go through a box."
+      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, 11 to 15 routes of each board have a new form. A free plug moves to an open side when its facing side is closed, so these routes go around the boxes and not through them."
     },
     "corners-smooth": {
-      "digest": "549f0feccafd40c8",
-      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, the boxes stand one margin apart. The first step from a plug takes half of the margin and does not end on the wall of the next box, so 11 to 15 routes of each board have a new form and fewer routes go through a box."
+      "digest": "a5c34005174d4181",
+      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, 11 to 15 routes of each board have a new form. A free plug moves to an open side when its facing side is closed, so these routes go around the boxes and not through them. The shorter of the curve and the way around with round corners wins, so no route goes far out of the board."
     },
     "trunks": {
       "digest": "ad49f2b46c3d54d4",
-      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, the boxes stand one margin apart. The first step from a plug takes half of the margin and does not end on the wall of the next box, so 11 to 15 routes of each board have a new form and fewer routes go through a box. On 2 boards of dense-groups, 3 routes have a new form, because the pad of a box in the next grid bucket counts."
+      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, 11 to 15 routes of each board have a new form. A free plug moves to an open side when its facing side is closed, so these routes go around the boxes and not through them. On 2 boards of dense-groups, 3 routes have a new form, because the pad of a box in the next grid bucket counts."
     },
     "shared": {
       "digest": "1ea0e7f8fe03cc04",
-      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, the boxes stand one margin apart. The first step from a plug takes half of the margin and does not end on the wall of the next box, so 11 to 15 routes of each board have a new form and fewer routes go through a box."
+      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, 11 to 15 routes of each board have a new form. A free plug moves to an open side when its facing side is closed, so these routes go around the boxes and not through them."
     },
     "shared-all": {
       "digest": "77112aa64f45f21c",
-      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, the boxes stand one margin apart. The first step from a plug takes half of the margin and does not end on the wall of the next box, so 11 to 15 routes of each board have a new form and fewer routes go through a box."
+      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, 11 to 15 routes of each board have a new form. A free plug moves to an open side when its facing side is closed, so these routes go around the boxes and not through them."
     },
     "sections": {
       "digest": "97eacd78dcba8dfc",
-      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, the boxes stand one margin apart. The first step from a plug takes half of the margin and does not end on the wall of the next box, so 11 to 15 routes of each board have a new form and fewer routes go through a box."
+      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, 11 to 15 routes of each board have a new form. A free plug moves to an open side when its facing side is closed, so these routes go around the boxes and not through them."
     },
     "sections-tree": {
       "digest": "10b839769301eacb",
-      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, the boxes stand one margin apart. The first step from a plug takes half of the margin and does not end on the wall of the next box, so 11 to 15 routes of each board have a new form and fewer routes go through a box."
+      "why": "The crossing count reads a shared run from the sides where the routes join and leave it. The stability is in widths of the board. The count of the runs has no value on a board with no shared segment. The hash of the output reads the new field near. On the 3 boards of packed-grid, 11 to 15 routes of each board have a new form. A free plug moves to an open side when its facing side is closed, so these routes go around the boxes and not through them."
     }
   }
 }
