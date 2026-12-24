@@ -1,7 +1,7 @@
 import { center, type Box, type Point } from "../geom.ts";
 import type { Graph, Router } from "../model.ts";
 import { bendGrowth, type RoomBends } from "./bends.ts";
-import { alongSpans, density, joinSpans, probeWays, type Axis } from "./ways.ts";
+import { alongSpans, density, joinSpans, openedAt, probeWays, type Axis } from "./ways.ts";
 
 export type { RoomBends } from "./bends.ts";
 export { longStubs, type LongStubOptions } from "./stubs.ts";
@@ -276,10 +276,8 @@ function routeLanes(
   const probe = openGaps(items, probeGaps, snap);
   const ways = probeWays(probe, links, gutter, router);
   return probeGaps.map((g) => {
-    // The channel of the gap on the probe board: its far side moves with the growth of each gap up to this one.
-    let grow = 0;
-    for (const h of probeGaps) if (h.axis === g.axis && h.at <= g.at + snap) grow += h.need - h.width;
-    const hi = g.at + grow;
+    // The channel of the gap on the probe board.
+    const hi = openedAt(g, probeGaps, snap);
     return lanesAlong(ways, g.axis, hi - g.need, hi, (i) => weight(links[i]!));
   });
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { packedGridBoard } from "../../cases.ts";
 import { checkOptions } from "../../strategies/options.ts";
 import { catalogOperators } from "../../strategies/unscreened.ts";
-import { roomDemand, roomLinks } from "../index.ts";
+import { boardGaps, openGaps, roomDemand, roomLinks } from "../index.ts";
 import { sandpileRoom, stableRow } from "./index.ts";
 
 /** This function topples one place at a time, always the last unstable place or always the first one. It is the plain form of the rule. */
@@ -47,6 +47,20 @@ describe("the room strategy sandpile (RULE-033)", () => {
     // Without topples, a place counts each lane that goes along it. So no gap has fewer lanes than the demand of `routes`.
     const free = sandpileRoom(board.nodes, links, { capacity: 1000 });
     roomDemand(board.nodes, links).forEach((g, i) => expect(free[i]!.lanes).toBeGreaterThanOrEqual(g.lanes));
+  });
+
+  it("gives each gap its lanes when the open board has one gap more", () => {
+    // With the snap 2, the left edges 60 and 62 make one gap, and the edges 64 and 66 make one. The gap at 64 moves the edge 62, because it is in the snap.
+    // So the open board has the edges 66, 70, 72 and 74, and those make three gaps.
+    const items = [58, 20, 20, 20, 20].map((w, k) => ({ id: "abcde"[k]!, box: { x: [0, 60, 62, 64, 66][k]!, y: 30 * k, w, h: 20 } }));
+    const pairs = ["b", "c", "d", "e"].map((target) => ({ source: "a", target }));
+    const gaps = boardGaps(items, 2);
+    const open = openGaps(items, gaps.map((g) => ({ ...g, need: Math.max(g.width, 8) })), 2);
+    expect(boardGaps(open, 2)).toHaveLength(gaps.length + 1);
+    const out = sandpileRoom(items, pairs, { snap: 2 });
+    expect(out.map((g) => [g.axis, g.at, g.width])).toEqual(gaps.map((g) => [g.axis, g.at, g.width]));
+    // The links of the box a go down in the first gap.
+    expect(out[0]!.lanes).toBeGreaterThan(0);
   });
 
   it("runs from the registry", () => {
