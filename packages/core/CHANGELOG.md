@@ -1,5 +1,31 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.23.2
+
+### Patch Changes
+
+- 5da31c7: PATCH: three new input families in the registry. No screen set changes.
+  
+  - `pinwheel` has boxes in pinwheels of pinwheels, so no straight free line splits the board.
+  - `butterfly` is the network of the fast Fourier transform. With no swap, its straight drawing has a known number of crossings.
+  - `swimlanes` is a process in lanes that touch each other, with edges between the lanes.
+- 5da31c7: PATCH: the highway strategy `areas` takes its quantile from `@mark1russell7/rigor-statistics`. No route changes on the probe boards.
+- 5da31c7: PATCH: `gapLanes` has two new options, and the crossings of its lanes have a lower limit. No default changes.
+  
+  - `spareLanes` lets the rule `greedy` use more lanes than the density of a gap, up to the count of the rule `left-edge`.
+  - `minPart` is the shortest part of a piece that changes its lane, in lanes. The rules `dogleg` and `greedy` read it.
+  - `laneBound(items, level, drawn)` gives the least crossings of all lane orders. New exports: `laneBound`, `MOST_ORDERS`, `LaneBound`.
+- 5da31c7: PATCH: a new operator by key, `levels/gate`. No default changes.
+  
+  - Each link of a level keeps the sides of the link of the level before it, or of the drawing before an edit. It takes new sides only when they win by the option `margin`.
+  - New exports: `gateLevels`, `sidesOfLinks`, `sideFlips`, `GATE_DEFAULTS`, `GATE_SCHEMA` and the types `GateOptions`, `GateSettings`, `LinkSides` and `SideFlips`.
+- 5da31c7: PATCH: three new operators by key and two new measures. No default changes.
+  
+  - `room/market` gives each place of a gap a price for its width, and the links go around the costly places. New exports: `marketRoom`, `runMarket`, `capPrices`, `MARKET_DEFAULTS` and the types of the market.
+  - `room/badges` opens the gap of a short shared line with no place for its count badge. New exports: `badgeRoom`, `placeBadges`, `lineCrossings`, `BADGE_DEFAULTS`, `BADGE_SHIFTS` and the types of the badges.
+  - `curve/river` moves the lanes from one bundle to the next one in one shift. `highwayCurves` has the new optional option `river`, and `benchHighways` reads it. New exports: `riverCurve`, `RIVER_DEFAULTS` and `RiverOptions`.
+  - `measureMerges` reads the lane distance at the ends of the bundles. `measureBadges` counts the badges that cover a box, a badge or a crossing.
+
 ## 0.23.1
 
 ### Patch Changes
