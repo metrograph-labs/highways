@@ -43,7 +43,7 @@ describe("the record route-pairs/2", () => {
   it("needs the class `self`, and the rule of a shared run leaves no row in the class `touch`", () => {
     const without = (field: "self" | "touch"): string[] => relationFaults(record.rows.map((r) => ({ ...r, [field]: 0 }))).sort();
     expect(without("self")).toEqual(
-      ["lattice-x/0", "lattice-x/1", "lattice-x/2", "local-mesh/0", "local-mesh/1", "local-mesh/2"].map((board) => `${board}/sections-site`),
+      ["lattice-x/0", "lattice-x/1", "lattice-x/2", "local-mesh/0", "local-mesh/1", "local-mesh/2", "pipeline/0"].map((board) => `${board}/sections-site`),
     );
     expect(without("touch")).toEqual([]);
     expect(record.rows.filter((r) => r.touch > 0)).toEqual([]);
@@ -64,6 +64,7 @@ describe("the record route-pairs/2", () => {
       ["local-mesh/0/sections-site", "self"],
       ["local-mesh/1/sections-site", "self"],
       ["local-mesh/2/sections-site", "self"],
+      ["pipeline/0/sections-site", "self"],
     ]);
   });
 

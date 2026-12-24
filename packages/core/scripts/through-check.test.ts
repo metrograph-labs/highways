@@ -14,8 +14,7 @@ const STALE = `The record through-check/8 is stale. Write it again with: ${REGEN
 const SITE_ROUTES = { corner: 1, "plug-seam": 53 };
 const SITE_LANES = { band: 1, corner: 1, "plug-seam": 53 };
 /**
- * The painted crossings of the lanes of each router, at the time of ROUTE-TIE.
- * The six counts are the crossing points and pairs of the board, the pairs added and lost, and the two counts of the bundles.
+ * The painted crossings of the lanes of each router, at the time of LANE-ROOM: crossing points and pairs of the whole board, pairs added, pairs lost, and the two counts of the bundles.
  * The counts include the families of FAMILIES-WEEKLY.
  * A change of a count fails until this list changes too.
  * The gate `lane-chain.test.ts` tells which part of the rise comes from the steps of the width (`chainLanes`), and which part comes from the narrow lanes.
@@ -27,16 +26,16 @@ const SITE_LANES = { band: 1, corner: 1, "plug-seam": 53 };
  * At a join of two legs with the same lanes, the narrower leg gives the offset. So two lanes in opposite directions shift on the same leg. `shared-all` went down by 390 points and 63 pairs.
  * `sections` with the site settings now has no route on a wall: the last one went away with the first steps off the walls.
  * The families `nested`, `tree` and `geometric` then came to the list, so each count went up by 34 to 184 points.
- * The tie rule of the search (ROUTE-TIE) then moved each router: by -153 to 393 points, and by -108 to 42 pairs.
+ * The tie rule of the search (ROUTE-TIE) then moved the two routers that share ways in the search: `shared` by -28 points and -20 pairs, and `shared-all` by 234 points and 13 pairs.
  */
 const PAINTED: Record<string, readonly number[]> = {
-  "corners": [33161, 31162, 0, 0, 0, 0],
-  "trunks": [33942, 31693, 0, 0, 0, 1],
-  "shared": [35752, 32435, 275, 42, 1, 500],
-  "sections": [53989, 40448, 833, 517, 149, 2050],
-  "sections-site": [83284, 47105, 121, 83, 437, 2338],
-  "sections-site-no-ladder": [82566, 46736, 128, 136, 431, 2408],
-  "shared-all": [43519, 36111, 1447, 469, 0, 11786],
+  "corners": [33144, 31125, 0, 0, 0, 0],
+  "trunks": [33925, 31656, 0, 0, 0, 1],
+  "shared": [35733, 32394, 274, 42, 1, 496],
+  "sections": [53997, 40430, 838, 502, 149, 2047],
+  "sections-site": [83430, 47208, 121, 83, 436, 2340],
+  "sections-site-no-ladder": [82719, 46844, 128, 136, 430, 2410],
+  "shared-all": [43360, 36082, 1412, 460, 0, 11755],
 };
 const keyOf = (r: Row): string => `${r.router} | ${r.family} | ${r.view}`;
 
