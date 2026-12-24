@@ -1,5 +1,5 @@
 import { median } from "@mark1russell7/rigor-statistics";
-import { tracedHighwayCurves, type JogStyle, type JogTrace, type LaneCurve } from "../curves/highway/index.ts";
+import { tracedHighwayCurves, type GlideLength, type JogStyle, type JogTrace, type LaneCurve, type OpticalSpacing } from "../curves/highway/index.ts";
 import { CURVE_TYPES, curveSpace, distinctPoints, sampleCurve, type CubicSegment, type CurveSegment, type CurveSpace, type CurveType } from "../curves/index.ts";
 import { crossingPoint, polylineLength, segmentsCross, type Point } from "../geom.ts";
 import { nodeIndex, type Graph, type Router } from "../model.ts";
@@ -641,6 +641,10 @@ export interface HighwayBenchOptions {
   readonly jogs?: readonly JogStyle[];
   /** The number of cubic pieces of a `quintic` S curve. The default is 4. */
   readonly jogPieces?: number;
+  /** The length of a `quintic` S curve that grows with its shift, as `glide` of `highwayCurves`. */
+  readonly glide?: GlideLength;
+  /** The larger lane spacing at the middle of each bend, as `optical` of `highwayCurves`. */
+  readonly optical?: OpticalSpacing;
 }
 
 /**
@@ -665,7 +669,16 @@ export function benchHighways(router: Router, fixture: string, graph: Graph, opt
   let biarcPeaks: number[][] | undefined;
   for (const jog of options.jogs ?? ["biarc"]) {
     const t2 = now();
-    const together = tracedHighwayCurves(segments, open, spacing, { maxWidth, radius, minRadius, space, jog, jogPieces: options.jogPieces ?? 4 });
+    const together = tracedHighwayCurves(segments, open, spacing, {
+      maxWidth,
+      radius,
+      minRadius,
+      space,
+      jog,
+      jogPieces: options.jogPieces ?? 4,
+      ...(options.glide ? { glide: options.glide } : {}),
+      ...(options.optical ? { optical: options.optical } : {}),
+    });
     const t3 = now();
     if (jog === "biarc") biarcPeaks = jogPeaks(together.curves, together.jogs);
     rows.push({

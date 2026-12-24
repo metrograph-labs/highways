@@ -3,6 +3,8 @@
  * They are not in `STRATEGIES`, so the space of the strategies, its counts and its default routes stay the same. An operator moves there after its screen.
  */
 import { PEGS_DEFAULTS, PEGS_SCHEMA, pegsCurve, type PegsStrategyOptions } from "../curves/pegs/index.ts";
+import { GLIDE_DEFAULTS, GLIDE_SCHEMA, glideCurve, type GlideOptions } from "../curves/glide/index.ts";
+import { OPTICAL_DEFAULTS, OPTICAL_SCHEMA, opticalCurve, type OpticalOptions } from "../curves/optical/index.ts";
 import { PICK_DEFAULTS, PICK_SCHEMA, pickCurve, type PickStrategyOptions } from "../curves/pick/index.ts";
 import { ROD_DEFAULTS, ROD_SCHEMA, rodCurve, type RodStrategyOptions } from "../curves/rod/index.ts";
 import { SCHEMATIC_DEFAULTS, SCHEMATIC_SCHEMA, schematicCurve, type SchematicStrategyOptions } from "../curves/schematic/index.ts";
@@ -86,6 +88,8 @@ export const catalogOperators: {
   readonly anchor: Strategy<"levels", AnchorOptions>;
   readonly spots: Strategy<"group", SpotOptions>;
   readonly incumbent: Strategy<"group", IncumbentOptions>;
+  readonly glide: Strategy<"curve", GlideOptions>;
+  readonly optical: Strategy<"curve", OpticalOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -383,6 +387,24 @@ export const catalogOperators: {
     schema: INCUMBENT_SCHEMA,
     maxNodes: 2000,
     run: (graph, o) => incumbentGroups(graph, o),
+  }),
+  glide: defineStrategy<"curve", GlideOptions>({
+    step: "curve",
+    name: "glide",
+    curveRules: { g1: true },
+    describe: "The lanes of a bundle bend as with `highway`, and a lane that joins or leaves glides over a length that grows with its shift (WILD-041).",
+    defaults: { ...GLIDE_DEFAULTS },
+    schema: GLIDE_SCHEMA,
+    run: (input, o) => glideCurve(input, o),
+  }),
+  optical: defineStrategy<"curve", OpticalOptions>({
+    step: "curve",
+    name: "optical",
+    curveRules: { g1: true },
+    describe: "The lanes of a bundle bend as with `highway`, and they are a little farther apart at the middle of a tight bend (WILD-043).",
+    defaults: { ...OPTICAL_DEFAULTS },
+    schema: OPTICAL_SCHEMA,
+    run: (input, o) => opticalCurve(input, o),
   }),
 });
 

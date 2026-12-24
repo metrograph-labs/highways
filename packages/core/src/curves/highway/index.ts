@@ -21,6 +21,25 @@ export interface HighwayOptions {
   readonly jog?: JogStyle;
   /** The number of cubic pieces of a `quintic` S curve, from 1 to 8. The default is 4. */
   readonly jogPieces?: number;
+  /** The length of a `quintic` S curve that grows with its shift (WILD-041). Without it, the radius alone gives the length. */
+  readonly glide?: GlideLength;
+  /** The larger lane spacing at the middle of each bend of a bundle (WILD-043). Without it, the spacing on a bend is the spacing on a leg. */
+  readonly optical?: OpticalSpacing;
+}
+
+/** The length of an S curve that shifts a lane by `d`: `max(length, slope · d)`, or the length that its radius needs when that is more. */
+export interface GlideLength {
+  /** The smallest length of an S curve. */
+  readonly length: number;
+  /** The length for each unit of the shift. */
+  readonly slope: number;
+}
+
+/** The lane spacing at the middle of a bend with the radius `R`: `s · min(cap, 1 + gain · s / R)`, for the lane spacing `s`. */
+export interface OpticalSpacing {
+  readonly gain: number;
+  /** The largest spacing on a bend, as a multiple of the lane spacing. */
+  readonly cap: number;
 }
 
 /**
@@ -138,6 +157,17 @@ function jogShape(r: number, shift: number, style: JogStyle = "biarc"): { readon
   if (r < d / 2) return { length: 2 * r, angle: Math.PI / 2 };
   const angle = Math.acos(1 - d / (2 * r));
   return { length: 2 * r * Math.sin(angle), angle };
+}
+
+/**
+ * This function gives the radius of a lane at a bend of a bundle. `R` is the radius of the center line, and `o` is the offset of the lane away from the center of the bend.
+ * With the factor 1, it gives `R + o`: the lanes are arcs with one center. With a larger factor `f`, two lanes are `f` times their spacing apart at the middle of the bend.
+ * The lanes stay on their legs, so the middle of the arc of a lane moves only with its radius. The factor stops at the value that gives each lane the radius `R`.
+ */
+export function bendLaneRadius(R: number, o: number, turn: number, factor: number): number {
+  if (factor <= 1) return R + o;
+  const c = Math.cos(Math.abs(turn) / 2);
+  return R + (o * Math.max(0, 1 - factor * c)) / (1 - c);
 }
 
 /** This function finds the largest size from `max` down to 0 for which `clear` is true. It halves the interval `STEPS` times. */
@@ -283,8 +313,8 @@ function jogSegments(from: Point, to: Point, u: Point, style: JogStyle, pieces: 
   return out;
 }
 
-/** The radius of the center line at each bend of the bundles, by the key of the bend from `bendKey`. */
-type Bends = ReadonlyMap<string, number>;
+/** The size of each bend of the bundles, by the key of the bend from `bendKey`. */
+type Bends = ReadonlyMap<string, BendSize>;
 
 /** The key of the bend between two legs. The lanes that go from one leg to the other bend with one center. */
 const bendKey = (A: Leg, B: Leg): string => `${A.segment}:${A.to}>${B.segment}:${B.from}@${B.a.x},${B.a.y}`;
@@ -294,6 +324,14 @@ interface BendGroup {
   readonly A: Leg;
   readonly B: Leg;
   readonly lanes: { readonly offset: number; readonly polyline: readonly Point[] }[];
+  /** The distance between two lanes next to each other on the legs of the bend. */
+  readonly spacing: number;
+}
+
+/** The radius of the center line at one bend, and the factor of the lane spacing at the middle of the bend. */
+interface BendSize {
+  readonly radius: number;
+  readonly factor: number;
 }
 
 /** The legs of the route of one lane, with no spike, and the offset of the lane at each vertex of the route. */
@@ -417,14 +455,14 @@ export function tracedHighwayCurves(
       const B = plan.legs[j]!;
       if (A.lanes < 2 || B.lanes < 2) continue;
       const key = bendKey(A, B);
-      const group = groups.get(key) ?? { A, B, lanes: [] };
+      const group = groups.get(key) ?? { A, B, lanes: [], spacing: Math.min(A.width / (A.lanes - 1), B.width / (B.lanes - 1)) };
       // A lane that goes the other way through the bend has its offset on the other side of its own direction.
       const same = dot(A.u, group.A.u) > 0;
       group.lanes.push({ offset: same ? plan.at[j]! : -plan.at[j]!, polyline: polylines[i]!.points });
       groups.set(key, group);
     }
   });
-  const bends = bendRadii(groups, radius, minRadius, space);
+  const bends = bendRadii(groups, radius, minRadius, space, options.optical);
   const jogs: JogTrace = [];
   const curves = graph.paths.map((path, i): LaneCurve => {
     const polyline = polylines[i]!.points;
@@ -433,7 +471,7 @@ export function tracedHighwayCurves(
     jogs.push(trace);
     if (!plan) return { edge: path.edge, segments: highwayCurve(polyline, { radius, ...(space ? { space } : {}) }) };
     if (plan.legs.length === 0) return { edge: path.edge, segments: [{ kind: "move", to: polyline[0]! }] };
-    return { edge: path.edge, segments: laneCurve(plan, bends, polyline, { radius, minRadius, space, style, pieces }, trace) };
+    return { edge: path.edge, segments: laneCurve(plan, bends, polyline, { radius, minRadius, space, style, pieces, glide: options.glide }, trace) };
   });
   return { curves, jogs };
 }
@@ -443,9 +481,9 @@ export function tracedHighwayCurves(
  * The radius is `radius`, or more to keep the inner lane at `minRadius`. It shrinks so that each tangent point stays on the half of its leg.
  * It also shrinks so that no lane goes through a box that its polyline avoids.
  */
-function bendRadii(groups: ReadonlyMap<string, BendGroup>, radius: number, minRadius: number, space: CurveSpace | undefined): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const [key, { A, B, lanes }] of groups) {
+function bendRadii(groups: ReadonlyMap<string, BendGroup>, radius: number, minRadius: number, space: CurveSpace | undefined, optical: OpticalSpacing | undefined): Map<string, BendSize> {
+  const out = new Map<string, BendSize>();
+  for (const [key, { A, B, lanes, spacing }] of groups) {
     const turn = turnOf(A.u, B.u);
     if (Math.abs(turn) < FLAT || Math.PI - Math.abs(turn) < FLAT) continue;
     const k = Math.tan(Math.abs(turn) / 2);
@@ -453,10 +491,10 @@ function bendRadii(groups: ReadonlyMap<string, BendGroup>, radius: number, minRa
     const v = B.a;
     const half = Math.max(...lanes.map((l) => Math.abs(l.offset)));
     const max = Math.min(Math.max(radius, half + minRadius), A.len / (2 * k), B.len / (2 * k));
-    const clear = (R: number): boolean => {
+    const clear = (R: number, factor = 1): boolean => {
       if (!space) return true;
       return lanes.every(({ offset, polyline }) => {
-        const r = R + side * offset;
+        const r = bendLaneRadius(R, side * offset, turn, factor);
         if (r <= 0) return true;
         const W = miter(v, A.n, B.n, offset);
         const piece = filletPolyline([
@@ -467,7 +505,14 @@ function bendRadii(groups: ReadonlyMap<string, BendGroup>, radius: number, minRa
         return !space.addsHit(sampleCurve(piece, space.tolerance), polyline);
       });
     };
-    out.set(key, largestClear(max, clear));
+    // A larger spacing starts the arc of an inner lane nearer to the middle of its leg. The factor shrinks so that each arc stays on the half of its leg, and is clear.
+    const opticalFactor = (R: number, { gain, cap }: OpticalSpacing): number => {
+      const fits = (factor: number): boolean =>
+        lanes.every(({ offset }) => (bendLaneRadius(R, side * offset, turn, factor) - side * offset) * k <= Math.min(A.len, B.len) / 2 + 1e-9);
+      return 1 + largestClear(Math.max(0, Math.min(cap - 1, (gain * spacing) / R)), (more) => fits(1 + more) && clear(R, 1 + more));
+    };
+    const R = largestClear(max, (r) => clear(r));
+    out.set(key, { radius: R, factor: optical && R > 0 ? opticalFactor(R, optical) : 1 });
   }
   return out;
 }
@@ -501,7 +546,7 @@ function laneCurve(
   plan: LanePlan,
   bends: Bends,
   polyline: readonly Point[],
-  { radius, minRadius, space, style: wanted, pieces }: { radius: number; minRadius: number; space: CurveSpace | undefined; style: JogStyle; pieces: number },
+  { radius, minRadius, space, style: wanted, pieces, glide }: { radius: number; minRadius: number; space: CurveSpace | undefined; style: JogStyle; pieces: number; glide: GlideLength | undefined },
   trace?: [number, number, JogStyle][],
 ): CurveSegment[] {
   const { legs, at } = plan;
@@ -519,8 +564,9 @@ function laneCurve(
     const A = legs[j - 1]!;
     const B = legs[j]!;
     if (A.lanes < 2 || B.lanes < 2) return undefined;
-    const R = bends.get(bendKey(A, B)) ?? 0;
-    const r = R + Math.sign(turnOf(A.u, B.u)) * at[j]!;
+    const { radius: R, factor } = bends.get(bendKey(A, B)) ?? { radius: 0, factor: 1 };
+    const turn = turnOf(A.u, B.u);
+    const r = bendLaneRadius(R, Math.sign(turn) * at[j]!, turn, factor);
     return R > 0 && r > 0 ? r : undefined;
   };
 
@@ -534,7 +580,8 @@ function laneCurve(
   }
   // The shape near the vertex `j` for the scale `s` of the wanted radius. The radius of each arc is at least `floor`.
   // The arcs of a short leg shrink in `filletPolyline`, so a large floor keeps each tangent and does not make an arc too large for its leg.
-  const near = (j: number, s: number, floor: number, loose: boolean, style: JogStyle): Near => {
+  // The share `g` of the glide makes each S curve longer than its radius needs, up to the length of the option `glide`.
+  const near = (j: number, s: number, floor: number, loose: boolean, style: JogStyle, g = 0): Near => {
     const A = j > 0 ? legs[j - 1] : undefined;
     const B = j < L ? legs[j] : undefined;
     const v = B ? B.a : A!.b;
@@ -562,10 +609,16 @@ function laneCurve(
         t = r * Math.tan(Math.abs(turn) / 2);
       }
     }
+    const lengthOf = (jog: Jog): number => {
+      const d = Math.abs(jog.to - jog.from);
+      const { length } = jogShape(want, d, style);
+      return glide && style === "quintic" ? Math.max(length, g * Math.max(glide.length, glide.slope * d)) : length;
+    };
     // The arcs of a shift have the wanted radius too. So the radius of each arc of the lane is at least `floor`.
     const shift = (leg: Leg, jog: Jog | undefined, start: number, sign: 1 | -1): LaneVertex[] => {
       if (!jog) return [];
-      const { length, angle } = jogShape(want, jog.to - jog.from, style);
+      const { angle } = jogShape(want, jog.to - jog.from, style);
+      const length = lengthOf(jog);
       if (style !== "biarc") {
         // The S curve goes along the leg from the offset `jog.from` to the offset `jog.to`, in the order of the route.
         const s0 = sign === 1 ? start : -(start + length);
@@ -584,7 +637,7 @@ function laneCurve(
         ? [{ p: p1, r: want, jog: { part: "start", style } }, { p: p2, r: want, jog: { part: "end", style } }]
         : [{ p: p2, r: want, jog: { part: "start", style } }, { p: p1, r: want, jog: { part: "end", style } }];
     };
-    const lenOf = (jog: Jog | undefined): number => (jog ? jogShape(want, jog.to - jog.from, style).length : 0);
+    const lenOf = (jog: Jog | undefined): number => (jog ? lengthOf(jog) : 0);
     return {
       vertices: [...(A ? shift(A, endJog[j - 1], t - xA, -1) : []), ...corner, ...(B ? shift(B, startJog[j], xB + t, 1) : [])],
       back: A ? Math.max(0, t - xA) + lenOf(endJog[j - 1]) : 0,
@@ -592,21 +645,21 @@ function laneCurve(
     };
   };
   // The vertices of the lane near `j`, between the middles of its two legs. The free space tests this piece.
-  const piece = (j: number, s: number, floor: number, loose: boolean, style: JogStyle): LaneVertex[] => {
+  const piece = (j: number, s: number, floor: number, loose: boolean, style: JogStyle, g = 0): LaneVertex[] => {
     const A = j > 0 ? legs[j - 1] : undefined;
     const B = j < L ? legs[j] : undefined;
     const v = B ? B.a : A!.b;
     const head = A ? [{ p: along(v, A.u, -A.len / 2, A.n, A.off), r: 0 }] : [];
     const tail = B ? [{ p: along(v, B.u, B.len / 2, B.n, B.off), r: 0 }] : [];
-    return [...head, ...near(j, s, floor, loose, style).vertices, ...tail];
+    return [...head, ...near(j, s, floor, loose, style, g).vertices, ...tail];
   };
   // Each vertex gets the half of each leg next to it. The scale of the radii is the largest that fits, then the largest that is clear.
   // A bend of bundles keeps its fixed radius. It is loose, with the radii of a lane alone, only when the fixed arc does not fit or is not clear.
   // The smallest radius shrinks only as far as a short leg or the free space needs. A radius of 0 makes a sharp corner.
   // A polynomial S curve is longer than a biarc. Where it does not fit on its leg, is not clear, or needs a smaller radius than the biarc, the vertex takes the biarc.
   const solve = (j: number, style: JogStyle): { readonly vertices: readonly LaneVertex[]; readonly ok: boolean; readonly want: number } => {
-    const fits = (s: number, f: number, loose: boolean): boolean => {
-      const q = near(j, s, f, loose, style);
+    const fits = (s: number, f: number, loose: boolean, g = 0): boolean => {
+      const q = near(j, s, f, loose, style, g);
       return (j === 0 || q.back <= legs[j - 1]!.len / 2 + 1e-9) && (j === L || q.ahead <= legs[j]!.len / 2 + 1e-9);
     };
     let floor = minRadius;
@@ -632,7 +685,10 @@ function laneCurve(
       }
       clearAtEnd = clear(s, floor);
     }
-    return { vertices: near(j, s, floor, loose, style).vertices, ok: fits(s, floor, loose) && clearAtEnd, want: Math.max(radius * s, floor) };
+    // The radii are fixed now. The S curves then get the longest glide that fits on the legs and is clear.
+    const clearGlide = (g: number): boolean => !space?.addsHit(sampleCurve(filletPolyline(piece(j, s, floor, loose, style, g)), space.tolerance), polyline);
+    const g = glide && style === "quintic" && clearAtEnd ? largestClear(1, (x) => fits(s, floor, loose, x) && clearGlide(x)) : 0;
+    return { vertices: near(j, s, floor, loose, style, g).vertices, ok: fits(s, floor, loose) && clearAtEnd, want: Math.max(radius * s, floor) };
   };
   const vertices: LaneVertex[] = [];
   for (let j = 0; j <= L; j++) {
