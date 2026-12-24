@@ -238,7 +238,7 @@ function commonOf(places: Int32Array, tails: RouteTails): (i: number, j: number)
 /**
  * This function gives the relation of an order as a function of two indexes of `lanes`. The values are the values of `byRun` or `byBundle`.
  * With `tails`, a call reads the number of common points of the two lanes, and it does not walk them. The table holds the route of each lane.
- * The counter `lane` of `WORK` still gets the steps of the full walk, because `search` stops at a budget of these steps.
+ * The counter `lane` of `WORK` still gets the steps of the full walk, so its count does not depend on the table. It has no weight in the units of work.
  */
 export function laneRelation(lanes: readonly PlacedRoute[], order: "run" | "bundle", tails?: RouteTails): (i: number, j: number) => number {
   if (!tails?.pays(lanes.length)) {

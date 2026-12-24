@@ -1780,7 +1780,8 @@ The option `work` of `search` stops the search after a counted work, not after a
 - The lane order of `follow` is a pair loop. On 1000 boxes, `partAfter` and `partBefore` walk 3.1 billion steps over 9.3 million pairs.
 - The new unit is the weighted sum of 5 counters in `src/work.ts`: `lane`, `corner`, `sight`, `score` and `route`.
 - Each hot loop adds its count when it ends. The counts are deterministic.
-- A fit of the relative error gives the weights: `lane` 1, `corner` 11, `sight` 0, `score` 13 and `route` 24000.
+- A fit of the relative error gave the first weights: `lane` 1, `corner` 11, `sight` 0, `score` 13 and `route` 24000.
+- Since 2026-12-24, the weights are `lane` 0, `corner` 11, `sight` 0, `score` 7 and `route` 24000. [The second fit](#the-second-fit-of-the-weights) gives the cause.
 
 ### The gates
 
@@ -1792,7 +1793,30 @@ The option `work` of `search` stops the search after a counted work, not after a
 
 - Gate (a) needs R² of 0.95 or more, and the slope of each window within 20% of the global slope. Since 2026-12-22, the check fails at 40%, and 20% writes a warning (`CI.md`).
 - Gate (b) needs a byte-equal stop for each budget on Linux and on Windows.
-- One million units take 1.5 ms to 2.7 ms on a CI runner. The speed of the runner changes this value, but not the stop.
+- One million units take 1.9 ms to 3.2 ms on a CI runner. The speed of the runner changes this value, but not the stop.
+
+### The second fit of the weights
+
+The lane order of a highway plan got a table of common points. It walks almost no lane step on a dense board, but the counter `lane` keeps the count of the full walk.
+Thus gate (a) failed on run 51556899593. The windows of 60, 125 and 250 boxes were 65% to 115% off the slope.
+
+- The search on 1000 boxes takes 0.41 of its old time on the same CPU model. On 60 and 125 boxes, the time does not change.
+- No price of a lane step alone repairs the fit. With `score` 13, the worst window is 60% off at the lane price 0.
+- The old fit had a part of the lane price in `score`, because the two counters grow together. On the old times, `lane` 2 and `score` 8 fit 4 of 5 runs better than 1 and 13.
+- The new weights change `lane` and `score` only. On run 51556899593, R² is 0.9988 and the worst window is 24% off.
+- The 38 runs of `work-fit-2026-12-22.json` give the spread of the CPU models. With that spread, the worst window of a new run is 31% off. This value is an estimate.
+- On the same CPU model, one million units take 2.44 ms. Before, they took 2.26 ms and 2.43 ms in two runs.
+
+On some boards, a budget stops at another plan than before. These are the stops that changed, of 16 stops of gate (b). The final plan of each search is the same.
+
+| Boxes | Budget, millions of units | Evaluations with the old weights | Evaluations with the new weights |
+|---:|---:|---:|---:|
+| 125 | 100 | 7 | 9 |
+| 250 | 100 | 1 | 2 |
+| 250 | 1000 | 9 | 16 |
+| 500 | 1000 | 2 | 3 |
+
+The claims 2 and 3 of the prediction below used the old unit.
 
 ### The size of the pair loop
 

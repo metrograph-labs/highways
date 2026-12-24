@@ -1,0 +1,12 @@
+{
+  "schema": "work-fit-noise/1",
+  "note": "The fit of gate (a) of Search work on the runs of CI after the lane order got its table of common points, with the weights below.",
+  "weights": {"lane":0,"corner":11,"sight":0,"score":7,"route":24000},
+  "windows": [60, 125, 250, 500, 1000],
+  "counts": { "runs": 1, "note": 1, "fail": 0 },
+  "largest": 0.243,
+  "lowestR2": 0.9988,
+  "rows": [
+  {"run":"51556899593","date":"2026-12-24T10:01:12Z","cpu":"AMD EPYC 9V74 80-Core Processor","r2":0.9988,"slope":2.44,"off":[-0.243,0.08,0.161,0.009,-0.002],"note":true,"fail":false}
+  ]
+}
