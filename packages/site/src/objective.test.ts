@@ -6,7 +6,7 @@ import { changesOf, changeText, choiceOf, orderCards, ranksOf, searchOf, setting
 import { readTune } from "./objective-files.ts";
 
 /** The strategies that move points or plugs with forces. The view must rank each of them. */
-const PHYSICAL = ["router/adam", "router/annealing", "router/attraction", "router/nudge", "router/repel", "router/rules", "router/springs", "router/stress", "highway/fdeb", "plugs/charges", "room/springs"];
+const PHYSICAL = ["router/adam", "router/annealing", "router/attraction", "router/nudge", "router/repel", "router/rules", "router/springs", "router/stress", "highway/fdeb", "highway/drainage", "highway/vascular", "highway/colonies", "plugs/charges", "room/springs", "room/sandpile", "room/displace"];
 
 const setting = (options: Record<string, number>, length: number, crossings: number, gaps: readonly number[] = [0, 0, 0]): TunedSetting => ({
   options,

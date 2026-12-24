@@ -253,6 +253,7 @@ function firstOf(scores: readonly (TuneScore | undefined)[], objective: TuneObje
 /**
  * This function tunes the strategies of one step.
  * One half of the inputs chooses the best setting. The setting stays only when it also beats the defaults on the other half, so chance alone gives no setting.
+ * When a setting of two options does not stay, the best setting of one option gets the same check. So a sweep of the pairs does not take away a setting that stays.
  * The numbers of the result come from all the inputs.
  *
  * @param step - The step of the strategies.
@@ -282,9 +283,12 @@ export function tuneStep(step: string, strategies: ReadonlyMap<string, readonly 
     const best: Record<string, number> = {};
     for (const objective of objectives)
       for (const target of [undefined, ...TUNE_TARGETS]) {
-        const i = firstOf(read.map((r) => r.choose), objective, limit(choose), target);
-        const [own, defaults] = [read[i]?.hold, read[0]!.hold];
-        best[bestKey(objective, target)] = own !== undefined && defaults !== undefined && compareScores(own, defaults, objective, limit(hold), target) < 0 ? i : 0;
+        const stays = (i: number): boolean => {
+          const [own, defaults] = [read[i]?.hold, read[0]!.hold];
+          return own !== undefined && defaults !== undefined && compareScores(own, defaults, objective, limit(hold), target) < 0;
+        };
+        const winners = [2, 1].map((most) => firstOf(read.map((r) => (Object.keys(r.setting.options).length <= most ? r.choose : undefined)), objective, limit(choose), target));
+        best[bestKey(objective, target)] = winners.find(stays) ?? 0;
       }
     const front = new Set(paretoFront(settings, (s) => ({ ...s.ratios, through: s.through }), FRONT_OBJECTIVES));
     out.push({ name, settings, front: settings.flatMap((s, i) => (front.has(s) ? [i] : [])), best });

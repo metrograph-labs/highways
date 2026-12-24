@@ -109,6 +109,19 @@ describe("the tuning of a step", () => {
     expect(t.strategies.find((s) => s.name === "a")!.best["ink"]).toBe(0);
   });
 
+  it("keeps the best setting of one option when a setting of two options does not stay", () => {
+    // The pair is the best setting on the inputs 0 and 2, and it is worse than the defaults on the inputs 1 and 3.
+    const one = [...base, ...four("a", "defaults", () => ({})), ...four("a", "x=1", () => ({ length: 80 }))];
+    const pair = four("a", "x=1,y=2", (i) => ({ length: i % 2 === 0 ? 50 : 120 }));
+    const best = (points: readonly SweepPoint[]): unknown => {
+      const a = step(points).strategies.find((s) => s.name === "a")!;
+      return a.settings[a.best["ink"]!]!.options;
+    };
+    expect(best(one)).toEqual({ x: 1 });
+    expect(best([...one, ...pair])).toEqual({ x: 1 });
+    expect(best([...one, ...four("a", "x=1,y=2", () => ({ length: 50 }))])).toEqual({ x: 1, y: 2 });
+  });
+
   it("gives the front of the settings: a dominated setting is not on it", () => {
     const t = step([...base, ...four("base", "x=1", () => ({ length: 120 })), ...four("base", "x=2", () => ({ length: 90, bends: 3 }))]);
     expect(t.strategies[0]!.front).toEqual([0, 2]);
