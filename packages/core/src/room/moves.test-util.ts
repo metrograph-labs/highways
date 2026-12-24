@@ -71,16 +71,19 @@ export interface RoomRead {
 }
 
 const free = { area: 100 };
-/** The measures of a room strategy with no limit of the area, on one board. The name `routes` is the baseline of the keep rules. */
-export const roomReads = (graph: Graph): ((name: "routes" | "squeeze" | MovingRoom) => RoomRead) => {
+/**
+ * The measures of a room strategy with no limit of the area, on one board. The name `routes` is the baseline of the keep rules.
+ * The value `maxGrowth` gives `routes` a limit, so a test can compare a strategy with `routes` at the same area.
+ */
+export const roomReads = (graph: Graph): ((name: "routes" | "squeeze" | "market" | MovingRoom, maxGrowth?: number) => RoomRead) => {
   const links = roomLinks(graph);
-  return (name) => {
+  return (name, maxGrowth = Infinity) => {
     const input = { items: graph.nodes, links };
     const gaps =
       name === "routes"
-        ? roomDemand(graph.nodes, links)
-        : name === "squeeze"
-          ? catalogOperators.squeeze.run(input, catalogOperators.squeeze.defaults)
+        ? roomDemand(graph.nodes, links, { maxGrowth })
+        : name === "squeeze" || name === "market"
+          ? catalogOperators[name].run(input, catalogOperators[name].defaults as never)
           : name === "seams"
             ? catalogOperators.seams.run(input, { ...catalogOperators.seams.defaults, ...free, seams: 200 })
             : catalogOperators[name].run(input, { ...catalogOperators[name].defaults, ...free } as never);

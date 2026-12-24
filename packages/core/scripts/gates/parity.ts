@@ -7,8 +7,9 @@
 // - A pull request that changes a route on purpose states it in `scripts/data/scale/moved.json`, with the digest of the new records of the router.
 //   The digest holds for one output only, so a later change of the same router fails again.
 //
-// This module imports no package and reads no file.
+// This module imports no package, except a type, and reads no file.
 import { createHash } from "node:crypto";
+import type { GateRecordCase } from "@mark1russell7/rigor-bench";
 
 /** The schema of the file of the stated changes. */
 export const MOVED_SCHEMA = "scale-moved/1";
@@ -144,4 +145,12 @@ export function parseMoved(text: string): Record<string, MovedRouter> {
       return [router, { digest, why }];
     }),
   );
+}
+
+/** This function gives one case for each router of the parity. The value is the count of the records that moved. A stated change passes, so its case has no value. */
+export function parityCases(p: Parity): GateRecordCase[] {
+  return parityReads(p).map((read, i) => {
+    const { outcome, records, same } = p.routers[i]!;
+    return outcome === "same" || outcome === "moved" ? { ...read, value: records - same, limit: 0, unit: "records" } : read;
+  });
 }

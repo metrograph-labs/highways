@@ -21,6 +21,7 @@ export { clothoidCurve, type ClothoidOptions } from "./clothoid/index.ts";
 export { highwayCurve, highwayCurves, type GlideLength, type HighwayOptions, type JogStyle, type LaneCurve, type OpticalSpacing } from "./highway/index.ts";
 export type { LaneInput } from "./highway/lane.ts";
 export { GLIDE_DEFAULTS, glideCurve, type GlideOptions } from "./glide/index.ts";
+export { RIVER_DEFAULTS, riverCurve, type RiverOptions } from "./river/index.ts";
 export { OPTICAL_DEFAULTS, opticalCurve, type OpticalOptions } from "./optical/index.ts";
 export { HOBBY_DEFAULTS, hobbyCurve, hobbyVelocity, type HobbyOptions, type HobbyStrategyOptions } from "./hobby/index.ts";
 export { BSPLINE_DEFAULTS, bsplineCurve, type BsplineOptions, type BsplineStrategyOptions } from "./bspline/index.ts";

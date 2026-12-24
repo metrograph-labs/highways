@@ -51,6 +51,16 @@ export interface GapLaneOptions {
    */
   readonly jogCost?: number;
   /**
+   * The most lanes that the rule `greedy` adds to the density of a gap. The default is 0. A gap gets no more lanes than the rule `left-edge` gives it.
+   * More free lanes give fewer crossings, so this option trades lanes for crossings.
+   */
+  readonly spareLanes?: number;
+  /**
+   * The shortest part of a piece that changes its lane, in lanes of the width `spacing`. The default is 0: a part can have any length.
+   * The rules `dogleg` and `greedy` read it. It keeps two bends of a link apart, so an arc has room between them.
+   */
+  readonly minPart?: number;
+  /**
    * The most passes over all gaps (EDA-013). The default is 1: each gap gets its lanes one time, from the links as they come.
    * Each later pass reads the lanes of the other gaps. So it also sees the crossings of two links that turn at the same junction of two gaps.
    * A gap gets new lanes only when they give fewer crossings. Thus no pass adds a crossing.
@@ -139,7 +149,7 @@ function laneGaps(items: readonly Boxed[], links: readonly LevelLink[], options:
     });
     if (pieces.length === 0) continue;
     const list = orderPieces(pieces, order);
-    place(gaps.length, { gap: g, pieces: list, ways: waysOf(list, tracks, options) });
+    place(gaps.length, { gap: g, pieces: list, ways: waysOf(list, tracks, options, spacing) });
   }
   const passes = order === "crossings" && tracks !== "dogleg" && tracks !== "greedy" ? (options.passes ?? 1) : 1;
   for (let pass = 1; pass < passes; pass++) {
@@ -149,7 +159,7 @@ function laneGaps(items: readonly Boxed[], links: readonly LevelLink[], options:
       const now = gap.pieces.map((P) => pieceOf(moved[P.link]!, P.link, P.seg, gap.gap.axis));
       const at = now.map((_, i) => i).sort((a, b) => gap.ways[a]![0]!.lane - gap.ways[b]![0]!.lane || a - b);
       const list = fewestCrossings(at.map((i) => now[i]!));
-      const ways = waysOf(list, tracks, options);
+      const ways = waysOf(list, tracks, options, spacing);
       if (trackCrossings(list, ways) >= trackCrossings(now, gap.ways)) return;
       place(k, { gap: gap.gap, pieces: list, ways });
       better = true;
@@ -188,9 +198,10 @@ function pieceOf(p: readonly Point[], link: number, seg: number, across: "x" | "
 }
 
 /** This function gives the lanes of the pieces in lane order, with one of the rules. */
-function waysOf(list: readonly Piece[], tracks: LaneTracks, options: GapLaneOptions): TrackWay[] {
-  if (tracks === "dogleg") return doglegWays(list, Math.max(0, options.maxJogs ?? 1));
-  if (tracks === "greedy") return greedyWays(list, Math.max(0, options.jogCost ?? 1));
+function waysOf(list: readonly Piece[], tracks: LaneTracks, options: GapLaneOptions, spacing: number): TrackWay[] {
+  const minPart = Math.max(0, options.minPart ?? 0) * spacing;
+  if (tracks === "dogleg") return doglegWays(list, Math.max(0, options.maxJogs ?? 1), minPart);
+  if (tracks === "greedy") return greedyWays(list, Math.max(0, options.jogCost ?? 1), Math.max(0, options.spareLanes ?? 0), minPart);
   return wholeWays(list, tracks === "stack" ? stackLanes(list) : leftEdgeLanes(list, tracks === "left-edge"));
 }
 

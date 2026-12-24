@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { routeSpace } from "../src/route-space.ts";
 import { distinctness } from "@mark1russell7/strategy-space";
 import { GRAMMAR_SCREEN_SCHEMA, GRAMMAR_STAGE, joinShards, type ShardRecord } from "./grammar-join.ts";
-import { pointsFile, shardOf } from "./grammar-points-rows.ts";
+import { pointsFile, shardOf, withParts } from "./grammar-points-rows.ts";
 import { GRAMMAR_COST_SCHEMA, pointStrategy, type GrammarCost } from "./grammar-screen.ts";
 
 const file = pointsFile(routeSpace, { n: 4, seed: 1, shards: 2 });
@@ -42,6 +42,22 @@ describe("the join of the grammar screen", () => {
     const short = shard(1, 1);
     expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, cost: { ...short.cost, points: 1 } }]]))).toThrow(/screened 1 points/);
     expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, records: short.records.slice(1) }]]))).toThrow(/2 records/);
+  });
+
+  it("joins the records of a point that the plan cuts by input over two shards", () => {
+    const [cut, ...rest] = file.points;
+    const planned = withParts(file, [
+      { seconds: 1, points: rest.map((p) => p.index), split: [{ point: 0, inputs: ["in/b"] }] },
+      { seconds: 1, points: [], split: [{ point: 0, inputs: ["in/a", "in/c"] }] },
+    ]);
+    const some = (inputs: readonly string[]) => INPUTS.flatMap((input, i) => (inputs.includes(input) ? [record(cut!.id, input, i)] : []));
+    const whole = rest.flatMap((p) => INPUTS.map((input, i) => record(p.id, input, i)));
+    const first = { cost: { ...cost(0, 4, 5), records: 10 }, records: [...whole, ...some(["in/b"])] };
+    const second = { cost: { ...cost(1, 1, 5), records: 2 }, records: some(["in/a", "in/c"]) };
+    const joined = joinShards(planned, new Map([[0, first], [1, second]]));
+    expect(joined.records).toBe(12);
+    expect(joined.points[0]).toMatchObject({ index: 0, hard: 1, medians: { "route.crossings": 1 } });
+    expect(() => joinShards(planned, new Map([[0, first], [1, { ...second, records: some(["in/a", "in/b"]) }]]))).toThrow("two records of one input");
   });
 
   it("counts a skipped input, and leaves it out of the medians and the outputs", () => {

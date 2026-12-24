@@ -778,9 +778,11 @@ export class CornerGraph {
   /**
    * This method gives the shortest path from a point of `from` to a point of `to`, or `undefined` when the graph has none.
    * The cost of a path includes the costs of its two points. One search finds the path, so this method is faster than a call of `path` for each pair.
+   * The function `cost` gives a price to each link, as in `path`. With it, the path goes through a corner, as with `pathThrough`, because a straight line has no price.
    */
-  pathAmong(from: readonly Terminal[], to: readonly Terminal[]): Among | undefined {
-    const found = this.#search(from, to, undefined, 1, this.#k);
+  pathAmong(from: readonly Terminal[], to: readonly Terminal[], cost?: (i: number, j: number, d: number) => number, floor: number = 1): Among | undefined {
+    const found = this.#search(from, to, cost, floor, this.#k);
+    if (cost) return found;
     // A straight line between two points that costs less than the found path is better. The test takes the lines in order of cost.
     const lines: Among[] = [];
     from.forEach((a, i) =>

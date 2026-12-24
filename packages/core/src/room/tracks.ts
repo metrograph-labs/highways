@@ -55,8 +55,9 @@ function longestChain(list: readonly Piece[]): number[] {
  * The left-edge rule needs more lanes than the density when a chain of order constraints is long. A dogleg splits a piece in the middle of such a chain.
  * Then the two parts of the piece have one constraint each, and the chain is in two pieces.
  * Each step splits the piece of the longest chain that has the most room between its two constraints. The function keeps the splits only when they lower the lanes.
+ * Each part of a split piece is `minPart` or longer.
  */
-export function doglegWays(list: readonly Piece[], maxJogs: number): TrackWay[] {
+export function doglegWays(list: readonly Piece[], maxJogs: number, minPart: number = 0): TrackWay[] {
   const least = density(list);
   const start = leftEdgeLanes(list, true);
   let best = wholeWays(list, start);
@@ -76,7 +77,7 @@ export function doglegWays(list: readonly Piece[], maxJogs: number): TrackWay[] 
       const near = reasons(pieces[chain[k - 1]!]!, P);
       const far = reasons(P, pieces[chain[k + 1]!]!);
       const [lo, hi] = Math.max(...near) < Math.min(...far) ? [Math.max(...near), Math.min(...far)] : [Math.max(...far), Math.min(...near)];
-      const at = widest(places, Math.max(lo, P.lo), Math.min(hi, P.hi));
+      const at = widest(places, Math.max(lo, P.lo + minPart), Math.min(hi, P.hi - minPart));
       if (at !== undefined && hi - lo > (split?.room ?? 0)) split = { part: i, at, room: hi - lo };
     }
     if (split === undefined) break;
@@ -102,15 +103,22 @@ export function doglegWays(list: readonly Piece[], maxJogs: number): TrackWay[] 
  * A sweep goes along the gap. At each place, the pieces that end free their lanes, and each piece that starts takes a free lane. The number of lanes is the density, so a lane is always free.
  * A piece takes the free lane with the fewest crossings. When that is not the best place, the pieces between the best place and a free lane can each move one lane.
  * Such a move keeps their order, so it adds no crossing. It must remove more than `jogCost` crossings for each piece that moves.
+ *
+ * With `spare`, a gap has up to that number of lanes above its density, but no more lanes than the left-edge rule needs. A piece that starts then has more free lanes to take.
+ * Each part of a piece that changes its lane is `minPart` or longer.
  */
-export function greedyWays(list: readonly Piece[], jogCost: number): TrackWay[] {
-  const held = new Array<number>(density(list)).fill(-1);
+export function greedyWays(list: readonly Piece[], jogCost: number, spare: number = 0, minPart: number = 0): TrackWay[] {
+  const least = density(list);
+  const most = spare > 0 ? Math.max(least, Math.min(least + spare, laneCount(wholeWays(list, leftEdgeLanes(list, true))))) : least;
+  const held = new Array<number>(most).fill(-1);
   const freed = held.map(() => -Infinity);
   const ways: TrackPart[][] = list.map(() => []);
   const places = [...new Set(list.flatMap((P) => [P.lo, P.hi]))].sort((a, b) => a - b).filter((p, i, all) => i === 0 || p - all[i - 1]! > EPS);
   const starts = list.map((_, i) => i).sort((a, b) => list[a]!.lo - list[b]!.lo || a - b);
   let next = 0;
   let last = -Infinity;
+  /** This function tells if a held piece can change its lane before the place `y`: both its parts are long enough. */
+  const canMove = (i: number, y: number): boolean => list[i]!.lo < y - EPS && (minPart === 0 || (list[i]!.hi - y >= minPart && last - ways[i]!.at(-1)!.from >= minPart));
   for (const y of places) {
     held.forEach((i, k) => {
       if (i >= 0 && list[i]!.hi <= y + EPS) [held[k], freed[k]] = [-1, y];
@@ -132,7 +140,7 @@ export function greedyWays(list: readonly Piece[], jogCost: number): TrackWay[] 
         // Only a lane that is free before this place can take a piece that moves before this place.
         if (freed[f]! >= y - EPS) continue;
         for (const dir of [-1, 1]) {
-          for (let t = f + dir, n = 1; t >= 0 && t < held.length && held[t]! >= 0 && list[held[t]!]!.lo < y - EPS; t += dir, n++) {
+          for (let t = f + dir, n = 1; t >= 0 && t < held.length && held[t]! >= 0 && canMove(held[t]!, y); t += dir, n++) {
             const v = sum[dir < 0 ? t : t + 1]! + n * jogCost;
             if (v < value) [value, to, from] = [v, t, f];
           }
@@ -152,7 +160,10 @@ export function greedyWays(list: readonly Piece[], jogCost: number): TrackWay[] 
     moves.forEach((m, k) => (m.from = last + ((y - last) * (k + 1)) / (moves.length + 1)));
     last = y;
   }
-  return ways;
+  if (most === least) return ways;
+  // A spare lane that no piece takes goes away.
+  const used = [...new Set(ways.flatMap((w) => w.map((p) => p.lane)))].sort((a, b) => a - b);
+  return ways.map((w) => w.map((p) => ({ from: p.from, lane: used.indexOf(p.lane) })));
 }
 
 /** This function gives the lane of a way at a place along the gap. A place where the lane changes has the lane before the change. */

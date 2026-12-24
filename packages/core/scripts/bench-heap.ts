@@ -13,14 +13,15 @@ import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { gateLine, jobModels, writeGateLine, type CaseRead } from "@mark1russell7/rigor-bench";
+import { gateLine, jobModels, writeGateLine, type CaseRead, type GateRecordCase } from "@mark1russell7/rigor-bench";
 import { benchRun } from "../src/bench/run.ts";
 import { routeMeasures } from "../src/bench/suite.ts";
 import { FIXTURES, makeFixture } from "../src/fixtures.ts";
 import { STRATEGIES } from "../src/strategies/builtins.ts";
 import { asRouter, listStrategies } from "../src/strategies/model.ts";
-import { CELL_NODES, cellCap, cellFlags, cellName, judgeCell, leastCap, type CellEnd, type HeapCell } from "./bench-heap-rows.ts";
+import { CELL_NODES, cellCap, cellCase, cellFlags, cellName, judgeCell, leastCap, type CellEnd, type HeapCell } from "./bench-heap-rows.ts";
 import { envOf } from "./gates/paired.ts";
+import { keepRecord } from "./gates/records.ts";
 
 const FIXTURE = "huge-clustered";
 /** The time limit of one process. A process near its cap collects without end, and it can take many times longer than a clean run. */
@@ -79,6 +80,7 @@ function gate(cells: readonly HeapCell[], share: number, out: string): number {
     "|---|---:|---:|---:|---:|---|",
   ];
   const reads: CaseRead[] = [];
+  const cases: GateRecordCase[] = [];
   const whys: string[] = [];
   for (const cell of cells) {
     const name = cellName(cell);
@@ -88,6 +90,7 @@ function gate(cells: readonly HeapCell[], share: number, out: string): number {
     const read = verdict.outcome === "pass" ? (JSON.parse(end.stdout) as { ms: number; rssMb: number }) : undefined;
     if (verdict.outcome === "no read") console.error(end.stderr);
     reads.push({ case: name, outcome: verdict.outcome });
+    cases.push(cellCase(name, verdict, cap));
     if (verdict.outcome !== "pass") whys.push(`${name}: ${verdict.why}`);
     const result = verdict.outcome === "pass" ? "pass" : `fail: ${verdict.why}`;
     appendFileSync(out, JSON.stringify({ cell: name, nodes: CELL_NODES, capMb: cap, outcome: verdict.outcome, ...read, env }) + "\n");
@@ -97,6 +100,7 @@ function gate(cells: readonly HeapCell[], share: number, out: string): number {
   const summary = process.env["GITHUB_STEP_SUMMARY"];
   if (summary !== undefined && summary !== "") appendFileSync(summary, lines.join("\n") + "\n");
   if (reads.length > 0) writeGateLine(gateLine(reads, { title: "Heap gate of the bench", enforced: true, reason: whys.join(". "), models: jobModels([env]) }), { log: (l) => console.error(l) });
+  keepRecord("bench-heap", "Heap gate of the bench", cases);
   return whys.length;
 }
 

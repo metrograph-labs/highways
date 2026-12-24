@@ -3,10 +3,12 @@
   "note": "The fit of gate (a) of Search work on the runs of CI after the lane order got its table of common points, with the weights below.",
   "weights": {"lane":0,"corner":11,"sight":0,"score":7,"route":24000},
   "windows": [60, 125, 250, 500, 1000],
-  "counts": { "runs": 1, "note": 1, "fail": 0 },
-  "largest": 0.243,
-  "lowestR2": 0.9988,
+  "counts": { "runs": 3, "note": 3, "fail": 0 },
+  "largest": 0.359,
+  "lowestR2": 0.9958,
   "rows": [
-  {"run":"51556899593","date":"2026-12-24T10:01:12Z","cpu":"AMD EPYC 9V74 80-Core Processor","r2":0.9988,"slope":2.44,"off":[-0.243,0.08,0.161,0.009,-0.002],"note":true,"fail":false}
+  {"run":"51556899593","date":"2026-12-24T10:01:12Z","cpu":"AMD EPYC 9V74 80-Core Processor","r2":0.9988,"slope":2.44,"off":[-0.243,0.08,0.161,0.009,-0.002],"note":true,"fail":false},
+  {"run":"51567642453","date":"2026-12-24T10:40:53Z","cpu":"Intel(R) Xeon(R) 6975P-C","r2":0.9958,"slope":2.15,"off":[-0.14,0.146,0.231,0.089,-0.008],"note":true,"fail":false},
+  {"run":"51568506702","date":"2026-12-24T10:45:29Z","cpu":"AMD EPYC 7763 64-Core Processor","r2":0.9961,"slope":2.76,"off":[-0.162,0.183,0.359,0.129,-0.012],"note":true,"fail":false}
   ]
 }

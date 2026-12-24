@@ -6,6 +6,7 @@ import { fitPieces } from "../fit.ts";
 import { distinctPoints, type CurveSegment } from "../model.ts";
 import { sampleCurve } from "../sample.ts";
 import type { CurveSpace } from "../space.ts";
+import { riverHalf, riversOf, riverShape, type RiverLane, type RiverShape } from "./river.ts";
 
 /** The options of `highwayCurves`. */
 export interface HighwayOptions {
@@ -25,6 +26,11 @@ export interface HighwayOptions {
   readonly glide?: GlideLength;
   /** The larger lane spacing at the middle of each bend of a bundle (WILD-043). Without it, the spacing on a bend is the spacing on a leg. */
   readonly optical?: OpticalSpacing;
+  /**
+   * With `true`, the lanes that go from one bundle to the next in the same order shift as a river (EDA-016). They keep their distance.
+   * Such a shift is a biarc with the radius of its place in the river. A river that does not fit on its leg or is not clear gives the S curves of `jog`.
+   */
+  readonly river?: boolean;
 }
 
 /** The length of an S curve that shifts a lane by `d`: `max(length, slope · d)`, or the length that its radius needs when that is more. */
@@ -128,6 +134,17 @@ interface Jog {
   readonly from: number;
   readonly to: number;
 }
+
+/** The river of one shift of a lane: its shape, and the distances of its start and its end from the vertex, along the leg. */
+interface RiverShift {
+  readonly start: number;
+  readonly end: number;
+  readonly shape: RiverShape;
+}
+
+/** The rivers of one lane, by the vertex of its route and the leg. The leg before the vertex is `-1`, and the leg after it is `1`. */
+type Rivers = ReadonlyMap<string, RiverShift>;
+const shiftKey = (vertex: number, sign: 1 | -1): string => `${vertex}:${sign}`;
 
 const sub = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y });
 const dot = (a: Point, b: Point): number => a.x * b.x + a.y * b.y;
@@ -465,6 +482,7 @@ export function tracedHighwayCurves(
     }
   });
   const bends = bendRadii(groups, radius, minRadius, space, options.optical);
+  const rivers = options.river ? riverShifts(plans, polylines, bends, radius, minRadius, space) : [];
   const jogs: JogTrace = [];
   const curves = graph.paths.map((path, i): LaneCurve => {
     const polyline = polylines[i]!.points;
@@ -473,7 +491,7 @@ export function tracedHighwayCurves(
     jogs.push(trace);
     if (!plan) return { edge: path.edge, segments: highwayCurve(polyline, { radius, ...(space ? { space } : {}) }) };
     if (plan.legs.length === 0) return { edge: path.edge, segments: [{ kind: "move", to: polyline[0]! }] };
-    return { edge: path.edge, segments: laneCurve(plan, bends, polyline, { radius, minRadius, space, style, pieces, glide: options.glide }, trace) };
+    return { edge: path.edge, segments: laneCurve(plan, bends, polyline, { radius, minRadius, space, style, pieces, glide: options.glide, rivers: rivers[i] }, trace) };
   });
   return { curves, jogs };
 }
@@ -519,6 +537,102 @@ function bendRadii(groups: ReadonlyMap<string, BendGroup>, radius: number, minRa
   return out;
 }
 
+/** One lane of a merge: the index of its plan, the vertex of its route, and the leg with the shift. */
+interface MergeLane extends RiverLane {
+  readonly plan: number;
+  readonly vertex: number;
+  readonly sign: 1 | -1;
+  readonly leg: Leg;
+  /** The distance along the leg from the vertex to the end of the bend. */
+  readonly start: number;
+}
+
+/** This function gives the two corners of a shift that goes away from the vertex `v` along `leg`, or to the vertex. `river` is the shape, and `jog` has the offsets in the order of the route. */
+function riverVertices(v: Point, leg: Leg, jog: Jog, sign: 1 | -1, { start, shape }: RiverShift): LaneVertex[] {
+  const first = { p: along(v, leg.u, sign * (start + shape.x1), leg.n, sign === 1 ? jog.from : jog.to), r: shape.r1, fixed: true };
+  const second = { p: along(v, leg.u, sign * (start + shape.x2), leg.n, sign === 1 ? jog.to : jog.from), r: shape.r2, fixed: true };
+  const [a, b] = sign === 1 ? [first, second] : [second, first];
+  return [
+    { ...a, jog: { part: "start", style: "biarc" } },
+    { ...b, jog: { part: "end", style: "biarc" } },
+  ];
+}
+
+/**
+ * This function finds the rivers of a board, and gives the rivers of each lane (EDA-016). The lanes of one river leave one leg of a bundle for one leg of another bundle.
+ * The radius of the middle of a river is `radius`, or more to keep the inner lane at `minRadius`. It shrinks to fit on the half of the leg, and to keep each lane out of the boxes.
+ * A river that needs an inner radius below an eighth of `minRadius` is no river. Each of its lanes gets its own S curve. A lane that a box stops leaves its river.
+ */
+function riverShifts(plans: readonly (LanePlan | undefined)[], polylines: readonly { readonly points: readonly Point[] }[], bends: Bends, radius: number, minRadius: number, space: CurveSpace | undefined): Map<string, RiverShift>[] {
+  const out = plans.map(() => new Map<string, RiverShift>());
+  const merges = new Map<string, MergeLane[]>();
+  plans.forEach((plan, i) => {
+    if (!plan) return;
+    for (let j = 1; j < plan.legs.length; j++) {
+      const A = plan.legs[j - 1]!;
+      const B = plan.legs[j]!;
+      if (A.lanes < 2 || B.lanes < 2) continue;
+      const c = plan.at[j]!;
+      const turn = turnOf(A.u, B.u);
+      const { radius: R, factor } = bends.get(bendKey(A, B)) ?? { radius: 0, factor: 1 };
+      const straight = Math.abs(turn) < FLAT;
+      // The tangent of the half turn is sin / (1 + cos), so it needs no transcendental function.
+      const t = straight ? 0 : Math.max(0, bendLaneRadius(R, Math.sign(turn) * c, A.u, B.u, factor)) * (Math.abs(cross(A.u, B.u)) / (1 + dot(A.u, B.u)));
+      const W = straight ? B.a : miter(B.a, A.n, B.n, c);
+      for (const [leg, next, sign, end] of [
+        [A, B, -1, A.to],
+        [B, A, 1, B.from],
+      ] as const) {
+        if (Math.abs(c - leg.off) <= SAME) continue;
+        // The river goes away from the vertex. A lane that comes to the vertex has its offsets on the other side of its own direction.
+        const start = Math.max(0, t + sign * dot(sub(W, B.a), leg.u));
+        const key = `${leg.segment}:${end}|${next.segment}@${B.a.x},${B.a.y}`;
+        const lane: MergeLane = { plan: i, vertex: j, sign, leg, start, from: sign * c, to: sign * leg.off };
+        const lanes = merges.get(key);
+        if (lanes) lanes.push(lane);
+        else merges.set(key, [lane]);
+      }
+    }
+  });
+  const place = (own: readonly MergeLane[]): void => {
+    if (own.length < 2 || minRadius <= 0) return;
+    const least = riverHalf(own) + minRadius / 8;
+    const start = Math.max(...own.map((l) => l.start));
+    const room = Math.min(...own.map((l) => l.leg.len)) / 2;
+    const fits = (length: number): boolean => start + length <= room + 1e-9;
+    /** This function tells if one lane of the river goes through no box that its polyline avoids. */
+    const laneClear = (length: number, shape: RiverShape, { plan, vertex, sign, leg, from, to }: MergeLane): boolean => {
+      if (!space) return true;
+      const v = sign === 1 ? leg.a : leg.b;
+      const jog = sign === 1 ? { from, to } : { from: -to, to: -from };
+      const corners = riverVertices(v, leg, jog, sign, { start, end: start + length, shape });
+      const ends = [along(v, leg.u, 0, leg.n, plans[plan]!.at[vertex]!), along(v, leg.u, (sign * leg.len) / 2, leg.n, leg.off)];
+      if (sign === -1) ends.reverse();
+      return !space.addsHit(sampleCurve(filletPolyline([{ p: ends[0]!, r: 0 }, ...corners, { p: ends[1]!, r: 0 }]), space.tolerance), polylines[plan]!.points);
+    };
+    const clear = (R: number): boolean => {
+      const { length, shapes } = riverShape(own, R);
+      return fits(length) && own.every((l, k) => laneClear(length, shapes[k]!, l));
+    };
+    const R = least + largestClear(Math.max(radius, riverHalf(own) + minRadius) - least, (r) => clear(least + r));
+    const { length, shapes } = riverShape(own, R);
+    if (!fits(length)) return;
+    const good = own.map((l, k) => laneClear(length, shapes[k]!, l));
+    if (good.every(Boolean)) {
+      own.forEach((l, k) => out[l.plan]!.set(shiftKey(l.vertex, l.sign), { start, end: start + length, shape: shapes[k]! }));
+      return;
+    }
+    // A lane that a box stops leaves the river. The lanes on each side of it are smaller rivers.
+    for (let from = 0, k = 0; k <= own.length; k++) {
+      if (k < own.length && good[k]) continue;
+      place(own.slice(from, k));
+      from = k + 1;
+    }
+  };
+  for (const lanes of merges.values()) for (const river of riversOf(lanes)) place(river.map((i) => lanes[i]!));
+  return out;
+}
+
 /**
  * This function removes each place where the route goes back on itself: a leg, then a leg in the opposite direction.
  * Such a spike is a split point past the turn of a route. A lane cannot follow it with no break of its tangent.
@@ -548,7 +662,7 @@ function laneCurve(
   plan: LanePlan,
   bends: Bends,
   polyline: readonly Point[],
-  { radius, minRadius, space, style: wanted, pieces, glide }: { radius: number; minRadius: number; space: CurveSpace | undefined; style: JogStyle; pieces: number; glide: GlideLength | undefined },
+  { radius, minRadius, space, style: wanted, pieces, glide, rivers }: { radius: number; minRadius: number; space: CurveSpace | undefined; style: JogStyle; pieces: number; glide: GlideLength | undefined; rivers?: Rivers | undefined },
   trace?: [number, number, JogStyle][],
 ): CurveSegment[] {
   const { legs, at } = plan;
@@ -615,9 +729,13 @@ function laneCurve(
       const { length } = jogShape(want, d, style);
       return glide && style === "quintic" ? Math.max(length, g * Math.max(glide.length, glide.slope * d)) : length;
     };
+    // A loose vertex has no fixed bend, so its lane leaves the river.
+    const riverAt = (sign: 1 | -1): RiverShift | undefined => (loose ? undefined : rivers?.get(shiftKey(j, sign)));
     // The arcs of a shift have the wanted radius too. So the radius of each arc of the lane is at least `floor`.
     const shift = (leg: Leg, jog: Jog | undefined, start: number, sign: 1 | -1): LaneVertex[] => {
       if (!jog) return [];
+      const river = riverAt(sign);
+      if (river) return riverVertices(v, leg, jog, sign, river);
       const { angle } = jogShape(want, jog.to - jog.from, style);
       const length = lengthOf(jog);
       if (style !== "biarc") {
@@ -641,8 +759,8 @@ function laneCurve(
     const lenOf = (jog: Jog | undefined): number => (jog ? lengthOf(jog) : 0);
     return {
       vertices: [...(A ? shift(A, endJog[j - 1], t - xA, -1) : []), ...corner, ...(B ? shift(B, startJog[j], xB + t, 1) : [])],
-      back: A ? Math.max(0, t - xA) + lenOf(endJog[j - 1]) : 0,
-      ahead: B ? Math.max(0, xB + t) + lenOf(startJog[j]) : 0,
+      back: A ? (riverAt(-1)?.end ?? Math.max(0, t - xA) + lenOf(endJog[j - 1])) : 0,
+      ahead: B ? (riverAt(1)?.end ?? Math.max(0, xB + t) + lenOf(startJog[j])) : 0,
     };
   };
   // The vertices of the lane near `j`, between the middles of its two legs. The free space tests this piece.

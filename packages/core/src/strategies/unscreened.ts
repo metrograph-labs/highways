@@ -5,6 +5,7 @@
 import { PEGS_DEFAULTS, PEGS_SCHEMA, pegsCurve, type PegsStrategyOptions } from "../curves/pegs/index.ts";
 import { GLIDE_DEFAULTS, GLIDE_SCHEMA, glideCurve, type GlideOptions } from "../curves/glide/index.ts";
 import { OPTICAL_DEFAULTS, OPTICAL_SCHEMA, opticalCurve, type OpticalOptions } from "../curves/optical/index.ts";
+import { RIVER_DEFAULTS, RIVER_SCHEMA, riverCurve, type RiverOptions } from "../curves/river/index.ts";
 import { PICK_DEFAULTS, PICK_SCHEMA, pickCurve, type PickStrategyOptions } from "../curves/pick/index.ts";
 import { ROD_DEFAULTS, ROD_SCHEMA, rodCurve, type RodStrategyOptions } from "../curves/rod/index.ts";
 import { SCHEMATIC_DEFAULTS, SCHEMATIC_SCHEMA, schematicCurve, type SchematicStrategyOptions } from "../curves/schematic/index.ts";
@@ -30,6 +31,8 @@ import { GOLDEN_DEFAULTS, GOLDEN_SCHEMA, goldenEnds, type GoldenOptions } from "
 import { SPILL_DEFAULTS, SPILL_SCHEMA, spillEnds, type SpillOptions } from "../plugs/spill/index.ts";
 import { DESIRE_DEFAULTS, DESIRE_OWN_SCHEMA, desireRoom, type DesireOptions } from "../room/desire/index.ts";
 import { FILL_DEFAULTS, FILL_OWN_SCHEMA, fillRoom, type FillOptions } from "../room/fill/index.ts";
+import { BADGE_DEFAULTS, BADGE_OWN_SCHEMA, badgeRoom, type BadgeRoomOptions } from "../room/badges/index.ts";
+import { MARKET_DEFAULTS, MARKET_OWN_SCHEMA, marketRoom, type MarketOptions } from "../room/market/index.ts";
 import { PRICES_DEFAULTS, PRICES_OWN_SCHEMA, pricesRoom, type PricesOptions } from "../room/prices/index.ts";
 import { REMODEL_DEFAULTS, REMODEL_OWN_SCHEMA, remodelRoom, type RemodelOptions } from "../room/remodel/index.ts";
 import { RUDY_DEFAULTS, RUDY_OWN_SCHEMA, rudyRoom, type RudyOptions } from "../room/rudy/index.ts";
@@ -90,6 +93,9 @@ export const catalogOperators: {
   readonly incumbent: Strategy<"group", IncumbentOptions>;
   readonly glide: Strategy<"curve", GlideOptions>;
   readonly optical: Strategy<"curve", OpticalOptions>;
+  readonly market: Strategy<"room", MarketOptions>;
+  readonly badges: Strategy<"room", BadgeRoomOptions>;
+  readonly river: Strategy<"curve", RiverOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -405,6 +411,31 @@ export const catalogOperators: {
     defaults: { ...OPTICAL_DEFAULTS },
     schema: OPTICAL_SCHEMA,
     run: (input, o) => opticalCurve(input, o),
+  }),
+  market: defineStrategy<"room", MarketOptions>({
+    step: "room",
+    name: "market",
+    describe: "A gap sells width at a price, and the links with a cheap detour leave the full gaps (WILD-018). The board opens for the lanes that stay.",
+    defaults: { ...MARKET_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, ...MARKET_OWN_SCHEMA } as Strategy<"room", MarketOptions>["schema"] & object,
+    run: (input, o) => marketRoom(input.items, input.links, o),
+  }),
+  badges: defineStrategy<"room", BadgeRoomOptions>({
+    step: "room",
+    name: "badges",
+    describe: "Each shared line gets a free place for its count badge (EDA-042). A line with no free place opens its gap to the size of a badge.",
+    defaults: { ...BADGE_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, maxGrowth, ...BADGE_OWN_SCHEMA } as Strategy<"room", BadgeRoomOptions>["schema"] & object,
+    run: (input, o) => badgeRoom(input.items, input.links, o),
+  }),
+  river: defineStrategy<"curve", RiverOptions>({
+    step: "curve",
+    name: "river",
+    curveRules: { g1: true },
+    describe: "The lanes of a bundle bend as with `highway`. The lanes that go on to the next bundle in the same order shift as a river, and they keep their distance (EDA-016).",
+    defaults: { ...RIVER_DEFAULTS },
+    schema: RIVER_SCHEMA,
+    run: (input, o) => riverCurve(input, o),
   }),
 });
 
