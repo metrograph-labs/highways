@@ -2953,7 +2953,7 @@ One change of core 0.23.0 moves the rows. The search of the corner graph has a t
 | `screen-v3` | `divided` | `B1` | `no verdict` | `better` |
 | `screen-v3` | `corridors+hysteresis` | `R1` | `no verdict` | `worse` |
 
-- On the families with no key, `shared` now has the routes of `corners`. Before, a tie of two path costs gave other routes there, and a family with such a tie read as against a label.
+- On the families with no key, `shared` has the routes of `corners` from this core on. Before, a tie of two path costs gave other routes there, and a family with such a tie read as against a label.
 - Over all the `better` verdicts of `screen-v1`, 30 of 127 have 1 or more families against them. Over all the `better` and `worse` verdicts, 50 of 246 have.
 - Over all the `better` verdicts of `screen-v2`, 53 of 162 have 1 or more families against them. Over all the `better` and `worse` verdicts, 128 of 336 have.
 - Over all the `better` verdicts of `screen-v3`, 76 of 158 have 1 or more families against them. Over all the `better` and `worse` verdicts, 158 of 330 have.
