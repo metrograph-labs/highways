@@ -199,24 +199,24 @@ The packed board is one column. 977 of its 1000 boxes stand at the left wall, be
 
 | Arm | Units of work (millions) | Most routes on one segment of the start plan | Points of the routes of the start plan |
 |---|---:|---:|---:|
-| The placement of the packer | 2094 | 172 | 45,336 |
-| One column, pitch 33 | 2375 | 260 | 59,162 |
-| One column, each box moved by up to 1 unit | 2070 | 277 | 59,462 |
-| One column, pitch 66 | 2723 | 341 | 59,378 |
-| 2 columns | 2214 | 277 | 45,736 |
+| The placement of the packer | 2086 | 172 | 45,336 |
+| One column, pitch 33 | 2389 | 260 | 59,162 |
+| One column, each box moved by up to 1 unit | 2072 | 277 | 59,462 |
+| One column, pitch 66 | 2714 | 341 | 59,378 |
+| 2 columns | 2218 | 277 | 45,736 |
 | 4 columns | 957 | 161 | 21,631 |
-| 16 columns (a square) | 524 | 35 | 8,284 |
-| The square, each box moved by up to 1 unit | 529 | 32 | 8,486 |
-| One column, edges between near boxes | 412 | 8 | 3,739 |
+| 16 columns (a square) | 523 | 35 | 8,284 |
+| The square, each box moved by up to 1 unit | 528 | 32 | 8,486 |
+| One column, edges between near boxes | 413 | 8 | 3,739 |
 
 The predictions were written before the first run:
 
 | Prediction | Limit | Read | Answer |
 |---|---|---:|---|
-| The one column drives the work. | square ÷ column < 0.333 | 0.221 | met |
-| Ties do not drive the work. | moved ÷ column in 0.75 to 1.25 | 0.872 | met |
-| The gap does not drive the work. | wide ÷ column in 0.75 to 1.25 | 1.147 | met |
-| The length of the edges carries the column. | near ÷ column < 0.333 | 0.174 | met |
+| The one column drives the work. | square ÷ column < 0.333 | 0.219 | met |
+| Ties do not drive the work. | moved ÷ column in 0.75 to 1.25 | 0.867 | met |
+| The gap does not drive the work. | wide ÷ column in 0.75 to 1.25 | 1.136 | met |
+| The length of the edges carries the column. | near ÷ column < 0.333 | 0.173 | met |
 | The squares of the counts on the segments of `corners` follow the work. | rank correlation ≥ 0.9 | 0.65 | not met |
 
 - The cause is a column of boxes with long edges. Such edges have only one corridor, so the start plan puts 28 % to 55 % of the routes on one segment. Each of them passes each box between its ends.

@@ -223,6 +223,7 @@ Each built-in router sets the field. The controls `straight` and `plugs` go thro
 - The option `outSteps: false` keeps the whole margin, so a closed gap gives the straight line.
 - A router gives a straight line when it finds no way at any step. The field tells you that the line goes through a box.
 - The corner graph joins the parts that can see each other, so a way that exists stays in the graph. A limit of work bounds this join.
+- The routers `shared` and `shared-all` give a shared link a lower cost in the search. Two path costs within 1e-9 then tie, and the geometry picks the path. So the search floor does not change a route.
 - When the limit stops the join, the result has `joinStopped: true`. Then a route can miss a way that exists.
 - With `trueShapes: true`, the router `corners` goes around the true `shape` of a node: a circle, an ellipse, or a polygon with its holes. Then `through` reads the shape too. [The true shapes](../../docs/research/SHAPES.md) gives the model and the read.
 - The boxes at the ends of the edge do not count. The test is the rule `no-pass-through` of `checkProperties`.

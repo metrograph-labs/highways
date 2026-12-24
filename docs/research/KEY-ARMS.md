@@ -21,9 +21,9 @@ The table has the shared ways over the 150 boards and the count of boards with a
 | Router | Key | Shared ways | Boards | R1 crossings | R4 turn | R5 detour | R11 plugs | B1 ink saved |
 |---|---|---:|---:|---|---|---|---|---|
 | `shared` | `none` | 0 | 0 | no verdict | no verdict | no verdict | no verdict | no verdict |
-| `shared` | `random` | 5842 | 118 | better, +219 | worse, −0.202 | worse, −0.092 | no verdict | better, +0.170 |
-| `shared` | `cluster` | 3305 | 116 | better, +111 | worse, −0.107 | worse, −0.056 | no verdict | better, +0.096 |
-| `shared` | one key | 6213 | 123 | better, +323 | worse, −0.361 | worse, −0.154 | no verdict | better, +0.281 |
+| `shared` | `random` | 5851 | 118 | better, +219 | worse, −0.202 | worse, −0.091 | no verdict | better, +0.170 |
+| `shared` | `cluster` | 3308 | 116 | better, +111 | worse, −0.107 | worse, −0.056 | no verdict | better, +0.096 |
+| `shared` | one key | 6241 | 123 | better, +323 | worse, −0.361 | worse, −0.152 | no verdict | better, +0.281 |
 | `trunks` | `none` | 0 | 0 | no verdict | no verdict | no verdict | no verdict | no verdict |
 | `trunks` | `random` | 2601 | 148 | worse, −33 | worse, −0.079 | worse, −0.211 | worse, −0.028 | better, +0.051 |
 | `trunks` | `cluster` | 1499 | 142 | worse, −52 | worse, −0.055 | worse, −0.182 | worse, −0.027 | better, +0.033 |

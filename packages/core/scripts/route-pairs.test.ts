@@ -43,7 +43,7 @@ describe("the record route-pairs/2", () => {
   it("needs the class `self`, and the rule of a shared run leaves no row in the class `touch`", () => {
     const without = (field: "self" | "touch"): string[] => relationFaults(record.rows.map((r) => ({ ...r, [field]: 0 }))).sort();
     expect(without("self")).toEqual(
-      ["lattice-x/0", "lattice-x/1", "lattice-x/2", "local-mesh/0", "local-mesh/1", "pipeline/0"].map((board) => `${board}/sections-site`),
+      ["lattice-x/0", "lattice-x/1", "lattice-x/2", "local-mesh/0", "local-mesh/1", "local-mesh/2", "pipeline/0"].map((board) => `${board}/sections-site`),
     );
     expect(without("touch")).toEqual([]);
     expect(record.rows.filter((r) => r.touch > 0)).toEqual([]);
@@ -52,7 +52,7 @@ describe("the record route-pairs/2", () => {
   it("states the room of the relation, so that a fault under the room of a row reads no fault", () => {
     const slack = record.rows.map(relationSlack);
     expect(median(slack)).toBe(26);
-    expect(slack.filter((s) => s === 0)).toHaveLength(78);
+    expect(slack.filter((s) => s === 0)).toHaveLength(72);
   });
 
   it("explains each row with fewer pairs than painted crossings by one class", () => {
@@ -63,6 +63,7 @@ describe("the record route-pairs/2", () => {
       ["lattice-x/2/sections-site", "self"],
       ["local-mesh/0/sections-site", "self"],
       ["local-mesh/1/sections-site", "self"],
+      ["local-mesh/2/sections-site", "self"],
       ["pipeline/0/sections-site", "self"],
     ]);
   });

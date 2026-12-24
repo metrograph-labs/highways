@@ -26,25 +26,25 @@
   {
    "claim": "The one column drives the work.",
    "limit": "square / column < 0.333",
-   "value": 0.221,
+   "value": 0.219,
    "met": true
   },
   {
    "claim": "Ties do not drive the work.",
    "limit": "0.75 < column-moved / column < 1.25",
-   "value": 0.872,
+   "value": 0.867,
    "met": true
   },
   {
    "claim": "The gap does not drive the work.",
    "limit": "0.75 < column-wide / column < 1.25",
-   "value": 1.147,
+   "value": 1.136,
    "met": true
   },
   {
    "claim": "The length of the edges carries the column.",
    "limit": "column-near / column < 0.333",
-   "value": 0.174,
+   "value": 0.173,
    "met": true
   },
   {
@@ -60,11 +60,11 @@
    "arm": "stored",
    "change": "the placement of the packer",
    "aspect": 9.2,
-   "work": 2094.2,
+   "work": 2085.6,
    "counts": {
-    "lane": 306198609,
-    "corner": 22766870,
-    "sight": 7009994,
+    "lane": 306068527,
+    "corner": 21997554,
+    "sight": 7009774,
     "score": 87755602,
     "route": 16530
    },
@@ -80,11 +80,11 @@
    "arm": "column",
    "change": "one column with a pitch of 33 units",
    "aspect": 351.1,
-   "work": 2375.3,
+   "work": 2388.9,
    "counts": {
-    "lane": 350396556,
-    "corner": 25037570,
-    "sight": 6946407,
+    "lane": 360984714,
+    "corner": 25313130,
+    "sight": 6946433,
     "score": 104056994,
     "route": 16530
    },
@@ -100,10 +100,10 @@
    "arm": "column-moved",
    "change": "the column, with each box moved by up to 1 unit, so no two distances tie",
    "aspect": 339.2,
-   "work": 2070.1,
+   "work": 2071.5,
    "counts": {
     "lane": 340367996,
-    "corner": 35738049,
+    "corner": 35866389,
     "sight": 7773078,
     "score": 72301030,
     "route": 16530
@@ -120,10 +120,10 @@
    "arm": "column-wide",
    "change": "the column with twice the pitch",
    "aspect": 701.8,
-   "work": 2723.4,
+   "work": 2714.2,
    "counts": {
-    "lane": 513119131,
-    "corner": 19402498,
+    "lane": 515033001,
+    "corner": 18392344,
     "sight": 5863330,
     "score": 123088336,
     "route": 16530
@@ -140,11 +140,11 @@
    "arm": "columns-2",
    "change": "2 columns",
    "aspect": 73,
-   "work": 2214,
+   "work": 2217.5,
    "counts": {
-    "lane": 403912901,
-    "corner": 14704608,
-    "sight": 9770827,
+    "lane": 405426710,
+    "corner": 14881916,
+    "sight": 9770863,
     "score": 96279605,
     "route": 16530
    },
@@ -160,11 +160,11 @@
    "arm": "columns-4",
    "change": "4 columns",
    "aspect": 16.9,
-   "work": 957,
+   "work": 957.3,
    "counts": {
-    "lane": 59398409,
-    "corner": 12070189,
-    "sight": 19170210,
+    "lane": 59416857,
+    "corner": 12100737,
+    "sight": 19170230,
     "score": 28315409,
     "route": 16530
    },
@@ -180,12 +180,12 @@
    "arm": "square",
    "change": "16 columns",
    "aspect": 1,
-   "work": 524.3,
+   "work": 522.7,
    "counts": {
-    "lane": 1699270,
-    "corner": 8127122,
-    "sight": 27960565,
-    "score": 2809615,
+    "lane": 1699487,
+    "corner": 7980453,
+    "sight": 27958346,
+    "score": 2809087,
     "route": 16530
    },
    "mostOnSegment": 32,
@@ -200,10 +200,10 @@
    "arm": "square-moved",
    "change": "the square, with each box moved by up to 1 unit",
    "aspect": 1,
-   "work": 529.2,
+   "work": 527.6,
    "counts": {
     "lane": 1819804,
-    "corner": 8425524,
+    "corner": 8278425,
     "sight": 28297530,
     "score": 2921461,
     "route": 16530
@@ -220,12 +220,12 @@
    "arm": "column-near",
    "change": "the column, with each edge between boxes at most 5 places apart",
    "aspect": 351.1,
-   "work": 412.4,
+   "work": 412.6,
    "counts": {
-    "lane": 91708,
-    "corner": 808165,
-    "sight": 3957569,
-    "score": 514411,
+    "lane": 91877,
+    "corner": 825074,
+    "sight": 3974295,
+    "score": 514837,
     "route": 16530
    },
    "mostOnSegment": 6,
@@ -242,11 +242,11 @@
    "arm": "stored",
    "change": "the placement of the packer",
    "aspect": 1.6,
-   "work": 72,
+   "work": 71.9,
    "counts": {
-    "lane": 254353,
-    "corner": 488256,
-    "sight": 1016037,
+    "lane": 254345,
+    "corner": 476474,
+    "sight": 1016051,
     "score": 300883,
     "route": 2603
    },
@@ -262,10 +262,10 @@
    "arm": "column",
    "change": "one column with a pitch of 33 units",
    "aspect": 84,
-   "work": 79.5,
+   "work": 79.6,
    "counts": {
     "lane": 739354,
-    "corner": 767335,
+    "corner": 776889,
     "sight": 825004,
     "score": 605891,
     "route": 2603
@@ -282,10 +282,10 @@
    "arm": "column-moved",
    "change": "the column, with each box moved by up to 1 unit, so no two distances tie",
    "aspect": 81.4,
-   "work": 81.7,
+   "work": 81.8,
    "counts": {
     "lane": 899840,
-    "corner": 838954,
+    "corner": 848177,
     "sight": 776677,
     "score": 699885,
     "route": 2603
@@ -302,10 +302,10 @@
    "arm": "column-wide",
    "change": "the column with twice the pitch",
    "aspect": 167.1,
-   "work": 81.2,
+   "work": 81,
    "counts": {
-    "lane": 1046155,
-    "corner": 729361,
+    "lane": 1047968,
+    "corner": 711390,
     "sight": 617327,
     "score": 744879,
     "route": 2603
@@ -322,10 +322,10 @@
    "arm": "columns-2",
    "change": "2 columns",
    "aspect": 17.4,
-   "work": 76.6,
+   "work": 76.7,
    "counts": {
-    "lane": 978403,
-    "corner": 470421,
+    "lane": 981257,
+    "corner": 483595,
     "sight": 1187212,
     "score": 612595,
     "route": 2603
@@ -342,12 +342,12 @@
    "arm": "columns-4",
    "change": "4 columns",
    "aspect": 4,
-   "work": 69.6,
+   "work": 69.1,
    "counts": {
-    "lane": 86798,
-    "corner": 458856,
-    "sight": 2517444,
-    "score": 149845,
+    "lane": 101568,
+    "corner": 399102,
+    "sight": 2376515,
+    "score": 164106,
     "route": 2603
    },
    "mostOnSegment": 10,
@@ -364,10 +364,10 @@
    "aspect": 1,
    "work": 67.6,
    "counts": {
-    "lane": 17366,
-    "corner": 357844,
-    "sight": 3166205,
-    "score": 89545,
+    "lane": 17473,
+    "corner": 360757,
+    "sight": 3162226,
+    "score": 89632,
     "route": 2603
    },
    "mostOnSegment": 4,
@@ -385,7 +385,7 @@
    "work": 67.2,
    "counts": {
     "lane": 20295,
-    "corner": 303614,
+    "corner": 304904,
     "sight": 2844687,
     "score": 102772,
     "route": 2603
@@ -404,9 +404,9 @@
    "aspect": 84,
    "work": 64.6,
    "counts": {
-    "lane": 7192,
-    "corner": 120304,
-    "sight": 658277,
+    "lane": 7202,
+    "corner": 121035,
+    "sight": 658287,
     "score": 63789,
     "route": 2603
    },

@@ -69,41 +69,41 @@
    "board": "mid-uniform",
    "nodes": 1000,
    "key": "as-made",
-   "shareLow": 0.8132586367880486,
-   "shareHigh": 0.987114149308352,
+   "shareLow": 0.8132411989915025,
+   "shareHigh": 0.9874462542761197,
    "flat": false,
-   "reachLow": 0.01742,
-   "reachHigh": 0.306418
+   "reachLow": 0.017418,
+   "reachHigh": 0.31463
   },
   {
    "board": "mid-clustered",
    "nodes": 1000,
    "key": "none",
    "shareLow": 0.8801294601830023,
-   "shareHigh": 0.987586121283595,
+   "shareHigh": 0.9875867376705272,
    "flat": false,
    "reachLow": 0.044054,
-   "reachHigh": 0.47733
+   "reachHigh": 0.477354
   },
   {
    "board": "mid-clustered",
    "nodes": 1000,
    "key": "random",
    "shareLow": 0.8801294601830023,
-   "shareHigh": 0.987586121283595,
+   "shareHigh": 0.9875867376705272,
    "flat": false,
    "reachLow": 0.044054,
-   "reachHigh": 0.47733
+   "reachHigh": 0.477354
   },
   {
    "board": "mid-clustered",
    "nodes": 1000,
    "key": "cluster",
    "shareLow": 0.8800575723652647,
-   "shareHigh": 0.987586121283595,
+   "shareHigh": 0.9875867376705272,
    "flat": false,
    "reachLow": 0.044024,
-   "reachHigh": 0.47733
+   "reachHigh": 0.477354
   },
   {
    "board": "mid-hubs",
@@ -129,21 +129,21 @@
    "board": "dense-hubs",
    "nodes": 1000,
    "key": "as-made",
-   "shareLow": 0.8833274997083187,
-   "shareHigh": 0.9862894435570667,
+   "shareLow": 0.8833547183016447,
+   "shareHigh": 0.9862893965620662,
    "flat": false,
-   "reachLow": 0.060568,
-   "reachHigh": 0.575492
+   "reachLow": 0.060584000000000006,
+   "reachHigh": 0.5754900000000001
   },
   {
    "board": "dense-clustered",
    "nodes": 1000,
    "key": "as-made",
-   "shareLow": 0.9344584630509586,
-   "shareHigh": 0.9887853401967052,
+   "shareLow": 0.93443482821925,
+   "shareHigh": 0.9887856231689025,
    "flat": false,
-   "reachLow": 0.11406000000000001,
-   "reachHigh": 0.705352
+   "reachLow": 0.114016,
+   "reachHigh": 0.70537
   }
  ],
  "rows": [
@@ -573,10 +573,10 @@
    "edges": 2000,
    "key": "as-made",
    "router": "corners",
-   "share": 0.8132586367880486,
-   "nearPerNode": 21.42,
-   "falsePerNode": 17.42,
-   "reach": 0.01742,
+   "share": 0.8132411989915025,
+   "nearPerNode": 21.418,
+   "falsePerNode": 17.418,
+   "reach": 0.017418,
    "estimated": false
   },
   {
@@ -585,10 +585,10 @@
    "edges": 2000,
    "key": "as-made",
    "router": "trunks",
-   "share": 0.8164800880895577,
-   "nearPerNode": 21.796,
-   "falsePerNode": 17.796,
-   "reach": 0.017796,
+   "share": 0.8163621338720044,
+   "nearPerNode": 21.782,
+   "falsePerNode": 17.782,
+   "reach": 0.017782,
    "estimated": false
   },
   {
@@ -597,10 +597,10 @@
    "edges": 2000,
    "key": "as-made",
    "router": "shared",
-   "share": 0.9738592845286176,
-   "nearPerNode": 153.018,
-   "falsePerNode": 149.018,
-   "reach": 0.149018,
+   "share": 0.9737470793625791,
+   "nearPerNode": 152.364,
+   "falsePerNode": 148.364,
+   "reach": 0.148364,
    "estimated": false
   },
   {
@@ -609,10 +609,10 @@
    "edges": 2000,
    "key": "as-made",
    "router": "shared-all",
-   "share": 0.987114149308352,
-   "nearPerNode": 310.418,
-   "falsePerNode": 306.418,
-   "reach": 0.306418,
+   "share": 0.9874462542761197,
+   "nearPerNode": 318.63,
+   "falsePerNode": 314.63,
+   "reach": 0.31463,
    "estimated": false
   },
   {
@@ -621,10 +621,10 @@
    "edges": 2000,
    "key": "as-made",
    "router": "sections",
-   "share": 0.9701621686135852,
-   "nearPerNode": 134.058,
-   "falsePerNode": 130.058,
-   "reach": 0.13005799999999998,
+   "share": 0.9701915194872941,
+   "nearPerNode": 134.19,
+   "falsePerNode": 130.19,
+   "reach": 0.13019,
    "estimated": false
   },
   {
@@ -693,10 +693,10 @@
    "edges": 3000,
    "key": "none",
    "router": "shared-all",
-   "share": 0.987586121283595,
-   "nearPerNode": 483.33,
-   "falsePerNode": 477.33,
-   "reach": 0.47733,
+   "share": 0.9875867376705272,
+   "nearPerNode": 483.354,
+   "falsePerNode": 477.354,
+   "reach": 0.477354,
    "estimated": false
   },
   {
@@ -765,10 +765,10 @@
    "edges": 3000,
    "key": "random",
    "router": "shared",
-   "share": 0.9791974371242537,
-   "nearPerNode": 288.426,
-   "falsePerNode": 282.426,
-   "reach": 0.282426,
+   "share": 0.9791751990503891,
+   "nearPerNode": 288.118,
+   "falsePerNode": 282.118,
+   "reach": 0.282118,
    "estimated": false
   },
   {
@@ -777,10 +777,10 @@
    "edges": 3000,
    "key": "random",
    "router": "shared-all",
-   "share": 0.987586121283595,
-   "nearPerNode": 483.33,
-   "falsePerNode": 477.33,
-   "reach": 0.47733,
+   "share": 0.9875867376705272,
+   "nearPerNode": 483.354,
+   "falsePerNode": 477.354,
+   "reach": 0.477354,
    "estimated": false
   },
   {
@@ -849,10 +849,10 @@
    "edges": 3000,
    "key": "cluster",
    "router": "shared",
-   "share": 0.9587265773326362,
-   "nearPerNode": 145.372,
-   "falsePerNode": 139.372,
-   "reach": 0.13937200000000002,
+   "share": 0.9587237379782887,
+   "nearPerNode": 145.362,
+   "falsePerNode": 139.362,
+   "reach": 0.13936199999999999,
    "estimated": false
   },
   {
@@ -861,10 +861,10 @@
    "edges": 3000,
    "key": "cluster",
    "router": "shared-all",
-   "share": 0.987586121283595,
-   "nearPerNode": 483.33,
-   "falsePerNode": 477.33,
-   "reach": 0.47733,
+   "share": 0.9875867376705272,
+   "nearPerNode": 483.354,
+   "falsePerNode": 477.354,
+   "reach": 0.477354,
    "estimated": false
   },
   {
@@ -1017,10 +1017,10 @@
    "edges": 2000,
    "key": "as-made",
    "router": "shared",
-   "share": 0.9786859913678265,
-   "nearPerNode": 187.67,
-   "falsePerNode": 183.67,
-   "reach": 0.18367,
+   "share": 0.9786750829006152,
+   "nearPerNode": 187.574,
+   "falsePerNode": 183.574,
+   "reach": 0.18357400000000001,
    "estimated": false
   },
   {
@@ -1077,10 +1077,10 @@
    "edges": 4000,
    "key": "as-made",
    "router": "corners",
-   "share": 0.8833274997083187,
-   "nearPerNode": 68.568,
-   "falsePerNode": 60.568,
-   "reach": 0.060568,
+   "share": 0.8833547183016447,
+   "nearPerNode": 68.584,
+   "falsePerNode": 60.584,
+   "reach": 0.060584000000000006,
    "estimated": false
   },
   {
@@ -1089,10 +1089,10 @@
    "edges": 4000,
    "key": "as-made",
    "router": "trunks",
-   "share": 0.8879206478186557,
-   "nearPerNode": 71.378,
-   "falsePerNode": 63.378,
-   "reach": 0.063378,
+   "share": 0.8879457657506233,
+   "nearPerNode": 71.394,
+   "falsePerNode": 63.394,
+   "reach": 0.06339399999999999,
    "estimated": false
   },
   {
@@ -1101,10 +1101,10 @@
    "edges": 4000,
    "key": "as-made",
    "router": "shared",
-   "share": 0.9797779620230127,
-   "nearPerNode": 395.608,
-   "falsePerNode": 387.608,
-   "reach": 0.387608,
+   "share": 0.979792570738632,
+   "nearPerNode": 395.894,
+   "falsePerNode": 387.894,
+   "reach": 0.387894,
    "estimated": false
   },
   {
@@ -1113,10 +1113,10 @@
    "edges": 4000,
    "key": "as-made",
    "router": "shared-all",
-   "share": 0.9862894435570667,
-   "nearPerNode": 583.492,
-   "falsePerNode": 575.492,
-   "reach": 0.575492,
+   "share": 0.9862893965620662,
+   "nearPerNode": 583.49,
+   "falsePerNode": 575.49,
+   "reach": 0.5754900000000001,
    "estimated": false
   },
   {
@@ -1161,10 +1161,10 @@
    "edges": 4000,
    "key": "as-made",
    "router": "corners",
-   "share": 0.9344584630509586,
-   "nearPerNode": 122.06,
-   "falsePerNode": 114.06,
-   "reach": 0.11406000000000001,
+   "share": 0.93443482821925,
+   "nearPerNode": 122.016,
+   "falsePerNode": 114.016,
+   "reach": 0.114016,
    "estimated": false
   },
   {
@@ -1173,10 +1173,10 @@
    "edges": 4000,
    "key": "as-made",
    "router": "trunks",
-   "share": 0.9361328436851349,
-   "nearPerNode": 125.26,
-   "falsePerNode": 117.26,
-   "reach": 0.11726,
+   "share": 0.9361134624906167,
+   "nearPerNode": 125.222,
+   "falsePerNode": 117.222,
+   "reach": 0.11722199999999999,
    "estimated": false
   },
   {
@@ -1185,10 +1185,10 @@
    "edges": 4000,
    "key": "as-made",
    "router": "shared",
-   "share": 0.9818466495722616,
-   "nearPerNode": 440.69,
-   "falsePerNode": 432.69,
-   "reach": 0.43269,
+   "share": 0.981844424876769,
+   "nearPerNode": 440.636,
+   "falsePerNode": 432.636,
+   "reach": 0.432636,
    "estimated": false
   },
   {
@@ -1197,10 +1197,10 @@
    "edges": 4000,
    "key": "as-made",
    "router": "shared-all",
-   "share": 0.9887853401967052,
-   "nearPerNode": 713.352,
-   "falsePerNode": 705.352,
-   "reach": 0.705352,
+   "share": 0.9887856231689025,
+   "nearPerNode": 713.37,
+   "falsePerNode": 705.37,
+   "reach": 0.70537,
    "estimated": false
   },
   {

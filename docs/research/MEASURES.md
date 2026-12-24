@@ -112,7 +112,7 @@ Each gap has a date or a reason. A gap with a reason has a measure in the screen
 | No value gives the shape of a curve. | closed | C1 to C4 and C8 of the suite read the joints, the energy and the deviation. C5 has no code, and the table below states this. |
 | No value gives the quality of a group. | open | 2026-12-22: a random key has a larger gain than a key with a meaning on R1 and B1 ([the read](KEY-ARMS.md)), so the guards do not read it. AMBIGUITY-FLAT read `route.bundle.ambiguity` (B4) on keyed inputs: it keeps a range over routers, and it hides a large change at its top. `route.bundle.reach` (B4) joins it. Neither reads if a group has a meaning. `route.overlap.share` and `route.overlap.peak` (B11) stay. |
 | No value compares two zoom levels. | closed | Z6 to Z9 read the nesting, the positions, the order and the agreement of the levels. |
-| No value compares two results of inputs with a small change. | open | 2026-11-14, ROUTE-TIE. `route.stability.edits.mean` and `route.stability.seed.mean` (Z10, Z12) read an edit and a seed. ROUTE-TIE gives the floor of each route measure. [The read of a tiny shift](#why-a-route-moves-under-a-tiny-shift) gives the cause of each move. |
+| No value compares two results of inputs with a small change. | open | No measure of the bench reads a shift. `route.stability.edits.mean` and `route.stability.seed.mean` (Z10, Z12) read an edit and a seed. The record `route-tie/1` gives the floor of each route measure of 6 routers under 5 shifts of 1e-12. [The read of a tiny shift](#why-a-route-moves-under-a-tiny-shift) gives the cause of each move. |
 
 ### The read of the painted count
 
@@ -526,13 +526,13 @@ The first report read `route.bundle.ambiguity` at 0.987 to 0.992 on 10 pairs of 
 
 | Board, 1000 nodes | Share, 5 routers | Range | Share, `shared`, `shared-all`, `sections` | Reach, the same 3 routers |
 |---|---|---|---|---|
-| `mid-uniform` | 0.8133 to 0.9871 | 0.1739 | 0.9739, 0.9871, 0.9702 | 0.1490, 0.3064, 0.1301 |
+| `mid-uniform` | 0.8132 to 0.9874 | 0.1742 | 0.9737, 0.9874, 0.9702 | 0.1484, 0.3146, 0.1302 |
 | `mid-hubs` | 0.8068 to 0.9848 | 0.1780 | 0.9692, 0.9848, 0.9643 | 0.1257, 0.2593, 0.1080 |
-| `mid-fanout` | 0.9140 to 0.9915 | 0.0774 | 0.9787, 0.9915, 0.9819 | 0.1837, 0.4655, 0.2168 |
-| `dense-hubs` | 0.8833 to 0.9863 | 0.1030 | 0.9798, 0.9863, 0.9755 | 0.3876, 0.5755, 0.3189 |
-| `dense-clustered` | 0.9345 to 0.9888 | 0.0543 | 0.9818, 0.9888, 0.9807 | 0.4327, 0.7054, 0.4055 |
+| `mid-fanout` | 0.9140 to 0.9915 | 0.0774 | 0.9787, 0.9915, 0.9819 | 0.1836, 0.4655, 0.2168 |
+| `dense-hubs` | 0.8834 to 0.9863 | 0.1029 | 0.9798, 0.9863, 0.9755 | 0.3879, 0.5755, 0.3189 |
+| `dense-clustered` | 0.9344 to 0.9888 | 0.0544 | 0.9818, 0.9888, 0.9807 | 0.4326, 0.7054, 0.4055 |
 
-The key shows the same fault. On `mid-clustered`, `shared` with a random key reaches 0.2824 of the board, and `shared` with a cluster key reaches 0.1394. That is 2 times, and the share reads 0.9792 and 0.9587, a difference of 0.0205. With no key, `shared` reads 0.8801 and 0.0441. These are the values of `corners`, and that tie has a known cause.
+The key shows the same fault. On `mid-clustered`, `shared` with a random key reaches 0.2821 of the board, and `shared` with a cluster key reaches 0.1394. That is 2 times, and the share reads 0.9792 and 0.9587, a difference of 0.0205. With no key, `shared` reads 0.8801 and 0.0441. These are the values of `corners`, and that tie has a known cause.
 
 **A control wins both values.** `straight` shares no segment, so it reads 0 on the share and on the reach. Neither value calls a win alone. The partner of `straight` on both values is `route.through`. `one-trunk` reads the highest values on each board, with reach 0.6183 to 0.9152 at 1000 nodes.
 

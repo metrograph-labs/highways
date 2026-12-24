@@ -283,7 +283,9 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
           };
           floor *= 1 - a * most;
         }
-        const way = corners.path(ways.out(w.ps), ways.out(w.pt), cost, floor);
+        // The first edge of a key has no link to share, so each link costs its length. That is the search of `corners`, and it needs no floor below 1.
+        const alone = mine.size === 0 && capacity === 0 && before === undefined && (negotiation === undefined || history === undefined);
+        const way = alone ? corners.path(ways.out(w.ps), ways.out(w.pt)) : corners.path(ways.out(w.ps), ways.out(w.pt), cost, floor);
         if (!way) return;
         w.found = true;
         w.seq = way;

@@ -1556,37 +1556,37 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 190845.944,
-      "laneBends": 3178,
-      "fullLength": 191296.346,
-      "fullBends": 3178,
-      "laneCrossings": 4735,
-      "fullCrossings": 4604,
+      "laneLength": 190830.695,
+      "laneBends": 3172,
+      "fullLength": 191279.097,
+      "fullBends": 3172,
+      "laneCrossings": 4734,
+      "fullCrossings": 4602,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 1285,
-          "fullCrossings": 1283,
+          "laneCrossings": 1284,
+          "fullCrossings": 1281,
           "polyline": {
-            "points": 1268,
-            "beforePoints": 1265,
-            "pairs": 1155,
-            "beforePairs": 1150,
-            "added": 6,
+            "points": 1266,
+            "beforePoints": 1262,
+            "pairs": 1153,
+            "beforePairs": 1149,
+            "added": 5,
             "lost": 1
           },
           "painted": {
-            "points": 1283,
-            "beforePoints": 1271,
-            "pairs": 1212,
-            "beforePairs": 1205,
-            "added": 7,
+            "points": 1281,
+            "beforePoints": 1268,
+            "pairs": 1208,
+            "beforePairs": 1202,
+            "added": 6,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 30,
+          "bundleEnds": 29,
           "fullBundleBody": 0,
-          "fullBundleEnds": 27
+          "fullBundleEnds": 26
         },
         {
           "seed": 1,
@@ -2202,7 +2202,7 @@
       "view": "lanes",
       "routes": 600,
       "marked": 0,
-      "flagged": 31,
+      "flagged": 33,
       "falseThrough": 0,
       "partFalse": 0,
       "unnamed": 0,
@@ -2219,40 +2219,40 @@
       "innerBends": 0,
       "innerLength": 0,
       "crossings": 0,
-      "outOfRoom": 33,
+      "outOfRoom": 35,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 209260.661,
-      "laneBends": 4997,
-      "fullLength": 212030.447,
-      "fullBends": 4997,
-      "laneCrossings": 8087,
-      "fullCrossings": 7687,
+      "laneLength": 209413.902,
+      "laneBends": 5022,
+      "fullLength": 212102.498,
+      "fullBends": 5022,
+      "laneCrossings": 8212,
+      "fullCrossings": 7772,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 2392,
-          "fullCrossings": 2322,
+          "laneCrossings": 2517,
+          "fullCrossings": 2407,
           "polyline": {
-            "points": 2364,
-            "beforePoints": 2289,
-            "pairs": 1339,
-            "beforePairs": 1293,
-            "added": 54,
-            "lost": 8
+            "points": 2483,
+            "beforePoints": 2360,
+            "pairs": 1333,
+            "beforePairs": 1287,
+            "added": 56,
+            "lost": 10
           },
           "painted": {
-            "points": 1472,
-            "beforePoints": 1437,
-            "pairs": 1287,
-            "beforePairs": 1234,
-            "added": 70,
-            "lost": 17
+            "points": 1458,
+            "beforePoints": 1432,
+            "pairs": 1270,
+            "beforePairs": 1217,
+            "added": 69,
+            "lost": 16
           },
           "bundleBody": 0,
-          "bundleEnds": 363,
+          "bundleEnds": 385,
           "fullBundleBody": 0,
-          "fullBundleEnds": 269
+          "fullBundleEnds": 297
         },
         {
           "seed": 1,
@@ -2306,25 +2306,25 @@
         }
       ],
       "classes": {
-        "band": {
-          "routes": 9,
-          "sample": [
-            "0:e1",
-            "0:e21",
-            "0:e175"
-          ],
-          "leastDepth": 0.14782838201404047,
-          "mostDepth": 0.5
-        },
         "deep": {
-          "routes": 17,
+          "routes": 20,
           "sample": [
+            "0:e20",
             "0:e25",
-            "0:e29",
-            "0:e35"
+            "0:e29"
           ],
           "leastDepth": 0.5380579782416817,
           "mostDepth": 4.5
+        },
+        "band": {
+          "routes": 8,
+          "sample": [
+            "0:e21",
+            "0:e188",
+            "1:e10"
+          ],
+          "leastDepth": 0.14782838201404047,
+          "mostDepth": 0.5
         },
         "wall": {
           "routes": 5,
@@ -2821,12 +2821,12 @@
       "outOfRoom": 2,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 330327.034,
-      "laneBends": 5657,
-      "fullLength": 331480.059,
-      "fullBends": 5657,
-      "laneCrossings": 10752,
-      "fullCrossings": 10348,
+      "laneLength": 330317.869,
+      "laneBends": 5655,
+      "fullLength": 331506.268,
+      "fullBends": 5655,
+      "laneCrossings": 10751,
+      "fullCrossings": 10359,
       "bySeed": [
         {
           "seed": 0,
@@ -2855,28 +2855,28 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 3704,
-          "fullCrossings": 3517,
+          "laneCrossings": 3703,
+          "fullCrossings": 3528,
           "polyline": {
             "points": 3718,
-            "beforePoints": 3483,
-            "pairs": 2661,
-            "beforePairs": 2590,
-            "added": 80,
+            "beforePoints": 3501,
+            "pairs": 2666,
+            "beforePairs": 2594,
+            "added": 81,
             "lost": 9
           },
           "painted": {
-            "points": 3172,
-            "beforePoints": 3042,
-            "pairs": 2675,
-            "beforePairs": 2593,
+            "points": 3173,
+            "beforePoints": 3046,
+            "pairs": 2677,
+            "beforePairs": 2595,
             "added": 96,
             "lost": 14
           },
           "bundleBody": 0,
-          "bundleEnds": 151,
+          "bundleEnds": 141,
           "fullBundleBody": 1,
-          "fullBundleEnds": 106
+          "fullBundleEnds": 112
         },
         {
           "seed": 2,
@@ -3556,12 +3556,12 @@
       "outOfRoom": 117,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 353347.591,
+      "laneLength": 353375.29,
       "laneBends": 8302,
-      "fullLength": 357442.779,
+      "fullLength": 357470.576,
       "fullBends": 8303,
-      "laneCrossings": 17615,
-      "fullCrossings": 16779,
+      "laneCrossings": 17612,
+      "fullCrossings": 16776,
       "bySeed": [
         {
           "seed": 0,
@@ -3590,53 +3590,53 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 5976,
+          "laneCrossings": 5975,
           "fullCrossings": 5786,
           "polyline": {
-            "points": 5883,
+            "points": 5882,
             "beforePoints": 5648,
-            "pairs": 2940,
-            "beforePairs": 2854,
+            "pairs": 2939,
+            "beforePairs": 2853,
             "added": 98,
             "lost": 12
           },
           "painted": {
-            "points": 3201,
+            "points": 3204,
             "beforePoints": 3136,
-            "pairs": 2696,
+            "pairs": 2698,
             "beforePairs": 2610,
-            "added": 123,
-            "lost": 37
-          },
-          "bundleBody": 0,
-          "bundleEnds": 718,
-          "fullBundleBody": 0,
-          "fullBundleEnds": 567
-        },
-        {
-          "seed": 2,
-          "laneCrossings": 6254,
-          "fullCrossings": 5998,
-          "polyline": {
-            "points": 6234,
-            "beforePoints": 5965,
-            "pairs": 3361,
-            "beforePairs": 3285,
-            "added": 84,
-            "lost": 8
-          },
-          "painted": {
-            "points": 3512,
-            "beforePoints": 3483,
-            "pairs": 3161,
-            "beforePairs": 3104,
-            "added": 93,
+            "added": 124,
             "lost": 36
           },
           "bundleBody": 0,
-          "bundleEnds": 696,
+          "bundleEnds": 717,
           "fullBundleBody": 0,
-          "fullBundleEnds": 567
+          "fullBundleEnds": 566
+        },
+        {
+          "seed": 2,
+          "laneCrossings": 6252,
+          "fullCrossings": 5995,
+          "polyline": {
+            "points": 6231,
+            "beforePoints": 5961,
+            "pairs": 3356,
+            "beforePairs": 3279,
+            "added": 85,
+            "lost": 8
+          },
+          "painted": {
+            "points": 3510,
+            "beforePoints": 3480,
+            "pairs": 3159,
+            "beforePairs": 3100,
+            "added": 95,
+            "lost": 36
+          },
+          "bundleBody": 0,
+          "bundleEnds": 692,
+          "fullBundleBody": 0,
+          "fullBundleEnds": 562
         }
       ],
       "classes": {
@@ -4755,35 +4755,35 @@
       "outOfRoom": 13,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 112683.631,
-      "laneBends": 2564,
-      "fullLength": 112372.7,
-      "fullBends": 2522,
-      "laneCrossings": 968,
-      "fullCrossings": 962,
+      "laneLength": 112756.199,
+      "laneBends": 2555,
+      "fullLength": 112417.962,
+      "fullBends": 2513,
+      "laneCrossings": 963,
+      "fullCrossings": 954,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 407,
-          "fullCrossings": 406,
+          "laneCrossings": 402,
+          "fullCrossings": 398,
           "polyline": {
-            "points": 233,
-            "beforePoints": 224,
-            "pairs": 174,
-            "beforePairs": 171,
+            "points": 238,
+            "beforePoints": 227,
+            "pairs": 186,
+            "beforePairs": 183,
             "added": 3,
             "lost": 0
           },
           "painted": {
-            "points": 193,
-            "beforePoints": 178,
-            "pairs": 171,
-            "beforePairs": 166,
-            "added": 12,
-            "lost": 7
+            "points": 199,
+            "beforePoints": 179,
+            "pairs": 176,
+            "beforePairs": 169,
+            "added": 11,
+            "lost": 4
           },
           "bundleBody": 0,
-          "bundleEnds": 77,
+          "bundleEnds": 79,
           "fullBundleBody": 0,
           "fullBundleEnds": 45
         },
@@ -4792,15 +4792,15 @@
           "laneCrossings": 302,
           "fullCrossings": 299,
           "polyline": {
-            "points": 158,
-            "beforePoints": 156,
+            "points": 159,
+            "beforePoints": 157,
             "pairs": 142,
             "beforePairs": 141,
             "added": 1,
             "lost": 0
           },
           "painted": {
-            "points": 196,
+            "points": 194,
             "beforePoints": 139,
             "pairs": 148,
             "beforePairs": 137,
@@ -4817,18 +4817,18 @@
           "laneCrossings": 259,
           "fullCrossings": 257,
           "polyline": {
-            "points": 160,
-            "beforePoints": 166,
-            "pairs": 131,
-            "beforePairs": 133,
+            "points": 161,
+            "beforePoints": 167,
+            "pairs": 132,
+            "beforePairs": 134,
             "added": 0,
             "lost": 2
           },
           "painted": {
-            "points": 135,
-            "beforePoints": 129,
-            "pairs": 131,
-            "beforePairs": 128,
+            "points": 136,
+            "beforePoints": 130,
+            "pairs": 132,
+            "beforePairs": 129,
             "added": 4,
             "lost": 1
           },
@@ -5331,30 +5331,30 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 165396.109,
-      "laneBends": 2122,
-      "fullLength": 165396.109,
-      "fullBends": 2122,
-      "laneCrossings": 2859,
-      "fullCrossings": 2859,
+      "laneLength": 165452.517,
+      "laneBends": 2124,
+      "fullLength": 165452.517,
+      "fullBends": 2124,
+      "laneCrossings": 2888,
+      "fullCrossings": 2888,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 1051,
-          "fullCrossings": 1051,
+          "laneCrossings": 1047,
+          "fullCrossings": 1047,
           "polyline": {
-            "points": 1073,
-            "beforePoints": 1073,
-            "pairs": 1058,
-            "beforePairs": 1058,
+            "points": 1066,
+            "beforePoints": 1066,
+            "pairs": 1052,
+            "beforePairs": 1052,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 1324,
-            "beforePoints": 1324,
-            "pairs": 1250,
-            "beforePairs": 1250,
+            "points": 1317,
+            "beforePoints": 1317,
+            "pairs": 1245,
+            "beforePairs": 1245,
             "added": 0,
             "lost": 0
           },
@@ -5368,16 +5368,16 @@
           "laneCrossings": 794,
           "fullCrossings": 794,
           "polyline": {
-            "points": 903,
-            "beforePoints": 903,
-            "pairs": 896,
-            "beforePairs": 896,
+            "points": 901,
+            "beforePoints": 901,
+            "pairs": 895,
+            "beforePairs": 895,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 1135,
-            "beforePoints": 1135,
+            "points": 1134,
+            "beforePoints": 1134,
             "pairs": 1087,
             "beforePairs": 1087,
             "added": 0,
@@ -5390,21 +5390,21 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 1014,
-          "fullCrossings": 1014,
+          "laneCrossings": 1047,
+          "fullCrossings": 1047,
           "polyline": {
-            "points": 1049,
-            "beforePoints": 1049,
-            "pairs": 1036,
-            "beforePairs": 1036,
+            "points": 1060,
+            "beforePoints": 1060,
+            "pairs": 1048,
+            "beforePairs": 1048,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 1304,
-            "beforePoints": 1304,
-            "pairs": 1260,
-            "beforePairs": 1260,
+            "points": 1305,
+            "beforePoints": 1305,
+            "pairs": 1262,
+            "beforePairs": 1262,
             "added": 0,
             "lost": 0
           },
@@ -5942,7 +5942,7 @@
       "view": "lanes",
       "routes": 568,
       "marked": 0,
-      "flagged": 136,
+      "flagged": 139,
       "falseThrough": 0,
       "partFalse": 0,
       "unnamed": 0,
@@ -5959,95 +5959,95 @@
       "innerBends": 0,
       "innerLength": 0,
       "crossings": 0,
-      "outOfRoom": 138,
+      "outOfRoom": 142,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 200967.293,
-      "laneBends": 6620,
-      "fullLength": 202845.362,
-      "fullBends": 6620,
-      "laneCrossings": 10507,
-      "fullCrossings": 10138,
+      "laneLength": 201039.992,
+      "laneBends": 6718,
+      "fullLength": 202832.22,
+      "fullBends": 6716,
+      "laneCrossings": 10706,
+      "fullCrossings": 10267,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 3376,
-          "fullCrossings": 3258,
+          "laneCrossings": 3356,
+          "fullCrossings": 3237,
           "polyline": {
-            "points": 2541,
-            "beforePoints": 2440,
-            "pairs": 1628,
-            "beforePairs": 1551,
+            "points": 2526,
+            "beforePoints": 2423,
+            "pairs": 1621,
+            "beforePairs": 1543,
             "added": 87,
+            "lost": 9
+          },
+          "painted": {
+            "points": 1822,
+            "beforePoints": 1698,
+            "pairs": 1619,
+            "beforePairs": 1526,
+            "added": 112,
+            "lost": 19
+          },
+          "bundleBody": 0,
+          "bundleEnds": 354,
+          "fullBundleBody": 0,
+          "fullBundleEnds": 310
+        },
+        {
+          "seed": 1,
+          "laneCrossings": 3962,
+          "fullCrossings": 3790,
+          "polyline": {
+            "points": 3547,
+            "beforePoints": 3370,
+            "pairs": 1378,
+            "beforePairs": 1332,
+            "added": 53,
+            "lost": 7
+          },
+          "painted": {
+            "points": 1669,
+            "beforePoints": 1608,
+            "pairs": 1341,
+            "beforePairs": 1275,
+            "added": 79,
+            "lost": 13
+          },
+          "bundleBody": 0,
+          "bundleEnds": 642,
+          "fullBundleBody": 0,
+          "fullBundleEnds": 452
+        },
+        {
+          "seed": 2,
+          "laneCrossings": 3388,
+          "fullCrossings": 3240,
+          "polyline": {
+            "points": 2689,
+            "beforePoints": 2550,
+            "pairs": 1746,
+            "beforePairs": 1667,
+            "added": 89,
             "lost": 10
           },
           "painted": {
-            "points": 1834,
-            "beforePoints": 1702,
-            "pairs": 1630,
-            "beforePairs": 1530,
-            "added": 115,
-            "lost": 15
+            "points": 2142,
+            "beforePoints": 2092,
+            "pairs": 1698,
+            "beforePairs": 1623,
+            "added": 92,
+            "lost": 17
           },
           "bundleBody": 0,
           "bundleEnds": 379,
           "fullBundleBody": 0,
-          "fullBundleEnds": 325
-        },
-        {
-          "seed": 1,
-          "laneCrossings": 3928,
-          "fullCrossings": 3762,
-          "polyline": {
-            "points": 3518,
-            "beforePoints": 3352,
-            "pairs": 1404,
-            "beforePairs": 1369,
-            "added": 42,
-            "lost": 7
-          },
-          "painted": {
-            "points": 1580,
-            "beforePoints": 1539,
-            "pairs": 1321,
-            "beforePairs": 1272,
-            "added": 72,
-            "lost": 23
-          },
-          "bundleBody": 0,
-          "bundleEnds": 570,
-          "fullBundleBody": 0,
-          "fullBundleEnds": 367
-        },
-        {
-          "seed": 2,
-          "laneCrossings": 3203,
-          "fullCrossings": 3118,
-          "polyline": {
-            "points": 2480,
-            "beforePoints": 2396,
-            "pairs": 1695,
-            "beforePairs": 1617,
-            "added": 88,
-            "lost": 10
-          },
-          "painted": {
-            "points": 1886,
-            "beforePoints": 1844,
-            "pairs": 1636,
-            "beforePairs": 1563,
-            "added": 90,
-            "lost": 17
-          },
-          "bundleBody": 0,
-          "bundleEnds": 364,
-          "fullBundleBody": 0,
-          "fullBundleEnds": 249
+          "fullBundleEnds": 246
         }
       ],
       "classes": {
         "deep": {
-          "routes": 127,
+          "routes": 129,
           "sample": [
             "0:e97",
             "0:e98",
@@ -6060,17 +6060,18 @@
           "routes": 7,
           "sample": [
             "0:e127",
-            "1:e126",
-            "1:e132"
+            "1:e130",
+            "1:e136"
           ],
           "leastDepth": 0,
           "mostDepth": 0
         },
         "band": {
-          "routes": 2,
+          "routes": 3,
           "sample": [
             "1:e113",
-            "1:e121"
+            "1:e120",
+            "2:e116"
           ],
           "leastDepth": 0.3639610306788654,
           "mostDepth": 0.5
@@ -8106,24 +8107,24 @@
       "laneBends": 278,
       "fullLength": 41920.872,
       "fullBends": 278,
-      "laneCrossings": 365,
-      "fullCrossings": 365,
+      "laneCrossings": 361,
+      "fullCrossings": 361,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 104,
-          "fullCrossings": 104,
+          "laneCrossings": 102,
+          "fullCrossings": 102,
           "polyline": {
-            "points": 96,
-            "beforePoints": 96,
-            "pairs": 96,
-            "beforePairs": 96,
+            "points": 95,
+            "beforePoints": 95,
+            "pairs": 95,
+            "beforePairs": 95,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 121,
-            "beforePoints": 121,
+            "points": 119,
+            "beforePoints": 119,
             "pairs": 117,
             "beforePairs": 117,
             "added": 0,
@@ -8136,21 +8137,21 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 142,
-          "fullCrossings": 142,
+          "laneCrossings": 139,
+          "fullCrossings": 139,
           "polyline": {
-            "points": 129,
-            "beforePoints": 129,
-            "pairs": 129,
-            "beforePairs": 129,
+            "points": 130,
+            "beforePoints": 130,
+            "pairs": 130,
+            "beforePairs": 130,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 170,
-            "beforePoints": 170,
-            "pairs": 168,
-            "beforePairs": 168,
+            "points": 162,
+            "beforePoints": 162,
+            "pairs": 160,
+            "beforePairs": 160,
             "added": 0,
             "lost": 0
           },
@@ -8161,21 +8162,21 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 119,
-          "fullCrossings": 119,
+          "laneCrossings": 120,
+          "fullCrossings": 120,
           "polyline": {
-            "points": 122,
-            "beforePoints": 122,
-            "pairs": 122,
-            "beforePairs": 122,
+            "points": 125,
+            "beforePoints": 125,
+            "pairs": 125,
+            "beforePairs": 125,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 176,
-            "beforePoints": 176,
-            "pairs": 165,
-            "beforePairs": 165,
+            "points": 183,
+            "beforePoints": 183,
+            "pairs": 172,
+            "beforePairs": 172,
             "added": 0,
             "lost": 0
           },
@@ -10972,12 +10973,12 @@
       "outOfRoom": 10,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 124801.429,
-      "laneBends": 2499,
-      "fullLength": 126159.59,
-      "fullBends": 2497,
-      "laneCrossings": 2268,
-      "fullCrossings": 2266,
+      "laneLength": 124820.7,
+      "laneBends": 2508,
+      "fullLength": 126185.862,
+      "fullBends": 2506,
+      "laneCrossings": 2271,
+      "fullCrossings": 2269,
       "bySeed": [
         {
           "seed": 0,
@@ -11031,21 +11032,21 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 826,
-          "fullCrossings": 821,
+          "laneCrossings": 829,
+          "fullCrossings": 824,
           "polyline": {
-            "points": 826,
-            "beforePoints": 815,
-            "pairs": 423,
-            "beforePairs": 418,
+            "points": 827,
+            "beforePoints": 816,
+            "pairs": 424,
+            "beforePairs": 419,
             "added": 10,
             "lost": 5
           },
           "painted": {
-            "points": 487,
-            "beforePoints": 470,
-            "pairs": 364,
-            "beforePairs": 360,
+            "points": 488,
+            "beforePoints": 471,
+            "pairs": 365,
+            "beforePairs": 361,
             "added": 7,
             "lost": 3
           },
@@ -11568,30 +11569,30 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 103599.493,
-      "laneBends": 1562,
-      "fullLength": 103599.493,
-      "fullBends": 1562,
-      "laneCrossings": 713,
-      "fullCrossings": 713,
+      "laneLength": 103538.448,
+      "laneBends": 1559,
+      "fullLength": 103538.448,
+      "fullBends": 1559,
+      "laneCrossings": 708,
+      "fullCrossings": 708,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 310,
-          "fullCrossings": 310,
+          "laneCrossings": 295,
+          "fullCrossings": 295,
           "polyline": {
-            "points": 331,
-            "beforePoints": 331,
-            "pairs": 283,
-            "beforePairs": 283,
+            "points": 315,
+            "beforePoints": 315,
+            "pairs": 274,
+            "beforePairs": 274,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 434,
-            "beforePoints": 434,
-            "pairs": 349,
-            "beforePairs": 349,
+            "points": 421,
+            "beforePoints": 421,
+            "pairs": 342,
+            "beforePairs": 342,
             "added": 0,
             "lost": 0
           },
@@ -11602,21 +11603,21 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 219,
-          "fullCrossings": 219,
+          "laneCrossings": 224,
+          "fullCrossings": 224,
           "polyline": {
-            "points": 287,
-            "beforePoints": 287,
-            "pairs": 258,
-            "beforePairs": 258,
+            "points": 283,
+            "beforePoints": 283,
+            "pairs": 254,
+            "beforePairs": 254,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 444,
-            "beforePoints": 444,
-            "pairs": 343,
-            "beforePairs": 343,
+            "points": 429,
+            "beforePoints": 429,
+            "pairs": 335,
+            "beforePairs": 335,
             "added": 0,
             "lost": 0
           },
@@ -11627,19 +11628,19 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 184,
-          "fullCrossings": 184,
+          "laneCrossings": 189,
+          "fullCrossings": 189,
           "polyline": {
-            "points": 221,
-            "beforePoints": 221,
-            "pairs": 211,
-            "beforePairs": 211,
+            "points": 226,
+            "beforePoints": 226,
+            "pairs": 214,
+            "beforePairs": 214,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 500,
-            "beforePoints": 500,
+            "points": 501,
+            "beforePoints": 501,
             "pairs": 377,
             "beforePairs": 377,
             "added": 0,
@@ -12168,17 +12169,17 @@
       "outOfRoom": 48,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 121965.06,
-      "laneBends": 3519,
-      "fullLength": 125427.315,
-      "fullBends": 3517,
-      "laneCrossings": 4002,
-      "fullCrossings": 3980,
+      "laneLength": 121856.088,
+      "laneBends": 3515,
+      "fullLength": 125259.897,
+      "fullBends": 3513,
+      "laneCrossings": 3950,
+      "fullCrossings": 3906,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 1199,
-          "fullCrossings": 1193,
+          "laneCrossings": 1200,
+          "fullCrossings": 1194,
           "polyline": {
             "points": 1011,
             "beforePoints": 1024,
@@ -12189,10 +12190,10 @@
           },
           "painted": {
             "points": 549,
-            "beforePoints": 565,
+            "beforePoints": 564,
             "pairs": 395,
-            "beforePairs": 393,
-            "added": 15,
+            "beforePairs": 392,
+            "added": 16,
             "lost": 13
           },
           "bundleBody": 0,
@@ -12202,53 +12203,53 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 1424,
-          "fullCrossings": 1428,
+          "laneCrossings": 1425,
+          "fullCrossings": 1426,
           "polyline": {
-            "points": 1332,
+            "points": 1337,
             "beforePoints": 1354,
-            "pairs": 489,
-            "beforePairs": 480,
+            "pairs": 491,
+            "beforePairs": 482,
             "added": 19,
             "lost": 10
           },
           "painted": {
-            "points": 461,
-            "beforePoints": 482,
-            "pairs": 360,
+            "points": 462,
+            "beforePoints": 480,
+            "pairs": 363,
             "beforePairs": 348,
-            "added": 25,
+            "added": 28,
             "lost": 13
           },
           "bundleBody": 0,
-          "bundleEnds": 160,
+          "bundleEnds": 162,
           "fullBundleBody": 0,
-          "fullBundleEnds": 152
+          "fullBundleEnds": 154
         },
         {
           "seed": 2,
-          "laneCrossings": 1379,
-          "fullCrossings": 1359,
+          "laneCrossings": 1325,
+          "fullCrossings": 1286,
           "polyline": {
-            "points": 1295,
-            "beforePoints": 1283,
-            "pairs": 479,
-            "beforePairs": 474,
-            "added": 16,
-            "lost": 11
+            "points": 1233,
+            "beforePoints": 1200,
+            "pairs": 489,
+            "beforePairs": 479,
+            "added": 19,
+            "lost": 9
           },
           "painted": {
-            "points": 479,
-            "beforePoints": 513,
-            "pairs": 363,
-            "beforePairs": 353,
-            "added": 24,
-            "lost": 14
+            "points": 430,
+            "beforePoints": 461,
+            "pairs": 347,
+            "beforePairs": 339,
+            "added": 28,
+            "lost": 20
           },
           "bundleBody": 0,
-          "bundleEnds": 190,
+          "bundleEnds": 152,
           "fullBundleBody": 1,
-          "fullBundleEnds": 179
+          "fullBundleEnds": 143
         }
       ],
       "classes": {
@@ -13327,7 +13328,7 @@
       "innerFlagged": 0,
       "innerFalse": 0,
       "innerUnnamed": 0,
-      "spikes": 14,
+      "spikes": 13,
       "innerSpikes": 0,
       "innerBends": 0,
       "innerLength": 0,
@@ -13372,37 +13373,37 @@
       "outOfRoom": 155,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 236917.169,
-      "laneBends": 6181,
-      "fullLength": 241565.878,
-      "fullBends": 6174,
-      "laneCrossings": 16500,
-      "fullCrossings": 15701,
+      "laneLength": 236922.027,
+      "laneBends": 6213,
+      "fullLength": 241562.594,
+      "fullBends": 6205,
+      "laneCrossings": 16506,
+      "fullCrossings": 15708,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 6182,
-          "fullCrossings": 5816,
+          "laneCrossings": 6183,
+          "fullCrossings": 5818,
           "polyline": {
-            "points": 6039,
-            "beforePoints": 5630,
-            "pairs": 2464,
-            "beforePairs": 2405,
-            "added": 65,
+            "points": 6035,
+            "beforePoints": 5631,
+            "pairs": 2460,
+            "beforePairs": 2403,
+            "added": 63,
             "lost": 6
           },
           "painted": {
-            "points": 2896,
-            "beforePoints": 2902,
-            "pairs": 2203,
-            "beforePairs": 2166,
+            "points": 2895,
+            "beforePoints": 2901,
+            "pairs": 2202,
+            "beforePairs": 2165,
             "added": 74,
             "lost": 37
           },
           "bundleBody": 0,
-          "bundleEnds": 932,
+          "bundleEnds": 929,
           "fullBundleBody": 0,
-          "fullBundleEnds": 748
+          "fullBundleEnds": 746
         },
         {
           "seed": 1,
@@ -13431,28 +13432,28 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 4724,
-          "fullCrossings": 4600,
+          "laneCrossings": 4729,
+          "fullCrossings": 4605,
           "polyline": {
-            "points": 4566,
-            "beforePoints": 4421,
-            "pairs": 2150,
-            "beforePairs": 2100,
+            "points": 4565,
+            "beforePoints": 4420,
+            "pairs": 2151,
+            "beforePairs": 2101,
             "added": 66,
             "lost": 16
           },
           "painted": {
-            "points": 2394,
-            "beforePoints": 2442,
-            "pairs": 1982,
-            "beforePairs": 1971,
-            "added": 56,
+            "points": 2386,
+            "beforePoints": 2434,
+            "pairs": 1979,
+            "beforePairs": 1966,
+            "added": 58,
             "lost": 45
           },
           "bundleBody": 0,
-          "bundleEnds": 747,
+          "bundleEnds": 748,
           "fullBundleBody": 0,
-          "fullBundleEnds": 622
+          "fullBundleEnds": 624
         }
       ],
       "classes": {
@@ -14593,7 +14594,7 @@
       "innerFlagged": 0,
       "innerFalse": 0,
       "innerUnnamed": 0,
-      "spikes": 25,
+      "spikes": 27,
       "innerSpikes": 0,
       "innerBends": 0,
       "innerLength": 0,
@@ -14601,12 +14602,12 @@
       "outOfRoom": 3,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 82879.824,
-      "laneBends": 1614,
-      "fullLength": 83756.785,
-      "fullBends": 1613,
-      "laneCrossings": 1175,
-      "fullCrossings": 1137,
+      "laneLength": 83145.388,
+      "laneBends": 1656,
+      "fullLength": 84019.796,
+      "fullBends": 1655,
+      "laneCrossings": 1193,
+      "fullCrossings": 1152,
       "bySeed": [
         {
           "seed": 0,
@@ -14635,28 +14636,28 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 340,
-          "fullCrossings": 330,
+          "laneCrossings": 358,
+          "fullCrossings": 345,
           "polyline": {
-            "points": 315,
-            "beforePoints": 309,
-            "pairs": 135,
-            "beforePairs": 127,
+            "points": 326,
+            "beforePoints": 313,
+            "pairs": 140,
+            "beforePairs": 131,
             "added": 13,
-            "lost": 5
+            "lost": 4
           },
           "painted": {
-            "points": 161,
-            "beforePoints": 153,
+            "points": 162,
+            "beforePoints": 154,
             "pairs": 114,
-            "beforePairs": 108,
-            "added": 10,
+            "beforePairs": 109,
+            "added": 9,
             "lost": 4
           },
           "bundleBody": 0,
-          "bundleEnds": 28,
+          "bundleEnds": 32,
           "fullBundleBody": 0,
-          "fullBundleEnds": 21
+          "fullBundleEnds": 25
         },
         {
           "seed": 2,
@@ -17475,8 +17476,8 @@
       "laneBends": 418,
       "fullLength": 68800.642,
       "fullBends": 418,
-      "laneCrossings": 921,
-      "fullCrossings": 921,
+      "laneCrossings": 922,
+      "fullCrossings": 922,
       "bySeed": [
         {
           "seed": 0,
@@ -17505,8 +17506,8 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 288,
-          "fullCrossings": 288,
+          "laneCrossings": 289,
+          "fullCrossings": 289,
           "polyline": {
             "points": 272,
             "beforePoints": 272,
@@ -18071,30 +18072,30 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 70914.968,
-      "laneBends": 572,
-      "fullLength": 71005.754,
-      "fullBends": 572,
-      "laneCrossings": 1025,
-      "fullCrossings": 1027,
+      "laneLength": 70882.832,
+      "laneBends": 575,
+      "fullLength": 70973.618,
+      "fullBends": 575,
+      "laneCrossings": 1023,
+      "fullCrossings": 1025,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 291,
-          "fullCrossings": 291,
+          "laneCrossings": 289,
+          "fullCrossings": 289,
           "polyline": {
-            "points": 286,
-            "beforePoints": 286,
-            "pairs": 286,
-            "beforePairs": 286,
+            "points": 285,
+            "beforePoints": 285,
+            "pairs": 285,
+            "beforePairs": 285,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 292,
-            "beforePoints": 292,
-            "pairs": 292,
-            "beforePairs": 292,
+            "points": 290,
+            "beforePoints": 290,
+            "pairs": 290,
+            "beforePairs": 290,
             "added": 0,
             "lost": 0
           },
@@ -20426,12 +20427,12 @@
       "outOfRoom": 103,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 131177.268,
-      "laneBends": 2762,
-      "fullLength": 134243.605,
-      "fullBends": 2762,
-      "laneCrossings": 9584,
-      "fullCrossings": 9186,
+      "laneLength": 131222.229,
+      "laneBends": 2778,
+      "fullLength": 134294.105,
+      "fullBends": 2778,
+      "laneCrossings": 9593,
+      "fullCrossings": 9193,
       "bySeed": [
         {
           "seed": 0,
@@ -20485,28 +20486,28 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 3659,
-          "fullCrossings": 3588,
+          "laneCrossings": 3668,
+          "fullCrossings": 3595,
           "polyline": {
-            "points": 3654,
-            "beforePoints": 3589,
-            "pairs": 1422,
-            "beforePairs": 1390,
-            "added": 37,
+            "points": 3669,
+            "beforePoints": 3602,
+            "pairs": 1425,
+            "beforePairs": 1396,
+            "added": 34,
             "lost": 5
           },
           "painted": {
-            "points": 2030,
-            "beforePoints": 2040,
+            "points": 2025,
+            "beforePoints": 2037,
             "pairs": 1299,
             "beforePairs": 1285,
             "added": 26,
             "lost": 12
           },
           "bundleBody": 0,
-          "bundleEnds": 882,
+          "bundleEnds": 867,
           "fullBundleBody": 0,
-          "fullBundleEnds": 774
+          "fullBundleEnds": 760
         }
       ],
       "classes": {
@@ -21014,10 +21015,10 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 38198.096,
-      "laneBends": 347,
-      "fullLength": 38198.096,
-      "fullBends": 347,
+      "laneLength": 38197.919,
+      "laneBends": 348,
+      "fullLength": 38197.919,
+      "fullBends": 348,
       "laneCrossings": 57,
       "fullCrossings": 57,
       "bySeed": [
@@ -21076,16 +21077,16 @@
           "laneCrossings": 24,
           "fullCrossings": 24,
           "polyline": {
-            "points": 47,
-            "beforePoints": 47,
-            "pairs": 34,
-            "beforePairs": 34,
+            "points": 58,
+            "beforePoints": 58,
+            "pairs": 37,
+            "beforePairs": 37,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 47,
-            "beforePoints": 47,
+            "points": 55,
+            "beforePoints": 55,
             "pairs": 41,
             "beforePairs": 41,
             "added": 0,
@@ -25080,12 +25081,12 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 116702.976,
-      "laneBends": 512,
-      "fullLength": 116701.599,
-      "fullBends": 517,
-      "laneCrossings": 271,
-      "fullCrossings": 267,
+      "laneLength": 116622.245,
+      "laneBends": 515,
+      "fullLength": 116623.268,
+      "fullBends": 520,
+      "laneCrossings": 274,
+      "fullCrossings": 270,
       "bySeed": [
         {
           "seed": 0,
@@ -25114,8 +25115,8 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 110,
-          "fullCrossings": 105,
+          "laneCrossings": 113,
+          "fullCrossings": 108,
           "polyline": {
             "points": 82,
             "beforePoints": 77,
@@ -25125,17 +25126,17 @@
             "lost": 1
           },
           "painted": {
-            "points": 115,
-            "beforePoints": 104,
-            "pairs": 52,
+            "points": 101,
+            "beforePoints": 92,
+            "pairs": 51,
             "beforePairs": 49,
-            "added": 3,
+            "added": 2,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 14,
+          "bundleEnds": 18,
           "fullBundleBody": 0,
-          "fullBundleEnds": 14
+          "fullBundleEnds": 17
         },
         {
           "seed": 2,
@@ -26739,12 +26740,12 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 30056.678,
+      "laneLength": 30056.747,
       "laneBends": 536,
-      "fullLength": 30056.678,
+      "fullLength": 30056.747,
       "fullBends": 536,
-      "laneCrossings": 294,
-      "fullCrossings": 294,
+      "laneCrossings": 299,
+      "fullCrossings": 299,
       "bySeed": [
         {
           "seed": 0,
@@ -26773,21 +26774,21 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 106,
-          "fullCrossings": 106,
+          "laneCrossings": 112,
+          "fullCrossings": 112,
           "polyline": {
-            "points": 103,
-            "beforePoints": 103,
-            "pairs": 102,
-            "beforePairs": 102,
+            "points": 104,
+            "beforePoints": 104,
+            "pairs": 103,
+            "beforePairs": 103,
             "added": 0,
             "lost": 0
           },
           "painted": {
-            "points": 136,
-            "beforePoints": 136,
-            "pairs": 131,
-            "beforePairs": 131,
+            "points": 138,
+            "beforePoints": 138,
+            "pairs": 132,
+            "beforePairs": 132,
             "added": 0,
             "lost": 0
           },
@@ -26798,13 +26799,13 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 99,
-          "fullCrossings": 99,
+          "laneCrossings": 98,
+          "fullCrossings": 98,
           "polyline": {
-            "points": 84,
-            "beforePoints": 84,
-            "pairs": 84,
-            "beforePairs": 84,
+            "points": 83,
+            "beforePoints": 83,
+            "pairs": 83,
+            "beforePairs": 83,
             "added": 0,
             "lost": 0
           },
@@ -27341,7 +27342,7 @@
       "view": "lanes",
       "routes": 90,
       "marked": 0,
-      "flagged": 0,
+      "flagged": 1,
       "falseThrough": 0,
       "partFalse": 0,
       "unnamed": 0,
@@ -27358,93 +27359,102 @@
       "innerBends": 0,
       "innerLength": 0,
       "crossings": 0,
-      "outOfRoom": 0,
+      "outOfRoom": 1,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 34161.417,
-      "laneBends": 1167,
-      "fullLength": 35202.74,
-      "fullBends": 1175,
-      "laneCrossings": 819,
-      "fullCrossings": 831,
+      "laneLength": 34157.33,
+      "laneBends": 1184,
+      "fullLength": 34872.738,
+      "fullBends": 1181,
+      "laneCrossings": 774,
+      "fullCrossings": 777,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 236,
-          "fullCrossings": 240,
+          "laneCrossings": 222,
+          "fullCrossings": 222,
           "polyline": {
-            "points": 205,
-            "beforePoints": 204,
-            "pairs": 106,
-            "beforePairs": 105,
-            "added": 3,
-            "lost": 2
+            "points": 189,
+            "beforePoints": 190,
+            "pairs": 103,
+            "beforePairs": 103,
+            "added": 1,
+            "lost": 1
           },
           "painted": {
-            "points": 128,
-            "beforePoints": 130,
-            "pairs": 109,
-            "beforePairs": 107,
-            "added": 6,
+            "points": 113,
+            "beforePoints": 128,
+            "pairs": 102,
+            "beforePairs": 104,
+            "added": 2,
             "lost": 4
           },
           "bundleBody": 0,
-          "bundleEnds": 56,
+          "bundleEnds": 46,
           "fullBundleBody": 0,
-          "fullBundleEnds": 42
+          "fullBundleEnds": 41
         },
         {
           "seed": 1,
-          "laneCrossings": 329,
-          "fullCrossings": 345,
+          "laneCrossings": 301,
+          "fullCrossings": 298,
           "polyline": {
-            "points": 314,
-            "beforePoints": 324,
-            "pairs": 137,
-            "beforePairs": 140,
-            "added": 0,
-            "lost": 3
-          },
-          "painted": {
-            "points": 149,
-            "beforePoints": 161,
-            "pairs": 136,
-            "beforePairs": 131,
-            "added": 5,
+            "points": 285,
+            "beforePoints": 280,
+            "pairs": 131,
+            "beforePairs": 130,
+            "added": 1,
             "lost": 0
           },
+          "painted": {
+            "points": 163,
+            "beforePoints": 174,
+            "pairs": 132,
+            "beforePairs": 134,
+            "added": 3,
+            "lost": 5
+          },
           "bundleBody": 0,
-          "bundleEnds": 92,
+          "bundleEnds": 93,
           "fullBundleBody": 1,
-          "fullBundleEnds": 55
+          "fullBundleEnds": 57
         },
         {
           "seed": 2,
-          "laneCrossings": 254,
-          "fullCrossings": 246,
+          "laneCrossings": 251,
+          "fullCrossings": 257,
           "polyline": {
-            "points": 215,
-            "beforePoints": 207,
-            "pairs": 108,
-            "beforePairs": 104,
-            "added": 4,
-            "lost": 0
+            "points": 222,
+            "beforePoints": 229,
+            "pairs": 115,
+            "beforePairs": 114,
+            "added": 2,
+            "lost": 1
           },
           "painted": {
-            "points": 123,
-            "beforePoints": 144,
-            "pairs": 114,
-            "beforePairs": 109,
-            "added": 8,
-            "lost": 3
+            "points": 112,
+            "beforePoints": 104,
+            "pairs": 99,
+            "beforePairs": 97,
+            "added": 3,
+            "lost": 1
           },
           "bundleBody": 0,
-          "bundleEnds": 65,
+          "bundleEnds": 59,
           "fullBundleBody": 0,
-          "fullBundleEnds": 30
+          "fullBundleEnds": 26
         }
       ],
-      "classes": {},
+      "classes": {
+        "wall": {
+          "routes": 1,
+          "sample": [
+            "2:e15"
+          ],
+          "leastDepth": 0,
+          "mostDepth": 0
+        }
+      },
       "innerClasses": {},
       "unnamedClasses": {}
     },
@@ -29659,12 +29669,12 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 32226.471,
-      "laneBends": 525,
-      "fullLength": 32495.139,
-      "fullBends": 525,
-      "laneCrossings": 256,
-      "fullCrossings": 259,
+      "laneLength": 32228.422,
+      "laneBends": 529,
+      "fullLength": 32495.811,
+      "fullBends": 529,
+      "laneCrossings": 257,
+      "fullCrossings": 262,
       "bySeed": [
         {
           "seed": 0,
@@ -29693,11 +29703,11 @@
         },
         {
           "seed": 1,
-          "laneCrossings": 85,
-          "fullCrossings": 85,
+          "laneCrossings": 86,
+          "fullCrossings": 88,
           "polyline": {
-            "points": 69,
-            "beforePoints": 70,
+            "points": 70,
+            "beforePoints": 72,
             "pairs": 31,
             "beforePairs": 30,
             "added": 1,
@@ -33053,7 +33063,7 @@
       "innerFlagged": 0,
       "innerFalse": 0,
       "innerUnnamed": 0,
-      "spikes": 23,
+      "spikes": 22,
       "innerSpikes": 0,
       "innerBends": 0,
       "innerLength": 0,
@@ -33061,45 +33071,45 @@
       "outOfRoom": 0,
       "deepUnmarked": 0,
       "silentLanes": 0,
-      "laneLength": 18160.625,
-      "laneBends": 555,
-      "fullLength": 18343.258,
-      "fullBends": 557,
-      "laneCrossings": 181,
-      "fullCrossings": 188,
+      "laneLength": 18047.082,
+      "laneBends": 573,
+      "fullLength": 18227.292,
+      "fullBends": 575,
+      "laneCrossings": 190,
+      "fullCrossings": 196,
       "bySeed": [
         {
           "seed": 0,
-          "laneCrossings": 51,
-          "fullCrossings": 53,
+          "laneCrossings": 61,
+          "fullCrossings": 63,
           "polyline": {
-            "points": 29,
-            "beforePoints": 35,
-            "pairs": 28,
-            "beforePairs": 30,
+            "points": 36,
+            "beforePoints": 42,
+            "pairs": 32,
+            "beforePairs": 34,
             "added": 0,
             "lost": 2
           },
           "painted": {
-            "points": 37,
-            "beforePoints": 38,
-            "pairs": 36,
-            "beforePairs": 36,
-            "added": 0,
+            "points": 34,
+            "beforePoints": 33,
+            "pairs": 34,
+            "beforePairs": 33,
+            "added": 1,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 8,
+          "bundleEnds": 7,
           "fullBundleBody": 0,
-          "fullBundleEnds": 8
+          "fullBundleEnds": 7
         },
         {
           "seed": 1,
           "laneCrossings": 45,
           "fullCrossings": 47,
           "polyline": {
-            "points": 32,
-            "beforePoints": 42,
+            "points": 33,
+            "beforePoints": 43,
             "pairs": 26,
             "beforePairs": 29,
             "added": 0,
@@ -33120,28 +33130,28 @@
         },
         {
           "seed": 2,
-          "laneCrossings": 85,
-          "fullCrossings": 88,
+          "laneCrossings": 84,
+          "fullCrossings": 86,
           "polyline": {
-            "points": 60,
+            "points": 62,
             "beforePoints": 67,
-            "pairs": 46,
-            "beforePairs": 47,
+            "pairs": 45,
+            "beforePairs": 46,
             "added": 0,
             "lost": 1
           },
           "painted": {
             "points": 52,
-            "beforePoints": 58,
+            "beforePoints": 54,
             "pairs": 49,
             "beforePairs": 49,
             "added": 0,
             "lost": 0
           },
           "bundleBody": 0,
-          "bundleEnds": 14,
+          "bundleEnds": 15,
           "fullBundleBody": 0,
-          "fullBundleEnds": 17
+          "fullBundleEnds": 16
         }
       ],
       "classes": {},

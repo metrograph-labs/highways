@@ -273,6 +273,12 @@ export interface CornerGraphOptions {
  */
 export const JOIN_WORK: number = 3 * 2048 * 2048;
 
+/** Two costs of a path within this distance tie. The distance is far above the rounding of a sum of lengths, and far below a real difference. */
+const TIE = 1e-9;
+
+/** The walk back from the goal takes the same side at each tie of two corners. With `false`, the smallest index wins. The record route-tie reads both keys. */
+const SIDE = true;
+
 /** This function gives the root of an element of a forest, and shortens the path to it. */
 function rootOf(forest: Int32Array, i: number): number {
   while (forest[i] !== i) i = forest[i] = forest[forest[i]!]!;
@@ -795,6 +801,8 @@ export class CornerGraph {
     floor: number,
     count: number,
   ): Among | undefined {
+    // With no cost function, each link costs its length. So the largest floor that is true is 1, for each caller.
+    if (!cost) floor = 1;
     const n = this.points.length;
     if (this.#g.length < n) {
       this.#g = new Float64Array(n);
@@ -883,16 +891,19 @@ export class CornerGraph {
     let bestEnd = -1;
     let settled = 0;
     while (heap.size > 0) {
-      if (heap.topKey >= best) break;
+      if (cost ? heap.topKey > best + TIE : heap.topKey >= best) break;
       const i = heap.pop();
       closed[i] = stamp;
       const m0 = start[i]!;
       const m1 = start[i + 1]!;
       settled += 1 + (m1 - m0);
       const gi = G[i]!;
-      if (goalAt[i] === stamp && gi + goalTail[i]! < best) {
-        best = gi + goalTail[i]!;
-        bestEnd = i;
+      if (goalAt[i] === stamp) {
+        const end = gi + goalTail[i]!;
+        if (end < best) {
+          best = end;
+          bestEnd = i;
+        }
       }
       for (let m = m0; m < m1; m++) {
         const j = next[m]!;
@@ -910,18 +921,89 @@ export class CornerGraph {
         heap.set(g + H[j]!, j);
       }
     }
-    WORK.corner += settled;
-    if (bestEnd < 0) return undefined;
-    const k = goalOf.get(bestEnd)!;
-    const out: Point[] = [to[k]!.point];
-    for (let i = bestEnd; ; i = parentOf[i]!) {
-      out.push(points[i]!);
-      if (parentOf[i]! < 0) {
-        const f = -1 - parentOf[i]!;
-        out.push(from[f]!.point);
-        return { points: out.reverse(), from: f, to: k, cost: best };
+    if (best === Infinity) {
+      WORK.corner += settled;
+      return undefined;
+    }
+    if (!cost) {
+      WORK.corner += settled;
+      const k = goalOf.get(bestEnd)!;
+      const out: Point[] = [to[k]!.point];
+      let i = bestEnd;
+      for (; i >= 0; i = parentOf[i]!) out.push(points[i]!);
+      out.push(from[-1 - i]!.point);
+      return { points: out.reverse(), from: -1 - i, to: k, cost: best };
+    }
+    // The tie rule is for a search with a cost function only, because only that search has a floor below 1.
+    // Each test of the walk reads one number, the limit. So the route depends on the graph and the limit, and not on the order of the search.
+    // The search stops above the limit. A corner on a path within the limit has a key within the limit at each floor, so the search closed it.
+    const limit = best + TIE;
+    // Among the goal corners within the limit, the one with the longest last leg wins. So the route leaves the shared links as early as a shortest path can.
+    let end = -1;
+    let longest = -Infinity;
+    for (const [j, tail] of goal) {
+      if (closed[j] !== stamp || G[j]! + tail > limit) continue;
+      if (tail > longest + TIE || (tail >= longest - TIE && j < end)) {
+        if (tail > longest + TIE) longest = tail;
+        end = j;
       }
     }
+    const k = goalOf.get(end)!;
+    const out: Point[] = [to[k]!.point];
+    let at = end;
+    let rest = goalTail[end]!;
+    for (let steps = 0; steps <= n; steps++) {
+      const here = points[at]!;
+      out.push(here);
+      let first = -1;
+      for (let f = 0; f < from.length && first < 0; f++) {
+        if (from[f]!.cost + dist(from[f]!.point, here) + rest <= limit && starts[f]!.includes(at)) first = f;
+      }
+      let back = -1;
+      let step = 0;
+      if (first < 0) {
+        const m0 = start[at]!;
+        const m1 = start[at + 1]!;
+        settled += 1 + (m1 - m0);
+        // Among the corners within the limit, the walk takes the leg that turns most to one side: to the left on a screen, in the direction of the route.
+        // The score is the sine of that turn. So the choice reads the geometry, and not the order of the nodes. Two scores within `TIE` tie, and then the smaller index wins.
+        const after = out[out.length - 2]!;
+        const [ax, ay] = [after.x - here.x, after.y - here.y];
+        const leg = Math.sqrt(ax * ax + ay * ay) || 1;
+        let score = -Infinity;
+        for (let m = m0; m < m1; m++) {
+          const i = next[m]!;
+          // G falls at each step of this rule, so a link of no length cannot start a loop.
+          if (closed[i] !== stamp || G[i]! >= G[at]!) continue;
+          const c = cost(i, at, length[m]!) + linkCost;
+          if (G[i]! + c + rest > limit) continue;
+          const p = points[i]!;
+          const turn = SIDE && length[m]! > 0 ? ((here.y - p.y) * ax - (here.x - p.x) * ay) / (length[m]! * leg) : 0;
+          if (turn > score + TIE || (turn >= score - TIE && i < back)) {
+            if (turn > score + TIE) score = turn;
+            back = i;
+            step = c;
+          }
+        }
+        if (back < 0) {
+          // Only a link of no cost, or noise at the limit, leaves no corner. The parent of the search closed before this corner, so this rule has no loop.
+          const parent = parentOf[at]!;
+          if (parent < 0) first = -1 - parent;
+          else {
+            back = parent;
+            step = G[at]! - G[parent]!;
+          }
+        }
+      }
+      if (first >= 0) {
+        out.push(from[first]!.point);
+        WORK.corner += settled;
+        return { points: out.reverse(), from: first, to: k, cost: best };
+      }
+      rest += step;
+      at = back;
+    }
+    throw new Error("The walk of the corner search did not reach a start.");
   }
 
   /**

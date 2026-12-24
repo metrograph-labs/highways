@@ -22,11 +22,11 @@
    "router": "corners",
    "boards": 84,
    "routes": 6307,
-   "crossings": 21742,
-   "pairs": 32433,
-   "proper": 27559,
-   "contact": 4874,
-   "vertices": 26623,
+   "crossings": 21577,
+   "pairs": 32272,
+   "proper": 27362,
+   "contact": 4910,
+   "vertices": 26724,
    "gridsDiffer": 48,
    "self": 0,
    "touch": 0,
@@ -221,7 +221,7 @@
        "finite": 10000,
        "seed": 3387994201
       },
-      "totalMoved": 433
+      "totalMoved": 505
      }
     }
    ]
@@ -230,11 +230,11 @@
    "router": "shared",
    "boards": 84,
    "routes": 6307,
-   "crossings": 18009,
-   "pairs": 34430,
-   "proper": 27193,
-   "contact": 7237,
-   "vertices": 26575,
+   "crossings": 17872,
+   "pairs": 34246,
+   "proper": 26997,
+   "contact": 7249,
+   "vertices": 26687,
    "gridsDiffer": 48,
    "self": 0,
    "touch": 0,
@@ -267,14 +267,14 @@
     }
    },
    "crossingsBoards": {
-    "lower": 12,
-    "equal": 67,
-    "higher": 5
+    "lower": 6,
+    "equal": 78,
+    "higher": 0
    },
    "pairsBoards": {
-    "lower": 5,
-    "equal": 68,
-    "higher": 11
+    "lower": 0,
+    "equal": 78,
+    "higher": 6
    },
    "shifts": [
     {
@@ -418,7 +418,7 @@
       "totalMoved": 0
      },
      "each": {
-      "boardsMoved": 58,
+      "boardsMoved": 57,
       "worst": 118,
       "medianWorst": {
        "estimate": 4,
@@ -429,7 +429,7 @@
        "finite": 10000,
        "seed": 1326022572
       },
-      "totalMoved": 455
+      "totalMoved": 538
      }
     }
    ]
@@ -438,11 +438,11 @@
    "router": "shared-all",
    "boards": 84,
    "routes": 6307,
-   "crossings": 7810,
-   "pairs": 35860,
-   "proper": 14134,
-   "contact": 21726,
-   "vertices": 25373,
+   "crossings": 7640,
+   "pairs": 35699,
+   "proper": 13935,
+   "contact": 21764,
+   "vertices": 25486,
    "gridsDiffer": 48,
    "self": 0,
    "touch": 0,
@@ -453,7 +453,7 @@
     "median": 0.6379437869822485,
     "interval": {
      "estimate": 0.6379437869822485,
-     "low": 0.3968253968253968,
+     "low": 0.40064102564102566,
      "high": 0.8166666666666667,
      "level": 0.95,
      "runs": 10000,
@@ -463,11 +463,11 @@
    },
    "pairsAgainstCorners": {
     "boards": 82,
-    "median": 1.0083333333333333,
+    "median": 1,
     "interval": {
-     "estimate": 1.0083333333333333,
+     "estimate": 1,
      "low": 1,
-     "high": 1.0670731707317074,
+     "high": 1.063839615668884,
      "level": 0.95,
      "runs": 10000,
      "finite": 10000,
@@ -480,9 +480,9 @@
     "higher": 8
    },
    "pairsBoards": {
-    "lower": 17,
+    "lower": 19,
     "equal": 26,
-    "higher": 41
+    "higher": 39
    },
    "shifts": [
     {
@@ -626,18 +626,18 @@
       "totalMoved": 0
      },
      "each": {
-      "boardsMoved": 58,
-      "worst": 46,
+      "boardsMoved": 56,
+      "worst": 79,
       "medianWorst": {
        "estimate": 4,
-       "low": 2.5,
-       "high": 6.5,
+       "low": 2,
+       "high": 7,
        "level": 0.95,
        "runs": 10000,
        "finite": 10000,
        "seed": 3311814750
       },
-      "totalMoved": 477
+      "totalMoved": 565
      }
     }
    ]
@@ -646,11 +646,11 @@
    "router": "sections",
    "boards": 84,
    "routes": 6307,
-   "crossings": 14629,
-   "pairs": 44326,
-   "proper": 31120,
-   "contact": 13206,
-   "vertices": 27313,
+   "crossings": 14520,
+   "pairs": 44222,
+   "proper": 30960,
+   "contact": 13262,
+   "vertices": 27379,
    "gridsDiffer": 48,
    "self": 9,
    "touch": 0,
@@ -658,11 +658,11 @@
    "estimated": 0,
    "crossingsAgainstCorners": {
     "boards": 82,
-    "median": 0.8718434343434344,
+    "median": 0.8828125,
     "interval": {
-     "estimate": 0.8718434343434344,
+     "estimate": 0.8828125,
      "low": 0.7768727373990532,
-     "high": 0.9659090909090909,
+     "high": 1,
      "level": 0.95,
      "runs": 10000,
      "finite": 10000,
@@ -683,14 +683,14 @@
     }
    },
    "crossingsBoards": {
-    "lower": 50,
+    "lower": 49,
     "equal": 14,
-    "higher": 20
+    "higher": 21
    },
    "pairsBoards": {
-    "lower": 9,
+    "lower": 8,
     "equal": 17,
-    "higher": 58
+    "higher": 59
    },
    "shifts": [
     {
@@ -835,17 +835,17 @@
      },
      "each": {
       "boardsMoved": 70,
-      "worst": 130,
+      "worst": 133,
       "medianWorst": {
        "estimate": 14,
        "low": 9.98750000000011,
-       "high": 21.5,
+       "high": 23.5,
        "level": 0.95,
        "runs": 10000,
        "finite": 10000,
        "seed": 3365093733
       },
-      "totalMoved": 1362
+      "totalMoved": 1464
      }
     }
    ]
@@ -854,23 +854,23 @@
    "router": "sections-site",
    "boards": 84,
    "routes": 6307,
-   "crossings": 23086,
-   "pairs": 70138,
-   "proper": 51796,
-   "contact": 18342,
-   "vertices": 26614,
+   "crossings": 22180,
+   "pairs": 69212,
+   "proper": 50887,
+   "contact": 18325,
+   "vertices": 26528,
    "gridsDiffer": 48,
-   "self": 381,
+   "self": 325,
    "touch": 0,
-   "pairsUnderCrossings": 6,
+   "pairsUnderCrossings": 7,
    "estimated": 0,
    "crossingsAgainstCorners": {
     "boards": 82,
-    "median": 1.0843589743589743,
+    "median": 1.1502849002849003,
     "interval": {
-     "estimate": 1.0843589743589743,
-     "low": 0.9027777777777778,
-     "high": 1.5476190476190474,
+     "estimate": 1.1502849002849003,
+     "low": 0.9090909090909091,
+     "high": 1.5454545454545454,
      "level": 0.95,
      "runs": 10000,
      "finite": 10000,
@@ -879,11 +879,11 @@
    },
    "pairsAgainstCorners": {
     "boards": 82,
-    "median": 1.8375,
+    "median": 1.8583333333333334,
     "interval": {
-     "estimate": 1.8375,
-     "low": 1.5907557354925776,
-     "high": 2.35315387705906,
+     "estimate": 1.8583333333333334,
+     "low": 1.5789473684210527,
+     "high": 2.357171554841302,
      "level": 0.95,
      "runs": 10000,
      "finite": 10000,
@@ -891,9 +891,9 @@
     }
    },
    "crossingsBoards": {
-    "lower": 34,
+    "lower": 33,
     "equal": 1,
-    "higher": 49
+    "higher": 50
    },
    "pairsBoards": {
     "lower": 3,
@@ -1042,7 +1042,7 @@
       "totalMoved": 0
      },
      "each": {
-      "boardsMoved": 75,
+      "boardsMoved": 74,
       "worst": 499,
       "medianWorst": {
        "estimate": 15.5,
@@ -1053,7 +1053,7 @@
        "finite": 10000,
        "seed": 821665787
       },
-      "totalMoved": 3275
+      "totalMoved": 3493
      }
     }
    ]
@@ -2713,13 +2713,13 @@
    "seed": 0,
    "router": "shared",
    "routes": 200,
-   "vertices": 884,
+   "vertices": 883,
    "gridsDiffer": 0,
-   "crossings": 750,
+   "crossings": 753,
    "crossingsEstimated": false,
-   "pairs": 1235,
-   "proper": 972,
-   "contact": 263,
+   "pairs": 1227,
+   "proper": 967,
+   "contact": 260,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -2816,13 +2816,13 @@
    "seed": 0,
    "router": "shared-all",
    "routes": 200,
-   "vertices": 865,
+   "vertices": 863,
    "gridsDiffer": 0,
-   "crossings": 346,
+   "crossings": 339,
    "crossingsEstimated": false,
-   "pairs": 1280,
-   "proper": 648,
-   "contact": 632,
+   "pairs": 1283,
+   "proper": 632,
+   "contact": 651,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -2905,11 +2905,11 @@
       0
      ],
      "each": [
-      23,
-      14,
-      17,
-      8,
-      19
+      24,
+      32,
+      19,
+      9,
+      25
      ]
     }
    ]
@@ -3022,12 +3022,12 @@
    "seed": 0,
    "router": "sections-site",
    "routes": 200,
-   "vertices": 910,
+   "vertices": 907,
    "gridsDiffer": 0,
-   "crossings": 885,
+   "crossings": 892,
    "crossingsEstimated": false,
-   "pairs": 2842,
-   "proper": 2254,
+   "pairs": 2845,
+   "proper": 2257,
    "contact": 588,
    "pairsEstimated": false,
    "self": 6,
@@ -3111,11 +3111,11 @@
       0
      ],
      "each": [
-      92,
-      21,
-      64,
-      28,
-      94
+      106,
+      16,
+      63,
+      99,
+      60
      ]
     }
    ]
@@ -4052,13 +4052,13 @@
    "seed": 2,
    "router": "sections-site",
    "routes": 200,
-   "vertices": 924,
+   "vertices": 926,
    "gridsDiffer": 0,
-   "crossings": 813,
+   "crossings": 824,
    "crossingsEstimated": false,
-   "pairs": 3760,
-   "proper": 2788,
-   "contact": 972,
+   "pairs": 3804,
+   "proper": 2821,
+   "contact": 983,
    "pairsEstimated": false,
    "self": 10,
    "touch": 0,
@@ -4141,11 +4141,11 @@
       0
      ],
      "each": [
-      64,
-      59,
-      79,
-      66,
-      36
+      48,
+      65,
+      70,
+      97,
+      74
      ]
     }
    ]
@@ -4569,11 +4569,11 @@
    "routes": 300,
    "vertices": 1399,
    "gridsDiffer": 4,
-   "crossings": 1368,
+   "crossings": 1367,
    "crossingsEstimated": false,
    "pairs": 5750,
-   "proper": 4365,
-   "contact": 1385,
+   "proper": 4364,
+   "contact": 1386,
    "pairsEstimated": false,
    "self": 14,
    "touch": 0,
@@ -4656,11 +4656,11 @@
       0
      ],
      "each": [
-      51,
-      119,
-      88,
-      82,
-      139
+      60,
+      33,
+      164,
+      129,
+      98
      ]
     }
    ]
@@ -4775,11 +4775,11 @@
    "routes": 300,
    "vertices": 1363,
    "gridsDiffer": 8,
-   "crossings": 955,
+   "crossings": 954,
    "crossingsEstimated": false,
    "pairs": 2920,
-   "proper": 2052,
-   "contact": 868,
+   "proper": 2057,
+   "contact": 863,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -4862,11 +4862,11 @@
       0
      ],
      "each": [
-      0,
-      4,
-      9,
+      1,
+      2,
+      2,
       6,
-      4
+      15
      ]
     }
    ]
@@ -5082,13 +5082,13 @@
    "seed": 1,
    "router": "sections-site",
    "routes": 300,
-   "vertices": 1414,
+   "vertices": 1416,
    "gridsDiffer": 8,
-   "crossings": 1301,
+   "crossings": 1293,
    "crossingsEstimated": false,
-   "pairs": 5754,
-   "proper": 4329,
-   "contact": 1425,
+   "pairs": 5725,
+   "proper": 4295,
+   "contact": 1430,
    "pairsEstimated": false,
    "self": 12,
    "touch": 0,
@@ -5171,11 +5171,11 @@
       0
      ],
      "each": [
-      95,
-      120,
-      102,
-      113,
-      168
+      127,
+      184,
+      142,
+      147,
+      137
      ]
     }
    ]
@@ -5393,11 +5393,11 @@
    "routes": 300,
    "vertices": 1313,
    "gridsDiffer": 0,
-   "crossings": 583,
+   "crossings": 582,
    "crossingsEstimated": false,
-   "pairs": 3197,
-   "proper": 1557,
-   "contact": 1640,
+   "pairs": 3194,
+   "proper": 1555,
+   "contact": 1639,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -5480,11 +5480,11 @@
       0
      ],
      "each": [
+      8,
+      14,
       12,
-      12,
-      9,
-      11,
-      14
+      17,
+      7
      ]
     }
    ]
@@ -5597,15 +5597,15 @@
    "seed": 2,
    "router": "sections-site",
    "routes": 300,
-   "vertices": 1430,
+   "vertices": 1429,
    "gridsDiffer": 0,
-   "crossings": 1520,
+   "crossings": 1522,
    "crossingsEstimated": false,
-   "pairs": 5857,
-   "proper": 4494,
-   "contact": 1363,
+   "pairs": 5867,
+   "proper": 4518,
+   "contact": 1349,
    "pairsEstimated": false,
-   "self": 10,
+   "self": 9,
    "touch": 0,
    "shifts": [
     {
@@ -5686,11 +5686,11 @@
       0
      ],
      "each": [
-      85,
-      99,
-      93,
       80,
-      73
+      70,
+      38,
+      72,
+      96
      ]
     }
    ]
@@ -5906,13 +5906,13 @@
    "seed": 0,
    "router": "shared-all",
    "routes": 123,
-   "vertices": 533,
+   "vertices": 531,
    "gridsDiffer": 0,
-   "crossings": 44,
+   "crossings": 46,
    "crossingsEstimated": false,
-   "pairs": 177,
-   "proper": 44,
-   "contact": 133,
+   "pairs": 178,
+   "proper": 47,
+   "contact": 131,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -5995,11 +5995,11 @@
       0
      ],
      "each": [
+      10,
+      4,
+      4,
       6,
-      6,
-      12,
-      0,
-      2
+      4
      ]
     }
    ]
@@ -6421,9 +6421,9 @@
    "seed": 1,
    "router": "shared-all",
    "routes": 117,
-   "vertices": 507,
+   "vertices": 506,
    "gridsDiffer": 0,
-   "crossings": 29,
+   "crossings": 28,
    "crossingsEstimated": false,
    "pairs": 152,
    "proper": 34,
@@ -6510,11 +6510,11 @@
       0
      ],
      "each": [
-      2,
-      2,
+      4,
+      4,
       0,
       0,
-      4
+      2
      ]
     }
    ]
@@ -6941,8 +6941,8 @@
    "crossings": 21,
    "crossingsEstimated": false,
    "pairs": 132,
-   "proper": 32,
-   "contact": 100,
+   "proper": 33,
+   "contact": 99,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -7348,13 +7348,13 @@
    "seed": 0,
    "router": "shared",
    "routes": 191,
-   "vertices": 923,
+   "vertices": 920,
    "gridsDiffer": 0,
-   "crossings": 1051,
+   "crossings": 1047,
    "crossingsEstimated": false,
-   "pairs": 1298,
-   "proper": 1072,
-   "contact": 226,
+   "pairs": 1288,
+   "proper": 1065,
+   "contact": 223,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -7437,11 +7437,11 @@
       0
      ],
      "each": [
-      5,
-      3,
+      8,
       4,
-      11,
-      12
+      10,
+      1,
+      15
      ]
     }
    ]
@@ -7451,13 +7451,13 @@
    "seed": 0,
    "router": "shared-all",
    "routes": 191,
-   "vertices": 817,
+   "vertices": 819,
    "gridsDiffer": 0,
    "crossings": 239,
    "crossingsEstimated": false,
-   "pairs": 1698,
+   "pairs": 1701,
    "proper": 318,
-   "contact": 1380,
+   "contact": 1383,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -7540,11 +7540,11 @@
       0
      ],
      "each": [
-      24,
-      24,
+      16,
+      22,
       14,
       20,
-      16
+      24
      ]
     }
    ]
@@ -7863,13 +7863,13 @@
    "seed": 1,
    "router": "shared",
    "routes": 188,
-   "vertices": 895,
+   "vertices": 896,
    "gridsDiffer": 0,
    "crossings": 794,
    "crossingsEstimated": false,
    "pairs": 1100,
-   "proper": 903,
-   "contact": 197,
+   "proper": 901,
+   "contact": 199,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -7952,11 +7952,11 @@
       0
      ],
      "each": [
-      3,
+      2,
       1,
-      5,
+      4,
       0,
-      5
+      6
      ]
     }
    ]
@@ -7966,13 +7966,13 @@
    "seed": 1,
    "router": "shared-all",
    "routes": 188,
-   "vertices": 812,
+   "vertices": 813,
    "gridsDiffer": 0,
-   "crossings": 155,
+   "crossings": 157,
    "crossingsEstimated": false,
-   "pairs": 1326,
-   "proper": 208,
-   "contact": 1118,
+   "pairs": 1331,
+   "proper": 211,
+   "contact": 1120,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -8055,11 +8055,11 @@
       0
      ],
      "each": [
-      40,
+      42,
+      11,
       21,
-      12,
-      28,
-      28
+      29,
+      31
      ]
     }
    ]
@@ -8380,11 +8380,11 @@
    "routes": 189,
    "vertices": 918,
    "gridsDiffer": 0,
-   "crossings": 1014,
+   "crossings": 1047,
    "crossingsEstimated": false,
-   "pairs": 1306,
-   "proper": 1048,
-   "contact": 258,
+   "pairs": 1309,
+   "proper": 1059,
+   "contact": 250,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -8467,11 +8467,11 @@
       0
      ],
      "each": [
-      12,
+      10,
       6,
       4,
       6,
-      12
+      18
      ]
     }
    ]
@@ -8481,13 +8481,13 @@
    "seed": 2,
    "router": "shared-all",
    "routes": 189,
-   "vertices": 810,
+   "vertices": 815,
    "gridsDiffer": 0,
-   "crossings": 249,
+   "crossings": 253,
    "crossingsEstimated": false,
-   "pairs": 1777,
-   "proper": 401,
-   "contact": 1376,
+   "pairs": 1789,
+   "proper": 404,
+   "contact": 1385,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -8570,10 +8570,10 @@
       0
      ],
      "each": [
-      14,
-      8,
-      22,
-      14,
+      38,
+      10,
+      28,
+      20,
       12
      ]
     }
@@ -8790,13 +8790,13 @@
    "seed": 0,
    "router": "corners",
    "routes": 133,
-   "vertices": 223,
+   "vertices": 242,
    "gridsDiffer": 0,
-   "crossings": 225,
+   "crossings": 210,
    "crossingsEstimated": false,
-   "pairs": 225,
-   "proper": 218,
-   "contact": 7,
+   "pairs": 210,
+   "proper": 199,
+   "contact": 11,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -8879,11 +8879,11 @@
       0
      ],
      "each": [
-      13,
       12,
-      10,
-      12,
-      11
+      14,
+      14,
+      11,
+      10
      ]
     }
    ]
@@ -8893,13 +8893,13 @@
    "seed": 0,
    "router": "shared",
    "routes": 133,
-   "vertices": 223,
+   "vertices": 242,
    "gridsDiffer": 0,
-   "crossings": 225,
+   "crossings": 210,
    "crossingsEstimated": false,
-   "pairs": 225,
-   "proper": 218,
-   "contact": 7,
+   "pairs": 210,
+   "proper": 199,
+   "contact": 11,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -8982,216 +8982,10 @@
       0
      ],
      "each": [
-      14,
-      16,
-      16,
       11,
-      15
-     ]
-    }
-   ]
-  },
-  {
-   "family": "packed-grid",
-   "seed": 0,
-   "router": "shared-all",
-   "routes": 133,
-   "vertices": 223,
-   "gridsDiffer": 0,
-   "crossings": 225,
-   "crossingsEstimated": false,
-   "pairs": 225,
-   "proper": 218,
-   "contact": 7,
-   "pairsEstimated": false,
-   "self": 0,
-   "touch": 0,
-   "shifts": [
-    {
-     "move": 1e-12,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-10,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-8,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-7,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 0.1,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      14,
-      11,
-      14,
-      14,
-      15
-     ]
-    }
-   ]
-  },
-  {
-   "family": "packed-grid",
-   "seed": 0,
-   "router": "sections",
-   "routes": 133,
-   "vertices": 256,
-   "gridsDiffer": 0,
-   "crossings": 230,
-   "crossingsEstimated": false,
-   "pairs": 232,
-   "proper": 223,
-   "contact": 9,
-   "pairsEstimated": false,
-   "self": 0,
-   "touch": 0,
-   "shifts": [
-    {
-     "move": 1e-12,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-10,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-8,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-7,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 0.1,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
+      16,
+      15,
       17,
-      21,
-      16,
-      16,
       14
      ]
     }
@@ -9200,324 +8994,15 @@
   {
    "family": "packed-grid",
    "seed": 0,
-   "router": "sections-site",
-   "routes": 133,
-   "vertices": 297,
-   "gridsDiffer": 0,
-   "crossings": 237,
-   "crossingsEstimated": false,
-   "pairs": 246,
-   "proper": 228,
-   "contact": 18,
-   "pairsEstimated": false,
-   "self": 2,
-   "touch": 0,
-   "shifts": [
-    {
-     "move": 1e-12,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-10,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-8,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-7,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 0.1,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      20,
-      64,
-      59,
-      40,
-      77
-     ]
-    }
-   ]
-  },
-  {
-   "family": "packed-grid",
-   "seed": 1,
-   "router": "corners",
-   "routes": 131,
-   "vertices": 218,
-   "gridsDiffer": 0,
-   "crossings": 297,
-   "crossingsEstimated": false,
-   "pairs": 297,
-   "proper": 295,
-   "contact": 2,
-   "pairsEstimated": false,
-   "self": 0,
-   "touch": 0,
-   "shifts": [
-    {
-     "move": 1e-12,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-10,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-8,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-7,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 0.1,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      8,
-      4,
-      5,
-      4,
-      3
-     ]
-    }
-   ]
-  },
-  {
-   "family": "packed-grid",
-   "seed": 1,
-   "router": "shared",
-   "routes": 131,
-   "vertices": 218,
-   "gridsDiffer": 0,
-   "crossings": 297,
-   "crossingsEstimated": false,
-   "pairs": 297,
-   "proper": 295,
-   "contact": 2,
-   "pairsEstimated": false,
-   "self": 0,
-   "touch": 0,
-   "shifts": [
-    {
-     "move": 1e-12,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-10,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-8,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-7,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 0.1,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      4,
-      2,
-      6,
-      3,
-      3
-     ]
-    }
-   ]
-  },
-  {
-   "family": "packed-grid",
-   "seed": 1,
    "router": "shared-all",
-   "routes": 131,
-   "vertices": 218,
+   "routes": 133,
+   "vertices": 242,
    "gridsDiffer": 0,
-   "crossings": 297,
+   "crossings": 210,
    "crossingsEstimated": false,
-   "pairs": 297,
-   "proper": 295,
-   "contact": 2,
+   "pairs": 210,
+   "proper": 199,
+   "contact": 11,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -9600,26 +9085,26 @@
       0
      ],
      "each": [
-      5,
-      3,
-      5,
-      3,
-      3
+      18,
+      12,
+      15,
+      10,
+      15
      ]
     }
    ]
   },
   {
    "family": "packed-grid",
-   "seed": 1,
+   "seed": 0,
    "router": "sections",
-   "routes": 131,
+   "routes": 133,
    "vertices": 273,
    "gridsDiffer": 0,
-   "crossings": 258,
+   "crossings": 213,
    "crossingsEstimated": false,
-   "pairs": 267,
-   "proper": 251,
+   "pairs": 215,
+   "proper": 199,
    "contact": 16,
    "pairsEstimated": false,
    "self": 0,
@@ -9703,11 +9188,114 @@
       0
      ],
      "each": [
-      19,
-      35,
-      41,
-      19,
-      35
+      18,
+      30,
+      20,
+      15,
+      27
+     ]
+    }
+   ]
+  },
+  {
+   "family": "packed-grid",
+   "seed": 0,
+   "router": "sections-site",
+   "routes": 133,
+   "vertices": 308,
+   "gridsDiffer": 0,
+   "crossings": 224,
+   "crossingsEstimated": false,
+   "pairs": 235,
+   "proper": 205,
+   "contact": 30,
+   "pairsEstimated": false,
+   "self": 2,
+   "touch": 0,
+   "shifts": [
+    {
+     "move": 1e-12,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-10,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-8,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-7,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 0.1,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      53,
+      86,
+      128,
+      51,
+      42
      ]
     }
    ]
@@ -9715,530 +9303,15 @@
   {
    "family": "packed-grid",
    "seed": 1,
-   "router": "sections-site",
-   "routes": 131,
-   "vertices": 304,
-   "gridsDiffer": 0,
-   "crossings": 268,
-   "crossingsEstimated": false,
-   "pairs": 308,
-   "proper": 254,
-   "contact": 54,
-   "pairsEstimated": false,
-   "self": 0,
-   "touch": 0,
-   "shifts": [
-    {
-     "move": 1e-12,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-10,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-8,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-7,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 0.1,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      31,
-      82,
-      78,
-      53,
-      31
-     ]
-    }
-   ]
-  },
-  {
-   "family": "packed-grid",
-   "seed": 2,
    "router": "corners",
-   "routes": 139,
-   "vertices": 230,
+   "routes": 131,
+   "vertices": 261,
    "gridsDiffer": 0,
-   "crossings": 350,
+   "crossings": 220,
    "crossingsEstimated": false,
-   "pairs": 350,
-   "proper": 347,
-   "contact": 3,
-   "pairsEstimated": false,
-   "self": 0,
-   "touch": 0,
-   "shifts": [
-    {
-     "move": 1e-12,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-10,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-8,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-7,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 0.1,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      8,
-      9,
-      8,
-      10,
-      4
-     ]
-    }
-   ]
-  },
-  {
-   "family": "packed-grid",
-   "seed": 2,
-   "router": "shared",
-   "routes": 139,
-   "vertices": 230,
-   "gridsDiffer": 0,
-   "crossings": 350,
-   "crossingsEstimated": false,
-   "pairs": 350,
-   "proper": 347,
-   "contact": 3,
-   "pairsEstimated": false,
-   "self": 0,
-   "touch": 0,
-   "shifts": [
-    {
-     "move": 1e-12,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-10,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-8,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-7,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 0.1,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      8,
-      10,
-      8,
-      6,
-      5
-     ]
-    }
-   ]
-  },
-  {
-   "family": "packed-grid",
-   "seed": 2,
-   "router": "shared-all",
-   "routes": 139,
-   "vertices": 230,
-   "gridsDiffer": 0,
-   "crossings": 350,
-   "crossingsEstimated": false,
-   "pairs": 350,
-   "proper": 347,
-   "contact": 3,
-   "pairsEstimated": false,
-   "self": 0,
-   "touch": 0,
-   "shifts": [
-    {
-     "move": 1e-12,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-10,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-8,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-7,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 0.1,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      9,
-      7,
-      10,
-      7,
-      9
-     ]
-    }
-   ]
-  },
-  {
-   "family": "packed-grid",
-   "seed": 2,
-   "router": "sections",
-   "routes": 139,
-   "vertices": 277,
-   "gridsDiffer": 0,
-   "crossings": 318,
-   "crossingsEstimated": false,
-   "pairs": 331,
-   "proper": 317,
-   "contact": 14,
-   "pairsEstimated": false,
-   "self": 0,
-   "touch": 0,
-   "shifts": [
-    {
-     "move": 1e-12,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-10,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-8,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 1e-7,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "move": 0.1,
-     "one": [
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "each": [
-      15,
-      7,
-      17,
-      12,
-      15
-     ]
-    }
-   ]
-  },
-  {
-   "family": "packed-grid",
-   "seed": 2,
-   "router": "sections-site",
-   "routes": 139,
-   "vertices": 321,
-   "gridsDiffer": 0,
-   "crossings": 362,
-   "crossingsEstimated": false,
-   "pairs": 406,
-   "proper": 355,
-   "contact": 51,
+   "pairs": 221,
+   "proper": 198,
+   "contact": 23,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -10322,10 +9395,937 @@
      ],
      "each": [
       54,
-      37,
-      26,
-      18,
-      35
+      43,
+      71,
+      60,
+      62
+     ]
+    }
+   ]
+  },
+  {
+   "family": "packed-grid",
+   "seed": 1,
+   "router": "shared",
+   "routes": 131,
+   "vertices": 261,
+   "gridsDiffer": 0,
+   "crossings": 220,
+   "crossingsEstimated": false,
+   "pairs": 221,
+   "proper": 198,
+   "contact": 23,
+   "pairsEstimated": false,
+   "self": 0,
+   "touch": 0,
+   "shifts": [
+    {
+     "move": 1e-12,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-10,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-8,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-7,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 0.1,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      34,
+      54,
+      31,
+      41,
+      51
+     ]
+    }
+   ]
+  },
+  {
+   "family": "packed-grid",
+   "seed": 1,
+   "router": "shared-all",
+   "routes": 131,
+   "vertices": 261,
+   "gridsDiffer": 0,
+   "crossings": 220,
+   "crossingsEstimated": false,
+   "pairs": 221,
+   "proper": 198,
+   "contact": 23,
+   "pairsEstimated": false,
+   "self": 0,
+   "touch": 0,
+   "shifts": [
+    {
+     "move": 1e-12,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-10,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-8,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-7,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 0.1,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      70,
+      39,
+      79,
+      36,
+      56
+     ]
+    }
+   ]
+  },
+  {
+   "family": "packed-grid",
+   "seed": 1,
+   "router": "sections",
+   "routes": 131,
+   "vertices": 294,
+   "gridsDiffer": 0,
+   "crossings": 204,
+   "crossingsEstimated": false,
+   "pairs": 220,
+   "proper": 170,
+   "contact": 50,
+   "pairsEstimated": false,
+   "self": 0,
+   "touch": 0,
+   "shifts": [
+    {
+     "move": 1e-12,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-10,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-8,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-7,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 0.1,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      83,
+      91,
+      133,
+      96,
+      116
+     ]
+    }
+   ]
+  },
+  {
+   "family": "packed-grid",
+   "seed": 1,
+   "router": "sections-site",
+   "routes": 131,
+   "vertices": 322,
+   "gridsDiffer": 0,
+   "crossings": 240,
+   "crossingsEstimated": false,
+   "pairs": 281,
+   "proper": 190,
+   "contact": 91,
+   "pairsEstimated": false,
+   "self": 0,
+   "touch": 0,
+   "shifts": [
+    {
+     "move": 1e-12,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-10,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-8,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-7,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 0.1,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      147,
+      265,
+      102,
+      164,
+      164
+     ]
+    }
+   ]
+  },
+  {
+   "family": "packed-grid",
+   "seed": 2,
+   "router": "corners",
+   "routes": 139,
+   "vertices": 269,
+   "gridsDiffer": 0,
+   "crossings": 277,
+   "crossingsEstimated": false,
+   "pairs": 280,
+   "proper": 266,
+   "contact": 14,
+   "pairsEstimated": false,
+   "self": 0,
+   "touch": 0,
+   "shifts": [
+    {
+     "move": 1e-12,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-10,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-8,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-7,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 0.1,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      34,
+      24,
+      20,
+      35,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "family": "packed-grid",
+   "seed": 2,
+   "router": "shared",
+   "routes": 139,
+   "vertices": 269,
+   "gridsDiffer": 0,
+   "crossings": 277,
+   "crossingsEstimated": false,
+   "pairs": 280,
+   "proper": 266,
+   "contact": 14,
+   "pairsEstimated": false,
+   "self": 0,
+   "touch": 0,
+   "shifts": [
+    {
+     "move": 1e-12,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-10,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-8,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-7,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 0.1,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      24,
+      31,
+      11,
+      43,
+      44
+     ]
+    }
+   ]
+  },
+  {
+   "family": "packed-grid",
+   "seed": 2,
+   "router": "shared-all",
+   "routes": 139,
+   "vertices": 269,
+   "gridsDiffer": 0,
+   "crossings": 277,
+   "crossingsEstimated": false,
+   "pairs": 280,
+   "proper": 266,
+   "contact": 14,
+   "pairsEstimated": false,
+   "self": 0,
+   "touch": 0,
+   "shifts": [
+    {
+     "move": 1e-12,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-10,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-8,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-7,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 0.1,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      29,
+      24,
+      28,
+      35,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "family": "packed-grid",
+   "seed": 2,
+   "router": "sections",
+   "routes": 139,
+   "vertices": 305,
+   "gridsDiffer": 0,
+   "crossings": 280,
+   "crossingsEstimated": false,
+   "pairs": 291,
+   "proper": 262,
+   "contact": 29,
+   "pairsEstimated": false,
+   "self": 0,
+   "touch": 0,
+   "shifts": [
+    {
+     "move": 1e-12,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-10,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-8,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-7,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 0.1,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      48,
+      53,
+      62,
+      44,
+      52
+     ]
+    }
+   ]
+  },
+  {
+   "family": "packed-grid",
+   "seed": 2,
+   "router": "sections-site",
+   "routes": 139,
+   "vertices": 342,
+   "gridsDiffer": 0,
+   "crossings": 342,
+   "crossingsEstimated": false,
+   "pairs": 378,
+   "proper": 316,
+   "contact": 62,
+   "pairsEstimated": false,
+   "self": 0,
+   "touch": 0,
+   "shifts": [
+    {
+     "move": 1e-12,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-10,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-8,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 1e-7,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "move": 0.1,
+     "one": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "each": [
+      106,
+      105,
+      100,
+      64,
+      113
      ]
     }
    ]
@@ -10440,11 +10440,11 @@
    "routes": 31,
    "vertices": 102,
    "gridsDiffer": 0,
-   "crossings": 104,
+   "crossings": 102,
    "crossingsEstimated": false,
-   "pairs": 122,
-   "proper": 96,
-   "contact": 26,
+   "pairs": 120,
+   "proper": 95,
+   "contact": 25,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -10530,7 +10530,7 @@
       0,
       2,
       2,
-      0,
+      2,
       0
      ]
     }
@@ -10955,11 +10955,11 @@
    "routes": 32,
    "vertices": 89,
    "gridsDiffer": 0,
-   "crossings": 142,
+   "crossings": 139,
    "crossingsEstimated": false,
-   "pairs": 165,
-   "proper": 129,
-   "contact": 36,
+   "pairs": 156,
+   "proper": 130,
+   "contact": 26,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -11043,7 +11043,7 @@
      ],
      "each": [
       0,
-      2,
+      0,
       0,
       0,
       0
@@ -11470,11 +11470,11 @@
    "routes": 33,
    "vertices": 109,
    "gridsDiffer": 0,
-   "crossings": 119,
+   "crossings": 120,
    "crossingsEstimated": false,
-   "pairs": 164,
-   "proper": 122,
-   "contact": 42,
+   "pairs": 174,
+   "proper": 125,
+   "contact": 49,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -11557,11 +11557,11 @@
       0
      ],
      "each": [
-      12,
-      8,
+      4,
       2,
-      7,
-      8
+      2,
+      8,
+      4
      ]
     }
    ]
@@ -14352,12 +14352,12 @@
    "seed": 1,
    "router": "sections-site",
    "routes": 103,
-   "vertices": 483,
+   "vertices": 484,
    "gridsDiffer": 0,
-   "crossings": 516,
+   "crossings": 518,
    "crossingsEstimated": false,
-   "pairs": 1026,
-   "proper": 800,
+   "pairs": 1033,
+   "proper": 807,
    "contact": 226,
    "pairsEstimated": false,
    "self": 0,
@@ -14441,11 +14441,11 @@
       0
      ],
      "each": [
-      72,
-      48,
-      74,
-      55,
-      68
+      73,
+      99,
+      92,
+      84,
+      62
      ]
     }
    ]
@@ -14665,9 +14665,9 @@
    "gridsDiffer": 0,
    "crossings": 136,
    "crossingsEstimated": false,
-   "pairs": 337,
+   "pairs": 338,
    "proper": 204,
-   "contact": 133,
+   "contact": 134,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -14750,11 +14750,11 @@
       0
      ],
      "each": [
+      0,
+      8,
       7,
       2,
-      7,
-      8,
-      1
+      7
      ]
     }
    ]
@@ -15073,13 +15073,13 @@
    "seed": 0,
    "router": "shared",
    "routes": 121,
-   "vertices": 536,
+   "vertices": 537,
    "gridsDiffer": 0,
-   "crossings": 310,
+   "crossings": 295,
    "crossingsEstimated": false,
-   "pairs": 376,
-   "proper": 331,
-   "contact": 45,
+   "pairs": 363,
+   "proper": 315,
+   "contact": 48,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -15162,11 +15162,11 @@
       0
      ],
      "each": [
-      11,
-      16,
-      6,
-      5,
-      6
+      17,
+      19,
+      17,
+      7,
+      10
      ]
     }
    ]
@@ -15588,13 +15588,13 @@
    "seed": 1,
    "router": "shared",
    "routes": 121,
-   "vertices": 517,
+   "vertices": 522,
    "gridsDiffer": 0,
-   "crossings": 219,
+   "crossings": 224,
    "crossingsEstimated": false,
-   "pairs": 342,
-   "proper": 287,
-   "contact": 55,
+   "pairs": 336,
+   "proper": 283,
+   "contact": 53,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -15677,11 +15677,11 @@
       0
      ],
      "each": [
-      7,
-      4,
-      2,
-      13,
-      4
+      11,
+      3,
+      6,
+      11,
+      7
      ]
     }
    ]
@@ -15691,13 +15691,13 @@
    "seed": 1,
    "router": "shared-all",
    "routes": 121,
-   "vertices": 494,
+   "vertices": 493,
    "gridsDiffer": 0,
-   "crossings": 86,
+   "crossings": 84,
    "crossingsEstimated": false,
-   "pairs": 343,
-   "proper": 118,
-   "contact": 225,
+   "pairs": 341,
+   "proper": 115,
+   "contact": 226,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -15780,11 +15780,11 @@
       0
      ],
      "each": [
-      7,
+      12,
+      6,
       11,
-      25,
-      9,
-      26
+      26,
+      5
      ]
     }
    ]
@@ -16103,13 +16103,13 @@
    "seed": 2,
    "router": "shared",
    "routes": 121,
-   "vertices": 505,
+   "vertices": 511,
    "gridsDiffer": 0,
-   "crossings": 184,
+   "crossings": 189,
    "crossingsEstimated": false,
-   "pairs": 314,
-   "proper": 221,
-   "contact": 93,
+   "pairs": 315,
+   "proper": 226,
+   "contact": 89,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -16192,11 +16192,11 @@
       0
      ],
      "each": [
-      47,
-      46,
-      48,
-      64,
-      47
+      57,
+      63,
+      52,
+      74,
+      57
      ]
     }
    ]
@@ -16206,13 +16206,13 @@
    "seed": 2,
    "router": "shared-all",
    "routes": 121,
-   "vertices": 495,
+   "vertices": 496,
    "gridsDiffer": 0,
-   "crossings": 75,
+   "crossings": 77,
    "crossingsEstimated": false,
-   "pairs": 305,
-   "proper": 71,
-   "contact": 234,
+   "pairs": 307,
+   "proper": 79,
+   "contact": 228,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -16295,11 +16295,11 @@
       0
      ],
      "each": [
-      45,
-      15,
-      35,
       38,
-      35
+      12,
+      8,
+      22,
+      45
      ]
     }
    ]
@@ -16721,9 +16721,9 @@
    "seed": 0,
    "router": "shared-all",
    "routes": 128,
-   "vertices": 565,
+   "vertices": 566,
    "gridsDiffer": 0,
-   "crossings": 106,
+   "crossings": 105,
    "crossingsEstimated": false,
    "pairs": 2222,
    "proper": 507,
@@ -16810,11 +16810,11 @@
       0
      ],
      "each": [
-      18,
-      14,
-      26,
+      8,
+      32,
       44,
-      16
+      44,
+      24
      ]
     }
    ]
@@ -17751,12 +17751,12 @@
    "seed": 2,
    "router": "shared-all",
    "routes": 131,
-   "vertices": 607,
+   "vertices": 609,
    "gridsDiffer": 0,
-   "crossings": 126,
+   "crossings": 123,
    "crossingsEstimated": false,
-   "pairs": 1936,
-   "proper": 434,
+   "pairs": 1934,
+   "proper": 432,
    "contact": 1502,
    "pairsEstimated": false,
    "self": 0,
@@ -17840,11 +17840,11 @@
       0
      ],
      "each": [
-      46,
-      40,
-      46,
-      24,
-      23
+      44,
+      45,
+      47,
+      18,
+      21
      ]
     }
    ]
@@ -18472,15 +18472,15 @@
    "seed": 0,
    "router": "sections-site",
    "routes": 60,
-   "vertices": 327,
+   "vertices": 328,
    "gridsDiffer": 0,
-   "crossings": 127,
+   "crossings": 125,
    "crossingsEstimated": false,
-   "pairs": 186,
-   "proper": 154,
-   "contact": 32,
+   "pairs": 195,
+   "proper": 161,
+   "contact": 34,
    "pairsEstimated": false,
-   "self": 3,
+   "self": 2,
    "touch": 0,
    "shifts": [
     {
@@ -18563,9 +18563,9 @@
      "each": [
       3,
       0,
+      7,
       3,
-      8,
-      7
+      2
      ]
     }
    ]
@@ -18781,13 +18781,13 @@
    "seed": 1,
    "router": "shared-all",
    "routes": 59,
-   "vertices": 297,
+   "vertices": 299,
    "gridsDiffer": 0,
    "crossings": 32,
    "crossingsEstimated": false,
-   "pairs": 108,
-   "proper": 31,
-   "contact": 77,
+   "pairs": 111,
+   "proper": 30,
+   "contact": 81,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -18870,10 +18870,10 @@
       0
      ],
      "each": [
-      10,
-      10,
-      2,
       6,
+      12,
+      10,
+      0,
       6
      ]
     }
@@ -21562,15 +21562,15 @@
    "seed": 0,
    "router": "sections-site",
    "routes": 177,
-   "vertices": 527,
+   "vertices": 494,
    "gridsDiffer": 0,
-   "crossings": 920,
+   "crossings": 648,
    "crossingsEstimated": false,
-   "pairs": 908,
-   "proper": 840,
-   "contact": 68,
+   "pairs": 614,
+   "proper": 581,
+   "contact": 33,
    "pairsEstimated": false,
-   "self": 73,
+   "self": 57,
    "touch": 0,
    "shifts": [
     {
@@ -21651,11 +21651,11 @@
       0
      ],
      "each": [
-      4,
-      12,
-      6,
       0,
-      0
+      2,
+      2,
+      0,
+      4
      ]
     }
    ]
@@ -22077,15 +22077,15 @@
    "seed": 1,
    "router": "sections-site",
    "routes": 176,
-   "vertices": 551,
+   "vertices": 502,
    "gridsDiffer": 0,
-   "crossings": 857,
+   "crossings": 809,
    "crossingsEstimated": false,
-   "pairs": 824,
-   "proper": 766,
-   "contact": 58,
+   "pairs": 782,
+   "proper": 729,
+   "contact": 53,
    "pairsEstimated": false,
-   "self": 82,
+   "self": 69,
    "touch": 0,
    "shifts": [
     {
@@ -22166,11 +22166,11 @@
       0
      ],
      "each": [
-      7,
-      4,
-      10,
+      2,
       0,
-      12
+      0,
+      0,
+      0
      ]
     }
    ]
@@ -22592,15 +22592,15 @@
    "seed": 2,
    "router": "sections-site",
    "routes": 192,
-   "vertices": 583,
+   "vertices": 531,
    "gridsDiffer": 0,
-   "crossings": 1561,
+   "crossings": 1031,
    "crossingsEstimated": false,
-   "pairs": 1582,
-   "proper": 1485,
-   "contact": 97,
+   "pairs": 1002,
+   "proper": 956,
+   "contact": 46,
    "pairsEstimated": false,
-   "self": 94,
+   "self": 72,
    "touch": 0,
    "shifts": [
     {
@@ -22681,11 +22681,11 @@
       0
      ],
      "each": [
-      6,
-      5,
-      9,
+      0,
       2,
-      3
+      4,
+      4,
+      2
      ]
     }
    ]
@@ -22901,13 +22901,13 @@
    "seed": 0,
    "router": "shared-all",
    "routes": 57,
-   "vertices": 219,
+   "vertices": 221,
    "gridsDiffer": 0,
-   "crossings": 287,
+   "crossings": 286,
    "crossingsEstimated": false,
-   "pairs": 292,
-   "proper": 286,
-   "contact": 6,
+   "pairs": 290,
+   "proper": 285,
+   "contact": 5,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -23313,9 +23313,9 @@
    "seed": 1,
    "router": "shared",
    "routes": 58,
-   "vertices": 226,
+   "vertices": 227,
    "gridsDiffer": 0,
-   "crossings": 288,
+   "crossings": 289,
    "crossingsEstimated": false,
    "pairs": 292,
    "proper": 272,
@@ -27021,7 +27021,7 @@
    "seed": 2,
    "router": "shared-all",
    "routes": 83,
-   "vertices": 116,
+   "vertices": 117,
    "gridsDiffer": 0,
    "crossings": 13,
    "crossingsEstimated": false,
@@ -27742,13 +27742,13 @@
    "seed": 0,
    "router": "sections-site",
    "routes": 15,
-   "vertices": 82,
+   "vertices": 85,
    "gridsDiffer": 0,
-   "crossings": 32,
+   "crossings": 30,
    "crossingsEstimated": false,
-   "pairs": 110,
-   "proper": 83,
-   "contact": 27,
+   "pairs": 116,
+   "proper": 88,
+   "contact": 28,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -27831,11 +27831,11 @@
       0
      ],
      "each": [
-      2,
-      2,
+      4,
       0,
       4,
-      2
+      4,
+      8
      ]
     }
    ]
@@ -28467,9 +28467,9 @@
    "gridsDiffer": 0,
    "crossings": 24,
    "crossingsEstimated": false,
-   "pairs": 82,
-   "proper": 47,
-   "contact": 35,
+   "pairs": 92,
+   "proper": 58,
+   "contact": 34,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -28552,9 +28552,9 @@
       0
      ],
      "each": [
-      4,
+      14,
       0,
-      6,
+      16,
       2,
       0
      ]
@@ -31347,13 +31347,13 @@
    "seed": 1,
    "router": "sections-site",
    "routes": 13,
-   "vertices": 80,
+   "vertices": 81,
    "gridsDiffer": 0,
-   "crossings": 18,
+   "crossings": 19,
    "crossingsEstimated": false,
-   "pairs": 53,
-   "proper": 43,
-   "contact": 10,
+   "pairs": 59,
+   "proper": 47,
+   "contact": 12,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -31436,7 +31436,7 @@
       0
      ],
      "each": [
-      -2,
+      0,
       0,
       0,
       0,
@@ -32686,7 +32686,7 @@
    "seed": 1,
    "router": "shared-all",
    "routes": 14,
-   "vertices": 83,
+   "vertices": 84,
    "gridsDiffer": 0,
    "crossings": 5,
    "crossingsEstimated": false,
@@ -33407,15 +33407,15 @@
    "seed": 2,
    "router": "sections-site",
    "routes": 14,
-   "vertices": 85,
+   "vertices": 80,
    "gridsDiffer": 0,
-   "crossings": 20,
+   "crossings": 17,
    "crossingsEstimated": false,
-   "pairs": 43,
-   "proper": 20,
+   "pairs": 39,
+   "proper": 16,
    "contact": 23,
    "pairsEstimated": false,
-   "self": 2,
+   "self": 0,
    "touch": 0,
    "shifts": [
     {
@@ -33499,7 +33499,7 @@
       -2,
       0,
       2,
-      -2,
+      0,
       26
      ]
     }
@@ -35261,13 +35261,13 @@
    "seed": 0,
    "router": "shared-all",
    "routes": 30,
-   "vertices": 176,
+   "vertices": 177,
    "gridsDiffer": 0,
-   "crossings": 13,
+   "crossings": 14,
    "crossingsEstimated": false,
-   "pairs": 107,
-   "proper": 13,
-   "contact": 94,
+   "pairs": 102,
+   "proper": 14,
+   "contact": 88,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -35673,12 +35673,12 @@
    "seed": 1,
    "router": "shared",
    "routes": 30,
-   "vertices": 218,
+   "vertices": 220,
    "gridsDiffer": 0,
-   "crossings": 106,
+   "crossings": 112,
    "crossingsEstimated": false,
-   "pairs": 133,
-   "proper": 103,
+   "pairs": 134,
+   "proper": 104,
    "contact": 30,
    "pairsEstimated": false,
    "self": 0,
@@ -35776,13 +35776,13 @@
    "seed": 1,
    "router": "shared-all",
    "routes": 30,
-   "vertices": 172,
+   "vertices": 174,
    "gridsDiffer": 0,
    "crossings": 12,
    "crossingsEstimated": false,
-   "pairs": 131,
+   "pairs": 129,
    "proper": 14,
-   "contact": 117,
+   "contact": 115,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -36188,13 +36188,13 @@
    "seed": 2,
    "router": "shared",
    "routes": 30,
-   "vertices": 230,
+   "vertices": 229,
    "gridsDiffer": 0,
-   "crossings": 99,
+   "crossings": 98,
    "crossingsEstimated": false,
    "pairs": 105,
-   "proper": 84,
-   "contact": 21,
+   "proper": 83,
+   "contact": 22,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -36291,13 +36291,13 @@
    "seed": 2,
    "router": "shared-all",
    "routes": 30,
-   "vertices": 171,
+   "vertices": 163,
    "gridsDiffer": 0,
-   "crossings": 20,
+   "crossings": 16,
    "crossingsEstimated": false,
-   "pairs": 114,
-   "proper": 27,
-   "contact": 87,
+   "pairs": 100,
+   "proper": 24,
+   "contact": 76,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -36380,11 +36380,11 @@
       0
      ],
      "each": [
-      4,
-      4,
       0,
-      2,
-      2
+      0,
+      0,
+      0,
+      0
      ]
     }
    ]
@@ -38866,7 +38866,7 @@
    "seed": 1,
    "router": "shared-all",
    "routes": 11,
-   "vertices": 63,
+   "vertices": 64,
    "gridsDiffer": 0,
    "crossings": 3,
    "crossingsEstimated": false,
@@ -38956,10 +38956,10 @@
      ],
      "each": [
       8,
-      12,
       10,
       8,
-      4
+      12,
+      2
      ]
     }
    ]
@@ -39587,15 +39587,15 @@
    "seed": 2,
    "router": "sections-site",
    "routes": 15,
-   "vertices": 96,
+   "vertices": 93,
    "gridsDiffer": 0,
-   "crossings": 64,
+   "crossings": 62,
    "crossingsEstimated": false,
-   "pairs": 111,
-   "proper": 84,
-   "contact": 27,
+   "pairs": 115,
+   "proper": 82,
+   "contact": 33,
    "pairsEstimated": false,
-   "self": 2,
+   "self": 1,
    "touch": 0,
    "shifts": [
     {
@@ -39676,11 +39676,11 @@
       0
      ],
      "each": [
-      0,
       8,
-      0,
+      14,
       4,
-      2
+      3,
+      12
      ]
     }
    ]
@@ -42986,13 +42986,13 @@
    "seed": 0,
    "router": "shared-all",
    "routes": 23,
-   "vertices": 86,
+   "vertices": 88,
    "gridsDiffer": 0,
-   "crossings": 4,
+   "crossings": 6,
    "crossingsEstimated": false,
    "pairs": 31,
-   "proper": 6,
-   "contact": 25,
+   "proper": 10,
+   "contact": 21,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -43076,10 +43076,10 @@
      ],
      "each": [
       0,
-      1,
       0,
       0,
-      1
+      0,
+      0
      ]
     }
    ]
@@ -43501,13 +43501,13 @@
    "seed": 1,
    "router": "shared-all",
    "routes": 20,
-   "vertices": 72,
+   "vertices": 73,
    "gridsDiffer": 0,
-   "crossings": 1,
+   "crossings": 2,
    "crossingsEstimated": false,
    "pairs": 21,
-   "proper": 2,
-   "contact": 19,
+   "proper": 3,
+   "contact": 18,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
@@ -44016,13 +44016,13 @@
    "seed": 2,
    "router": "shared-all",
    "routes": 23,
-   "vertices": 75,
+   "vertices": 76,
    "gridsDiffer": 0,
-   "crossings": 2,
+   "crossings": 3,
    "crossingsEstimated": false,
    "pairs": 47,
-   "proper": 5,
-   "contact": 42,
+   "proper": 7,
+   "contact": 40,
    "pairsEstimated": false,
    "self": 0,
    "touch": 0,
