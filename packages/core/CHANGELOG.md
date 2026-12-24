@@ -1,5 +1,79 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.23.0
+
+### Minor Changes
+
+- 7cd4e4b: A level link goes through an item box only when the free space of the level has no clear way.
+  
+  - On 628 boards of 31 families, 320 level links went through a box while a clear way existed. The count is now 0.
+  - The points of these links change. A link that went through no box keeps its points, and no route of an edge changes.
+  - The option `throughCost: 0` still gives the links of version 0.1.5.
+  - A level with more than 500 items keeps the first way.
+- 5fef194: The search of the corner graph has a tie rule, so some routes of `shared` and `shared-all` change. The public API does not change.
+  
+  - The rule is for a search with a cost function, for example the search of a router that shares ways. There, two path costs within 1e-9 tie.
+  - Among the paths that tie, the last leg is the longest one. Then the walk takes the corner that turns most to one side.
+  - A search with no cost function has one floor. So `corners`, `trunks` and `sections` keep their routes.
+  - `shared` with no key gives the routes of `corners`.
+  - On 93 boards, with 6,589 routes for each router, 46 routes of `shared` (0.70%) and 337 routes of `shared-all` (5.11%) move.
+  - On these boards, `shared` has 34,318 crossing pairs and not 34,341. `shared-all` keeps its 35,790 pairs, and each other router keeps its count.
+  - The same inputs at the floors 1, 0.5 and 0.25 give the same bytes on each of the 6 routers. Before the rule, 16 to 117 routes moved.
+  - The claim is only this: a tie of two path costs does not decide the route. A route can still move under a shift of the board. Under 5 shifts of 1e-12, 48 to 85 routes of `corners` move, as before.
+  - The work count of the corner search goes to 0.453 of its old value on `shared`, and to 1.050 on `shared-all`. This is a count, not a time.
+- 7cd4e4b: A session of a router takes new nodes: `session.update(nodes)`. The new function `edgesToReroute` gives the edges that need a new route after a change of some nodes. MINOR: the type `RouterSession` has a new method, so an own session of a router needs it too.
+  
+  A session of `withBoxMargins` has the same method, and it follows nodes that get, change or lose a margin. `edgesToReroute` reads the ring of a node as a part of its box.
+
+### Patch Changes
+
+- 7cd4e4b: PATCH: `routeBalance` also gives `gap`, the median gap between parallel routes, weighted by their overlap. The screen has it as the measure `route.balance.gap`.
+- 95b151a: PATCH: a new export `withBoardGrid(router)`, with `boardOnGrid` and the step `BOARD_GRID`. No default changes.
+  
+  The router reads the board on a grid of 2^-20 units. Then a shift of the whole board by approximately 1e-12 moves no route.
+  Without the grid, such a shift moves some routes, because the rounding of the places decides between two equal costs.
+  A board with whole numbers keeps its bytes. Use the function for a board whose places come from a calculation, for example from a layout engine.
+- 0a5348f: PATCH: three new strategies by key, with no change of a default: `group/cracks`, `levels/anchor` and `group/spots`. New exports: `CRACK_DEFAULTS`, `crackGroups`, `CrackOptions`, `ANCHOR_DEFAULTS`, `anchorLevels`, `AnchorOptions`, `SPOT_DEFAULTS`, `spotGroups` and `SpotOptions`.
+- 7cd4e4b: PATCH: four new highway strategies by key, with no change of a default: `highway/drainage`, `highway/branched`, `highway/vascular` and `highway/colonies`. New exports: the defaults, the plan, the tree function and the option type of each strategy, `branchCost` and the types `FanTree` and `FanOptions`.
+- 95b151a: PATCH: `gapLanes` has two new lane rules and three new options. No default changes.
+  
+  - `tracks: "dogleg"` lets a long piece change its lane inside a gap, at most `maxJogs` times. A gap needs up to 9% fewer lanes than with `left-edge`.
+  - `tracks: "greedy"` uses the fewest lanes that a gap can have. A piece changes its lane only when that removes more than `jogCost` crossings.
+  - `passes` reads the gaps again with the lanes of the other gaps. A gap gets new lanes only when they give fewer crossings.
+  - `benchTracks` reads each of these options (`TRACK_ARMS`). Its rows have new counts: the crossing pairs, the bends, and the crossings inside the junctions (`junctionCrossings`).
+- 95b151a: PATCH: the highway routers are faster on dense boards. Each route keeps its bytes.
+  
+  - The lane order of each highway plan and of each set of shared stretches uses the table of common points. Two lanes no longer walk their common points for each compare.
+  - A peak of `hough` gives up its lines in one pass, not in one pass for each line.
+  - `mlseb` keeps its samples in one flat list, and it finds the near cells one time for each cell.
+- 7cd4e4b: PATCH: The comparison of two lanes in the lane order makes no object. With the one reverse of each route along a plan, the router `gaps` allocates 3.4 GB in place of 10.6 GB on the dense board of 1,000 boxes. The routes stay the same.
+- 7c6d033: PATCH: two new curves by key, `curve/glide` and `curve/optical`, with no change of a default. `highwayCurves` has the new optional options `glide` and `optical`, and `benchHighways` reads both. New exports: `glideCurve`, `GLIDE_DEFAULTS`, `opticalCurve`, `OPTICAL_DEFAULTS` and the types `GlideOptions`, `OpticalOptions`, `GlideLength`, `OpticalSpacing` and `LaneInput`.
+- 7cd4e4b: A board with coordinates 1000 times larger routes in the usual time and memory. A grid of boxes had buckets with a fixed side of 180 units, so a large board filled a million times more buckets and ran out of memory. The side of the buckets now doubles until two limits hold: the buckets that the boxes fill, and the buckets along the board. Boards of an ordinary size keep the side, and their routes and measures do not change.
+- 7cd4e4b: A level link has the optional field `through`: the sorted ids of the items that the link goes through.
+  
+  - A clean link does not have the field, so its bytes stay. On 477 of 620 boards of the 31 families, no link has it.
+  - The two ends and the frames of an end do not count.
+  - A reader that compares whole results sees the new field on the other boards.
+- 7c6d033: PATCH: the bench reads the routes of a whole strategy on the boxes of its output. A strategy that moves the boxes got false counts of lanes through a box and of ends away from their nodes.
+- e83235c: `measureQuality` needs less memory on a large board. It keeps the near boxes of a segment only when two or more routes draw the segment, and it keeps 1 000 000 entries at most. Before, a board of 100 000 nodes with the router `plugs` used all of a heap of 4 GB. No value changes. The progress lines of `runSuite` now name the router and the part of a large cell before the part starts.
+- 7cd4e4b: One function, `dropStraightStops`, removes the stops of a polyline on a straight line. The zoom levels, the level strategy `detail` and the gutter routes had their own copies. The test of a straight line is relative to the lengths of the legs, so a small or a large board gives the same stops. The routes and the links of all board sets of the screen do not change.
+- 7cd4e4b: `ROUTE_SPACE_MISFITS` gives the reason for each keyed router and each tree of a fan that has no point: 3 controls, and the strategies with no recorded screen. The routes of each router stay the same.
+- 7cd4e4b: Each field of the main results and records has a doc comment. Examples are `Point`, `Route`, `Level`, `Bundle`, `Section`, `HighwayPlan`, `ScreenReport` and `LayoutInput`. The type files carry the comments, so an editor and a tool description show them. No type and no value changes.
+- 7c6d033: PATCH: one new grouping rule by key, `group/incumbent`. With the option `previous`, a small edit changes few groups. New exports: `incumbentGroups`, `INCUMBENT_DEFAULTS`, `bestResponses`, `groupPotential` and their types.
+  
+  PATCH: four new room strategies by key, with no change of a default: `room/squeeze`, `room/displace`, `room/seams` and `room/gusset`. A `Gap` has the new optional field `moves`, with one shift for each box, and `openGaps` reads it. New exports: `squeezeRoom`, `displaceRoom`, `seamRoom`, `gussetRoom`, their defaults and option types, `GUSSET_FADES` and `MoveOptions`.
+- 95b151a: PATCH: the option `work` of the highway strategy `search` has new weights for its units. No default changes, and no route of a default changes.
+  
+  - The lane order is faster, so a lane step has no weight now. A step of the score has the weight 7 in place of 13.
+  - One million units keep their time: approximately 1.9 ms to 3.2 ms on a CI runner.
+  - On a dense board, a budget measures more plans than before. For example, a budget of 1000 on 250 boxes measures 16 plans in place of 9.
+- 7cd4e4b: The search for the clear way of a level link does less work. Each route and each level link stays the same.
+  
+  - The heap of the soft search keeps one entry for each open vertex. A lower cost moves the entry.
+  - The step that pulls a path tight stops at the first box that the path does not go through.
+  - The new method `Obstacles.throughOther` tells if a segment goes through a box that the caller does not know.
+- 7cd4e4b: PATCH: two new strategies by key, with no change of a default: `router/stress` and `room/springs`. The router `stress` moves the bends of `shared` by stress majorization (RULE-008). The room strategy `springs` balances the gaps as springs against one spring of the board (RULE-055). New exports: `stressBends`, `stressStrategy`, `springBalance`, `springRoom`, their defaults and their types.
+
 ## 0.22.0
 
 ### Minor Changes
