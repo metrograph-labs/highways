@@ -3,7 +3,7 @@
  */
 import type { OptionSchema } from "../../strategies/options.ts";
 import { boardGaps, openGaps, type Boxed, type Gap, type RoomLink, type RoomOptions } from "../index.ts";
-import { alongSpans, joinSpans, other, probeWays } from "../ways.ts";
+import { alongSpans, joinSpans, openedAt, other, probeWays } from "../ways.ts";
 
 /** The options of the room strategy `sandpile`. */
 export interface SandpileOptions extends Pick<RoomOptions, "gutter" | "spacing" | "router" | "lanes" | "snap"> {
@@ -53,8 +53,10 @@ export function sandpileRoom(items: readonly Boxed[], links: readonly RoomLink[]
   const gaps = boardGaps(items, snap);
   const open = gaps.map((g) => ({ ...g, need: Math.max(g.width, gutter) }));
   const board = openGaps(items, open, snap);
-  // The open board has the same gaps in the same order, with their new places.
-  const placed = boardGaps(board, snap);
+  // The open board usually has the same gaps in the same order. With a large `snap`, two edges of one gap can move apart and make one gap more.
+  // Then the places come from the growth of the gaps, so each place still has its gap.
+  const seen = boardGaps(board, snap);
+  const placed = seen.length === gaps.length && seen.every((g, i) => g.axis === gaps[i]!.axis) ? seen : open.map((g) => ({ ...g, at: openedAt(g, open, snap), width: g.need }));
   const ways = probeWays(board, links, gutter, options.router);
   const out = [...gaps];
   for (const axis of ["x", "y"] as const) {

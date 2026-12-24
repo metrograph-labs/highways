@@ -1,7 +1,7 @@
 // The atlas page (SOLVED-ATLAS). The build gives all its data from the committed records, so the page reads no network.
 import data from "virtual:atlas";
 import { addDays, NO_BOUND, SOLVED_DAYS, STATES, type AtlasRegion, type RegionEntry, type RegionState } from "./atlas-data.ts";
-import { changesOf, ranksOf, searchOf, settingText, tunedCount, type ObjectiveChoice } from "./objective.ts";
+import { changesOf, ranksOf, searchOf, settingText, specOf, tunedCount, type ObjectiveChoice } from "./objective.ts";
 import { objectiveControl } from "./objective-control.ts";
 import { ageText } from "./results-data.ts";
 import { cardId } from "./strategies-data.ts";
@@ -251,6 +251,8 @@ function orders(choice: ObjectiveChoice): void {
       return `<details${i === 0 ? " open" : ""}><summary><code>${esc(step.step)}</code>: ${rows.length} strategies on ${step.inputs} boards, against <code>${esc(step.reference)}</code></summary><div class="table-wrap scroll-cue" tabindex="0" aria-label="${esc(`The order of the step ${step.step}`)}"><table class="atl-order"><thead><tr><th scope="col">Place</th><th scope="col">Strategy</th><th scope="col">Setting</th>${head}</tr></thead><tbody>${body}</tbody></table></div>${missing}</details>`;
     })
     .join("");
+  const spec = JSON.stringify(specOf(choice), null, 2);
+  $("orders").insertAdjacentHTML("beforeend", `<details id="order-spec"><summary>The objective as data</summary><p>The format is <code>layout-objective/1</code> of <a href="https://github.com/mark1russell7/layout-contract/blob/main/docs/OBJECTIVE.md">layout-contract</a>. Each other bench of the format can read it.</p><div class="table-wrap scroll-cue" tabindex="0" aria-label="The objective as JSON"><pre><code>${esc(spec)}</code></pre></div></details>`);
 }
 
 function draw(): void {

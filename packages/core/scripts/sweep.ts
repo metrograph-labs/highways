@@ -1,6 +1,7 @@
 // The command line of the sweep (EXPLORER-1): `node scripts/sweep.ts [--step router|room|...] [--strategy <name,...>] [--families <a,b>] [--set screen-v1]
-// [--values <n>] [--draw <n>] [--seed <s>] [--name <text>] [--options no] [--fit no] [--out sweep.json]`.
+// [--values <n>] [--draw <n>] [--seed <s>] [--name <text>] [--options no] [--pairs <n>] [--fit no] [--out sweep.json]`.
 // The sweep changes one number option of a strategy at a time. The other options keep their defaults.
+// With `--pairs <n>`, the sweep also has each pair of options, with n values of each option (`sweep-pairs.ts`). Use it with `--fit no`.
 // The default strategies are `corners`, `trunks` and `shared`. Without `--families`, the sweep takes each family of the set.
 // The values of an option come from its declaration: its marks, else `--values` values on its range (5 by default). The default value is also a value.
 // The screen routes the inputs of the families with each setting. The script writes one record of the format `response-records/1` of `@mark1russell7/rigor-statistics`.
@@ -41,6 +42,7 @@ import { highwaysRegistry } from "../src/families/index.ts";
 import { setInputs } from "./corpus-files.ts";
 import { fitSweep } from "./sweep-fit.ts";
 import { drawInputs, FAMILY_DIMENSION, inputDimensions } from "./sweep-inputs.ts";
+import { pairSettings } from "./sweep-pairs.ts";
 import { BOARD_MEASURES, RATIO_SUFFIX, ROUTE_MEASURES, type SweepMeasure } from "./sweep-measures.ts";
 
 const args = process.argv.slice(2);
@@ -111,6 +113,11 @@ const fits = opt("--fit") !== "no";
 const sweeps = opt("--options") !== "no";
 if (!sweeps && fits) throw new Error("A sweep with --options no has no curve to fit. Add --fit no.");
 
+/** The count of the values of each option in a setting with two changed options. The value 0 gives no such setting. */
+const pairs = Number(opt("--pairs") ?? "0");
+if (!Number.isInteger(pairs) || pairs < 0) throw new Error("The value of --pairs is not a whole number of 0 or more.");
+if (pairs > 0 && (fits || !sweeps)) throw new Error("A sweep with --pairs needs --fit no, and it needs the options.");
+
 const isNumber = (d: AnyOption): d is NumberOption => d.type === "number" || d.type === "integer";
 const inRange = (d: NumberOption, v: number): boolean => Number.isFinite(v) && v >= d.min && v <= d.max;
 
@@ -154,12 +161,13 @@ if (strategies.length === 0) throw new Error(`No strategy of ${names.join(", ")}
 /** The id of the dimension of an option. Two strategies can have an option with the same key, so the id has the name of the strategy. */
 const dimensionId = (strategy: string, key: string): string => `${strategy}.${key}`;
 
-/** This function gives the settings of the sweep: the defaults of each strategy, and each other value of each option. */
+/** This function gives the settings of the sweep: the defaults of each strategy, each other value of each option, and the pairs of `--pairs`. */
 function settings(): Setting[] {
   const out: Setting[] = [];
   for (const s of strategies) {
     out.push({ strategy: s, options: {} });
     for (const o of s.options) for (const v of o.values) if (v !== o.base) out.push({ strategy: s, options: { [o.key]: v } });
+    if (pairs > 0) for (const options of pairSettings(s.options, pairs)) out.push({ strategy: s, options });
   }
   return out;
 }

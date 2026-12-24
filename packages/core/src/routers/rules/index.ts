@@ -18,7 +18,7 @@ export interface RulesOptions extends Omit<SolverOptions, "report"> {
   readonly preset: RulePreset;
   /** The method. The default is `adam`. */
   readonly descent: "adam" | "gradient";
-  /** What a preset moves. A rule file that names its own variable keeps it: a file of the option `rules`, and the presets `torque` and `image`. The default is `legs`. */
+  /** What a preset moves. A rule file that names its own variable keeps it: a file of the option `rules`, and the presets `torque`, `image` and `magnetic`. The default is `legs`. */
   readonly variable: RuleVariable;
   /** What a preset does when the crossings of the board rise. A rule file that names its own guard keeps it, as for `variable`. The default is `board`. */
   readonly guard: RuleGuard;
@@ -30,10 +30,10 @@ export const RULES_DEFAULTS: Readonly<RulesOptions> = Object.freeze({ ...ADAM_DE
 /** The declarations of the options of the router `rules` (RULE-036). */
 export const RULES_SCHEMA: OptionSchema<RulesOptions> = {
   ...ADAM_SCHEMA,
-  preset: { type: "enum", values: ["elastic", "repulsion", "adam", "energy", "torque", "image"], default: "elastic", describe: "The rule file. A caller of `rulesRouter` gives its own file as data." },
+  preset: { type: "enum", values: ["elastic", "repulsion", "adam", "energy", "torque", "image", "magnetic"], default: "elastic", describe: "The rule file. A caller of `rulesRouter` gives its own file as data." },
   descent: { type: "enum", values: ["adam", "gradient"], default: "adam", describe: "The method: `adam` with a sample of legs, or `gradient` over all near legs." },
-  variable: { type: "enum", values: ["legs", "points"], default: "legs", describe: "What the solver moves: each free leg along its normal, or each free point in x and y. The presets `torque` and `image` always move points." },
-  guard: { type: "enum", values: ["board", "routes"], default: "board", describe: "What happens when the crossings of the board rise: the first routes of the whole board come back, or one moved route at a time goes back. The presets `torque` and `image` always use `routes`." },
+  variable: { type: "enum", values: ["legs", "points"], default: "legs", describe: "What the solver moves: each free leg along its normal, or each free point in x and y. The presets `torque`, `image` and `magnetic` always move points." },
+  guard: { type: "enum", values: ["board", "routes"], default: "board", describe: "What happens when the crossings of the board rise: the first routes of the whole board come back, or one moved route at a time goes back. The presets `torque`, `image` and `magnetic` always use `routes`." },
 };
 
 /**

@@ -1,6 +1,7 @@
 # The best setting of each strategy
 
 The file `settings.json` tells the best setting of each strategy under an objective. The strategies page and the atlas page rank the strategies with it.
+The file `reads.json` has the input: six measures of each setting on each board. So a new objective needs no new sweep.
 
 ## The objective
 
@@ -17,6 +18,7 @@ A weighted sum of all the measures does not put one measure first. A ratio of cr
 ## The rules
 
 - The first half of the boards chooses the setting. The setting stays only when it also beats the defaults on the other half.
+- When a setting of two options does not stay, the best setting of one option gets the same check.
 - The field `ratios` has the mean logarithm of each ratio. The field `percents` has the same change in whole percent, and a page shows it.
 - The field `front` names the settings that no other setting of the strategy dominates.
 - The field `noRead` names each strategy with no value on some board. A strategy with no sweep is not in the record. A baseline and a control of the screens are not in it, because no chooser offers them.
@@ -26,36 +28,75 @@ The module `packages/core/scripts/tune-rows.ts` has the rules. The site imports 
 
 ## The runs
 
-The record of 2026-12-22 is from one local computer, with seed 1. The families are `tiny-uniform` and `small-clustered`.
+The sweeps are from local computers, with seed 1. The families are `tiny-uniform` and `small-clustered`.
 
 | step | boards | strategies | a setting beats the defaults on ink | on crossings | on clearance |
 |---|---:|---:|---:|---:|---:|
-| `router` | 20 | 26 | 15 | 13 | 16 |
-| `plugs` | 20 | 11 | 6 | 5 | 4 |
-| `levels` | 20 | 5 | 0 | 0 | 0 |
-| `highway` | 12 | 73 | 56 | 54 | 49 |
-| `room` | 12 | 6 | 4 | 3 | 4 |
+| `router` | 20 | 26 | 15 | 14 | 16 |
+| `plugs` | 20 | 12 | 7 | 5 | 4 |
+| `levels` | 20 | 8 | 0 | 0 | 0 |
+| `highway` | 12 | 77 | 58 | 55 | 53 |
+| `room` | 12 | 14 | 12 | 8 | 9 |
 | `whole` | 12 | 10 | 6 | 7 | 3 |
 
-The sweep changes one option at a time. The routers `repel`, `image` and `rip-up` have a read at their defaults only (`--options no`), because their sweeps passed the limit of 15 minutes.
+A sweep changes one option at a time. The routers `repel`, `image` and `rip-up` have a read at their defaults only (`--options no`), because their sweeps passed the limit of 15 minutes.
 
-Make the record again after a change of a router or of an option:
+### Two options together
+
+With `--pairs <n>`, a sweep also changes each pair of options, with `n` values of each option. The record has the pairs of 28 strategies: each room strategy, eight highway strategies, three routers, two plug strategies and `anchor`.
+A pair is the best setting in 32 of the 84 cases of a strategy and an objective, for 18 of the strategies. Three examples, each against the reference of its step:
+
+| strategy | pair | ink | crossings |
+|---|---|---:|---:|
+| `nested` | `ratio` 4 and `level` 5 | 8 % to -14 % | 17 % to -35 % |
+| `current-corridors` | `k` 2 and `discount` 0.8 | -16 % to -25 % | -36 % to -52 % |
+| `nudge` | `lane` 0 and `spacing` 0 | 4 % to 2 % | 13 % to 6 % |
+
+### The reads and the code
+
+The measures are deterministic, so a new sweep of an old setting must give the same numbers. The command `tune.ts --in` stops when a number is different.
+
+The command `tune.ts --check <folder>` names each strategy with a different number. A sweep at the defaults (`--options no`) is sufficient for it.
+On 2026-12-24 it named 27 of the 131 strategies of the first record, from core 0.20.0:
+
+- The router `shared` had other routes on two boards, and 16 other routers changed too. The router `shared` is the reference, so each ratio of the step changed.
+- Each strategy of the step `room` had another clearance. The first sweep measured the routes against the boxes before the move.
+- Four highway strategies had other routes.
+
+All 27 have a new sweep, so the record is correct for core 0.23.0. The check then named no strategy.
+
+## Make the record again
+
+The first command makes one sweep. The second command puts each sweep of the folder into the reads, and it writes the two files:
 
 ```bash
 cd packages/core
-node scripts/sweep.ts --step router --strategy corners --families tiny-uniform,small-clustered --draw 10 --fit no --out sweeps/router-corners.json
+node scripts/sweep.ts --step router --strategy corners --families tiny-uniform,small-clustered --draw 10 --fit no --pairs 2 --out sweeps/router-corners.json
 node scripts/tune.ts --in sweeps
 ```
 
-Repeat the first command for each strategy, or start the workflow `Sweep` for each step. The second command reads each file of the folder.
+- The other strategies keep their reads, so a sweep of one strategy is sufficient after a change of that strategy.
+- After a change of a router, its old settings are not correct. Then add `--replace yes`: the strategies of the folder lose their old settings.
+- After a new sweep of all the strategies, add `--core <version>` with the version of the package.
+- The workflow `Sweep` makes the same record in CI. Download its artifact into the folder. The workflow has no input for the pairs.
+
+A test makes `settings.json` again from `reads.json` and compares the bytes. Thus an edit of one file alone does not pass.
 
 To print the order of one step, add the step and the objective:
 
 ```bash
-node scripts/tune.ts --in sweeps --step router --objective ink --gap 8
+node scripts/tune.ts --step router --objective ink --gap 8
+```
+
+An objective of your own is a file of the format `layout-objective/1`, as in `scripts/objective-spec.ts`. With `--spec`, the command tunes and ranks under it, and it writes no file:
+
+```bash
+node scripts/tune.ts --spec my-objective.json --step router
 ```
 
 ## The limits
 
 - The boards come from two small families. Their order can differ from the order on a dense board.
-- The sweep changes one option at a time, so a gain of two options together is not in the record.
+- The pairs have two values of each option, and 119 strategies have no pairs yet.
+- The steps `group` and `curve` have no record. A sweep of `curve` has no ink, so its strategies get no rank.
+- The check reads the defaults only. A change that shows at another setting alone needs a new sweep to see it.

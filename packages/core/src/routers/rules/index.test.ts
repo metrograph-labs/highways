@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { checkProperties } from "../../bench/properties.ts";
 import { measureQuality } from "../../bench/quality.ts";
+import { inputGraph } from "../../bench/screen/forms.ts";
+import { SCREEN_SETS, screenInputs } from "../../bench/screen/index.ts";
 import { clustered, hub } from "../../highways/fixtures.test-util.ts";
 import { checkOptions } from "../../strategies/options.ts";
 import { ADAM_DEFAULTS, adamStrategy } from "../adam/index.ts";
@@ -44,6 +46,16 @@ describe("the router rules (RULE-036)", () => {
       expect(compiled.routes).toEqual(adamStrategy.run(graph, { ...ADAM_DEFAULTS }).routes);
     }
   }, 60_000);
+
+  it("gives the bytes of `adam` from the rule file of `adam` on each board of `screen-v3`", () => {
+    const inputs = screenInputs(SCREEN_SETS["screen-v3"]!);
+    expect(inputs).toHaveLength(150);
+    const other = inputs.filter((input) => {
+      const graph = inputGraph(input);
+      return JSON.stringify(rulesStrategy.run(graph, { ...RULES_DEFAULTS, preset: "adam" })) !== JSON.stringify(adamStrategy.run(graph, { ...ADAM_DEFAULTS }));
+    });
+    expect(other.map((input) => input.id)).toEqual([]);
+  }, 240_000);
 
   it("gives the same routes for the same seed, with no break of a hard rule and no added crossing", () => {
     for (const preset of ["elastic", "repulsion"] as const) {

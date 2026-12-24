@@ -5,7 +5,8 @@ import { strategyIdeas } from "../../../scripts/strategy-ideas.ts";
 import { FIXTURES, makeFixture } from "../../fixtures.ts";
 import { depthLevels } from "../../levels/depths/index.ts";
 import { buildSections } from "../../sections.ts";
-import { UNSCREENED_STRATEGIES } from "../../strategies/opt-in.ts";
+import { BUILT_IN_STRATEGIES } from "../../strategies/builtins.ts";
+import { OPT_IN_STRATEGIES, UNSCREENED_STRATEGIES } from "../../strategies/opt-in.ts";
 import { checkLevels } from "../properties.ts";
 
 const ideas = loadIdeas();
@@ -59,6 +60,17 @@ describe("the idea catalog (IDEA0)", () => {
     expect(checkLevels(graph, levels)).toEqual([]);
     const strokes = levels.map((l) => ({ ...l, links: l.links.slice(0, 1) }));
     expect(new Set(checkLevels(graph, strokes).map((v) => v.rule))).toEqual(new Set([ideas.find((r) => r.id === "EDA-036")!.barred!.rule]));
+  });
+
+  it("has a strategy or a written reason in RULES.md for each idea of the rules", () => {
+    const map = strategyIdeas([...BUILT_IN_STRATEGIES, ...OPT_IN_STRATEGIES, ...UNSCREENED_STRATEGIES]);
+    const built = new Set(map.flatMap((s) => [...s.ideas, ...Object.values(s.options ?? {}).flat()]));
+    const note = readFileSync(new URL("../../../../../docs/research/RULES.md", import.meta.url), "utf8");
+    const section = note.slice(note.indexOf("## The ideas with no strategy"), note.indexOf("## Combinations with the other families"));
+    const reasons = [...section.matchAll(/^\| \[(RULE-\d{3})\]\(#rule-\d{3}\) \| ([^|]{40,}) \| ([^|]+) \|$/gm)].map((m) => m[1]!);
+    const rules = ideas.filter((r) => r.family === "rules").map((r) => r.id);
+    expect(rules.length).toBeGreaterThanOrEqual(55);
+    expect(reasons).toEqual(rules.filter((id) => !built.has(id)));
   });
 
   it("finds a guarantee that is not correct", () => {
