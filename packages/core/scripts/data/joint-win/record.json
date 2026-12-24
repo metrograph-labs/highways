@@ -36,6 +36,40 @@
  },
  "shift": 1e-7,
  "draws": 5,
+ "forecasts": {
+  "date": "2026-11-05",
+  "firstRead": "2026-12-22",
+  "answers": [
+   {
+    "claim": "corners survives on the whole read",
+    "holds": true
+   },
+   {
+    "claim": "shared-all survives on the whole read",
+    "holds": true
+   },
+   {
+    "claim": "sections-site fails on the whole read, and route.crossings.pairs is a cause",
+    "holds": true
+   },
+   {
+    "claim": "no control dominates a real router on the whole read",
+    "holds": true
+   },
+   {
+    "claim": "straight dominates a real router without route.through",
+    "holds": false
+   },
+   {
+    "claim": "one or more families have no joint win",
+    "holds": true
+   },
+   {
+    "claim": "corners has a joint win on less than half of the families",
+    "holds": false
+   }
+  ]
+ },
  "summary": {
   "resolution": 0,
   "sampledBoards": 0,

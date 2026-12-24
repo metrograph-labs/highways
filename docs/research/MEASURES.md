@@ -394,7 +394,20 @@ The set has six measures: `route.through`, `route.crossings.pairs`, `route.detou
 - **On `channel`, the same three controls dominate `sections`.**
 - **The pair count is the usual cause.** On ten of the eleven families, most routers beat no control on `route.crossings.pairs`. In the narrow rooms, the routers also lose on detour and length to the walkers, which keep no clearance.
 - **`seams` ties both walkers on `packed-grid`.** The verdict `survives` alone counts that family as a win, so the record lists it apart.
-- **The set without `route.through` gives the same verdicts on the whole read.** The forecast was that `straight` dominates each router there. It does not.
+- **The set without `route.through` gives the same verdicts on the whole read.** The forecast was that `straight` dominates a real router there. It does not.
+- **On the 75 boards of the seeds 0 to 2, three routers win: `corners`, `shared` and `seams`.** No control dominates a router there. The other three beat no control on `route.crossings.pairs`. These boards helped to choose the set, so this read is no claim. Three boards for each family are too few for a verdict on a family.
+
+The study wrote its forecasts on 2026-11-05. The first read of the 525 boards was on 2026-12-22. The record holds each forecast and its answer:
+
+| Forecast | Answer |
+|---|---|
+| `corners` survives on the whole read. | Yes |
+| `shared-all` survives on the whole read. | Yes |
+| `sections-site` fails on the whole read, with `route.crossings.pairs` as a cause. | Yes |
+| No control dominates a real router on the whole read. | Yes |
+| `straight` dominates a real router without `route.through`. | No |
+| One or more families have no joint win. | Yes, 11 of 25 |
+| `corners` has a joint win on less than half of the families. | No, on 14 of 25 |
 
 The test `joint-win.test.ts` routes a part of the boards again, and it calculates each verdict from the stored values.
 
