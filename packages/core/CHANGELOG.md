@@ -1,5 +1,16 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.23.1
+
+### Patch Changes
+
+- 5c0bc93: PATCH: the opt-in router `rules` has a new term and a new preset. No default changes.
+  
+  - The term `direction` turns each leg toward the nearest direction of a field (RULE-004). The field `directions` of a rule gives the number of directions, from 2 to 16.
+  - The preset `magnetic` has this term with 8 directions, as on a transit map.
+  - New export: `MAGNETIC_RULES`. The types `RuleTerm` and `RulePreset` have one more value each.
+- 5c0bc93: The room strategy `sandpile` no longer stops with an error for some boards with a `snap` of 1 or more. The error came when the open board had one gap more than the board.
+
 ## 0.23.0
 
 ### Minor Changes
