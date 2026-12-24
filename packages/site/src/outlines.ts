@@ -1,4 +1,4 @@
-import type { Box, Level, Point } from "@mark1russell7/highways";
+import { inflate, type Box, type Level, type Point } from "@mark1russell7/highways";
 
 /** The outline of a group of a level: a polygon with legs parallel to the axes, and the boxes that fill it. */
 export interface GroupShape {
@@ -123,10 +123,6 @@ function pointGap(p: Point, r: Box): number {
   const dx = Math.max(r.x - p.x, 0, p.x - (r.x + r.w));
   const dy = Math.max(r.y - p.y, 0, p.y - (r.y + r.h));
   return Math.hypot(dx, dy);
-}
-
-function inflate(b: Box, d: number): Box {
-  return { x: b.x - d, y: b.y - d, w: b.w + 2 * d, h: b.h + 2 * d };
 }
 
 /** This function gives the rows of the cards, from top to bottom. Cards whose spans from top to bottom overlap are in one row. */
