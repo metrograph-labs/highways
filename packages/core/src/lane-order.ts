@@ -33,13 +33,19 @@ export type RunPlace = number;
 /** This function gives the place of a run from the index of its first point and the way of the route through it. With `reversed`, `at` is an index in the reverse of the route. */
 export const runPlace = (at: number, reversed: boolean): RunPlace => 2 * at + (reversed ? 1 : 0);
 
+/**
+ * This function gives true when two points are the same point. The result is the result of `dist(a, b) <= SAME`.
+ * The distance is at least the difference on each axis. Thus most pairs need no root.
+ */
+const near = (a: Point, b: Point): boolean => a === b || (!(Math.abs(a.x - b.x) > SAME) && !(Math.abs(a.y - b.y) > SAME) && dist(a, b) <= SAME);
+
 /** This function gives the index where `p` holds the points of `part` in a row, from `from` on, or -1. */
 export function findRun(p: readonly Point[], part: readonly Point[], from: number): number {
   let steps = 0;
   for (let i = from; i + part.length <= p.length; i++) {
     let ok = true;
     let j = 0;
-    for (; ok && j < part.length; j++) ok = dist(p[i + j]!, part[j]!) <= SAME;
+    for (; ok && j < part.length; j++) ok = near(p[i + j]!, part[j]!);
     steps += j;
     if (ok) {
       WORK.lane += steps;
@@ -51,7 +57,7 @@ export function findRun(p: readonly Point[], part: readonly Point[], from: numbe
 }
 
 /** This function gives a new list with the points of a route in reverse. */
-export const reversePoints = (route: Route): readonly Point[] => [...route.points].reverse();
+const reversePoints = (route: Route): readonly Point[] => [...route.points].reverse();
 
 /**
  * This function places the routes on the run `run`. A route holds the points of the run in a row, in either direction.
@@ -72,6 +78,24 @@ export function placeRoutes(run: readonly Point[], routes: readonly Route[], rev
     }
   }
   return { placed, lost };
+}
+
+/**
+ * This function places the routes that hold the run `run`, as `placeRoutes` does. A route that does not hold the run is not in the list, and its steps do not count.
+ * With fewer than two such routes, the run has no order. Then the result is `undefined`, and no step counts.
+ */
+export function placeHolders(run: readonly Point[], routes: readonly Route[], tails: RouteTails): PlacedRoute[] | undefined {
+  const start = WORK.lane;
+  const out: PlacedRoute[] = [];
+  for (const r of routes) {
+    const before = WORK.lane;
+    const { placed } = placeRoutes(run, [r], (x) => tails.reverse(x));
+    if (placed.length === 0) WORK.lane = before;
+    else out.push(placed[0]!);
+  }
+  if (out.length > 1) return out;
+  WORK.lane = start;
+  return undefined;
 }
 
 /**
@@ -331,10 +355,13 @@ export function orderPlaced(placed: readonly PlacedRoute[], order: "run" | "bund
   return mergeSort(start.map((_, i) => i), laneRelation(start, order, tails)).map((i) => start[i]!);
 }
 
-/** This function is `orderLanes` of `segments.ts`, with the parameter `reverse` of `placeRoutes`. */
-export function orderRoutes(run: readonly Point[], routes: readonly Route[], order: "run" | "bundle", reverse?: (route: Route) => readonly Point[]): string[] {
-  const { placed, lost } = placeRoutes(run, routes, reverse);
-  return [...orderPlaced(placed, order).map((x) => x.edge), ...lost.sort()];
+/**
+ * This function is `orderLanes` of `segments.ts`, with the table of the routes. The table keeps each route in reverse.
+ * On a run that pays for the table, the sort does not walk the common points of two lanes.
+ */
+export function orderRoutes(run: readonly Point[], routes: readonly Route[], order: "run" | "bundle", tails?: RouteTails): string[] {
+  const { placed, lost } = placeRoutes(run, routes, tails && ((r) => tails.reverse(r)));
+  return [...orderPlaced(placed, order, tails).map((x) => x.edge), ...lost.sort()];
 }
 
 /**

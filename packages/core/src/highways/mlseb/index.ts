@@ -71,18 +71,54 @@ function tangent(line: readonly Point[], i: number): { tx: number; ty: number } 
  * Without weight, the function gives `p`.
  */
 export function mlsPoint(p: Point, t: { tx: number; ty: number }, near: readonly Sample[], r: number, angleWeight: number, fit: MlsFit): Point {
+  return fitPoint(p, t, flatSamples(near), [0, near.length], Infinity, r, angleWeight, fit, { x: new Float64Array(near.length), y: new Float64Array(near.length), w: new Float64Array(near.length) });
+}
+
+/** This type holds samples in one flat list, four numbers for each: the place and the tangent. A dense board reads each sample thousands of times, and a flat list makes that read short. */
+type FlatSamples = Float64Array;
+
+/** The samples of one fit: their places and their weights. The fits of a step share it, so a fit makes no list. */
+interface FitBuffer {
+  readonly x: Float64Array;
+  readonly y: Float64Array;
+  readonly w: Float64Array;
+}
+
+/** This function gives the flat list of the samples, in their order. */
+function flatSamples(samples: readonly Sample[]): FlatSamples {
+  const out = new Float64Array(4 * samples.length);
+  samples.forEach((s, i) => out.set([s.p.x, s.p.y, s.tx, s.ty], 4 * i));
+  return out;
+}
+
+/** This function gives the fit of `mlsPoint` over the samples that are within `reach` of `p`. `ranges` holds the first sample and the end of each part of the list to read. */
+function fitPoint(p: Point, t: { tx: number; ty: number }, samples: FlatSamples, ranges: readonly number[], reach: number, r: number, angleWeight: number, fit: MlsFit, buffer: FitBuffer): Point {
   const a = Math.max(0, Math.min(1, angleWeight));
-  const ws: number[] = [];
+  const { x: xs, y: ys, w: ws } = buffer;
+  const { x: px, y: py } = p;
+  const { tx, ty } = t;
+  const r2 = r * r;
+  let n = 0;
   let sw = 0;
   let cx = 0;
   let cy = 0;
-  for (const s of near) {
-    const d2 = (s.p.x - p.x) ** 2 + (s.p.y - p.y) ** 2;
-    const w = Math.exp(-d2 / (r * r)) * (1 - a + a * Math.abs(s.tx * t.tx + s.ty * t.ty));
-    ws.push(w);
-    sw += w;
-    cx += w * s.p.x;
-    cy += w * s.p.y;
+  for (let k = 0; k < ranges.length; k += 2) {
+    const end = 4 * ranges[k + 1]!;
+    for (let i = 4 * ranges[k]!; i < end; i += 4) {
+      const x = samples[i]!;
+      const y = samples[i + 1]!;
+      const dx = x - px;
+      const dy = y - py;
+      const d2 = dx * dx + dy * dy;
+      if (Math.sqrt(d2) > reach) continue;
+      const w = Math.exp(-d2 / r2) * (1 - a + a * Math.abs(samples[i + 2]! * tx + samples[i + 3]! * ty));
+      xs[n] = x;
+      ys[n] = y;
+      ws[n++] = w;
+      sw += w;
+      cx += w * x;
+      cy += w * y;
+    }
   }
   if (sw <= 1e-12) return p;
   cx /= sw;
@@ -90,12 +126,14 @@ export function mlsPoint(p: Point, t: { tx: number; ty: number }, near: readonly
   let sxx = 0;
   let syy = 0;
   let sxy = 0;
-  near.forEach((s, i) => {
+  for (let i = 0; i < n; i++) {
     const w = ws[i]!;
-    sxx += w * (s.p.x - cx) ** 2;
-    syy += w * (s.p.y - cy) ** 2;
-    sxy += w * (s.p.x - cx) * (s.p.y - cy);
-  });
+    const dx = xs[i]! - cx;
+    const dy = ys[i]! - cy;
+    sxx += w * (dx * dx);
+    syy += w * (dy * dy);
+    sxy += w * dx * dy;
+  }
   const theta = 0.5 * Math.atan2(2 * sxy, sxx - syy);
   const ux = Math.cos(theta);
   const uy = Math.sin(theta);
@@ -104,17 +142,17 @@ export function mlsPoint(p: Point, t: { tx: number; ty: number }, near: readonly
   // The parabola: the normal equations of the weighted least squares in the frame (u, n), with n = (-uy, ux).
   const m = [0, 0, 0, 0, 0];
   const v = [0, 0, 0];
-  near.forEach((s, i) => {
+  for (let i = 0; i < n; i++) {
     const w = ws[i]!;
-    const tq = (s.p.x - cx) * ux + (s.p.y - cy) * uy;
-    const sq = -(s.p.x - cx) * uy + (s.p.y - cy) * ux;
+    const tq = (xs[i]! - cx) * ux + (ys[i]! - cy) * uy;
+    const sq = -(xs[i]! - cx) * uy + (ys[i]! - cy) * ux;
     let pw = w;
     for (let k = 0; k < 5; k++) {
       m[k] = m[k]! + pw;
       if (k < 3) v[k] = v[k]! + pw * sq;
       pw *= tq;
     }
-  });
+  }
   const A = [
     [m[0]!, m[1]!, m[2]!],
     [m[1]!, m[2]!, m[3]!],
@@ -158,6 +196,8 @@ export function mlsebLines(input: HighwayInput, finder: WayFinder, o: Readonly<M
   });
   const pad = finder.margin / 2;
   let r = Math.max(1e-3, o.radius * boardUnit(input.graph));
+  const size = lines.reduce((sum, l) => sum + l.length, 0);
+  const buffer: FitBuffer = { x: new Float64Array(size), y: new Float64Array(size), w: new Float64Array(size) };
   for (let step = 0; step < Math.max(0, Math.round(o.steps)); step++) {
     // The grid of the samples, with cells of side `r`. A sample within `2 r` is in the 5 by 5 cells around a point.
     const grid = new Map<string, Sample[]>();
@@ -172,14 +212,28 @@ export function mlsebLines(input: HighwayInput, finder: WayFinder, o: Readonly<M
         else grid.set(k, [s]);
       });
     const reach = 2 * r;
+    // The samples are in one flat list, cell after cell.
+    const samples = flatSamples([...grid.values()].flat());
+    const rangeOf = new Map<string, readonly [number, number]>();
+    let end = 0;
+    for (const [key, list] of grid) rangeOf.set(key, [end, (end += list.length)]);
+    // The points of one cell read the same 5 by 5 cells, so each cell finds their ranges one time.
+    const around = new Map<string, number[]>();
+    const rangesNear = (gx: number, gy: number): readonly number[] => {
+      const key = `${gx},${gy}`;
+      let ranges = around.get(key);
+      if (ranges === undefined) {
+        ranges = [];
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) ranges.push(...(rangeOf.get(`${gx + dx},${gy + dy}`) ?? []));
+        around.set(key, ranges);
+      }
+      return ranges;
+    };
     lines = lines.map((l) =>
       l.map((p, i) => {
         if (i === 0 || i === l.length - 1) return p;
         const [gx, gy] = cellOf(p);
-        const near: Sample[] = [];
-        for (let dy = -2; dy <= 2; dy++)
-          for (let dx = -2; dx <= 2; dx++) for (const s of grid.get(`${gx + dx},${gy + dy}`) ?? []) if (dist(s.p, p) <= reach) near.push(s);
-        let q = mlsPoint(p, tangent(l, i), near, r, o.angleWeight, o.fit);
+        let q = fitPoint(p, tangent(l, i), samples, rangesNear(gx, gy), reach, r, o.angleWeight, o.fit, buffer);
         const d = dist(p, q);
         if (d > r) q = { x: p.x + ((q.x - p.x) * r) / d, y: p.y + ((q.y - p.y) * r) / d };
         return outOfBoxes(finder.obstacles, q, pad);

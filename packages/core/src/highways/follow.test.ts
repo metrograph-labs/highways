@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { checkProperties } from "../bench/properties.ts";
 import type { Box, Point } from "../geom.ts";
+import { RouteTails } from "../lane-tails.ts";
 import type { Graph } from "../model.ts";
 import { workCounts, workFrom } from "../work.ts";
 import { follow, Follower } from "./follow.ts";
@@ -137,5 +138,37 @@ describe("follow", () => {
     } finally {
       reverse.mockRestore();
     }
+  });
+});
+
+describe("the lane order of a dense plan (ROUTER-BUDGET)", () => {
+  // 80 edges go along one spine of 60 stops. They leave it at different stops, so the spine has many runs of the same routes.
+  const N = 80;
+  const long: readonly Point[] = Array.from({ length: 60 }, (_, i) => ({ x: 100 + 10 * i, y: 0 }));
+  const dense: Graph = {
+    nodes: Array.from({ length: N }, (_, i) => [
+      { id: `s${i}`, box: box(-200, 40 * (i - N / 2)) },
+      { id: `t${i}`, box: box(900, 40 * ((i * 7) % N) - 20 * N) },
+    ]).flat(),
+    edges: Array.from({ length: N }, (_, i) => ({ id: `e${i}`, source: { node: `s${i}` }, target: { node: `t${i}` } })),
+  };
+  const members = dense.edges.map((e, i) => (i % 5 === 0 ? memberAt(long, e.id, 59 - (i % 3), i % 4) : memberAt(long, e.id, i % 4, 59 - (i % 3))));
+  const densePlan: HighwayPlan = { highways: [{ id: "h0", key: "k", spine: long, lanes: dense.edges.map((e) => e.id), members }] };
+
+  it("reads the common points of two lanes from one table, with the result and the work count of the walk", () => {
+    const read = (): { result: unknown; lane: number } => {
+      const from = workCounts();
+      const result = follow(dense, densePlan);
+      return { result, lane: workFrom(from).lane };
+    };
+    const common = vi.spyOn(RouteTails.prototype, "common");
+    const table = read();
+    expect(common.mock.calls.length, "The follower walks the common points of each pair of lanes.").toBeGreaterThan(100);
+    common.mockRestore();
+    const pays = vi.spyOn(RouteTails.prototype, "pays").mockReturnValue(false);
+    const walk = read();
+    pays.mockRestore();
+    expect((table.result as { runs: unknown[] }).runs.length).toBeGreaterThan(4);
+    expect(table).toEqual(walk);
   });
 });

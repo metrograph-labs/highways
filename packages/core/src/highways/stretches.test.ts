@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Box } from "../geom.ts";
+import { RouteTails } from "../lane-tails.ts";
 import type { Graph } from "../model.ts";
+import { workCounts, workFrom } from "../work.ts";
 import { GROUP_SPINES, groupedPlan, weberPoint } from "./grouped.ts";
 import { checkPlan } from "./model.ts";
 import { sharedStretches } from "./stretches.ts";
@@ -48,5 +50,26 @@ describe("the shared stretches of keyed ways, and the plans of groups of edges",
       expect(groupedPlan({ graph: three }, groups, { spine, minSize: 4 }).highways, spine).toEqual([]);
     }
     expect(groupedPlan({ graph: three }, groups, { spine: "trunk", minSize: 2 }).highways).toHaveLength(1);
+  });
+});
+
+describe("the lane order of many ways on many stretches (ROUTER-BUDGET)", () => {
+  it("reads the common points from one table, with the plan and the work count of the walk", () => {
+    // 80 ways share a line of 60 points, and they leave it at different points. The ways hold the same point objects, as the ways of one corner graph do.
+    const line = Array.from({ length: 60 }, (_, i) => p(10 * i, 0));
+    const ways = Array.from({ length: 80 }, (_, i) => ({ edge: `e${i}`, key: "k", points: [p(-50, (i * 37) % 80), ...line.slice(i % 4, 60 - (i % 3)), p(700, (i * 11) % 80)] }));
+    const read = () => {
+      const from = workCounts();
+      return { plan: sharedStretches(ways, { minSize: 2 }), lane: workFrom(from).lane };
+    };
+    const common = vi.spyOn(RouteTails.prototype, "common");
+    const table = read();
+    expect(common.mock.calls.length, "The stretches walk the common points of each pair of lanes.").toBeGreaterThan(100);
+    common.mockRestore();
+    const pays = vi.spyOn(RouteTails.prototype, "pays").mockReturnValue(false);
+    const walk = read();
+    pays.mockRestore();
+    expect(table.plan.highways.length).toBeGreaterThan(2);
+    expect(table).toEqual(walk);
   });
 });

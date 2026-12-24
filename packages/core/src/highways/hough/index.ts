@@ -41,8 +41,59 @@ const DEG = Math.PI / 180;
 /** This function gives the offset of a point from the line through the origin with the direction angle `theta`. */
 const offsetOf = (p: Point, theta: number): number => -p.x * Math.sin(theta) + p.y * Math.cos(theta);
 
-/** This function gives the place of a point along the direction angle `theta`. */
-const placeOf = (p: Point, theta: number): number => p.x * Math.cos(theta) + p.y * Math.sin(theta);
+/** The projection of one edge on the line of a peak. */
+interface Shadow {
+  readonly line: EdgeLine;
+  /** The least and the largest place on the line. */
+  readonly lo: number;
+  readonly hi: number;
+  /** This value is true when the edge goes along the line. */
+  readonly forward: boolean;
+}
+
+/** The common span of some projections, and the span without the projection that limits each end. */
+interface Span {
+  readonly lo: number;
+  readonly hi: number;
+  /** The index of the first projection that limits the end, and the end without this projection. */
+  readonly loAt: number;
+  readonly hiAt: number;
+  readonly loNext: number;
+  readonly hiNext: number;
+}
+
+/** This function gives the common span of the projections in one pass. */
+function spanOf(list: readonly Shadow[]): Span {
+  let [lo, loNext, loAt] = [-Infinity, -Infinity, -1];
+  let [hi, hiNext, hiAt] = [Infinity, Infinity, -1];
+  list.forEach((s, i) => {
+    if (s.lo > lo) [loNext, lo, loAt] = [lo, s.lo, i];
+    else if (s.lo > loNext) loNext = s.lo;
+    if (s.hi < hi) [hiNext, hi, hiAt] = [hi, s.hi, i];
+    else if (s.hi < hiNext) hiNext = s.hi;
+  });
+  return { lo, hi, loAt, hiAt, loNext, hiNext };
+}
+
+/**
+ * This function removes projections until the common span has the length `least` or more, or until fewer than `need` projections stay.
+ * The projection that limits the span the most leaves first. Of two equal ones, the first leaves.
+ */
+function widen(list: readonly Shadow[], need: number, least: number): { readonly list: readonly Shadow[]; readonly span: Span } {
+  let span = spanOf(list);
+  while (list.length >= need && span.hi - span.lo < least) {
+    let best = -1;
+    let gain = -Infinity;
+    for (let i = 0; i < list.length; i++) {
+      // Only the projection at an end changes the span when it leaves.
+      const g = (i === span.hiAt ? span.hiNext : span.hi) - (i === span.loAt ? span.loNext : span.lo);
+      if (g > gain) [gain, best] = [g, i];
+    }
+    list = list.filter((_, i) => i !== best);
+    span = spanOf(list);
+  }
+  return { list, span };
+}
 
 /** This function gives the difference of two direction angles, from 0 to pi / 2. */
 function angleGap(a: number, b: number): number {
@@ -131,43 +182,22 @@ export function houghLines(input: HighwayInput, o: Readonly<HoughOptions>): Snap
   const out: SnapLine[] = [];
   const need = Math.max(2, Math.round(o.minVotes));
   for (const [pi, p] of peaks.entries()) {
-    let members = lines.filter((l) => !taken.has(l.edge) && angleGap(l.theta, p.theta) <= o.dTheta * DEG && Math.abs(offsetOf(l.mid, p.theta) - p.rho) <= o.dRho);
-    const span = (list: readonly EdgeLine[]): [number, number] => {
-      let lo = -Infinity;
-      let hi = Infinity;
-      for (const l of list) {
-        const a = placeOf(l.s, p.theta);
-        const b = placeOf(l.t, p.theta);
-        lo = Math.max(lo, Math.min(a, b));
-        hi = Math.min(hi, Math.max(a, b));
-      }
-      return [lo, hi];
-    };
-    let [lo, hi] = span(members);
-    while (members.length >= need && hi - lo < 4 * margin) {
-      // The member that limits the span the most leaves.
-      let best = -1;
-      let gain = -Infinity;
-      members.forEach((_, i) => {
-        const [l2, h2] = span(members.filter((__, j) => j !== i));
-        if (h2 - l2 > gain) [gain, best] = [h2 - l2, i];
-      });
-      members = members.filter((_, j) => j !== best);
-      [lo, hi] = span(members);
+    const cos = Math.cos(p.theta);
+    const sin = Math.sin(p.theta);
+    const shadows: Shadow[] = [];
+    for (const line of lines) {
+      const joins = !taken.has(line.edge) && angleGap(line.theta, p.theta) <= o.dTheta * DEG && Math.abs(-line.mid.x * sin + line.mid.y * cos - p.rho) <= o.dRho;
+      if (!joins) continue;
+      const from = line.s.x * cos + line.s.y * sin;
+      const to = line.t.x * cos + line.t.y * sin;
+      shadows.push({ line, lo: Math.min(from, to), hi: Math.max(from, to), forward: from <= to });
     }
-    if (members.length < need || hi - lo < 4 * margin) continue;
-    for (const l of members) taken.add(l.edge);
-    const a = linePoint(p.theta, p.rho, lo);
-    const b = linePoint(p.theta, p.rho, hi);
-    out.push({
-      key: `p${pi}`,
-      a,
-      b,
-      members: members.map((l) => {
-        const forward = placeOf(l.s, p.theta) <= placeOf(l.t, p.theta);
-        return { edge: l.edge, from: forward ? a : b, to: forward ? b : a, at: 0 };
-      }),
-    });
+    const { list, span } = widen(shadows, need, 4 * margin);
+    if (list.length < need || span.hi - span.lo < 4 * margin) continue;
+    for (const { line } of list) taken.add(line.edge);
+    const a = linePoint(p.theta, p.rho, span.lo);
+    const b = linePoint(p.theta, p.rho, span.hi);
+    out.push({ key: `p${pi}`, a, b, members: list.map(({ line, forward }) => ({ edge: line.edge, from: forward ? a : b, to: forward ? b : a, at: 0 })) });
   }
   return out;
 }
