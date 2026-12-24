@@ -4,7 +4,7 @@ import { polylineLength, type Point } from "../geom.ts";
 import { laneOffset, runKey, type SegmentGraph } from "../segments.ts";
 
 /** A lane goes along a segment for the spacing where the cosine of the angle between their directions is at least this value. */
-export const ALONG = Math.cos(Math.PI / 6);
+export const ALONG: number = Math.cos(Math.PI / 6);
 
 /** This function gives points along a polyline, `step` apart, with the first point and the last point. */
 export function resample(p: readonly Point[], step: number): Point[] {

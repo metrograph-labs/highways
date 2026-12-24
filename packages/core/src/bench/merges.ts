@@ -48,7 +48,7 @@ function piecesNear(lane: readonly Point[], part: readonly Point[], gap: number)
  * Two lanes that go on together have two gaps: one in this bundle, and one in the next bundle. The smaller gap counts.
  * Thus a pair that goes to a bundle with a smaller gap has no error from that change alone.
  */
-export function measureMerges(graph: SegmentGraph, open: ReadonlySet<string>, laneWidth: number, curves: readonly LaneCurve[], maxWidth = Infinity): MergeMeasures {
+export function measureMerges(graph: SegmentGraph, open: ReadonlySet<string>, laneWidth: number, curves: readonly LaneCurve[], maxWidth: number = Infinity): MergeMeasures {
   const bundles = bundlesOf(graph, open, laneWidth, maxWidth);
   const fine = Math.max(1e-3, Math.min(laneWidth, maxWidth) * 0.005);
   const inBundle = new Set(bundles.flatMap((b) => b.edges));
