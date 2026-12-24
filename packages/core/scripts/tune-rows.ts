@@ -4,14 +4,18 @@
 // An objective puts one measure first. Two settings are equal on that measure when their ratios to the reference are in one band of 5%.
 // Then the other measures decide, each with its weight. So "ink first" means that no gain of crossings pays for a clear loss of ink.
 // A weighted sum of all the measures does not have this property: a ratio of crossings moves much more than a ratio of ink.
+//
+// The objectives are data of the format `layout-objective/1` of `@mark1russell7/layout-contract` (`objective-spec.ts`). This file reads them, and it has no objective of its own.
 import { paretoFront, type Objective } from "../src/bench/measures/pareto.ts";
+import { bandOfTolerance, SPEC_MEASURES, THROUGH_MEASURE, TUNE_SPECS, type ObjectiveSpec, type TuneMeasure } from "./objective-spec.ts";
+
+export { gapSpec, OBJECTIVE_SCHEMA, TUNE_SPECS, type ObjectiveSpec, type ObjectiveTerm, type ObjectiveTier, type TuneMeasure } from "./objective-spec.ts";
 
 /** The format of the committed record of the settings. */
 export const TUNE_SCHEMA = "tune-record/1";
 
 /** The measures that an objective reads, by their id in a sweep record. Lower is better for each. */
-export const TUNE_MEASURES = ["length", "crossings", "clearance", "bends"] as const;
-export type TuneMeasure = (typeof TUNE_MEASURES)[number];
+export const TUNE_MEASURES: readonly TuneMeasure[] = Object.freeze(["length", "crossings", "clearance", "bends"]);
 
 /**
  * The value that the ratio of a measure adds to both sides: `(x + offset) / (reference + offset)`.
@@ -19,23 +23,49 @@ export type TuneMeasure = (typeof TUNE_MEASURES)[number];
  */
 export const RATIO_OFFSETS: Readonly<Record<TuneMeasure, number>> = Object.freeze({ length: 0, crossings: 1, clearance: 0.01, bends: 1 });
 
-/** The width of the band in which two ratios of the first measure are equal: 5%. */
-export const FIRST_BAND = 0.05;
-
-/** One objective: the measure that comes first, and the weights of the measures that decide inside one band. */
+/** One objective as the harness reads it: the measure that comes first, its band, and the weights of the measures that decide inside one band. */
 export interface TuneObjective {
   readonly id: string;
   readonly label: string;
+  /** The spec that gives the other fields. */
+  readonly spec: ObjectiveSpec;
   readonly first: TuneMeasure;
+  /** The width of the band in which two ratios of the first measure are equal, for example 0.05 for 5%. */
+  readonly band: number;
   readonly weights: Readonly<Partial<Record<TuneMeasure, number>>>;
 }
 
-/** The objectives that the site offers. Each other measure has the weight 1. */
-export const TUNE_OBJECTIVES: readonly TuneObjective[] = Object.freeze([
-  { id: "ink", label: "Least ink first", first: "length", weights: { crossings: 1, clearance: 1, bends: 1 } },
-  { id: "crossings", label: "Fewest crossings first", first: "crossings", weights: { length: 1, clearance: 1, bends: 1 } },
-  { id: "clearance", label: "Most room around the boxes first", first: "clearance", weights: { length: 1, crossings: 1, bends: 1 } },
-]);
+/**
+ * This function reads a spec of the format `layout-objective/1` for the harness. The harness needs this form:
+ *
+ * 1. a tier with only the routes through a box,
+ * 2. a tier with one measure and a tolerance,
+ * 3. a tier with other measures and their weights.
+ *
+ * A spec with another form gives an error, and so does a measure that no sweep has. So no part of a spec is without effect.
+ * A target gap is not a part of the spec here: a caller gives it to `compareScores`, and `gapSpec` puts it into the data.
+ */
+export function readObjective(spec: ObjectiveSpec, label: string = spec.id): TuneObjective {
+  const fail = (text: string): never => {
+    throw new Error(`The objective ${spec.id} ${text}.`);
+  };
+  const [guard, head, rest, ...more] = spec.tiers;
+  if (guard === undefined || head === undefined || rest === undefined || more.length > 0) return fail("does not have three tiers");
+  if (guard.terms.length !== 1 || guard.terms[0]!.measure !== THROUGH_MEASURE) return fail(`does not have ${THROUGH_MEASURE} alone in its first tier`);
+  if (head.terms.length !== 1 || head.tolerance === undefined) return fail("does not have one measure with a tolerance in its second tier");
+  const idOf = (measure: string): TuneMeasure => SPEC_MEASURES[measure] ?? fail(`reads ${measure}, and no sweep has that measure`);
+  for (const t of [...guard.terms, ...head.terms, ...rest.terms]) if (t.target !== undefined) return fail(`has a target for ${t.measure}`);
+  const first = idOf(head.terms[0]!.measure);
+  const weights = Object.fromEntries(rest.terms.map((t) => [idOf(t.measure), t.weight ?? 1])) as TuneObjective["weights"];
+  if (first in weights) return fail(`reads ${head.terms[0]!.measure} in two tiers`);
+  return { id: spec.id, label, spec, first, band: bandOfTolerance(head.tolerance), weights };
+}
+
+/** The label of each objective on the pages. */
+const LABELS: Readonly<Record<string, string>> = { ink: "Least ink first", crossings: "Fewest crossings first", clearance: "Most room around the boxes first" };
+
+/** The objectives that the site offers. */
+export const TUNE_OBJECTIVES: readonly TuneObjective[] = Object.freeze(TUNE_SPECS.map((spec) => readObjective(spec, LABELS[spec.id])));
 
 /** The target gaps between two parallel routes, in units of the board. Without a target, the gap does not count. */
 export const TUNE_TARGETS: readonly number[] = Object.freeze([4, 8, 16]);
@@ -139,8 +169,8 @@ export function scoreOf(runs: SettingRuns["runs"], reference: SettingRuns["runs"
   };
 }
 
-/** This function gives the band of the first measure. Band 0 holds a ratio within half a band of the reference, and each 5% more adds one. */
-export const bandOf = (score: TuneScore, objective: TuneObjective): number => Math.round(score.ratios[objective.first] / Math.log(1 + FIRST_BAND)) + 0;
+/** This function gives the band of the first measure. Band 0 holds a ratio within half a band of the reference, and each band more adds one. */
+export const bandOf = (score: TuneScore, objective: TuneObjective): number => Math.round(score.ratios[objective.first] / Math.log(1 + objective.band)) + 0;
 
 /** This function gives the weighted mean of the logarithms of the other measures. With a target, it adds the penalty of the gap. */
 export function restOf(score: TuneScore, objective: TuneObjective, target?: number): number {
@@ -228,8 +258,9 @@ function firstOf(scores: readonly (TuneScore | undefined)[], objective: TuneObje
  * @param step - The step of the strategies.
  * @param strategies - The settings of each strategy, from `settingsOf`.
  * @param reference - The name of the strategy whose defaults give the ratio 1.
+ * @param objectives - The objectives. The default is `TUNE_OBJECTIVES`.
  */
-export function tuneStep(step: string, strategies: ReadonlyMap<string, readonly SettingRuns[]>, reference: string): TunedStep {
+export function tuneStep(step: string, strategies: ReadonlyMap<string, readonly SettingRuns[]>, reference: string, objectives: readonly TuneObjective[] = TUNE_OBJECTIVES): TunedStep {
   const base = strategies.get(reference)?.[0];
   if (base === undefined || Object.keys(base.options).length > 0) throw new Error(`The records of the step ${step} have no run of the reference ${reference} at its defaults.`);
   const inputs = [...base.runs.keys()].sort();
@@ -249,7 +280,7 @@ export function tuneStep(step: string, strategies: ReadonlyMap<string, readonly 
     }
     const settings = read.map((r) => r.setting);
     const best: Record<string, number> = {};
-    for (const objective of TUNE_OBJECTIVES)
+    for (const objective of objectives)
       for (const target of [undefined, ...TUNE_TARGETS]) {
         const i = firstOf(read.map((r) => r.choose), objective, limit(choose), target);
         const [own, defaults] = [read[i]?.hold, read[0]!.hold];
