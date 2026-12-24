@@ -7,7 +7,7 @@
   "commit": "2a5caedfa78c7761bd88e43f5ee1e3dd8bdea1b2",
   "date": "2026-10-29",
   "core": "0.9.4",
-  "verified": {"core":"0.22.0","run":51300087472,"commit":"09d1e5e905ee2c795a00e0ed35d211a7a95f1553","date":"2026-12-23"},
+  "verified": {"core":"0.23.0","run":51578020595,"commit":"3612c1296100883773cbf4fbda0de3dc55f7ccb4","date":"2026-12-24"},
   "baseWays": {"ways":334,"boards":14,"of":14,"families":{"tiny-uniform":3,"small-clustered":120,"dense-groups":158,"hub-chain":10,"many-groups":33,"packed-grid":10}},
   "rows": [
     {"strategy":"venation","guard":"R1","measure":"route.crossings","label":"no verdict","old":"tie","stratified":0,"pooled":0,"p":1,"families":[{"family":"dense-groups","n":3,"mean":0,"sign":0},{"family":"hub-chain","n":1,"mean":0,"sign":0},{"family":"many-groups","n":1,"mean":0,"sign":0},{"family":"packed-grid","n":3,"mean":0,"sign":0},{"family":"small-clustered","n":3,"mean":0,"sign":0},{"family":"tiny-uniform","n":3,"mean":0,"sign":0}],"breadth":{"against":0,"of":6,"ties":6}},

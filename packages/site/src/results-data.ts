@@ -527,12 +527,12 @@ export function rangeText(min: number, max: number): string {
 
 /** The base that makes ways only from a key. */
 const KEY_BASE = "shared";
-/** The strategy that the base `shared` equals on a board with no key, but for its tie breaks. */
+/** The strategy that the base `shared` equals on a board with no key. */
 const KEY_TWIN = "corners";
 
 /**
  * This function marks the families with no key on a table with the base `shared`.
- * With no key, `shared` is `corners` with other tie breaks. So each mark of the row `corners` on such a family is a tie by cause.
+ * With no key, `shared` gives the routes of `corners` since core 0.23.0. Before, it had other tie breaks. So each mark of the row `corners` on such a family is a tie by cause.
  * The label of a cell does not change, because the run read it over all the families.
  */
 export function keylessTies(t: VerdictTable, keyed: readonly string[]): VerdictTable {

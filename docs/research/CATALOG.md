@@ -2936,6 +2936,29 @@ This table has the sums over the 10 boards of `packed-grid` in `screen-v3`. The 
 - Over all the `better` verdicts of `screen-v2`, 59 of 162 have 1 or more families against them. Over all the `better` and `worse` verdicts, 134 of 336 have.
 - Over all the `better` verdicts of `screen-v3`, 96 of 157 have 1 or more families against them. Over all the `better` and `worse` verdicts, 182 of 328 have.
 
+## The snapshots on core 0.23.0
+
+Run 51578020595 read the 15 snapshots on core 0.23.0. The 6 snapshots of the steps `levels` and `plugs` have the same rows, so they have its stamp. The other 9 are new.
+
+One change of core 0.23.0 moves the rows. The search of the corner graph has a tie rule, and `shared` is the base of the steps `router`, `highway` and `whole`. So the difference of each strategy from its base moves, also when its own routes are the same.
+
+6 of the 1,281 labels move. No label changes between `better` and `worse`.
+
+| Set | Strategy | Guard | Core 0.21.0 | Core 0.23.0 |
+|---|---|---|---|---|
+| `screen-v1` | `diffusion` | `B6` | `depends on the mix` | `no verdict` |
+| `screen-v1` | `hough` | `B6` | `no verdict` | `worse` |
+| `screen-v1` | `savings` | `R1` | `depends on the mix` | `no verdict` |
+| `screen-v1` | `savings` | `B3` | `no verdict` | `depends on the mix` |
+| `screen-v3` | `divided` | `B1` | `no verdict` | `better` |
+| `screen-v3` | `corridors+hysteresis` | `R1` | `no verdict` | `worse` |
+
+- On the families with no key, `shared` now has the routes of `corners`. Before, a tie of two path costs gave other routes there, and a family with such a tie read as against a label.
+- Over all the `better` verdicts of `screen-v1`, 30 of 127 have 1 or more families against them. Over all the `better` and `worse` verdicts, 50 of 246 have.
+- Over all the `better` verdicts of `screen-v2`, 53 of 162 have 1 or more families against them. Over all the `better` and `worse` verdicts, 128 of 336 have.
+- Over all the `better` verdicts of `screen-v3`, 76 of 158 have 1 or more families against them. Over all the `better` and `worse` verdicts, 158 of 330 have.
+- With the base `corners`, 101 labels of `screen-v3` move, and before 102. On the families with no key, 0 labels move.
+
 ## Gaps
 
 - The screen does not have `G5` and the 12 ids of waves 4 to 7 yet.

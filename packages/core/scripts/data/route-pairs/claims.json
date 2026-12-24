@@ -5,17 +5,17 @@
  "counts": {
   "better / ink more": 128,
   "better / ink not more": 2,
-  "depends on the mix / ink more": 4,
+  "depends on the mix / ink more": 3,
   "no verdict / ink more": 59,
   "no verdict / ink not more": 19,
-  "worse / ink more": 25,
+  "worse / ink more": 26,
   "worse / ink not more": 78
  },
  "bySet": {
   "screen-v1": {
    "better / ink more": 33,
-   "depends on the mix / ink more": 4,
-   "no verdict / ink more": 32,
+   "depends on the mix / ink more": 3,
+   "no verdict / ink more": 33,
    "no verdict / ink not more": 10,
    "worse / ink not more": 26
   },
@@ -30,9 +30,9 @@
   "screen-v3": {
    "better / ink more": 51,
    "better / ink not more": 1,
-   "no verdict / ink more": 19,
+   "no verdict / ink more": 18,
    "no verdict / ink not more": 5,
-   "worse / ink more": 9,
+   "worse / ink more": 10,
    "worse / ink not more": 20
   }
  },
@@ -192,7 +192,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "keys",
    "label": "worse",
    "ink": "not more"
@@ -202,7 +202,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "shared-ways",
    "label": "better",
    "ink": "more"
@@ -212,7 +212,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors",
    "label": "no verdict",
    "ink": "more"
@@ -222,7 +222,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "meet",
    "label": "worse",
    "ink": "not more"
@@ -232,7 +232,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "weiszfeld",
    "label": "no verdict",
    "ink": "more"
@@ -242,7 +242,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "stubs",
    "label": "better",
    "ink": "more"
@@ -252,7 +252,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "zipper",
    "label": "better",
    "ink": "more"
@@ -262,7 +262,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "level-links",
    "label": "better",
    "ink": "more"
@@ -272,7 +272,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "quickbundles",
    "label": "no verdict",
    "ink": "not more"
@@ -282,7 +282,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "road-classes",
    "label": "better",
    "ink": "more"
@@ -292,7 +292,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "flow-field",
    "label": "worse",
    "ink": "not more"
@@ -302,7 +302,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "wspd",
    "label": "no verdict",
    "ink": "more"
@@ -312,7 +312,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "od-cells",
    "label": "worse",
    "ink": "not more"
@@ -322,7 +322,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "select",
    "label": "no verdict",
    "ink": "more"
@@ -332,7 +332,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "mingle",
    "label": "no verdict",
    "ink": "more"
@@ -342,7 +342,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "spiral",
    "label": "no verdict",
    "ink": "more"
@@ -352,7 +352,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "flow-clusters",
    "label": "no verdict",
    "ink": "more"
@@ -362,7 +362,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "traclus",
    "label": "worse",
    "ink": "not more"
@@ -372,7 +372,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "diffusion",
    "label": "better",
    "ink": "more"
@@ -382,7 +382,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "nested",
    "label": "no verdict",
    "ink": "not more"
@@ -392,7 +392,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "lanes",
    "label": "better",
    "ink": "more"
@@ -402,7 +402,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "growth",
    "label": "better",
    "ink": "more"
@@ -412,7 +412,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "edge-paths",
    "label": "better",
    "ink": "more"
@@ -422,7 +422,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "soft-keys",
    "label": "no verdict",
    "ink": "more"
@@ -432,7 +432,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hough",
    "label": "worse",
    "ink": "not more"
@@ -442,7 +442,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "ridges",
    "label": "no verdict",
    "ink": "more"
@@ -452,7 +452,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hdbscan",
    "label": "no verdict",
    "ink": "more"
@@ -462,7 +462,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hub-arcs",
    "label": "better",
    "ink": "more"
@@ -472,7 +472,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "divided",
    "label": "no verdict",
    "ink": "more"
@@ -482,7 +482,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hierarchy",
    "label": "no verdict",
    "ink": "more"
@@ -492,7 +492,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "fdeb",
    "label": "no verdict",
    "ink": "not more"
@@ -502,7 +502,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "mesh",
    "label": "no verdict",
    "ink": "more"
@@ -512,7 +512,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "kdeeb",
    "label": "better",
    "ink": "more"
@@ -522,7 +522,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "cubu",
    "label": "better",
    "ink": "more"
@@ -532,7 +532,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "mlseb",
    "label": "better",
    "ink": "more"
@@ -542,7 +542,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "sbeb",
    "label": "no verdict",
    "ink": "more"
@@ -552,7 +552,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "areas",
    "label": "no verdict",
    "ink": "more"
@@ -562,7 +562,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "confluent",
    "label": "worse",
    "ink": "not more"
@@ -572,7 +572,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "power",
    "label": "worse",
    "ink": "not more"
@@ -582,7 +582,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "crossbars",
    "label": "no verdict",
    "ink": "more"
@@ -592,7 +592,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "frechet",
    "label": "better",
    "ink": "more"
@@ -602,7 +602,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "spectral",
    "label": "no verdict",
    "ink": "more"
@@ -612,7 +612,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "resistance",
    "label": "no verdict",
    "ink": "more"
@@ -622,7 +622,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "link-communities",
    "label": "worse",
    "ink": "not more"
@@ -632,7 +632,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "territories",
    "label": "better",
    "ink": "more"
@@ -642,7 +642,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "consensus",
    "label": "no verdict",
    "ink": "more"
@@ -652,7 +652,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "p-hub",
    "label": "no verdict",
    "ink": "more"
@@ -662,7 +662,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "scale-space",
    "label": "worse",
    "ink": "not more"
@@ -672,7 +672,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "steiner",
    "label": "no verdict",
    "ink": "more"
@@ -682,7 +682,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "gaps",
    "label": "no verdict",
    "ink": "more"
@@ -692,7 +692,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "streets",
    "label": "no verdict",
    "ink": "more"
@@ -702,7 +702,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "search",
    "label": "no verdict",
    "ink": "more"
@@ -712,7 +712,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "interchanges",
    "label": "better",
    "ink": "more"
@@ -722,7 +722,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "knee",
    "label": "worse",
    "ink": "not more"
@@ -732,7 +732,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "bronchial",
    "label": "worse",
    "ink": "not more"
@@ -742,7 +742,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "balance",
    "label": "no verdict",
    "ink": "more"
@@ -752,7 +752,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "manifolds",
    "label": "depends on the mix",
    "ink": "more"
@@ -762,7 +762,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "slots",
    "label": "better",
    "ink": "more"
@@ -772,7 +772,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "two-way",
    "label": "better",
    "ink": "more"
@@ -782,7 +782,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "global-order",
    "label": "better",
    "ink": "more"
@@ -792,7 +792,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "approval",
    "label": "better",
    "ink": "more"
@@ -802,7 +802,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "cut-streets",
    "label": "no verdict",
    "ink": "not more"
@@ -812,7 +812,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "concave-convex",
    "label": "better",
    "ink": "more"
@@ -822,7 +822,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "currents",
    "label": "depends on the mix",
    "ink": "more"
@@ -832,9 +832,9 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "savings",
-   "label": "depends on the mix",
+   "label": "no verdict",
    "ink": "more"
   },
   {
@@ -842,7 +842,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "current-corridors",
    "label": "better",
    "ink": "more"
@@ -852,7 +852,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "grassfire",
    "label": "worse",
    "ink": "not more"
@@ -862,7 +862,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+breakeven",
    "label": "no verdict",
    "ink": "more"
@@ -872,7 +872,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+stretch",
    "label": "no verdict",
    "ink": "more"
@@ -882,7 +882,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+ambiguity",
    "label": "worse",
    "ink": "not more"
@@ -892,7 +892,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+hysteresis",
    "label": "no verdict",
    "ink": "more"
@@ -902,7 +902,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+ids",
    "label": "no verdict",
    "ink": "more"
@@ -912,7 +912,7 @@
    "set": "screen-v1",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+split-hysteresis",
    "label": "no verdict",
    "ink": "more"
@@ -1022,7 +1022,7 @@
    "set": "screen-v1",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "straight",
    "label": "worse",
    "ink": "not more"
@@ -1032,7 +1032,7 @@
    "set": "screen-v1",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "plugs",
    "label": "worse",
    "ink": "not more"
@@ -1042,7 +1042,7 @@
    "set": "screen-v1",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corners",
    "label": "worse",
    "ink": "not more"
@@ -1052,7 +1052,7 @@
    "set": "screen-v1",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corners-smooth",
    "label": "worse",
    "ink": "not more"
@@ -1062,7 +1062,7 @@
    "set": "screen-v1",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "trunks",
    "label": "worse",
    "ink": "not more"
@@ -1072,7 +1072,7 @@
    "set": "screen-v1",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "shared-all",
    "label": "better",
    "ink": "more"
@@ -1082,7 +1082,7 @@
    "set": "screen-v1",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "sections",
    "label": "depends on the mix",
    "ink": "more"
@@ -1092,7 +1092,7 @@
    "set": "screen-v1",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "sections-tree",
    "label": "no verdict",
    "ink": "more"
@@ -1102,7 +1102,7 @@
    "set": "screen-v1",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "board-portfolio",
    "label": "better",
    "ink": "more"
@@ -1112,7 +1112,7 @@
    "set": "screen-v1",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "layers",
    "label": "better",
    "ink": "more"
@@ -1122,7 +1122,7 @@
    "set": "screen-v1",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "curriculum",
    "label": "better",
    "ink": "more"
@@ -1132,7 +1132,7 @@
    "set": "screen-v1",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "preferences",
    "label": "better",
    "ink": "more"
@@ -1142,7 +1142,7 @@
    "set": "screen-v1",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "fireflies",
    "label": "better",
    "ink": "more"
@@ -1152,7 +1152,7 @@
    "set": "screen-v1",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "tracing",
    "label": "no verdict",
    "ink": "not more"
@@ -1162,7 +1162,7 @@
    "set": "screen-v1",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "crops",
    "label": "better",
    "ink": "more"
@@ -1172,7 +1172,7 @@
    "set": "screen-v1",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "choice",
    "label": "better",
    "ink": "more"
@@ -1182,7 +1182,7 @@
    "set": "screen-v1",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "moats",
    "label": "better",
    "ink": "more"
@@ -1192,7 +1192,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "keys",
    "label": "worse",
    "ink": "not more"
@@ -1202,7 +1202,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "shared-ways",
    "label": "better",
    "ink": "more"
@@ -1212,7 +1212,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors",
    "label": "worse",
    "ink": "more"
@@ -1222,7 +1222,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "meet",
    "label": "worse",
    "ink": "not more"
@@ -1232,7 +1232,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "weiszfeld",
    "label": "better",
    "ink": "more"
@@ -1242,7 +1242,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "stubs",
    "label": "better",
    "ink": "more"
@@ -1252,7 +1252,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "zipper",
    "label": "better",
    "ink": "more"
@@ -1262,7 +1262,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "level-links",
    "label": "better",
    "ink": "more"
@@ -1272,7 +1272,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "quickbundles",
    "label": "worse",
    "ink": "not more"
@@ -1282,7 +1282,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "road-classes",
    "label": "better",
    "ink": "more"
@@ -1292,7 +1292,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "flow-field",
    "label": "worse",
    "ink": "not more"
@@ -1302,7 +1302,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "wspd",
    "label": "worse",
    "ink": "more"
@@ -1312,7 +1312,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "od-cells",
    "label": "worse",
    "ink": "not more"
@@ -1322,7 +1322,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "select",
    "label": "no verdict",
    "ink": "more"
@@ -1332,7 +1332,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "mingle",
    "label": "better",
    "ink": "more"
@@ -1342,7 +1342,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "spiral",
    "label": "worse",
    "ink": "more"
@@ -1352,7 +1352,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "flow-clusters",
    "label": "no verdict",
    "ink": "more"
@@ -1362,7 +1362,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "traclus",
    "label": "worse",
    "ink": "not more"
@@ -1372,7 +1372,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "diffusion",
    "label": "better",
    "ink": "more"
@@ -1382,7 +1382,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "nested",
    "label": "worse",
    "ink": "not more"
@@ -1392,7 +1392,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "lanes",
    "label": "better",
    "ink": "more"
@@ -1402,7 +1402,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "growth",
    "label": "better",
    "ink": "more"
@@ -1412,7 +1412,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "edge-paths",
    "label": "better",
    "ink": "more"
@@ -1422,7 +1422,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "soft-keys",
    "label": "no verdict",
    "ink": "more"
@@ -1432,7 +1432,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hough",
    "label": "worse",
    "ink": "not more"
@@ -1442,7 +1442,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "ridges",
    "label": "worse",
    "ink": "more"
@@ -1452,7 +1452,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hdbscan",
    "label": "better",
    "ink": "more"
@@ -1462,7 +1462,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hub-arcs",
    "label": "better",
    "ink": "more"
@@ -1472,7 +1472,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "divided",
    "label": "worse",
    "ink": "more"
@@ -1482,7 +1482,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hierarchy",
    "label": "worse",
    "ink": "more"
@@ -1492,7 +1492,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "fdeb",
    "label": "worse",
    "ink": "more"
@@ -1502,7 +1502,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "mesh",
    "label": "better",
    "ink": "more"
@@ -1512,7 +1512,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "kdeeb",
    "label": "better",
    "ink": "more"
@@ -1522,7 +1522,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "cubu",
    "label": "better",
    "ink": "more"
@@ -1532,7 +1532,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "mlseb",
    "label": "better",
    "ink": "more"
@@ -1542,7 +1542,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "sbeb",
    "label": "no verdict",
    "ink": "more"
@@ -1552,7 +1552,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "areas",
    "label": "worse",
    "ink": "more"
@@ -1562,7 +1562,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "confluent",
    "label": "worse",
    "ink": "not more"
@@ -1572,7 +1572,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "power",
    "label": "worse",
    "ink": "not more"
@@ -1582,7 +1582,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "crossbars",
    "label": "no verdict",
    "ink": "more"
@@ -1592,7 +1592,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "frechet",
    "label": "better",
    "ink": "more"
@@ -1602,7 +1602,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "spectral",
    "label": "better",
    "ink": "more"
@@ -1612,7 +1612,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "resistance",
    "label": "better",
    "ink": "more"
@@ -1622,7 +1622,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "link-communities",
    "label": "worse",
    "ink": "not more"
@@ -1632,7 +1632,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "territories",
    "label": "better",
    "ink": "more"
@@ -1642,7 +1642,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "consensus",
    "label": "worse",
    "ink": "not more"
@@ -1652,7 +1652,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "p-hub",
    "label": "worse",
    "ink": "more"
@@ -1662,7 +1662,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "scale-space",
    "label": "worse",
    "ink": "not more"
@@ -1672,7 +1672,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "steiner",
    "label": "worse",
    "ink": "more"
@@ -1682,7 +1682,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "gaps",
    "label": "better",
    "ink": "more"
@@ -1692,7 +1692,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "streets",
    "label": "better",
    "ink": "more"
@@ -1702,7 +1702,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "search",
    "label": "worse",
    "ink": "more"
@@ -1712,7 +1712,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "interchanges",
    "label": "better",
    "ink": "more"
@@ -1722,7 +1722,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "knee",
    "label": "worse",
    "ink": "not more"
@@ -1732,7 +1732,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "bronchial",
    "label": "worse",
    "ink": "not more"
@@ -1742,7 +1742,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "balance",
    "label": "no verdict",
    "ink": "not more"
@@ -1752,7 +1752,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "manifolds",
    "label": "better",
    "ink": "more"
@@ -1762,7 +1762,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "slots",
    "label": "better",
    "ink": "more"
@@ -1772,7 +1772,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "two-way",
    "label": "better",
    "ink": "more"
@@ -1782,7 +1782,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "global-order",
    "label": "better",
    "ink": "more"
@@ -1792,7 +1792,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "approval",
    "label": "better",
    "ink": "more"
@@ -1802,7 +1802,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "cut-streets",
    "label": "worse",
    "ink": "not more"
@@ -1812,7 +1812,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "concave-convex",
    "label": "better",
    "ink": "more"
@@ -1822,7 +1822,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "currents",
    "label": "no verdict",
    "ink": "more"
@@ -1832,7 +1832,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "savings",
    "label": "no verdict",
    "ink": "more"
@@ -1842,7 +1842,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "current-corridors",
    "label": "better",
    "ink": "more"
@@ -1852,7 +1852,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "grassfire",
    "label": "worse",
    "ink": "not more"
@@ -1862,7 +1862,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+breakeven",
    "label": "worse",
    "ink": "more"
@@ -1872,7 +1872,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+stretch",
    "label": "worse",
    "ink": "more"
@@ -1882,7 +1882,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+ambiguity",
    "label": "worse",
    "ink": "not more"
@@ -1892,7 +1892,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+hysteresis",
    "label": "worse",
    "ink": "more"
@@ -1902,7 +1902,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+ids",
    "label": "worse",
    "ink": "more"
@@ -1912,7 +1912,7 @@
    "set": "screen-v2",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+split-hysteresis",
    "label": "worse",
    "ink": "more"
@@ -2022,7 +2022,7 @@
    "set": "screen-v2",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "straight",
    "label": "worse",
    "ink": "not more"
@@ -2032,7 +2032,7 @@
    "set": "screen-v2",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "plugs",
    "label": "worse",
    "ink": "not more"
@@ -2042,7 +2042,7 @@
    "set": "screen-v2",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corners",
    "label": "worse",
    "ink": "not more"
@@ -2052,7 +2052,7 @@
    "set": "screen-v2",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corners-smooth",
    "label": "worse",
    "ink": "not more"
@@ -2062,7 +2062,7 @@
    "set": "screen-v2",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "trunks",
    "label": "worse",
    "ink": "not more"
@@ -2072,7 +2072,7 @@
    "set": "screen-v2",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "shared-all",
    "label": "better",
    "ink": "more"
@@ -2082,7 +2082,7 @@
    "set": "screen-v2",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "sections",
    "label": "no verdict",
    "ink": "more"
@@ -2092,7 +2092,7 @@
    "set": "screen-v2",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "sections-tree",
    "label": "better",
    "ink": "more"
@@ -2102,7 +2102,7 @@
    "set": "screen-v2",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "board-portfolio",
    "label": "better",
    "ink": "more"
@@ -2112,7 +2112,7 @@
    "set": "screen-v2",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "layers",
    "label": "better",
    "ink": "more"
@@ -2122,7 +2122,7 @@
    "set": "screen-v2",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "curriculum",
    "label": "better",
    "ink": "more"
@@ -2132,7 +2132,7 @@
    "set": "screen-v2",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "preferences",
    "label": "better",
    "ink": "more"
@@ -2142,7 +2142,7 @@
    "set": "screen-v2",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "fireflies",
    "label": "better",
    "ink": "more"
@@ -2152,7 +2152,7 @@
    "set": "screen-v2",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "tracing",
    "label": "better",
    "ink": "more"
@@ -2162,7 +2162,7 @@
    "set": "screen-v2",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "crops",
    "label": "better",
    "ink": "more"
@@ -2172,7 +2172,7 @@
    "set": "screen-v2",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "choice",
    "label": "better",
    "ink": "more"
@@ -2182,7 +2182,7 @@
    "set": "screen-v2",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "moats",
    "label": "better",
    "ink": "more"
@@ -2192,7 +2192,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "keys",
    "label": "worse",
    "ink": "not more"
@@ -2202,7 +2202,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "shared-ways",
    "label": "better",
    "ink": "more"
@@ -2212,7 +2212,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors",
    "label": "no verdict",
    "ink": "more"
@@ -2222,7 +2222,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "meet",
    "label": "worse",
    "ink": "not more"
@@ -2232,7 +2232,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "weiszfeld",
    "label": "better",
    "ink": "more"
@@ -2242,7 +2242,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "stubs",
    "label": "better",
    "ink": "more"
@@ -2252,7 +2252,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "zipper",
    "label": "better",
    "ink": "more"
@@ -2262,7 +2262,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "level-links",
    "label": "better",
    "ink": "more"
@@ -2272,7 +2272,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "quickbundles",
    "label": "no verdict",
    "ink": "more"
@@ -2282,7 +2282,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "road-classes",
    "label": "better",
    "ink": "more"
@@ -2292,7 +2292,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "flow-field",
    "label": "worse",
    "ink": "not more"
@@ -2302,7 +2302,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "wspd",
    "label": "no verdict",
    "ink": "more"
@@ -2312,7 +2312,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "od-cells",
    "label": "worse",
    "ink": "more"
@@ -2322,7 +2322,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "select",
    "label": "better",
    "ink": "more"
@@ -2332,7 +2332,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "mingle",
    "label": "better",
    "ink": "more"
@@ -2342,7 +2342,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "spiral",
    "label": "no verdict",
    "ink": "more"
@@ -2352,7 +2352,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "flow-clusters",
    "label": "better",
    "ink": "more"
@@ -2362,7 +2362,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "traclus",
    "label": "worse",
    "ink": "more"
@@ -2372,7 +2372,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "diffusion",
    "label": "better",
    "ink": "more"
@@ -2382,7 +2382,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "nested",
    "label": "no verdict",
    "ink": "more"
@@ -2392,7 +2392,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "lanes",
    "label": "better",
    "ink": "more"
@@ -2402,7 +2402,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "growth",
    "label": "better",
    "ink": "more"
@@ -2412,7 +2412,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "edge-paths",
    "label": "better",
    "ink": "more"
@@ -2422,7 +2422,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "soft-keys",
    "label": "better",
    "ink": "more"
@@ -2432,7 +2432,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hough",
    "label": "worse",
    "ink": "more"
@@ -2442,7 +2442,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "ridges",
    "label": "no verdict",
    "ink": "more"
@@ -2452,7 +2452,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hdbscan",
    "label": "better",
    "ink": "more"
@@ -2462,7 +2462,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hub-arcs",
    "label": "better",
    "ink": "more"
@@ -2472,7 +2472,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "divided",
    "label": "worse",
    "ink": "more"
@@ -2482,7 +2482,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "hierarchy",
    "label": "worse",
    "ink": "more"
@@ -2492,7 +2492,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "fdeb",
    "label": "no verdict",
    "ink": "more"
@@ -2502,7 +2502,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "mesh",
    "label": "better",
    "ink": "more"
@@ -2512,7 +2512,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "kdeeb",
    "label": "better",
    "ink": "more"
@@ -2522,7 +2522,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "cubu",
    "label": "better",
    "ink": "more"
@@ -2532,7 +2532,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "mlseb",
    "label": "better",
    "ink": "more"
@@ -2542,7 +2542,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "sbeb",
    "label": "no verdict",
    "ink": "more"
@@ -2552,7 +2552,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "areas",
    "label": "no verdict",
    "ink": "more"
@@ -2562,7 +2562,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "confluent",
    "label": "worse",
    "ink": "more"
@@ -2572,7 +2572,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "power",
    "label": "worse",
    "ink": "not more"
@@ -2582,7 +2582,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "crossbars",
    "label": "no verdict",
    "ink": "more"
@@ -2592,7 +2592,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "frechet",
    "label": "better",
    "ink": "more"
@@ -2602,7 +2602,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "spectral",
    "label": "better",
    "ink": "more"
@@ -2612,7 +2612,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "resistance",
    "label": "better",
    "ink": "more"
@@ -2622,7 +2622,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "link-communities",
    "label": "worse",
    "ink": "not more"
@@ -2632,7 +2632,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "territories",
    "label": "better",
    "ink": "more"
@@ -2642,7 +2642,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "consensus",
    "label": "no verdict",
    "ink": "more"
@@ -2652,7 +2652,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "p-hub",
    "label": "better",
    "ink": "more"
@@ -2662,7 +2662,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "scale-space",
    "label": "worse",
    "ink": "not more"
@@ -2672,7 +2672,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "steiner",
    "label": "no verdict",
    "ink": "more"
@@ -2682,7 +2682,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "gaps",
    "label": "better",
    "ink": "more"
@@ -2692,7 +2692,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "streets",
    "label": "better",
    "ink": "more"
@@ -2702,7 +2702,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "search",
    "label": "no verdict",
    "ink": "more"
@@ -2712,7 +2712,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "interchanges",
    "label": "better",
    "ink": "more"
@@ -2722,7 +2722,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "knee",
    "label": "no verdict",
    "ink": "more"
@@ -2732,7 +2732,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "bronchial",
    "label": "worse",
    "ink": "more"
@@ -2742,7 +2742,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "balance",
    "label": "no verdict",
    "ink": "not more"
@@ -2752,7 +2752,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "manifolds",
    "label": "better",
    "ink": "more"
@@ -2762,7 +2762,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "slots",
    "label": "better",
    "ink": "more"
@@ -2772,7 +2772,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "two-way",
    "label": "better",
    "ink": "more"
@@ -2782,7 +2782,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "global-order",
    "label": "better",
    "ink": "more"
@@ -2792,7 +2792,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "approval",
    "label": "better",
    "ink": "more"
@@ -2802,7 +2802,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "cut-streets",
    "label": "worse",
    "ink": "more"
@@ -2812,7 +2812,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "concave-convex",
    "label": "better",
    "ink": "more"
@@ -2822,7 +2822,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "currents",
    "label": "better",
    "ink": "more"
@@ -2832,7 +2832,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "savings",
    "label": "better",
    "ink": "more"
@@ -2842,7 +2842,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "current-corridors",
    "label": "better",
    "ink": "more"
@@ -2852,7 +2852,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "grassfire",
    "label": "worse",
    "ink": "not more"
@@ -2862,7 +2862,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+breakeven",
    "label": "no verdict",
    "ink": "more"
@@ -2872,7 +2872,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+stretch",
    "label": "no verdict",
    "ink": "more"
@@ -2882,7 +2882,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+ambiguity",
    "label": "worse",
    "ink": "more"
@@ -2892,9 +2892,9 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+hysteresis",
-   "label": "no verdict",
+   "label": "worse",
    "ink": "more"
   },
   {
@@ -2902,7 +2902,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+ids",
    "label": "no verdict",
    "ink": "more"
@@ -2912,7 +2912,7 @@
    "set": "screen-v3",
    "step": "highway",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corridors+split-hysteresis",
    "label": "no verdict",
    "ink": "more"
@@ -3022,7 +3022,7 @@
    "set": "screen-v3",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "straight",
    "label": "worse",
    "ink": "not more"
@@ -3032,7 +3032,7 @@
    "set": "screen-v3",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "plugs",
    "label": "worse",
    "ink": "not more"
@@ -3042,7 +3042,7 @@
    "set": "screen-v3",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corners",
    "label": "worse",
    "ink": "not more"
@@ -3052,7 +3052,7 @@
    "set": "screen-v3",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "corners-smooth",
    "label": "worse",
    "ink": "not more"
@@ -3062,7 +3062,7 @@
    "set": "screen-v3",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "trunks",
    "label": "worse",
    "ink": "not more"
@@ -3072,7 +3072,7 @@
    "set": "screen-v3",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "shared-all",
    "label": "better",
    "ink": "more"
@@ -3082,7 +3082,7 @@
    "set": "screen-v3",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "sections",
    "label": "better",
    "ink": "more"
@@ -3092,7 +3092,7 @@
    "set": "screen-v3",
    "step": "router",
    "base": "shared",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "sections-tree",
    "label": "better",
    "ink": "more"
@@ -3102,7 +3102,7 @@
    "set": "screen-v3",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "board-portfolio",
    "label": "better",
    "ink": "more"
@@ -3112,7 +3112,7 @@
    "set": "screen-v3",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "layers",
    "label": "better",
    "ink": "more"
@@ -3122,7 +3122,7 @@
    "set": "screen-v3",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "curriculum",
    "label": "better",
    "ink": "more"
@@ -3132,7 +3132,7 @@
    "set": "screen-v3",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "preferences",
    "label": "better",
    "ink": "more"
@@ -3142,7 +3142,7 @@
    "set": "screen-v3",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "fireflies",
    "label": "better",
    "ink": "more"
@@ -3152,7 +3152,7 @@
    "set": "screen-v3",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "tracing",
    "label": "better",
    "ink": "more"
@@ -3162,7 +3162,7 @@
    "set": "screen-v3",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "crops",
    "label": "better",
    "ink": "more"
@@ -3172,7 +3172,7 @@
    "set": "screen-v3",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "choice",
    "label": "better",
    "ink": "more"
@@ -3182,7 +3182,7 @@
    "set": "screen-v3",
    "step": "whole",
    "base": "pipeline",
-   "core": "0.21.0",
+   "core": "0.23.0",
    "strategy": "moats",
    "label": "better",
    "ink": "more"

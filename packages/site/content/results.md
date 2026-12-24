@@ -18,10 +18,10 @@ Select a cell to see its families. The snapshots are in [`docs/research/verdicts
 
 The rows of this page are the built-in strategies of each step at the commit of the records, without the default. So the 15 screens give 1,281 rows. The [full rows](https://github.com/metrograph-labs/highways/tree/main/docs/research/verdicts/all) also have the opt-in strategies of each screen.
 
-With no key, `shared` is `corners` with other tie breaks. Any difference on those boards is a tie and not a win. The base `shared` makes ways only from the key `data.collection` of an edge. 12 of the 15 families of `screen-v3` have no key, so the base has 0 ways there.
+With no key, `shared` gives the routes of `corners` since core 0.23.0 (ROUTE-TIE). So the row `corners` has the difference 0 on those boards. The base `shared` makes ways only from the key `data.collection` of an edge. 12 of the 15 families of `screen-v3` have no key, so the base has 0 ways there.
 
-- The row `corners` marks each family with no key as a tie by cause, until the item ROUTE-TIE closes. Its labels stay as the run gave them, and they read all the families.
-- With `corners` as the base, 102 of 327 labels of `screen-v3` move, and 33 of them change between `better` and `worse`. On the 12 families with no key alone, 0 labels move. The [list of the 102 labels](https://github.com/metrograph-labs/highways/blob/main/docs/research/key-split/moved.json) tells each one.
+- The row `corners` has a tie on each of the 12 families with no key. Its labels stay as the run gave them, and they read all the families. In a snapshot of an older core, such a family is a tie by cause.
+- With `corners` as the base, 101 of 327 labels of `screen-v3` move, and 34 of them change between `better` and `worse`. On the 12 families with no key alone, 0 labels move. The [list of the 101 labels](https://github.com/metrograph-labs/highways/blob/main/docs/research/key-split/moved.json) tells each one.
 
 ## Where no single default wins
 
