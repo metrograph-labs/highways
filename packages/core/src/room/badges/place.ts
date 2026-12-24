@@ -2,7 +2,7 @@
  * The places of the count badges (EDA-042). A host shows the count of a shared segment as a small square badge.
  * A badge slides along its line, as the label of a line on a map does. It stops where it covers no box, no crossing and no other badge.
  */
-import { crossingPoint, polylineLength, type Box, type Point } from "../../geom.ts";
+import { crossingPoint, inflate, polylineLength, type Box, type Point } from "../../geom.ts";
 import { Grid } from "../../grid.ts";
 
 /** A line that can have a badge. A segment of `segmentsOf` is such a line. */
@@ -153,7 +153,7 @@ export function placeBadges(lines: readonly BadgeLine[], boxes: readonly Box[], 
   const blocks = new Grid<Box>(Math.max(1, 4 * badgeSize));
   // The center of a badge stays out of each box made larger by half of the badge.
   const block = (b: Box): void => {
-    const wide = { x: b.x - half, y: b.y - half, w: b.w + 2 * half, h: b.h + 2 * half };
+    const wide = inflate(b, half);
     blocks.add(wide, wide);
   };
   boxes.forEach(block);

@@ -81,6 +81,7 @@ BRONCHIAL_SPLITS: build/index.d.ts#BRONCHIAL_SPLITS
 BSPLINE_DEFAULTS: build/index.d.ts#BSPLINE_DEFAULTS
 BUILT_IN_STRATEGIES: build/index.d.ts#BUILT_IN_STRATEGIES
 BUNDLE_COUNTER: build/index.d.ts#BUNDLE_COUNTER
+BUTTERFLY: build/index.d.ts#BUTTERFLY
 type Badge: build/index.d.ts#Badge
 BadgeFaults: build/index.d.ts#BadgeFaults
 type BadgeLine: build/index.d.ts#BadgeLine
@@ -372,6 +373,7 @@ GAP_CAPS: build/index.d.ts#GAP_CAPS
 GAP_DEFAULTS: build/index.d.ts#GAP_DEFAULTS
 GAP_RULES: build/index.d.ts#GAP_RULES
 GAP_VIEWS: build/index.d.ts#GAP_VIEWS
+GATE_DEFAULTS: build/index.d.ts#GATE_DEFAULTS
 GEOMETRIC: build/index.d.ts#GEOMETRIC
 GLIDE_DEFAULTS: build/index.d.ts#GLIDE_DEFAULTS
 GLOBAL_KEYS: build/index.d.ts#GLOBAL_KEYS
@@ -395,6 +397,8 @@ GapRule: build/index.d.ts#GapRule
 GapSummary: build/index.d.ts#GapSummary
 GapView: build/index.d.ts#GapView
 type Gate: build/index.d.ts#Gate
+type GateOptions: build/index.d.ts#GateOptions
+type GateSettings: build/index.d.ts#GateSettings
 type GenerateContext: @mark1russell7/layout-contract#GenerateContext (external)
 type GlideLength: build/index.d.ts#GlideLength
 type GlideOptions: build/index.d.ts#GlideOptions
@@ -590,6 +594,7 @@ type LinkCommunityOptions: build/index.d.ts#LinkCommunityOptions
 type LinkEdge: build/index.d.ts#LinkEdge
 LinkFaultOptions: build/index.d.ts#LinkFaultOptions
 LinkFaults: build/index.d.ts#LinkFaults
+type LinkSides: build/index.d.ts#LinkSides
 type Linkage: build/index.d.ts#Linkage
 type LongStubOptions: build/index.d.ts#LongStubOptions
 MANIFOLD_DEFAULTS: build/index.d.ts#MANIFOLD_DEFAULTS
@@ -701,6 +706,7 @@ PICK: build/index.d.ts#PICK
 PICK_DEFAULTS: build/index.d.ts#PICK_DEFAULTS
 PICK_SCHEMA: build/index.d.ts#PICK_SCHEMA
 PICK_TYPES: build/index.d.ts#PICK_TYPES
+PINWHEEL: build/index.d.ts#PINWHEEL
 PIPELINE: build/index.d.ts#PIPELINE
 PLAN_CHANGERS: build/index.d.ts#PLAN_CHANGERS
 PORTFOLIO_B1: build/index.d.ts#PORTFOLIO_B1
@@ -956,6 +962,7 @@ STUB_DEFAULTS: build/index.d.ts#STUB_DEFAULTS
 SUITE_COLUMNS: build/index.d.ts#SUITE_COLUMNS
 SUPERELLIPSE_DEFAULTS: build/index.d.ts#SUPERELLIPSE_DEFAULTS
 SWARM_SEARCHES: build/index.d.ts#SWARM_SEARCHES
+SWIMLANES: build/index.d.ts#SWIMLANES
 SWITCHBOX: build/index.d.ts#SWITCHBOX
 type SafeRemoval: build/index.d.ts#SafeRemoval
 type Sample: build/index.d.ts#Sample
@@ -1016,6 +1023,7 @@ type SharedStretchOptions: build/index.d.ts#SharedStretchOptions
 type SharedWaysOptions: build/index.d.ts#SharedWaysOptions
 type Sheet: build/index.d.ts#Sheet
 Side: build/index.d.ts#Side
+type SideFlips: build/index.d.ts#SideFlips
 type SimplifyMethod: build/index.d.ts#SimplifyMethod
 type SimplifyOptions: build/index.d.ts#SimplifyOptions
 type SkeletonGroups: build/index.d.ts#SkeletonGroups
@@ -1525,6 +1533,7 @@ gapPlan: build/index.d.ts#gapPlan
 gapPrice: build/index.d.ts#gapPrice
 gapValues: build/index.d.ts#gapValues
 gapWidth: build/index.d.ts#gapWidth
+gateLevels: build/index.d.ts#gateLevels
 gateStrategy: build/index.d.ts#gateStrategy
 getStrategy: build/index.d.ts#getStrategy
 glideCurve: build/index.d.ts#glideCurve
@@ -1978,7 +1987,9 @@ sharedWaysAll: build/index.d.ts#sharedWaysAll
 sharedWaysPlan: build/index.d.ts#sharedWaysPlan
 shuffleEdges: build/index.d.ts#shuffleEdges
 sideAngle: build/index.d.ts#sideAngle
+sideFlips: build/index.d.ts#sideFlips
 sideToward: build/index.d.ts#sideToward
+sidesOfLinks: build/index.d.ts#sidesOfLinks
 sift: build/index.d.ts#sift
 signTestPower: @mark1russell7/rigor-statistics#signTestPower (external)
 silhouette: build/index.d.ts#silhouette
@@ -2457,6 +2468,9 @@ export declare const BUILT_IN_STRATEGIES: readonly AnyStrategy[];
 
 ### build/index.d.ts#BUNDLE_COUNTER
 export declare const BUNDLE_COUNTER = 2;
+
+### build/index.d.ts#BUTTERFLY
+export declare const BUTTERFLY: HighwaysFamily;
 
 ### build/index.d.ts#Badge
 interface Badge {
@@ -3807,7 +3821,7 @@ export declare const FILL_WEIGHTS: readonly FillWeight[];
 export declare const FINGERPRINT_HASH: HashOptions$1;
 
 ### build/index.d.ts#FINGERPRINT_SOURCE
-export declare const FINGERPRINT_SOURCE = "31 corpus families at their defaults, seed 1: 31 probes";
+export declare const FINGERPRINT_SOURCE = "34 corpus families at their defaults, seed 1: 34 probes";
 
 ### build/index.d.ts#FIREFLY_DEFAULTS
 export declare const FIREFLY_DEFAULTS: Readonly<FireflyOptions>;
@@ -4068,6 +4082,9 @@ export declare const GAP_RULES: readonly GapRule[];
 ### build/index.d.ts#GAP_VIEWS
 export declare const GAP_VIEWS: readonly GapView[];
 
+### build/index.d.ts#GATE_DEFAULTS
+export declare const GATE_DEFAULTS: Readonly<GateSettings>;
+
 ### build/index.d.ts#GEOMETRIC
 export declare const GEOMETRIC: HighwaysFamily;
 
@@ -4185,6 +4202,16 @@ interface Gate<G extends object> {
   readonly defaults: G;
   readonly schema: OptionSchema<G>;
   apply(input: HighwayInput, plan: HighwayPlan, options: Readonly<G>, way: WayOptions): HighwayPlan;
+}
+
+### build/index.d.ts#GateOptions
+interface GateOptions extends GateSettings {
+  readonly previous?: readonly Level[];
+}
+
+### build/index.d.ts#GateSettings
+interface GateSettings {
+  readonly margin: number;
 }
 
 ### build/index.d.ts#GlideLength
@@ -5389,6 +5416,9 @@ interface LinkReading {
   readonly closure?: Closure;
 }
 
+### build/index.d.ts#LinkSides
+type LinkSides = readonly [from: Side, to: Side];
+
 ### build/index.d.ts#Linkage
 type Linkage = "average" | "complete" | "single";
 
@@ -5929,6 +5959,9 @@ export declare const PICK_SCHEMA: OptionSchema<PickOptions>;
 
 ### build/index.d.ts#PICK_TYPES
 export declare const PICK_TYPES: readonly ["arc", "smooth", "clothoid", "spline"];
+
+### build/index.d.ts#PINWHEEL
+export declare const PINWHEEL: HighwaysFamily;
 
 ### build/index.d.ts#PIPELINE
 export declare const PIPELINE: HighwaysFamily;
@@ -7106,6 +7139,9 @@ export declare const SUPERELLIPSE_DEFAULTS: Readonly<SuperellipseStrategyOptions
 ### build/index.d.ts#SWARM_SEARCHES
 export declare const SWARM_SEARCHES: readonly SwarmSearch[];
 
+### build/index.d.ts#SWIMLANES
+export declare const SWIMLANES: HighwaysFamily;
+
 ### build/index.d.ts#SWITCHBOX
 export declare const SWITCHBOX: HighwaysFamily;
 
@@ -7541,6 +7577,12 @@ interface Sheet {
 
 ### build/index.d.ts#Side
 export type Side = "north" | "east" | "south" | "west";
+
+### build/index.d.ts#SideFlips
+interface SideFlips {
+  readonly links: number;
+  readonly flips: number;
+}
 
 ### build/index.d.ts#SimplifyMethod
 type SimplifyMethod = "dp" | "vw";
@@ -9043,6 +9085,7 @@ export declare const catalogOperators: {
   readonly gusset: Strategy<"room", GussetOptions>;
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
+  readonly gate: Strategy<"levels", GateOptions>;
   readonly spots: Strategy<"group", SpotOptions>;
   readonly incumbent: Strategy<"group", IncumbentOptions>;
   readonly glide: Strategy<"curve", GlideOptions>;
@@ -9731,6 +9774,9 @@ export declare function gapValues(input: {
 
 ### build/index.d.ts#gapWidth
 export declare function gapWidth(graph: Graph, highway: Highway, frames?: ReadonlySet<string>): number;
+
+### build/index.d.ts#gateLevels
+export declare function gateLevels(input: LevelInput, options?: Partial<GateOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
 
 ### build/index.d.ts#gateStrategy
 export declare function gateStrategy<O extends object, G extends object>(strategy: Strategy<"highway", O>, gate: Gate<G>): Strategy<"highway", O & G>;
@@ -11279,8 +11325,14 @@ export declare function shuffleEdges(graph: Graph, seed: number): Graph;
 ### build/index.d.ts#sideAngle
 export declare function sideAngle(box: Box, at: Point, next: Point): number | undefined;
 
+### build/index.d.ts#sideFlips
+export declare function sideFlips(before: readonly Level[], after: readonly Level[]): SideFlips;
+
 ### build/index.d.ts#sideToward
 export declare function sideToward(box: Box, toward: Point): Side;
+
+### build/index.d.ts#sidesOfLinks
+export declare function sidesOfLinks(level: Pick<Level, "items" | "links">): Map<string, LinkSides>;
 
 ### build/index.d.ts#sift
 export declare function sift(w: PairWeights, order: readonly string[], passes: number): string[];

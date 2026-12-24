@@ -23,7 +23,7 @@ const HOMES: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
   "@mark1russell7/rigor-statistics": statistics,
   "@mark1russell7/strategy-space": space,
 };
-const textOf = (file: string): string => readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8");
+const sourceOfFile = (file: string): string => readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8");
 
 /** This function gives the result of a call, or the text `throws`. */
 const resultOf = (call: () => unknown): unknown => {
@@ -77,7 +77,7 @@ describe("the functions that the atlas labels as copies of a home (HOME-COPIES-2
   it("has 24 labels, each one with its function in the file that the row names", () => {
     expect(HOME_COPIES).toHaveLength(24);
     expect(new Set(HOME_COPIES.map((c) => c.name)).size).toBe(24);
-    const missing = HOME_COPIES.filter((c) => !new RegExp(`(function|const) ${c.name}\\b|export \\{[^}]*\\b${c.name}\\b[^}]*\\}`).test(textOf(c.file)));
+    const missing = HOME_COPIES.filter((c) => !new RegExp(`(function|const) ${c.name}\\b|export \\{[^}]*\\b${c.name}\\b[^}]*\\}`).test(sourceOfFile(c.file)));
     expect(missing.map((c) => c.name)).toEqual([]);
   });
 
@@ -88,7 +88,7 @@ describe("the functions that the atlas labels as copies of a home (HOME-COPIES-2
 
   it("imports the home in each file with the state home", () => {
     for (const c of withState("home")) {
-      const imports = textOf(c.file).match(/^(import|export) [^;]*from "@mark1russell7\/[^"]+";/gm) ?? [];
+      const imports = sourceOfFile(c.file).match(/^(import|export) [^;]*from "@mark1russell7\/[^"]+";/gm) ?? [];
       for (const name of c.uses) expect([c.name, name, imports.some((line) => new RegExp(`\\b${name}\\b`).test(line))]).toEqual([c.name, name, true]);
     }
     expect(withState("home").map((c) => c.name).filter((name) => name !== "spearman").sort()).toEqual(Object.keys(SAME).sort());
@@ -110,7 +110,7 @@ describe("the functions that the atlas labels as copies of a home (HOME-COPIES-2
   });
 
   it("has no second copy of the two functions that moved with this table", () => {
-    expect(textOf("packages/site/src/outlines.ts")).not.toMatch(/function inflate\b/);
-    expect(textOf("packages/core/src/highways/areas/index.ts")).not.toMatch(/function quantileOf\b/);
+    expect(sourceOfFile("packages/site/src/outlines.ts")).not.toMatch(/function inflate\b/);
+    expect(sourceOfFile("packages/core/src/highways/areas/index.ts")).not.toMatch(/function quantileOf\b/);
   });
 });
