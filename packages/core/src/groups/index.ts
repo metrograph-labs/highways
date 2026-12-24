@@ -12,4 +12,5 @@ export { depositPeaks, growDeposit, TERMITE_DEFAULTS, termiteGroups, termitePeak
 export { VOTE_DEFAULTS, voteGroups, type VoteOptions } from "./vote/index.ts";
 export { CORRIDOR_GROUP_DEFAULTS, corridorGroups, type CorridorGroupOptions } from "./corridors/index.ts";
 export { CRACK_DEFAULTS, crackGroups, type CrackOptions } from "./cracks/index.ts";
+export { bestResponses, groupPotential, INCUMBENT_DEFAULTS, incumbentGroups, type GroupGame, type IncumbentGroups, type IncumbentOptions, type IncumbentSettings, type IncumbentWeights } from "./incumbent/index.ts";
 export { SPOT_DEFAULTS, spotGroups, type SpotOptions } from "./spots/index.ts";

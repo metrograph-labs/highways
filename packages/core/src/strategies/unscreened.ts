@@ -12,6 +12,7 @@ import { foamGroups, FOAM_DEFAULTS, FOAM_SCHEMA, type FoamOptions } from "../gro
 import { LINE_GROUP_DEFAULTS, LINE_GROUP_SCHEMA, lineGroups, type LineGroupOptions } from "../groups/lines/index.ts";
 import { SORTING_DEFAULTS, SORTING_SCHEMA, sortingGroups, type SortingOptions } from "../groups/sorting/index.ts";
 import { VOTE_DEFAULTS, VOTE_SCHEMA, voteGroups, type VoteOptions } from "../groups/vote/index.ts";
+import { INCUMBENT_DEFAULTS, INCUMBENT_SCHEMA, incumbentGroups, type IncumbentOptions } from "../groups/incumbent/index.ts";
 import { SPOT_DEFAULTS, SPOT_SCHEMA, spotGroups, type SpotOptions } from "../groups/spots/index.ts";
 import { BRANCHED_DEFAULTS, BRANCHED_SCHEMA, branchedPlan, type BranchedOptions } from "../highways/branched/index.ts";
 import { COLONY_DEFAULTS, COLONY_SCHEMA, colonyPlan, type ColonyOptions } from "../highways/colonies/index.ts";
@@ -84,6 +85,7 @@ export const catalogOperators: {
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
   readonly spots: Strategy<"group", SpotOptions>;
+  readonly incumbent: Strategy<"group", IncumbentOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -372,6 +374,15 @@ export const catalogOperators: {
     schema: SPOT_SCHEMA,
     maxNodes: 2000,
     run: (graph, o) => spotGroups(graph, o),
+  }),
+  incumbent: defineStrategy<"group", IncumbentOptions>({
+    step: "group",
+    name: "incumbent",
+    describe: "Each node picks the neighbour group with the best payoff (WILD-010): its edges into the group, minus a cost for a large group. The group of the node before an edit pays a bonus, so a small edit changes few groups.",
+    defaults: { ...INCUMBENT_DEFAULTS },
+    schema: INCUMBENT_SCHEMA,
+    maxNodes: 2000,
+    run: (graph, o) => incumbentGroups(graph, o),
   }),
 });
 

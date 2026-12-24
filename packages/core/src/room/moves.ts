@@ -53,7 +53,7 @@ export const highOf = (b: Box, a: Axis): number => (a === "x" ? b.x + b.w : b.y 
 
 /**
  * This function gives the pairs of boxes that face each other along an axis, in the order of the start of the box after the channel.
- * A pair stays out only when nearer boxes hide it at each place, and one of them is between the two boxes. The rules of the other pairs then hold it apart.
+ * A pair stays out only when nearer boxes hide it at each place. One of these boxes must be between the two boxes. The rules of the other pairs then hold it apart.
  */
 export function facingPairs(boxes: readonly Box[], axis: Axis, snap: number): { a: number; b: number; from: number; to: number }[] {
   const across = other(axis);
