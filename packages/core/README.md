@@ -683,7 +683,7 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 
 ### Operators by key
 
-These 31 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+These 42 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
 They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has the first numbers of them.
 
 - `router/stress` pulls the bends of `shared` straight, up to a distance from each box. Its routes turn less and cross as often.
@@ -725,6 +725,7 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `room/badges` opens the gap of a short shared line that has no place for its count badge. `placeBadges` gives the places of the badges.
 - `group/cracks` splits each section along a crack through the gaps between the boxes. The crack can bend around a group.
 - `levels/anchor` pulls each link of a level toward the link of the level before it.
+- `levels/gate` keeps the sides of a link from the level before it, or from the drawing before an edit. Give it the old levels in the option `previous`.
 - `group/spots` puts the hubs on the spots of a reaction-diffusion pattern. The spots keep an even spacing.
 - `group/incumbent` keeps the groups of the drawing before an edit. Give it the old board and its tree in the option `previous`.
 

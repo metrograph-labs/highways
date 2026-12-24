@@ -53,6 +53,10 @@
 //   No route changes, so the crossings of the routes (R1) stay. The lanes of a bundle do not cross, and no lane goes through a box.
 //   More arcs come near to the smallest radius, because the inner lane of a river has a smaller radius than its middle.
 //
+// The rule of the level operator gate, from its record. The first local read came before this text, so the text holds the read. The screen starts it with no old drawing.
+// - gate: the level links through a box (Z3) do not rise against depths, and the link agreement (Z9) changes by 1% or less.
+//   With the old levels, the record asks for 50% fewer links with a new side after one move of a box. The local read gave 30%.
+//
 // The step `router` (`--strategy shared,springs`), and the steps `group` (`--strategy quadtree,kd,cut`), `levels` (`--strategy depths`) and `whole` (`--strategy pipeline`) start the same way.
 // The screen has no step `room`, so each room strategy runs in the whole strategy `pipeline`. The arms share one growth of each axis: the area 1.25.
 import { STRATEGIES } from "../../src/strategies/builtins.ts";

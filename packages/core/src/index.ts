@@ -59,6 +59,7 @@ export { FRONTIER_DEFAULTS, frontierLevels, type FrontierOptions } from "./level
 export { LADDER_DEFAULTS, ladderLevels, pickRungs, type LadderOptions, type Rung } from "./levels/ladder/index.ts";
 export { SIMPLIFY_DEFAULTS, SIMPLIFY_METHODS, simplifyLevels, simplifyLine, type SafeRemoval, type SimplifyMethod, type SimplifyOptions } from "./levels/simplify/index.ts";
 export { ANCHOR_DEFAULTS, anchorLevels, type AnchorOptions } from "./levels/anchor/index.ts";
+export { GATE_DEFAULTS, gateLevels, sideFlips, sidesOfLinks, type GateOptions, type GateSettings, type LinkSides, type SideFlips } from "./levels/gate/index.ts";
 export { MEDOID_DEFAULTS, medoidLevels, medoidOf, type MedoidOptions } from "./levels/medoid/index.ts";
 export * from "./whole/portfolio/index.ts";
 export * from "./whole/curriculum/index.ts";

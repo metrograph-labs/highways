@@ -22,6 +22,7 @@ import { COLONY_DEFAULTS, COLONY_SCHEMA, colonyPlan, type ColonyOptions } from "
 import { DRAINAGE_DEFAULTS, DRAINAGE_SCHEMA, drainagePlan, type DrainageOptions } from "../highways/drainage/index.ts";
 import { VASCULAR_DEFAULTS, VASCULAR_SCHEMA, vascularPlan, type VascularOptions } from "../highways/vascular/index.ts";
 import { ANCHOR_DEFAULTS, ANCHOR_SCHEMA, anchorLevels, type AnchorOptions } from "../levels/anchor/index.ts";
+import { GATE_DEFAULTS, GATE_SCHEMA, gateLevels, type GateOptions } from "../levels/gate/index.ts";
 import { FRONTIER_DEFAULTS, FRONTIER_SCHEMA, frontierLevels, type FrontierOptions } from "../levels/frontier/index.ts";
 import { LADDER_DEFAULTS, LADDER_SCHEMA, ladderLevels, type LadderOptions } from "../levels/ladder/index.ts";
 import { MEDOID_DEFAULTS, MEDOID_SCHEMA, medoidLevels, type MedoidOptions } from "../levels/medoid/index.ts";
@@ -89,6 +90,7 @@ export const catalogOperators: {
   readonly gusset: Strategy<"room", GussetOptions>;
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
+  readonly gate: Strategy<"levels", GateOptions>;
   readonly spots: Strategy<"group", SpotOptions>;
   readonly incumbent: Strategy<"group", IncumbentOptions>;
   readonly glide: Strategy<"curve", GlideOptions>;
@@ -375,6 +377,14 @@ export const catalogOperators: {
     defaults: { ...ANCHOR_DEFAULTS },
     schema: ANCHOR_SCHEMA,
     run: (input, o) => anchorLevels(input, o),
+  }),
+  gate: defineStrategy<"levels", GateOptions>({
+    step: "levels",
+    name: "gate",
+    describe: "Each link keeps the sides of the link of the level before it, or of the drawing before an edit (RULE-053). It changes them only when the new way wins by a margin.",
+    defaults: { ...GATE_DEFAULTS },
+    schema: GATE_SCHEMA,
+    run: (input, o) => gateLevels(input, o),
   }),
   spots: defineStrategy<"group", SpotOptions>({
     step: "group",
