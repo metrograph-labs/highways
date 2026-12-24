@@ -470,7 +470,9 @@ A host layout can pack the boxes of a far view in a grid, with no gap between th
 - The option `order` of `gapLanes` sets the lane order in a gap: `links` (the order of the list), `ends` (by the sides of the turns) or `crossings` (the default).
 - The option `tracks` of `gapLanes` sets the rule that gives each piece its lane: `stack` (the default), `left-edge`, `free`, `dogleg` or `greedy`. `left-edge` needs fewer lanes than `stack`, with nearly the same crossings.
 - With `dogleg`, a piece can change its lane `maxJogs` times (1). With `greedy`, a gap uses the fewest lanes, and one change must remove more than `jogCost` (1) crossings.
+- With `greedy`, `spareLanes` (0) lets a gap use more lanes, up to the count of `left-edge`. With the two rules, `minPart` (0) is the shortest part of a piece that changes its lane, in lanes.
 - The option `passes` of `gapLanes` (1) reads the gaps again with the lanes of the other gaps. A later pass adds no crossing.
+- `laneBound(items, level, drawn)` gives the least crossings of all lane orders. With 8 passes, `gapLanes` is within 4% of that limit on each board of its record.
 
 The host layout still packs the boxes. These functions do not place a box. They only open the gaps between the boxes.
 

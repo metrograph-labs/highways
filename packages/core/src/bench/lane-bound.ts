@@ -102,7 +102,7 @@ function orders<T>(list: readonly T[]): T[][] {
 
 /**
  * This function counts the places where a leg of `p` goes through the inside of a leg of `q`. It reads only the legs on an axis.
- * Two links with no such place that touch or lie on each other count one time, because a drawing with a distance between them can need that crossing.
+ * Two links with no such place can touch or lie on each other. Such a pair counts one time, because two lanes with a distance between them can need that crossing.
  */
 function legCrossings(p: readonly Point[], q: readonly Point[]): number {
   let n = 0;

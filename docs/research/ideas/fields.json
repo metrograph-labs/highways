@@ -378,7 +378,7 @@
         }
       },
       "verdict": "screened",
-      "note": "The option `tracks: dogleg` of `gapLanes`, off by default. With one change for each piece, it meets the keep rule on 3 of the 4 boards of the rule. `case-many-groups given` has 4.1% fewer lanes, and the rule asks for 5%. The crossings change by -0.1% to +1.4%. With two changes, the lanes fall more, but R3 rises by more than 0.2 on each of the 4 boards. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+      "note": "The option `tracks: dogleg` of `gapLanes`, off by default. With one change for each piece, it meets the keep rule on 3 of the 4 boards of the rule. `case-many-groups given` has 4.1% fewer lanes, and the rule asks for 5%. The crossings change by -0.1% to +1.4%. With two changes, the lanes fall more, but R3 rises by more than 0.2 on each of the 4 boards. The option `minPart` keeps each part of a changed piece at a length. With `minPart` 2, `case-many-groups given` has 4.8% fewer lanes and the other reads stay within 0.6 points. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
     }
   },
   {
@@ -485,7 +485,7 @@
         }
       },
       "verdict": "screened",
-      "note": "The option `tracks: greedy` of `gapLanes`, off by default. The lanes equal the density, so no rule gives fewer. With `jogCost` 1, R3 rises by 0.37 to 0.90 on the boards of the rule, above the limit of 0.2. With `jogCost` 2, no piece changes its lane, and the keep rule holds on the 4 boards. But the crossings then rise by 3.4% to 9.5%, and the keep rule does not read them. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+      "note": "The option `tracks: greedy` of `gapLanes`, off by default. The lanes equal the density, so no rule gives fewer. With `jogCost` 1, R3 rises by 0.37 to 0.90 on the boards of the rule, above the limit of 0.2. With `jogCost` 2, no piece changes its lane, and the keep rule holds on the 4 boards. But the crossings then rise by 3.4% to 9.5%, and the keep rule does not read them. The option `spareLanes` gives back up to a half of the lanes, and the crossings stay 3.1% or more above the left edge. The option `minPart` 2 halves the rise of R3 on `grid-400`, to 0.41, above the limit. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
     }
   },
   {
@@ -595,7 +595,7 @@
         }
       },
       "verdict": "screened",
-      "note": "There is no switchbox router, because it cannot reach the keep rule. The lanes have fixed ends on the sides of a junction, so two lanes with alternate ends must cross. A switchbox can remove only the pairs that cross two times: with the left-edge rule, 16 of 10842 crossings on `grid-400 given`, and at most 8 on each other board. The order of the ends comes from the lanes of the two gaps. The option `passes` changes that order (EDA-013), and the crossings of the junctions change by -5.7% to +3.5%. The rule asks for -20%. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+      "note": "There is no switchbox router, because it cannot reach the keep rule. The lanes have fixed ends on the sides of a junction, so two lanes with alternate ends must cross. A switchbox can remove only the pairs that cross two times: with the left-edge rule, 16 of 10842 crossings on `grid-400 given`, and at most 8 on each other board. The order of the ends comes from the lanes of the two gaps. The option `passes` changes that order (EDA-013), and the crossings of the junctions change by -5.7% to +3.5%. The rule asks for -20%. No part of this idea is open. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
     }
   },
   {
@@ -959,7 +959,7 @@
         }
       },
       "verdict": "screened",
-      "note": "The option `passes` of `gapLanes`, 1 by default. A later pass reads the lanes of the other gaps, and a gap changes only when its crossings fall. The crossings fall by up to 3.5%, and the keep rule asks for 15%. The lanes change by -5.9% to +1.5%. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+      "note": "The option `passes` of `gapLanes`, 1 by default. A later pass reads the lanes of the other gaps, and a gap changes only when its crossings fall. The crossings fall by up to 3.5%, and the keep rule asks for 15%. The lanes change by -5.9% to +1.5%. The bound of the record gives the least crossings of all lane orders. With 8 passes, the crossings are at most 3.6% above it on the 16 boards. So no method, also not an exact one, reaches the 15%. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
     }
   },
   {
