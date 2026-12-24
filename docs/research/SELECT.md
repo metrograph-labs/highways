@@ -8,11 +8,11 @@ This note is the result of a study of the [roadmap](../ROADMAP.md). It asks if t
 
 ## Summary
 
-- **The selector does not beat the portfolio on families that it did not see.** The mean gain over the size bands is -0.013 to 0.015 on the unseen families, and each interval holds 0. When one known family is left out, `near` is 0.049 to 0.074 below `band` under the rule `all`.
-- **On seeds of the known families, the selector wins.** With 1 member under the rule `all`, it adds 0.039 of ink saved (0.013 to 0.069).
+- **The selector does not beat the portfolio on families that it did not see.** Under the rule `all`, the mean gain over the size bands is -0.016 to 0.009 on the unseen families, and each interval holds 0. When one known family is left out, `near` is 0.032 to 0.063 below `band`. Under the rule `collection`, the gain on the unseen families is 0.017 (0.001 to 0.039), but `flat` has the same gain with no selector.
+- **On seeds of the known families, the selector wins.** With 1 member under the rule `all`, it adds 0.024 of ink saved (0.005 to 0.048).
 - **That win is a win of the generator.** 99% of the nearest train boards have the family of the test board. The features find the family, and a real input has no family.
 - **No default changes.** The selector stays a study, and the core does not get it.
-- **The size bands have the same fault.** On the unseen families, one set for all sizes beats the set of each band. The gain is 0.059 to 0.079 with a time budget. This result was not predicted, so it needs a test on new families.
+- **The size bands have the same fault.** On the unseen families, one set for all sizes beats the set of each band. The gain is 0.055 to 0.073 with a time budget. This result was not predicted, so it needs a test on new families.
 
 ## The second read
 
@@ -24,10 +24,11 @@ The record was written again on 2026-12-22, with 9 more boards from the families
 
 ## The third read
 
-The record was written again on 2026-12-24, with the tie rule of the search (ROUTE-TIE). The boards, the predictions and the method did not change.
+The record was written again on 2026-12-24, with the tie rule of the search (ROUTE-TIE). The rule moves some routes of `shared`. The boards, the predictions and the method did not change.
 
-- The oracle on the held-out boards goes from 0.464 to 0.462, and the gain of the selector with 1 member goes from 0.024 to 0.039. No answer to a prediction changes.
-- Each table has the values of this read. The names of the members in the text are from the second read.
+- The gain of the selector with 1 member stays at 0.024 under the rule `all`. The oracle on the held-out boards goes from 0.464 to 0.462.
+- Under the rule `collection`, `band` goes from 0.247 to 0.229 on the unseen families, because it takes another member. The arms `flat`, `rule` and `near` still reach the oracle.
+- So the gain of `near` over `band` there is 0.017, and its interval does not hold 0. This changes the answer to prediction 2 from yes to partly.
 
 ## The method
 
@@ -70,29 +71,29 @@ The values are the mean ink saved over the test boards: 45 for `held-out`, 150 f
 
 | split | rule | budget | `shared` | `flat` | `band` | `rule` | `near` | `oracle` | `near` - `band` | interval | families for / against |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| held-out | `collection` | 1 member | 0.086 | 0.098 | 0.099 | 0.100 | 0.101 | 0.108 | 0.002 | 0.000 to 0.004 | 2 / 0 |
-| held-out | `collection` | 100 ms | 0.086 | 0.103 | 0.103 | 0.102 | 0.105 | 0.108 | 0.002 | 0.000 to 0.005 | 2 / 0 |
-| held-out | `all` | 1 member | 0.086 | 0.320 | 0.365 | 0.361 | 0.403 | 0.462 | 0.039 | 0.013 to 0.069 | 8 / 0 |
-| held-out | `all` | 3 members | 0.086 | 0.406 | 0.427 | 0.403 | 0.440 | 0.462 | 0.013 | -0.003 to 0.032 | 9 / 2 |
-| held-out | `all` | 50 ms | 0.086 | 0.363 | 0.383 | 0.379 | 0.393 | 0.462 | 0.010 | -0.013 to 0.033 | 7 / 2 |
-| held-out | `all` | 100 ms | 0.086 | 0.417 | 0.424 | 0.402 | 0.431 | 0.462 | 0.008 | -0.013 to 0.029 | 6 / 3 |
-| held-out | `all` | 200 ms | 0.086 | 0.431 | 0.443 | 0.402 | 0.443 | 0.462 | 0.000 | -0.016 to 0.015 | 7 / 3 |
-| family-out | `collection` | 1 member | 0.088 | 0.101 | 0.101 | 0.102 | 0.103 | 0.109 | 0.002 | 0.000 to 0.006 | 2 / 0 |
-| family-out | `collection` | 100 ms | 0.088 | 0.101 | 0.103 | 0.103 | 0.104 | 0.109 | 0.001 | -0.000 to 0.003 | 2 / 1 |
-| family-out | `all` | 1 member | 0.088 | 0.327 | 0.364 | 0.335 | 0.300 | 0.460 | -0.064 | -0.141 to 0.005 | 4 / 7 |
-| family-out | `all` | 3 members | 0.088 | 0.399 | 0.397 | 0.387 | 0.348 | 0.460 | -0.049 | -0.123 to 0.016 | 2 / 11 |
-| family-out | `all` | 50 ms | 0.088 | 0.362 | 0.375 | 0.327 | 0.311 | 0.460 | -0.064 | -0.129 to -0.010 | 3 / 10 |
-| family-out | `all` | 100 ms | 0.088 | 0.416 | 0.421 | 0.373 | 0.347 | 0.460 | -0.074 | -0.134 to -0.026 | 1 / 12 |
-| family-out | `all` | 200 ms | 0.088 | 0.430 | 0.431 | 0.387 | 0.361 | 0.460 | -0.070 | -0.132 to -0.022 | 1 / 12 |
-| unseen | `collection` | 1 member | 0.213 | 0.247 | 0.230 | 0.247 | 0.247 | 0.247 | 0.017 | 0.001 to 0.039 | 4 / 0 |
-| unseen | `collection` | 100 ms | 0.213 | 0.247 | 0.230 | 0.247 | 0.247 | 0.247 | 0.017 | 0.001 to 0.039 | 4 / 0 |
-| unseen | `all` | 1 member | 0.213 | 0.372 | 0.380 | 0.368 | 0.382 | 0.512 | 0.003 | -0.099 to 0.082 | 10 / 4 |
-| unseen | `all` | 3 members | 0.213 | 0.458 | 0.435 | 0.472 | 0.427 | 0.512 | -0.007 | -0.112 to 0.072 | 13 / 3 |
-| unseen | `all` | 50 ms | 0.213 | 0.481 | 0.402 | 0.452 | 0.405 | 0.512 | 0.003 | -0.105 to 0.091 | 10 / 5 |
-| unseen | `all` | 100 ms | 0.213 | 0.489 | 0.411 | 0.464 | 0.426 | 0.512 | 0.015 | -0.098 to 0.108 | 10 / 5 |
-| unseen | `all` | 200 ms | 0.213 | 0.502 | 0.443 | 0.469 | 0.430 | 0.512 | -0.013 | -0.118 to 0.070 | 9 / 5 |
+| held-out | `collection` | 1 member | 0.089 | 0.099 | 0.100 | 0.101 | 0.101 | 0.109 | 0.002 | 0.000 to 0.004 | 2 / 0 |
+| held-out | `collection` | 100 ms | 0.089 | 0.103 | 0.103 | 0.102 | 0.105 | 0.109 | 0.002 | 0.000 to 0.005 | 2 / 0 |
+| held-out | `all` | 1 member | 0.089 | 0.314 | 0.368 | 0.346 | 0.392 | 0.462 | 0.024 | 0.005 to 0.048 | 5 / 3 |
+| held-out | `all` | 3 members | 0.089 | 0.395 | 0.418 | 0.391 | 0.429 | 0.462 | 0.011 | -0.005 to 0.030 | 7 / 4 |
+| held-out | `all` | 50 ms | 0.089 | 0.362 | 0.368 | 0.368 | 0.376 | 0.462 | 0.008 | -0.015 to 0.031 | 5 / 4 |
+| held-out | `all` | 100 ms | 0.089 | 0.414 | 0.406 | 0.390 | 0.415 | 0.462 | 0.009 | -0.009 to 0.028 | 7 / 3 |
+| held-out | `all` | 200 ms | 0.089 | 0.435 | 0.450 | 0.390 | 0.433 | 0.462 | -0.017 | -0.054 to 0.006 | 5 / 5 |
+| family-out | `collection` | 1 member | 0.089 | 0.102 | 0.102 | 0.102 | 0.104 | 0.110 | 0.002 | 0.000 to 0.006 | 2 / 0 |
+| family-out | `collection` | 100 ms | 0.089 | 0.102 | 0.103 | 0.103 | 0.104 | 0.110 | 0.001 | -0.000 to 0.003 | 2 / 1 |
+| family-out | `all` | 1 member | 0.089 | 0.328 | 0.363 | 0.334 | 0.300 | 0.460 | -0.063 | -0.136 to 0.003 | 4 / 7 |
+| family-out | `all` | 3 members | 0.089 | 0.401 | 0.397 | 0.388 | 0.365 | 0.460 | -0.032 | -0.089 to 0.023 | 2 / 11 |
+| family-out | `all` | 50 ms | 0.089 | 0.365 | 0.376 | 0.337 | 0.316 | 0.460 | -0.060 | -0.118 to -0.010 | 3 / 10 |
+| family-out | `all` | 100 ms | 0.089 | 0.417 | 0.422 | 0.387 | 0.364 | 0.460 | -0.059 | -0.102 to -0.022 | 2 / 12 |
+| family-out | `all` | 200 ms | 0.089 | 0.434 | 0.437 | 0.388 | 0.381 | 0.460 | -0.056 | -0.096 to -0.021 | 2 / 12 |
+| unseen | `collection` | 1 member | 0.213 | 0.246 | 0.229 | 0.246 | 0.246 | 0.246 | 0.017 | 0.001 to 0.039 | 4 / 0 |
+| unseen | `collection` | 100 ms | 0.213 | 0.246 | 0.229 | 0.246 | 0.246 | 0.246 | 0.017 | 0.001 to 0.039 | 4 / 0 |
+| unseen | `all` | 1 member | 0.213 | 0.372 | 0.378 | 0.366 | 0.382 | 0.512 | 0.004 | -0.097 to 0.082 | 10 / 5 |
+| unseen | `all` | 3 members | 0.213 | 0.457 | 0.437 | 0.470 | 0.428 | 0.512 | -0.009 | -0.113 to 0.072 | 13 / 3 |
+| unseen | `all` | 50 ms | 0.213 | 0.481 | 0.408 | 0.448 | 0.404 | 0.512 | -0.004 | -0.111 to 0.086 | 9 / 7 |
+| unseen | `all` | 100 ms | 0.213 | 0.489 | 0.417 | 0.464 | 0.426 | 0.512 | 0.009 | -0.103 to 0.104 | 9 / 6 |
+| unseen | `all` | 200 ms | 0.213 | 0.502 | 0.447 | 0.468 | 0.431 | 0.512 | -0.016 | -0.120 to 0.066 | 9 / 5 |
 
-- Under the rule `collection`, there is little to select. The oracle is 0.022 above `shared` on the held-out boards, and one member keeps more than half of it. On the unseen families, one member (`corners-side`) reaches the oracle.
+- Under the rule `collection`, there is little to select. The oracle is 0.020 above `shared` on the held-out boards, and one member keeps more than half of it. On the unseen families, one member (`corners-side`) reaches the oracle.
 - Under the rule `all`, the oracle is 0.30 to 0.38 above `shared`. There a better choice has a large value.
 - The best rule with one feature reads the count of the nodes for the rule `all`. Below 77 nodes it takes `w3b:growth-s0.7`, else `w3a:diffusion-g2`. For the rule `collection`, it reads the share of the edges in dense groups.
 
@@ -102,22 +103,22 @@ Each cell has the share of the boards where the rule names the winner, and the s
 
 | hypothesis: the arm beats `shared` | side | threshold | held-out: rule / constant | unseen: rule / constant | holds |
 |---|---|---:|---:|---:|---|
-| `corridors` on B1 | below `denseShare` | 0.16665 | 100% / 77% (30) | 94% / 94% (31) | no |
+| `corridors` on B1 | below `denseShare` | 0.16665 | 100% / 76% (29) | 90% / 90% (30) | no |
 | `select` on B1 | below `groupMedian` | 4.5 | 100% / 84% (37) | 94% / 94% (36) | no |
 | `p-hub` on B1 | below `groupMedian` | 4.5 | 100% / 85% (39) | 100% / 100% (35) | no |
 | `flow-clusters` on B1 | below `groupMedian` | 1 | 100% / 80% (35) | 100% / 100% (29) | no |
-| `corridors` on stretch | above `neighbourRatio` | 1.7755 | 64% / 64% (22) | 76% / 82% (17) | no |
+| `corridors` on stretch | above `neighbourRatio` | 1.7755 | 64% / 64% (22) | 79% / 86% (14) | no |
 | `nested` on stretch | above `neighbourRatio` | 1.8781 | 65% / 65% (20) | 80% / 100% (15) | no |
-| `quickbundles` on stretch | above `neighbourRatio` | 1.8781 | 65% / 65% (20) | 75% / 100% (16) | no |
-| `cubu` on R1 | above `edgesPerNode` | 0.52775 | 90% / 90% (41) | 80% / 57% (40) | no |
-| `mlseb` on R1 | above `edgesPerNode` | 0.52775 | 86% / 86% (42) | 80% / 63% (41) | no |
+| `quickbundles` on stretch | above `neighbourRatio` | 1.8781 | 62% / 67% (21) | 75% / 100% (16) | no |
+| `cubu` on R1 | above `edgesPerNode` | 0.52775 | 90% / 90% (42) | 80% / 57% (40) | no |
+| `mlseb` on R1 | above `edgesPerNode` | 0.52775 | 88% / 88% (42) | 80% / 63% (41) | no |
 | `stubs` on R1 | above `edgesPerNode` | 0.52775 | 91% / 91% (34) | 61% / 35% (23) | no |
-| `kdeeb` on R1 | above `edgesPerNode` | 0.52775 | 88% / 88% (42) | 78% / 63% (40) | no |
+| `kdeeb` on R1 | above `edgesPerNode` | 0.52775 | 88% / 88% (42) | 78% / 61% (41) | no |
 
-- **The dense groups tell the winner of B1 on the known families.** The 4 rules name the winner on each held-out board, against 77% to 85% for the constant choice.
+- **The dense groups tell the winner of B1 on the known families.** The 4 rules name the winner on each held-out board, against 76% to 85% for the constant choice.
 - **The unseen families cannot test those 4 rules.** On their boards, the rule and the constant choice name the same winner. No board that `shared` wins is on its side of the threshold. A new family with large keys is the next test.
 - The nearest-neighbour ratio does not tell the winner of the stretch. The count of edges for each node does not tell the winner of the crossings on the known families.
-- On the unseen families, the 4 rules of the crossings beat the constant choice by 15% to 26%. They do not beat it on the held-out members, so they do not hold.
+- On the unseen families, the 4 rules of the crossings beat the constant choice by 17% to 26%. They do not beat it on the held-out members, so they do not hold.
 
 ## The size bands
 
@@ -125,21 +126,21 @@ This comparison came after the record, so it is a lead and not a result.
 
 | split | budget | `flat` - `band` | interval | families for / against | p |
 |---|---|---:|---|---:|---:|
-| held-out | 1 member | -0.044 | -0.115 to 0.022 | 5 / 9 | 0.424 |
-| held-out | 3 members | -0.021 | -0.044 to -0.002 | 2 / 6 | 0.289 |
-| held-out | 50 ms | -0.020 | -0.067 to 0.021 | 5 / 5 | 1.000 |
-| held-out | 100 ms | -0.007 | -0.020 to 0.005 | 2 / 6 | 0.289 |
-| held-out | 200 ms | -0.012 | -0.030 to 0.001 | 1 / 4 | 0.375 |
-| family-out | 1 member | -0.037 | -0.103 to 0.027 | 3 / 9 | 0.146 |
-| family-out | 3 members | 0.002 | -0.022 to 0.042 | 2 / 9 | 0.065 |
-| family-out | 50 ms | -0.013 | -0.061 to 0.039 | 2 / 6 | 0.289 |
-| family-out | 100 ms | -0.005 | -0.011 to 0.001 | 1 / 5 | 0.219 |
-| family-out | 200 ms | -0.002 | -0.006 to 0.001 | 2 / 2 | 1.000 |
-| unseen | 1 member | -0.008 | -0.044 to 0.026 | 3 / 8 | 0.227 |
-| unseen | 3 members | 0.024 | -0.036 to 0.076 | 12 / 3 | 0.035 |
-| unseen | 50 ms | 0.079 | 0.036 to 0.127 | 12 / 2 | 0.013 |
-| unseen | 100 ms | 0.078 | 0.030 to 0.135 | 10 / 1 | 0.012 |
-| unseen | 200 ms | 0.059 | 0.029 to 0.095 | 14 / 0 | 0.000 |
+| held-out | 1 member | -0.054 | -0.115 to 0.002 | 5 / 9 | 0.424 |
+| held-out | 3 members | -0.023 | -0.049 to -0.003 | 2 / 7 | 0.180 |
+| held-out | 50 ms | -0.006 | -0.047 to 0.030 | 5 / 5 | 1.000 |
+| held-out | 100 ms | 0.008 | -0.008 to 0.034 | 2 / 5 | 0.453 |
+| held-out | 200 ms | -0.015 | -0.031 to -0.002 | 1 / 6 | 0.125 |
+| family-out | 1 member | -0.034 | -0.099 to 0.029 | 3 / 9 | 0.146 |
+| family-out | 3 members | 0.004 | -0.021 to 0.045 | 3 / 8 | 0.227 |
+| family-out | 50 ms | -0.011 | -0.058 to 0.040 | 3 / 6 | 0.508 |
+| family-out | 100 ms | -0.005 | -0.010 to -0.001 | 1 / 6 | 0.125 |
+| family-out | 200 ms | -0.003 | -0.008 to -0.000 | 0 / 5 | 0.063 |
+| unseen | 1 member | -0.006 | -0.044 to 0.028 | 3 / 8 | 0.227 |
+| unseen | 3 members | 0.020 | -0.039 to 0.071 | 12 / 3 | 0.035 |
+| unseen | 50 ms | 0.073 | 0.031 to 0.121 | 13 / 1 | 0.002 |
+| unseen | 100 ms | 0.072 | 0.025 to 0.128 | 11 / 0 | 0.001 |
+| unseen | 200 ms | 0.055 | 0.025 to 0.092 | 13 / 0 | 0.000 |
 
 - Three of the four bands with train boards have 1 or 2 families: `n1-12` has `tiny-uniform`, `n41-64` has `frame-rows`, and `n25-40` has `sparse-long` and `bipartite`. A set of such a band learns its families.
 - The set of all sizes for the rule `all` starts with `w3b:growth-s0.7`, `w3a:diffusion-g2` and `w3b:growth-s0.3`.
@@ -149,8 +150,8 @@ This comparison came after the record, so it is a lead and not a result.
 
 | Prediction | Result | Met |
 |---|---|---|
-| 1. On `held-out`, `near` beats `band` with 1 member by 0.01 or more. | 0.039 for `all`, and 0.002 for `collection`. | Partly |
-| 2. On `unseen` and `family-out`, the gain is less than half, and the interval holds 0. | 0.003 and -0.064 for `all` with 1 member. Both intervals hold 0. | Yes |
+| 1. On `held-out`, `near` beats `band` with 1 member by 0.01 or more. | 0.024 for `all`, and 0.002 for `collection`. | Partly |
+| 2. On `unseen` and `family-out`, the gain is less than half, and the interval holds 0. | 0.004 and -0.063 for `all` with 1 member. Both intervals hold 0. For `collection`, the gain on `unseen` is 0.017, and its interval does not hold 0. | Partly |
 | 3. More than 80% of the nearest boards have the family of the test board. | 99%. | Yes |
 | 4. Each hypothesis holds on the held-out members, and fewer than half hold on the unseen families. | 4 of 11 beat the constant choice on the held-out members. None of the 11 beats it on both parts. | Partly |
 

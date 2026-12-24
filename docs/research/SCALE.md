@@ -199,30 +199,29 @@ The packed board is one column. 977 of its 1000 boxes stand at the left wall, be
 
 | Arm | Units of work (millions) | Most routes on one segment of the start plan | Points of the routes of the start plan |
 |---|---:|---:|---:|
-| The placement of the packer | 2192 | 172 | 46,326 |
-| One column, pitch 33 | 2335 | 209 | 92,039 |
-| One column, each box moved by up to 1 unit | 2157 | 277 | 59,466 |
-| One column, pitch 66 | 4842 | 277 | 104,078 |
-| 2 columns | 2585 | 277 | 55,823 |
-| 4 columns | 1054 | 155 | 24,334 |
-| 16 columns (a square) | 540 | 35 | 8,733 |
-| The square, each box moved by up to 1 unit | 539 | 32 | 8,486 |
-| One column, edges between near boxes | 414 | 8 | 3,873 |
+| The placement of the packer | 2086 | 172 | 45,336 |
+| One column, pitch 33 | 2389 | 260 | 59,162 |
+| One column, each box moved by up to 1 unit | 2072 | 277 | 59,462 |
+| One column, pitch 66 | 2714 | 341 | 59,378 |
+| 2 columns | 2218 | 277 | 45,736 |
+| 4 columns | 957 | 161 | 21,631 |
+| 16 columns (a square) | 523 | 35 | 8,284 |
+| The square, each box moved by up to 1 unit | 528 | 32 | 8,486 |
+| One column, edges between near boxes | 413 | 8 | 3,739 |
 
 The predictions were written before the first run:
 
 | Prediction | Limit | Read | Answer |
 |---|---|---:|---|
-| The one column drives the work. | square ÷ column < 0.333 | 0.231 | met |
-| Ties do not drive the work. | moved ÷ column in 0.75 to 1.25 | 0.924 | met |
-| The gap does not drive the work. | wide ÷ column in 0.75 to 1.25 | 2.073 | not met |
-| The length of the edges carries the column. | near ÷ column < 0.333 | 0.177 | met |
-| The squares of the counts on the segments of `corners` follow the work. | rank correlation ≥ 0.9 | 0.733 | not met |
+| The one column drives the work. | square ÷ column < 0.333 | 0.219 | met |
+| Ties do not drive the work. | moved ÷ column in 0.75 to 1.25 | 0.867 | met |
+| The gap does not drive the work. | wide ÷ column in 0.75 to 1.25 | 1.136 | met |
+| The length of the edges carries the column. | near ÷ column < 0.333 | 0.173 | met |
+| The squares of the counts on the segments of `corners` follow the work. | rank correlation ≥ 0.9 | 0.65 | not met |
 
-- The cause is a column of boxes with long edges. Such edges have only one corridor, so the start plan puts 28 % to 45 % of the routes on one segment. Each of them passes each box between its ends.
+- The cause is a column of boxes with long edges. Such edges have only one corridor, so the start plan puts 28 % to 55 % of the routes on one segment. Each of them passes each box between its ends.
 - The lane order and the measures of the score read each point of each route, and the pairs of routes on a segment. So their work grows with both.
-- The same sum over the start plan has a rank correlation of 0.95 with the work. This read was chosen after the first run, so it is not a prediction.
-- The gap changes the work since the tie rule of the search (ROUTE-TIE, 2026-12-24). The column with twice the pitch costs 2.07 times the column. Before the rule, it cost 1.15 times, and the prediction was met.
+- The same sum over the start plan has a rank correlation of 0.883 with the work. This read was chosen after the first run, so it is not a prediction.
 - Near-equal costs, ties and a dense grid are not the cause. The packed board covers 1 % of its area with boxes.
 
 **A real input can reach it.** A list or a file tree is one column of boxes, and its cross links are long edges. The option `work` of `search` limits the cost of such a board. A host that can place the boxes in 4 columns or more also removes most of the cost.

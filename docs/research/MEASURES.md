@@ -180,28 +180,26 @@ These floors are sums of moved pairs, and they count both directions. So a floor
 
 ### Why a route moves under a tiny shift
 
-A shift of a whole board carries no meaning. The record `graph-shift/1` moves each of 93 boards by five vectors of approximately 1e-12, and it reads each route of `corners` that moves. `node packages/core/scripts/graph-shift.ts` writes it in approximately 15 s. The date of the read is 2026-12-24, with the tie rule of ROUTE-TIE in the search.
+A shift of a whole board carries no meaning. The record `graph-shift/1` moves each of 93 boards by five vectors of approximately 1e-12, and it reads each route of `corners` that moves. `node packages/core/scripts/graph-shift.ts` writes it in approximately 5 s. The date of the read is 2026-12-22.
 
-The five shifts give 160 moves, on 90 of 6,589 routes. Before the tie rule, the read of 2026-12-22 had 266 moves on 145 routes. For each move, the read finds the first step that differs between the two runs:
+The five shifts give 266 moves, on 145 of 6,589 routes. For each move, the read finds the first step that differs between the two runs:
 
 | First step that differs | Moves | Boards | Largest gap of the comparison |
 |---|---|---|---|
 | The side of a plug: `\|dx\|` against `\|dy\|` between two boxes | 118 | 10 | 0 |
-| The nearest corners of a corner: two distances | 40 | 6 | 1.7e-13 |
-| A corner that exists in one run only: its distance to a box against a margin | 2 | 2 | 0 |
-| The path of the search: two lengths | 0 | 0 | |
-| A route inside a frame: two lengths | 0 | 0 | |
+| The nearest corners of a corner: two distances | 112 | 18 | 1.7e-13 |
+| The path of the search: two lengths | 17 | 7 | 4.5e-13 |
+| A corner that exists in one run only: its distance to a box against a margin | 14 | 3 | 0 |
+| A route inside a frame: two lengths | 5 | 2 | 1.4e-14 |
 
 - Each move is a tie. The two sides of the comparison are equal, and rounding decides between them. No test of sight changes its answer.
-- The side of a plug comes first by moves and by boards. But 99 of its 118 moves are on one family, `lattice-x`.
-- The tie rule of the search removed the 17 moves of the search and the 5 moves inside a frame. It also removed 72 moves of the nearest corners and 12 moves of a corner that exists in one run only.
-- The other 160 moves need a rule in three more comparisons.
-- The record `route-tie/1` draws 5 other shifts. There, 7 of 178 moves of `corners` still start in the search.
+- The nearest corners come first by boards. The side of a plug comes first by moves, but 99 of its 118 moves are on one family, `lattice-x`.
+- A tie rule in the search alone can reach the 17 moves of the search and the 5 moves inside a frame. The other 244 moves need a rule in three more comparisons.
 
 **One rule for all of them.** The second arm puts each side of each box on a grid of 2^-20 units before the router reads the board. No route moves then.
 
 - The boards of the families have whole numbers, so they are on the grid. There, the grid changes no route.
-- On the same boards made smaller by 3, 160 moves become 0. The grid changes 73 of the 6,589 routes with no shift, because it also decides the ties of these boards.
+- On the same boards made smaller by 3, 407 moves become 0. The grid changes 135 of the 6,589 routes with no shift, because it also decides the ties of these boards.
 
 The routers do not use this grid today. Thus a route still depends on a shift with no meaning.
 
@@ -298,22 +296,22 @@ The record `packages/core/scripts/data/crossings-sample/record.json` reads the e
 
 | Board | Router | Segments | Full count | Estimate | Error | 5 other draws | Worst draw | Full count in the range |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `grid-400` | `corners-smooth` | 20,794 | 12,614 | 11,364 | 9.91% | 11,894 to 14,577 | 15.56% | yes |
+| `grid-400` | `corners-smooth` | 20,789 | 12,614 | 12,364 | 1.98% | 10,997 to 12,551 | 12.82% | no |
 | `mid-uniform` | `plugs` | 48,000 | 80,360 | 80,616 | 0.32% | 77,712 to 81,804 | 3.30% | yes |
-| `mid-uniform` | `corners-smooth` | 56,057 | 43,925 | 45,925 | 4.55% | 35,778 to 45,238 | 18.55% | yes |
+| `mid-uniform` | `corners-smooth` | 56,182 | 44,087 | 42,431 | 3.76% | 41,181 to 50,451 | 14.44% | yes |
 | `mid-clustered` | `plugs` | 72,000 | 198,801 | 193,986 | 2.42% | 192,114 to 209,034 | 5.15% | yes |
-| `mid-clustered` | `corners-smooth` | 79,755 | 79,790 | 78,798 | 1.24% | 73,375 to 89,385 | 12.03% | yes |
+| `mid-clustered` | `corners-smooth` | 79,750 | 79,789 | 75,962 | 4.80% | 69,442 to 89,041 | 12.97% | yes |
 | `mid-hubs` | `plugs` | 48,000 | 74,680 | 76,464 | 2.39% | 72,840 to 76,200 | 2.46% | yes |
 | `mid-hubs` | `corners-smooth` | 54,946 | 37,090 | 35,083 | 5.41% | 35,770 to 40,385 | 8.88% | yes |
 | `mid-fanout` | `plugs` | 48,000 | 293,383 | 294,084 | 0.24% | 292,356 to 296,652 | 1.11% | yes |
-| `mid-fanout` | `corners-smooth` | 56,374 | 72,014 | 66,465 | 7.71% | 67,902 to 76,936 | 6.83% | yes |
+| `mid-fanout` | `corners-smooth` | 56,396 | 72,057 | 83,607 | 16.03% | 67,436 to 72,441 | 6.41% | yes |
 | `large-clustered` | `straight` | 30,000 | 14,975,599 | 15,579,705 | 4.03% | 14,048,933 to 15,634,478 | 6.19% | yes |
 | `large-clustered` | `plugs` | 719,999 | 15,471,129 | 16,364,137 | 5.77% | 14,987,499 to 16,128,338 | 4.25% | yes |
 
-- **The error reaches 9.91%.** An earlier read, before the tie rule of ROUTE-TIE, had 16.03%. So a ratio that mixes an estimate with a full count can move by more than 5%. Do not read such a ratio as a difference of routers.
-- **The error of one draw is not stable.** On `mid-clustered`, `corners-smooth` reads 1.24% off with the seed of the measure, and up to 12.03% off with the 5 other draws.
+- **The error reaches 16.03%.** So a ratio that mixes an estimate with a full count can move by more than 5%. Do not read such a ratio as a difference of routers.
+- **The error of one draw is not stable.** On `mid-fanout`, `corners-smooth` reads 16.03% off with the seed of the measure, and at most 6.41% off with the 5 other draws.
 - **The curves read worse.** On each mid board, `corners-smooth` has a larger worst draw than `plugs`. This is a read of 4 boards, and the cause is a hypothesis: short segments put the crossings on few segments.
-- **The interval holds its rate.** Over 11 rows with 40 seeds each, the interval holds the full count in 413 of 440 draws. The least row holds it in 36 of 40. No draw of the measure is one of the misses.
+- **The interval holds its rate.** Over 11 rows with 40 seeds each, the interval holds the full count in 418 of 440 draws. The least row holds it in 36 of 40. The draw of the measure on `mid-fanout` with `corners-smooth` is one of the misses.
 - **The committed benchmark still holds estimates.** 22 of 136 rows of `docs/research/bench/bench.json` read `quality.crossingsEstimated`, from the old limit. The next CI run of the workflow `Bench` gives full counts for 20 of them. The 2 rows of `straight` and `plugs` on `huge-clustered` stay estimates. Until then, a row of `plugs` or `corners-smooth` on a mid board compares an estimate with full counts.
 - **The page marks an estimate.** The benchmark table and the playground show `≈` on the value. The percent against straight lines on the playground says `near` when either side is an estimate.
 - **The verdicts read no estimate.** The largest board of `screen-v1`, `screen-v2` and `screen-v3` has 300 edges. No route set of them gets near the budget.
@@ -528,13 +526,13 @@ The first report read `route.bundle.ambiguity` at 0.987 to 0.992 on 10 pairs of 
 
 | Board, 1000 nodes | Share, 5 routers | Range | Share, `shared`, `shared-all`, `sections` | Reach, the same 3 routers |
 |---|---|---|---|---|
-| `mid-uniform` | 0.8133 to 0.9871 | 0.1739 | 0.9739, 0.9871, 0.9702 | 0.1490, 0.3064, 0.1301 |
+| `mid-uniform` | 0.8132 to 0.9874 | 0.1742 | 0.9737, 0.9874, 0.9702 | 0.1484, 0.3146, 0.1302 |
 | `mid-hubs` | 0.8068 to 0.9848 | 0.1780 | 0.9692, 0.9848, 0.9643 | 0.1257, 0.2593, 0.1080 |
-| `mid-fanout` | 0.9140 to 0.9915 | 0.0774 | 0.9787, 0.9915, 0.9819 | 0.1837, 0.4655, 0.2168 |
-| `dense-hubs` | 0.8833 to 0.9863 | 0.1030 | 0.9798, 0.9863, 0.9755 | 0.3876, 0.5755, 0.3189 |
-| `dense-clustered` | 0.9345 to 0.9888 | 0.0543 | 0.9818, 0.9888, 0.9807 | 0.4327, 0.7054, 0.4055 |
+| `mid-fanout` | 0.9140 to 0.9915 | 0.0774 | 0.9787, 0.9915, 0.9819 | 0.1836, 0.4655, 0.2168 |
+| `dense-hubs` | 0.8834 to 0.9863 | 0.1029 | 0.9798, 0.9863, 0.9755 | 0.3879, 0.5755, 0.3189 |
+| `dense-clustered` | 0.9344 to 0.9888 | 0.0544 | 0.9818, 0.9888, 0.9807 | 0.4326, 0.7054, 0.4055 |
 
-The key shows the same fault. On `mid-clustered`, `shared` with a random key reaches 0.2824 of the board, and `shared` with a cluster key reaches 0.1394. That is 2 times, and the share reads 0.9792 and 0.9587, a difference of 0.0205. With no key, `shared` reads 0.8801 and 0.0441. These are the values of `corners`, and that tie has a known cause.
+The key shows the same fault. On `mid-clustered`, `shared` with a random key reaches 0.2821 of the board, and `shared` with a cluster key reaches 0.1394. That is 2 times, and the share reads 0.9792 and 0.9587, a difference of 0.0205. With no key, `shared` reads 0.8801 and 0.0441. These are the values of `corners`, and that tie has a known cause.
 
 **A control wins both values.** `straight` shares no segment, so it reads 0 on the share and on the reach. Neither value calls a win alone. The partner of `straight` on both values is `route.through`. `one-trunk` reads the highest values on each board, with reach 0.6183 to 0.9152 at 1000 nodes.
 
