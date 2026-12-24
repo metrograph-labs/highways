@@ -468,6 +468,9 @@ A host layout can pack the boxes of a far view in a grid, with no gap between th
 - `roomLinks(graph)` gives the links of a graph, with the count of the edges of each pair.
 - `gapLanes(items, links, options)` gives each link of a far view its own lane in each gap. The lanes are `spacing` apart, around the middle of the gap.
 - The option `order` of `gapLanes` sets the lane order in a gap: `links` (the order of the list), `ends` (by the sides of the turns) or `crossings` (the default).
+- The option `tracks` of `gapLanes` sets the rule that gives each piece its lane: `stack` (the default), `left-edge`, `free`, `dogleg` or `greedy`. `left-edge` needs fewer lanes than `stack`, with nearly the same crossings.
+- With `dogleg`, a piece can change its lane `maxJogs` times (1). With `greedy`, a gap uses the fewest lanes, and one change must remove more than `jogCost` (1) crossings.
+- The option `passes` of `gapLanes` (1) reads the gaps again with the lanes of the other gaps. A later pass adds no crossing.
 
 The host layout still packs the boxes. These functions do not place a box. They only open the gaps between the boxes.
 

@@ -5,7 +5,7 @@ This note joins the ideas of the five research notes into one catalog (IDEA0). B
 ## Summary
 
 - The catalog has 273 records in five family files. 24 groups hold the same idea in two or three families, so the catalog has 248 distinct ideas.
-- Each record has a stage. 271 records are at the stage `cataloged`. `HWY-031` and its rider are at `prototyped`.
+- Each record has a stage. 267 records are at the stage `cataloged`. `HWY-031` and its rider are at `prototyped`.
 - No idea leaves the catalog without a screen result.
 - The three forms of the merge-angle law agree. The router `shared` follows a different model: a greedy Snell merge with a fixed charge.
 - The build order has seven waves. Wave 1 holds 11 cheap ideas that need no new step. Wave 2 holds 17 ideas of the step `highway`.
@@ -92,7 +92,7 @@ The other counts are for the 248 distinct ideas.
 
 | Stage | Records |
 |---|---|
-| `cataloged` | 271 |
+| `cataloged` | 267 |
 | `prototyped` | 2 |
 | `screened`, `built`, `kept` and `dropped` | 0 |
 
@@ -2246,18 +2246,20 @@ The first reads of the room operators had a fault in the screen, and this file h
 
 ### The ideas with no operator yet
 
-19 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
+15 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
 
 | What the idea needs | Ideas | Why |
 |---|---|---|
-| The lane rules of `gapLanes` (`LaneTracks`) | `EDA-005`, `EDA-006`, `EDA-007`, `EDA-013` | A piece has one lane in its gap today. These rules change the lane inside a gap or at a junction of two gaps. |
 | Routes and room in one loop | `WILD-018` | The step `room` reads the links one time. The market needs new routes after each change of a price. |
 | The places of the badges of the host | `EDA-042` | The step `room` does not know the size of a badge. The idea also needs a new measure. |
 | The ribbons of `highwayCurves` | `EDA-016`, `NAT-013` | A curve strategy gets one lane. These ideas change the places of all lanes of a highway. |
-| The curves of the other routes | `WILD-042` | A curve strategy gets one route. `RULE-049` is the same move in the step `router`. |
+| The curves of the other routes | `WILD-042` | A curve strategy gets one route. `RULE-049` is the same move in the step `router`, and it has a rule file and tests. It waits for a screen of `screens/rules.ts`. |
 | The scale of the reader over time | `EDA-040`, `WILD-014`, `WILD-015` | The step `levels` gives a list of levels. The host picks the level and draws the change. |
 | A level that can hide links | `EDA-014`, `EDA-036` | Each level shows each link between two of its items today, and a hard rule checks that. |
 | The router in the step `levels` | `EDA-049`, `NAT-049`, `RULE-024`, `RULE-031`, `RULE-053` | The step `levels` starts after the routes. These ideas give the state of one level to the search of the next one. |
+
+The four ideas on the lanes of a gap (`EDA-005`, `EDA-006`, `EDA-007` and `EDA-013`) left this table. They are not operators of a step, but options of `gapLanes`.
+[Their first read](FIELDS.md#the-lane-rules-that-follow-the-left-edge) is in the note of the other fields.
 
 ## Three more operators: cracks, anchor and spots
 

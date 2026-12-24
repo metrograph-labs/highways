@@ -198,7 +198,7 @@ function sideTables(): void {
   for (const settings of [growthSettings(), laneSettings(), passSettings()]) {
     show(formatRoom(sweepRoom("packed-grid", packedGridBoard(), settings)));
   }
-  // The lane rules of the gaps (EDA-004): the lanes, the crossings and R12 of each rule, on the case boards and the fixtures to 400 nodes.
+  // The lane rules of the gaps (EDA-004, EDA-005, EDA-006 and EDA-013): the lanes, the crossings and R12 of each rule, on the case boards and the fixtures to 400 nodes.
   show(
     formatTracks([
       ...CASES.flatMap((c) => benchTracks(c.name, c.make())),
