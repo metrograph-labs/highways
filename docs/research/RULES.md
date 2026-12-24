@@ -937,6 +937,12 @@ The file `IMAGE_RULES` is the preset `image`, and the file `TORQUE_RULES` is the
 
 No screen has run for these two files, so RULE-049 stays `cataloged`. The screen module is `packages/core/scripts/screens/rules.ts`, and its predictions are in the module.
 
+The sixth slice adds [RULE-004](#rule-004): the term `direction` and the preset `magnetic`. Each free point turns its two legs toward the nearest direction of a field. The field `directions` gives the number of directions: 4 is orthogonal, and 8 is octilinear.
+
+A local read has the 14 boards of `screen-v1` against `shared`, with the default options. The mean share of the length within 2 degrees of the eight directions rises from 29% to 32%. It rises on 13 boards and falls on none. The routes are 1.3% longer. No board has more crossings, and the sum falls by 17 of 7242.
+
+The gain is small, because only the free points move, and by a limited distance. The keep rule of the idea asks for a share of 80%, so this file does not reach it. The screen module has the candidate `rules-magnetic` for the CI run.
+
 ## Learned rules
 
 A learned method takes its rules from examples. This repository uses made-up data only. So each learned idea needs a corpus first: preference pairs from a panel, or the answers of an exact solver on small boards. A learned method stays deterministic only with frozen weights and no sampling at run time.
@@ -1372,6 +1378,45 @@ These five screens use the boards and the measures of today, and each prototype 
 | [RULE-044](#rule-044) | R1 and R3 down by 10% against `corner` | It changes only the arc costs of the corner graph. |
 | [RULE-053](#rule-053) | Route flips down by 50% when one box moves | It is a comparison of two scores. |
 | [RULE-033](#rule-033) | Each gap cell at its capacity or less, R12 up by 20% | The grid and the gaps of ROOM exist. |
+
+## The ideas with no strategy
+
+Each other idea of this note has a strategy or a rule file. The cards of the strategies page show the links. The table gives the reason for each idea that has none, and what makes a build worth its time.
+
+A test of `ideas.test.ts` reads this table. It fails when an idea has no strategy and no row, and when an idea with a strategy still has a row.
+
+| Idea | Why it has no strategy | What changes that |
+|---|---|---|
+| [RULE-005](#rule-005) | Its twin NAT-023 has no strategy too. The record gives 30 s for 1000 nodes, with one solve for each target box. The corner graph finds a way around the boxes with no grid, and `highway/flow-field` already merges the ways to one target. | A solve that several targets share, in one second or less for 1000 nodes. |
+| [RULE-006](#rule-006) | The record gives 30 s for 1000 nodes. The corner graph gives the shortest way with no grid. The rule files push the legs away from the boxes after that. | A board where the push of the rule files does not reach the clearance. |
+| [RULE-009](#rule-009) | `router/nudge` has this goal: it moves the parallel tracks to even gaps, with a least gap. It has no quadratic program. | A channel with room where `nudge` leaves a gap under its option `spacing`. |
+| [RULE-010](#rule-010) | `highway/weiszfeld` moves the free junctions of a highway, for the least ink. The distances of Kamada-Kawai do not lower a measure that Weiszfeld does not read. | A measure of the distances between hubs. |
+| [RULE-011](#rule-011) | The solver of the rule files gives the result of this rule in another way. It sends back each route with a hard break or with more crossings. | A read that shows many routes sent back, where a shorter move is good. |
+| [RULE-012](#rule-012) | The routes have legs of any direction, and Cassowary needs axis-parallel legs with one coordinate each. `whole/layers` gives the priority of the rules (RULE-017). | A router with orthogonal routes only. |
+| [RULE-013](#rule-013) | An integer program is too slow for a router. The exact reference exists for the ink: `scripts/exact.ts` solves small boards with HiGHS in CI (HWY-040). A program for bends and crossings of orthogonal routes has no router to compare with. | A router with orthogonal routes only. |
+| [RULE-014](#rule-014) | Tamassia gives the bends of an orthogonal drawing of a planar graph. The routes here are not orthogonal, they cross, and they share trunks. | A router with orthogonal routes only. |
+| [RULE-015](#rule-015) | It needs a SAT solver, and the package has no solver at run time. A board of 20 edges takes seconds. | The planned adapters of the external solvers, for a reference in CI. |
+| [RULE-016](#rule-016) | The program takes minutes for a skeleton of 100 edges. The rule file `magnetic` pulls the routes to the same eight directions in one pass (RULE-004). | A verdict that readers prefer eight directions, and a reference in CI. |
+| [RULE-018](#rule-018) | The tiles have one cell for each lane, so a trunk of many lanes needs many cells. The method needs restarts, and it can end with no answer. A router must give a way to each edge. | A host that draws on a grid of tiles. |
+| [RULE-022](#rule-022) | It is a second solver for the same rule files. It changes the speed and not the rules. | A verdict that keeps a rule file. Then the time of its solver counts. |
+| [RULE-023](#rule-023) | It keeps each step of the solver out of the boxes. No reader sees a step, and the last guard already checks the final routes. | A host that draws the steps of the solver. |
+| [RULE-024](#rule-024) | The step `levels` starts after the routes, so a coarse level cannot start the search of a fine one. | A router that takes the routes of another level as its input. |
+| [RULE-025](#rule-025) | Its twin EDA-012 has no strategy too. `router/rip-up` and `router/reroute` already search the ways again with prices, in a few rounds. | A hard capacity for a gap. Today a gap has no such limit. |
+| [RULE-026](#rule-026) | It is a second solver for the same rule files, with a smoother step. `router/springs` smooths the routes. | A verdict that keeps a rule file, as for RULE-022. |
+| [RULE-030](#rule-030) | `highway/grassfire` builds its twin NAT-034: the highways run on the medial axis. Its screen is worse than `shared`, so a pull to the same axis is not a new test. | A better verdict of `grassfire` on another set. |
+| [RULE-032](#rule-032) | Its twin EDA-001 has no strategy too. The record gives 5 s for 1000 nodes. The corner graph searches the same ways with the same kinds of prices (RULE-044). | A cost that changes inside the free space. The corner graph has prices only on its links. |
+| [RULE-034](#rule-034) | The repair step already has the rewrites that a hard rule needs, and `levels/simplify` removes small steps. `router/nudge` and the rule files move whole legs, so they add no jog. | A read of R3 that shows jogs in the routes of `shared`. |
+| [RULE-035](#rule-035) | Four strategies grow a tree from a hub: `bronchial`, `vascular`, `drainage` and `canals`. They read the targets. An L-system reads its grammar and stops at a target only by chance. | A host that wants one fixed style for each fan-out. |
+| [RULE-037](#rule-037) | It needs an answer set solver, and the package has no solver at run time. | The planned adapters of the external solvers, for a reference in CI. |
+| [RULE-039](#rule-039) | There is no set of drawings with the scores of readers. A critic that learns from the measures only copies them. | A corpus of drawings with votes of readers. |
+| [RULE-040](#rule-040) | It needs a training run and a file of weights in the package. It gives a warm start only, and the solver of the rule files is not the slow part of a board. | A verdict that keeps a rule file, and a solver that is too slow. |
+| [RULE-041](#rule-041) | One training for each board takes seconds to minutes. A board of a host is new each time. | A host with one fixed board and many thousand edges. |
+| [RULE-042](#rule-042) | The reward is the energy of a rule file, and no rule file has a verdict. `whole/choice` already picks a setting from the features of a board (WILD-046). | A verdict that keeps the energy of RULE-019. |
+| [RULE-043](#rule-043) | It learns from the routes of RULE-013, and that program does not exist. | RULE-013. |
+| [RULE-046](#rule-046) | It is not a strategy of a step. It is the repair step `src/repair`, and a variant of each router can add it. Its stage is `kept`. | Nothing: it is built. |
+| [RULE-050](#rule-050) | It has the variables and the goal of `router/stress` (RULE-008), with another solver. That router has no screen verdict. | A better verdict of `stress`, with gaps that stay too small. |
+| [RULE-052](#rule-052) | A term of the rule files had a build, and it is not in the package. It pulled a leg onto the line of a parallel leg. On `screen-v1` the alignment P3 got worse on 8 of 14 boards and better on 1. A soft pull to two lines leaves a leg between them. | A solver with equal constraints, as in RULE-009 or RULE-012. |
+| [RULE-053](#rule-053) | The step `levels` starts after the routes, so the choice of the parent level is not an input of the router. | A router that takes the routes of another level as its input. |
 
 ## Combinations with the other families
 

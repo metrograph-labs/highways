@@ -190,6 +190,30 @@ function angleTerm(w: number, window: number): CompiledTerm {
   };
 }
 
+/** This function gives `sin(mθ)` for the unit vector `(cos θ, sin θ)`, by `m` complex products. So it calls no transcendental function, and each platform gives the same bits. */
+function sineOfMultiple(m: number, c: number, s: number): number {
+  let re = 1;
+  let im = 0;
+  for (let i = 0; i < m; i++) [re, im] = [re * c - im * s, re * s + im * c];
+  return im;
+}
+
+/** This function gives the slope of `w (1 - cos(mθ)) / 2` for the leg from `p` to `q`, with θ its direction. The direction changes with the variable by `side` times the direction of the variable. */
+function turnOf(w: number, m: number, p: Point, q: Point, side: number, v: Variable): number {
+  const ux = q.x - p.x;
+  const uy = q.y - p.y;
+  const uu = ux * ux + uy * uy;
+  if (uu <= 1e-9) return 0;
+  const u = Math.sqrt(uu);
+  // dθ/dt = side × (u × n) / |u|².
+  return ((w * m) / 2) * sineOfMultiple(m, ux / u, uy / u) * ((side * (ux * v.ny - uy * v.nx)) / uu);
+}
+
+/** This function compiles `w (1 - cos(mθ)) / 2` for the two legs at the ends of a variable (RULE-004). The energy is zero when a leg has one of the `m` directions of the field. */
+function directionTerm(w: number, m: number): CompiledTerm {
+  return ({ variable: v, a, b }, context, g) => g + turnOf(w, m, context.pointOf(v.route, v.k - 1), a, 1, v) + turnOf(w, m, b, context.pointOf(v.route, v.last + 1), -1, v);
+}
+
 /**
  * This function compiles `w L`, with `L` the loss of the drawn image (RULE-027, RULE-029, RULE-031).
  * The loss has a derivative by each point, so the slope of a variable is the sum over its points along its direction.
@@ -208,6 +232,7 @@ function compileRule(rule: Rule): CompiledTerm {
   if (rule.term === "hold") return holdTerm(rule.weight);
   if (rule.term === "spring") return springTerm(rule.weight);
   if (rule.term === "angle") return angleTerm(rule.weight, rule.window ?? 1);
+  if (rule.term === "direction") return directionTerm(rule.weight, rule.directions ?? 8);
   if (rule.term === "image") return imageTerm(rule.weight, rule.image ?? {});
   return rule.select === "free-pairs" ? pairGapTerm(rule.weight, rule.distance) : boxGapTerm(rule.weight, rule.distance);
 }

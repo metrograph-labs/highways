@@ -583,6 +583,7 @@ LinkFaultOptions: build/index.d.ts#LinkFaultOptions
 LinkFaults: build/index.d.ts#LinkFaults
 type Linkage: build/index.d.ts#Linkage
 type LongStubOptions: build/index.d.ts#LongStubOptions
+MAGNETIC_RULES: build/index.d.ts#MAGNETIC_RULES
 MANIFOLD_DEFAULTS: build/index.d.ts#MANIFOLD_DEFAULTS
 MANIFOLD_SIDES: build/index.d.ts#MANIFOLD_SIDES
 MANY_GROUPS: build/index.d.ts#MANY_GROUPS
@@ -5320,6 +5321,9 @@ interface LongStubOptions {
   readonly clearance?: number;
 }
 
+### build/index.d.ts#MAGNETIC_RULES
+export declare const MAGNETIC_RULES: RuleSet;
+
 ### build/index.d.ts#MANIFOLD_DEFAULTS
 export declare const MANIFOLD_DEFAULTS: Readonly<ManifoldOptions>;
 
@@ -6668,6 +6672,7 @@ export interface Rule {
   readonly weight: number;
   readonly distance?: number;
   readonly window?: number;
+  readonly directions?: number;
   readonly image?: Partial<ImageLossOptions>;
 }
 
@@ -6683,7 +6688,7 @@ export interface RuleCount {
 export type RuleGuard = "board" | "routes";
 
 ### build/index.d.ts#RulePreset
-export type RulePreset = "elastic" | "repulsion" | "adam" | "energy" | "torque" | "image";
+export type RulePreset = "elastic" | "repulsion" | "adam" | "energy" | "torque" | "image" | "magnetic";
 
 ### build/index.d.ts#RuleSelect
 export type RuleSelect = "free" | "free-pairs" | "free-boxes" | "free-crossings" | "free-image";
@@ -6696,7 +6701,7 @@ export interface RuleSet {
 }
 
 ### build/index.d.ts#RuleTerm
-export type RuleTerm = "hold" | "spring" | "gap" | "angle" | "image";
+export type RuleTerm = "hold" | "spring" | "gap" | "angle" | "direction" | "image";
 
 ### build/index.d.ts#RuleVariable
 export type RuleVariable = "legs" | "points";

@@ -18,9 +18,10 @@ export type RuleGuard = "board" | "routes";
 /**
  * What a rule measures at each thing that it selects.
  * `hold` keeps a leg near its first place. `spring` shortens the two legs next to a leg. `gap` pushes a leg away from a thing nearer than a distance.
- * `angle` turns a crossing toward a right angle. `image` lowers the loss of the drawn image (RULE-027, RULE-029, RULE-031).
+ * `angle` turns a crossing toward a right angle. `direction` turns a leg toward the nearest direction of a field (RULE-004).
+ * `image` lowers the loss of the drawn image (RULE-027, RULE-029, RULE-031).
  */
-export type RuleTerm = "hold" | "spring" | "gap" | "angle" | "image";
+export type RuleTerm = "hold" | "spring" | "gap" | "angle" | "direction" | "image";
 
 /** One rule of the drawing: a selection and a term, with a weight (RULE-036). A rule is data, so a file can hold it. */
 export interface Rule {
@@ -35,6 +36,8 @@ export interface Rule {
    * Each point farther from the crossing gets half the part of the point before it.
    */
   readonly window?: number;
+  /** The number of directions of the field of a term `direction`, from 2 to 16 (RULE-004). The value 4 is orthogonal, and 8 is octilinear. The default is 8. */
+  readonly directions?: number;
   /** The options of the loss of a term `image`. The default is `IMAGE_LOSS_DEFAULTS`: the ink over a cap and over the boxes, at one level. */
   readonly image?: Partial<ImageLossOptions>;
 }
@@ -54,6 +57,7 @@ const TERM_SELECTS: Readonly<Record<RuleTerm, readonly RuleSelect[]>> = {
   spring: ["free"],
   gap: ["free-pairs", "free-boxes"],
   angle: ["free-crossings"],
+  direction: ["free"],
   image: ["free-image"],
 };
 
@@ -93,6 +97,7 @@ export function checkRules(set: RuleSet): string[] {
     else if (!selects.includes(rule.select)) faults.push(`Rule ${i}: the term "${rule.term}" does not read the selection "${String(rule.select)}".`);
     if (!Number.isFinite(rule.weight) || rule.weight <= 0) faults.push(`Rule ${i}: the weight is a number larger than 0.`);
     if (rule.distance !== undefined && (rule.term !== "gap" || !Number.isFinite(rule.distance) || rule.distance <= 0)) faults.push(`Rule ${i}: only a term "gap" has a distance, a number larger than 0.`);
+    if (rule.directions !== undefined && (rule.term !== "direction" || !Number.isInteger(rule.directions) || rule.directions < 2 || rule.directions > 16)) faults.push(`Rule ${i}: only a term "direction" has directions, an integer from 2 to 16.`);
     if (rule.window !== undefined && (rule.term !== "angle" || !Number.isInteger(rule.window) || rule.window < 1 || rule.window > 6)) faults.push(`Rule ${i}: only a term "angle" has a window, an integer from 1 to 6.`);
     faults.push(...imageFaults(rule, i));
   });
@@ -160,8 +165,22 @@ export const IMAGE_RULES: RuleSet = {
   ],
 };
 
+/**
+ * The rule file of the magnetic field (RULE-004): each leg turns toward the nearest of eight directions, as on a transit map.
+ * The variable is `points`, because a leg that moves along its normal keeps its direction.
+ */
+export const MAGNETIC_RULES: RuleSet = {
+  variable: "points",
+  guard: "routes",
+  rules: [
+    { select: "free", term: "hold", weight: 0.05 },
+    { select: "free-boxes", term: "gap", weight: 4 },
+    { select: "free", term: "direction", weight: 1, directions: 8 },
+  ],
+};
+
 /** The names of the rule files that the option `preset` of the router `rules` takes. */
-export type RulePreset = "elastic" | "repulsion" | "adam" | "energy" | "torque" | "image";
+export type RulePreset = "elastic" | "repulsion" | "adam" | "energy" | "torque" | "image" | "magnetic";
 
 /** The rule files that the option `preset` of the router `rules` names. */
-export const RULE_PRESETS: Readonly<Record<RulePreset, RuleSet>> = { elastic: ELASTIC_RULES, repulsion: REPULSION_RULES, adam: ADAM_RULES, energy: ENERGY_RULES, torque: TORQUE_RULES, image: IMAGE_RULES };
+export const RULE_PRESETS: Readonly<Record<RulePreset, RuleSet>> = { elastic: ELASTIC_RULES, repulsion: REPULSION_RULES, adam: ADAM_RULES, energy: ENERGY_RULES, torque: TORQUE_RULES, image: IMAGE_RULES, magnetic: MAGNETIC_RULES };

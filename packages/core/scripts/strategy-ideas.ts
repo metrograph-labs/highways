@@ -29,6 +29,8 @@ export const OPTION_LINKS: Readonly<Record<string, Readonly<Record<string, reado
   "router:shared": { order: ["WILD-022"] },
   "router:shared-all": { order: ["WILD-022"] },
   "highway:shared-ways": { order: ["WILD-022"] },
+  // `routers/rules/language.ts`: the doc comment of each rule file names its idea. The files `elastic`, `repulsion`, `magnetic`, `energy`, `image` and `torque` build these six, in this order.
+  "router:rules": { preset: ["RULE-001", "RULE-003", "RULE-004", "RULE-019", "RULE-027", "RULE-049"] },
 };
 
 /** The pattern of an idea id in a text. */
