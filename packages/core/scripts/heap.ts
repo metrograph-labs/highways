@@ -20,10 +20,11 @@ import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { getHeapStatistics } from "node:v8";
 import { gunzipSync } from "node:zlib";
-import { gateLine, jobModels, writeGateLine, type CaseRead } from "@mark1russell7/rigor-bench";
+import { gateLine, jobModels, writeGateLine, type CaseRead, type GateRecordCase } from "@mark1russell7/rigor-bench";
 import { asRouter, getStrategy, highwayRouterStrategy, routePortfolio, routerStrategies, STRATEGIES, type Graph, type Result, type Strategy } from "../src/index.ts";
 import { envOf, type RecordEnv } from "./gates/paired.ts";
-import { capOf, FLAGS, judgeHeap, limitsOf, MIN_RUNS, ROW_LINE, type HeapBudgets } from "./heap-rows.ts";
+import { keepRecord } from "./gates/records.ts";
+import { capOf, FLAGS, heapCases, judgeHeap, limitsOf, MIN_RUNS, ROW_LINE, type HeapBudgets } from "./heap-rows.ts";
 import { routeHash } from "./xplat.ts";
 
 /** One row of a process. */
@@ -90,6 +91,7 @@ function gate(budgets: HeapBudgets, fixture: string, out: string): number {
   let breaks = 0;
   // The read of each router, and the reason of each break, for the check line (NO-READ-LINE).
   const reads: CaseRead[] = [];
+  const cases: GateRecordCase[] = [];
   const whys: string[] = [];
   for (const [name, runs] of Object.entries(budgets.routers)) {
     const cap = capOf(budgets, runs);
@@ -114,6 +116,7 @@ function gate(budgets: HeapBudgets, fixture: string, out: string): number {
     const result = verdict.outcome === "pass" ? `pass${verdict.lower ? ", and the budget file can take a lower limit" : ""}` : `fail: ${verdict.why}`;
     // A router with no read or no row is a "no read". A router with a row that breaks is a block.
     reads.push({ case: name, outcome: verdict.outcome });
+    cases.push(...heapCases(name, row, limits, verdict));
     if (verdict.outcome !== "pass") {
       breaks++;
       whys.push(`${name}: ${verdict.why}, at the cap ${cap} MB`);
@@ -128,6 +131,7 @@ function gate(budgets: HeapBudgets, fixture: string, out: string): number {
   // The gate decides the check, so the line is an error. One line names each break, so a red check names the routers and the reasons.
   // A budget file with no router gives no line, because the gate then has no break.
   if (reads.length > 0) writeGateLine(gateLine(reads, { title: "Heap gate", enforced: true, reason: whys.join(". "), models: jobModels([env]) }), { log: (l) => console.error(l) });
+  keepRecord("heap", "Heap gate", cases);
   return breaks;
 }
 

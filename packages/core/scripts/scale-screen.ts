@@ -12,7 +12,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gateLine, jobModels, writeGateLine } from "@mark1russell7/rigor-bench";
 import { aaId, pairedEnv } from "./gates/paired.ts";
-import { parityOf, parityReads, parityReason, parseMoved, type ParityRecord } from "./gates/parity.ts";
+import { parityCases, parityOf, parityReads, parityReason, parseMoved, type ParityRecord } from "./gates/parity.ts";
+import { keepRecord } from "./gates/records.ts";
 import { scaleTimeText } from "./gates/scale-time.ts";
 import { insideFloor, reportText, roundsReport } from "./gates/time-gate.ts";
 
@@ -56,6 +57,7 @@ for (const m of parity.routers.flatMap((r) => r.moves).slice(0, 10)) console.log
 // The parity decides the check, so its line is an error and the exit code is 1 (NO-READ-LINE).
 const why = parityReason(parity);
 writeGateLine(gateLine(parityReads(parity), { title: "Scale, the parity of the records", enforced: true, ...(why === undefined ? {} : { reason: why }), models: jobModels([pairedEnv()]) }), { log: (l) => console.error(l) });
+keepRecord("scale-parity", "Scale, the parity of the records", parityCases(parity));
 if (!parity.pass) process.exitCode = 1;
 
 // The paired report of the rounds (MEASURE-ISOLATE). Each router is one input, and its time in a round is the median of its records.

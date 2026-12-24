@@ -5,7 +5,7 @@ import { InputError } from "./gates/inputs.ts";
 import { aaId, pairedReport, type RawTimes } from "./gates/paired.ts";
 import { COMMIT_ARM, PARENT_ARM, spreadOf } from "./gates/pair-confirm.ts";
 import { homeVerdict, limitHome } from "./gates/home-verdict.ts";
-import { checkLine, checkReads } from "./gates/lines.ts";
+import { checkLine, checkReads, sectionsCases } from "./gates/lines.ts";
 import {
   BASE_FILE,
   BASE_SCHEMA,
@@ -476,6 +476,11 @@ describe("checkLine", () => {
     expect(gateExit(record(report(0.9, 0.9)))).toBe(0);
     expect(checkLine(record(report(0.9, 0.9)))).toBeUndefined();
     expect(checkReads(record(report(0.9, 0.9))).map((c) => c.outcome)).toEqual(["pass", "pass"]);
+    // The record of the gate keeps the ratio and the limit of each check, also for a pass.
+    const kept = sectionsCases(record(report(0.9, 0.9)));
+    expect(kept.map((c) => c.outcome)).toEqual(["pass", "pass"]);
+    for (const c of kept) expect(c.value! < c.limit!, c.case).toBe(true);
+    expect(kept[1]!.limit).toBe(FIXED_LIMIT);
     const first = checkLine(record(noisy()))!;
     expect(first.level).toBe("warning");
     expect(first.title).toBe("Sections gate, run 1 of 2");
