@@ -6,6 +6,7 @@
  * - The least heap of a cell is the smallest cap that it passes. It repeats to 5%, because the flags `FLAGS` of the heap gate fix the order of the collections.
  * - The cap is the least heap times the square root of 2. So a cell that needs twice its memory is as far above the cap as today's cell is below it.
  */
+import type { GateRecordCase } from "@mark1russell7/rigor-bench";
 import { FLAGS } from "./heap-rows.ts";
 
 /** The count of nodes of the board of the gate. The board is `huge-clustered` with fewer nodes. */
@@ -71,3 +72,6 @@ export function leastCap(passes: (capMb: number) => boolean, low: number, high: 
   }
   return pass;
 }
+
+/** This function gives the case of one cell of the heap gate of the bench. V8 stops a cell at its cap, so the case has the cap and no value. */
+export const cellCase = (name: string, verdict: CellVerdict, capMb: number): GateRecordCase => ({ case: name, outcome: verdict.outcome, limit: capMb, unit: "MB" });

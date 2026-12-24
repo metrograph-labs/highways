@@ -5,6 +5,7 @@
 // The gate has two limits on a window:
 // - `WINDOW_NOTE` writes a warning. A run of CI goes over it with no change of the code (24 of 38 runs, `data/gate-noise/work-fit-2026-12-22.json`).
 // - `WINDOW_LIMIT` stops the merge. No run of these 38 goes over it. The largest distance of a window is 27.2%.
+import type { GateRecordCase } from "@mark1russell7/rigor-bench";
 import { workUnits, type WorkCounts } from "../../src/work.ts";
 
 /** The least R² of the fit. The lowest value of the 38 runs is 0.986. */
@@ -82,4 +83,17 @@ export function fitReason(fit: WorkFit, limit: number): string | undefined {
   if (fit.points === 0) return "The fit has no point";
   const off = fit.windows.filter((w) => Math.abs(w.off) > limit).map((w) => `${w.nodes} boxes ${(100 * w.off).toFixed(1)}%`);
   return `R² ${fit.r2.toFixed(4)} with the limit ${FIT_R2}${off.length === 0 ? "" : `, and the windows off the slope by more than ${100 * limit}%: ${off.join(", ")}`}`;
+}
+
+/** This function gives the cases of gate (a) of the search work at the limit that decides. The gate needs an R² of `FIT_R2` or more, so the case of the fit has 1 - R². */
+export function fitCases(fit: WorkFit): GateRecordCase[] {
+  return fitReads(fit, WINDOW_LIMIT).map((read, i) => {
+    if (i === 0) return { ...read, case: `1 - ${read.case.slice("the ".length)}`, value: 1 - fit.r2, limit: 1 - FIT_R2, unit: "ratio" };
+    return { ...read, value: Math.abs(fit.windows[i - 1]!.off), limit: WINDOW_LIMIT, unit: "ratio" };
+  });
+}
+
+/** This function gives the case of gate (c) of the search work: the count of the searches with another result. No search gives no case, and a record with no case is a no read. */
+export function keptCases(searches: number, bad: number): GateRecordCase[] {
+  return searches === 0 ? [] : [{ case: `the kept routes of ${searches} searches`, outcome: bad > 0 ? "beyond" : "pass", value: bad, limit: 0, unit: "searches" }];
 }

@@ -338,8 +338,9 @@ if (args.includes("--child")) {
   console.log(text);
   // A run that does not pass writes its line to the check of the pull request (NO-READ-LINE). The job sends the standard output to /dev/null, so the line goes to the standard error.
   // The line needs the installed packages, as the home does, so the other modes of this script start with no install.
-  const [{ checkLine }, { writeGateLine }] = await Promise.all([import("./gates/lines.ts"), import("@mark1russell7/rigor-bench")]);
+  const [{ checkLine, sectionsCases }, { keepRecord }, { writeGateLine }] = await Promise.all([import("./gates/lines.ts"), import("./gates/records.ts"), import("@mark1russell7/rigor-bench")]);
   writeGateLine(checkLine(record), { log: (l) => console.error(l) });
+  keepRecord("sections-gate", "Sections gate", sectionsCases(record));
   process.exitCode = gateExit(record);
 } else if (args.includes("--confirm")) {
   const pair = Number(need("--pair"));

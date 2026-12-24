@@ -2,7 +2,7 @@
 // `gateLine` of `@mark1russell7/rigor-bench` gives each line from these reads, and `writeGateLine` writes it.
 // This module has only the parts of highways: the cases of a mixed pair, of a time test and of the sections gate.
 // It imports a package, so the modules that start with no install (`time-gate.ts`, `sections-gate-verdict.ts`) do not import it.
-import { gateLine, jobModels, type CaseRead, type GateLine } from "@mark1russell7/rigor-bench";
+import { gateLine, jobModels, type CaseRead, type GateLine, type GateRecordCase } from "@mark1russell7/rigor-bench";
 import { gateEnd, noReadText, recordVerdict, type GateCheck, type GateRun } from "../sections-gate-verdict.ts";
 import type { TimeTest } from "./win-time.ts";
 
@@ -112,4 +112,13 @@ export function checkLine(record: GateRun): GateLine | undefined {
         ? `${record.skipped === null ? "" : `${record.skipped} `}The gate fails (FAIL-CLOSED).`
         : "The gate fails.";
   return gateLine(checkReads(record), { title: `Sections gate, run ${record.attempt} of 2`, enforced: !retry, reason: `${g.reason} ${next}`, models: jobModels([record.env]) });
+}
+
+/** This function gives the cases of a run of the sections gate, with the ratio and the limit of each check that has them. */
+export function sectionsCases(record: GateRun): GateRecordCase[] {
+  const { checks } = recordVerdict(record);
+  return checkReads(record).map((read, i) => {
+    const { ratio, limit } = checks[i]!;
+    return { ...read, ...(ratio !== null && Number.isFinite(ratio) ? { value: ratio } : {}), ...(limit !== null && Number.isFinite(limit) ? { limit } : {}), unit: "ratio" };
+  });
 }
