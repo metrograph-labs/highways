@@ -2464,35 +2464,35 @@ A strategy gets no variant when its schema refuses the value.
 
 ### The counts on screen-v1
 
-The script `scripts/variants.ts` writes the record `scripts/data/variants/record.json`. The gate reads the hashes of the 14 boards of `screen-v1` for the 152 strategies with a key in these steps.
+The script `scripts/variants.ts` writes the record `scripts/data/variants/record.json`. The gate reads the hashes of the 14 boards of `screen-v1` for the 153 strategies with a key in these steps.
 
 | Step | Operators | Variants | Distinct | Duplicates | Same as an operator |
 |---|---:|---:|---:|---:|---:|
-| `group` | 15 | 90 | 36 | 2 | 52 |
+| `group` | 16 | 96 | 39 | 2 | 55 |
 | `plugs` | 12 | 36 | 25 | 1 | 10 |
 | `router` | 29 | 144 | 58 | 4 | 82 |
 | `highway` | 78 | 316 | 133 | 6 | 177 |
 | `levels` | 8 | 25 | 4 | 0 | 21 |
 | `whole` | 10 | 40 | 12 | 1 | 27 |
-| All | 152 | 651 | 268 | 14 | 369 |
+| All | 153 | 657 | 271 | 14 | 372 |
 
 | Kind | Variants | Distinct | Duplicates | Same as an operator |
 |---|---:|---:|---:|---:|
-| `metric` | 30 | 26 | 2 | 2 |
-| `neighbors` | 116 | 100 | 8 | 8 |
-| `edge-order` | 456 | 98 | 1 | 357 |
+| `metric` | 32 | 28 | 2 | 2 |
+| `neighbors` | 117 | 101 | 8 | 8 |
+| `edge-order` | 459 | 98 | 1 | 360 |
 | `repair` | 39 | 35 | 2 | 2 |
 | `cost-term` | 10 | 9 | 1 | 0 |
 
-- Most strategies do not read the order of the edges, so 357 of 456 variants of that kind change nothing. Only `leiden` reads it in the step `group`, and only `medoid` in the step `levels`.
+- Most strategies do not read the order of the edges, so 360 of 459 variants of that kind change nothing. Only `leiden` reads it in the step `group`, and only `medoid` in the step `levels`.
 - The plug rules read it most: 25 of their 36 variants are distinct.
 - A repair step changes something on 3 boards of 14 for the typical strategy. On the other boards it finds no break to correct, or no correction.
-- The count of near corners changes the output of each router and highway plan that has the option. The variants `k4` and `k16` give 92 of the 268 distinct ones.
+- The count of near corners changes the output of each router and highway plan that has the option. The variants `k4` and `k16` give 100 of the 271 distinct ones.
 
 ### The limits of the count
 
 - Distinct means different. It does not mean better, and no screen or gain test of the variants ran.
-- One board of 14 is enough. Twelve distinct variants differ from their own operator on one board only.
+- One board of 14 is enough. Thirteen distinct variants differ from their own operator on one board only.
 - The gate compares a hash of rounded values. A small move of one route is a new output.
 - The steps `curve` and `room` have no transform.
 
