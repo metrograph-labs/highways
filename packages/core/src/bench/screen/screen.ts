@@ -7,7 +7,7 @@ import { asRouter, createRegistry, getStrategy, listStrategies, register, STEPS,
 import { compareStep, highwayRouters, isRoutedStep, stepRouters, wholeBoard, type CompareRow, type CompareStep, type RoutedStep, type StepComparison } from "../compare.ts";
 import { bundledShare, bundlePurity, bundleStretch, mergeAngle } from "../measures/bundles.ts";
 import { highwayEdits } from "../measures/highways.ts";
-import { laneArea, laneBreaks, laneCrossings, laneFidelity, lanesOnlyThrough, lanesThrough, occupiedArea, openGapsArea, openLanes, orthogonality, routeBalance, routeSeparation, runProfile } from "../measures/lanes.ts";
+import { laneArea, laneBreaks, laneCrossings, laneFidelity, lanesOnlyThrough, lanesThrough, occupiedArea, MEASURE_LANE_WIDTH, openGapsArea, openLanes, orthogonality, routeBalance, routeSeparation, runProfile } from "../measures/lanes.ts";
 import { farLevel, groupFill, itemOverlaps, silhouette } from "../measures/groups.ts";
 import { levelRatio, linkAgreement } from "../measures/levels.ts";
 import { hotSpots, inkOverFloor, legAlignment, monotoneShare, networkLoops } from "../measures/network.ts";
@@ -320,9 +320,12 @@ function networkValues(graph: Graph, result: Result, shared: SegmentGraph): Reco
  * It also gets the measures of MEAS3A (R12, R14, B5, B7, B8, B9, M1 and M4) and those of `networkValues`. A board with rows gets R18. The lane measures open each shared segment at `MEASURE_LANE_WIDTH`.
  * A result with zoom levels also gets the link agreement (Z9) and `groupShapeValues`, for a router and for a grouping rule.
  * A router also gets the symmetry of its routes (H3). A whole strategy also gets M2, M3 and M5 of the board of its output.
+ * A whole strategy can move the boxes with a room strategy. Its routes then belong to the moved boxes, so each measure of the routes reads the board of the output.
+ * The measures of the area (M1) and of the moves (M2, M3 and M5) compare that board with the input board.
  */
-function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => readonly Route[]): Record<string, number> {
+function rowValues(step: ScreenStep, input: Graph, row: CompareRow, baseOf: (board: Graph) => readonly Route[]): Record<string, number> {
   const values: Record<string, number> = { ...row.values };
+  const graph = boardOfRow(row, input);
   delete values["ms"];
   if (givesRoutes(step) && row.result) {
     const q = measureQuality(graph, row.result);
@@ -333,7 +336,7 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     values["R15.inflections"] = q.inflections;
     values["B2.share"] = bundledShare(row.result);
     values["B13.purity"] = bundlePurity(graph, row.result.routes).value;
-    const st = bundleStretch(row.result.routes, base());
+    const st = bundleStretch(row.result.routes, baseOf(graph));
     values["B3.median"] = st.median;
     values["B3.q95"] = st.q95;
     values["B6.max"] = mergeAngle(row.result.routes);
@@ -360,10 +363,10 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
       values["B9.median"] = lf.median;
       values["B9.max"] = lf.max;
     }
-    values["M1.area"] = laneArea(graph, open);
+    values["M1.area"] = laneArea(input, open, graph);
     values["M4.laneThrough"] = lanesThrough(graph, open);
     values["M4.laneOnly"] = lanesOnlyThrough(graph, open, routes);
-    values["M1.openGaps"] = openGapsArea(graph, routes);
+    values["M1.openGaps"] = openGapsArea(input, routes, MEASURE_LANE_WIDTH, graph);
     Object.assign(values, networkValues(graph, row.result, open.graph));
     const h3 = routeSymmetry(graph, routes);
     if (h3 !== undefined) values["H3.share"] = h3;
@@ -380,18 +383,20 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     if (la !== undefined) values["Z9.mean"] = la;
     Object.assign(values, groupShapeValues(graph, levels));
   }
-  // The step `whole` can move the boxes with a room strategy. M2, M3 and M5 compare the board of the output with the input board.
   if (step === "whole" && row.result) {
-    const board = wholeBoard(row.result) ?? graph;
-    values["M2.order"] = roomOrderFaults(graph.nodes, board.nodes);
-    values["M3.displacement"] = boxDisplacement(graph.nodes, board.nodes, boardUnit(graph));
-    values["M5.stress"] = distanceDistortion(graph.nodes, board.nodes);
+    values["M2.order"] = roomOrderFaults(input.nodes, graph.nodes);
+    values["M3.displacement"] = boxDisplacement(input.nodes, graph.nodes, boardUnit(input));
+    values["M5.stress"] = distanceDistortion(input.nodes, graph.nodes);
   }
   return values;
 }
 
-/** This function gives the hard rules of a row of `compareStep`, and tells if the row gave the same output two times. */
-function rowRules(step: ScreenStep, graph: Graph, row: CompareRow, again: CompareRow | undefined): { hard: Record<string, number>; deterministic: boolean } {
+/** This function gives the board of the routes of a row: the board of the output of a whole strategy, or the input board. */
+const boardOfRow = (row: CompareRow, input: Graph): Graph => (row.result && wholeBoard(row.result)) ?? input;
+
+/** This function gives the hard rules of a row of `compareStep`, and tells if the row gave the same output two times. The rules read the board of the routes. */
+function rowRules(step: ScreenStep, input: Graph, row: CompareRow, again: CompareRow | undefined): { hard: Record<string, number>; deterministic: boolean } {
+  const graph = boardOfRow(row, input);
   const rules = SCREEN_RULES[step];
   if (givesRoutes(step)) {
     const all = row.result ? checkProperties(graph, row.result, 1_000_000) : [];
@@ -548,7 +553,9 @@ export function screen(step: ScreenStep, strategies: readonly (Strategy<ScreenSt
         return;
       }
       const { hard, deterministic } = rowRules(step, graph, row, again?.rows[i]);
-      const values = rowValues(step, graph, row, cornersBase);
+      // On moved boxes, the routes of `corners` on the moved boxes are the base.
+      const baseOf = (board: Graph): readonly Route[] => (board === graph ? cornersBase() : asRouter(getStrategy(STRATEGIES, "router", "corners")).route(board).routes);
+      const values = rowValues(step, graph, row, baseOf);
       // Z2 is the count of the hard rule `link-ends`, as a measure. The steps `router`, `highway` and `group` check the rule.
       if (hard["link-ends"] !== undefined) values["Z2.linkEnds"] = hard["link-ends"];
       // Z1 is the count of the hard rule `counts-sum`, as a measure, the same way.
