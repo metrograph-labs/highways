@@ -39,6 +39,10 @@
 //   The largest peak does not fall by 50%, because the tightest S curve is on a leg with no room for a longer one. The crossings in a bundle do not rise.
 // - optical: the distance between two lanes at the middle of a bend rises, and no more lanes go below the smallest radius. The ink too near to a parallel lane (R12) falls by less than 5%.
 //
+// The prediction of the room operator market, from before its first read of M4, R5 and R12. The area on the packed grid board was known: 6% below routes.
+// - room-market: the area (M1) is at most that of room-routes on each board. No lane goes through a box (M4), and the detour q95 (R5) rises by less than 5%.
+//   The route separation (R12) rises, because the router after the room does not see the prices. So a part of the links goes back to a gap that did not open for them.
+//
 // The step `router` (`--strategy shared,springs`), and the steps `group` (`--strategy quadtree,kd,cut`), `levels` (`--strategy depths`) and `whole` (`--strategy pipeline`) start the same way.
 // The screen has no step `room`, so each room strategy runs in the whole strategy `pipeline`. The arms share one growth of each axis: the area 1.25.
 import { STRATEGIES } from "../../src/strategies/builtins.ts";
@@ -66,6 +70,8 @@ export const strategies: readonly AnyStrategy[] = [
   roomArm("room-remodel", catalogOperators.remodel as unknown as Strategy<"room", never>, { area: 1.25 }),
   roomArm("room-squeeze", catalogOperators.squeeze as unknown as Strategy<"room", never>, { maxGrowth: GROWTH }),
   ...(["displace", "seams", "gusset"] as const).map((name) => roomArm(`room-${name}`, catalogOperators[name] as unknown as Strategy<"room", never>, { area: 1.25 })),
+  // The strategy `market` has no limit of the growth. Its arm shows the area that the prices give.
+  roomArm("room-market", catalogOperators.market as unknown as Strategy<"room", never>, {}),
   // The strategy `springs` has no limit of the growth, so its arms show the area that the tension gives.
   roomArm("room-springs", catalogOperators.springs as unknown as Strategy<"room", never>, {}),
   roomArm("room-springs-t4", catalogOperators.springs as unknown as Strategy<"room", never>, { tension: 4 }),

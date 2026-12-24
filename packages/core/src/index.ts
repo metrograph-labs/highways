@@ -30,6 +30,7 @@ export { ROOM_SPRING_DEFAULTS, springBalance, springRoom, type RoomSpringOptions
 export { SQUEEZE_DEFAULTS, squeezeRoom, type SqueezeOptions } from "./room/squeeze/index.ts";
 export { DISPLACE_DEFAULTS, displaceRoom, type DisplaceOptions } from "./room/displace/index.ts";
 export { SEAM_ROOM_DEFAULTS, seamRoom, type SeamRoomOptions } from "./room/seams/index.ts";
+export { MARKET_DEFAULTS, capPrices, marketRoom, runMarket, type MarketOptions, type MarketResult, type MarketRound } from "./room/market/index.ts";
 export { GUSSET_DEFAULTS, GUSSET_FADES, gussetRoom, type GussetFade, type GussetOptions } from "./room/gusset/index.ts";
 export type { MoveOptions } from "./room/moves.ts";
 export { STRESS_DEFAULTS, stressBends, stressStrategy, type StressOptions, type StressResult } from "./routers/stress/index.ts";

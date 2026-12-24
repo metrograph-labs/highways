@@ -30,6 +30,7 @@ import { GOLDEN_DEFAULTS, GOLDEN_SCHEMA, goldenEnds, type GoldenOptions } from "
 import { SPILL_DEFAULTS, SPILL_SCHEMA, spillEnds, type SpillOptions } from "../plugs/spill/index.ts";
 import { DESIRE_DEFAULTS, DESIRE_OWN_SCHEMA, desireRoom, type DesireOptions } from "../room/desire/index.ts";
 import { FILL_DEFAULTS, FILL_OWN_SCHEMA, fillRoom, type FillOptions } from "../room/fill/index.ts";
+import { MARKET_DEFAULTS, MARKET_OWN_SCHEMA, marketRoom, type MarketOptions } from "../room/market/index.ts";
 import { PRICES_DEFAULTS, PRICES_OWN_SCHEMA, pricesRoom, type PricesOptions } from "../room/prices/index.ts";
 import { REMODEL_DEFAULTS, REMODEL_OWN_SCHEMA, remodelRoom, type RemodelOptions } from "../room/remodel/index.ts";
 import { RUDY_DEFAULTS, RUDY_OWN_SCHEMA, rudyRoom, type RudyOptions } from "../room/rudy/index.ts";
@@ -90,6 +91,7 @@ export const catalogOperators: {
   readonly incumbent: Strategy<"group", IncumbentOptions>;
   readonly glide: Strategy<"curve", GlideOptions>;
   readonly optical: Strategy<"curve", OpticalOptions>;
+  readonly market: Strategy<"room", MarketOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -405,6 +407,14 @@ export const catalogOperators: {
     defaults: { ...OPTICAL_DEFAULTS },
     schema: OPTICAL_SCHEMA,
     run: (input, o) => opticalCurve(input, o),
+  }),
+  market: defineStrategy<"room", MarketOptions>({
+    step: "room",
+    name: "market",
+    describe: "A gap sells width at a price, and the links with a cheap detour leave the full gaps (WILD-018). The board opens for the lanes that stay.",
+    defaults: { ...MARKET_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, ...MARKET_OWN_SCHEMA } as Strategy<"room", MarketOptions>["schema"] & object,
+    run: (input, o) => marketRoom(input.items, input.links, o),
   }),
 });
 
