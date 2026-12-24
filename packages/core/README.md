@@ -708,10 +708,17 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `curve/pegs` pulls a rubber band around round pegs at the box corners.
 - `curve/rod` bends the route as an elastic rod does.
 - `curve/pick` tries four curves for each route and keeps the best one.
+- `curve/glide` gives a lane a long S curve where it joins or leaves a bundle. The length grows with the shift.
+- `curve/optical` puts the lanes of a bundle a little farther apart at the middle of a tight bend.
 - `room/springs` balances the push of the lanes of each gap against the pull of the board. It has a price of the area, and no limit.
+- `room/squeeze` moves the lanes of a gap closer before it opens the gap.
+- `room/displace` moves each box by the least amount that gives the lanes their room. The far boxes stay in their places.
+- `room/seams` adds width along a path through the crowded gaps, and the path crosses no box.
+- `room/gusset` opens a gap near the place of its need. The shift fades along the gap.
 - `group/cracks` splits each section along a crack through the gaps between the boxes. The crack can bend around a group.
 - `levels/anchor` pulls each link of a level toward the link of the level before it.
 - `group/spots` puts the hubs on the spots of a reaction-diffusion pattern. The spots keep an even spacing.
+- `group/incumbent` keeps the groups of the drawing before an edit. Give it the old board and its tree in the option `previous`.
 
 ```ts
 import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";

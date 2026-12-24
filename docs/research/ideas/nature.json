@@ -570,26 +570,26 @@
     ],
     "wave": 6,
     "result": {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "records": [
-        "screen-v1/*/room-routes@28250a81",
-        "screen-v1/*/room-desire@28250a81"
+        "screen-v1/*/room-routes@52242a8",
+        "screen-v1/*/room-desire@52242a8"
       ],
       "measures": {
         "M1, sum over screen-v1, against room-routes": {
           "base": {
-            "all": 17.774
+            "all": 18.633
           },
           "new": {
-            "all": 16.342
+            "all": 16.949
           }
         },
         "M4, sum over screen-v1, against room-routes": {
           "base": {
-            "all": 1222
+            "all": 0
           },
           "new": {
-            "all": 1320
+            "all": 0
           }
         },
         "R5, sum over screen-v1, against room-routes": {
@@ -602,7 +602,10 @@
         }
       },
       "verdict": "screened",
-      "note": "The operator `desire` of the step `room`. The detour is higher on 12 of 14 boards, so the prediction of a 5% lower detour is not met. It takes 8% less area. This is a local read on one set of 14 boards. No gain test ran."
+      "note": "The operator `desire` of the step `room`. The detour is higher on 12 of 14 boards, so the prediction of a 5% lower detour is not met. It takes 9% less area. This is a local read on one set of 14 boards. No gain test ran."
+    },
+    "guarantee": {
+      "kind": "none"
     }
   },
   {
@@ -4078,26 +4081,26 @@
     ],
     "wave": 6,
     "result": {
-      "date": "2026-12-22",
+      "date": "2026-12-24",
       "records": [
-        "screen-v1/*/room-routes@909723c",
-        "screen-v1/*/room-remodel@909723c"
+        "screen-v1/*/room-routes@52242a8",
+        "screen-v1/*/room-remodel@52242a8"
       ],
       "measures": {
         "M1, sum over screen-v1, against room-routes": {
           "base": {
-            "all": 17.774
+            "all": 18.633
           },
           "new": {
-            "all": 16.525
+            "all": 17.564
           }
         },
         "M4, sum over screen-v1, against room-routes": {
           "base": {
-            "all": 1222
+            "all": 0
           },
           "new": {
-            "all": 1392
+            "all": 0
           }
         },
         "M3, sum over screen-v1, against room-routes": {
@@ -4110,7 +4113,10 @@
         }
       },
       "verdict": "screened",
-      "note": "The operator `remodel` of the step `room`, in the pipeline with `corners`. It takes less area than `routes` and has more lanes through a box. It has fewer crossings on 9 of 14 boards. No gain test ran."
+      "note": "The operator `remodel` of the step `room`. It takes 6% less area and moves the boxes 33% less. No lane goes through a box with either operator. It has fewer crossings on 9 of 14 boards. This is a local read on one set of 14 boards. No gain test ran."
+    },
+    "guarantee": {
+      "kind": "none"
     }
   },
   {

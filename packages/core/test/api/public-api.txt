@@ -252,6 +252,7 @@ DESIRE_WEIGHTS: build/index.d.ts#DESIRE_WEIGHTS
 DETAIL_DEFAULTS: build/index.d.ts#DETAIL_DEFAULTS
 DIAGONAL_DEFAULTS: build/index.d.ts#DIAGONAL_DEFAULTS
 DIFFUSION_DEFAULTS: build/index.d.ts#DIFFUSION_DEFAULTS
+DISPLACE_DEFAULTS: build/index.d.ts#DISPLACE_DEFAULTS
 DISTORTION_NEIGHBOURS: build/index.d.ts#DISTORTION_NEIGHBOURS
 DIVIDED_DEFAULTS: build/index.d.ts#DIVIDED_DEFAULTS
 DRAINAGE_DEFAULTS: build/index.d.ts#DRAINAGE_DEFAULTS
@@ -268,6 +269,7 @@ type DiagonalOptions: build/index.d.ts#DiagonalOptions
 type DiffusionOptions: build/index.d.ts#DiffusionOptions
 type DimensionValues: @mark1russell7/layout-contract#DimensionValues (external)
 type Disc: build/index.d.ts#Disc
+type DisplaceOptions: build/index.d.ts#DisplaceOptions
 type DividedOptions: build/index.d.ts#DividedOptions
 type Drainage: build/index.d.ts#Drainage
 type DrainageOptions: build/index.d.ts#DrainageOptions
@@ -362,6 +364,7 @@ GAP_DEFAULTS: build/index.d.ts#GAP_DEFAULTS
 GAP_RULES: build/index.d.ts#GAP_RULES
 GAP_VIEWS: build/index.d.ts#GAP_VIEWS
 GEOMETRIC: build/index.d.ts#GEOMETRIC
+GLIDE_DEFAULTS: build/index.d.ts#GLIDE_DEFAULTS
 GLOBAL_KEYS: build/index.d.ts#GLOBAL_KEYS
 GLOBAL_ORDER_DEFAULTS: build/index.d.ts#GLOBAL_ORDER_DEFAULTS
 GOLDEN_DEFAULTS: build/index.d.ts#GOLDEN_DEFAULTS
@@ -371,6 +374,8 @@ GROUP_SCOPES: build/index.d.ts#GROUP_SCOPES
 GROUP_SPINES: build/index.d.ts#GROUP_SPINES
 GROWTH_DEFAULTS: build/index.d.ts#GROWTH_DEFAULTS
 GROWTH_SWEEP: build/index.d.ts#GROWTH_SWEEP
+GUSSET_DEFAULTS: build/index.d.ts#GUSSET_DEFAULTS
+GUSSET_FADES: build/index.d.ts#GUSSET_FADES
 GUTTER_BEND_COST: build/index.d.ts#GUTTER_BEND_COST
 GUTTER_SCHEMA: build/index.d.ts#GUTTER_SCHEMA
 Gap: build/index.d.ts#Gap
@@ -382,6 +387,8 @@ GapSummary: build/index.d.ts#GapSummary
 GapView: build/index.d.ts#GapView
 type Gate: build/index.d.ts#Gate
 type GenerateContext: @mark1russell7/layout-contract#GenerateContext (external)
+type GlideLength: build/index.d.ts#GlideLength
+type GlideOptions: build/index.d.ts#GlideOptions
 type GlobalKey: build/index.d.ts#GlobalKey
 type GlobalOrderOptions: build/index.d.ts#GlobalOrderOptions
 type GoldenOptions: build/index.d.ts#GoldenOptions
@@ -390,6 +397,7 @@ Graph: build/index.d.ts#Graph
 GraphChange: build/index.d.ts#GraphChange
 type GrassfireOptions: build/index.d.ts#GrassfireOptions
 Grid: build/index.d.ts#Grid
+type GroupGame: build/index.d.ts#GroupGame
 type GroupLinkage: build/index.d.ts#GroupLinkage
 GroupRule: build/index.d.ts#GroupRule
 GroupRun: build/index.d.ts#GroupRun
@@ -400,6 +408,8 @@ type GroupedOptions: build/index.d.ts#GroupedOptions
 Grouping: build/index.d.ts#Grouping
 type GrowthOptions: build/index.d.ts#GrowthOptions
 type GrowthOrder: build/index.d.ts#GrowthOrder
+type GussetFade: build/index.d.ts#GussetFade
+type GussetOptions: build/index.d.ts#GussetOptions
 type GutterEdge: build/index.d.ts#GutterEdge
 type GutterOptions: build/index.d.ts#GutterOptions
 HDBSCAN_DEFAULTS: build/index.d.ts#HDBSCAN_DEFAULTS
@@ -449,6 +459,7 @@ IMAGE_DEFAULTS: build/index.d.ts#IMAGE_DEFAULTS
 IMAGE_LOSS_DEFAULTS: build/index.d.ts#IMAGE_LOSS_DEFAULTS
 IMAGE_RULES: build/index.d.ts#IMAGE_RULES
 IMAGE_SCHEMA: build/index.d.ts#IMAGE_SCHEMA
+INCUMBENT_DEFAULTS: build/index.d.ts#INCUMBENT_DEFAULTS
 INK_FLOOR_MAX_ENDS: build/index.d.ts#INK_FLOOR_MAX_ENDS
 INTERCHANGE_BASES: build/index.d.ts#INTERCHANGE_BASES
 INTERCHANGE_DEFAULTS: build/index.d.ts#INTERCHANGE_DEFAULTS
@@ -457,6 +468,10 @@ type ImageLoss: build/index.d.ts#ImageLoss
 type ImageLossOptions: build/index.d.ts#ImageLossOptions
 type ImageOptions: build/index.d.ts#ImageOptions
 type ImageReport: build/index.d.ts#ImageReport
+type IncumbentGroups: build/index.d.ts#IncumbentGroups
+type IncumbentOptions: build/index.d.ts#IncumbentOptions
+type IncumbentSettings: build/index.d.ts#IncumbentSettings
+type IncumbentWeights: build/index.d.ts#IncumbentWeights
 InflectionOptions: build/index.d.ts#InflectionOptions
 InkFloor: build/index.d.ts#InkFloor
 InnerEdge: build/index.d.ts#InnerEdge
@@ -512,6 +527,7 @@ LaneBoard: build/index.d.ts#LaneBoard
 LaneBreaks: build/index.d.ts#LaneBreaks
 type LaneCurve: build/index.d.ts#LaneCurve
 LaneFidelity: build/index.d.ts#LaneFidelity
+type LaneInput: build/index.d.ts#LaneInput
 LaneOrder: build/index.d.ts#LaneOrder
 LaneRoom: build/index.d.ts#LaneRoom
 type LaneRule: build/index.d.ts#LaneRule
@@ -615,6 +631,7 @@ MoatRun: build/index.d.ts#MoatRun
 type ModuleRule: build/index.d.ts#ModuleRule
 MoveBoard: build/index.d.ts#MoveBoard
 MoveCounter: build/index.d.ts#MoveCounter
+type MoveOptions: build/index.d.ts#MoveOptions
 MoveResponse: build/index.d.ts#MoveResponse
 MoveSegment: build/index.d.ts#MoveSegment
 NEAR_WIDTH: build/index.d.ts#NEAR_WIDTH
@@ -632,6 +649,7 @@ type NumberOption: @mark1russell7/layout-contract#NumberOption (external)
 OD_CELL_DEFAULTS: build/index.d.ts#OD_CELL_DEFAULTS
 ONLINE_V1: build/index.d.ts#ONLINE_V1
 ONLINE_V1_HELD_OUT: build/index.d.ts#ONLINE_V1_HELD_OUT
+OPTICAL_DEFAULTS: build/index.d.ts#OPTICAL_DEFAULTS
 OPTION_RECORDS: build/index.d.ts#OPTION_RECORDS
 OPT_IN_STRATEGIES: build/index.d.ts#OPT_IN_STRATEGIES
 OUTSIDE_SLACK: build/index.d.ts#OUTSIDE_SLACK
@@ -641,6 +659,8 @@ ObstacleOptions: build/index.d.ts#ObstacleOptions
 Obstacles: build/index.d.ts#Obstacles
 type OdCellOptions: build/index.d.ts#OdCellOptions
 OpenLanes: build/index.d.ts#OpenLanes
+type OpticalOptions: build/index.d.ts#OpticalOptions
+type OpticalSpacing: build/index.d.ts#OpticalSpacing
 OptionDeclaration: build/index.d.ts#OptionDeclaration
 OptionHolder: build/index.d.ts#OptionHolder
 type OptionIssue: @mark1russell7/layout-contract#OptionIssue (external)
@@ -867,6 +887,7 @@ SCREEN_V8: build/index.d.ts#SCREEN_V8
 SCREEN_V8_HELD_OUT: build/index.d.ts#SCREEN_V8_HELD_OUT
 SCREEN_WRAPS: build/index.d.ts#SCREEN_WRAPS
 SEAM_DEFAULTS: build/index.d.ts#SEAM_DEFAULTS
+SEAM_ROOM_DEFAULTS: build/index.d.ts#SEAM_ROOM_DEFAULTS
 SEARCH_DEFAULTS: build/index.d.ts#SEARCH_DEFAULTS
 SEARCH_MOVES: build/index.d.ts#SEARCH_MOVES
 SEARCH_WORK_UNIT: build/index.d.ts#SEARCH_WORK_UNIT
@@ -899,6 +920,7 @@ SPOT_DEFAULTS: build/index.d.ts#SPOT_DEFAULTS
 SPREAD_DEFAULTS: build/index.d.ts#SPREAD_DEFAULTS
 SPRINGS_DEFAULTS: build/index.d.ts#SPRINGS_DEFAULTS
 SPRINGS_SCHEMA: build/index.d.ts#SPRINGS_SCHEMA
+SQUEEZE_DEFAULTS: build/index.d.ts#SQUEEZE_DEFAULTS
 STABLE_ID_DEFAULTS: build/index.d.ts#STABLE_ID_DEFAULTS
 STEINER_DEFAULTS: build/index.d.ts#STEINER_DEFAULTS
 STEINER_GROUPS: build/index.d.ts#STEINER_GROUPS
@@ -938,6 +960,7 @@ ScreenStrategySummary: build/index.d.ts#ScreenStrategySummary
 ScreenSummary: build/index.d.ts#ScreenSummary
 ScreenWrap: build/index.d.ts#ScreenWrap
 type SeamOptions: build/index.d.ts#SeamOptions
+type SeamRoomOptions: build/index.d.ts#SeamRoomOptions
 type SearchInkBase: build/index.d.ts#SearchInkBase
 type SearchMove: build/index.d.ts#SearchMove
 type SearchOptions: build/index.d.ts#SearchOptions
@@ -1019,6 +1042,7 @@ type SpotOptions: build/index.d.ts#SpotOptions
 Spread: build/index.d.ts#Spread
 SpreadOptions: build/index.d.ts#SpreadOptions
 type SpringsOptions: build/index.d.ts#SpringsOptions
+type SqueezeOptions: build/index.d.ts#SqueezeOptions
 Stability: build/index.d.ts#Stability
 type StableIdOptions: build/index.d.ts#StableIdOptions
 type SteinerGroup: build/index.d.ts#SteinerGroup
@@ -1207,6 +1231,7 @@ benchTracks: build/index.d.ts#benchTracks
 bendCount: build/index.d.ts#bendCount
 bendRod: build/index.d.ts#bendRod
 bendingEnergy: build/index.d.ts#bendingEnergy
+bestResponses: build/index.d.ts#bestResponses
 biarc: build/index.d.ts#biarc
 biarcCurve: build/index.d.ts#biarcCurve
 bicliqueGroups: build/index.d.ts#bicliqueGroups
@@ -1365,6 +1390,7 @@ dimensionUnit: @mark1russell7/layout-contract#dimensionUnit (external)
 directionClass: build/index.d.ts#directionClass
 disagreement: build/index.d.ts#disagreement
 discountedCorridorPlan: build/index.d.ts#discountedCorridorPlan
+displaceRoom: build/index.d.ts#displaceRoom
 dist: build/index.d.ts#dist
 distanceDistortion: build/index.d.ts#distanceDistortion
 distancesFrom: build/index.d.ts#distancesFrom
@@ -1478,6 +1504,7 @@ gapValues: build/index.d.ts#gapValues
 gapWidth: build/index.d.ts#gapWidth
 gateStrategy: build/index.d.ts#gateStrategy
 getStrategy: build/index.d.ts#getStrategy
+glideCurve: build/index.d.ts#glideCurve
 globalOrderPlan: build/index.d.ts#globalOrderPlan
 goesOutAndBack: build/index.d.ts#goesOutAndBack
 goldenEnds: build/index.d.ts#goldenEnds
@@ -1489,6 +1516,7 @@ greedyCrossbars: build/index.d.ts#greedyCrossbars
 groupEdges: build/index.d.ts#groupEdges
 groupFactor: build/index.d.ts#groupFactor
 groupFill: build/index.d.ts#groupFill
+groupPotential: build/index.d.ts#groupPotential
 groupRun: build/index.d.ts#groupRun
 groupSettings: build/index.d.ts#groupSettings
 groupStability: build/index.d.ts#groupStability
@@ -1500,6 +1528,7 @@ growthPlan: build/index.d.ts#growthPlan
 growthSettings: build/index.d.ts#growthSettings
 guardBreaks: build/index.d.ts#guardBreaks
 guardMeasure: build/index.d.ts#guardMeasure
+gussetRoom: build/index.d.ts#gussetRoom
 gutterRoutes: build/index.d.ts#gutterRoutes
 halfPower: build/index.d.ts#halfPower
 hasCusp: build/index.d.ts#hasCusp
@@ -1539,6 +1568,7 @@ imageRoutes: build/index.d.ts#imageRoutes
 imageStrategy: build/index.d.ts#imageStrategy
 inBox: build/index.d.ts#inBox
 inEdgeOrder: build/index.d.ts#inEdgeOrder
+incumbentGroups: build/index.d.ts#incumbentGroups
 inflate: build/index.d.ts#inflate
 inflectionCount: build/index.d.ts#inflectionCount
 inflectionCurve: build/index.d.ts#inflectionCurve
@@ -1706,6 +1736,7 @@ openCut: build/index.d.ts#openCut
 openGaps: build/index.d.ts#openGaps
 openGapsArea: build/index.d.ts#openGapsArea
 openLanes: build/index.d.ts#openLanes
+opticalCurve: build/index.d.ts#opticalCurve
 optimaFile: build/index.d.ts#optimaFile
 optimumKey: build/index.d.ts#optimumKey
 optionDefaults: @mark1russell7/layout-contract#optionDefaults (external)
@@ -1884,6 +1915,7 @@ screen: build/index.d.ts#screen
 screenInputs: build/index.d.ts#screenInputs
 screenSplit: build/index.d.ts#screenSplit
 seamGraph: build/index.d.ts#seamGraph
+seamRoom: build/index.d.ts#seamRoom
 seamsRouter: build/index.d.ts#seamsRouter
 seamsStrategy: build/index.d.ts#seamsStrategy
 searchPlan: build/index.d.ts#searchPlan
@@ -1965,6 +1997,7 @@ springBalance: build/index.d.ts#springBalance
 springRoom: build/index.d.ts#springRoom
 springsRouter: build/index.d.ts#springsRouter
 springsStrategy: build/index.d.ts#springsStrategy
+squeezeRoom: build/index.d.ts#squeezeRoom
 stableIdGate: build/index.d.ts#stableIdGate
 stableIdPlan: build/index.d.ts#stableIdPlan
 stableOrder: build/index.d.ts#stableOrder
@@ -3351,6 +3384,9 @@ export declare const DIAGONAL_DEFAULTS: Readonly<DiagonalOptions>;
 ### build/index.d.ts#DIFFUSION_DEFAULTS
 export declare const DIFFUSION_DEFAULTS: Readonly<Required<Omit<DiffusionOptions, "margin" | "k">>>;
 
+### build/index.d.ts#DISPLACE_DEFAULTS
+export declare const DISPLACE_DEFAULTS: Readonly<Required<Pick<DisplaceOptions, "area" | "straight" | "passes">>>;
+
 ### build/index.d.ts#DISTORTION_NEIGHBOURS
 export declare const DISTORTION_NEIGHBOURS = 4;
 
@@ -3441,6 +3477,12 @@ interface Disc {
   readonly x: number;
   readonly y: number;
   readonly r: number;
+}
+
+### build/index.d.ts#DisplaceOptions
+interface DisplaceOptions extends MoveOptions {
+  readonly straight?: boolean;
+  readonly passes?: number;
 }
 
 ### build/index.d.ts#DividedOptions
@@ -3950,6 +3992,9 @@ export declare const GAP_VIEWS: readonly GapView[];
 ### build/index.d.ts#GEOMETRIC
 export declare const GEOMETRIC: HighwaysFamily;
 
+### build/index.d.ts#GLIDE_DEFAULTS
+export declare const GLIDE_DEFAULTS: Readonly<Required<GlideOptions>>;
+
 ### build/index.d.ts#GLOBAL_KEYS
 export declare const GLOBAL_KEYS: readonly GlobalKey[];
 
@@ -3977,6 +4022,12 @@ export declare const GROWTH_DEFAULTS: Readonly<GrowthOptions>;
 ### build/index.d.ts#GROWTH_SWEEP
 export declare const GROWTH_SWEEP: readonly number[];
 
+### build/index.d.ts#GUSSET_DEFAULTS
+export declare const GUSSET_DEFAULTS: Readonly<Required<Pick<GussetOptions, "area" | "radius" | "fade">>>;
+
+### build/index.d.ts#GUSSET_FADES
+export declare const GUSSET_FADES: readonly GussetFade[];
+
 ### build/index.d.ts#GUTTER_BEND_COST
 export declare const GUTTER_BEND_COST = 16;
 
@@ -3993,6 +4044,7 @@ export interface Gap {
   readonly width: number;
   readonly lanes: number;
   readonly need: number;
+  readonly moves?: Readonly<Record<string, number>>;
 }
 
 ### build/index.d.ts#GapLaneCount
@@ -4051,6 +4103,20 @@ interface Gate<G extends object> {
   apply(input: HighwayInput, plan: HighwayPlan, options: Readonly<G>, way: WayOptions): HighwayPlan;
 }
 
+### build/index.d.ts#GlideLength
+interface GlideLength {
+  readonly length: number;
+  readonly slope: number;
+}
+
+### build/index.d.ts#GlideOptions
+interface GlideOptions {
+  readonly radius?: number;
+  readonly minRadius?: number;
+  readonly length?: number;
+  readonly slope?: number;
+}
+
 ### build/index.d.ts#GlobalKey
 type GlobalKey = "hilbert" | "angle";
 
@@ -4105,6 +4171,13 @@ export declare class Grid<T> {
   someSegment(a: Point, b: Point, margin: number, test: (item: T) => boolean): boolean;
 }
 
+### build/index.d.ts#GroupGame
+interface GroupGame {
+  readonly near: Pairs;
+  readonly edges: Pairs;
+  readonly before: readonly number[];
+}
+
 ### build/index.d.ts#GroupLinkage
 type GroupLinkage = "ward" | "average" | "single" | "complete";
 
@@ -4153,6 +4226,15 @@ interface GrowthOptions {
 
 ### build/index.d.ts#GrowthOrder
 type GrowthOrder = "length" | "input";
+
+### build/index.d.ts#GussetFade
+type GussetFade = "quadratic" | "linear";
+
+### build/index.d.ts#GussetOptions
+interface GussetOptions extends MoveOptions {
+  readonly radius?: number;
+  readonly fade?: GussetFade;
+}
 
 ### build/index.d.ts#GutterEdge
 interface GutterEdge {
@@ -4255,6 +4337,8 @@ export interface HighwayBenchOptions {
   readonly onSample?: (sample: SpacingSample) => void;
   readonly jogs?: readonly JogStyle[];
   readonly jogPieces?: number;
+  readonly glide?: GlideLength;
+  readonly optical?: OpticalSpacing;
 }
 
 ### build/index.d.ts#HighwayBenchRow
@@ -4340,6 +4424,8 @@ interface HighwayOptions {
   readonly space?: CurveSpace;
   readonly jog?: JogStyle;
   readonly jogPieces?: number;
+  readonly glide?: GlideLength;
+  readonly optical?: OpticalSpacing;
 }
 
 ### build/index.d.ts#HighwayPlan
@@ -4436,6 +4522,9 @@ export declare const IMAGE_RULES: RuleSet;
 ### build/index.d.ts#IMAGE_SCHEMA
 export declare const IMAGE_SCHEMA: OptionSchema<ImageOptions>;
 
+### build/index.d.ts#INCUMBENT_DEFAULTS
+export declare const INCUMBENT_DEFAULTS: Readonly<IncumbentSettings>;
+
 ### build/index.d.ts#INK_FLOOR_MAX_ENDS
 export declare const INK_FLOOR_MAX_ENDS = 512;
 
@@ -4492,6 +4581,30 @@ interface ImageReport {
   readonly repaired: number;
   readonly back: number;
 }
+
+### build/index.d.ts#IncumbentGroups
+interface IncumbentGroups {
+  readonly graph: Graph;
+  readonly tree: Section;
+}
+
+### build/index.d.ts#IncumbentOptions
+interface IncumbentOptions extends IncumbentSettings {
+  readonly previous?: IncumbentGroups;
+}
+
+### build/index.d.ts#IncumbentSettings
+interface IncumbentSettings {
+  readonly cap: number;
+  readonly maxDepth: number;
+  readonly k: number;
+  readonly crowd: number;
+  readonly bonus: number;
+  readonly sweeps: number;
+}
+
+### build/index.d.ts#IncumbentWeights
+type IncumbentWeights = Pick<IncumbentSettings, "crowd" | "bonus">;
 
 ### build/index.d.ts#InflectionOptions
 export interface InflectionOptions {
@@ -4740,6 +4853,16 @@ export interface LaneFidelity {
   readonly median: number;
   readonly max: number;
   readonly edges: number;
+}
+
+### build/index.d.ts#LaneInput
+interface LaneInput {
+  readonly points: readonly Point[];
+  readonly space?: CurveSpace;
+  readonly lane?: {
+    readonly board: Lanes;
+    readonly index: number;
+  };
 }
 
 ### build/index.d.ts#LaneOrder
@@ -5418,6 +5541,11 @@ export interface MoveBoard {
 ### build/index.d.ts#MoveCounter
 export type MoveCounter = (strategy: string, graph: Graph) => Readonly<Record<string, number>> | undefined;
 
+### build/index.d.ts#MoveOptions
+interface MoveOptions extends Pick<RoomOptions, "gutter" | "spacing" | "router" | "lanes" | "snap"> {
+  readonly area?: number;
+}
+
 ### build/index.d.ts#MoveResponse
 export interface MoveResponse {
   readonly gain: number;
@@ -5502,6 +5630,9 @@ export declare const ONLINE_V1: ScreenSet;
 ### build/index.d.ts#ONLINE_V1_HELD_OUT
 export declare const ONLINE_V1_HELD_OUT: readonly number[];
 
+### build/index.d.ts#OPTICAL_DEFAULTS
+export declare const OPTICAL_DEFAULTS: Readonly<Required<OpticalOptions>>;
+
 ### build/index.d.ts#OPTION_RECORDS
 export declare const OPTION_RECORDS: readonly OptionRecord[];
 
@@ -5555,6 +5686,20 @@ export interface OpenLanes {
   readonly graph: SegmentGraph;
   readonly lanes: readonly Route[];
   readonly width: number;
+}
+
+### build/index.d.ts#OpticalOptions
+interface OpticalOptions {
+  readonly radius?: number;
+  readonly minRadius?: number;
+  readonly gain?: number;
+  readonly cap?: number;
+}
+
+### build/index.d.ts#OpticalSpacing
+interface OpticalSpacing {
+  readonly gain: number;
+  readonly cap: number;
 }
 
 ### build/index.d.ts#OptionDeclaration
@@ -6670,6 +6815,9 @@ export declare const SCREEN_WRAPS: readonly ScreenWrap[];
 ### build/index.d.ts#SEAM_DEFAULTS
 export declare const SEAM_DEFAULTS: Readonly<SeamOptions>;
 
+### build/index.d.ts#SEAM_ROOM_DEFAULTS
+export declare const SEAM_ROOM_DEFAULTS: Readonly<Required<Pick<SeamRoomOptions, "area" | "insert" | "seams" | "bend">>>;
+
 ### build/index.d.ts#SEARCH_DEFAULTS
 export declare const SEARCH_DEFAULTS: Readonly<SearchOptions>;
 
@@ -6765,6 +6913,9 @@ export declare const SPRINGS_DEFAULTS: Readonly<SpringsOptions>;
 
 ### build/index.d.ts#SPRINGS_SCHEMA
 export declare const SPRINGS_SCHEMA: OptionSchema<SpringsOptions>;
+
+### build/index.d.ts#SQUEEZE_DEFAULTS
+export declare const SQUEEZE_DEFAULTS: Readonly<Required<Pick<SqueezeOptions, "floor">>>;
 
 ### build/index.d.ts#STABLE_ID_DEFAULTS
 export declare const STABLE_ID_DEFAULTS: Readonly<StableIdOptions>;
@@ -6990,6 +7141,13 @@ export type ScreenWrap = "stable" | "repair";
 interface SeamOptions {
   readonly margin: number;
   readonly k: number;
+}
+
+### build/index.d.ts#SeamRoomOptions
+interface SeamRoomOptions extends MoveOptions {
+  readonly insert?: number;
+  readonly seams?: number;
+  readonly bend?: number;
 }
 
 ### build/index.d.ts#SearchInkBase
@@ -7538,6 +7696,11 @@ export interface SpreadOptions {
 
 ### build/index.d.ts#SpringsOptions
 type SpringsOptions = Omit<RelaxOptions, "gap" | "edgePush">;
+
+### build/index.d.ts#SqueezeOptions
+interface SqueezeOptions extends Pick<RoomOptions, "gutter" | "spacing" | "router" | "lanes" | "snap" | "maxGrowth"> {
+  readonly floor?: number;
+}
 
 ### build/index.d.ts#Stability
 export interface Stability {
@@ -8516,7 +8679,7 @@ export declare function benchOne(router: Router, fixture: string, graph: Graph, 
 export declare function benchRoom(fixture: string, graph: Graph, options?: RoomOptions, methods?: readonly Strategy<"room">[]): RoomBenchRow[];
 
 ### build/index.d.ts#benchRun
-export declare function benchRun(router: Router, fixture: string, graph: Graph, repeat?: number, cellLimit?: number, pair?: Router): BenchRun;
+export declare function benchRun(router: Router, fixture: string, graph: Graph, repeat?: number, cellLimit?: number, pair?: Router, boardOf?: (result: Result) => Graph): BenchRun;
 
 ### build/index.d.ts#benchTracks
 export declare function benchTracks(fixture: string, graph: Graph, spacing?: number, rules?: readonly LaneTracks[]): TrackBenchRow[];
@@ -8529,6 +8692,9 @@ export declare function bendRod(rod: readonly Point[], boxes: readonly Box[], ro
 
 ### build/index.d.ts#bendingEnergy
 export declare function bendingEnergy(points: readonly Point[], tolerance?: number): number;
+
+### build/index.d.ts#bestResponses
+export declare function bestResponses(start: readonly number[], game: GroupGame, k: number, w: IncumbentWeights, sweeps: number): number[];
 
 ### build/index.d.ts#biarc
 export declare function biarc(a: Point, t0: Point, b: Point, t1: Point, joint?: BiarcJoint): [CurveSegment, CurveSegment];
@@ -8711,9 +8877,16 @@ export declare const catalogOperators: {
   readonly simplify: Strategy<"levels", SimplifyOptions>;
   readonly medoid: Strategy<"levels", MedoidOptions>;
   readonly springs: Strategy<"room", RoomSpringOptions>;
+  readonly squeeze: Strategy<"room", SqueezeOptions>;
+  readonly displace: Strategy<"room", DisplaceOptions>;
+  readonly seams: Strategy<"room", SeamRoomOptions>;
+  readonly gusset: Strategy<"room", GussetOptions>;
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
   readonly spots: Strategy<"group", SpotOptions>;
+  readonly incumbent: Strategy<"group", IncumbentOptions>;
+  readonly glide: Strategy<"curve", GlideOptions>;
+  readonly optical: Strategy<"curve", OpticalOptions>;
 };
 
 ### build/index.d.ts#cellCoverage
@@ -9053,6 +9226,9 @@ export declare function discountedCorridorPlan(finder: WayFinder, plugs: readonl
   discount: number;
   minSize: number;
 }>): HighwayPlan;
+
+### build/index.d.ts#displaceRoom
+export declare function displaceRoom(items: readonly Boxed[], links: readonly RoomLink[], options?: DisplaceOptions): Gap[];
 
 ### build/index.d.ts#dist
 export declare function dist(a: Point, b: Point): number;
@@ -9399,6 +9575,9 @@ export declare function gateStrategy<O extends object, G extends object>(strateg
 ### build/index.d.ts#getStrategy
 export declare function getStrategy<S extends Step>(registry: Registry, step: S, name: string): Strategy<S>;
 
+### build/index.d.ts#glideCurve
+export declare function glideCurve(input: LaneInput, options?: GlideOptions): CurveSegment[];
+
 ### build/index.d.ts#globalOrderPlan
 export declare function globalOrderPlan(input: HighwayInput, o: Readonly<GlobalOrderOptions>): HighwayPlan;
 
@@ -9431,6 +9610,9 @@ export declare function groupFactor(edges: readonly Edge[], groupWeight: number 
 
 ### build/index.d.ts#groupFill
 export declare function groupFill(graph: Graph, level: Level): number | undefined;
+
+### build/index.d.ts#groupPotential
+export declare function groupPotential(label: readonly number[], game: GroupGame, w: IncumbentWeights): number;
 
 ### build/index.d.ts#groupRun
 export declare function groupRun(graph: Graph, strategy: Strategy<"group">, options: object, change: {
@@ -9479,6 +9661,9 @@ export declare function guardBreaks(facts: PortfolioFacts, base: PortfolioFacts 
 
 ### build/index.d.ts#guardMeasure
 export declare function guardMeasure(keyOrName: string): MeasureInfo;
+
+### build/index.d.ts#gussetRoom
+export declare function gussetRoom(items: readonly Boxed[], links: readonly RoomLink[], options?: GussetOptions): Gap[];
 
 ### build/index.d.ts#gutterRoutes
 export declare function gutterRoutes(frame: Box, nodes: readonly Node[], edges: readonly GutterEdge[], options?: GutterOptions): (Point[] | undefined)[];
@@ -9681,6 +9866,9 @@ export declare function inEdgeOrder<T extends {
   readonly edge: string;
 }>(graph: Graph, items: readonly T[]): T[];
 
+### build/index.d.ts#incumbentGroups
+export declare function incumbentGroups(graph: Graph, options?: Partial<IncumbentOptions>): Section;
+
 ### build/index.d.ts#inflate
 export declare function inflate(b: Box, m: number): Box;
 
@@ -9799,7 +9987,7 @@ export declare function labelGroups(ends: readonly EdgeEnds[], labels: Int32Arra
 export declare function ladderLevels(input: LevelInput, options?: Partial<LadderOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
 
 ### build/index.d.ts#laneArea
-export declare function laneArea(graph: Graph, open: OpenLanes): number;
+export declare function laneArea(graph: Graph, open: OpenLanes, board?: Graph): number;
 
 ### build/index.d.ts#laneBreaks
 export declare function laneBreaks(graph: SegmentGraph, routes: readonly Route[]): LaneBreaks;
@@ -10198,10 +10386,13 @@ export declare function openCut(nodes: readonly Pick<Node, "id" | "box">[], root
 export declare function openGaps<T extends Boxed>(items: readonly T[], gaps: readonly Gap[], snap?: number): T[];
 
 ### build/index.d.ts#openGapsArea
-export declare function openGapsArea(graph: Graph, routes: readonly Route[], width?: number): number;
+export declare function openGapsArea(graph: Graph, routes: readonly Route[], width?: number, board?: Graph): number;
 
 ### build/index.d.ts#openLanes
 export declare function openLanes(result: Result, width?: number): OpenLanes;
+
+### build/index.d.ts#opticalCurve
+export declare function opticalCurve(input: LaneInput, options?: OpticalOptions): CurveSegment[];
 
 ### build/index.d.ts#optimaFile
 export declare function optimaFile(set: string, rows: readonly ExactOptimum[], at: {
@@ -10788,6 +10979,9 @@ export declare function screenSplit(set: ScreenSet, manifest?: LayoutCorpus): Co
 ### build/index.d.ts#seamGraph
 export declare function seamGraph(nodes: readonly Node[], k: number): CornerGraph;
 
+### build/index.d.ts#seamRoom
+export declare function seamRoom(items: readonly Boxed[], links: readonly RoomLink[], options?: SeamRoomOptions): Gap[];
+
 ### build/index.d.ts#seamsRouter
 export declare function seamsRouter(options: Partial<SeamOptions> & {
   readonly name: string;
@@ -11054,6 +11248,9 @@ export declare function springsRouter(options: Partial<SpringsOptions> & {
 
 ### build/index.d.ts#springsStrategy
 export declare const springsStrategy: Strategy<"router", SpringsOptions>;
+
+### build/index.d.ts#squeezeRoom
+export declare function squeezeRoom(items: readonly Boxed[], links: readonly RoomLink[], options?: SqueezeOptions): Gap[];
 
 ### build/index.d.ts#stableIdGate
 export declare const stableIdGate: Gate<StableIdOptions>;

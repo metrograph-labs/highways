@@ -599,6 +599,7 @@ Since MEAS3A, the screen also adds these measures for each record of the steps `
 - `route.bundle.runs` and `route.bundle.run-edges.*` (B8) give the shared segments, and the median and the most edges of each. A result without a shared segment has no `route.bundle.runs`.
 - `route.bundle.lane-fidelity.*` (B9) divides the Fréchet distance of each lane and its route by half the width of its run.
 - `route.lane.area` (M1) and `route.lane.through` (M4) open the lanes of the result at the width 4, without `openGaps`.
+- A whole strategy can move the boxes. The measures of its routes and the hard rules then read the boxes of the output, not the boxes of the input.
 - The suite keeps its own `M1.area` and `M4.laneThrough` of the room step.
 - `route.level.link-ends` (Z2) is the count of the hard rule `link-ends`. The steps `router`, `highway` and `group` write it. It is inactive, as the list below tells.
 - `route.level.link-agreement` (Z9) is the mean Hausdorff distance of each link to the routes of its edges, in units of the board. It needs zoom levels.

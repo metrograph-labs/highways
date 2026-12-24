@@ -24,6 +24,21 @@
 // The prediction of the operator spots, from before its first run.
 // - spots: the share of the cut edges (G2) is higher than with cut on 8 of 14 boards or more, and the overlaps of the groups (G5) fall.
 //
+// The predictions of the four room operators of the fourth wave, from before their first run. Their reads on the packed grid board came first.
+// - room-squeeze: the area (M1) is at most that of room-routes, and the route separation (R12) stays within 0.05.
+// - room-displace: the mean move of the boxes (M3) falls by 30% or more against room-routes, and M1 does not rise.
+// - room-seams: no lane goes through a box (M4), and M3 is lower than with room-routes. The order faults (M2) rise, because a seam bends around a box.
+// - room-gusset: M3 is lower than with room-routes, and M2 rises, because the shift fades along a gap.
+//
+// The prediction of the operator incumbent, from before its first run. The screen starts it with no old groups.
+// - incumbent: the share of the cut edges (G2) is lower than with cut on 8 of 14 boards or more, and the overlaps of the groups (G5) rise.
+//   With the old groups, the group stability (G9) after one move of a node is 0.95 or more on small-clustered and mid-clustered. The test `src/groups/incumbent` reads it.
+//
+// The predictions of the curves glide and optical, from before their first run. The screen draws one line for each edge, so `benchHighways` reads them on lanes.
+// - glide: on case-many-groups with the router shared-all, the median peak curvature of the S curves is 50% lower than with the curve highway or more.
+//   The largest peak does not fall by 50%, because the tightest S curve is on a leg with no room for a longer one. The crossings in a bundle do not rise.
+// - optical: the distance between two lanes at the middle of a bend rises, and no more lanes go below the smallest radius. The ink too near to a parallel lane (R12) falls by less than 5%.
+//
 // The step `router` (`--strategy shared,springs`), and the steps `group` (`--strategy quadtree,kd,cut`), `levels` (`--strategy depths`) and `whole` (`--strategy pipeline`) start the same way.
 // The screen has no step `room`, so each room strategy runs in the whole strategy `pipeline`. The arms share one growth of each axis: the area 1.25.
 import { STRATEGIES } from "../../src/strategies/builtins.ts";
@@ -49,6 +64,8 @@ export const strategies: readonly AnyStrategy[] = [
   roomArm("room-fill", catalogOperators.fill as unknown as Strategy<"room", never>, { maxGrowth: GROWTH }),
   ...(["rudy", "desire", "sandpile", "prices"] as const).map((name) => roomArm(`room-${name}`, catalogOperators[name] as unknown as Strategy<"room", never>, name === "rudy" || name === "sandpile" ? { maxGrowth: GROWTH } : { area: 1.25 })),
   roomArm("room-remodel", catalogOperators.remodel as unknown as Strategy<"room", never>, { area: 1.25 }),
+  roomArm("room-squeeze", catalogOperators.squeeze as unknown as Strategy<"room", never>, { maxGrowth: GROWTH }),
+  ...(["displace", "seams", "gusset"] as const).map((name) => roomArm(`room-${name}`, catalogOperators[name] as unknown as Strategy<"room", never>, { area: 1.25 })),
   // The strategy `springs` has no limit of the growth, so its arms show the area that the tension gives.
   roomArm("room-springs", catalogOperators.springs as unknown as Strategy<"room", never>, {}),
   roomArm("room-springs-t4", catalogOperators.springs as unknown as Strategy<"room", never>, { tension: 4 }),

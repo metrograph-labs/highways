@@ -3,6 +3,8 @@
  * They are not in `STRATEGIES`, so the space of the strategies, its counts and its default routes stay the same. An operator moves there after its screen.
  */
 import { PEGS_DEFAULTS, PEGS_SCHEMA, pegsCurve, type PegsStrategyOptions } from "../curves/pegs/index.ts";
+import { GLIDE_DEFAULTS, GLIDE_SCHEMA, glideCurve, type GlideOptions } from "../curves/glide/index.ts";
+import { OPTICAL_DEFAULTS, OPTICAL_SCHEMA, opticalCurve, type OpticalOptions } from "../curves/optical/index.ts";
 import { PICK_DEFAULTS, PICK_SCHEMA, pickCurve, type PickStrategyOptions } from "../curves/pick/index.ts";
 import { ROD_DEFAULTS, ROD_SCHEMA, rodCurve, type RodStrategyOptions } from "../curves/rod/index.ts";
 import { SCHEMATIC_DEFAULTS, SCHEMATIC_SCHEMA, schematicCurve, type SchematicStrategyOptions } from "../curves/schematic/index.ts";
@@ -12,6 +14,7 @@ import { foamGroups, FOAM_DEFAULTS, FOAM_SCHEMA, type FoamOptions } from "../gro
 import { LINE_GROUP_DEFAULTS, LINE_GROUP_SCHEMA, lineGroups, type LineGroupOptions } from "../groups/lines/index.ts";
 import { SORTING_DEFAULTS, SORTING_SCHEMA, sortingGroups, type SortingOptions } from "../groups/sorting/index.ts";
 import { VOTE_DEFAULTS, VOTE_SCHEMA, voteGroups, type VoteOptions } from "../groups/vote/index.ts";
+import { INCUMBENT_DEFAULTS, INCUMBENT_SCHEMA, incumbentGroups, type IncumbentOptions } from "../groups/incumbent/index.ts";
 import { SPOT_DEFAULTS, SPOT_SCHEMA, spotGroups, type SpotOptions } from "../groups/spots/index.ts";
 import { BRANCHED_DEFAULTS, BRANCHED_SCHEMA, branchedPlan, type BranchedOptions } from "../highways/branched/index.ts";
 import { COLONY_DEFAULTS, COLONY_SCHEMA, colonyPlan, type ColonyOptions } from "../highways/colonies/index.ts";
@@ -32,11 +35,15 @@ import { REMODEL_DEFAULTS, REMODEL_OWN_SCHEMA, remodelRoom, type RemodelOptions 
 import { RUDY_DEFAULTS, RUDY_OWN_SCHEMA, rudyRoom, type RudyOptions } from "../room/rudy/index.ts";
 import { SANDPILE_DEFAULTS, SANDPILE_OWN_SCHEMA, sandpileRoom, type SandpileOptions } from "../room/sandpile/index.ts";
 import { ROOM_SPRING_DEFAULTS, ROOM_SPRING_OWN_SCHEMA, springRoom, type RoomSpringOptions } from "../room/springs/index.ts";
+import { SQUEEZE_DEFAULTS, SQUEEZE_OWN_SCHEMA, squeezeRoom, type SqueezeOptions } from "../room/squeeze/index.ts";
+import { DISPLACE_DEFAULTS, DISPLACE_OWN_SCHEMA, displaceRoom, type DisplaceOptions } from "../room/displace/index.ts";
+import { SEAM_ROOM_DEFAULTS, SEAM_OWN_SCHEMA, seamRoom, type SeamRoomOptions } from "../room/seams/index.ts";
+import { GUSSET_DEFAULTS, GUSSET_OWN_SCHEMA, gussetRoom, type GussetOptions } from "../room/gusset/index.ts";
 import { stressStrategy, type StressOptions } from "../routers/stress/index.ts";
 import { defineStrategy, type AnyStrategy, type CurveInput, type Strategy } from "./model.ts";
 import { ROOM_SCHEMA } from "./schemas.ts";
 
-const { gutter, spacing, router, lanes, snap, passes, bends } = ROOM_SCHEMA;
+const { gutter, spacing, router, lanes, snap, passes, bends, maxGrowth } = ROOM_SCHEMA;
 
 /** This function gives the context of a route: the normals of its plugs and the free space of the board. A field that is not there stays out. */
 function curveContext({ startNormal, endNormal, space }: CurveInput): Pick<CurveInput, "startNormal" | "endNormal" | "space"> {
@@ -73,9 +80,16 @@ export const catalogOperators: {
   readonly simplify: Strategy<"levels", SimplifyOptions>;
   readonly medoid: Strategy<"levels", MedoidOptions>;
   readonly springs: Strategy<"room", RoomSpringOptions>;
+  readonly squeeze: Strategy<"room", SqueezeOptions>;
+  readonly displace: Strategy<"room", DisplaceOptions>;
+  readonly seams: Strategy<"room", SeamRoomOptions>;
+  readonly gusset: Strategy<"room", GussetOptions>;
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
   readonly spots: Strategy<"group", SpotOptions>;
+  readonly incumbent: Strategy<"group", IncumbentOptions>;
+  readonly glide: Strategy<"curve", GlideOptions>;
+  readonly optical: Strategy<"curve", OpticalOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -303,6 +317,42 @@ export const catalogOperators: {
     schema: { gutter, spacing, router, lanes, snap, passes, bends, ...ROOM_SPRING_OWN_SCHEMA } as Strategy<"room", RoomSpringOptions>["schema"] & object,
     run: (input, o) => springRoom(input.items, input.links, o),
   }),
+  squeeze: defineStrategy<"room", SqueezeOptions>({
+    step: "room",
+    name: "squeeze",
+    describe: "The lanes of a gap move closer before the gap opens (WILD-019). A gap opens only for the lanes that do not fit at the least spacing.",
+    defaults: { ...SQUEEZE_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, maxGrowth, ...SQUEEZE_OWN_SCHEMA } as Strategy<"room", SqueezeOptions>["schema"] & object,
+    maxNodes: 2000,
+    run: (input, o) => squeezeRoom(input.items, input.links, o),
+  }),
+  displace: defineStrategy<"room", DisplaceOptions>({
+    step: "room",
+    name: "displace",
+    describe: "No gap opens as a whole (EDA-039). Each box moves by the least distance that gives the lanes their room.",
+    defaults: { ...DISPLACE_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, ...DISPLACE_OWN_SCHEMA } as Strategy<"room", DisplaceOptions>["schema"] & object,
+    maxNodes: 2000,
+    run: (input, o) => displaceRoom(input.items, input.links, o),
+  }),
+  seams: defineStrategy<"room", SeamRoomOptions>({
+    step: "room",
+    name: "seams",
+    describe: "Width goes in along a path across the board (WILD-020). The path goes through the most crowded channels and through no box.",
+    defaults: { ...SEAM_ROOM_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, ...SEAM_OWN_SCHEMA } as Strategy<"room", SeamRoomOptions>["schema"] & object,
+    maxNodes: 1000,
+    run: (input, o) => seamRoom(input.items, input.links, o),
+  }),
+  gusset: defineStrategy<"room", GussetOptions>({
+    step: "room",
+    name: "gusset",
+    describe: "A gap opens only near the place that needs the width (WILD-021). The shift of the other boxes fades along the gap.",
+    defaults: { ...GUSSET_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, ...GUSSET_OWN_SCHEMA } as Strategy<"room", GussetOptions>["schema"] & object,
+    maxNodes: 2000,
+    run: (input, o) => gussetRoom(input.items, input.links, o),
+  }),
   cracks: defineStrategy<"group", CrackOptions>({
     step: "group",
     name: "cracks",
@@ -328,6 +378,33 @@ export const catalogOperators: {
     schema: SPOT_SCHEMA,
     maxNodes: 2000,
     run: (graph, o) => spotGroups(graph, o),
+  }),
+  incumbent: defineStrategy<"group", IncumbentOptions>({
+    step: "group",
+    name: "incumbent",
+    describe: "Each node picks the neighbour group with the best payoff (WILD-010): its edges into the group, minus a cost for a large group. The group of the node before an edit pays a bonus, so a small edit changes few groups.",
+    defaults: { ...INCUMBENT_DEFAULTS },
+    schema: INCUMBENT_SCHEMA,
+    maxNodes: 2000,
+    run: (graph, o) => incumbentGroups(graph, o),
+  }),
+  glide: defineStrategy<"curve", GlideOptions>({
+    step: "curve",
+    name: "glide",
+    curveRules: { g1: true },
+    describe: "The lanes of a bundle bend as with `highway`, and a lane that joins or leaves glides over a length that grows with its shift (WILD-041).",
+    defaults: { ...GLIDE_DEFAULTS },
+    schema: GLIDE_SCHEMA,
+    run: (input, o) => glideCurve(input, o),
+  }),
+  optical: defineStrategy<"curve", OpticalOptions>({
+    step: "curve",
+    name: "optical",
+    curveRules: { g1: true },
+    describe: "The lanes of a bundle bend as with `highway`, and they are a little farther apart at the middle of a tight bend (WILD-043).",
+    defaults: { ...OPTICAL_DEFAULTS },
+    schema: OPTICAL_SCHEMA,
+    run: (input, o) => opticalCurve(input, o),
   }),
 });
 

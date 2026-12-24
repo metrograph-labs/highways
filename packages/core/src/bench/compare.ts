@@ -154,11 +154,13 @@ export function compareStep(step: CompareStep, graph: Graph, options: CompareOpt
   if (step === "router") {
     const change = graph.nodes.length <= stabilityMax ? changeGraph(graph, seed) : undefined;
     const move = graph.nodes.length <= stabilityMax ? changeGraph(graph, seed, { edges: false }) : undefined;
+    // The routes of a whole strategy belong to the board of its output, so the rules and the measures read that board.
+    const boardOf = (result: Result): Graph => wholeBoard(result) ?? graph;
     rows = listStrategies(registry, "router").map((strategy): CompareRow => {
       if (graph.nodes.length > (strategy.maxNodes ?? Infinity)) return { step, strategy: strategy.name, violations: 0, ms: 0, values: {}, skipped: `over ${strategy.maxNodes} nodes` };
       const router = asRouter(strategy, own[strategy.name]);
-      const { row, result, msRuns } = benchRun(router, name, graph, 2);
-      const values: Record<string, number> = { ...routeMeasures(graph, result, row), ...levelLinkMeasures(result), ink: row.quality.ink, ms: row.ms };
+      const { row, result, msRuns } = benchRun(router, name, graph, 2, Infinity, undefined, boardOf);
+      const values: Record<string, number> = { ...routeMeasures(boardOf(result), result, row), ...levelLinkMeasures(result), ink: row.quality.ink, ms: row.ms };
       if (change) {
         const s = routeStability(graph, result, router.route(change.graph), { seed });
         values["Z10.mean"] = s.mean;
@@ -251,7 +253,7 @@ export function highwayRouters(registry: Registry): Strategy<"router">[] {
  * - A highway strategy makes its plan, and `follow` routes the plan (`highwayRouterStrategy`).
  * - A plug rule gives the plugs of the router `corners` (its option `plug`).
  * - A level rule gives the zoom levels of the router `sections` (its option `level`).
- * - A whole strategy gives the routes of its output. A room strategy in its options can change the board, but the measures read the input graph.
+ * - A whole strategy gives the routes of its output. A room strategy in its options can move the boxes. The rules and the measures of the routes then read the board of the output (`wholeBoard`). The stability measures compare two runs, and they read the input graph.
  */
 export function stepRouterStrategy(strategy: Strategy<RoutedStep>): Strategy<"router"> {
   if (strategy.step === "highway") return highwayRouterStrategy(strategy as Strategy<"highway">) as Strategy<"router">;

@@ -17,20 +17,20 @@
   "screen-v1/packed-grid/s2"
  ],
  "total": {
-  "variants": 651,
-  "distinct": 268,
+  "variants": 657,
+  "distinct": 271,
   "duplicates": 14,
-  "same": 369,
+  "same": 372,
   "noRead": 0
  },
  "steps": [
   {
    "step": "group",
-   "operators": 15,
-   "variants": 90,
-   "distinct": 36,
+   "operators": 16,
+   "variants": 96,
+   "distinct": 39,
    "duplicates": 2,
-   "same": 52,
+   "same": 55,
    "noRead": 0
   },
   {
@@ -82,26 +82,26 @@
  "kinds": [
   {
    "kind": "metric",
-   "variants": 30,
-   "distinct": 26,
+   "variants": 32,
+   "distinct": 28,
    "duplicates": 2,
    "same": 2,
    "noRead": 0
   },
   {
    "kind": "neighbors",
-   "variants": 116,
-   "distinct": 100,
+   "variants": 117,
+   "distinct": 101,
    "duplicates": 8,
    "same": 8,
    "noRead": 0
   },
   {
    "kind": "edge-order",
-   "variants": 456,
+   "variants": 459,
    "distinct": 98,
    "duplicates": 1,
-   "same": 357,
+   "same": 360,
    "noRead": 0
   },
   {
@@ -152,6 +152,12 @@
   {"step":"group","id":"foam+rank","operator":"foam","kind":"metric","verdict":"distinct","boards":13},
   {"step":"group","id":"foam+short","operator":"foam","kind":"edge-order","verdict":"same","boards":0,"canonical":"foam+gabriel"},
   {"step":"group","id":"foam+stable","operator":"foam","kind":"edge-order","verdict":"same","boards":0,"canonical":"foam+gabriel"},
+  {"step":"group","id":"incumbent+diamond","operator":"incumbent","kind":"metric","verdict":"distinct","boards":14},
+  {"step":"group","id":"incumbent+gabriel","operator":"incumbent","kind":"neighbors","verdict":"distinct","boards":13},
+  {"step":"group","id":"incumbent+long","operator":"incumbent","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"group","id":"incumbent+rank","operator":"incumbent","kind":"metric","verdict":"distinct","boards":14},
+  {"step":"group","id":"incumbent+short","operator":"incumbent","kind":"edge-order","verdict":"same","boards":0,"canonical":"incumbent+long"},
+  {"step":"group","id":"incumbent+stable","operator":"incumbent","kind":"edge-order","verdict":"same","boards":0,"canonical":"incumbent+long"},
   {"step":"group","id":"kd+diamond","operator":"kd","kind":"metric","verdict":"distinct","boards":14},
   {"step":"group","id":"kd+gabriel","operator":"kd","kind":"neighbors","verdict":"same","boards":0},
   {"step":"group","id":"kd+long","operator":"kd","kind":"edge-order","verdict":"same","boards":0,"canonical":"kd+gabriel"},
@@ -753,10 +759,10 @@
   {"step":"whole","id":"fireflies+repair","operator":"fireflies","kind":"repair","verdict":"distinct","boards":3},
   {"step":"whole","id":"fireflies+short","operator":"fireflies","kind":"edge-order","verdict":"same","boards":0,"canonical":"fireflies+long"},
   {"step":"whole","id":"fireflies+stable","operator":"fireflies","kind":"edge-order","verdict":"same","boards":0,"canonical":"fireflies+long"},
-  {"step":"whole","id":"layers+long","operator":"layers","kind":"edge-order","verdict":"same","boards":0,"canonical":"board-portfolio+long"},
-  {"step":"whole","id":"layers+repair","operator":"layers","kind":"repair","verdict":"distinct","boards":3,"canonical":"board-portfolio+repair"},
-  {"step":"whole","id":"layers+short","operator":"layers","kind":"edge-order","verdict":"same","boards":0,"canonical":"board-portfolio+long"},
-  {"step":"whole","id":"layers+stable","operator":"layers","kind":"edge-order","verdict":"same","boards":0,"canonical":"board-portfolio+long"},
+  {"step":"whole","id":"layers+long","operator":"layers","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"whole","id":"layers+repair","operator":"layers","kind":"repair","verdict":"distinct","boards":3},
+  {"step":"whole","id":"layers+short","operator":"layers","kind":"edge-order","verdict":"same","boards":0,"canonical":"layers+long"},
+  {"step":"whole","id":"layers+stable","operator":"layers","kind":"edge-order","verdict":"same","boards":0,"canonical":"layers+long"},
   {"step":"whole","id":"moats+long","operator":"moats","kind":"edge-order","verdict":"same","boards":0},
   {"step":"whole","id":"moats+repair","operator":"moats","kind":"repair","verdict":"distinct","boards":3},
   {"step":"whole","id":"moats+short","operator":"moats","kind":"edge-order","verdict":"same","boards":0,"canonical":"moats+long"},
@@ -769,9 +775,9 @@
   {"step":"whole","id":"preferences+repair","operator":"preferences","kind":"repair","verdict":"distinct","boards":3},
   {"step":"whole","id":"preferences+short","operator":"preferences","kind":"edge-order","verdict":"distinct","boards":6},
   {"step":"whole","id":"preferences+stable","operator":"preferences","kind":"edge-order","verdict":"distinct","boards":6},
-  {"step":"whole","id":"tracing+long","operator":"tracing","kind":"edge-order","verdict":"same","boards":0},
-  {"step":"whole","id":"tracing+repair","operator":"tracing","kind":"repair","verdict":"distinct","boards":3},
-  {"step":"whole","id":"tracing+short","operator":"tracing","kind":"edge-order","verdict":"same","boards":0,"canonical":"tracing+long"},
-  {"step":"whole","id":"tracing+stable","operator":"tracing","kind":"edge-order","verdict":"same","boards":0,"canonical":"tracing+long"}
+  {"step":"whole","id":"tracing+long","operator":"tracing","kind":"edge-order","verdict":"same","boards":0,"canonical":"pipeline+long"},
+  {"step":"whole","id":"tracing+repair","operator":"tracing","kind":"repair","verdict":"distinct","boards":3,"canonical":"pipeline+repair"},
+  {"step":"whole","id":"tracing+short","operator":"tracing","kind":"edge-order","verdict":"same","boards":0,"canonical":"pipeline+long"},
+  {"step":"whole","id":"tracing+stable","operator":"tracing","kind":"edge-order","verdict":"same","boards":0,"canonical":"pipeline+long"}
  ]
 }

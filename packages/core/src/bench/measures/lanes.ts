@@ -635,8 +635,9 @@ export function lanesOnlyThrough(graph: Graph, open: OpenLanes, routes: readonly
  * This function gives the growth of the area when each gap opens to the lanes of the routes (M1 with `openGaps`). It is the area of the opened board over the area of the board.
  * `laneArea` keeps the boxes, so it only sees a lane that leaves the board. Here, a gap with a route along it opens to a gutter of 8 and one lane width for each route.
  * The scale is a ratio of 1 or more, and lower is better. A board without area gives 1.
+ * A strategy that moves the boxes gives its own `board` for the gaps. The ratio is always against the area of `graph`.
  */
-export function openGapsArea(graph: Graph, routes: readonly Route[], width: number = MEASURE_LANE_WIDTH): number {
+export function openGapsArea(graph: Graph, routes: readonly Route[], width: number = MEASURE_LANE_WIDTH, board: Graph = graph): number {
   const area = (items: readonly Boxed[]): number => {
     const x = items.flatMap((i) => [i.box.x, i.box.x + i.box.w]);
     const y = items.flatMap((i) => [i.box.y, i.box.y + i.box.h]);
@@ -646,11 +647,11 @@ export function openGapsArea(graph: Graph, routes: readonly Route[], width: numb
   const packed = area(graph.nodes);
   if (!(packed > 0)) return 1;
   const gaps = routeGaps(
-    graph.nodes,
+    board.nodes,
     routes.map((r) => r.points),
     { spacing: width },
   );
-  return area(openGaps<Boxed>(graph.nodes, gaps)) / packed;
+  return area(openGaps<Boxed>(board.nodes, gaps)) / packed;
 }
 
 /**
@@ -658,21 +659,27 @@ export function openGapsArea(graph: Graph, routes: readonly Route[], width: numb
  * The value is the area of the bounding box of the boxes and the lane routes. The function divides it by the area of the bounding box of the boxes.
  *
  * It is the room form `area(open) / area(packed)` with the boxes as they are. The scale is a ratio of 1 or more, and lower is better.
+ * A strategy that moves the boxes gives its own `board`. The value is then the area of that board and its lanes, over the area of the boxes of `graph`.
  * A board without area gives 1. The cost is linear.
  */
-export function laneArea(graph: Graph, open: OpenLanes): number {
-  let x0 = Number.POSITIVE_INFINITY;
-  let y0 = Number.POSITIVE_INFINITY;
-  let x1 = Number.NEGATIVE_INFINITY;
-  let y1 = Number.NEGATIVE_INFINITY;
-  for (const n of graph.nodes) {
-    x0 = Math.min(x0, n.box.x);
-    y0 = Math.min(y0, n.box.y);
-    x1 = Math.max(x1, n.box.x + n.box.w);
-    y1 = Math.max(y1, n.box.y + n.box.h);
-  }
+export function laneArea(graph: Graph, open: OpenLanes, board: Graph = graph): number {
+  let x0 = 0;
+  let y0 = 0;
+  let x1 = 0;
+  let y1 = 0;
+  const reach = (nodes: Graph["nodes"]): void => {
+    [x0, y0, x1, y1] = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY];
+    for (const n of nodes) {
+      x0 = Math.min(x0, n.box.x);
+      y0 = Math.min(y0, n.box.y);
+      x1 = Math.max(x1, n.box.x + n.box.w);
+      y1 = Math.max(y1, n.box.y + n.box.h);
+    }
+  };
+  reach(graph.nodes);
   const packed = (x1 - x0) * (y1 - y0);
   if (!(packed > 0)) return 1;
+  if (board !== graph) reach(board.nodes);
   for (const r of open.lanes)
     for (const p of r.points) {
       x0 = Math.min(x0, p.x);

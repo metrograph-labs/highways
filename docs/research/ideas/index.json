@@ -26,8 +26,8 @@
       "whole": 29
     },
     "byStage": {
-      "cataloged": 127,
-      "screened": 121,
+      "cataloged": 120,
+      "screened": 128,
       "prototyped": 1,
       "built": 0,
       "kept": 12,
@@ -1068,26 +1068,26 @@
       ],
       "wave": 5,
       "result": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "records": [
-          "screen-v1/*/room-routes@28250a81",
-          "screen-v1/*/room-rudy@28250a81"
+          "screen-v1/*/room-routes@52242a8",
+          "screen-v1/*/room-rudy@52242a8"
         ],
         "measures": {
           "M1, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 17.774
+              "all": 18.633
             },
             "new": {
-              "all": 45.429
+              "all": 46.798
             }
           },
           "M4, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 1222
+              "all": 0
             },
             "new": {
-              "all": 658
+              "all": 0
             }
           },
           "R5, sum over screen-v1, against room-routes": {
@@ -1100,7 +1100,10 @@
           }
         },
         "verdict": "screened",
-        "note": "The operator `rudy` of the step `room`. It takes 2.6 times the area of `routes` and leaves 46% fewer lanes in a box. The areas are not equal, so the two sums do not rank the operators. The prediction of an area at most 10% above `routes` is not met. This is a local read on one set of 14 boards. No gain test ran."
+        "note": "The operator `rudy` of the step `room`. It takes 2.5 times the area of `routes`, and no lane goes through a box with either. The detour is lower on 13 boards. The prediction of an area at most 10% above `routes` is not met. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
       }
     },
     {
@@ -3129,12 +3132,58 @@
       "placementDependent": true,
       "screen": "packedGridBoard: M1 and M3 against openGaps at M4 = 0. Keep if M3 falls >= 30% at an M1 rise <= 5%.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-018",
         "EDA-051"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "screen-v1/*/room-routes@52242a8",
+          "screen-v1/*/room-displace@52242a8"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 18.633
+            },
+            "new": {
+              "all": 14.905
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 0
+            },
+            "new": {
+              "all": 0
+            }
+          },
+          "M2, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1768
+            },
+            "new": {
+              "all": 4298
+            }
+          },
+          "M3, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 77.642
+            },
+            "new": {
+              "all": 2.163
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `displace` of the step `room`. The mean move of the boxes falls by 97% on the sum, and the area falls by 20%. The order faults rise on 4 boards and fall on 9. Most boards of the set are loose, and there `routes` opens whole gaps that no two boxes face. On the packed grid board the boxes move 64% less at a smaller area, with no lane through a box. So the keep rule holds there. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "EDA-040",
@@ -4163,26 +4212,26 @@
       ],
       "wave": 5,
       "result": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "records": [
-          "screen-v1/*/room-fill@28250a81",
-          "screen-v1/*/room-prices@28250a81"
+          "screen-v1/*/room-fill@52242a8",
+          "screen-v1/*/room-prices@52242a8"
         ],
         "measures": {
           "M1, sum over screen-v1, against room-fill": {
             "base": {
-              "all": 16.318
+              "all": 17.124
             },
             "new": {
-              "all": 16.373
+              "all": 17.035
             }
           },
           "M4, sum over screen-v1, against room-fill": {
             "base": {
-              "all": 1318
+              "all": 0
             },
             "new": {
-              "all": 1332
+              "all": 0
             }
           },
           "R5, sum over screen-v1, against room-fill": {
@@ -4195,7 +4244,10 @@
           }
         },
         "verdict": "screened",
-        "note": "The operator `prices` of the step `room`. At nearly the same area, it leaves 1% more lanes in a box than `fill`. The prediction is not met. This is a local read on one set of 14 boards. No gain test ran."
+        "note": "The operator `prices` of the step `room`. The area is within 1% of `fill`, and no lane goes through a box with either. The prediction of fewer such lanes has no value on this set. The detour is 5% lower on the sum, and it is higher on 7 of 14 boards. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
       }
     },
     {
@@ -17351,26 +17403,26 @@
       ],
       "wave": 6,
       "result": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "records": [
-          "screen-v1/*/room-routes@28250a81",
-          "screen-v1/*/room-desire@28250a81"
+          "screen-v1/*/room-routes@52242a8",
+          "screen-v1/*/room-desire@52242a8"
         ],
         "measures": {
           "M1, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 17.774
+              "all": 18.633
             },
             "new": {
-              "all": 16.342
+              "all": 16.949
             }
           },
           "M4, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 1222
+              "all": 0
             },
             "new": {
-              "all": 1320
+              "all": 0
             }
           },
           "R5, sum over screen-v1, against room-routes": {
@@ -17383,7 +17435,10 @@
           }
         },
         "verdict": "screened",
-        "note": "The operator `desire` of the step `room`. The detour is higher on 12 of 14 boards, so the prediction of a 5% lower detour is not met. It takes 8% less area. This is a local read on one set of 14 boards. No gain test ran."
+        "note": "The operator `desire` of the step `room`. The detour is higher on 12 of 14 boards, so the prediction of a 5% lower detour is not met. It takes 9% less area. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
       }
     },
     {
@@ -20859,26 +20914,26 @@
       ],
       "wave": 6,
       "result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "records": [
-          "screen-v1/*/room-routes@909723c",
-          "screen-v1/*/room-remodel@909723c"
+          "screen-v1/*/room-routes@52242a8",
+          "screen-v1/*/room-remodel@52242a8"
         ],
         "measures": {
           "M1, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 17.774
+              "all": 18.633
             },
             "new": {
-              "all": 16.525
+              "all": 17.564
             }
           },
           "M4, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 1222
+              "all": 0
             },
             "new": {
-              "all": 1392
+              "all": 0
             }
           },
           "M3, sum over screen-v1, against room-routes": {
@@ -20891,7 +20946,10 @@
           }
         },
         "verdict": "screened",
-        "note": "The operator `remodel` of the step `room`, in the pipeline with `corners`. It takes less area than `routes` and has more lanes through a box. It has fewer crossings on 9 of 14 boards. No gain test ran."
+        "note": "The operator `remodel` of the step `room`. It takes 6% less area and moves the boxes 33% less. No lane goes through a box with either operator. It has fewer crossings on 9 of 14 boards. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
       }
     },
     {
@@ -23522,26 +23580,26 @@
       "hardRules": "Box cells are walls, so no lane goes into a box. The routes then follow the cells that they get.",
       "zoom": "Each level has its own capacity. The state of the parent level adds as grains.",
       "result": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "records": [
-          "screen-v1/*/room-routes@28250a81",
-          "screen-v1/*/room-sandpile@28250a81"
+          "screen-v1/*/room-routes@52242a8",
+          "screen-v1/*/room-sandpile@52242a8"
         ],
         "measures": {
           "M1, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 17.774
+              "all": 18.633
             },
             "new": {
-              "all": 23.954
+              "all": 25.011
             }
           },
           "M4, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 1222
+              "all": 0
             },
             "new": {
-              "all": 968
+              "all": 0
             }
           },
           "R5, sum over screen-v1, against room-routes": {
@@ -23554,7 +23612,10 @@
           }
         },
         "verdict": "screened",
-        "note": "The operator `sandpile` of the step `room`. It leaves 21% fewer lanes in a box, as predicted, and it takes 35% more area. This is a local read on one set of 14 boards. No gain test ran."
+        "note": "The operator `sandpile` of the step `room`. It takes 34% more area. No lane goes through a box with either operator, so the prediction of fewer such lanes has no value on this set. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
       }
     },
     {
@@ -25242,26 +25303,26 @@
       "hardRules": "No gap becomes smaller than its width, so no two boxes overlap.",
       "zoom": "Native. Each level has its own gaps and lanes.",
       "result": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "records": [
-          "screen-v1/*/room-routes@28250a81",
-          "screen-v1/*/room-springs@28250a81"
+          "screen-v1/*/room-routes@52242a8",
+          "screen-v1/*/room-springs@52242a8"
         ],
         "measures": {
           "M1, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 17.774
+              "all": 18.633
             },
             "new": {
-              "all": 21.637
+              "all": 22.516
             }
           },
           "M4, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 1222
+              "all": 0
             },
             "new": {
-              "all": 1037
+              "all": 0
             }
           },
           "R5, sum over screen-v1, against room-routes": {
@@ -25274,7 +25335,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The operator `springs` of the step `room`. It buys fewer lanes in a box with more area. The keep rule asks for the same area. This is a local read on one set of 14 boards. No gain test ran."
+        "note": "The operator `springs` of the step `room`. It takes 21% more area, and no lane goes through a box with either operator. The keep rule asks for fewer such lanes at the same area, so it has no value on this set. This is a local read on one set of 14 boards. No gain test ran."
       }
     },
     {
@@ -26366,12 +26427,50 @@
       "placementDependent": true,
       "screen": "One move of u on 5 seeds of small-clustered and mid-clustered: keep it when the ARI of G9 is 0.95 or more and higher than without the bonus, with G2 up by less than 0.02.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-009",
         "WILD-050"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "screen-v1/*/cut@6845cae",
+          "screen-v1/*/incumbent@6845cae"
+        ],
+        "measures": {
+          "G2, sum over screen-v1, against cut": {
+            "base": {
+              "all": 5.896
+            },
+            "new": {
+              "all": 5.147
+            }
+          },
+          "G5, sum over screen-v1, against cut": {
+            "base": {
+              "all": 190
+            },
+            "new": {
+              "all": 641
+            }
+          },
+          "G9, mean over 60 edits of small-clustered, against the same rule with no old groups": {
+            "base": {
+              "all": 0.785
+            },
+            "new": {
+              "all": 0.999
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `incumbent` of the step `group`. After one move of a node on 5 seeds, the ARI is 1 on the two boards of the keep rule. Without the old groups it is lower on one seed only, so the keep rule is met weakly. Along 60 edits the mean ARI rises from 0.785 to 0.999 at the same share of cut edges. With no old groups, it cuts fewer edges than `cut` on 11 of 14 boards, and its groups overlap 3 times as often. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "WILD-011",
@@ -26887,26 +26986,26 @@
       ],
       "wave": 4,
       "result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "records": [
-          "screen-v1/*/room-routes@909723c",
-          "screen-v1/*/room-fill@909723c"
+          "screen-v1/*/room-routes@52242a8",
+          "screen-v1/*/room-fill@52242a8"
         ],
         "measures": {
           "M1, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 17.774
+              "all": 18.633
             },
             "new": {
-              "all": 16.268
+              "all": 17.124
             }
           },
           "M4, sum over screen-v1, against room-routes": {
             "base": {
-              "all": 1222
+              "all": 0
             },
             "new": {
-              "all": 1320
+              "all": 0
             }
           },
           "M3, sum over screen-v1, against room-routes": {
@@ -26919,7 +27018,10 @@
           }
         },
         "verdict": "screened",
-        "note": "The operator `fill` of the step `room`, in the pipeline with `corners`. At the same limit of the growth it takes less area and moves the boxes less than `routes`, with more lanes through a box. No gain test ran."
+        "note": "The operator `fill` of the step `room`. At the same limit of the growth it takes 8% less area and moves the boxes 39% less. No lane goes through a box with either operator. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
       }
     },
     {
@@ -26993,14 +27095,52 @@
       "placementDependent": true,
       "screen": "On packedGridBoard at maxGrowth 0.3: keep it when M1 drops by 10% or more, M4 does not rise, and R12 stays below 0.05.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-017",
         "WILD-043",
         "WILD-060",
         "EDA-004"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "screen-v1/*/room-routes@52242a8",
+          "screen-v1/*/room-squeeze@52242a8"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 18.633
+            },
+            "new": {
+              "all": 18.505
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 0
+            },
+            "new": {
+              "all": 0
+            }
+          },
+          "R12, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 5.098
+            },
+            "new": {
+              "all": 5.069
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `squeeze` of the step `room`. The area is at most that of `routes` on each board, and the sum falls by 0.7%. No lane goes through a box with either operator. On the packed grid board the area falls by 13%. The route separation there rises from 0.45 to 0.74, and the keep rule asks 0.05. So the keep rule fails. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "WILD-020",
@@ -27037,13 +27177,59 @@
       "placementDependent": true,
       "screen": "On packedGridBoard: keep it when M4 reaches 0 at an area below 1.50 and the count of M2 stays 0.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-021",
         "WILD-017",
         "EDA-039"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "screen-v1/*/room-routes@52242a8",
+          "screen-v1/*/room-seams@52242a8"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 18.633
+            },
+            "new": {
+              "all": 15.26
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 0
+            },
+            "new": {
+              "all": 0
+            }
+          },
+          "M2, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1768
+            },
+            "new": {
+              "all": 1658
+            }
+          },
+          "M3, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 77.642
+            },
+            "new": {
+              "all": 12.977
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `seams` of the step `room`. No lane goes through a box, and the boxes move 83% less. The order faults rise on 4 boards and fall on 9. On the packed grid board the area is 1.40, but the order faults are not 0. So the keep rule fails there. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "WILD-021",
@@ -27072,13 +27258,59 @@
       "placementDependent": true,
       "screen": "On packedGridBoard and nestedGridBoard: keep it when M3 drops by 30% or more at the same M4, and the count of M2 stays 0.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-020",
         "WILD-017",
         "EDA-039"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "screen-v1/*/room-routes@52242a8",
+          "screen-v1/*/room-gusset@52242a8"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 18.633
+            },
+            "new": {
+              "all": 15.084
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 0
+            },
+            "new": {
+              "all": 0
+            }
+          },
+          "M2, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1768
+            },
+            "new": {
+              "all": 5327
+            }
+          },
+          "M3, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 77.642
+            },
+            "new": {
+              "all": 6.796
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `gusset` of the step `room`. The boxes move 91% less, and the order faults rise to 3 times the sum. On the packed grid board the boxes move 18% less, and the keep rule asks 30%. So the keep rule fails there. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "WILD-022",
@@ -29194,12 +29426,50 @@
       "placementDependent": true,
       "screen": "On shared-all over case-many-groups: keep it when the maximum of C2 on the lane shifts drops by 50% and B5 does not rise.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-040",
         "EDA-016"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "case-*/shared-all/highway@9a4006d",
+          "case-*/shared-all/glide@9a4006d"
+        ],
+        "measures": {
+          "peak curvature of the S curves, median": {
+            "base": {
+              "case-many-groups": 0.0833
+            },
+            "new": {
+              "case-many-groups": 0.0284
+            }
+          },
+          "peak curvature of the S curves, largest": {
+            "base": {
+              "case-many-groups": 32
+            },
+            "new": {
+              "case-many-groups": 32
+            }
+          },
+          "crossings of the lanes at the ends of the bundles": {
+            "base": {
+              "case-many-groups": 686
+            },
+            "new": {
+              "case-many-groups": 686
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `glide` of the step `curve`. The largest peak does not fall, so the keep rule is not met: that S curve is on a leg with no room for a longer one. The median peak falls by 66% on case-many-groups and by 63% to 83% on 3 more boards, with no crossing inside a bundle. The two default lengths are the largest ones of the idea, and the read came before that choice. With the lengths 8 and 4 · shift, the median falls by 3% only. This is a local read on 4 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "WILD-042",
@@ -29271,12 +29541,50 @@
       "placementDependent": true,
       "screen": "Keep it only when R12 on the curves drops and the bends that need room (HWC-D) do not rise. A study with readers decides the final value of k.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-019",
         "WILD-040"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "case-*/shared-all/highway@9a4006d",
+          "case-*/shared-all/optical@9a4006d"
+        ],
+        "measures": {
+          "R12 of the curves, in percent": {
+            "base": {
+              "case-many-groups": 75.631
+            },
+            "new": {
+              "case-many-groups": 75.461
+            }
+          },
+          "distance of two lanes on a bundle, mean ratio to the lane spacing": {
+            "base": {
+              "case-many-groups": 0.9997
+            },
+            "new": {
+              "case-many-groups": 1.0337
+            }
+          },
+          "arcs below the smallest radius": {
+            "base": {
+              "case-many-groups": 451
+            },
+            "new": {
+              "case-many-groups": 450
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `optical` of the step `curve`. R12 of the curves falls on 3 of 4 boards by 0.2% to 0.3% of its value, and it stays the same on case-hub-chain. No board has more arcs below the smallest radius, and the center line of a bend keeps its radius, so the bends need no more room. The keep rule is met with a very small effect on R12. A study with readers must decide if the lanes look more even. This is a local read on 4 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "WILD-044",

@@ -149,8 +149,9 @@ export interface BenchRun {
  * With a baseline router `pair`, the baseline routes the graph one time for each route of the router, in turn: first before, then after.
  * The row then gets `paired`. The baseline routes do not count for the cell limit, and their results do not change the row.
  * Before the timed routes, each of the two arms routes the graph one time as a warm-up (MEASURE-ISOLATE). The warm-up routes do not count.
+ * A strategy that moves the boxes draws its routes on another board. The function `boardOf` gives that board, and the rules and the measures read it.
  */
-export function benchRun(router: Router, fixture: string, graph: Graph, repeat = 3, cellLimit: number = Infinity, pair?: Router): BenchRun {
+export function benchRun(router: Router, fixture: string, graph: Graph, repeat = 3, cellLimit: number = Infinity, pair?: Router, boardOf: (result: Result) => Graph = () => graph): BenchRun {
   const times: number[] = [];
   const baseTimes: number[] = [];
   const timeBase = (): void => {
@@ -189,7 +190,8 @@ export function benchRun(router: Router, fixture: string, graph: Graph, repeat =
   const result = first!;
   const ms = times[Math.floor(times.length / 2)]!;
   const baseMs = baseTimes[Math.floor(baseTimes.length / 2)];
-  const all = checkProperties(graph, result, 1_000_000);
+  const board = boardOf(result);
+  const all = checkProperties(board, result, 1_000_000);
   const row: BenchRow = {
     router: router.name,
     fixture,
@@ -199,8 +201,8 @@ export function benchRun(router: Router, fixture: string, graph: Graph, repeat =
     deterministic: same,
     violations: all.length,
     sample: all.slice(0, 5),
-    quality: measureQuality(graph, result),
-    faults: measureRouteFaults(graph, result),
+    quality: measureQuality(board, result),
+    faults: measureRouteFaults(board, result),
     levelFaults: measureLevelFaults(result),
     ...(spent > cellLimit ? { overLimit: { limit: cellLimit, runs } } : {}),
     ...(pair && baseMs !== undefined ? { paired: { base: pair.name, ms, baseMs, ratio: baseMs > 0 ? ms / baseMs : 0 } } : {}),
