@@ -657,7 +657,7 @@ The notes also propose new measures that MEAS0 does not have. The table gives th
 | `W5` | Ink hot spots | `WILD-058` |
 | `W6` | Monotone share | `WILD-059` |
 | `W7` | Lane legibility | `WILD-060` |
-| `P1` | Badge overlaps | `EDA-042` |
+| `P1` | Badge overlaps (`measureBadges`) | `EDA-042` |
 | `P2` | Loops and fault tolerance | `NAT-003`, `NAT-020` |
 | `P3` | Alignment: the count of distinct leg coordinates | `RULE-004`, `RULE-052` |
 | `P4` | Highways that change between two levels: the growth of the wide links | `HWY-052`, `HWY-053` |
@@ -2270,13 +2270,11 @@ The first reads of the room operators had a fault in the screen, and this file h
 
 ### The ideas with no operator yet
 
-15 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
+12 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
 
 | What the idea needs | Ideas | Why |
 |---|---|---|
-| Routes and room in one loop | `WILD-018` | The step `room` reads the links one time. The market needs new routes after each change of a price. |
-| The places of the badges of the host | `EDA-042` | The step `room` does not know the size of a badge. The idea also needs a new measure. |
-| The ribbons of `highwayCurves` | `EDA-016`, `NAT-013` | A curve strategy gets one lane. These ideas change the places of all lanes of a highway. |
+| The ribbons of `highwayCurves` | `NAT-013` | A curve strategy gets one lane. The idea changes the places of all lanes of a highway, as [`curve/river`](#a-market-badges-and-a-river) does. |
 | The curves of the other routes | `WILD-042` | A curve strategy gets one route. `RULE-049` is the same move in the step `router`, and it has a rule file and tests. It waits for a screen of `screens/rules.ts`. |
 | The scale of the reader over time | `EDA-040`, `WILD-014`, `WILD-015` | The step `levels` gives a list of levels. The host picks the level and draws the change. |
 | A level that can hide links | `EDA-014`, `EDA-036` | Each level shows each link between two of its items today, and a hard rule checks that. |
@@ -2284,6 +2282,7 @@ The first reads of the room operators had a fault in the screen, and this file h
 
 The four ideas on the lanes of a gap (`EDA-005`, `EDA-006`, `EDA-007` and `EDA-013`) left this table. They are not operators of a step, but options of `gapLanes`.
 [Their first read](FIELDS.md#the-lane-rules-that-follow-the-left-edge) is in the note of the other fields.
+Three more ideas left it after that. [A later section](#a-market-badges-and-a-river) has their operators.
 
 ## Three more operators: cracks, anchor and spots
 
@@ -2435,6 +2434,76 @@ R12 is the share of the ink that is nearer than 3.9 to a parallel lane. It is hi
 - The keep rule of WILD-043 is met, with a very small effect. R12 falls on 3 of 4 boards, by 0.3% of its value or less.
 - The first version of `optical` made 84 more arcs too small on `case-many-groups`, and 6 breaks of the tangent. An inner lane then started its arc past the half of its leg. In this version, the extra space shrinks until each arc fits.
 - No number here tells if the lanes look more even. That needs a study with readers.
+
+## A market, badges and a river
+
+These three ideas needed more than the input of their step gives. Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule and a prediction in `catalog-operators.ts`.
+
+| Idea | Key | What it does | How it gets its input |
+|---|---|---|---|
+| WILD-018 | `room/market` | Each place of a gap has a price for its width. The links go around the costly places, and the prices move until the width meets the demand | It routes the links itself, on the corners of the boxes, in some rounds with new prices |
+| EDA-042 | `room/badges` | A short shared line with no free place for its count badge opens its gap | `placeBadges` gives each badge a place, or tells that there is none |
+| EDA-016 | `curve/river` | The lanes that go on from one bundle to the next one change their places in one shift, at one distance | `highwayCurves` finds the lanes with the same two segments and gives them the same two arc centers |
+
+### The first read of the market
+
+The reads are against `room/routes`, with no limit of the area. The tests of the operator hold the values of the packed grid board.
+
+| Board | Area with `routes` | Area with `market` |
+|---|---:|---:|
+| `packed-grid` | 1.504 | 1.410 |
+| `nested-grid` | 1.611 | 1.492 |
+| `case-dense-groups` | 3.693 | 3.261 |
+| `case-many-groups` | 1.339 | 1.114 |
+| `case-hub-chain` | no change | no change |
+| `tiny-uniform` | 1.278 | 1.263 |
+| `small-clustered` | 2.084 | 1.881 |
+| `grid-400` | 2.692 | 1.113 |
+| `mid-uniform` | 28.1 | 26.6 |
+| `mid-clustered` | 23.7 | 22.4 |
+
+- The area falls on 9 of 10 boards. On the packed grid board, the mean detour goes from 1.321 to 1.327.
+- The keep rule of WILD-018 gives no answer there, because no lane goes through a box at any growth (M4 is 0). So the read of the same area decides.
+- At the same area, there is no gain. `routes` with `maxGrowth` 0.21 has the area 1.412 and the route separation 0.557. `market` has the area 1.410 and the route separation 0.588.
+- The cause is the order of the steps. The router after the room does not see the prices, so its lanes go back to the costly places.
+- `market` takes 11 s on a board of 1,000 nodes, and the idea says 5 s.
+
+### The first read of the badges
+
+`measureBadges` is the measure `P1`. It counts the badges that cover a box, another badge or a crossing. The baseline puts each badge at the middle of its line, with the router `shared-all` and badges of 16 units.
+
+| Board | Badges on a box at the middle, given board | The same after `routes` | With `placeBadges` |
+|---|---:|---:|---:|
+| `case-dense-groups` | 49 of 159 | 12 of 124 | 0 |
+| `case-many-groups` | 55 of 92 | 26 of 86 | 0 |
+| `packed-grid` | 60 of 79 | | 0 |
+| `nested-grid` | 171 of 225 | | 0 |
+
+- `placeBadges` meets the first part of the keep rule by its construction. A line with no free place goes to the list `missing`, and it gets no badge.
+- After `routes`, 1 of 124 lines has no free place on `case-dense-groups`, and 2 of 86 on `case-many-groups`. On the given boards, it is 5 of 159 and 25 of 92.
+- `room/badges` gives the same area as `routes` on each case board, so the second part of the rule holds (M1 rises by 0%).
+- The prediction of fewer lines with no place is not met. The gaps of `routes` are already as wide as a badge, or a crossing is in the way, and no width moves a crossing.
+- `placeBadges` takes 0.3 to 6 ms on these boards.
+
+### The first read of the river
+
+The router is `shared-all`, the lane spacing is 4, and a bundle has a width of 16 at most. `measureMerges` reads the distance between two lanes at the ends of the bundles.
+A sample is an error when the distance is below 95% of the gap of the two lanes.
+
+| Board | Errors of the pairs that go on together | Errors of all pairs | Crossings of the lanes at the ends | R12 of the curves | Arcs below the smallest radius |
+|---|---:|---:|---:|---:|---:|
+| `case-dense-groups` | 4992 → 2166 | 10304 → 7540 | 865 → 775 | 56.308% → 55.970% | 413 → 442 |
+| `case-hub-chain` | 534 → 50 | 938 → 466 | 91 → 90 | 78.597% → 78.733% | 33 → 40 |
+| `case-many-groups` | 4583 → 1703 | 7702 → 5055 | 686 → 631 | 77.986% → 78.252% | 451 → 452 |
+
+R12 has another limit than the table of the section on the two ways to draw the lanes. Compare it only inside one row.
+
+- The errors of the pairs that go on together fall by 57% to 91%, so these pairs meet the 50% of the keep rule. R1 does not change, because no route changes.
+- Over all pairs, the errors fall by 27% to 50%. So the rule fails on `case-many-groups`, its board. The other errors are pairs that part at the end of the bundle, and legs with no room for a shift.
+- The samples below 75% of the gap rise a little, for example from 2977 to 3165 on `case-many-groups`.
+- The river draws the lanes from one bundle to the next one only. The part of the idea on `k` lanes that meet `k` plugs has no code.
+
+The screen draws one line for each edge, so it does not show this gain. No gain test ran for the three operators.
 
 ## Two physical operators
 

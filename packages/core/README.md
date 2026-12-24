@@ -715,11 +715,14 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `curve/pick` tries four curves for each route and keeps the best one.
 - `curve/glide` gives a lane a long S curve where it joins or leaves a bundle. The length grows with the shift.
 - `curve/optical` puts the lanes of a bundle a little farther apart at the middle of a tight bend.
+- `curve/river` moves the lanes from one bundle to the next one in one shift, so they keep their distance.
 - `room/springs` balances the push of the lanes of each gap against the pull of the board. It has a price of the area, and no limit.
 - `room/squeeze` moves the lanes of a gap closer before it opens the gap.
 - `room/displace` moves each box by the least amount that gives the lanes their room. The far boxes stay in their places.
 - `room/seams` adds width along a path through the crowded gaps, and the path crosses no box.
 - `room/gusset` opens a gap near the place of its need. The shift fades along the gap.
+- `room/market` gives each place of a gap a price, and the links go around the costly places. It takes some seconds on a board of 1,000 nodes.
+- `room/badges` opens the gap of a short shared line that has no place for its count badge. `placeBadges` gives the places of the badges.
 - `group/cracks` splits each section along a crack through the gaps between the boxes. The crack can bend around a group.
 - `levels/anchor` pulls each link of a level toward the link of the level before it.
 - `group/spots` puts the hubs on the spots of a reaction-diffusion pattern. The spots keep an even spacing.

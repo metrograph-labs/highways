@@ -80,6 +80,7 @@ export * from "./bench/curves.ts";
 export * from "./bench/merges.ts";
 export * from "./bench/room.ts";
 export * from "./bench/lane-bound.ts";
+export * from "./bench/badges.ts";
 export * from "./bench/sections.ts";
 export * from "./bench/measures/index.ts";
 export * from "./bench/suite.ts";

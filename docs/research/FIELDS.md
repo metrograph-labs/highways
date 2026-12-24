@@ -252,7 +252,7 @@ Notes:
 - Generalization of a network has four operators: selection, simplification, aggregation and displacement. EDA-036 selects, EDA-037 simplifies, EDA-038 aggregates and EDA-039 displaces.
 - Dual carriageways collapse to one line at a far zoom ([Thom 2005][thom05]). A bundle at a far zoom is the same case.
 - A level of this library is a fixed set of zooms. Active ranges ([Been 2006][been06]) make each item show for one range with no gap. This is the stability of Z7 and Z8.
-- EDA-042 needs a measure of badge overlaps that MEAS0 does not have.
+- EDA-042 needs a measure of badge overlaps that MEAS0 does not have. The function `measureBadges` counts them, outside the screen.
 
 ## Robotics and games
 
@@ -355,7 +355,7 @@ Each cell gives the change of the lanes, the change of the crossing pairs, and t
 
 ### The least crossings of a lane order
 
-The function `laneBound` gives a lower limit for EDA-013. The way of each link through the gaps is fixed, so the crossings of two links depend only on their order in the gaps that both use.
+The function `laneBound` gives a lower limit for EDA-013. The way of each link through the gaps is fixed. So the crossings of two links depend only on their order in the gaps that both use.
 The function tries each order for each pair of links and adds the fewest crossings. No method for the lane order can go below this sum, also not an exact method.
 
 | Board | Crossings with 8 passes | Least crossings | Room for a better order |
@@ -512,7 +512,7 @@ Each screen uses the boards of the core and the measures of MEAS0. The threshold
 
 ## Gaps
 
-- No measure of MEAS0 counts the overlaps of count badges. EDA-042 needs one.
+- No measure of MEAS0 counts the overlaps of count badges. `measureBadges` counts them for EDA-042, and the screen does not read it.
 - The catalogs of the other families did not exist when this note was written. The `related` field of each record names only EDA ids.
 - The scratch run uses the far view only. The near levels can give other ratios.
 
