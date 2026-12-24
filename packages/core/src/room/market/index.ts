@@ -1,8 +1,8 @@
 /**
- * The room strategy `market` (WILD-018): a gap sells width at a price, and a route pays the price of each full place that it goes along.
+ * The room strategy `market` (WILD-018): a gap sells width at a price. A route pays the price of each full place that it goes along.
  * The prices move, the links with a cheap detour leave the full gaps, and the board opens for the lanes that stay.
  */
-import { dist, type Point } from "../../geom.ts";
+import { polylineLength, type Point } from "../../geom.ts";
 import type { Node } from "../../model.ts";
 import type { OptionSchema } from "../../strategies/options.ts";
 import { CornerGraph, Obstacles, type Terminal } from "../../visibility.ts";
@@ -93,8 +93,6 @@ export interface MarketResult {
   readonly rounds: readonly MarketRound[];
 }
 
-const lengthOf = (points: readonly Point[]): number => points.reduce((s, p, i) => (i === 0 ? 0 : s + dist(points[i - 1]!, p)), 0);
-
 /** This function gives the index of the last line at or before `v`. The first line is at minus infinity. */
 function placeAt(lines: readonly number[], v: number): number {
   let lo = 0;
@@ -126,10 +124,10 @@ function doors({ box }: Boxed, margin: number, free: (p: Point) => boolean): Ter
  * - A round adds `eta` times the excess of a place to its price. The excess is the share of the need of the place that the gap does not have.
  * - The links then choose one after the other, the link that pays the most first. A search at the present prices gives one new way, and the link takes its cheapest known way.
  * - A lane that makes a gap wider pays for that whole width, and another lane pays the price of its place. So the links do not all go to one new gap.
- * - The result is the round with the least goal. The first round has no price, so the result is never worse than the gaps of the strategy `routes`.
+ * - The result is the round with the least goal. The first round is the strategy `routes`, so the goal of the result is at most the goal of `routes`.
  *
  * With all prices of a gap together at 1, one lane less saves as much as it costs. This is the dual ascent of the limit "the lanes fit in the gap".
- * The result holds no ways. A router that comes after the room does not see the prices, so a part of its routes can go back to a gap that did not open for them.
+ * The result holds no ways, and a router after the room does not see the prices. So a part of its routes can go back to a gap that did not open for them.
  */
 export function runMarket(items: readonly Boxed[], links: readonly RoomLink[], options: MarketOptions = {}): MarketResult {
   const { gutter = 8, spacing = 4, snap = 0.5, rounds = MARKET_DEFAULTS.rounds, eta = MARKET_DEFAULTS.eta, alpha = MARKET_DEFAULTS.alpha } = options;
@@ -232,7 +230,7 @@ export function runMarket(items: readonly Boxed[], links: readonly RoomLink[], o
     }
   };
 
-  const known: Way[][] = probeWays(board, links, gutter, options.router).map((p) => [{ length: lengthOf(p), stays: staysOf(p) }]);
+  const known: Way[][] = probeWays(board, links, gutter, options.router).map((p) => [{ length: polylineLength(p), stays: staysOf(p) }]);
   const taken = links.map(() => 0);
   links.forEach((_, l) => put(known[l]![0]!, weight[l]!));
   const margin = Math.max(1, gutter / 2);
@@ -271,7 +269,7 @@ export function runMarket(items: readonly Boxed[], links: readonly RoomLink[], o
         for (let k = 0; k < places.length; k++) sum += w * tolls[k]! * (load[places[k]!]! + w > fits[own[k]!]! ? 1 : prices[places[k]!]!);
         return sum;
       });
-      return found && { length: lengthOf(found.points) + 2 * margin, stays: staysOf(found.points) };
+      return found && { length: polylineLength(found.points) + 2 * margin, stays: staysOf(found.points) };
     };
   };
 

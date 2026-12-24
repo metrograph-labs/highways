@@ -30,6 +30,7 @@ import { GOLDEN_DEFAULTS, GOLDEN_SCHEMA, goldenEnds, type GoldenOptions } from "
 import { SPILL_DEFAULTS, SPILL_SCHEMA, spillEnds, type SpillOptions } from "../plugs/spill/index.ts";
 import { DESIRE_DEFAULTS, DESIRE_OWN_SCHEMA, desireRoom, type DesireOptions } from "../room/desire/index.ts";
 import { FILL_DEFAULTS, FILL_OWN_SCHEMA, fillRoom, type FillOptions } from "../room/fill/index.ts";
+import { BADGE_DEFAULTS, BADGE_OWN_SCHEMA, badgeRoom, type BadgeRoomOptions } from "../room/badges/index.ts";
 import { MARKET_DEFAULTS, MARKET_OWN_SCHEMA, marketRoom, type MarketOptions } from "../room/market/index.ts";
 import { PRICES_DEFAULTS, PRICES_OWN_SCHEMA, pricesRoom, type PricesOptions } from "../room/prices/index.ts";
 import { REMODEL_DEFAULTS, REMODEL_OWN_SCHEMA, remodelRoom, type RemodelOptions } from "../room/remodel/index.ts";
@@ -92,6 +93,7 @@ export const catalogOperators: {
   readonly glide: Strategy<"curve", GlideOptions>;
   readonly optical: Strategy<"curve", OpticalOptions>;
   readonly market: Strategy<"room", MarketOptions>;
+  readonly badges: Strategy<"room", BadgeRoomOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -415,6 +417,14 @@ export const catalogOperators: {
     defaults: { ...MARKET_DEFAULTS },
     schema: { gutter, spacing, router, lanes, snap, ...MARKET_OWN_SCHEMA } as Strategy<"room", MarketOptions>["schema"] & object,
     run: (input, o) => marketRoom(input.items, input.links, o),
+  }),
+  badges: defineStrategy<"room", BadgeRoomOptions>({
+    step: "room",
+    name: "badges",
+    describe: "Each shared line gets a free place for its count badge (EDA-042). A line with no free place opens its gap to the size of a badge.",
+    defaults: { ...BADGE_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, maxGrowth, ...BADGE_OWN_SCHEMA } as Strategy<"room", BadgeRoomOptions>["schema"] & object,
+    run: (input, o) => badgeRoom(input.items, input.links, o),
   }),
 });
 
