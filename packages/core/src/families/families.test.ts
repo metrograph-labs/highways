@@ -110,6 +110,14 @@ describe("the corpus families of highways (CORPUS-GEN)", () => {
     // This test checks routes, not speed. It took 2.8 s to 4.9 s on the runners, so the default limit of 5 s failed under load.
   }, 60_000);
 
+  it("has a row in LAYOUT-RECORDS.md for each family, with its dimensions in their order", () => {
+    const rows = readFileSync(new URL("../../../../docs/LAYOUT-RECORDS.md", import.meta.url), "utf8").split(/\r?\n/);
+    for (const f of WEEKLY_FAMILIES) {
+      const row = rows.find((r) => r.startsWith(`| \`${f.name}\` |`)) ?? "no row";
+      expect(row.split("|")[2]?.trim(), f.name).toBe(f.dimensions.map((d) => `\`${d.name}\``).join(", "));
+    }
+  });
+
   it("gives levels for each numeric dimension, so a host can sweep it", () => {
     for (const f of HIGHWAYS_FAMILIES) for (const d of f.dimensions) expect(levelsOf(d, 3).length, `${f.name}.${d.name}`).toBeGreaterThan(0);
   });

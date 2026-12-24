@@ -900,5 +900,157 @@ export const GEOMETRIC: HighwaysFamily = caseFamily({
   },
 });
 
+/** The dimensions of `pinwheel`. */
+const PINWHEEL_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
+  count("depth", 1, 3, 2, "The number of levels of pinwheels. Each level has 5 times as many boxes as the level before it."),
+  count("box", 64, 160, 72, "The width and the height of the smallest box before the jitter, in units."),
+  count("gap", 8, 48, 20, "The free space between two boxes, in units."),
+  count("jitter", 0, 8, 6, "The most units that a cut of a pinwheel moves from its third."),
+  numberDimension({ name: "mirror", kind: "real", min: 0, max: 1, default: 0.5, meaning: "The chance that a pinwheel turns the other way." }),
+  count("edges", 0, 400, 30, "The number of tries for an edge between two boxes."),
+]);
+
+/**
+ * The family `pinwheel`: five boxes turn around each other, and each region is a smaller pinwheel. This is the smallest floor plan with no slicing cut.
+ * Thus no straight gap goes through the board, and each long way turns at each pinwheel. A rule that splits a board along a free line finds none.
+ */
+export const PINWHEEL: HighwaysFamily = caseFamily({
+  name: "pinwheel",
+  meaning: "Boxes in pinwheels of pinwheels: no straight free line splits the board, so each long way has many turns.",
+  dimensions: PINWHEEL_DIMENSIONS,
+  generator: "family.pinwheel",
+  seeding: SEEDING,
+  make: (v, _seed, random) => {
+    const b = new Builder();
+    const gap = v["gap"]!;
+    const jitter = v["jitter"]!;
+    const boxes: [number, number, number, number][] = [];
+    const fill = (x: number, y: number, w: number, h: number, level: number): void => {
+      if (level === 0) {
+        boxes.push([x, y, w - gap, h - gap]);
+        return;
+      }
+      const cut = (size: number, thirds: number): number => Math.floor((size * thirds) / 3) + int(random, -jitter, jitter);
+      const [x1, x2, y1, y2] = [cut(w, 1), cut(w, 2), cut(h, 1), cut(h, 2)];
+      const flip = random() < v["mirror"]!;
+      const part = (px: number, py: number, pw: number, ph: number): void => fill(flip ? x + w - px - pw : x + px, y + py, pw, ph, level - 1);
+      part(0, 0, x2, y1);
+      part(x2, 0, w - x2, y2);
+      part(x1, y2, w - x1, h - y2);
+      part(0, y1, x1, h - y1);
+      part(x1, y1, x2 - x1, y2 - y1);
+    };
+    let side = v["box"]! + gap;
+    for (let k = 0; k < v["depth"]!; k++) side *= 3;
+    fill(0, 0, side, side, v["depth"]!);
+    boxes.forEach(([x, y, w, h], i) => b.node(`n${i}`, x, y, w, h));
+    for (let n = 0; n < v["edges"]!; n++) b.link({ node: `n${int(random, 0, boxes.length - 1)}` }, { node: `n${int(random, 0, boxes.length - 1)}` });
+    return b.graph();
+  },
+});
+
+/** The dimensions of `butterfly`. */
+const BUTTERFLY_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
+  count("stages", 1, 6, 3, "The number of stages. A board with `k` stages has `2 ** k` rows and `k + 1` columns of nodes."),
+  count("column", 40, 480, 200, "The free space between two columns, in units."),
+  count("gap", 8, 80, 24, "The free space between two nodes of a column, in units."),
+  count("swaps", 0, 200, 0, "The number of times that two nodes of one column change their places. With 0, the straight drawing has a known number of crossings."),
+]);
+
+/**
+ * The family `butterfly`: the network of the fast Fourier transform. At stage `s`, each row has an edge to itself and an edge to the row that is `2 ** s` rows away.
+ * With no swap, the straight drawing has `n / 2 * (3 * (n - 1) - 2 * k)` crossings, where `n` is the number of rows and `k` is the number of stages.
+ */
+export const BUTTERFLY: HighwaysFamily = caseFamily({
+  name: "butterfly",
+  meaning: "The network of the fast Fourier transform: the span of the edges doubles at each stage, and the number of crossings is known.",
+  dimensions: BUTTERFLY_DIMENSIONS,
+  generator: "family.butterfly",
+  seeding: SEEDING,
+  make: (v, _seed, random) => {
+    const b = new Builder();
+    const stages = v["stages"]!;
+    let rows = 1;
+    for (let k = 0; k < stages; k++) rows *= 2;
+    const slots = Array.from({ length: stages + 1 }, () => Array.from({ length: rows }, (_, r) => r));
+    for (let n = 0; n < v["swaps"]!; n++) {
+      const column = slots[int(random, 0, stages)]!;
+      const [i, j] = [int(random, 0, rows - 1), int(random, 0, rows - 1)];
+      [column[i], column[j]] = [column[j]!, column[i]!];
+    }
+    for (let c = 0; c <= stages; c++) {
+      for (let r = 0; r < rows; r++) {
+        // The center of each node is on the line of its column, so the width does not change the crossings.
+        const half = int(random, 20, 32);
+        b.node(`c${c}r${r}`, c * (64 + v["column"]!) + 32 - half, slots[c]![r]! * (28 + v["gap"]!), 2 * half, 28);
+      }
+    }
+    for (let s = 0, span = 1; s < stages; s++, span *= 2) {
+      for (let r = 0; r < rows; r++) {
+        b.link({ node: `c${s}r${r}` }, { node: `c${s + 1}r${r}` });
+        b.link({ node: `c${s}r${r}` }, { node: `c${s + 1}r${Math.floor(r / span) % 2 === 0 ? r + span : r - span}` });
+      }
+    }
+    return b.graph();
+  },
+});
+
+/** The dimensions of `swimlanes`. */
+const SWIMLANES_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
+  count("lanes", 1, 10, 4, "The number of lanes. Each lane is a frame of the full width of the board."),
+  count("steps", 2, 40, 9, "The number of steps from left to right. Each step has one task or more."),
+  numberDimension({ name: "busy", kind: "real", min: 0, max: 1, default: 0.4, meaning: "The chance that a lane has one more task at a step." }),
+  numberDimension({ name: "stay", kind: "real", min: 0, max: 1, default: 0.5, meaning: "The chance that an edge stays in its lane, when the next step has a task there." }),
+  count("splits", 0, 80, 6, "The number of tries for one more edge from a task to a task of the next step."),
+  count("back", 0, 40, 3, "The number of tries for an edge back to an earlier step."),
+  count("gap", 16, 120, 48, "The free space between two steps, in units."),
+]);
+
+/**
+ * The family `swimlanes`: a business process with one frame for each role. The tasks go from left to right, and the edges go to the next step in the same lane or in an other lane.
+ * A few edges go back past many tasks. The lanes touch each other, so an edge between two lanes has no free space between the frames.
+ */
+export const SWIMLANES: HighwaysFamily = caseFamily({
+  name: "swimlanes",
+  meaning: "A process in lanes: tasks from left to right, edges between lanes that touch each other, and a few long edges back.",
+  dimensions: SWIMLANES_DIMENSIONS,
+  generator: "family.swimlanes",
+  seeding: SEEDING,
+  make: (v, _seed, random) => {
+    const b = new Builder();
+    const lanes = v["lanes"]!;
+    const steps = v["steps"]!;
+    const pitch = 96 + v["gap"]!;
+    const height = 88;
+    for (let l = 0; l < lanes; l++) b.node(`lane${l}`, 0, l * height, steps * pitch + v["gap"]!, height);
+    // This is the lane of each task of each step, in order.
+    const tasks: number[][] = [];
+    for (let s = 0; s < steps; s++) {
+      const always = int(random, 0, lanes - 1);
+      const here: number[] = [];
+      for (let l = 0; l < lanes; l++) if (random() < v["busy"]! || l === always) here.push(l);
+      tasks.push(here);
+      for (const l of here) b.node(`s${s}l${l}`, v["gap"]! + s * pitch, l * height + 24, int(random, 64, 96), int(random, 32, 48), { parent: `lane${l}` });
+    }
+    const next = (s: number, l: number): void => {
+      const to = tasks[s + 1]!;
+      const target = to.includes(l) && random() < v["stay"]! ? l : to[int(random, 0, to.length - 1)]!;
+      b.link({ node: `s${s}l${l}` }, { node: `s${s + 1}l${target}` });
+    };
+    for (let s = 0; s + 1 < steps; s++) for (const l of tasks[s]!) next(s, l);
+    const pick = (s: number): number => tasks[s]![int(random, 0, tasks[s]!.length - 1)]!;
+    for (let n = 0; n < v["splits"]!; n++) {
+      const s = int(random, 0, steps - 2);
+      next(s, pick(s));
+    }
+    for (let n = 0; n < v["back"]!; n++) {
+      const s = int(random, 1, steps - 1);
+      const t = int(random, 0, s - 1);
+      b.link({ node: `s${s}l${pick(s)}` }, { node: `s${t}l${pick(t)}` });
+    }
+    return b.graph();
+  },
+});
+
 /** The families of FAMILIES-WEEKLY, in the order of their batches. */
-export const WEEKLY_FAMILIES: readonly HighwaysFamily[] = Object.freeze([BOTTLENECK, PARALLEL_EDGES, MAZE, CHANNEL, COMB, SPIRAL, SWITCHBOX, ESCAPE, RINGS, WALLED_LEVEL, LAYERED, LATTICE_X, ARC_ROW, NESTED, TREE, GEOMETRIC]);
+export const WEEKLY_FAMILIES: readonly HighwaysFamily[] = Object.freeze([BOTTLENECK, PARALLEL_EDGES, MAZE, CHANNEL, COMB, SPIRAL, SWITCHBOX, ESCAPE, RINGS, WALLED_LEVEL, LAYERED, LATTICE_X, ARC_ROW, NESTED, TREE, GEOMETRIC, PINWHEEL, BUTTERFLY, SWIMLANES]);

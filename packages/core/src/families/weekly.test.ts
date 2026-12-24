@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { countCrossings } from "../bench/crossings.ts";
+import { checkProperties } from "../bench/properties.ts";
 import { documentHash } from "../bench/screen/hash.ts";
 import { SCREEN_SETS } from "../bench/screen/set.ts";
 import type { Box } from "../geom.ts";
 import { framesOf, nodeIndex, type Graph } from "../model.ts";
-import { sectionsRouter } from "../routers/index.ts";
+import { ROUTERS, sectionsRouter, straightRouter } from "../routers/index.ts";
 import { HIGHWAYS_FAMILIES, highwaysRegistry, WEEKLY_FAMILIES } from "./index.ts";
 import { cutMaze } from "./weekly.ts";
 
@@ -27,6 +29,9 @@ const DIGESTS: Readonly<Record<string, readonly [string, number, number]>> = {
   nested: ["5380a609b1d6508b", 36, 19],
   tree: ["ce83318d563c164c", 5, 4],
   geometric: ["884ff39b18a1d7f2", 40, 49],
+  pinwheel: ["c36a9ce476c17ed3", 25, 28],
+  butterfly: ["430e8550879a23de", 32, 48],
+  swimlanes: ["a20fc5ad1d7514d2", 28, 25],
 };
 
 const overlap = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -74,9 +79,9 @@ function reached(table: readonly (readonly boolean[])[]): number {
 }
 
 describe("the families of FAMILIES-WEEKLY", () => {
-  it("has 16 families at the end of HIGHWAYS_FAMILIES, each exact, of version 1 and owned by highways", () => {
+  it("has 19 families at the end of HIGHWAYS_FAMILIES, each exact, of version 1 and owned by highways", () => {
     expect(WEEKLY_FAMILIES.map((f) => f.name)).toEqual(Object.keys(DIGESTS));
-    expect(HIGHWAYS_FAMILIES.slice(-16)).toEqual(WEEKLY_FAMILIES);
+    expect(HIGHWAYS_FAMILIES.slice(-19)).toEqual(WEEKLY_FAMILIES);
     for (const f of WEEKLY_FAMILIES) expect([f.version, f.owner, f.crossEngine], f.name).toEqual([1, "highways", "exact"]);
   });
 
@@ -422,6 +427,86 @@ describe("the families of FAMILIES-WEEKLY", () => {
       const degree = new Map<string, number>();
       for (const e of g.edges) for (const id of [e.source.node, e.target.node]) degree.set(id, (degree.get(id) ?? 0) + 1);
       for (const n of g.nodes) expect(degree.get(n.id) ?? 0, n.id).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  /** This function tells if a line across the board goes through no box, strictly between the first box and the last one. */
+  const freeLine = (boxes: readonly Box[], low: (b: Box) => number, size: (b: Box) => number): boolean => {
+    const ends = [...new Set(boxes.map((b) => low(b) + size(b)))].sort((a, c) => a - c).slice(0, -1);
+    return ends.some((at) => boxes.every((b) => at <= low(b) || at >= low(b) + size(b)));
+  };
+
+  it("leaves no straight free line through the board of `pinwheel`, at each depth and in each turn", () => {
+    for (const depth of [1, 2, 3])
+      for (const mirror of [0, 0.5, 1])
+        for (const seed of [0, 1, 2]) {
+          const g = reg.generate("pinwheel", seed, { depth, mirror, jitter: 8, box: 64, gap: 48 }).graph;
+          const boxes = g.nodes.map((n) => n.box);
+          expect(boxes).toHaveLength(5 ** depth);
+          expect(Math.min(...boxes.flatMap((b) => [b.w, b.h]))).toBeGreaterThan(8);
+          expect([freeLine(boxes, (b) => b.x, (b) => b.w), freeLine(boxes, (b) => b.y, (b) => b.h)], `depth ${depth}, mirror ${mirror}, seed ${seed}`).toEqual([false, false]);
+        }
+    // The check has a value: a grid of the same count has free lines.
+    const grid = reg.generate("packed-grid", 0, {}).graph.nodes.map((n) => n.box);
+    expect(freeLine(grid, (b) => b.x, (b) => b.w) || freeLine(grid, (b) => b.y, (b) => b.h)).toBe(true);
+  });
+
+  /** This function counts the crossings of the straight drawing of a butterfly: the pairs of edges of one stage with their ends in opposite orders. */
+  const swapped = (g: Graph): number => {
+    const y = new Map(g.nodes.map((n) => [n.id, n.box.y] as const));
+    let total = 0;
+    for (const [i, a] of g.edges.entries())
+      for (const c of g.edges.slice(i + 1)) {
+        if (a.source.node.split("r")[0] !== c.source.node.split("r")[0]) continue;
+        if ((y.get(a.source.node)! - y.get(c.source.node)!) * (y.get(a.target.node)! - y.get(c.target.node)!) < 0) total++;
+      }
+    return total;
+  };
+
+  it("gives `butterfly` two edges out of each node of a stage, and the known number of crossings with no swap", () => {
+    for (const stages of [1, 2, 3, 4, 5]) {
+      const rows = 2 ** stages;
+      const g = reg.generate("butterfly", 1, { stages }).graph;
+      expect(g.nodes).toHaveLength(rows * (stages + 1));
+      expect(g.edges).toHaveLength(2 * rows * stages);
+      expect(swapped(g), `${stages} stages`).toBe((rows / 2) * (3 * (rows - 1) - 2 * stages));
+    }
+    expect(swapped(reg.generate("butterfly", 1, { stages: 4, swaps: 60 }).graph)).not.toBe(296);
+  });
+
+  it("draws the known crossings of `butterfly` with the router `straight`", () => {
+    const g = reg.generate("butterfly", 0, {}).graph;
+    const segments = straightRouter.route(g).routes.flatMap((r) => r.points.slice(1).map((p, i) => [r.points[i]!, p] as const));
+    expect(countCrossings(segments)[0]).toBe(60);
+  });
+
+  it("puts each task of `swimlanes` in its lane, joins only steps next to each other but for the edges back, and leaves no space between the lanes", () => {
+    for (const seed of [0, 1, 2, 3]) {
+      const g = reg.generate("swimlanes", seed, { steps: 12, back: 0 }).graph;
+      const lanes = g.nodes.filter((n) => n.id.startsWith("lane"));
+      const step = (id: string): number => Number(id.slice(1).split("l")[0]);
+      expect(lanes).toHaveLength(4);
+      for (const [i, l] of lanes.slice(1).entries()) expect(l.box.y).toBe(lanes[i]!.box.y + lanes[i]!.box.h);
+      for (const n of g.nodes) {
+        if (n.parent === undefined) continue;
+        const lane = boxOf(g, n.parent);
+        expect(n.box.x >= lane.x && n.box.y >= lane.y && n.box.x + n.box.w <= lane.x + lane.w && n.box.y + n.box.h <= lane.y + lane.h, n.id).toBe(true);
+      }
+      for (const e of g.edges) expect(step(e.target.node) - step(e.source.node), e.id).toBe(1);
+      const back = reg.generate("swimlanes", seed, { steps: 12, back: 40 }).graph.edges.filter((e) => step(e.target.node) < step(e.source.node));
+      expect(back.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("routes each edge of `swimlanes` to its own lane or to the lane next to it with `corners`, and goes through no box", () => {
+    const corners = ROUTERS.find((r) => r.name === "corners")!;
+    for (const seed of [0, 1, 2, 3, 4]) {
+      const g = reg.generate("swimlanes", seed).graph;
+      const lane = (id: string): number => Number(id.split("l")[1]);
+      const near = g.edges.filter((e) => Math.abs(lane(e.source.node) - lane(e.target.node)) < 2);
+      expect(near.length).toBeGreaterThan(5);
+      const board = { nodes: g.nodes, edges: near };
+      expect(checkProperties(board, corners.route(board)), `seed ${seed}`).toEqual([]);
     }
   });
 });

@@ -45,10 +45,10 @@
   },
   {
     "date": "2026-12-24",
-    "core": "0.22.0",
-    "cells": 222942,
+    "core": "0.23.0",
+    "cells": 225862,
     "fitted": 1127,
-    "value": 0.005055126445443209,
-    "reason": "The space has ten new strategies: six of the step room, the grouping rule incumbent, and the curves glide, optical and river. They have 65 options. No fit reads their cells yet."
+    "value": 0.004989772515961073,
+    "reason": "The space has eleven new strategies: six of the step room, the grouping rule incumbent, the curves glide, optical and river, and levels/gate. They have 67 options. The three families pinwheel, butterfly and swimlanes add 17 dimensions of the input. No fit reads their cells yet."
   }
 ]
