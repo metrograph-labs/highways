@@ -576,7 +576,8 @@ function riverShifts(plans: readonly (LanePlan | undefined)[], polylines: readon
       const turn = turnOf(A.u, B.u);
       const { radius: R, factor } = bends.get(bendKey(A, B)) ?? { radius: 0, factor: 1 };
       const straight = Math.abs(turn) < FLAT;
-      const t = straight ? 0 : Math.max(0, bendLaneRadius(R, Math.sign(turn) * c, A.u, B.u, factor)) * Math.tan(Math.abs(turn) / 2);
+      // The tangent of the half turn is sin / (1 + cos), so it needs no transcendental function.
+      const t = straight ? 0 : Math.max(0, bendLaneRadius(R, Math.sign(turn) * c, A.u, B.u, factor)) * (Math.abs(cross(A.u, B.u)) / (1 + dot(A.u, B.u)));
       const W = straight ? B.a : miter(B.a, A.n, B.n, c);
       for (const [leg, next, sign, end] of [
         [A, B, -1, A.to],

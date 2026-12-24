@@ -46,9 +46,9 @@
   {
     "date": "2026-12-24",
     "core": "0.22.0",
-    "cells": 219876,
+    "cells": 222942,
     "fitted": 1127,
-    "value": 0.005125616256435445,
-    "reason": "The space has seven new strategies: four of the step room, the grouping rule incumbent, and the curves glide and optical. They have 47 options. No fit reads their cells yet."
+    "value": 0.005055126445443209,
+    "reason": "The space has ten new strategies: six of the step room, the grouping rule incumbent, and the curves glide, optical and river. They have 65 options. No fit reads their cells yet."
   }
 ]
