@@ -1,3 +1,4 @@
+import { randomInt } from "@mark1russell7/layout-contract";
 import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { packedGridBoard } from "../cases.ts";
@@ -23,15 +24,14 @@ export const overlaps = (nodes: readonly Boxed[]): number => countOverlaps(nodes
 /** This function runs a check on `count` random inputs. The name gives the seed. */
 export function each(name: string, count: number, check: (int: (min: number, max: number) => number, at: number) => void): void {
   const random = mulberry32(seedOf(name));
-  for (let at = 0; at < count; at++) check((min, max) => min + Math.floor(random() * (max - min + 1)), at);
+  for (let at = 0; at < count; at++) check((min, max) => randomInt(random, min, max), at);
 }
 export type Int = (min: number, max: number) => number;
-/** A random board with no overlap: a grid of 16 cells, and in each cell one box of its own size and place, or no box. */
+/** This function gives a random board with no overlap. Each cell of a 4 by 4 grid has one box of its own size and place, or no box. */
 export const randomBoard = (int: Int): Boxed[] =>
   Array.from({ length: 16 }, (_, i) => ({ id: `n${i}`, box: { x: (i % 4) * 80 + int(0, 20), y: Math.floor(i / 4) * 80 + int(0, 20), w: int(20, 60), h: int(20, 60) } })).filter(() => int(0, 4) > 0);
 export const randomLinks = (int: Int, items: readonly Boxed[]): RoomLink[] =>
   Array.from({ length: int(0, 24) }, () => ({ source: items[int(0, items.length - 1)]!.id, target: items[int(0, items.length - 1)]!.id })).filter((l) => l.source !== l.target);
-
 
 /** This function adds the tests that each room strategy with moves of single boxes has. */
 export function testMovingRoom(name: MovingRoom): void {

@@ -161,12 +161,14 @@ function jogShape(r: number, shift: number, style: JogStyle = "biarc"): { readon
 
 /**
  * This function gives the radius of a lane at a bend of a bundle. `R` is the radius of the center line, and `o` is the offset of the lane away from the center of the bend.
+ * The legs have the unit directions `u` and `w`.
  * With the factor 1, it gives `R + o`: the lanes are arcs with one center. With a larger factor `f`, two lanes are `f` times their spacing apart at the middle of the bend.
  * The lanes stay on their legs, so the middle of the arc of a lane moves only with its radius. The factor stops at the value that gives each lane the radius `R`.
  */
-export function bendLaneRadius(R: number, o: number, turn: number, factor: number): number {
+export function bendLaneRadius(R: number, o: number, u: Point, w: Point, factor: number): number {
   if (factor <= 1) return R + o;
-  const c = Math.cos(Math.abs(turn) / 2);
+  // The cosine of half of the turn.
+  const c = Math.sqrt((1 + dot(u, w)) / 2);
   return R + (o * Math.max(0, 1 - factor * c)) / (1 - c);
 }
 
@@ -494,7 +496,7 @@ function bendRadii(groups: ReadonlyMap<string, BendGroup>, radius: number, minRa
     const clear = (R: number, factor = 1): boolean => {
       if (!space) return true;
       return lanes.every(({ offset, polyline }) => {
-        const r = bendLaneRadius(R, side * offset, turn, factor);
+        const r = bendLaneRadius(R, side * offset, A.u, B.u, factor);
         if (r <= 0) return true;
         const W = miter(v, A.n, B.n, offset);
         const piece = filletPolyline([
@@ -508,7 +510,7 @@ function bendRadii(groups: ReadonlyMap<string, BendGroup>, radius: number, minRa
     // A larger spacing starts the arc of an inner lane nearer to the middle of its leg. The factor shrinks so that each arc stays on the half of its leg, and is clear.
     const opticalFactor = (R: number, { gain, cap }: OpticalSpacing): number => {
       const fits = (factor: number): boolean =>
-        lanes.every(({ offset }) => (bendLaneRadius(R, side * offset, turn, factor) - side * offset) * k <= Math.min(A.len, B.len) / 2 + 1e-9);
+        lanes.every(({ offset }) => (bendLaneRadius(R, side * offset, A.u, B.u, factor) - side * offset) * k <= Math.min(A.len, B.len) / 2 + 1e-9);
       return 1 + largestClear(Math.max(0, Math.min(cap - 1, (gain * spacing) / R)), (more) => fits(1 + more) && clear(R, 1 + more));
     };
     const R = largestClear(max, (r) => clear(r));
@@ -565,8 +567,7 @@ function laneCurve(
     const B = legs[j]!;
     if (A.lanes < 2 || B.lanes < 2) return undefined;
     const { radius: R, factor } = bends.get(bendKey(A, B)) ?? { radius: 0, factor: 1 };
-    const turn = turnOf(A.u, B.u);
-    const r = bendLaneRadius(R, Math.sign(turn) * at[j]!, turn, factor);
+    const r = bendLaneRadius(R, Math.sign(turnOf(A.u, B.u)) * at[j]!, A.u, B.u, factor);
     return R > 0 && r > 0 ? r : undefined;
   };
 

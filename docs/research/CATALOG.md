@@ -2246,14 +2246,14 @@ The first reads of the room operators had a fault in the screen, and this file h
 
 ### The ideas with no operator yet
 
-21 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
+19 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
 
 | What the idea needs | Ideas | Why |
 |---|---|---|
 | The lane rules of `gapLanes` (`LaneTracks`) | `EDA-005`, `EDA-006`, `EDA-007`, `EDA-013` | A piece has one lane in its gap today. These rules change the lane inside a gap or at a junction of two gaps. |
 | Routes and room in one loop | `WILD-018` | The step `room` reads the links one time. The market needs new routes after each change of a price. |
 | The places of the badges of the host | `EDA-042` | The step `room` does not know the size of a badge. The idea also needs a new measure. |
-| The ribbons of `highwayCurves` | `EDA-016`, `NAT-013`, `WILD-041`, `WILD-043` | A curve strategy gets one route. These ideas read or change all lanes of a highway. |
+| The ribbons of `highwayCurves` | `EDA-016`, `NAT-013` | A curve strategy gets one lane. These ideas change the places of all lanes of a highway. |
 | The curves of the other routes | `WILD-042` | A curve strategy gets one route. `RULE-049` is the same move in the step `router`. |
 | The scale of the reader over time | `EDA-040`, `WILD-014`, `WILD-015` | The step `levels` gives a list of levels. The host picks the level and draws the change. |
 | A level that can hide links | `EDA-014`, `EDA-036` | Each level shows each link between two of its items today, and a hard rule checks that. |
@@ -2308,7 +2308,7 @@ The four ideas are in `UNSCREENED_STRATEGIES`, with tests of their rules and a p
 
 ### The first read of the four
 
-The packed grid board is the board of the keep rules. The limit of the area is off here, and `moves.test.ts` holds these values.
+The packed grid board is the board of the keep rules. The limit of the area is off here, and the tests of the operators hold these values.
 
 | Operator | Area (M1) | Mean move of the boxes (M3) | Lanes through a box (M4) | Route separation (R12) |
 |---|---:|---:|---:|---:|
@@ -2377,6 +2377,38 @@ The next table has the 14 boards of `screen-v1`, with no old groups. Each value 
 - The two parts of the prediction are met: fewer cut edges, and more overlaps. The payoff has no term for the shape of a group, so its groups overlap 3 times as often.
 - Thus the rule fits a host that has the old groups. For a new drawing, `cut` gives tighter groups.
 - The screen gives a rule no old groups, so its G9 does not show the gain of the idea.
+
+## Two ways to draw the lanes of a bundle
+
+The curves `curve/glide` (WILD-041) and `curve/optical` (WILD-043) are the curve `highway` with one change each. Both need the lanes of the board, so they give a lone route the curve of `arc`.
+
+- `glide` changes the S curve where a lane joins or leaves a bundle. Its length is `max(length, slope · shift)`, so a large shift does not bend more than a small one.
+- `optical` puts the lanes a little farther apart at the middle of a bend. The factor is `1 + gain · s / R`, for the lane spacing `s` and the bend radius `R`. On the legs, the lanes keep their spacing.
+
+The screen draws one line for each edge, so it does not show lanes. `benchHighways` reads the lanes instead, with the router `shared-all`, the lane spacing 4 and a bundle width of 16 at most.
+
+| Board | Curve | Median peak curvature of the S curves | Largest peak | Lane distance to spacing, mean | R12 of the curves | Arcs below the smallest radius |
+|---|---|---:|---:|---:|---:|---:|
+| `case-many-groups` | `highway` | 0.0833 | 32.0 | 0.9997 | 75.631% | 451 |
+| | `glide` | 0.0284 | 32.0 | 1.0023 | 76.130% | 452 |
+| | `optical` | 0.0833 | 32.0 | 1.0337 | 75.461% | 450 |
+| `case-dense-groups` | `highway` | 0.0833 | 12.8 | 1.0020 | 50.367% | 413 |
+| | `glide` | 0.0308 | 12.8 | 1.0020 | 50.631% | 411 |
+| | `optical` | 0.0833 | 12.8 | 1.0610 | 50.205% | 413 |
+| `case-hub-chain` | `highway` | 0.0833 | 1.6 | 1.0004 | 78.642% | 33 |
+| | `glide` | 0.0139 | 1.6 | 1.0002 | 78.489% | 31 |
+| | `optical` | 0.0833 | 1.6 | 1.0619 | 78.646% | 33 |
+| `small-clustered` | `highway` | 0.0833 | 19.9 | 0.9999 | 54.141% | 218 |
+| | `glide` | 0.0284 | 19.9 | 0.9999 | 54.198% | 216 |
+| | `optical` | 0.0833 | 19.9 | 1.0042 | 54.002% | 218 |
+
+R12 is the share of the ink that is nearer than 3.9 to a parallel lane. It is high for all curves, because a bundle with more than 5 lanes has less than 4 between its lanes.
+
+- The keep rule of WILD-041 is not met. The largest peak does not fall, because that S curve is on a leg with no room for a longer one. The median peak falls by 63% to 83%.
+- The default lengths of `glide` are the largest ones of the idea, and the read came before that choice. With the lengths 8 and `4 · shift`, the median peak falls by 3% on `case-many-groups`.
+- The keep rule of WILD-043 is met, with a very small effect. R12 falls on 3 of 4 boards, by 0.3% of its value or less.
+- The first version of `optical` made 84 more arcs too small on `case-many-groups`, and 6 breaks of the tangent. An inner lane then started its arc past the half of its leg. In this version, the extra space shrinks until each arc fits.
+- No number here tells if the lanes look more even. That needs a study with readers.
 
 ## Two physical operators
 

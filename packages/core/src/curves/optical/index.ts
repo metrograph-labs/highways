@@ -31,7 +31,8 @@ export const OPTICAL_SCHEMA: OptionSchema<Required<OpticalOptions>> = {
 
 /**
  * This function gives the curve of one lane, with more space between the lanes at the middle of each bend of a bundle.
- * The center line keeps its radius of the curve `highway`, and no lane has a smaller radius than the center line or than its arc of `highway`.
+ * The center line keeps its radius of the curve `highway`.
+ * No arc of an inner lane is smaller than with `highway`. No arc of an outer lane is smaller than the arc of the center line.
  * A bend with less room gets less extra space. A route that is no lane gets the curve of `arc`.
  */
 export function opticalCurve(input: LaneInput, options: OpticalOptions = {}): CurveSegment[] {

@@ -50,8 +50,8 @@ describe("the curve optical (WILD-043)", () => {
       arcs(turn, 200, { gain: 4, cap: 2 }).forEach((a, i) => expect(a.radius).toBeGreaterThanOrEqual(Math.min(12, plain[i]!.radius) - 1e-9));
     }
     // A flat turn has no room for the factor 2. Each lane then has the radius of the center line.
-    expect(bendLaneRadius(12, 4, Math.PI / 9, 2)).toBe(12);
-    expect(bendLaneRadius(12, 4, Math.PI / 9, 1)).toBe(16);
+    expect(bendLaneRadius(12, 4, P(1, 0), P(0.96, 0.28), 2)).toBe(12);
+    expect(bendLaneRadius(12, 4, P(1, 0), P(0.96, 0.28), 1)).toBe(16);
   });
 
   it("gives less extra space on short legs, so that each arc stays on the half of its leg", () => {

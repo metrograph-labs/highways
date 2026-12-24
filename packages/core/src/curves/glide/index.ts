@@ -1,5 +1,5 @@
 /**
- * The curve `glide` (WILD-041): a lane that joins or leaves a bundle glides to its new offset, as a voice moves to the nearest note of the next chord.
+ * The curve `glide` (WILD-041): a lane that joins or leaves a bundle glides to its new offset. A voice moves to the nearest note of the next chord in the same way.
  * The length of the glide grows with the shift, so a large shift does not bend more than a small one. The bends are the bends of the curve `highway`.
  */
 import type { OptionSchema } from "../../strategies/options.ts";
@@ -31,7 +31,7 @@ export const GLIDE_SCHEMA: OptionSchema<Required<GlideOptions>> = {
 
 /**
  * This function gives the curve of one lane, where each S curve has the length `max(length, slope · shift)`.
- * The glide is a quintic, so the curvature has no jump. A glide is never shorter than the quintic of `highway`, and a leg with less room gets a shorter glide.
+ * The glide is a quintic, so the curvature has no jump. A glide has at least the length of the quintic of `highway`, and a leg with less room gets a shorter glide.
  * A route that is no lane gets the curve of `arc`.
  */
 export function glideCurve(input: LaneInput, options: GlideOptions = {}): CurveSegment[] {
