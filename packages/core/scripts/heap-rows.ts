@@ -6,6 +6,7 @@
  * - The peak RSS depends on the time of each collection of V8. The gate fixes that order with `FLAGS`, and a router whose peak still varies has no limit on its peak.
  * - The count of the allocated bytes does not depend on that time. So it decides for each router, and it decides alone where the peak varies.
  */
+import type { GateRecordCase } from "@mark1russell7/rigor-bench";
 
 /** The version of the budget file. */
 export const BUDGETS_SCHEMA = "heap-budgets/2";
@@ -143,4 +144,15 @@ export function withRuns(budgets: HeapBudgets, runs: readonly { readonly run: st
   const all = replace ? added : [...budgets.runs, ...added];
   if (new Set(all.map((r) => r.run)).size !== all.length) throw new Error("A run counts one time.");
   return { ...budgets, runs: all, routers };
+}
+
+/**
+ * This function gives the cases of one router of the heap gate: its allocated bytes, and its peak RSS where the peak has a limit.
+ * A verdict that is not the verdict of these two values has its own case. For example, a process can stop after its row.
+ */
+export function heapCases(router: string, read: HeapRead | undefined, limits: HeapLimits | undefined, verdict: HeapVerdict): GateRecordCase[] {
+  if (read === undefined || limits === undefined) return [{ case: router, outcome: verdict.outcome, ...(read === undefined ? {} : { value: read.allocMb, unit: "MB" }) }];
+  const one = (what: string, value: number, limit: number): GateRecordCase => ({ case: `${router}, ${what}`, outcome: value > limit ? "beyond" : "pass", value, limit, unit: "MB" });
+  const cases = [one("allocated", read.allocMb, limits.allocMb), ...(limits.rssMb === null ? [] : [one("peak RSS", read.rssMb, limits.rssMb)])];
+  return verdict.outcome === "pass" || cases.some((c) => c.outcome === "beyond") ? cases : [...cases, { case: `${router}, the end of its process`, outcome: verdict.outcome }];
 }

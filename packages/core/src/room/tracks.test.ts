@@ -97,6 +97,52 @@ describe("the rule greedy (EDA-006)", () => {
   });
 });
 
+describe("the option spareLanes of greedy (EDA-006)", () => {
+  it("adds lanes up to the count of the left-edge rule only, and has fewer crossings than the density alone", () => {
+    const crossings = [0, 0, 0];
+    for (const seed of SEEDS) {
+      const list = pieces(seed);
+      expect(greedyWays(list, 2, 0)).toEqual(greedyWays(list, 2));
+      for (const spare of [0, 1, 2]) {
+        const ways = greedyWays(list, 2, spare);
+        checkWays(list, ways);
+        const n = laneCount(ways);
+        expect(n).toBeLessThanOrEqual(Math.min(density(list) + spare, Math.max(density(list), lanesOf(list))));
+        // Each lane up to the last one has a piece.
+        expect(new Set(ways.flatMap((w) => w.map((p) => p.lane))).size).toBe(n);
+        crossings[spare]! += trackCrossings(list, ways);
+      }
+    }
+    expect(crossings[1]!).toBeLessThan(crossings[0]!);
+    expect(crossings[2]!).toBeLessThan(crossings[1]!);
+  });
+});
+
+describe("the option minPart (EDA-005 and EDA-006)", () => {
+  /** This function gives the length of the shortest part of the pieces that change their lane. */
+  const shortest = (list: readonly Piece[], ways: readonly TrackWay[]): number =>
+    Math.min(...ways.flatMap((w, i) => (w.length < 2 ? [] : w.map((p, k) => (w[k + 1]?.from ?? list[i]!.hi) - p.from))));
+
+  it.each([
+    ["dogleg", (list: readonly Piece[], minPart: number) => doglegWays(list, 3, minPart)],
+    ["greedy", (list: readonly Piece[], minPart: number) => greedyWays(list, 1, 0, minPart)],
+  ] as const)("keeps each part of a changed piece at the length or longer with %s, and still changes some pieces", (_name, rule) => {
+    const free: number[] = [];
+    const kept: number[] = [];
+    for (const seed of SEEDS) {
+      const list = pieces(seed);
+      expect(rule(list, 0)).toEqual(_name === "dogleg" ? doglegWays(list, 3) : greedyWays(list, 1));
+      free.push(shortest(list, rule(list, 0)));
+      const ways = rule(list, 6);
+      checkWays(list, ways);
+      kept.push(shortest(list, ways));
+    }
+    expect(Math.min(...free)).toBeLessThan(6);
+    expect(Math.min(...kept)).toBeGreaterThanOrEqual(6 - 1e-6);
+    expect(Math.min(...kept)).toBeLessThan(Infinity);
+  });
+});
+
 describe("gapLanes with the new rules", () => {
   const open = (board: { nodes: readonly Node[]; edges: Parameters<typeof farLinks>[0]["edges"] }) => ({ nodes: makeRoom(board.nodes, roomLinks(board), { gutter: 8, spacing: 4 }).items, edges: board.edges });
   const boards = [
@@ -128,6 +174,17 @@ describe("gapLanes with the new rules", () => {
     const pairs = (passes: number): number => routePairCrossings(gapLanes(board.nodes, level, { tracks: "left-edge", passes })).pairs;
     expect(gapLanes(board.nodes, level, { tracks: "left-edge", passes: 1 })).toEqual(gapLanes(board.nodes, level, { tracks: "left-edge" }));
     expect(pairs(8)).toBeLessThan(pairs(1));
+  });
+
+  it("reads the options minPart and spareLanes in the unit of the lanes", () => {
+    const [, board] = boards[1];
+    const level = farLinks(board);
+    const draw = (options: Parameters<typeof gapLanes>[2]): LevelLink[] => gapLanes(board.nodes, level, { spacing: 4, ...options });
+    const extra = (drawn: readonly LevelLink[]): number => drawn.reduce((n, l, i) => n + l.points.length - level[i]!.points.length, 0);
+    const least = (drawn: readonly LevelLink[]): number => routePairCrossings(drawn).pairs;
+    expect(extra(draw({ tracks: "greedy", minPart: 20 }))).toBeLessThan(extra(draw({ tracks: "greedy" })));
+    expect(extra(draw({ tracks: "dogleg", minPart: 1e6 }))).toBe(0);
+    expect(least(draw({ tracks: "greedy", jogCost: 2, spareLanes: 2 }))).toBeLessThan(least(draw({ tracks: "greedy", jogCost: 2 })));
   });
 
   it("gives the lanes of the bench: the dogleg rule is below the left edge, and the greedy rule is at the density", () => {

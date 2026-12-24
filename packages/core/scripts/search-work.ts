@@ -27,7 +27,8 @@ import { SCREEN_SETS, screenInputs } from "../src/bench/screen/set.ts";
 import { SEARCH_DEFAULTS, searchRun, type Graph, type SearchOptions } from "../src/index.ts";
 import { WORK_WEIGHTS, workCounts, type WorkCounts } from "../src/work.ts";
 import { envOf, type RecordEnv } from "./gates/paired.ts";
-import { fitPasses, fitReads, fitReason, WINDOW_LIMIT, WINDOW_NOTE, workFit, type WorkFit } from "./gates/work-fit.ts";
+import { keepRecord } from "./gates/records.ts";
+import { fitCases, fitPasses, fitReads, fitReason, keptCases, WINDOW_LIMIT, WINDOW_NOTE, workFit, type WorkFit } from "./gates/work-fit.ts";
 
 const opt = (name: string): string | undefined => {
   const i = process.argv.indexOf(name);
@@ -114,17 +115,18 @@ function keptRecords(names: readonly string[]): KeptRecord[] {
 }
 
 /** This function gives the line of gate (c). FAIL-CLOSED: with no record, the gate fails. */
-function keptLine(records: readonly KeptRecord[]): { pass: boolean; line: string } {
+function keptLine(records: readonly KeptRecord[]): { pass: boolean; line: string; bad: number } {
   const bad = records.filter((r) => r.full !== r.kept);
   const pass = records.length > 0 && bad.length === 0;
-  return { pass, line: `Gate (c): ${records.length - bad.length} of ${records.length} searches with kept routes are equal to the search with \`full\`: ${pass ? "pass" : "fail"}.${bad.map((r) => ` ${r.input} (${r.options})`).join(",")}` };
+  return { pass, bad: bad.length, line: `Gate (c): ${records.length - bad.length} of ${records.length} searches with kept routes are equal to the search with \`full\`: ${pass ? "pass" : "fail"}.${bad.map((r) => ` ${r.input} (${r.options})`).join(",")}` };
 }
 
 if (kept) {
   const records = keptRecords(sets);
   writeFileSync(kept, records.map((r) => JSON.stringify(r)).join("\n") + "\n");
-  const { pass, line } = keptLine(records);
+  const { pass, line, bad } = keptLine(records);
   console.log(line);
+  keepRecord("search-work-kept", "Search work, gate (c)", keptCases(records.length, bad));
   process.exit(pass ? 0 : 1);
 }
 
@@ -249,7 +251,8 @@ const table = (g: WorkFit): string[] => [
 ];
 const weights = (w: Readonly<WorkCounts>): string => KEYS.map((k) => `${k} ${w[k].toPrecision(4)}`).join(", ");
 // The points of a file hold no search, so gate (c) does not run on them.
-const keptGate = stored === undefined ? keptLine(keptRecords(sets)) : undefined;
+const keptRows = stored === undefined ? keptRecords(sets) : undefined;
+const keptGate = keptRows === undefined ? undefined : keptLine(keptRows);
 const lines = [
   "## The unit of the work budget of search",
   "",
@@ -291,6 +294,9 @@ const limit = passes ? WINDOW_NOTE : WINDOW_LIMIT;
 const reason = fitReason(now, limit);
 const envs = points.flatMap((p) => (p.env === undefined ? [] : [p.env]));
 writeGateLine(gateLine(fitReads(now, limit), { title: "Search work, gate (a)", enforced: !passes, ...(reason === undefined ? {} : { reason }), models: jobModels([envs[0] ?? env]) }), { log: (l) => console.error(l) });
+// The record has the limit that decides, also when the line has the limit of a warning.
+keepRecord("search-work", "Search work, gate (a)", fitCases(now));
+if (keptRows !== undefined && keptGate !== undefined) keepRecord("search-work-kept", "Search work, gate (c)", keptCases(keptRows.length, keptGate.bad));
 if (!passes) process.exitCode = 1;
 // Gate (c) protects the routes, so it fails the job.
 if (keptGate?.pass === false) process.exitCode = 1;

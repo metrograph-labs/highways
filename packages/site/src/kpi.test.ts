@@ -11,6 +11,7 @@ import { fitResponse, RESPONSE_RECORDS_SCHEMA, type ResponseData } from "@mark1r
 import { RESULT_FILES } from "./results-files.ts";
 import { cardShare, cardsWithCurves, cardsWithoutCurve, isOptionDimension, KPI_PAGES, NO_CURVE, percentDown, LAG_NOT_COUNTED, latestAt, minorsBehind, resultsLag, resultsLagAt, resultsUnread, siteKpiInput, type KpiFacts, type SweepFile } from "./kpi.ts";
 import { TARGET_DATES } from "./kpi-targets.ts";
+import { newestSnapshots } from "./verdict-branch.ts";
 
 const FACTS: KpiFacts = { demoComplete: true, coverageCells: 10, verdictReads: [] };
 const value = (input: ReturnType<typeof siteKpiInput>, id: string): number | undefined => input?.measures.find((m) => m.id === id)?.value;
@@ -260,8 +261,11 @@ describe("the results lag of the repository (STAMP-ON-RELEASE)", () => {
     const newest = newestRecord(JSON.parse(readFileSync(join(root, RESULT_FILES.bench, "bench-meta.json"), "utf8")) as BenchMeta, readBranchRecord(root));
     console.log(`results-lag: ${newest.line}`);
     const meta = newest.meta;
+    // The Pages build also takes the later stamps of the branch `verdict-data`, so the test counts them (STAMP-PR). No person commits a stamp.
+    const { snapshots, line } = newestSnapshots(root);
+    console.log(`results-lag: ${line}`);
     const core = (JSON.parse(readFileSync(join(root, RESULT_FILES.core), "utf8")) as { version: string }).version;
-    const lag = siteKpiInput(meta, core, () => true, kpiFacts(root))?.measures.find((m) => m.id === "results-lag");
+    const lag = siteKpiInput(meta, core, () => true, kpiFacts(root, snapshots))?.measures.find((m) => m.id === "results-lag");
     expect(lag?.value, `results-lag on core ${core}, from the read at ${lag?.at}`).toBeLessThanOrEqual(1);
   });
 });

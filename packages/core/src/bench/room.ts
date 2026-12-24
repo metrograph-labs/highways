@@ -448,7 +448,7 @@ export interface TrackBenchRow {
 }
 
 /** One lane rule of `benchTracks`: a rule of `gapLanes` with its defaults, or a rule with one option. */
-export type TrackArm = LaneTracks | ({ readonly tracks: LaneTracks } & Pick<GapLaneOptions, "passes" | "maxJogs" | "jogCost">);
+export type TrackArm = LaneTracks | ({ readonly tracks: LaneTracks } & Pick<GapLaneOptions, "passes" | "maxJogs" | "jogCost" | "spareLanes" | "minPart">);
 
 /** The arms of `benchTracks`: each lane rule with its defaults, and the left-edge rule with up to 8 passes (EDA-013). */
 export const TRACK_ARMS: readonly TrackArm[] = [...LANE_TRACKS, { tracks: "left-edge", passes: 8 }];

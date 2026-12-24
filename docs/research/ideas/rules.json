@@ -3713,7 +3713,7 @@
     "placementDependent": false,
     "screen": "On `nestedGridBoard` with one box moved by 1 u: keep it if the route flips fall by 50% with the energy up by h or less.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "RULE-045",
       "HWY-046",
@@ -3723,7 +3723,42 @@
     "wave": 7,
     "rules": "Stability of discrete choices.",
     "hardRules": "No change.",
-    "zoom": "Native."
+    "zoom": "Native.",
+    "result": {
+      "date": "2026-12-24",
+      "records": [
+        "screen-v1/*/depths@ccb4a9e7",
+        "screen-v1/*/gate@ccb4a9e7"
+      ],
+      "measures": {
+        "Z3, sum over screen-v1, against depths": {
+          "base": {
+            "all": 14
+          },
+          "new": {
+            "all": 14
+          }
+        },
+        "Z9, sum over screen-v1, against depths": {
+          "base": {
+            "all": 87.402
+          },
+          "new": {
+            "all": 87.225
+          }
+        },
+        "links with a new side after one move of a box, 5 boards, against depths": {
+          "base": {
+            "all": 217
+          },
+          "new": {
+            "all": 152
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `gate` of the step `levels`. With the margin 0.1, the flips fall by 30%, and with 0.5 by 37%. The keep rule asks for 50%, so this read does not meet it. After a move of 1 u, no link of `nestedGridBoard` flips with or without the gate. This is a local read. No gain test ran."
+    }
   },
   {
     "id": "RULE-054",

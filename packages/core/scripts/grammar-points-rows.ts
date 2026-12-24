@@ -25,6 +25,14 @@ export interface GrammarPoint {
   readonly config: StrategyConfig;
 }
 
+/** One part of a screen with a plan. Its `points` run on each input, and its `split` points run on some inputs only. */
+export interface GrammarPart {
+  /** The expected time on the slowest processor, in seconds. */
+  readonly seconds: number;
+  readonly points: readonly number[];
+  readonly split: readonly { readonly point: number; readonly inputs: readonly string[] }[];
+}
+
 /** The file of the points. */
 export interface GrammarPointsFile {
   readonly schema: string;
@@ -35,6 +43,8 @@ export interface GrammarPointsFile {
   readonly n: number;
   /** The count of the shards. The job `k` takes the points whose index divided by `shards` leaves `k`. */
   readonly shards: number;
+  /** The plan of the parts by time. With no plan, the shards share the points by index. */
+  readonly parts?: readonly GrammarPart[];
   readonly note: string;
   readonly points: readonly GrammarPoint[];
 }
@@ -81,6 +91,40 @@ export function pointsFile(space: StrategySpace, options: { readonly n: number; 
 }
 
 /**
+ * This function puts a plan of parts in a file of points. Each part is one shard.
+ *
+ * @throws Error when the plan leaves out a point, or when it gives a point or one of its inputs two times.
+ */
+export function withParts(file: GrammarPointsFile, parts: readonly GrammarPart[]): GrammarPointsFile {
+  shardOf([], 0, parts.length);
+  const whole = new Set<number>();
+  const cells = new Set<string>();
+  const cut = new Set<number>();
+  for (const part of parts) {
+    for (const p of part.points) {
+      if (whole.has(p)) throw new Error(`The plan gives the point ${p} two times.`);
+      whole.add(p);
+    }
+    for (const { point, inputs } of part.split) {
+      cut.add(point);
+      for (const input of inputs) {
+        if (cells.has(`${point} ${input}`)) throw new Error(`The plan gives the input ${input} of the point ${point} two times.`);
+        cells.add(`${point} ${input}`);
+      }
+    }
+  }
+  for (const p of file.points) {
+    if (whole.has(p.index) === cut.has(p.index)) throw new Error(`The plan ${whole.has(p.index) ? "gives the whole and the parts of" : "has no part for"} the point ${p.index}.`);
+  }
+  return { ...file, shards: parts.length, parts };
+}
+
+/** This function gives the inputs of each point that the shard `shard` screens on some inputs only, by the index of the point. */
+export function splitOf(file: Pick<GrammarPointsFile, "parts">, shard: number): ReadonlyMap<number, readonly string[]> {
+  return new Map(file.parts?.[shard]?.split.map((s) => [s.point, s.inputs]) ?? []);
+}
+
+/**
  * This function gives the points of the shard `shard` of a file, after it checks the file against the space.
  *
  * It refuses a file of another form, a stale file, and a point with a wrong id.
@@ -93,7 +137,10 @@ export function readShard(value: unknown, space: StrategySpace, shard: number): 
     throw new Error(`The file is not of the form ${GRAMMAR_POINTS_SCHEMA}.`);
   }
   if (file.digest !== spaceDigest(space)) throw new Error(`The file is stale: its digest is not that of the space ${space.engine}. Write it again.`);
-  const points = shardOf(file.points, shard, file.shards);
+  const byIndex = shardOf(file.points, shard, file.shards);
+  const part = file.parts?.[shard];
+  const own = part === undefined ? undefined : new Set([...part.points, ...part.split.map((s) => s.point)]);
+  const points = own === undefined ? byIndex : (file.points as readonly GrammarPoint[]).filter((p) => own.has(p.index));
   for (const p of points) {
     if (configId(space, p.config) !== p.id) throw new Error(`The point ${p.index} has the id ${p.id}, and its config has another id.`);
   }

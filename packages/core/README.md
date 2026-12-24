@@ -470,7 +470,9 @@ A host layout can pack the boxes of a far view in a grid, with no gap between th
 - The option `order` of `gapLanes` sets the lane order in a gap: `links` (the order of the list), `ends` (by the sides of the turns) or `crossings` (the default).
 - The option `tracks` of `gapLanes` sets the rule that gives each piece its lane: `stack` (the default), `left-edge`, `free`, `dogleg` or `greedy`. `left-edge` needs fewer lanes than `stack`, with nearly the same crossings.
 - With `dogleg`, a piece can change its lane `maxJogs` times (1). With `greedy`, a gap uses the fewest lanes, and one change must remove more than `jogCost` (1) crossings.
+- With `greedy`, `spareLanes` (0) lets a gap use more lanes, up to the count of `left-edge`. With the two rules, `minPart` (0) is the shortest part of a piece that changes its lane, in lanes.
 - The option `passes` of `gapLanes` (1) reads the gaps again with the lanes of the other gaps. A later pass adds no crossing.
+- `laneBound(items, level, drawn)` gives the least crossings of all lane orders. With 8 passes, `gapLanes` is within 4% of that limit on each board of its record.
 
 The host layout still packs the boxes. These functions do not place a box. They only open the gaps between the boxes.
 
@@ -681,7 +683,7 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 
 ### Operators by key
 
-These 31 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+These 42 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
 They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has the first numbers of them.
 
 - `router/stress` pulls the bends of `shared` straight, up to a distance from each box. Its routes turn less and cross as often.
@@ -713,13 +715,17 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `curve/pick` tries four curves for each route and keeps the best one.
 - `curve/glide` gives a lane a long S curve where it joins or leaves a bundle. The length grows with the shift.
 - `curve/optical` puts the lanes of a bundle a little farther apart at the middle of a tight bend.
+- `curve/river` moves the lanes from one bundle to the next one in one shift, so they keep their distance.
 - `room/springs` balances the push of the lanes of each gap against the pull of the board. It has a price of the area, and no limit.
 - `room/squeeze` moves the lanes of a gap closer before it opens the gap.
 - `room/displace` moves each box by the least amount that gives the lanes their room. The far boxes stay in their places.
 - `room/seams` adds width along a path through the crowded gaps, and the path crosses no box.
 - `room/gusset` opens a gap near the place of its need. The shift fades along the gap.
+- `room/market` gives each place of a gap a price, and the links go around the costly places. It takes some seconds on a board of 1,000 nodes.
+- `room/badges` opens the gap of a short shared line that has no place for its count badge. `placeBadges` gives the places of the badges.
 - `group/cracks` splits each section along a crack through the gaps between the boxes. The crack can bend around a group.
 - `levels/anchor` pulls each link of a level toward the link of the level before it.
+- `levels/gate` keeps the sides of a link from the level before it, or from the drawing before an edit. Give it the old levels in the option `previous`.
 - `group/spots` puts the hubs on the spots of a reaction-diffusion pattern. The spots keep an even spacing.
 - `group/incumbent` keeps the groups of the drawing before an edit. Give it the old board and its tree in the option `previous`.
 
@@ -1312,11 +1318,11 @@ const lanes = compareStep("curve", graph, { curveRouter: "shared", lanes: { widt
 
 ## The corpus families
 
-`HIGHWAYS_FAMILIES` lists the 18 generators of the boards of the screen and the site. Each one is a family of `@mark1russell7/layout-contract`, with its dimensions as data. `highwaysRegistry()` makes a registry of them.
+`HIGHWAYS_FAMILIES` lists the 34 generators of the boards of the screen and the site. Each one is a family of `@mark1russell7/layout-contract`, with its dimensions as data. `highwaysRegistry()` makes a registry of them.
 
 - The first 6 families make the boards of `screen-v1` and `screen-v2`.
 - `COVERAGE_FAMILIES` adds 9 families: `frame-rows`, `pipeline`, `fan-out`, `two-hubs`, `uneven-sizes`, `thin-bars`, `sparse-long`, `local-mesh` and `bipartite`.
-- `WEEKLY_FAMILIES` adds worst cases: `bottleneck`, `parallel-edges`, `maze`, `channel`, `comb`, `spiral`, `switchbox`, `escape`, `rings`, `walled-level`, `layered`, `lattice-x`, `arc-row`, `nested`, `tree` and `geometric`. They are in no screen set.
+- `WEEKLY_FAMILIES` adds worst cases: `bottleneck`, `parallel-edges`, `maze`, `channel`, `comb`, `spiral`, `switchbox`, `escape`, `rings`, `walled-level`, `layered`, `lattice-x`, `arc-row`, `nested`, `tree`, `geometric`, `pinwheel`, `butterfly` and `swimlanes`. They are in no screen set.
 - The screen set `screen-v3` has the first 15 families, each with 10 seeds.
 - The screen set `screen-v4` has the 60 boards of `screen-v2`, each after `makeRoom`.
 - `signTestPower(n)` gives the least count of families out of `n` that passes a two-sided sign test at the level 0.05. For 15 families, the count is 12.

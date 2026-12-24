@@ -14,7 +14,8 @@
   ],
   "total": 219,
   "files": {
-    "packages/core/src/bench/curves.ts": 16,
+    "packages/core/src/bench/curves.ts": 11,
+    "packages/core/src/bench/lane-bundles.ts": 5,
     "packages/core/src/bench/measures/bundles.ts": 1,
     "packages/core/src/bench/measures/curves.ts": 5,
     "packages/core/src/bench/measures/groups.ts": 2,

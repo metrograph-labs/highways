@@ -74,12 +74,17 @@
     "rules": { "type": "string", "minLength": 1, "description": "The soft rules of a RULE idea." },
     "hardRules": { "type": "string", "minLength": 1, "description": "How a RULE idea keeps the hard rules." },
     "zoom": { "type": "string", "minLength": 1, "description": "How a RULE idea behaves between the zoom levels." },
-    "result": { "$ref": "#/$defs/result" }
+    "result": { "$ref": "#/$defs/result" },
+    "barred": { "$ref": "#/$defs/barred" }
   },
   "allOf": [
     {
-      "if": { "properties": { "stage": { "const": "dropped" } }, "required": ["stage"] },
+      "if": { "properties": { "stage": { "const": "dropped" } }, "required": ["stage"], "not": { "required": ["barred"] } },
       "then": { "required": ["result"] }
+    },
+    {
+      "if": { "required": ["barred"] },
+      "then": { "properties": { "stage": { "const": "dropped" } } }
     },
     {
       "if": { "properties": { "family": { "const": "highway" } }, "required": ["family"] },
@@ -124,11 +129,22 @@
         { "if": { "properties": { "kind": { "const": "bound" } } }, "then": { "required": ["text"] } }
       ]
     },
+    "barred": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "reason", "date"],
+      "description": "The hard rule that the idea breaks. A dropped record has this field or a `result`.",
+      "properties": {
+        "rule": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$", "description": "The id of a hard rule of `src/bench/properties.ts`." },
+        "reason": { "type": "string", "minLength": 1 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+      }
+    },
     "result": {
       "type": "object",
       "additionalProperties": false,
       "required": ["records", "measures", "date"],
-      "description": "The screen result. A dropped record must have one.",
+      "description": "The screen result. A dropped record has one, or the field `barred`.",
       "properties": {
         "records": {
           "type": "array",

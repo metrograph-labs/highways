@@ -31,7 +31,7 @@ export function highwayLane(input: LaneInput, o: Omit<HighwayOptions, "maxWidth"
   const alone = (): CurveSegment[] => highwayCurve(input.points, { ...(o.radius === undefined ? {} : { radius: o.radius }), ...(input.space ? { space: input.space } : {}) });
   if (!input.lane) return alone();
   const { board, index } = input.lane;
-  const key = JSON.stringify([o.radius, o.minRadius, o.jog, o.jogPieces, o.glide?.length, o.glide?.slope, o.optical?.gain, o.optical?.cap]);
+  const key = JSON.stringify([o.radius, o.minRadius, o.jog, o.jogPieces, o.glide?.length, o.glide?.slope, o.optical?.gain, o.optical?.cap, o.river]);
   let hit = laneCurves.get(board);
   if (!hit || hit.key !== key || hit.space !== input.space) {
     const curves = highwayCurves(board.graph, board.open, board.width, {

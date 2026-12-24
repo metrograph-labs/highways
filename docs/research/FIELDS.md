@@ -252,7 +252,7 @@ Notes:
 - Generalization of a network has four operators: selection, simplification, aggregation and displacement. EDA-036 selects, EDA-037 simplifies, EDA-038 aggregates and EDA-039 displaces.
 - Dual carriageways collapse to one line at a far zoom ([Thom 2005][thom05]). A bundle at a far zoom is the same case.
 - A level of this library is a fixed set of zooms. Active ranges ([Been 2006][been06]) make each item show for one range with no gap. This is the stability of Z7 and Z8.
-- EDA-042 needs a measure of badge overlaps that MEAS0 does not have.
+- EDA-042 needs a measure of badge overlaps that MEAS0 does not have. The function `measureBadges` counts them, outside the screen.
 
 ## Robotics and games
 
@@ -330,16 +330,60 @@ Each cell gives the change of the lanes, the change of the crossing pairs, and t
 - **EDA-005.** With one change for each piece, the rule meets its keep rule on 3 of the 4 boards of that rule. `case-many-groups` given has 4.1% fewer lanes, and the rule asks for 5%.
 - **EDA-006.** The lanes equal the density, so no rule gives fewer. With `jogCost` 1, R3 rises by more than its limit of 0.2. With `jogCost` 2, no piece changes its lane.
   Then the keep rule holds on the 4 boards, but the crossings rise by 3.4% to 9.5%. The keep rule does not read the crossings, so a person must decide on that trade.
+  The two later options `spareLanes` and `minPart` do not remove that trade. The next table shows them.
 - **EDA-013.** A later pass reads the lanes of the other gaps. The crossings fall by up to 3.5%, and the keep rule asks for 15%.
 - **EDA-007.** The lanes have fixed ends on the four sides of a junction. Two lanes with alternate ends must cross one time, in each switchbox.
   Only two lanes that cross two times leave work for a switchbox. On `grid-400` they give at most 16 of 10842 crossings, and on each other board at most 8. The keep rule asks for 20%.
   So there is no switchbox router. The order of the ends comes from the lanes of the two gaps, and that is the work of EDA-013.
+
+### The options `spareLanes` and `minPart`
+
+- `spareLanes` lets the rule `greedy` use lanes above the density, up to the count of the left edge. It has the place of `initialTracks` in the table of options.
+- `minPart` keeps each part of a piece that changes its lane at a length, in lanes. It has the place of `minStep` and `minJog` in that table.
+
+| Board | `dogleg`, 1 change, `minPart` 2 | `greedy`, `jogCost` 1, `minPart` 2 | `greedy`, `jogCost` 2, `spareLanes` 1 | `greedy`, `jogCost` 2, `spareLanes` 2 |
+|---|---|---|---|---|
+| `case-many-groups` given | -4.8%, +0.7%, +0.16 | -7.6%, +7.0%, +0.12 | -4.8%, +7.5%, 0.00 | -3.5%, +7.4%, 0.00 |
+| `case-many-groups` open | -6.0%, +1.0%, +0.14 | -13.9%, +7.3%, +0.26 | -8.6%, +6.5%, 0.00 | -6.0%, +5.0%, 0.00 |
+| `grid-400` given | -9.2%, +0.7%, +0.18 | -15.0%, +3.1%, +0.41 | -10.4%, +3.3%, 0.00 | -7.3%, +3.1%, 0.00 |
+| `grid-400` open | -6.1%, +0.7%, +0.12 | -14.8%, +2.5%, +0.39 | -10.6%, +3.1%, 0.00 | -8.6%, +3.1%, 0.00 |
+| `packed-grid` open | -4.8%, +0.8%, +0.12 | -11.4%, +10.8%, +0.14 | -8.6%, +12.5%, 0.00 | -7.6%, +12.1%, 0.00 |
+| `nested-grid` open | -7.0%, +0.1%, +0.10 | -12.3%, +10.3%, +0.08 | -7.0%, +10.4%, 0.00 | -5.9%, +10.4%, 0.00 |
+
+- `minPart` 2 costs the rule `dogleg` 0.6 points of its lanes or less, and it keeps two bends apart. So use it with each lane change.
+- `spareLanes` gives back up to a half of the lanes, and the crossings stay 3.1% to 12.5% above the left edge. The order of the pieces makes these crossings, not the number of free lanes.
+
+### The least crossings of a lane order
+
+The function `laneBound` gives a lower limit for EDA-013. The way of each link through the gaps is fixed. So the crossings of two links depend only on their order in the gaps that both use.
+The function tries each order for each pair of links and adds the fewest crossings. No method for the lane order can go below this sum, also not an exact method.
+
+| Board | Crossings with 8 passes | Least crossings | Room for a better order |
+|---|---:|---:|---:|
+| `case-many-groups` given | 1387 | 1381 | 0.4% |
+| `case-many-groups` open | 1406 | 1401 | 0.4% |
+| `grid-400` given | 18623 | 18384 | 1.3% |
+| `grid-400` open | 19398 | 19331 | 0.3% |
+| `packed-grid` open | 583 | 565 | 3.1% |
+| `nested-grid` open | 1480 | 1426 | 3.6% |
+
+These crossings count each place where two links go through each other, so they are more than the pairs of the first table.
+
+- The largest room on the 16 boards of the record is 3.6%, and the keep rule asks for 15%. So EDA-013 needs no exact method and no weights.
+- The weight of the overlaps has no use, because each lane rule keeps two pieces apart. The weight of the track changes has no use, because a piece has one lane in its gap.
+- The crossings that stay come from the ways of the links. Only a step that chooses other ways can remove them.
+
+### The predictions
 
 The predictions are in the module `gap-lanes-rows.ts`. They were made before the first run, but they came in the same commit as the rules. The part on EDA-007 holds. Three parts were wrong:
 
 - The crossings of EDA-013 fall less than the 5% to 15% of the prediction.
 - The lanes of `dogleg` fall by 6.6% on `case-many-groups` open, more than on `grid-400` open.
 - The rise of R3 with `greedy` holds only for `jogCost` 1. One passed piece saves at most two crossings, so a price of 2 stops each change.
+
+The predictions for `spareLanes`, `minPart` and the bound have their own commit, before the first run. Two parts hold: the bound, and the lanes with `minPart`. One part was wrong:
+
+- With `spareLanes` 1, the crossings on `grid-400` rise by 3.1% to 3.3%, not by 1.5% or less. With `spareLanes` 2, they do not come within 1% of the left edge.
 
 This is a local read of one version. The screen has no step `room`, so these ideas have no verdict of a screen. The side table of the bench reads the same rules each night.
 
@@ -399,15 +443,15 @@ Each screen uses the boards of the core and the measures of MEAS0. The threshold
 | EDA-002 | `maxLevel` 2 to 8, `escape` | Keep if the R3 median < `corners` and R6 ≤ 1.1 times `corners` |
 | EDA-003 | `bendPenalty` 0 to 200, `nudgeSpacing` 2 to 8 | Keep if R3 ≤ `corners`, R14 = 1 and the time ≤ 5 times `corners` |
 | EDA-004 | `constraints`, `tieBreak` | Keep if the lanes fall 5% or more on 3 boards with no rise of R1 |
-| EDA-005 | `maxDoglegs` 0 to 3, `minStep` 1 to 4 | Keep if the lanes fall 5% more than EDA-004 and R3 rises 0.2 or less |
-| EDA-006 | `initialTracks`, `minJog` 1 to 4 | Keep if the lanes are 5% fewer than EDA-004 and R3 rises 0.2 or less |
-| EDA-007 | `order`, `maxJogs` 0 to 2 | Keep if the lane crossings at the junctions fall 20% or more |
+| EDA-005 | `maxJogs` 0 to 3, `minPart` 0 to 4 | Keep if the lanes fall 5% more than EDA-004 and R3 rises 0.2 or less |
+| EDA-006 | `jogCost` 0 to 2, `spareLanes` 0 to 2, `minPart` 0 to 4 | Keep if the lanes are 5% fewer than EDA-004 and R3 rises 0.2 or less |
+| EDA-007 | None. A switchbox has nothing to remove. | Keep if the lane crossings at the junctions fall 20% or more |
 | EDA-008 | `spacing` 2 to 8, `overflowCost` 1 to 100, `stages` | Keep if M4 = 0, R12 is better than `shared` and R5 stays within 5% |
 | EDA-009 | `pf0`, `pfGrowth` 1.3 to 2, `hf`, `passes` 5 to 50 | Keep if the overfull gaps fall 50% or more and R5 rises 5% or less |
 | EDA-010 | `rounds` 1 to 5, `scope`, `order` | Keep if the spread of R6 and R1 over 5 input orders falls 50% or more |
 | EDA-011 | `eps` 0.05 to 0.3, `roundings` 1 to 20 | Keep as a reference if its bound is within 20% of EDA-009 |
 | EDA-012 | `iterations` 20 to 200, `theta` 0.1 to 2 | Keep if the gap of the bound is 15% or less on boards of 30 nodes |
-| EDA-013 | `w1`, `w2`, `w3` 0 to 10, `method` | Keep if the crossings fall 15% or more at 5% more lanes or fewer |
+| EDA-013 | `passes` 1 to 8 | Keep if the crossings fall 15% or more at 5% more lanes or fewer |
 | EDA-014 | `budget`, `spanThreshold`, `viaCost` 0 to 10 | Keep if Z4 ≤ 1 at each level, Z9 is 10% better and Z1 = 0 |
 | EDA-015 | `degreeLimit` 2 to 9, `metric` | Keep if B1 rises 5% or more with R9 = 0 |
 | EDA-016 | `spacing` 2 to 8, `shape` | Keep if the errors of the lane spacing at the merges fall 50% or more |
@@ -468,7 +512,7 @@ Each screen uses the boards of the core and the measures of MEAS0. The threshold
 
 ## Gaps
 
-- No measure of MEAS0 counts the overlaps of count badges. EDA-042 needs one.
+- No measure of MEAS0 counts the overlaps of count badges. `measureBadges` counts them for EDA-042, and the screen does not read it.
 - The catalogs of the other families did not exist when this note was written. The `related` field of each record names only EDA ids.
 - The scratch run uses the far view only. The near levels can give other ratios.
 

@@ -26,12 +26,12 @@
       "whole": 29
     },
     "byStage": {
-      "cataloged": 116,
-      "screened": 132,
+      "cataloged": 111,
+      "screened": 136,
       "prototyped": 1,
       "built": 0,
       "kept": 12,
-      "dropped": 15
+      "dropped": 16
     },
     "byWave": {
       "1": 14,
@@ -426,7 +426,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The option `tracks: dogleg` of `gapLanes`, off by default. With one change for each piece, it meets the keep rule on 3 of the 4 boards of the rule. `case-many-groups given` has 4.1% fewer lanes, and the rule asks for 5%. The crossings change by -0.1% to +1.4%. With two changes, the lanes fall more, but R3 rises by more than 0.2 on each of the 4 boards. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+        "note": "The option `tracks: dogleg` of `gapLanes`, off by default. With one change for each piece, it meets the keep rule on 3 of the 4 boards of the rule. `case-many-groups given` has 4.1% fewer lanes, and the rule asks for 5%. The crossings change by -0.1% to +1.4%. With two changes, the lanes fall more, but R3 rises by more than 0.2 on each of the 4 boards. The option `minPart` keeps each part of a changed piece at a length. With `minPart` 2, `case-many-groups given` has 4.8% fewer lanes and the other reads stay within 0.6 points. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
       }
     },
     {
@@ -533,7 +533,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The option `tracks: greedy` of `gapLanes`, off by default. The lanes equal the density, so no rule gives fewer. With `jogCost` 1, R3 rises by 0.37 to 0.90 on the boards of the rule, above the limit of 0.2. With `jogCost` 2, no piece changes its lane, and the keep rule holds on the 4 boards. But the crossings then rise by 3.4% to 9.5%, and the keep rule does not read them. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+        "note": "The option `tracks: greedy` of `gapLanes`, off by default. The lanes equal the density, so no rule gives fewer. With `jogCost` 1, R3 rises by 0.37 to 0.90 on the boards of the rule, above the limit of 0.2. With `jogCost` 2, no piece changes its lane, and the keep rule holds on the 4 boards. But the crossings then rise by 3.4% to 9.5%, and the keep rule does not read them. The option `spareLanes` gives back up to a half of the lanes, and the crossings stay 3.1% or more above the left edge. The option `minPart` 2 halves the rise of R3 on `grid-400`, to 0.41, above the limit. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
       }
     },
     {
@@ -643,7 +643,7 @@
           }
         },
         "verdict": "screened",
-        "note": "There is no switchbox router, because it cannot reach the keep rule. The lanes have fixed ends on the sides of a junction, so two lanes with alternate ends must cross. A switchbox can remove only the pairs that cross two times: with the left-edge rule, 16 of 10842 crossings on `grid-400 given`, and at most 8 on each other board. The order of the ends comes from the lanes of the two gaps. The option `passes` changes that order (EDA-013), and the crossings of the junctions change by -5.7% to +3.5%. The rule asks for -20%. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+        "note": "There is no switchbox router, because it cannot reach the keep rule. The lanes have fixed ends on the sides of a junction, so two lanes with alternate ends must cross. A switchbox can remove only the pairs that cross two times: with the left-edge rule, 16 of 10842 crossings on `grid-400 given`, and at most 8 on each other board. The order of the ends comes from the lanes of the two gaps. The option `passes` changes that order (EDA-013), and the crossings of the junctions change by -5.7% to +3.5%. The rule asks for -20%. No part of this idea is open. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
       }
     },
     {
@@ -1007,7 +1007,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The option `passes` of `gapLanes`, 1 by default. A later pass reads the lanes of the other gaps, and a gap changes only when its crossings fall. The crossings fall by up to 3.5%, and the keep rule asks for 15%. The lanes change by -5.9% to +1.5%. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+        "note": "The option `passes` of `gapLanes`, 1 by default. A later pass reads the lanes of the other gaps, and a gap changes only when its crossings fall. The crossings fall by up to 3.5%, and the keep rule asks for 15%. The lanes change by -5.9% to +1.5%. The bound of the record gives the least crossings of all lane orders. With 8 passes, the crossings are at most 3.6% above it on the 16 boards. So no method, also not an exact one, reaches the 15%. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
       }
     },
     {
@@ -1151,13 +1151,63 @@
       "placementDependent": true,
       "screen": "shared-all on case-many-groups: R12 and B9 near the merges. Keep if the lane spacing errors fall >= 50% at no rise of R1.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-021",
         "EDA-022",
         "EDA-024"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "case-*/shared-all/highway@abdf5a1",
+          "case-*/shared-all/river@abdf5a1"
+        ],
+        "measures": {
+          "spacing errors at the merges, pairs that go on together": {
+            "base": {
+              "case-dense-groups": 4992,
+              "case-hub-chain": 534,
+              "case-many-groups": 4583
+            },
+            "new": {
+              "case-dense-groups": 2166,
+              "case-hub-chain": 50,
+              "case-many-groups": 1703
+            }
+          },
+          "spacing errors at the merges, all pairs": {
+            "base": {
+              "case-dense-groups": 10304,
+              "case-hub-chain": 938,
+              "case-many-groups": 7702
+            },
+            "new": {
+              "case-dense-groups": 7540,
+              "case-hub-chain": 466,
+              "case-many-groups": 5055
+            }
+          },
+          "crossings of the lanes at the ends of the bundles": {
+            "base": {
+              "case-dense-groups": 865,
+              "case-hub-chain": 91,
+              "case-many-groups": 686
+            },
+            "new": {
+              "case-dense-groups": 775,
+              "case-hub-chain": 90,
+              "case-many-groups": 631
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `river` of the step `curve`. The spacing errors fall by 57% to 91% for the pairs that go on together, and by 27% to 50% for all pairs. So the keep rule holds for the first set, and it fails for all pairs on case-many-groups. No route changes, so R1 does not rise. The part of the idea on lanes that meet plugs has no code. This is a local read on 3 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "EDA-017",
@@ -3135,13 +3185,18 @@
       "placementDependent": true,
       "screen": "The levels of sections on small-clustered and nestedGridBoard. Keep if Z4 <= 1 at each level and Z9 is not worse than today.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "dropped",
       "related": [
         "EDA-014",
         "EDA-038",
         "EDA-050"
       ],
-      "wave": 5
+      "wave": 5,
+      "barred": {
+        "rule": "counts-sum",
+        "reason": "The idea shows only the top strokes at a far zoom, so the other links are not in the level. The hard rule asks that the links of each level count each edge between two items. A host can hide links when it draws, but a strategy of the step gives them all.",
+        "date": "2026-12-24"
+      }
     },
     {
       "id": "EDA-037",
@@ -3638,12 +3693,52 @@
       "placementDependent": true,
       "screen": "The case boards: the badges over a box or another badge = 0, at an M1 rise <= 2%.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-038",
         "EDA-018"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "case-*/shared-all/room-routes@3fa0e99",
+          "case-*/shared-all/room-badges@3fa0e99"
+        ],
+        "measures": {
+          "badges over a box, against the middle of each line": {
+            "base": {
+              "case-dense-groups": 49,
+              "case-many-groups": 55,
+              "packed-grid": 60,
+              "nested-grid": 171
+            },
+            "new": {
+              "case-dense-groups": 0,
+              "case-many-groups": 0,
+              "packed-grid": 0,
+              "nested-grid": 0
+            }
+          },
+          "lines with no place for a badge after room-routes": {
+            "base": {
+              "case-dense-groups": 1,
+              "case-many-groups": 2,
+              "case-hub-chain": 0
+            },
+            "new": {
+              "case-dense-groups": 1,
+              "case-many-groups": 2,
+              "case-hub-chain": 0
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The function `placeBadges` and the operator `badges` of the step `room`. No badge covers a box, a badge or a crossing, and M1 does not rise against `room-routes`, so the keep rule holds. The operator changes no case board, because the gaps of `routes` are already as wide as a badge or a crossing blocks the line. The prediction of fewer lines with no place is not met. This is a local read. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "EDA-043",
@@ -25324,7 +25419,7 @@
       "placementDependent": false,
       "screen": "On `nestedGridBoard` with one box moved by 1 u: keep it if the route flips fall by 50% with the energy up by h or less.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-045",
         "HWY-046",
@@ -25334,7 +25429,42 @@
       "wave": 7,
       "rules": "Stability of discrete choices.",
       "hardRules": "No change.",
-      "zoom": "Native."
+      "zoom": "Native.",
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "screen-v1/*/depths@ccb4a9e7",
+          "screen-v1/*/gate@ccb4a9e7"
+        ],
+        "measures": {
+          "Z3, sum over screen-v1, against depths": {
+            "base": {
+              "all": 14
+            },
+            "new": {
+              "all": 14
+            }
+          },
+          "Z9, sum over screen-v1, against depths": {
+            "base": {
+              "all": 87.402
+            },
+            "new": {
+              "all": 87.225
+            }
+          },
+          "links with a new side after one move of a box, 5 boards, against depths": {
+            "base": {
+              "all": 217
+            },
+            "new": {
+              "all": 152
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `gate` of the step `levels`. With the margin 0.1, the flips fall by 30%, and with 0.5 by 37%. The keep rule asks for 50%, so this read does not meet it. After a move of 1 u, no link of `nestedGridBoard` flips with or without the gate. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "RULE-054",
@@ -27330,7 +27460,7 @@
       "placementDependent": true,
       "screen": "On packedGridBoard: keep it when its points (M1, M4) lie below the curve of ROOM-A, with the q95 of R5 up by less than 5%.",
       "prototype": "L",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-017",
         "WILD-026",
@@ -27338,7 +27468,53 @@
         "EDA-051",
         "EDA-012"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "packed-grid/room-routes@72609e6",
+          "packed-grid/room-market@72609e6"
+        ],
+        "measures": {
+          "M1, against room-routes": {
+            "base": {
+              "packed-grid": 1.504,
+              "nested-grid": 1.611,
+              "case-dense-groups": 3.693,
+              "case-many-groups": 1.339,
+              "grid-400": 2.692
+            },
+            "new": {
+              "packed-grid": 1.41,
+              "nested-grid": 1.492,
+              "case-dense-groups": 3.261,
+              "case-many-groups": 1.114,
+              "grid-400": 1.113
+            }
+          },
+          "mean detour, against room-routes": {
+            "base": {
+              "packed-grid": 1.321
+            },
+            "new": {
+              "packed-grid": 1.327
+            }
+          },
+          "R12, against room-routes with maxGrowth 0.21 (the same area)": {
+            "base": {
+              "packed-grid": 0.557
+            },
+            "new": {
+              "packed-grid": 0.588
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `market` of the step `room`. The area falls on 9 of 10 boards. The keep rule gives no answer, because M4 is 0 at each growth of the packed grid board. At the same area, `routes` with a limit has the better route separation, so there is no gain. The router after the room does not see the prices. The time is 11 s at 1 000 nodes, and the idea says 5 s. This is a local read on 10 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "WILD-019",

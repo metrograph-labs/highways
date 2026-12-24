@@ -1720,7 +1720,7 @@
     "placementDependent": true,
     "screen": "On packedGridBoard: keep it when its points (M1, M4) lie below the curve of ROOM-A, with the q95 of R5 up by less than 5%.",
     "prototype": "L",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-017",
       "WILD-026",
@@ -1728,7 +1728,53 @@
       "EDA-051",
       "EDA-012"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-24",
+      "records": [
+        "packed-grid/room-routes@72609e6",
+        "packed-grid/room-market@72609e6"
+      ],
+      "measures": {
+        "M1, against room-routes": {
+          "base": {
+            "packed-grid": 1.504,
+            "nested-grid": 1.611,
+            "case-dense-groups": 3.693,
+            "case-many-groups": 1.339,
+            "grid-400": 2.692
+          },
+          "new": {
+            "packed-grid": 1.41,
+            "nested-grid": 1.492,
+            "case-dense-groups": 3.261,
+            "case-many-groups": 1.114,
+            "grid-400": 1.113
+          }
+        },
+        "mean detour, against room-routes": {
+          "base": {
+            "packed-grid": 1.321
+          },
+          "new": {
+            "packed-grid": 1.327
+          }
+        },
+        "R12, against room-routes with maxGrowth 0.21 (the same area)": {
+          "base": {
+            "packed-grid": 0.557
+          },
+          "new": {
+            "packed-grid": 0.588
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `market` of the step `room`. The area falls on 9 of 10 boards. The keep rule gives no answer, because M4 is 0 at each growth of the packed grid board. At the same area, `routes` with a limit has the better route separation, so there is no gain. The router after the room does not see the prices. The time is 11 s at 1 000 nodes, and the idea says 5 s. This is a local read on 10 boards. No gain test ran."
+    },
+    "guarantee": {
+      "kind": "none"
+    }
   },
   {
     "id": "WILD-019",

@@ -101,10 +101,10 @@ describe("the tie rule of the corner search (ROUTE-TIE)", () => {
   });
 
   it("adds no crossing pair to `shared-all` on the families", () => {
-    // The search before the rule gives 35790 pairs on these boards. The record route-tie has the read of each router.
+    // The search before the rule gives 35790 pairs on the boards of the first 31 families. The record route-tie has the read of each router. A family that comes later has no read of that search.
     const router = sharedRouter({ name: "shared-all" });
     let pairs = 0;
-    for (const { name } of HIGHWAYS_FAMILIES) for (const seed of SEEDS) pairs += routePairCrossings(router.route(reg.generate(name, seed).graph).routes).pairs;
+    for (const { name } of HIGHWAYS_FAMILIES.slice(0, 31)) for (const seed of SEEDS) pairs += routePairCrossings(router.route(reg.generate(name, seed).graph).routes).pairs;
     expect(pairs).toBeLessThanOrEqual(35_790);
   }, 120_000);
 

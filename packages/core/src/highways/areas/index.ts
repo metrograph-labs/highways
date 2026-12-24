@@ -1,3 +1,4 @@
+import { quantile } from "@mark1russell7/rigor-statistics";
 import { boardUnit } from "../../bench/measures/routes.ts";
 import { dist, type Point } from "../../geom.ts";
 import { WayFinder, type WayOptions } from "../../ways.ts";
@@ -111,16 +112,6 @@ export function skeletonPath(s: ShapeSkeleton): Point[] {
   return path;
 }
 
-/** This function gives the value at the share `q` of the sorted list, with a linear mix between two values. An empty list gives 0. */
-function quantileOf(values: readonly number[], q: number): number {
-  if (values.length === 0) return 0;
-  const s = [...values].sort((a, b) => a - b);
-  const at = Math.max(0, Math.min(s.length - 1, q * (s.length - 1)));
-  const i = Math.floor(at);
-  const u = at - i;
-  return i + 1 < s.length ? s[i]! * (1 - u) + s[i + 1]! * u : s[i]!;
-}
-
 /**
  * This function gives the highways of the image-based edge bundles (HWY-010, Telea and Ersoy 2010). Each group of edges is one area with one spine.
  * The spine goes through the corner graph between the two ends of the longest path of the skeleton of the shape of the group.
@@ -140,7 +131,7 @@ export function areaPlan(input: HighwayInput, o: Readonly<AreaOptions>): Highway
     const path = skeletonPath(shapeSkeleton(own.map((m) => lines.get(m.edge)!), finder, radius, o.cell));
     if (path.length < 2 || dist(path[0]!, path[path.length - 1]!) <= finder.margin) continue;
     const spread = own.flatMap((m) => lines.get(m.edge)!.map((p) => dist(p, nearestOnLine(path, p))));
-    const half = Math.max(finder.margin, o.width === "count" ? (own.length * o.laneWidth) / 2 : quantileOf(spread, 0.9));
+    const half = Math.max(finder.margin, o.width === "count" ? (own.length * o.laneWidth) / 2 : quantile(spread, 0.9));
     const members: SnapMember[] = [];
     for (const m of own) {
       const l = lines.get(m.edge)!;

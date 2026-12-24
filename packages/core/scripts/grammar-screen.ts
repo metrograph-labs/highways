@@ -6,10 +6,10 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { cpus } from "node:os";
 import { join } from "node:path";
-import { recordLines, screen, SCREEN_SETS } from "../src/bench/screen/index.ts";
+import { recordLines, screen, screenInputs, SCREEN_SETS } from "../src/bench/screen/index.ts";
 import { routeConfig, routeSpace } from "../src/route-space.ts";
 import type { Strategy } from "../src/strategies/model.ts";
-import { readShard, type GrammarPoint } from "./grammar-points-rows.ts";
+import { readShard, splitOf, type GrammarPoint, type GrammarPointsFile } from "./grammar-points-rows.ts";
 
 /** The form of the cost file of a shard. */
 export const GRAMMAR_COST_SCHEMA = "grammar-cost/1";
@@ -51,22 +51,34 @@ if (process.argv[1]?.endsWith("grammar-screen.ts")) {
   const limit = opt("--limit") === undefined ? undefined : Number(opt("--limit"));
   const out = opt("--out") ?? "out/grammar-screen";
 
-  const all = readShard(JSON.parse(readFileSync(pointsFile, "utf8")), routeSpace, shard);
+  const file = JSON.parse(readFileSync(pointsFile, "utf8")) as GrammarPointsFile;
+  const all = readShard(file, routeSpace, shard);
+  const split = splitOf(file, shard);
   const points = limit === undefined ? all : all.slice(0, limit);
   const start = performance.now();
-  const report = screen("router", points.map(pointStrategy), { set, baseline: false, ...(families?.length ? { families } : {}), log: (line) => process.stderr.write(`${line}\n`) });
+  const inputs = screenInputs(set).filter((i) => !families?.length || families.includes(i.family));
+  const log = (line: string): boolean => process.stderr.write(`${line}\n`);
+  // The points on each input run in one screen. A point that the plan cuts by input runs alone, on its own inputs.
+  const records = screen("router", points.filter((p) => !split.has(p.index)).map(pointStrategy), { set, baseline: false, inputs, log }).records.slice();
+  for (const p of points) {
+    const own = split.get(p.index);
+    if (own === undefined) continue;
+    const some = inputs.filter((i) => own.includes(i.id));
+    if (some.length !== own.length && !families?.length) throw new Error(`The plan gives the point ${p.index} an input that is not in the set ${setId}.`);
+    records.push(...screen("router", [pointStrategy(p)], { set, baseline: false, inputs: some, log }).records);
+  }
   const seconds = (performance.now() - start) / 1000;
 
   mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, `shard-${shard}.jsonl`), recordLines(report.records));
+  writeFileSync(join(out, `shard-${shard}.jsonl`), recordLines(records));
   const cost: GrammarCost = {
     schema: GRAMMAR_COST_SCHEMA,
     set: setId,
     shard,
     points: points.length,
-    inputs: report.summary.inputs,
-    records: report.records.length,
-    skipped: report.records.filter((r) => r.skipped !== undefined).length,
+    inputs: inputs.length,
+    records: records.length,
+    skipped: records.filter((r) => r.skipped !== undefined).length,
     seconds: Math.round(seconds * 10) / 10,
     cpu: cpus()[0]?.model.trim() ?? "unknown",
     node: process.version,

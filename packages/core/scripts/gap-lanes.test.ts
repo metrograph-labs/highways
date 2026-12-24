@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { laneRecord, laneRows, REGENERATE, type GapLanesRecord } from "./gap-lanes-rows.ts";
+import { boundRows, laneRecord, laneRows, REGENERATE, type GapLanesRecord } from "./gap-lanes-rows.ts";
 
 /** The record on disk. */
 const record = JSON.parse(readFileSync(new URL("./data/gap-lanes/record.json", import.meta.url), "utf8")) as GapLanesRecord;
@@ -15,15 +15,27 @@ describe("the record gap-lanes/1", () => {
     expect(rounded(laneRows(SLICE)), STALE).toEqual(rounded(record.rows.filter((r) => SLICE.includes(r.fixture))));
   }, 60_000);
 
+  it("equals fresh bounds on a part of the boards (EDA-013)", () => {
+    expect(boundRows(SLICE), STALE).toEqual(record.bounds.filter((b) => SLICE.includes(b.fixture)));
+  }, 60_000);
+
   it("holds the changes and the keep rules of its own rows", () => {
-    expect(laneRecord(record.rows)).toEqual(record);
+    expect(laneRecord(record.rows, record.bounds)).toEqual(record);
+  });
+
+  it("leaves no method for the lane order the 15% of the keep rule of EDA-013", () => {
+    expect(record.bounds.length).toBeGreaterThan(0);
+    for (const b of record.bounds) {
+      expect(b.skipped, `${b.fixture} ${b.board}`).toBe(0);
+      expect(b.room, `${b.fixture} ${b.board}`).toBeLessThan(0.15);
+    }
   });
 
   it("uses at least the density, and no lane goes through a box", () => {
     for (const r of record.rows) {
       expect(r.lanes, `${r.fixture} ${r.tracks}`).toBeGreaterThanOrEqual(r.density);
       expect(r.through).toBe(0);
-      if (r.tracks === "greedy") expect(r.lanes).toBe(r.density);
+      if (r.tracks === "greedy" && !r.option.includes("spareLanes")) expect(r.lanes).toBe(r.density);
     }
   });
 

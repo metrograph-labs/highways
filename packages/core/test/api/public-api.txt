@@ -57,6 +57,8 @@ type AttractionOptions: build/index.d.ts#AttractionOptions
 AuctionOptions: build/index.d.ts#AuctionOptions
 BACKTRACK_MIN: build/index.d.ts#BACKTRACK_MIN
 BACKTRACK_SHARE: build/index.d.ts#BACKTRACK_SHARE
+BADGE_DEFAULTS: build/index.d.ts#BADGE_DEFAULTS
+BADGE_SHIFTS: build/index.d.ts#BADGE_SHIFTS
 BADGE_SIZE: build/index.d.ts#BADGE_SIZE
 BALANCE_DEFAULTS: build/index.d.ts#BALANCE_DEFAULTS
 BALANCE_ENDS: build/index.d.ts#BALANCE_ENDS
@@ -79,6 +81,13 @@ BRONCHIAL_SPLITS: build/index.d.ts#BRONCHIAL_SPLITS
 BSPLINE_DEFAULTS: build/index.d.ts#BSPLINE_DEFAULTS
 BUILT_IN_STRATEGIES: build/index.d.ts#BUILT_IN_STRATEGIES
 BUNDLE_COUNTER: build/index.d.ts#BUNDLE_COUNTER
+BUTTERFLY: build/index.d.ts#BUTTERFLY
+type Badge: build/index.d.ts#Badge
+BadgeFaults: build/index.d.ts#BadgeFaults
+type BadgeLine: build/index.d.ts#BadgeLine
+type BadgeOptions: build/index.d.ts#BadgeOptions
+type BadgePlan: build/index.d.ts#BadgePlan
+type BadgeRoomOptions: build/index.d.ts#BadgeRoomOptions
 type BalanceEnd: build/index.d.ts#BalanceEnd
 type BalanceOptions: build/index.d.ts#BalanceOptions
 BandProbe: build/index.d.ts#BandProbe
@@ -364,6 +373,7 @@ GAP_CAPS: build/index.d.ts#GAP_CAPS
 GAP_DEFAULTS: build/index.d.ts#GAP_DEFAULTS
 GAP_RULES: build/index.d.ts#GAP_RULES
 GAP_VIEWS: build/index.d.ts#GAP_VIEWS
+GATE_DEFAULTS: build/index.d.ts#GATE_DEFAULTS
 GEOMETRIC: build/index.d.ts#GEOMETRIC
 GLIDE_DEFAULTS: build/index.d.ts#GLIDE_DEFAULTS
 GLOBAL_KEYS: build/index.d.ts#GLOBAL_KEYS
@@ -387,6 +397,8 @@ GapRule: build/index.d.ts#GapRule
 GapSummary: build/index.d.ts#GapSummary
 GapView: build/index.d.ts#GapView
 type Gate: build/index.d.ts#Gate
+type GateOptions: build/index.d.ts#GateOptions
+type GateSettings: build/index.d.ts#GateSettings
 type GenerateContext: @mark1russell7/layout-contract#GenerateContext (external)
 type GlideLength: build/index.d.ts#GlideLength
 type GlideOptions: build/index.d.ts#GlideOptions
@@ -525,6 +537,7 @@ LINK_COMMUNITY_DEFAULTS: build/index.d.ts#LINK_COMMUNITY_DEFAULTS
 LOCAL_MESH: build/index.d.ts#LOCAL_MESH
 type LadderOptions: build/index.d.ts#LadderOptions
 LaneBoard: build/index.d.ts#LaneBoard
+LaneBound: build/index.d.ts#LaneBound
 LaneBreaks: build/index.d.ts#LaneBreaks
 type LaneCurve: build/index.d.ts#LaneCurve
 LaneFidelity: build/index.d.ts#LaneFidelity
@@ -581,12 +594,14 @@ type LinkCommunityOptions: build/index.d.ts#LinkCommunityOptions
 type LinkEdge: build/index.d.ts#LinkEdge
 LinkFaultOptions: build/index.d.ts#LinkFaultOptions
 LinkFaults: build/index.d.ts#LinkFaults
+type LinkSides: build/index.d.ts#LinkSides
 type Linkage: build/index.d.ts#Linkage
 type LongStubOptions: build/index.d.ts#LongStubOptions
 MAGNETIC_RULES: build/index.d.ts#MAGNETIC_RULES
 MANIFOLD_DEFAULTS: build/index.d.ts#MANIFOLD_DEFAULTS
 MANIFOLD_SIDES: build/index.d.ts#MANIFOLD_SIDES
 MANY_GROUPS: build/index.d.ts#MANY_GROUPS
+MARKET_DEFAULTS: build/index.d.ts#MARKET_DEFAULTS
 MAZE: build/index.d.ts#MAZE
 MEASURES: build/index.d.ts#MEASURES
 MEASURE_BALANCE_REACH: build/index.d.ts#MEASURE_BALANCE_REACH
@@ -604,12 +619,16 @@ MOAT_DEFAULTS: build/index.d.ts#MOAT_DEFAULTS
 MOAT_POINTS: build/index.d.ts#MOAT_POINTS
 MODULE_RULES: build/index.d.ts#MODULE_RULES
 MONOTONE_SLACK: build/index.d.ts#MONOTONE_SLACK
+MOST_ORDERS: build/index.d.ts#MOST_ORDERS
 MOVES_V1: build/index.d.ts#MOVES_V1
 MOVE_BOARDS: build/index.d.ts#MOVE_BOARDS
 MOVE_NAMES: build/index.d.ts#MOVE_NAMES
 type ManifoldOptions: build/index.d.ts#ManifoldOptions
 type ManifoldSide: build/index.d.ts#ManifoldSide
 ManyGroupsOptions: build/index.d.ts#ManyGroupsOptions
+type MarketOptions: build/index.d.ts#MarketOptions
+type MarketResult: build/index.d.ts#MarketResult
+type MarketRound: build/index.d.ts#MarketRound
 MeasureCompare: build/index.d.ts#MeasureCompare
 MeasureInfo: build/index.d.ts#MeasureInfo
 MeasuredLink: build/index.d.ts#MeasuredLink
@@ -620,6 +639,7 @@ MemberForm: build/index.d.ts#MemberForm
 type MemberPoint: build/index.d.ts#MemberPoint
 type MemberStatus: @mark1russell7/layout-contract#MemberStatus (external)
 type MemberTrace: @mark1russell7/layout-contract#MemberTrace (external)
+MergeMeasures: build/index.d.ts#MergeMeasures
 type MeshOptions: build/index.d.ts#MeshOptions
 MinEffect: build/index.d.ts#MinEffect
 MinEffectRule: build/index.d.ts#MinEffectRule
@@ -687,6 +707,7 @@ PICK: build/index.d.ts#PICK
 PICK_DEFAULTS: build/index.d.ts#PICK_DEFAULTS
 PICK_SCHEMA: build/index.d.ts#PICK_SCHEMA
 PICK_TYPES: build/index.d.ts#PICK_TYPES
+PINWHEEL: build/index.d.ts#PINWHEEL
 PIPELINE: build/index.d.ts#PIPELINE
 PLAN_CHANGERS: build/index.d.ts#PLAN_CHANGERS
 PORTFOLIO_B1: build/index.d.ts#PORTFOLIO_B1
@@ -772,6 +793,7 @@ RIDGE_DEFAULTS: build/index.d.ts#RIDGE_DEFAULTS
 RINGS: build/index.d.ts#RINGS
 RIP_UP_DEFAULTS: build/index.d.ts#RIP_UP_DEFAULTS
 RIP_UP_SCHEMA: build/index.d.ts#RIP_UP_SCHEMA
+RIVER_DEFAULTS: build/index.d.ts#RIVER_DEFAULTS
 ROAD_CLASS_DEFAULTS: build/index.d.ts#ROAD_CLASS_DEFAULTS
 ROD_DEFAULTS: build/index.d.ts#ROD_DEFAULTS
 ROOM_FAMILIES: build/index.d.ts#ROOM_FAMILIES
@@ -810,6 +832,7 @@ type RidgeSource: build/index.d.ts#RidgeSource
 type RipUpOptions: build/index.d.ts#RipUpOptions
 type RipUpOrder: build/index.d.ts#RipUpOrder
 type RipUpScope: build/index.d.ts#RipUpScope
+type RiverOptions: build/index.d.ts#RiverOptions
 type RoadClassOptions: build/index.d.ts#RoadClassOptions
 type RodOptions: build/index.d.ts#RodOptions
 type RodStrategyOptions: build/index.d.ts#RodStrategyOptions
@@ -940,6 +963,7 @@ STUB_DEFAULTS: build/index.d.ts#STUB_DEFAULTS
 SUITE_COLUMNS: build/index.d.ts#SUITE_COLUMNS
 SUPERELLIPSE_DEFAULTS: build/index.d.ts#SUPERELLIPSE_DEFAULTS
 SWARM_SEARCHES: build/index.d.ts#SWARM_SEARCHES
+SWIMLANES: build/index.d.ts#SWIMLANES
 SWITCHBOX: build/index.d.ts#SWITCHBOX
 type SafeRemoval: build/index.d.ts#SafeRemoval
 type Sample: build/index.d.ts#Sample
@@ -1000,6 +1024,7 @@ type SharedStretchOptions: build/index.d.ts#SharedStretchOptions
 type SharedWaysOptions: build/index.d.ts#SharedWaysOptions
 type Sheet: build/index.d.ts#Sheet
 Side: build/index.d.ts#Side
+type SideFlips: build/index.d.ts#SideFlips
 type SimplifyMethod: build/index.d.ts#SimplifyMethod
 type SimplifyOptions: build/index.d.ts#SimplifyOptions
 type SkeletonGroups: build/index.d.ts#SkeletonGroups
@@ -1218,6 +1243,7 @@ axisPoints: build/index.d.ts#axisPoints
 backboneLinks: build/index.d.ts#backboneLinks
 backtrackOf: build/index.d.ts#backtrackOf
 badgeOverlaps: build/index.d.ts#badgeOverlaps
+badgeRoom: build/index.d.ts#badgeRoom
 balance: build/index.d.ts#balance
 balanceOf: build/index.d.ts#balanceOf
 balancePlan: build/index.d.ts#balancePlan
@@ -1280,6 +1306,7 @@ candidateArcs: build/index.d.ts#candidateArcs
 candidatePlan: build/index.d.ts#candidatePlan
 candidateScore: build/index.d.ts#candidateScore
 canonicalJson: @mark1russell7/layout-contract#canonicalJson (external)
+capPrices: build/index.d.ts#capPrices
 capSettings: build/index.d.ts#capSettings
 caseSeed: build/index.d.ts#caseSeed
 catalogOperators: build/index.d.ts#catalogOperators
@@ -1507,6 +1534,7 @@ gapPlan: build/index.d.ts#gapPlan
 gapPrice: build/index.d.ts#gapPrice
 gapValues: build/index.d.ts#gapValues
 gapWidth: build/index.d.ts#gapWidth
+gateLevels: build/index.d.ts#gateLevels
 gateStrategy: build/index.d.ts#gateStrategy
 getStrategy: build/index.d.ts#getStrategy
 glideCurve: build/index.d.ts#glideCurve
@@ -1613,6 +1641,7 @@ kneePlan: build/index.d.ts#kneePlan
 labelGroups: build/index.d.ts#labelGroups
 ladderLevels: build/index.d.ts#ladderLevels
 laneArea: build/index.d.ts#laneArea
+laneBound: build/index.d.ts#laneBound
 laneBreaks: build/index.d.ts#laneBreaks
 laneCrossings: build/index.d.ts#laneCrossings
 laneFidelity: build/index.d.ts#laneFidelity
@@ -1643,6 +1672,7 @@ levelRatio: build/index.d.ts#levelRatio
 levelRoom: build/index.d.ts#levelRoom
 levelStrategies: build/index.d.ts#levelStrategies
 levelsOf: @mark1russell7/layout-contract#levelsOf (external)
+lineCrossings: build/index.d.ts#lineCrossings
 lineDensity: build/index.d.ts#lineDensity
 lineGroups: build/index.d.ts#lineGroups
 linePoint: build/index.d.ts#linePoint
@@ -1661,10 +1691,12 @@ makeRoom: build/index.d.ts#makeRoom
 manifestHash: build/index.d.ts#manifestHash
 manifoldPlan: build/index.d.ts#manifoldPlan
 manyGroupsBoard: build/index.d.ts#manyGroupsBoard
+marketRoom: build/index.d.ts#marketRoom
 matchHighways: build/index.d.ts#matchHighways
 maxStretch: build/index.d.ts#maxStretch
 mdf: build/index.d.ts#mdf
 meanLine: build/index.d.ts#meanLine
+measureBadges: build/index.d.ts#measureBadges
 measureBoard: build/index.d.ts#measureBoard
 measureByKey: build/index.d.ts#measureByKey
 measureByName: build/index.d.ts#measureByName
@@ -1673,6 +1705,7 @@ measureJogs: build/index.d.ts#measureJogs
 measureLevel: build/index.d.ts#measureLevel
 measureLevelFaults: build/index.d.ts#measureLevelFaults
 measureLinks: build/index.d.ts#measureLinks
+measureMerges: build/index.d.ts#measureMerges
 measureName: build/index.d.ts#measureName
 measureQuality: build/index.d.ts#measureQuality
 measureRouteFaults: build/index.d.ts#measureRouteFaults
@@ -1786,6 +1819,7 @@ pickLevelOf: build/index.d.ts#pickLevelOf
 pickLinks: build/index.d.ts#pickLinks
 pickMoves: @mark1russell7/layout-contract#pickMoves (external)
 pickRungs: build/index.d.ts#pickRungs
+placeBadges: build/index.d.ts#placeBadges
 placePlug: build/index.d.ts#placePlug
 placeSlots: build/index.d.ts#placeSlots
 planMoves: build/index.d.ts#planMoves
@@ -1862,6 +1896,7 @@ ringBreaks: build/index.d.ts#ringBreaks
 ripUpRouter: build/index.d.ts#ripUpRouter
 ripUpStrategy: build/index.d.ts#ripUpStrategy
 ripUpWays: build/index.d.ts#ripUpWays
+riverCurve: build/index.d.ts#riverCurve
 rng: @mark1russell7/rigor-generators#mulberry32 (external)
 roadClassPlan: build/index.d.ts#roadClassPlan
 rodCurve: build/index.d.ts#rodCurve
@@ -1900,6 +1935,7 @@ rulesRouter: build/index.d.ts#rulesRouter
 rulesStrategy: build/index.d.ts#rulesStrategy
 runBenchmark: build/index.d.ts#runBenchmark
 runKey: build/index.d.ts#runKey
+runMarket: build/index.d.ts#runMarket
 runPipeline: build/index.d.ts#runPipeline
 runProfile: build/index.d.ts#runProfile
 runSuite: build/index.d.ts#runSuite
@@ -1952,7 +1988,9 @@ sharedWaysAll: build/index.d.ts#sharedWaysAll
 sharedWaysPlan: build/index.d.ts#sharedWaysPlan
 shuffleEdges: build/index.d.ts#shuffleEdges
 sideAngle: build/index.d.ts#sideAngle
+sideFlips: build/index.d.ts#sideFlips
 sideToward: build/index.d.ts#sideToward
+sidesOfLinks: build/index.d.ts#sidesOfLinks
 sift: build/index.d.ts#sift
 signTestPower: @mark1russell7/rigor-statistics#signTestPower (external)
 silhouette: build/index.d.ts#silhouette
@@ -2360,6 +2398,12 @@ export declare const BACKTRACK_MIN = 40;
 ### build/index.d.ts#BACKTRACK_SHARE
 export declare const BACKTRACK_SHARE = .25;
 
+### build/index.d.ts#BADGE_DEFAULTS
+export declare const BADGE_DEFAULTS: Readonly<Required<BadgeOptions>>;
+
+### build/index.d.ts#BADGE_SHIFTS
+export declare const BADGE_SHIFTS: readonly number[];
+
 ### build/index.d.ts#BADGE_SIZE
 export declare const BADGE_SIZE = 16;
 
@@ -2425,6 +2469,46 @@ export declare const BUILT_IN_STRATEGIES: readonly AnyStrategy[];
 
 ### build/index.d.ts#BUNDLE_COUNTER
 export declare const BUNDLE_COUNTER = 2;
+
+### build/index.d.ts#BUTTERFLY
+export declare const BUTTERFLY: HighwaysFamily;
+
+### build/index.d.ts#Badge
+interface Badge {
+  readonly line: string;
+  readonly box: Box;
+  readonly shift: number;
+}
+
+### build/index.d.ts#BadgeFaults
+export interface BadgeFaults {
+  readonly badges: number;
+  readonly onBox: number;
+  readonly onBadge: number;
+  readonly onCrossing: number;
+}
+
+### build/index.d.ts#BadgeLine
+interface BadgeLine {
+  readonly id: string;
+  readonly points: readonly Point[];
+  readonly count: number;
+}
+
+### build/index.d.ts#BadgeOptions
+interface BadgeOptions {
+  readonly badgeSize?: number;
+  readonly minCount?: number;
+}
+
+### build/index.d.ts#BadgePlan
+interface BadgePlan {
+  readonly badges: readonly Badge[];
+  readonly missing: readonly string[];
+}
+
+### build/index.d.ts#BadgeRoomOptions
+interface BadgeRoomOptions extends Pick<RoomOptions, "gutter" | "spacing" | "router" | "lanes" | "snap" | "maxGrowth">, BadgeOptions {}
 
 ### build/index.d.ts#BalanceEnd
 type BalanceEnd = "exit" | "entry" | "both";
@@ -3007,7 +3091,7 @@ export declare class CornerGraph {
   sees(p: Point): boolean;
   path(from: Point, to: Point, cost?: (i: number, j: number, d: number) => number, floor?: number): Point[] | undefined;
   pathThrough(from: Point, to: Point, cost?: (i: number, j: number, d: number) => number, floor?: number): Point[] | undefined;
-  pathAmong(from: readonly Terminal[], to: readonly Terminal[]): Among | undefined;
+  pathAmong(from: readonly Terminal[], to: readonly Terminal[], cost?: (i: number, j: number, d: number) => number, floor?: number): Among | undefined;
   pull(p: readonly Point[], lookahead?: number): Point[];
 }
 
@@ -3738,7 +3822,7 @@ export declare const FILL_WEIGHTS: readonly FillWeight[];
 export declare const FINGERPRINT_HASH: HashOptions$1;
 
 ### build/index.d.ts#FINGERPRINT_SOURCE
-export declare const FINGERPRINT_SOURCE = "31 corpus families at their defaults, seed 1: 31 probes";
+export declare const FINGERPRINT_SOURCE = "34 corpus families at their defaults, seed 1: 34 probes";
 
 ### build/index.d.ts#FIREFLY_DEFAULTS
 export declare const FIREFLY_DEFAULTS: Readonly<FireflyOptions>;
@@ -3999,6 +4083,9 @@ export declare const GAP_RULES: readonly GapRule[];
 ### build/index.d.ts#GAP_VIEWS
 export declare const GAP_VIEWS: readonly GapView[];
 
+### build/index.d.ts#GATE_DEFAULTS
+export declare const GATE_DEFAULTS: Readonly<GateSettings>;
+
 ### build/index.d.ts#GEOMETRIC
 export declare const GEOMETRIC: HighwaysFamily;
 
@@ -4075,6 +4162,8 @@ export interface GapLaneOptions {
   readonly tracks?: LaneTracks;
   readonly maxJogs?: number;
   readonly jogCost?: number;
+  readonly spareLanes?: number;
+  readonly minPart?: number;
   readonly passes?: number;
 }
 
@@ -4114,6 +4203,16 @@ interface Gate<G extends object> {
   readonly defaults: G;
   readonly schema: OptionSchema<G>;
   apply(input: HighwayInput, plan: HighwayPlan, options: Readonly<G>, way: WayOptions): HighwayPlan;
+}
+
+### build/index.d.ts#GateOptions
+interface GateOptions extends GateSettings {
+  readonly previous?: readonly Level[];
+}
+
+### build/index.d.ts#GateSettings
+interface GateSettings {
+  readonly margin: number;
 }
 
 ### build/index.d.ts#GlideLength
@@ -4352,6 +4451,7 @@ export interface HighwayBenchOptions {
   readonly jogPieces?: number;
   readonly glide?: GlideLength;
   readonly optical?: OpticalSpacing;
+  readonly river?: boolean;
 }
 
 ### build/index.d.ts#HighwayBenchRow
@@ -4439,6 +4539,7 @@ interface HighwayOptions {
   readonly jogPieces?: number;
   readonly glide?: GlideLength;
   readonly optical?: OpticalSpacing;
+  readonly river?: boolean;
 }
 
 ### build/index.d.ts#HighwayPlan
@@ -4846,6 +4947,13 @@ export interface LaneBoard {
   readonly open: ReadonlySet<string>;
   readonly width: number;
   readonly maxWidth?: number;
+}
+
+### build/index.d.ts#LaneBound
+export interface LaneBound {
+  readonly crossings: number;
+  readonly least: number;
+  readonly skipped: number;
 }
 
 ### build/index.d.ts#LaneBreaks
@@ -5309,6 +5417,9 @@ interface LinkReading {
   readonly closure?: Closure;
 }
 
+### build/index.d.ts#LinkSides
+type LinkSides = readonly [from: Side, to: Side];
+
 ### build/index.d.ts#Linkage
 type Linkage = "average" | "complete" | "single";
 
@@ -5332,6 +5443,9 @@ export declare const MANIFOLD_SIDES: readonly ManifoldSide[];
 
 ### build/index.d.ts#MANY_GROUPS
 export declare const MANY_GROUPS: HighwaysFamily;
+
+### build/index.d.ts#MARKET_DEFAULTS
+export declare const MARKET_DEFAULTS: Readonly<Own>;
 
 ### build/index.d.ts#MAZE
 export declare const MAZE: HighwaysFamily;
@@ -5384,6 +5498,9 @@ export declare const MODULE_RULES: readonly ModuleRule[];
 ### build/index.d.ts#MONOTONE_SLACK
 export declare const MONOTONE_SLACK = .5;
 
+### build/index.d.ts#MOST_ORDERS
+export declare const MOST_ORDERS = 5040;
+
 ### build/index.d.ts#MOVES_V1
 export declare const MOVES_V1: ScreenSet;
 
@@ -5412,6 +5529,25 @@ export interface ManyGroupsOptions extends CaseSeedOptions {
   readonly perGroup?: number;
   readonly crossLinksPerGroup?: number;
   readonly groupGap?: number;
+}
+
+### build/index.d.ts#MarketOptions
+interface MarketOptions extends Pick<RoomOptions, "gutter" | "spacing" | "router" | "lanes" | "snap"> {
+  readonly rounds?: number;
+  readonly eta?: number;
+  readonly alpha?: number;
+}
+
+### build/index.d.ts#MarketResult
+interface MarketResult {
+  readonly gaps: Gap[];
+  readonly rounds: readonly MarketRound[];
+}
+
+### build/index.d.ts#MarketRound
+interface MarketRound {
+  readonly cost: number;
+  readonly moved: number;
 }
 
 ### build/index.d.ts#MeasureCompare
@@ -5467,6 +5603,17 @@ type MemberPoint = {
   readonly ok: false;
   readonly reason: string;
 };
+
+### build/index.d.ts#MergeMeasures
+export interface MergeMeasures {
+  readonly samples: number;
+  readonly near: number;
+  readonly tight: number;
+  readonly onward: number;
+  readonly onwardNear: number;
+  readonly mean: number;
+  readonly worst: number;
+}
 
 ### build/index.d.ts#MeshOptions
 interface MeshOptions extends Pick<WayOptions, "margin" | "k"> {
@@ -5816,6 +5963,9 @@ export declare const PICK_SCHEMA: OptionSchema<PickOptions>;
 
 ### build/index.d.ts#PICK_TYPES
 export declare const PICK_TYPES: readonly ["arc", "smooth", "clothoid", "spline"];
+
+### build/index.d.ts#PINWHEEL
+export declare const PINWHEEL: HighwaysFamily;
 
 ### build/index.d.ts#PIPELINE
 export declare const PIPELINE: HighwaysFamily;
@@ -6218,6 +6368,9 @@ export declare const RIP_UP_DEFAULTS: Readonly<RipUpOptions>;
 ### build/index.d.ts#RIP_UP_SCHEMA
 export declare const RIP_UP_SCHEMA: OptionSchema<RipUpOptions>;
 
+### build/index.d.ts#RIVER_DEFAULTS
+export declare const RIVER_DEFAULTS: Readonly<Required<RiverOptions>>;
+
 ### build/index.d.ts#ROAD_CLASS_DEFAULTS
 export declare const ROAD_CLASS_DEFAULTS: Readonly<Required<Omit<RoadClassOptions, "margin" | "k">>>;
 
@@ -6428,6 +6581,12 @@ type RipUpOrder = "fault" | "seed";
 
 ### build/index.d.ts#RipUpScope
 type RipUpScope = "fault" | "neighbours";
+
+### build/index.d.ts#RiverOptions
+interface RiverOptions {
+  readonly radius?: number;
+  readonly minRadius?: number;
+}
 
 ### build/index.d.ts#RoadClassOptions
 interface RoadClassOptions extends Pick<WayOptions, "margin" | "k"> {
@@ -6985,6 +7144,9 @@ export declare const SUPERELLIPSE_DEFAULTS: Readonly<SuperellipseStrategyOptions
 ### build/index.d.ts#SWARM_SEARCHES
 export declare const SWARM_SEARCHES: readonly SwarmSearch[];
 
+### build/index.d.ts#SWIMLANES
+export declare const SWIMLANES: HighwaysFamily;
+
 ### build/index.d.ts#SWITCHBOX
 export declare const SWITCHBOX: HighwaysFamily;
 
@@ -7420,6 +7582,12 @@ interface Sheet {
 
 ### build/index.d.ts#Side
 export type Side = "north" | "east" | "south" | "west";
+
+### build/index.d.ts#SideFlips
+interface SideFlips {
+  readonly links: number;
+  readonly flips: number;
+}
 
 ### build/index.d.ts#SimplifyMethod
 type SimplifyMethod = "dp" | "vw";
@@ -8216,7 +8384,7 @@ export interface TracingWeights {
 ### build/index.d.ts#TrackArm
 export type TrackArm = LaneTracks | ({
   readonly tracks: LaneTracks;
-} & Pick<GapLaneOptions, "passes" | "maxJogs" | "jogCost">);
+} & Pick<GapLaneOptions, "passes" | "maxJogs" | "jogCost" | "spareLanes" | "minPart">);
 
 ### build/index.d.ts#TrackBenchRow
 export interface TrackBenchRow {
@@ -8672,6 +8840,9 @@ export declare function backtrackOf(p: readonly Point[]): number;
 ### build/index.d.ts#badgeOverlaps
 export declare function badgeOverlaps(graph: SegmentGraph, size?: number): number | undefined;
 
+### build/index.d.ts#badgeRoom
+export declare function badgeRoom(items: readonly Boxed[], links: readonly RoomLink[], options?: BadgeRoomOptions): Gap[];
+
 ### build/index.d.ts#balance
 export declare function balance(level: Level): number;
 
@@ -8874,6 +9045,9 @@ export declare function candidateScore(h: Highway, routes: ReadonlyMap<string, r
   extra: number;
 };
 
+### build/index.d.ts#capPrices
+export declare function capPrices(prices: readonly number[]): number[];
+
 ### build/index.d.ts#capSettings
 export declare function capSettings(values?: readonly number[]): SectionsSetting[];
 
@@ -8916,10 +9090,14 @@ export declare const catalogOperators: {
   readonly gusset: Strategy<"room", GussetOptions>;
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
+  readonly gate: Strategy<"levels", GateOptions>;
   readonly spots: Strategy<"group", SpotOptions>;
   readonly incumbent: Strategy<"group", IncumbentOptions>;
   readonly glide: Strategy<"curve", GlideOptions>;
   readonly optical: Strategy<"curve", OpticalOptions>;
+  readonly market: Strategy<"room", MarketOptions>;
+  readonly badges: Strategy<"room", BadgeRoomOptions>;
+  readonly river: Strategy<"curve", RiverOptions>;
 };
 
 ### build/index.d.ts#cellCoverage
@@ -9602,6 +9780,9 @@ export declare function gapValues(input: {
 ### build/index.d.ts#gapWidth
 export declare function gapWidth(graph: Graph, highway: Highway, frames?: ReadonlySet<string>): number;
 
+### build/index.d.ts#gateLevels
+export declare function gateLevels(input: LevelInput, options?: Partial<GateOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
+
 ### build/index.d.ts#gateStrategy
 export declare function gateStrategy<O extends object, G extends object>(strategy: Strategy<"highway", O>, gate: Gate<G>): Strategy<"highway", O & G>;
 
@@ -10028,6 +10209,9 @@ export declare function ladderLevels(input: LevelInput, options?: Partial<Ladder
 ### build/index.d.ts#laneArea
 export declare function laneArea(graph: Graph, open: OpenLanes, board?: Graph): number;
 
+### build/index.d.ts#laneBound
+export declare function laneBound(items: readonly Boxed[], level: readonly LevelLink[], drawn: readonly LevelLink[]): LaneBound;
+
 ### build/index.d.ts#laneBreaks
 export declare function laneBreaks(graph: SegmentGraph, routes: readonly Route[]): LaneBreaks;
 
@@ -10125,6 +10309,9 @@ export declare const levelStrategies: {
   readonly detail: Strategy<"levels", DetailOptions>;
 };
 
+### build/index.d.ts#lineCrossings
+export declare function lineCrossings(lines: readonly Pick<BadgeLine, "points">[]): Point[];
+
 ### build/index.d.ts#lineDensity
 export declare function lineDensity(lines: readonly (readonly Point[])[], box: {
   x: number;
@@ -10181,6 +10368,9 @@ export declare function manifoldPlan(input: HighwayInput, options?: Partial<Mani
 ### build/index.d.ts#manyGroupsBoard
 export declare function manyGroupsBoard(options?: ManyGroupsOptions, random?: () => number): Graph;
 
+### build/index.d.ts#marketRoom
+export declare function marketRoom(items: readonly Boxed[], links: readonly RoomLink[], options?: MarketOptions): Gap[];
+
 ### build/index.d.ts#matchHighways
 export declare function matchHighways(before: HighwayPlan, after: HighwayPlan, min: number, edges?: ReadonlySet<string>): Map<number, number>;
 
@@ -10195,6 +10385,9 @@ export declare function mdf(p: readonly Point[], q: readonly Point[]): {
 
 ### build/index.d.ts#meanLine
 export declare function meanLine(lines: readonly (readonly Point[])[], k: number): Point[];
+
+### build/index.d.ts#measureBadges
+export declare function measureBadges(lines: readonly BadgeLine[], boxes: readonly Box[], badges: readonly Pick<Badge, "box">[]): BadgeFaults;
 
 ### build/index.d.ts#measureBoard
 export declare function measureBoard(graph: Graph, spacing: number, order?: LaneOrder): Omit<RoomBenchRow, "fixture" | "board" | "area" | "ms">;
@@ -10219,6 +10412,9 @@ export declare function measureLevelFaults(result: Result, options?: LinkFaultOp
 
 ### build/index.d.ts#measureLinks
 export declare function measureLinks(boxes: ReadonlyMap<string, Box>, links: readonly MeasuredLink[], options?: LinkFaultOptions): LinkFaults;
+
+### build/index.d.ts#measureMerges
+export declare function measureMerges(graph: SegmentGraph, open: ReadonlySet<string>, laneWidth: number, curves: readonly LaneCurve[], maxWidth?: number): MergeMeasures;
 
 ### build/index.d.ts#measureName
 export declare function measureName(key: string): string;
@@ -10563,6 +10759,9 @@ export declare function pickLinks(approvals: readonly ReadonlySet<number>[], o: 
 ### build/index.d.ts#pickRungs
 export declare function pickRungs(rungs: readonly Rung[], options?: Partial<LadderOptions>): number[];
 
+### build/index.d.ts#placeBadges
+export declare function placeBadges(lines: readonly BadgeLine[], boxes: readonly Box[], options?: BadgeOptions): BadgePlan;
+
 ### build/index.d.ts#placePlug
 export declare function placePlug(node: Node, end: End, toward: Point): Plug;
 
@@ -10812,6 +11011,9 @@ export declare const ripUpStrategy: Strategy<"router", RipUpOptions>;
 ### build/index.d.ts#ripUpWays
 export declare function ripUpWays(ways: readonly Way[], search: SharedSearch, options?: Partial<RipUpOptions>): void;
 
+### build/index.d.ts#riverCurve
+export declare function riverCurve(input: LaneInput, options?: RiverOptions): CurveSegment[];
+
 ### build/index.d.ts#roadClassPlan
 export declare function roadClassPlan(input: HighwayInput, o: Readonly<RoadClassOptions>): HighwayPlan;
 
@@ -10947,6 +11149,9 @@ export declare function runBenchmark(routers: readonly Router[], fixtures: reado
 
 ### build/index.d.ts#runKey
 export declare function runKey(edges: readonly string[]): string;
+
+### build/index.d.ts#runMarket
+export declare function runMarket(items: readonly Boxed[], links: readonly RoomLink[], options?: MarketOptions): MarketResult;
 
 ### build/index.d.ts#runPipeline
 export declare function runPipeline(graph: Graph, options: PipelineOptions): WholeOutput;
@@ -11125,8 +11330,14 @@ export declare function shuffleEdges(graph: Graph, seed: number): Graph;
 ### build/index.d.ts#sideAngle
 export declare function sideAngle(box: Box, at: Point, next: Point): number | undefined;
 
+### build/index.d.ts#sideFlips
+export declare function sideFlips(before: readonly Level[], after: readonly Level[]): SideFlips;
+
 ### build/index.d.ts#sideToward
 export declare function sideToward(box: Box, toward: Point): Side;
+
+### build/index.d.ts#sidesOfLinks
+export declare function sidesOfLinks(level: Pick<Level, "items" | "links">): Map<string, LinkSides>;
 
 ### build/index.d.ts#sift
 export declare function sift(w: PairWeights, order: readonly string[], passes: number): string[];

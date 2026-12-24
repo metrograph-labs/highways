@@ -1416,7 +1416,6 @@ A test of `ideas.test.ts` reads this table. It fails when an idea has no strateg
 | [RULE-046](#rule-046) | It is not a strategy of a step. It is the repair step `src/repair`, and a variant of each router can add it. Its stage is `kept`. | Nothing: it is built. |
 | [RULE-050](#rule-050) | It has the variables and the goal of `router/stress` (RULE-008), with another solver. That router has no screen verdict. | A better verdict of `stress`, with gaps that stay too small. |
 | [RULE-052](#rule-052) | A term of the rule files had a build, and it is not in the package. It pulled a leg onto the line of a parallel leg. On `screen-v1` the alignment P3 got worse on 8 of 14 boards and better on 1. A soft pull to two lines leaves a leg between them. | A solver with equal constraints, as in RULE-009 or RULE-012. |
-| [RULE-053](#rule-053) | The step `levels` starts after the routes, so the choice of the parent level is not an input of the router. | A router that takes the routes of another level as its input. |
 
 ## Combinations with the other families
 

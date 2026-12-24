@@ -123,6 +123,36 @@ export function levelLinks(items: readonly LevelItem[], pairs: readonly ItemPair
   });
 }
 
+/**
+ * This function gives a finder of the ways of a level between given sides. The finder gives the way of a link from the side `from` of its source to the side `to` of its target.
+ * The link leaves each box at the point of the side that is nearest to the other box, as the short way of `levelLinks` does. Without such a way, it leaves at the middle of the side.
+ * The finder gives `undefined` when a box covers the way out of a side, or when the corner graph of the level has no way.
+ */
+export function levelWaysBySide(items: readonly LevelItem[], options: LevelLinkOptions = {}): (source: string, target: string, from: Side, to: Side) => Point[] | undefined {
+  const nodes: Node[] = items.map((i) => ({ id: i.id, box: i.box }));
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const ways = levelWays(nodes, options);
+  const inset = Math.min(options.plugInset ?? LEVEL_LINK_DEFAULTS.plugInset, ways.margin);
+  return (source, target, from, to) => {
+    const s = byId.get(source);
+    const t = byId.get(target);
+    if (!s || !t) return undefined;
+    const [fs, ft] = facingPlugs(s.box, t.box, inset);
+    const near = (box: Box, side: Side, other: Box): Plug => ({ point: pointOnSide(box, side, center(other), inset), normal: SIDE_NORMAL[side] });
+    const facing = fs.normal === SIDE_NORMAL[from] && ft.normal === SIDE_NORMAL[to];
+    const [ps, pt] = facing ? [fs, ft] : [near(s.box, from, t.box), near(t.box, to, s.box)];
+    const quick = isFree(ways, s, ps) && isFree(ways, t, pt) ? quickWay(ways, ends(ways, s, ps, t, pt)) : undefined;
+    if (quick) return quick;
+    const [ms, mt] = [middlePlug(s.box, from), middlePlug(t.box, to)];
+    if (!isFree(ways, s, ms) || !isFree(ways, t, mt)) return undefined;
+    const e = ends(ways, s, ms, t, mt);
+    const middle = quickWay(ways, e);
+    if (middle) return middle;
+    const path = ways.corners.path(e.a, e.b);
+    return path && pulled(ways, ms, path, mt);
+  };
+}
+
 /** This function gives the length of the polyline divided by the distance between its ends, as the measure `worstDetour` gives it. */
 function detour(p: readonly Point[]): number {
   const span = p.length > 1 ? dist(p[0]!, p[p.length - 1]!) : 0;
@@ -344,6 +374,13 @@ function isFree(ways: Ways, node: Node, plug: Plug): boolean {
   return !ways.obstacles.inside(ways.out(plug), 0, node) && !ways.obstacles.inside(plug.point, 0, node);
 }
 
+/** This function gives the plug at the middle of a side of the box. */
+function middlePlug(b: Box, side: Side): Plug {
+  const c = center(b);
+  const n = SIDE_NORMAL[side];
+  return { point: { x: c.x + (n.x * b.w) / 2, y: c.y + (n.y * b.h) / 2 }, normal: n };
+}
+
 /** This function gives the plug at the middle of a side of the node: the side with a free way out that faces `toward` most. */
 function sidePlug(ways: Ways, node: Node, toward: Point): Plug {
   const b = node.box;
@@ -351,10 +388,7 @@ function sidePlug(ways: Ways, node: Node, toward: Point): Plug {
   const d = { x: toward.x - c.x, y: toward.y - c.y };
   const facing = (s: Side): number => SIDE_NORMAL[s].x * d.x + SIDE_NORMAL[s].y * d.y;
   const order = [...SIDES].sort((u, v) => facing(v) - facing(u));
-  const plug = (s: Side): Plug => {
-    const n = SIDE_NORMAL[s];
-    return { point: { x: c.x + (n.x * b.w) / 2, y: c.y + (n.y * b.h) / 2 }, normal: n };
-  };
+  const plug = (s: Side): Plug => middlePlug(b, s);
   for (const s of order) if (isFree(ways, node, plug(s))) return plug(s);
   return plug(order[0]!);
 }

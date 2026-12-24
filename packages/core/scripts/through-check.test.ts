@@ -10,9 +10,11 @@ const STALE = `The record through-check/8 is stale. Write it again with: ${REGEN
  * The classes of the flagged routes of the site settings. A change of a count fails until this list changes too.
  * The class `wall` had 41 routes. On each one, the step from a plug ended on the wall of a box exactly one margin away. That step is now shorter.
  * The one route left has an end that sees no corner with the clearance, so its leg goes along a wall.
+ * The family `pinwheel` has 15 routes in the class `wall`. Its boxes are about 20 units apart, and the margin of the site settings is 20 units.
+ * So a way that is one margin from a box can touch the box on the other side of the gap, at depth 0. The routers with the default margin have no such route.
  */
-const SITE_ROUTES = { corner: 1, "plug-seam": 53 };
-const SITE_LANES = { band: 1, corner: 1, "plug-seam": 53 };
+const SITE_ROUTES = { corner: 1, "plug-seam": 53, wall: 15 };
+const SITE_LANES = { band: 1, corner: 1, "plug-seam": 53, wall: 15 };
 /**
  * The painted crossings of the lanes of each router, at the time of LANE-ROOM: crossing points and pairs of the whole board, pairs added, pairs lost, and the two counts of the bundles.
  * The counts include the families of FAMILIES-WEEKLY.
@@ -27,15 +29,16 @@ const SITE_LANES = { band: 1, corner: 1, "plug-seam": 53 };
  * `sections` with the site settings now has no route on a wall: the last one went away with the first steps off the walls.
  * The families `nested`, `tree` and `geometric` then came to the list, so each count went up by 34 to 184 points.
  * The tie rule of the search (ROUTE-TIE) then moved the two routers that share ways in the search: `shared` by -28 points and -20 pairs, and `shared-all` by 234 points and 13 pairs.
+ * The families `pinwheel`, `butterfly` and `swimlanes` then came to the list, so each count went up by 437 to 612 points.
  */
 const PAINTED: Record<string, readonly number[]> = {
-  "corners": [33144, 31125, 0, 0, 0, 0],
-  "trunks": [33925, 31656, 0, 0, 0, 1],
-  "shared": [35733, 32394, 274, 42, 1, 496],
-  "sections": [53997, 40430, 838, 502, 149, 2047],
-  "sections-site": [83430, 47208, 121, 83, 436, 2340],
-  "sections-site-no-ladder": [82719, 46844, 128, 136, 430, 2410],
-  "shared-all": [43360, 36082, 1412, 460, 0, 11755],
+  "corners": [33639, 31571, 0, 0, 0, 0],
+  "trunks": [34362, 32066, 0, 0, 0, 1],
+  "shared": [36170, 32804, 274, 42, 1, 496],
+  "sections": [54609, 40924, 838, 505, 149, 2050],
+  "sections-site": [83937, 47609, 121, 83, 436, 2351],
+  "sections-site-no-ladder": [83207, 47214, 128, 136, 430, 2420],
+  "shared-all": [43826, 36494, 1431, 465, 0, 11859],
 };
 const keyOf = (r: Row): string => `${r.router} | ${r.family} | ${r.view}`;
 
@@ -85,6 +88,7 @@ describe("the gate through-check/8", () => {
     const inner = fresh.rows.filter((r) => r.inner > 0);
     expect(inner.map((r) => [r.router, r.family])).toEqual([
       ["corners", "nested"],
+      ["corners", "swimlanes"],
       ["corners", "frame-rows+inner"],
       ["corners", "frame-rows+inner12"],
     ]);
@@ -93,12 +97,22 @@ describe("the gate through-check/8", () => {
 
   it("has no inner route with the shape spike (INNER-SPIKE)", () => {
     const rows = fresh.rows.filter((r) => r.inner > 0);
-    expect(rows.reduce((sum, r) => sum + r.inner, 0)).toBe(1355);
+    expect(rows.reduce((sum, r) => sum + r.inner, 0)).toBe(1378);
     expect(rows.filter((r) => r.innerSpikes > 0).map(keyOf)).toEqual([]);
   });
 
   it("has no inner route with a contact", () => {
     expect(fresh.rows.filter((r) => r.innerFlagged > 0).map(keyOf)).toEqual([]);
+  });
+
+  it("sends no more routes through a box with the site settings than with the default ones (SITE-LADDER-END)", () => {
+    const marked = (router: string): Record<string, number> => Object.fromEntries(scored(router).map((r) => [r.family, r.marked]));
+    const [site, base] = [marked(fresh.site), marked("sections")];
+    expect(site).toEqual(base);
+    expect([site["thin-bars"], site["comb"]]).toEqual([0, 0]);
+    // The same settings with no first steps off the walls send routes through a box on the two families.
+    const plain = marked(fresh.siteNoLadder);
+    expect([plain["thin-bars"]! > 0, plain["comb"]! > 0]).toEqual([true, true]);
   });
 
   it("leaves no lane in a box with no mark (LANE-ROOM)", () => {

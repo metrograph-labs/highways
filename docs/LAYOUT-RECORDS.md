@@ -120,6 +120,9 @@ The core registers its generators as families of the shared registry of `@mark1r
 | `nested` | `top`, `depth`, `fan`, `leaves`, `edges`, `local`, `gap` | `mulberry32` of the seed | `exact` |
 | `tree` | `nodes`, `depth`, `fan`, `cross`, `rise`, `gap` | `mulberry32` of the seed | `exact` |
 | `geometric` | `nodes`, `k`, `cell` | `mulberry32` of the seed | `exact` |
+| `pinwheel` | `depth`, `box`, `gap`, `jitter`, `mirror`, `edges` | `mulberry32` of the seed | `exact` |
+| `butterfly` | `stages`, `column`, `gap`, `swaps` | `mulberry32` of the seed | `exact` |
+| `swimlanes` | `lanes`, `steps`, `busy`, `stay`, `splits`, `back`, `gap` | `mulberry32` of the seed | `exact` |
 
 - The name `kind` is reserved, so the dimension of the fixture kind is `layout`. The record keeps it as `params.kind`.
 - Each family of a screen set has the defaults of its screen family. Thus `generate(name, seed)` with no dimension gives the board of the screen set for that seed.
@@ -155,6 +158,9 @@ The core registers its generators as families of the shared registry of `@mark1r
   - `nested`: frames in frames, as the containers of a user interface. Only the leaves have edges. An edge between two top frames leaves each frame that holds an end.
   - `tree`: a tidy tree from the top down. Each parent is at the middle of its first and last child. A cross link joins two nodes of different branches.
   - `geometric`: nodes at random places in the cells of a grid. Each node joins its `k` nearest nodes, by the distance of the centers.
+  - `pinwheel`: five boxes turn around each other, and each region is a smaller pinwheel. No straight free line splits the board, so each long way turns at each pinwheel.
+  - `butterfly`: the network of the fast Fourier transform. With no swap, the straight drawing has a known number of crossings, so the board checks a crossing count.
+  - `swimlanes`: a process in lanes that touch each other. The tasks go from left to right, and a few edges go back.
 - A new weekly family goes at the end of `WEEKLY_FAMILIES`. A new screen set is a separate item.
 
 The manifest of a corpus is `corpus.json`. `corpusManifest` writes it.
