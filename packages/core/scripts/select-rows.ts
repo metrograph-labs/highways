@@ -28,6 +28,11 @@ export const SCHEMA = "select/1";
 export const CAP = 1.5;
 /** The members of the pool: each member of the portfolio router, without the base. */
 export const POOL: readonly string[] = Object.keys(MEMBER_FORMS).filter((name) => name !== PORTFOLIO_BASE_MEMBER);
+/**
+ * The count of the weekly families that the study reads. The study has its verdict, so a family of a later week does not change its boards.
+ * A new test of the selector on the later families is a new study, with predictions of its own.
+ */
+export const STUDY_FAMILIES = 16;
 /** The seeds of each unseen family. */
 export const UNSEEN_SEEDS = 3;
 /** The least count of edges with one key that makes a dense group. */
@@ -178,7 +183,7 @@ export interface SelectInput {
   readonly graph: () => Graph;
 }
 
-/** This function gives the boards of the study: the 150 boards of `screen-v3`, then `UNSEEN_SEEDS` boards of each family of `WEEKLY_FAMILIES`. */
+/** This function gives the boards of the study: the 150 boards of `screen-v3`, then `UNSEEN_SEEDS` boards of each of the first `STUDY_FAMILIES` weekly families. */
 export function selectInputs(): SelectInput[] {
   const seen = new Map<string, number>();
   const known = screenInputs(SCREEN_V3).map((input): SelectInput => {
@@ -188,7 +193,7 @@ export function selectInputs(): SelectInput[] {
     return { id: input.id, family, member, part: "known", graph: () => inputGraph(input) };
   });
   const registry = highwaysRegistry();
-  const unseen = WEEKLY_FAMILIES.flatMap((f) =>
+  const unseen = WEEKLY_FAMILIES.slice(0, STUDY_FAMILIES).flatMap((f) =>
     Array.from({ length: UNSEEN_SEEDS }, (_, member): SelectInput => ({ id: `unseen/${f.name}/${member}`, family: f.name, member, part: "unseen", graph: () => registry.generate(f.name, member).graph })),
   );
   return [...known, ...unseen];

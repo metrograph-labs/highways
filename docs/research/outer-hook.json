@@ -1,12 +1,12 @@
 {
   "schema": "outer-hook/1",
   "seeds": 3,
-  "boards": 93,
+  "boards": 102,
   "margin": 5,
   "rows": [
     {
       "router": "corners",
-      "routes": 6556,
+      "routes": 6829,
       "hooks": 25,
       "causes": {
         "fixed": 7,
@@ -25,7 +25,7 @@
     },
     {
       "router": "trunks",
-      "routes": 6589,
+      "routes": 6885,
       "hooks": 23,
       "causes": {
         "fixed": 5,
@@ -44,7 +44,7 @@
     },
     {
       "router": "shared",
-      "routes": 6589,
+      "routes": 6885,
       "hooks": 37,
       "causes": {
         "fixed": 5,
@@ -63,12 +63,12 @@
     },
     {
       "router": "sections",
-      "routes": 6589,
-      "hooks": 113,
+      "routes": 6885,
+      "hooks": 114,
       "causes": {
         "fixed": 5,
         "close": 13,
-        "shared-way": 94,
+        "shared-way": 95,
         "blocked": 1
       },
       "families": {
@@ -88,17 +88,18 @@
         "layered": 3,
         "nested": 2,
         "tree": 3,
-        "geometric": 1
+        "geometric": 1,
+        "swimlanes": 1
       }
     },
     {
       "router": "sections-tree",
-      "routes": 6589,
-      "hooks": 222,
+      "routes": 6885,
+      "hooks": 226,
       "causes": {
         "fixed": 4,
         "close": 11,
-        "shared-way": 206,
+        "shared-way": 210,
         "blocked": 1
       },
       "families": {
@@ -120,12 +121,13 @@
         "layered": 4,
         "nested": 24,
         "tree": 5,
-        "geometric": 1
+        "geometric": 1,
+        "swimlanes": 4
       }
     },
     {
       "router": "corners+turnHooks",
-      "routes": 6556,
+      "routes": 6829,
       "hooks": 2,
       "causes": {
         "fixed": 2,
