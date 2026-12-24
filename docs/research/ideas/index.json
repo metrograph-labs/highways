@@ -26,8 +26,8 @@
       "whole": 29
     },
     "byStage": {
-      "cataloged": 123,
-      "screened": 125,
+      "cataloged": 122,
+      "screened": 126,
       "prototyped": 1,
       "built": 0,
       "kept": 12,
@@ -26427,12 +26427,50 @@
       "placementDependent": true,
       "screen": "One move of u on 5 seeds of small-clustered and mid-clustered: keep it when the ARI of G9 is 0.95 or more and higher than without the bonus, with G2 up by less than 0.02.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-009",
         "WILD-050"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "screen-v1/*/cut@6845cae",
+          "screen-v1/*/incumbent@6845cae"
+        ],
+        "measures": {
+          "G2, sum over screen-v1, against cut": {
+            "base": {
+              "all": 5.896
+            },
+            "new": {
+              "all": 5.147
+            }
+          },
+          "G5, sum over screen-v1, against cut": {
+            "base": {
+              "all": 190
+            },
+            "new": {
+              "all": 641
+            }
+          },
+          "G9, mean over 60 edits of small-clustered, against the same rule with no old groups": {
+            "base": {
+              "all": 0.785
+            },
+            "new": {
+              "all": 0.999
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `incumbent` of the step `group`. After one move of a node on 5 seeds, the ARI is 1 on the two boards of the keep rule. Without the old groups it is lower on one seed only, so the keep rule is met weakly. Along 60 edits the mean ARI rises from 0.785 to 0.999 at the same share of cut edges. With no old groups, it cuts fewer edges than `cut` on 11 of 14 boards, and its groups overlap 3 times as often. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "WILD-011",

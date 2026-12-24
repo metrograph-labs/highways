@@ -54,7 +54,7 @@ export const INCUMBENT_SCHEMA: OptionSchema<IncumbentOptions> = {
 
 type Pairs = readonly (readonly [number, number])[];
 
-/** The players of one split: the pairs of nodes that can be in one group, the edges, and the group of each node before the edit. The value -1 tells that a node had none. */
+/** The input of the best responses of one split. The value -1 in `before` tells that a node had no group before the edit. */
 export interface GroupGame {
   /** The neighbours on the board. A node can go only to a group with one of its neighbours. */
   readonly near: Pairs;
@@ -65,7 +65,7 @@ export interface GroupGame {
 /** The weights of the payoff of `incumbent`. */
 export type IncumbentWeights = Pick<IncumbentSettings, "crowd" | "bonus">;
 
-/** This function gives the potential of the groups: the edges in a group, minus `crowd` for each pair of nodes in a group, plus `bonus` for each node in its old group. */
+/** This function gives the potential of the groups. It is the edges in a group, minus `crowd` for each pair in a group, plus `bonus` for each node in its old group. */
 export function groupPotential(label: readonly number[], game: GroupGame, w: IncumbentWeights): number {
   const count = new Map<number, number>();
   for (const g of label) count.set(g, (count.get(g) ?? 0) + 1);
@@ -75,8 +75,8 @@ export function groupPotential(label: readonly number[], game: GroupGame, w: Inc
 }
 
 /**
- * This function gives the groups after the best responses. In each sweep, each node in turn goes to the group with the best payoff, if that is better than its own.
- * The payoff of a group is its edges to the node, minus `crowd` for each other node in it, plus `bonus` for the old group of the node.
+ * This function gives the groups after the best responses. In each sweep, each node in turn goes to the group with the best payoff.
+ * The payoff is the edges into the group, minus `crowd` for each other node in it. The old group of the node also gives `bonus`.
  * Each move raises `groupPotential` by the gain of its node, so the sweeps stop. The last node of a group stays, so no group becomes empty.
  */
 export function bestResponses(start: readonly number[], game: GroupGame, k: number, w: IncumbentWeights, sweeps: number): number[] {
@@ -120,7 +120,7 @@ export function bestResponses(start: readonly number[], game: GroupGame, k: numb
   return label;
 }
 
-/** This function gives a reader of the old groups: for the nodes of a split, the child of the old section that has the most nodes in common, or -1. */
+/** This function gives a reader of the old groups. It finds the old section with the most nodes in common, and gives the child of each node, or -1. */
 function oldGroups(previous: IncumbentGroups, k: number): (ids: readonly string[]) => number[] {
   const at = new Map(previous.graph.nodes.map((n, i) => [n.id, i]));
   const splits = allSections(previous.tree).filter((s) => s.children.length > 1);
@@ -141,7 +141,7 @@ function oldGroups(previous: IncumbentGroups, k: number): (ids: readonly string[
   };
 }
 
-/** This function gives the start of the best responses: the old groups, and for each other node the group of the nearest node that has one. */
+/** This function gives the start of the best responses: the old groups. A node with no old group takes the group of the nearest node with one. */
 function startLabels(points: readonly Point[], before: readonly number[], k: number): number[] {
   const known = before.flatMap((g, i) => (g < 0 ? [] : [i]));
   // The old groups serve only when they fill 2 groups or more. Otherwise the start is the start of a new drawing.

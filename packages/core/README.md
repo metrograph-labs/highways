@@ -716,6 +716,7 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `group/cracks` splits each section along a crack through the gaps between the boxes. The crack can bend around a group.
 - `levels/anchor` pulls each link of a level toward the link of the level before it.
 - `group/spots` puts the hubs on the spots of a reaction-diffusion pattern. The spots keep an even spacing.
+- `group/incumbent` keeps the groups of the drawing before an edit. Give it the old board and its tree in the option `previous`.
 
 ```ts
 import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";

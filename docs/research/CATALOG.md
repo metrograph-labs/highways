@@ -2246,7 +2246,7 @@ The first reads of the room operators had a fault in the screen, and this file h
 
 ### The ideas with no operator yet
 
-22 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
+21 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
 
 | What the idea needs | Ideas | Why |
 |---|---|---|
@@ -2255,7 +2255,6 @@ The first reads of the room operators had a fault in the screen, and this file h
 | The places of the badges of the host | `EDA-042` | The step `room` does not know the size of a badge. The idea also needs a new measure. |
 | The ribbons of `highwayCurves` | `EDA-016`, `NAT-013`, `WILD-041`, `WILD-043` | A curve strategy gets one route. These ideas read or change all lanes of a highway. |
 | The curves of the other routes | `WILD-042` | A curve strategy gets one route. `RULE-049` is the same move in the step `router`. |
-| The groups of the drawing before the edit | `WILD-010` | The step `group` gets the board only. |
 | The scale of the reader over time | `EDA-040`, `WILD-014`, `WILD-015` | The step `levels` gives a list of levels. The host picks the level and draws the change. |
 | A level that can hide links | `EDA-014`, `EDA-036` | Each level shows each link between two of its items today, and a hard rule checks that. |
 | The router in the step `levels` | `EDA-049`, `NAT-049`, `RULE-024`, `RULE-031`, `RULE-053` | The step `levels` starts after the routes. These ideas give the state of one level to the search of the next one. |
@@ -2348,6 +2347,36 @@ The next table has the 14 boards of `screen-v1`, on one shared computer, with th
 - `seams` reaches no lane in a box below the area 1.50, but it has order faults. `gusset` moves the boxes 18% less, and its rule asks 30%.
 - The prediction of more order faults for `seams` is not met on the sum. The other predictions are met.
 - With an area limit, `displace` and `seams` leave 5 routes on the set with no way in the graph. `routes` leaves none.
+
+## A grouping rule that keeps the old groups
+
+The rule `group/incumbent` is WILD-010. Each node picks the neighbour group with the best payoff: its edges into the group, minus a cost for each other node in it.
+The option `previous` takes the board and the tree of groups before an edit. Then the old group of a node pays a bonus. The rule finds a node by its id, so nodes can come and go.
+
+Two reads show the effect of the old groups. The stability (G9) is the adjusted Rand index of the groups before and after an edit. The test of the rule holds these values.
+
+| Read | `incumbent` with no old groups | With old groups, bonus 0 | With old groups, bonus 2 |
+|---|---:|---:|---:|
+| one move of a node, 5 seeds of `mid-clustered`, least stability | 0.922 | 1.000 | 1.000 |
+| 60 edits in sequence on `small-clustered`, mean stability | 0.785 | 0.982 | 0.999 |
+| 60 edits in sequence on `small-clustered`, least stability | 0.292 | 0.865 | 0.917 |
+| 60 edits in sequence on `small-clustered`, share of cut edges at the end | 0.715 | 0.680 | 0.715 |
+
+- The keep rule of WILD-010 is met, and its test is weak. On 9 of the 10 seeds, the rule keeps each group also with no old groups.
+- The largest part of the gain comes from the start at the old groups. The bonus adds the rest, and it stops a few moves that cut fewer edges.
+
+The next table has the 14 boards of `screen-v1`, with no old groups. Each value is the sum over the boards.
+
+| Operator | Baseline | Measure | Baseline → operator | Higher | Lower |
+|---|---|---|---|---:|---:|
+| `incumbent` | `cut` | share of the cut edges (G2) | 5.896 → 5.147 | 2 | 11 |
+| | | silhouette (G4) | 3.139 → 2.660 | 2 | 12 |
+| | | overlaps of the groups | 190 → 641 | 12 | 0 |
+| | | stability after an edit (G9) | 12.383 → 10.782 | 2 | 10 |
+
+- The two parts of the prediction are met: fewer cut edges, and more overlaps. The payoff has no term for the shape of a group, so its groups overlap 3 times as often.
+- Thus the rule fits a host that has the old groups. For a new drawing, `cut` gives tighter groups.
+- The screen gives a rule no old groups, so its G9 does not show the gain of the idea.
 
 ## Two physical operators
 
