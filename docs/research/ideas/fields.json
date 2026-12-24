@@ -772,6 +772,12 @@
     "mechanism": "For a fan-out from one plug to k targets, replace the split point of `trunks` with a rectilinear Steiner tree of the plug and the targets. FLUTE looks up the optimal tree in a table for up to 9 points and splits larger nets. The trunk then uses the least ink for an orthogonal style.",
     "math": "RSMT on the Hanan grid. Hwang: RMST <= 1.5 RSMT. FLUTE is optimal up to degree 9. A euclidean form uses GeoSteiner on small sets.",
     "cost": "O(k log k) per net. Negligible against the router.",
+    "guarantee": {
+      "kind": "ratio",
+      "value": 1.5,
+      "text": "The rectilinear spanning tree is at most 1.5 times the Steiner tree. FLUTE is optimal up to 9 points. The boxes are not in the proof.",
+      "source": "https://doi.org/10.1137/0130013"
+    },
     "params": [
       "degreeLimit: 2 to 9",
       "accuracy: 1 to 8",
@@ -866,6 +872,9 @@
     "mechanism": "Board routers make the wires of a bus equal in length. Here the goal is the inverse: choose where each lane leaves a bundle so that the stretch of the members stays even, and no member pays a large detour for the bundle. Prices on the members with too much stretch move their exits earlier.",
     "math": "min sum len with st(e) <= tau for each member. Lagrange: exit cost += lambda_e (st(e) - tau), and lambda_e grows with the excess.",
     "cost": "O(k x iterations) per bundle.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "tau: 1.1 to 2",
       "iterations: 5 to 30"
@@ -1002,14 +1011,49 @@
     "placementDependent": true,
     "screen": "The Spearman correlation of the RUDY demand and the demand of roomDemand with the method routes, on 5 boards. Keep if rho >= 0.8 at 10x less time.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-051",
       "EDA-008",
       "EDA-039",
       "NAT-006"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/room-routes@28250a81",
+        "screen-v1/*/room-rudy@28250a81"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 17.774
+          },
+          "new": {
+            "all": 45.429
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 1222
+          },
+          "new": {
+            "all": 658
+          }
+        },
+        "R5, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 24.237
+          },
+          "new": {
+            "all": 21.624
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `rudy` of the step `room`. It takes 2.6 times the area of `routes` and leaves 46% fewer lanes in a box. The areas are not equal, so the two sums do not rank the operators. The prediction of an area at most 10% above `routes` is not met. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "EDA-019",
@@ -1181,6 +1225,10 @@
     "mechanism": "When many links leave one side of a box, order their plugs so that the stubs leave the box with no crossing and enter their bundles in lane order. A sort by the direction of the next leg gives the order. A min-cost flow gives each stub a free slot when slots are few.",
     "math": "Sort the plugs of one side by the angle of the first leg of each way. The stubs are then planar. Unordered escape: min-cost max-flow (optimal). Ordered escape: SAT (exact).",
     "cost": "O(k log k) per side. Flow O(k^2) on small sides.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "The sort by the angle gives stubs that do not cross. The min-cost flow is optimal for the unordered escape."
+    },
     "params": [
       "method: sort | flow",
       "slotSpacing: 2 to 8 units",
@@ -1292,7 +1340,7 @@
             "dense-groups": 0,
             "hub-chain": 0,
             "many-groups": 0,
-            "packed-grid": 33.0,
+            "packed-grid": 33,
             "small-clustered": 0,
             "tiny-uniform": 0
           }
@@ -1381,13 +1429,48 @@
     "placementDependent": true,
     "screen": "Against the curve arc on corners. Keep if the min R8 >= clearance on each route and C7 = 0 at a length rise <= 1%.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-020",
       "EDA-043",
       "RULE-001"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/arc@28250a81",
+        "screen-v1/*/pegs@28250a81"
+      ],
+      "measures": {
+        "C3, sum over screen-v1, against arc": {
+          "base": {
+            "all": 206.461
+          },
+          "new": {
+            "all": 206.975
+          }
+        },
+        "C6, sum over screen-v1, against arc": {
+          "base": {
+            "all": 13.946
+          },
+          "new": {
+            "all": 13.934
+          }
+        },
+        "C8, sum over screen-v1, against arc": {
+          "base": {
+            "all": 2.172
+          },
+          "new": {
+            "all": 2.582
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `pegs` of the step `curve`. The sum of the lengths does not rise, and no curve goes through a box. The predictions are met. The read has no value for the least clearance (R8) of each route. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "EDA-025",
@@ -1535,12 +1618,47 @@
     "placementDependent": true,
     "screen": "On the routes of corners. Keep if R3 falls >= 30% with R9 = 0 and C8 max <= 2 u.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-025",
       "EDA-037"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/arc@28250a81",
+        "screen-v1/*/schematic@28250a81"
+      ],
+      "measures": {
+        "C3, sum over screen-v1, against arc": {
+          "base": {
+            "all": 206.461
+          },
+          "new": {
+            "all": 1071.618
+          }
+        },
+        "C6, sum over screen-v1, against arc": {
+          "base": {
+            "all": 13.946
+          },
+          "new": {
+            "all": 14.352
+          }
+        },
+        "C8, sum over screen-v1, against arc": {
+          "base": {
+            "all": 2.172
+          },
+          "new": {
+            "all": 7.678
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `schematic` of the step `curve`. No curve goes through a box. The step `curve` has no value for the bends (R3), so the keep rule has no answer. The legs with sharp corners raise the bending. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "EDA-028",
@@ -1618,6 +1736,10 @@
     "mechanism": "Give each shared link the cost len * f^alpha, with f the number of edges on it and 0 < alpha < 1. Edges together cost less than apart, so ways merge where the saving pays for the detour. alpha = 1 gives no bundles. The discount of shared is a fixed form of it.",
     "math": "E = sum_links len(a) f(a)^alpha. The marginal cost of one more edge on a link with f edges is len ((f + 1)^alpha - f^alpha). Route in order with that cost, then reroute each edge with the others fixed.",
     "cost": "As shared x 1 to 5 passes.",
+    "guarantee": {
+      "kind": "none",
+      "text": "Gilbert gives the angles of an optimal network. The passes stop at a local optimum."
+    },
     "params": [
       "alpha: 0.3 to 1",
       "passes: 1 to 5"
@@ -1887,6 +2009,11 @@
     "mechanism": "The router `trunks` puts its split at a fixed share (0.5) of the way to the center of the targets. Put the split where the flow cost len * f^alpha of the trunk and its branches is least. There, the branches meet the trunk at Gilbert's angles, which depend on their counts.",
     "math": "min over s: len(p, s) k^alpha + sum_j len(s, t_j) f_j^alpha, by weighted Weiszfeld steps. Angle of two branches m1, m2: cos(theta) = ((m1 + m2)^(2 alpha) - m1^(2 alpha) - m2^(2 alpha)) / (2 m1^alpha m2^alpha). Equal flows: alpha 0.5 gives 90 degrees, alpha 0 gives 120 degrees.",
     "cost": "O(k x iterations) per trunk. Negligible.",
+    "guarantee": {
+      "kind": "ratio",
+      "value": 1,
+      "text": "The weighted Weiszfeld steps go to the optimal split point of one fan. The boxes are not in the proof."
+    },
     "params": [
       "alpha: 0.3 to 0.9",
       "clamp: 0.2 to 0.8 of the way"
@@ -2113,6 +2240,9 @@
     "mechanism": "One cost for two wishes. Below the capacity of a corridor, each more edge costs less, so bundles form (EDA-029). Above it, each more edge costs much more (EDA-031). Edges bundle until a corridor is full, then the next bundle takes the next corridor.",
     "math": "c(f) = len f^alpha for f <= cap. Above: len (cap^alpha + (f - cap) mu (1 + beta ((f - cap) / cap)^p)). The marginal costs drive a negotiated loop with the history term of EDA-009.",
     "cost": "As EDA-009.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "alpha: 0.3 to 1",
       "beta: 0.15 to 1",
@@ -2162,6 +2292,9 @@
     "mechanism": "Carriers merge the loads that go from one region to another into one truck between two terminals, with short trips at the ends. Group the edges by the pair (section of the source, section of the target) at one level. Each group with enough edges gets one trunk between two terminals, with short legs to its plugs.",
     "math": "Key = (cell_d(source), cell_d(target)). Terminal = the Weber point of the plugs of the group in each cell. Trunk through the corner graph, legs from the plugs to the terminals.",
     "cost": "O(m) to group, one route per group, and the legs. Faster than shared.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "level: 1 to 4",
       "minGroup: 2 to 8",
@@ -2451,6 +2584,12 @@
     "mechanism": "For one source with many targets, build a tree whose branches are logarithmic spirals with an angle limit. A branch never turns back toward the source, branches merge smoothly, and the tree goes around obstacles. Flow maps of migration use it.",
     "math": "Angle-restricted Steiner arborescence: the angle between the tangent and the direction to the root is <= alpha. A greedy method gives a 2-approximation of the shortest spiral tree. The exact problem is NP-hard.",
     "cost": "O(k log k) per fan.",
+    "guarantee": {
+      "kind": "ratio",
+      "value": 2,
+      "text": "The greedy sweep gives a tree of at most 2 times the shortest spiral tree. The boxes are not in the proof.",
+      "source": "https://doi.org/10.1007/s00453-013-9867-z"
+    },
     "params": [
       "alpha: 10 to 35 degrees",
       "smoothing: 0 to 1",
@@ -2743,12 +2882,39 @@
     "placementDependent": true,
     "screen": "The levels of small-clustered. Keep if the points fall >= 40% with no rise of the Z3 faults.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-027",
       "EDA-038"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/depths@28250a81",
+        "screen-v1/*/simplify@28250a81"
+      ],
+      "measures": {
+        "Z3, sum over screen-v1, against depths": {
+          "base": {
+            "all": 14
+          },
+          "new": {
+            "all": 14
+          }
+        },
+        "Z9, sum over screen-v1, against depths": {
+          "base": {
+            "all": 87.402
+          },
+          "new": {
+            "all": 88.088
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `simplify` of the step `levels`. The level links through a box do not rise, as predicted. The record has no count of the points, so the keep rule has no answer. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "EDA-038",
@@ -2767,6 +2933,9 @@
     "mechanism": "At far zooms, draw each bundle as one line with a width by its count, not as k lanes. At near zooms, open the lanes. The switch comes at the first level where the lane spacing falls under the smallest visible distance of the host. Each segment already has its count.",
     "math": "Show lanes iff s x zoom >= pxMin. width = f(count) with f linear, sqrt or log. Merge parallel lanes within eps.",
     "cost": "O(segments).",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "pxMin: 1 to 4",
       "widthScale: linear | sqrt | log",
@@ -2981,6 +3150,12 @@
     "mechanism": "Boundary labeling joins points to labels on the border of a map with leaders that do not cross. Here the plugs on one side of a box are the labels, and the lanes in the next gap are the points. Leaders of the type po (across, then along) give stubs with no crossing and the least total length.",
     "math": "One-sided po leaders: least total length with no crossing, by a sweep in O(n log n) or a dynamic program in O(n^2).",
     "cost": "O(k log k) per side.",
+    "guarantee": {
+      "kind": "ratio",
+      "value": 1,
+      "text": "The sweep gives the least total length of the leaders of one side, with no crossing.",
+      "source": "https://doi.org/10.1016/j.comgeo.2006.05.003"
+    },
     "params": [
       "leader: s | po | opo",
       "slotSpacing: 2 to 8 units"
@@ -3277,6 +3452,10 @@
     "mechanism": "For a target with many incoming edges, compute one distance field from that target (one Dijkstra on the corner graph). Each edge into it follows the field down. The ways form a shortest-path tree, so they merge like streams and never cross each other. One field serves all edges of the target.",
     "math": "D(v) = distance to the target. The way of an edge follows the parent pointers of the tree. With one tie rule, the union of the ways is a tree: 0 crossings among them and the most sharing that shortest ways permit.",
     "cost": "One Dijkstra for each target with fan-in >= minFanIn, not one search per edge. d times faster for a fan-in of d.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "Each way is a shortest way of the corner graph. The ways to one target make a tree, so they have 0 crossings among them."
+    },
     "params": [
       "minFanIn: 2 to 10",
       "graph: corners | grid",
@@ -3611,6 +3790,10 @@
     "mechanism": "Road planners rank roads: a link is a highway when many long shortest ways use it. Compute that rank for each link of the corner graph from the ways of the edges. The top links become the highways, and each zoom shows the links above its rank. Few access points join each section to them.",
     "math": "(u, v) is a highway link when it is on a shortest s-t way with v outside the H nearest of s and u outside the H nearest of t. Option: a load rank b(a) = sum_e [a in way_e]. Transit nodes: the access points of each cell.",
     "cost": "One pass over the ways of the edges, as shared. Near the cost of shared.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The source proves exact queries. The rank of a road is a definition, not a bound."
+    },
     "params": [
       "H: 4 to 64",
       "levels: 1 to 4",
@@ -3922,7 +4105,7 @@
     "placementDependent": true,
     "screen": "packedGridBoard: the area at M4 = 0 against roomDemand with passes. Keep if M1 falls >= 10% at M4 = 0.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-012",
       "EDA-009",
@@ -3930,6 +4113,41 @@
       "EDA-039",
       "NAT-042"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/room-fill@28250a81",
+        "screen-v1/*/room-prices@28250a81"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-fill": {
+          "base": {
+            "all": 16.318
+          },
+          "new": {
+            "all": 16.373
+          }
+        },
+        "M4, sum over screen-v1, against room-fill": {
+          "base": {
+            "all": 1318
+          },
+          "new": {
+            "all": 1332
+          }
+        },
+        "R5, sum over screen-v1, against room-fill": {
+          "base": {
+            "all": 25.217
+          },
+          "new": {
+            "all": 24.048
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `prices` of the step `room`. At nearly the same area, it leaves 1% more lanes in a box than `fill`. The prediction is not met. This is a local read on one set of 14 boards. No gain test ran."
+    }
   }
 ]

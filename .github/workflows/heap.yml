@@ -1,0 +1,99 @@
+# The heap gate and the fingerprints, in one job on one install. `ci.yml` calls this workflow for main and for a release.
+# `gates.yml` calls it for a pull request that is ready and that changes an input of the gate (gate-plan.ts).
+name: Heap
+
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      nightly-cells:
+        description: "Also run the step router of the nightly part huge-rest, at 100 000 nodes with the default heap of Node. It takes about 20 minutes."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # The heap gate (HEAP-GATE, packages/core/scripts/heap.ts). Each router of the joint bench routes the dense board in its own process,
+  # with a heap cap from its measure in packages/core/scripts/data/heap/budgets.json. A memory regression of a router fails here.
+  heap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+      - name: Run the heap gate
+        working-directory: packages/core
+        run: node scripts/heap.ts --out "$RUNNER_TEMP/heap.jsonl"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: heap-gate
+          path: ${{ runner.temp }}/heap.jsonl
+          if-no-files-found: warn
+      # The heap gate of the bench (BENCH-HEAP, packages/core/scripts/bench-heap.ts). The nightly run measures a board of 100 000 nodes.
+      # The gate runs the cells of that board at 10 000 nodes, each in its own process with a heap cap. A measure that keeps too much data fails here.
+      - name: Run the heap gate of the bench
+        if: ${{ !cancelled() }}
+        working-directory: packages/core
+        run: node scripts/bench-heap.ts --out "$RUNNER_TEMP/bench-heap.jsonl"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: bench-heap
+          path: ${{ runner.temp }}/bench-heap.jsonl
+          if-no-files-found: warn
+      # The fingerprints of the keyed routers (ENTRY-FINGERPRINT, packages/core/scripts/fingerprints.ts). Each router and highway entry routes the
+      # probe boards, and the check compares each fingerprint with the table src/fingerprint/table.ts. The release starts this file, so each release
+      # holds a table that the code gives. The artifact holds the read: the table, the hash of each probe and the time of each entry.
+      - name: Compare the fingerprints with the table
+        if: ${{ !cancelled() }}
+        working-directory: packages/core
+        run: node scripts/fingerprints.ts --out "$RUNNER_TEMP/fingerprints"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: fingerprints
+          path: ${{ runner.temp }}/fingerprints/
+          if-no-files-found: warn
+
+  # The real size, on a dispatch only. The command is the command of the part huge-rest of bench.yml, without the step group. Its log has the heap before each part.
+  nightly-cells:
+    if: ${{ inputs.nightly-cells }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+      - name: Run the step router at 100 000 nodes
+        working-directory: packages/core
+        run: node scripts/bench.ts --min 100000 --max 100000 --rows-only --repeat 1 --suite-steps router --skip-routers sections,sections-tree --cell-limit 3600000 --json "$RUNNER_TEMP/nightly-cells.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: nightly-cells
+          path: ${{ runner.temp }}/nightly-cells.json
+          if-no-files-found: warn

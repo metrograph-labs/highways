@@ -1,12 +1,15 @@
+import { withBoxMargins } from "../box-margins.ts";
 import { center, dist, type Point } from "../geom.ts";
 import { nodeIndex, outerGraph, type Edge, type Graph, type GroupRule, type Node, type Result, type Route, type Router, type SharedRun } from "../model.ts";
 import { channelWidth } from "../channels.ts";
-import { orderRun } from "../lane-order.ts";
+import { orderKnown, orderRun, runPlace, type RunPlace } from "../lane-order.ts";
+import { RouteTails } from "../lane-tails.ts";
 import { stretchLaneOrders, type LaneStretchOrder } from "../lane-orders/stretch/index.ts";
 import { byText } from "../compare.ts";
 import { placePlug, type Plug } from "../plugs.ts";
+import { wayOfEnds } from "../plugs/open.ts";
 import { buildSections, type Section } from "../sections.ts";
-import { orderLanes, type RunOrder } from "../segments.ts";
+import type { RunOrder } from "../segments.ts";
 import { withLaneRoom } from "../lane-room.ts";
 import { joinNote, markThrough } from "../through.ts";
 import { WayFinder, type WayOptions } from "../ways.ts";
@@ -103,6 +106,8 @@ export interface SharedSearch {
   readonly graph: Graph;
   /** The number of corners of the corner graph. */
   readonly corners: number;
+  /** The point of each corner of the corner graph, by its index. The router `shared` gives it. */
+  readonly points?: readonly Point[];
   /** This function gives the key of the link between the indices `i` and `j`, for each order of the two. */
   link(i: number, j: number): number;
   /**
@@ -110,6 +115,8 @@ export interface SharedSearch {
    * The function `cost` can change the cost of the link from corner `i` to corner `j`, of length `d`. It must give at least `floor` × `d`.
    */
   find(w: Way, cost?: (i: number, j: number, d: number) => number, floor?: number): { seq: Point[]; ids: number[] } | undefined;
+  /** This function does the search of `find`, and it does not stop at a clear straight line. The router `shared` gives it. */
+  readonly through?: (w: Way, cost?: (i: number, j: number, d: number) => number, floor?: number) => { seq: Point[]; ids: number[] } | undefined;
   /** This function gives the free space across the link from corner `i` to corner `j` (`channelWidth`). The router keeps each width that it finds. */
   width(i: number, j: number): number;
 }
@@ -134,6 +141,8 @@ export interface Way {
   /** The index of each point of `seq` in the corner graph. The two ends get an index after the corners, one for each place. */
   ids: number[];
   found: boolean;
+  /** The hook `refine` sets this value when the way keeps its corners. The router `shared` itself does not set it. */
+  held?: boolean;
 }
 
 interface Run {
@@ -143,6 +152,8 @@ interface Run {
   /** The points from the corner `first` to the corner `last`, without the needless corners. */
   readonly points: Point[];
   readonly ways: Way[];
+  /** The place of the run in the route of each way of `ways`. */
+  readonly places: RunPlace[];
 }
 
 /** The angle, from -π to π, of the turn at `base` from the direction `from` → `base` to the point `to`. */
@@ -211,9 +222,14 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
       const search: SharedSearch = {
         graph,
         corners: corners.points.length,
+        points: corners.points,
         link,
         find: (w, cost, floor = 1) => {
           const way = corners.path(ways.out(w.ps), ways.out(w.pt), cost, floor);
+          return way && { seq: way, ids: way.map((p, i) => (i === 0 || i === way.length - 1 ? endId(p) : index.get(p)!)) };
+        },
+        through: (w, cost, floor = 1) => {
+          const way = corners.pathThrough(ways.out(w.ps), ways.out(w.pt), cost, floor);
           return way && { seq: way, ids: way.map((p, i) => (i === 0 || i === way.length - 1 ? endId(p) : index.get(p)!)) };
         },
         width: (i, j) => widthOf(i, j),
@@ -397,53 +413,77 @@ export function sharedRouter(options: SharedOptions, negotiation?: SharedNegotia
       const points = new Map<string, Point[]>();
       for (const w of all) {
         if (!w.found) continue;
-        const own = sigs.get(w.key)!;
-        const sig = (i: number): number => own.get(pairOf(w.ids[i]!, w.ids[i + 1]!))!;
-        const out: Point[] = [w.ps.point];
-        const append = (piece: readonly Point[]): void => {
-          for (const p of piece) if (dist(p, out[out.length - 1]!) > 1e-9) out.push(p);
+        // A way that a hook moved keeps its corners. A pull gives the straight line back.
+        const pull = (raw: readonly Point[]): Point[] => (w.held ? [...raw] : corners.pull(raw));
+        const links = sigs.get(w.key)!;
+        const sig = (i: number): number => links.get(pairOf(w.ids[i]!, w.ids[i + 1]!))!;
+        const boxes = new Set<Node>([byId.get(w.edge.source.node)!, byId.get(w.edge.target.node)!]);
+        const out: Point[] = [];
+        // The own stretch of this route since the last shared run. The option `smooth` rounds its corners. A run keeps its points, so it stays equal in each of its routes.
+        let own: Point[] = [w.ps.point];
+        // The runs of the way, with the index of the first point of each run in `out`.
+        const spots: { readonly run: Run; readonly from: number; readonly reversed: boolean }[] = [];
+        const push = (to: Point[], piece: readonly Point[]): void => {
+          for (const p of piece) if (to.length === 0 || dist(p, to[to.length - 1]!) > 1e-9) to.push(p);
+        };
+        const flush = (): void => {
+          push(out, ways.rounded(own, boxes));
+          own = [];
         };
         let start = 0;
         for (let i = 0; i < w.seq.length - 1; i++) {
           const s = sig(i);
           if (i + 1 < w.seq.length - 1 && sig(i + 1) === s) continue;
           const raw = w.seq.slice(start, i + 2);
-          if (s === 0) append(corners.pull(raw));
+          if (s === 0) push(own, pull(raw));
           else {
             const a = w.ids[start]!;
             const b = w.ids[i + 1]!;
             const id = `${s}\u0002${Math.min(a, b)}\u0002${Math.max(a, b)}`;
             let run = runs.get(id);
             if (!run) {
-              run = { key: w.key, first: Math.min(a, b), last: Math.max(a, b), points: corners.pull(a < b ? raw : [...raw].reverse()), ways: [] };
+              run = { key: w.key, first: Math.min(a, b), last: Math.max(a, b), points: pull(a < b ? raw : [...raw].reverse()), ways: [], places: [] };
               runs.set(id, run);
             }
             run.ways.push(w);
-            append(a < b ? run.points : [...run.points].reverse());
+            // The own stretch ends at the first point of the run, and the next one starts at its last point.
+            const piece = a < b ? run.points : [...run.points].reverse();
+            push(own, piece.slice(0, 1));
+            flush();
+            const before = out.length;
+            push(out, piece);
+            own = piece.slice(-1);
+            // The first point of the run is often the last point of the piece before it, so `append` drops it.
+            spots.push({ run, from: out.length - run.points.length >= before ? before : before - 1, reversed: a >= b });
           }
           start = i + 1;
         }
-        append([w.pt.point]);
-        points.set(w.edge.id, out);
+        push(own, [w.pt.point]);
+        flush();
+        // A way with no shared run follows the rule of `between`: in clear view, it is one curve.
+        const alone = w.seq.slice(1).every((_, i) => sig(i) === 0);
+        points.set(w.edge.id, (alone && ways.clearCurve(w.ps, w.pt, boxes)) || out);
+        for (const { run, from, reversed } of spots) run.places.push(runPlace(reversed ? out.length - from - run.points.length : from, reversed));
       }
 
       const routes: Route[] = [];
-      for (const w of all) routes.push({ edge: w.edge.id, points: points.get(w.edge.id) ?? (ways.outSteps ? ways.between(w.ps, w.pt, new Set<Node>([byId.get(w.edge.source.node)!, byId.get(w.edge.target.node)!])) : [w.ps.point, w.pt.point]) });
+      for (const w of all) routes.push({ edge: w.edge.id, points: points.get(w.edge.id) ?? (ways.outSteps ? wayOfEnds(ways, byId.get(w.edge.source.node)!, w.edge.source, byId.get(w.edge.target.node)!, w.edge.target, w.ps, w.pt) : [w.ps.point, w.pt.point]) });
       const shared: SharedRun[] = [];
       const routeOf = new Map(routes.map((r) => [r.edge, r]));
       const list = [...runs.values()];
       const routesOf = (run: Run): Route[] => run.ways.map((w) => routeOf.get(w.edge.id)!);
       // With a stretch order, the runs that follow each other on the routes share one lane order (LANE-STRETCH).
       const method = options.laneOrder === "run" ? "none" : (options.stretchOrder ?? "none");
+      const tails = new RouteTails(routes);
       const stretch = method === "none" ? undefined : stretchLaneOrders(list.map((run) => ({ points: run.points, routes: routesOf(run) })), { method, passes: options.siftPasses ?? 2 });
       list.forEach((run, i) => {
-        const edges = options.laneOrder === "run" ? laneOrderOfRun(run) : (stretch?.[i] ?? orderLanes(run.points, routesOf(run), "bundle"));
+        const edges = options.laneOrder === "run" ? laneOrderOfRun(run) : (stretch?.[i] ?? orderKnown(run.points, routesOf(run), run.places, "bundle", tails));
         shared.push({ id: `r${shared.length}`, key: run.key, points: run.points, edges });
       });
       return { routes: markThrough(graph, routes, ways.obstacles), runs: withLaneRoom(shared, ways.obstacles), ...joinNote(ways) };
     },
   };
-  return options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes };
+  return withBoxMargins(options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes });
 }
 
 /**

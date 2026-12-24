@@ -1,7 +1,10 @@
 // The strategies page (STRATEGY-CARDS). The build gives all its data from the registry and the committed files, so the page reads no network.
 import data from "virtual:strategies";
+import { changesOf, orderCards, ranksOf, searchOf, settingText, tunedCount, type ObjectiveChoice } from "./objective.ts";
+import { objectiveControl } from "./objective-control.ts";
 import type { VerdictLabel } from "./results-data.ts";
-import { cardId, STATUSES, SWEEPS_LINE, type CardIdea, type CardStatus, type StrategyCard } from "./strategies-data.ts";
+import { cardId, guaranteeText, STATUSES, SWEEPS_LINE, type CardIdea, type CardStatus, type StrategyCard } from "./strategies-data.ts";
+import { escapeAttribute as esc } from "@mark1russell7/text";
 import "./style.css";
 import "./strategies.css";
 
@@ -11,10 +14,9 @@ const $ = <T extends HTMLElement>(id: string): T => {
   return el as T;
 };
 
-const esc = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 /** This function escapes a text and shows each span between backticks as code. */
 const code = (text: string): string => esc(text).replace(/`([^`]+)`/g, "<code>$1</code>");
-const REPO = "https://github.com/mark1russell7/highways";
+const REPO = "https://github.com/metrograph-labs/highways";
 
 /** The mark and the class of each verdict label, as on the results page. */
 const GLYPH: Readonly<Record<VerdictLabel, string>> = { better: "▲", worse: "▼", "depends on the mix": "◆", "no verdict": "○" };
@@ -22,6 +24,10 @@ const CLS: Readonly<Record<VerdictLabel, string>> = { better: "lab-better", wors
 const STATUS_TEXT = Object.fromEntries(STATUSES.map((s) => [s.id, s.text])) as Record<CardStatus, string>;
 
 const state = { step: "all", statuses: new Set<CardStatus>(STATUSES.map((s) => s.id)), find: "" };
+let choice: ObjectiveChoice = {};
+let ranks = ranksOf(data.tune, choice);
+/** The reference strategy of each step with a record. */
+const REFERENCES = new Map(data.tune.steps.map((s) => [s.step, s] as const));
 
 // The tiles at the top: the cards of each step.
 function tiles(): void {
@@ -65,7 +71,9 @@ function idea(id: string, via: string): string {
   const r: CardIdea | undefined = data.ideas[id];
   if (r === undefined) return `<li><code>${esc(id)}</code></li>`;
   const sources = r.sources.length === 0 ? "<p>No source paper. The idea comes from this project.</p>" : `<ul class="sc-sources">${r.sources.map((s) => `<li><a href="${esc(s.url)}">${esc(s.title)}</a>. ${esc(s.authors)}, ${s.year}.</li>`).join("")}</ul>`;
-  const guarantee = r.guarantee.length === 0 ? "none stated" : r.guarantee.map(esc).join(" ");
+  const g = r.guarantee;
+  const short = guaranteeText(g);
+  const guarantee = `${esc(short.charAt(0).toUpperCase() + short.slice(1))}.${g?.text === undefined ? "" : ` ${code(g.text)}`}${g?.source === undefined ? "" : ` <a href="${esc(g.source)}">The proof</a>`}`;
   return `<li><details><summary><code>${esc(r.id)}</code> ${esc(r.name)} <span class="sc-stage">${esc(r.stage)}</span>${via}</summary>
     ${sources}
     <dl class="sc-facts"><dt>Mechanism</dt><dd>${code(r.mechanism)}</dd><dt>Math</dt><dd>${code(r.math)}</dd><dt>Complexity</dt><dd>${code(r.cost)}</dd><dt>Guarantee</dt><dd>${guarantee}</dd>${r.verdict ? `<dt>Screen</dt><dd>${code(r.verdict)}</dd>` : ""}</dl>
@@ -80,9 +88,9 @@ function ideasPart(c: StrategyCard): string {
     return keys.length === 0 ? "" : ` <span class="sc-via">option ${keys.join(", ")}</span>`;
   };
   const all = [...c.ideas, ...c.optionIdeas];
-  const stated = all.filter((id) => (data.ideas[id]?.guarantee.length ?? 0) > 0);
+  const stated = all.filter((id) => (data.ideas[id]?.guarantee?.kind ?? "none") !== "none");
   return `<h4>Ideas</h4><ul class="sc-ideas">${all.map((id) => idea(id, c.ideas.includes(id) ? "" : optionOf(id))).join("")}</ul>
-    <p class="sc-guarantee">Guarantee: ${stated.length === 0 ? "none stated" : `stated in ${stated.map((id) => `<code>${esc(id)}</code>`).join(", ")}`}.</p>`;
+    <p class="sc-guarantee">Guarantee: ${stated.length === 0 ? "none" : stated.map((id) => `${esc(guaranteeText(data.ideas[id]?.guarantee))} (<code>${esc(id)}</code>)`).join(", ")}.</p>`;
 }
 
 /** This function gives the options part of a card: the name, the type, the range and the default of each option. */
@@ -115,11 +123,22 @@ function benchPart(c: StrategyCard): string {
   return `<p class="sc-bench">Bench: median ${c.bench.medianMs} ms over ${c.bench.fixtures} fixtures.${ratio}</p>`;
 }
 
+/** This function gives the rank of a card under the chosen objective. The rank has its place, its best setting and its changes against the reference. */
+function rankPart(c: StrategyCard): string {
+  if (choice.objective === undefined) return "";
+  const step = REFERENCES.get(c.step);
+  const rank = ranks.get(`${c.step}/${c.name}`);
+  if (step === undefined || rank === undefined) return `<p class="sc-rank sc-none">No rank under this objective: ${step === undefined ? "the step has no sweep record" : "the sweep has no full read of this strategy"}.</p>`;
+  const changes = changesOf(rank, choice.objective).map((x) => `${esc(x.label)} ${esc(x.text)}`).join(", ");
+  return `<div class="sc-rank"><p><strong>${rank.place} of ${rank.of}</strong> with <code>${esc(settingText(rank.options))}</code></p><p>Against <code>${esc(step.reference)}</code>: ${changes}.${rank.through ? " More routes go through a box, so it comes last." : ""}</p></div>`;
+}
+
 /** This function gives one card. */
 function card(c: StrategyCard): string {
   const verdictLink = c.sets.length > 0 ? ` <a href="results.html#verdicts">The verdict grid</a>.` : "";
   return `<article class="sc-card panel" id="${esc(cardId(c.step, c.name))}">
     <header><h3><code>${esc(c.name)}</code></h3><p class="sc-tags"><span class="sc-step">${esc(c.step)}</span> <span class="sc-status sc-st-${c.status}">${esc(STATUS_TEXT[c.status])}</span></p></header>
+    ${rankPart(c)}
     <p>${code(c.describe)}</p>
     ${ideasPart(c)}
     <h4>Options</h4>${optionsPart(c)}
@@ -131,9 +150,9 @@ function card(c: StrategyCard): string {
 }
 
 function grid(): void {
-  const cards = data.cards.filter(shown);
+  const cards = orderCards(data.cards.filter(shown), ranks);
   const counts = STATUSES.map((s) => `${cards.filter((c) => c.status === s.id).length} ${esc(s.text)}`).join(", ");
-  $("summary").textContent = `${cards.length} of ${data.cards.length} cards: ${counts}.`;
+  $("summary").textContent = `${cards.length} of ${data.cards.length} cards: ${counts}.${choice.objective === undefined ? "" : ` In each step, the best strategy under "${choice.objective.label}" comes first. ${tunedCount(data.tune, choice)} strategies are at a setting that is not their defaults.`}`;
   $("grid").innerHTML = cards.length === 0 ? "<p>No card fits these filters.</p>" : cards.map(card).join("");
 }
 
@@ -157,8 +176,15 @@ function target(): void {
 }
 
 $("sources").innerHTML = `The verdicts come from the snapshots of <code>docs/research/verdicts</code>. The times come from the run <a href="${REPO}/actions/runs/${data.bench.run ?? ""}">${data.bench.run ?? "-"}</a> of the workflow <code>Bench</code> on ${esc(data.bench.date ?? "-")}.`;
+function pick(next: ObjectiveChoice): void {
+  choice = next;
+  ranks = ranksOf(data.tune, next);
+  $<HTMLAnchorElement>("atlas-link").href = `atlas.html${searchOf(next)}#order`;
+  grid();
+}
+
 tiles();
 controls();
-grid();
+pick(objectiveControl($("objective"), pick));
 target();
 addEventListener("hashchange", target);

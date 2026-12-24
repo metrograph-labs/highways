@@ -1,6 +1,10 @@
+import { byText } from "../../compare.ts";
 import { dist, frechet, pointSegmentDistance, segmentsCross, type Point } from "../../geom.ts";
-import { Grid } from "../../grid.ts";
-import type { Graph, Result, Route } from "../../model.ts";
+import { Grid, pointCell } from "../../grid.ts";
+import { byBundle, commonWay, placeRoutes } from "../../lane-order.ts";
+import type { Graph, GroupRule, Result, Route } from "../../model.ts";
+import { byCollection } from "../../routers/trunks.ts";
+import { openGaps, routeGaps, type Boxed } from "../../room/index.ts";
 import { laneRoutes, runKey, segmentsOf, type SegmentGraph } from "../../segments.ts";
 import { measureRouteFaults } from "../links.ts";
 import { segmentKey } from "./routes.ts";
@@ -90,7 +94,7 @@ export function routeSeparation(routes: readonly Route[], near: number = MEASURE
   let ink = 0;
   for (const l of legs) ink += dist(l.a, l.b);
   if (ink <= 0) return 0;
-  const grid = new Grid<number>(Math.max(16, 4 * near));
+  const grid = new Grid<number>(pointCell(legs.flatMap((l) => [l.a, l.b]), Math.max(16, 4 * near)));
   legs.forEach((l, i) => grid.addSegment(i, l.a, l.b));
   const sin = parallelSine(maxAngle);
   let close = 0;
@@ -118,9 +122,187 @@ export function routeSeparation(routes: readonly Route[], near: number = MEASURE
   return Math.min(1, close / ink);
 }
 
-/** This function gives the sine of the largest angle between two legs that R12 and R16 count as parallel. */
+/** This function gives the sine of the largest angle between two legs that R12, R16 and B12 count as parallel. */
 function parallelSine(maxAngle: number): number {
   return Math.sin((maxAngle * Math.PI) / 180);
+}
+
+/** The options of `falseJoins`. */
+export interface FalseJoinOptions {
+  /** The rule that gives the group key of each edge. The default is `byCollection`, which reads the string `data.collection`. */
+  readonly rule?: GroupRule;
+  /** A leg nearer than this distance reads as one line with the ink. The default is `MEASURE_LANE_WIDTH`, as in R12. */
+  readonly near?: number;
+  /** Two legs are parallel when the angle between them is this value or less, in degrees. The default is 5, as in R12. */
+  readonly maxAngle?: number;
+}
+
+/** The false joins of the route of one edge. */
+export interface FalseJoinEdge {
+  /** The id of the edge of the route. */
+  readonly edge: string;
+  /** The length of the false-join part of the legs of the route. */
+  readonly length: number;
+  /** The value `length` over the length of the legs of the route, from 0 to 1. A route without a leg gives 0. */
+  readonly share: number;
+}
+
+/** The false joins of routes (B12 of MEAS0). */
+export interface FalseJoins {
+  /** The value `length` over `ink`, from 0 to 1. Lower is better. Routes without ink give 0. */
+  readonly share: number;
+  /** The length of the false-join part of the ink. Each part counts one time. */
+  readonly length: number;
+  /** The ink of the routes: the length of their legs. A leg that several routes share counts one time. */
+  readonly ink: number;
+  /** The false joins of each route, in the order of the routes. A caller counts the routes above a limit from them. */
+  readonly edges: readonly FalseJoinEdge[];
+}
+
+/**
+ * This function gives the part of the x axis that is nearer than `near` to the segment from `(p, dp)` to `(q, dq)`.
+ * The points nearer than `near` to a segment make a convex shape: a band along the segment and a disc at each end.
+ * Thus the part is one interval. The function gives `undefined` when no point of the axis is that near.
+ */
+function nearSpan(p: number, dp: number, q: number, dq: number, near: number): [number, number] | undefined {
+  let lo = Number.POSITIVE_INFINITY;
+  let hi = Number.NEGATIVE_INFINITY;
+  // The disc at each end of the segment.
+  for (const [x, y] of [
+    [p, dp],
+    [q, dq],
+  ] as const) {
+    if (Math.abs(y) >= near) continue;
+    const half = Math.sqrt(near * near - y * y);
+    lo = Math.min(lo, x - half);
+    hi = Math.max(hi, x + half);
+  }
+  // The band: the foot of the point on the segment is between its ends, and the distance to its line is less than `near`.
+  const w = q - p;
+  const h = dq - dp;
+  const l2 = w * w + h * h;
+  if (l2 > 0) {
+    // The foot of `(x, 0)` is at the share `(w·x + foot) / l2` of the segment. Its distance to the line is `abs(h·x + off) / sqrt(l2)`.
+    const foot = -p * w - dp * h;
+    const off = dp * w - p * h;
+    const reach = near * Math.sqrt(l2);
+    let from = Number.NEGATIVE_INFINITY;
+    let to = Number.POSITIVE_INFINITY;
+    let open = true;
+    if (w === 0) open = foot >= 0 && foot <= l2;
+    else {
+      from = Math.min(-foot / w, (l2 - foot) / w);
+      to = Math.max(-foot / w, (l2 - foot) / w);
+    }
+    if (h === 0) open = open && Math.abs(off) < reach;
+    else {
+      from = Math.max(from, Math.min((-reach - off) / h, (reach - off) / h));
+      to = Math.min(to, Math.max((-reach - off) / h, (reach - off) / h));
+    }
+    if (open && from < to) {
+      lo = Math.min(lo, from);
+      hi = Math.max(hi, to);
+    }
+  }
+  return lo < hi ? [lo, hi] : undefined;
+}
+
+/**
+ * This function gives the false joins of routes (B12 of MEAS0). They are the share of the ink where edges of two groups or more read as one line.
+ *
+ * The group key of an edge comes from `rule`. An edge without a key is a group alone, and so is an edge that the graph does not have.
+ * A leg is a drawn segment of `S`, and a leg that several routes share counts one time, as in R12.
+ *
+ * For a point `p` of a leg, `K(p)` holds the keys of the edges of that leg. It also holds the keys of each other leg with three properties.
+ * The leg is within `maxAngle` degrees of parallel to the leg of `p`. Its projection on the leg of `p` covers `p`. Its distance from `p` is less than `near`.
+ * The point `p` is a false join when `K(p)` has two keys or more.
+ *
+ * `fj = length(the false-join part of the ink) / ink(S)`. Each part counts one time, so the scale is 0 to 1. Lower is better.
+ * A crossing at a wide angle is not a false join. A grid of buckets finds the near legs, so the cost is `n log n` for an even density.
+ *
+ * R12 counts two legs of one group, and this function does not. This function counts a leg that edges of two keys share, and R12 does not.
+ * R12 reads the distance of two legs. This function reads the distance at each point, so two legs at a small angle count only where they are near.
+ */
+export function falseJoins(graph: Graph, routes: readonly Route[], options: FalseJoinOptions = {}): FalseJoins {
+  const rule = options.rule ?? byCollection;
+  const near = options.near ?? MEASURE_LANE_WIDTH;
+  const sin = parallelSine(options.maxAngle ?? 5);
+  const byId = new Map(graph.edges.map((e) => [e.id, e] as const));
+  const keyOf = (id: string): string => {
+    const e = byId.get(id);
+    return (e === undefined ? undefined : rule(e)) ?? `\u0000${id}`;
+  };
+  // Each leg one time, with the keys of the edges that draw it. `at` gives the index of the leg of a segment.
+  const at = new Map<string, number>();
+  const legs: { readonly a: Point; readonly b: Point; readonly keys: Set<string> }[] = [];
+  for (const r of routes) {
+    const key = keyOf(r.edge);
+    for (let i = 1; i < r.points.length; i++) {
+      const a = r.points[i - 1]!;
+      const b = r.points[i]!;
+      const k = segmentKey(a, b);
+      if (k === undefined) continue;
+      let j = at.get(k);
+      if (j === undefined) {
+        j = legs.length;
+        at.set(k, j);
+        legs.push({ a, b, keys: new Set() });
+      }
+      legs[j]!.keys.add(key);
+    }
+  }
+  // The one key of each leg with one key. A leg with two keys or more has `undefined`.
+  const only = legs.map((l) => (l.keys.size === 1 ? [...l.keys][0] : undefined));
+  const lengths = legs.map((l) => dist(l.a, l.b));
+  const grid = new Grid<number>(pointCell(legs.flatMap((l) => [l.a, l.b]), Math.max(16, 4 * near)));
+  legs.forEach((l, i) => grid.addSegment(i, l.a, l.b));
+  // The length of the false-join part of each leg.
+  const joined = legs.map((s, i) => {
+    const length = lengths[i]!;
+    // The edges of the leg itself have two keys or more, so each point of the leg is a false join.
+    if (only[i] === undefined) return length;
+    const ux = (s.b.x - s.a.x) / length;
+    const uy = (s.b.y - s.a.y) / length;
+    const cover: [number, number][] = [];
+    grid.querySegment(s.a, s.b, near, (j) => {
+      const t = legs[j]!;
+      if (j === i || only[j] === only[i]) return;
+      const tx = t.b.x - t.a.x;
+      const ty = t.b.y - t.a.y;
+      if (Math.abs(ux * ty - uy * tx) > sin * lengths[j]!) return;
+      // The ends of `t` in the frame of `s`: the place along `s`, and the offset along its normal.
+      const p = (t.a.x - s.a.x) * ux + (t.a.y - s.a.y) * uy;
+      const q = (t.b.x - s.a.x) * ux + (t.b.y - s.a.y) * uy;
+      const lo = Math.max(0, Math.min(p, q));
+      const hi = Math.min(length, Math.max(p, q));
+      if (hi - lo <= 1e-9) return;
+      const span = nearSpan(p, (t.a.y - s.a.y) * ux - (t.a.x - s.a.x) * uy, q, (t.b.y - s.a.y) * ux - (t.b.x - s.a.x) * uy, near);
+      if (span === undefined) return;
+      const from = Math.max(lo, span[0]);
+      const to = Math.min(hi, span[1]);
+      if (to - from > 1e-9) cover.push([from, to]);
+    });
+    return Math.min(length, unionLength(cover));
+  });
+  const edges = routes.map((r): FalseJoinEdge => {
+    // A route that draws a leg two times counts the leg one time, as the ink does.
+    const own = new Set<number>();
+    for (let i = 1; i < r.points.length; i++) {
+      const k = segmentKey(r.points[i - 1]!, r.points[i]!);
+      const j = k === undefined ? undefined : at.get(k);
+      if (j !== undefined) own.add(j);
+    }
+    let all = 0;
+    let bad = 0;
+    for (const j of own) {
+      all += lengths[j]!;
+      bad += joined[j]!;
+    }
+    return { edge: r.edge, length: bad, share: all > 0 ? Math.min(1, bad / all) : 0 };
+  });
+  const ink = lengths.reduce((sum, l) => sum + l, 0);
+  const length = joined.reduce((sum, l) => sum + l, 0);
+  return { share: ink > 0 ? Math.min(1, length / ink) : 0, length, ink, edges };
 }
 
 /** The lane balance of the routes (R16 of MEAS0). */
@@ -129,6 +311,8 @@ export interface RouteBalance {
   readonly cv: number;
   /** The share of the overlap with a gap less than half of the weighted median gap. */
   readonly low: number;
+  /** The weighted median gap, in units of the board: the usual distance between two parallel routes. It is `NaN` when no pair is there. */
+  readonly gap: number;
   /** The count of the pairs of neighbor legs. */
   readonly pairs: number;
 }
@@ -149,7 +333,7 @@ export const MEASURE_BALANCE_REACH: number = 8 * MEASURE_LANE_WIDTH;
  */
 export function routeBalance(routes: readonly Route[], reach: number = MEASURE_BALANCE_REACH, maxAngle = 5): RouteBalance {
   const legs = legsOf(routes);
-  const grid = new Grid<number>(Math.max(16, reach));
+  const grid = new Grid<number>(pointCell(legs.flatMap((l) => [l.a, l.b]), Math.max(16, reach)));
   legs.forEach((l, i) => grid.addSegment(i, l.a, l.b));
   const sin = parallelSine(maxAngle);
   // The key of a pair is the two indices in order, so a pair that each leg finds counts one time.
@@ -194,7 +378,7 @@ export function routeBalance(routes: readonly Route[], reach: number = MEASURE_B
   });
   const list = [...gaps.values()];
   const W = list.reduce((sum, x) => sum + x.w, 0);
-  if (list.length === 0 || W <= 0) return { cv: 0, low: 0, pairs: 0 };
+  if (list.length === 0 || W <= 0) return { cv: 0, low: 0, gap: Number.NaN, pairs: 0 };
   const mean = list.reduce((sum, x) => sum + x.w * x.g, 0) / W;
   const variance = list.reduce((sum, x) => sum + x.w * (x.g - mean) ** 2, 0) / W;
   // The weighted median: the gap where the sorted weights reach half of the sum.
@@ -209,7 +393,7 @@ export function routeBalance(routes: readonly Route[], reach: number = MEASURE_B
     }
   }
   const low = list.filter((x) => x.g < median / 2).reduce((sum, x) => sum + x.w, 0) / W;
-  return { cv: mean > 0 ? Math.sqrt(variance) / mean : 0, low, pairs: list.length };
+  return { cv: mean > 0 ? Math.sqrt(variance) / mean : 0, low, gap: median, pairs: list.length };
 }
 
 /**
@@ -258,6 +442,72 @@ export function laneCrossings(graph: SegmentGraph): number {
     }
   }
   return flipped.size;
+}
+
+/** The pairs of lanes of a result that break at an end of a shared segment. */
+export interface LaneBreaks {
+  /** The broken pairs of lanes, one time for each shared segment. */
+  readonly count: number;
+  /** The distinct pairs of edges of these pairs. */
+  readonly breaks: number;
+  /** The crossings of the lanes along the common ways of the routes, with the crossings at the two ends of each way. */
+  readonly crossings: number;
+}
+
+/** The lanes of one pair of edges along one common way: its sides and its lane orders. The direction is the one of the first route. */
+interface LaneWay {
+  readonly before: number;
+  readonly after: number;
+  readonly runs: { readonly at: number; readonly side: number }[];
+}
+
+/**
+ * This function reads the lanes of each pair of edges against the sides where their routes part (B5b). `laneCrossings` counts no crossing at an end of a shared segment.
+ *
+ * - `breaks`: two edges on a shared segment part past its ends, and the relation `bundle` of the lane order tells the side of each one. A pair breaks when its lanes lie the other way.
+ * - `crossings`: each common way of two routes gives a list of sides. The list has the side before the way, the lane order on each shared segment, and the side after the way. Each change in this list is one crossing.
+ *
+ * A pair that goes from one side to the other must cross one time, and `bundle` selects one of the two ends. A lane order with the crossing at the other end has a break, but the same number of crossings.
+ * Thus a comparison of two lane orders uses `crossings`. A pair that does not part has no break and no end crossing. An edge that its shared segment does not hold as points has no place, so it does not count.
+ * Lower is better. A result without shared segments gives 0. The cost is the sum of the squares of the edge counts of the shared segments, times the lengths of the common ways.
+ */
+export function laneBreaks(graph: SegmentGraph, routes: readonly Route[]): LaneBreaks {
+  const byEdgeId = new Map(routes.map((r) => [r.edge, r] as const));
+  const broken = new Set<string>();
+  const ways = new Map<string, LaneWay>();
+  let count = 0;
+  for (const s of graph.segments) {
+    if (s.count < 2) continue;
+    // The edges go in the order of their ids. Thus the first route of a pair is the same on each shared segment.
+    const edges = [...s.edges].sort(byText).flatMap((e) => byEdgeId.get(e) ?? []);
+    const { placed } = placeRoutes(s.points, edges);
+    const lane = new Map(s.edges.map((e, k) => [e, k] as const));
+    for (let x = 0; x < placed.length; x++) {
+      for (let y = x + 1; y < placed.length; y++) {
+        const [a, b] = [placed[x]!, placed[y]!];
+        const pair = `${a.edge}\u0000${b.edge}`;
+        const side = Math.sign(lane.get(a.edge)! - lane.get(b.edge)!);
+        const way = commonWay(a, b);
+        if ((way.before !== 0 || way.after !== 0) && Math.sign(byBundle(a, b)) !== side) {
+          count++;
+          broken.add(pair);
+        }
+        // A route against the direction of the run sees the left side as the right side, and the end of the way as its start.
+        const last = a.p.length - 1;
+        const seen = a.reversed ? { start: last - way.end, before: 0 - way.after, after: 0 - way.before, at: last - a.e, side: -side } : { start: way.start, before: way.before, after: way.after, at: a.s, side };
+        const key = `${pair}\u0000${seen.start}`;
+        const entry = ways.get(key);
+        if (entry) entry.runs.push({ at: seen.at, side: seen.side });
+        else ways.set(key, { before: seen.before, after: seen.after, runs: [{ at: seen.at, side: seen.side }] });
+      }
+    }
+  }
+  let crossings = 0;
+  for (const way of ways.values()) {
+    const sides = [way.before, ...way.runs.sort((p, q) => p.at - q.at).map((r) => r.side), way.after].filter((v) => v !== 0);
+    for (let k = 1; k < sides.length; k++) if (sides[k] !== sides[k - 1]) crossings++;
+  }
+  return { count, breaks: broken.size, crossings };
 }
 
 /** This function adds the key of each cell of side `u` that the segment `ab` touches, with an exact walk over the cells (Amanatides and Woo, 1987). */
@@ -365,6 +615,42 @@ export function laneFidelity(routes: readonly Route[], open: OpenLanes): LaneFid
  */
 export function lanesThrough(graph: Graph, open: OpenLanes): number {
   return measureRouteFaults(graph, { routes: open.lanes }).through;
+}
+
+/**
+ * This function counts the edges whose lane goes through a box although the route of the edge does not (M4 minus R9).
+ * M4 also counts the lanes of a route that is itself through a box, so it repeats R9. This count shows only the faults that the lanes add. Lower is better.
+ */
+export function lanesOnlyThrough(graph: Graph, open: OpenLanes, routes: readonly Route[]): number {
+  const through = (list: readonly Route[]): Set<string> => {
+    const ids = new Set<string>();
+    measureRouteFaults(graph, { routes: list }, { onThrough: (l) => ids.add(l.id!) });
+    return ids;
+  };
+  const own = through(routes);
+  return [...through(open.lanes)].filter((id) => !own.has(id)).length;
+}
+
+/**
+ * This function gives the growth of the area when each gap opens to the lanes of the routes (M1 with `openGaps`). It is the area of the opened board over the area of the board.
+ * `laneArea` keeps the boxes, so it only sees a lane that leaves the board. Here, a gap with a route along it opens to a gutter of 8 and one lane width for each route.
+ * The scale is a ratio of 1 or more, and lower is better. A board without area gives 1.
+ */
+export function openGapsArea(graph: Graph, routes: readonly Route[], width: number = MEASURE_LANE_WIDTH): number {
+  const area = (items: readonly Boxed[]): number => {
+    const x = items.flatMap((i) => [i.box.x, i.box.x + i.box.w]);
+    const y = items.flatMap((i) => [i.box.y, i.box.y + i.box.h]);
+    return (x.reduce((m, v) => Math.max(m, v), -Infinity) - x.reduce((m, v) => Math.min(m, v), Infinity)) * (y.reduce((m, v) => Math.max(m, v), -Infinity) - y.reduce((m, v) => Math.min(m, v), Infinity));
+  };
+  if (graph.nodes.length === 0) return 1;
+  const packed = area(graph.nodes);
+  if (!(packed > 0)) return 1;
+  const gaps = routeGaps(
+    graph.nodes,
+    routes.map((r) => r.points),
+    { spacing: width },
+  );
+  return area(openGaps<Boxed>(graph.nodes, gaps)) / packed;
 }
 
 /**

@@ -142,17 +142,25 @@ export class MapView {
   private space: CurveSpace | undefined;
   private curves = new WeakMap<readonly Point[], CurveSegment[]>();
 
+  private readonly canvas: HTMLCanvasElement;
+  private readonly onSelect: (node: string | undefined) => void;
+  private readonly onLevel: (level: number) => void;
+  private readonly onRun: ((key: string) => void) | undefined;
   /**
    * @param onSelect - The view starts this function with the id of the clicked node, or `undefined` for empty space.
    * @param onLevel - The view starts this function when the shown level changes.
    * @param onRun - The view starts this function with the key of the run of a clicked count badge.
    */
   constructor(
-    private readonly canvas: HTMLCanvasElement,
-    private readonly onSelect: (node: string | undefined) => void,
-    private readonly onLevel: (level: number) => void,
-    private readonly onRun?: (key: string) => void,
+    canvas: HTMLCanvasElement,
+    onSelect: (node: string | undefined) => void,
+    onLevel: (level: number) => void,
+    onRun?: (key: string) => void,
   ) {
+    this.canvas = canvas;
+    this.onSelect = onSelect;
+    this.onLevel = onLevel;
+    this.onRun = onRun;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("This browser cannot draw on a canvas.");
     this.ctx = ctx;

@@ -48,7 +48,7 @@ if (process.argv[2] === "--arm") {
     const show = (): ReturnType<typeof spawnSync> => spawnSync("git", ["show", `${BEFORE}:packages/core/src/visibility.ts`], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
     let shown = show();
     if (shown.status !== 0) {
-      spawnSync("git", ["fetch", "--depth", "1", "https://github.com/mark1russell7/highways", BEFORE], { encoding: "utf8" });
+      spawnSync("git", ["fetch", "--depth", "1", "https://github.com/metrograph-labs/highways", BEFORE], { encoding: "utf8" });
       shown = show();
     }
     if (shown.status !== 0) throw new Error(`The script cannot read the commit ${BEFORE}: ${String(shown.stderr)}`);

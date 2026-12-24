@@ -6,7 +6,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { KEYED_FAMILIES, MEASURES } from "@mark1russell7/highways";
 import { marked } from "marked";
-import { isSnapshotFile, resultsData, type IdeaRecord, type MeasureRow, type ResultsData } from "./results-data.ts";
+import { rangeText, resultsData, type IdeaRecord, type MeasureRow, type ResultsData } from "./results-data.ts";
+import { snapshotsOf } from "./snapshot-files.ts";
 
 /** The folders of the committed files, relative to the root of the repository. */
 export const RESULT_FILES = {
@@ -25,14 +26,8 @@ export const RESULT_FILES = {
   coverageTrend: "docs/research/space-coverage/trend.json",
 } as const;
 
-/** This function gives the snapshot files of the folder of verdicts: each JSON file. */
-export function snapshotFiles(root: string): { readonly name: string; readonly text: string }[] {
-  const dir = join(root, RESULT_FILES.verdicts);
-  return readdirSync(dir)
-    .filter(isSnapshotFile)
-    .sort()
-    .map((name) => ({ name, text: readFileSync(join(dir, name), "utf8") }));
-}
+/** This function gives the snapshot files of the folder of verdicts of the repository at `root`. */
+export const snapshotFiles = (root: string): { readonly name: string; readonly text: string }[] => snapshotsOf(join(root, RESULT_FILES.verdicts));
 
 /** This function gives the idea records of each family file. A file that is not a list of records, for example `index.json`, does not count. */
 export function ideaRecords(root: string): IdeaRecord[] {
@@ -59,7 +54,7 @@ export function textSections(markdown: string): Record<string, string> {
 
 /** This function gives the measures of the records from `MEASURES` of the core, with the definition of each measure that has one. */
 export function measureRows(): MeasureRow[] {
-  return MEASURES.map((m) => ({ id: m.id, name: m.name, unit: m.unit, better: m.better, definition: m.definition ?? "" }));
+  return MEASURES.map((m) => ({ id: m.id, name: m.name, unit: m.unit, better: m.better, range: rangeText(m.min, m.max), definition: m.definition ?? "" }));
 }
 
 /** This function makes the data of the results page from the files of the repository at `root`. */
@@ -106,7 +101,7 @@ export function buildInfo(root: string, env: Readonly<Record<string, string | un
 
 /** This function gives the data line of a page as HTML: the core release, the commit and the date of the build. */
 export function dataLineHtml(info: BuildInfo): string {
-  const repo = "https://github.com/mark1russell7/highways";
+  const repo = "https://github.com/metrograph-labs/highways";
   const commit = info.commit === "" ? "a local checkout" : `commit <a href="${repo}/commit/${info.commit}"><code>${info.commit.slice(0, 7)}</code></a>`;
   return `Core <a href="https://www.npmjs.com/package/@mark1russell7/highways/v/${info.core}"><code>${info.core}</code></a>. Built from ${commit} on ${info.date}.`;
 }

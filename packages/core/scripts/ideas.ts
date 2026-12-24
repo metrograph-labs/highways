@@ -16,6 +16,16 @@ export type Family = (typeof FAMILIES)[number];
 /** The stages of an idea, from the first to the last. `dropped` can follow each stage. */
 export const STAGES = ["cataloged", "screened", "prototyped", "built", "kept", "dropped"] as const;
 
+/** The proven quality of the method of an idea. `ratio` is a ratio to the optimum, `bound` is a different proven limit and `none` tells that there is no proof. */
+export interface Guarantee {
+  readonly kind: "ratio" | "bound" | "none";
+  /** The largest ratio of the result to the optimum. Only the kind `ratio` has it, and 1 is the optimum. */
+  readonly value?: number;
+  readonly text?: string;
+  /** The URL of the source of the proof. It is one of the sources of the record. */
+  readonly source?: string;
+}
+
 /** One idea record. The schema `schema.json` gives all fields. */
 export interface Idea {
   readonly id: string;
@@ -24,6 +34,8 @@ export interface Idea {
   readonly kind: string;
   readonly step: string;
   readonly cost: string;
+  readonly sources: readonly { readonly url: string }[];
+  readonly guarantee?: Guarantee;
   readonly wins: readonly string[];
   readonly risks: readonly string[];
   readonly screen: string;
@@ -182,6 +194,8 @@ export function checkIdeas(ideas: readonly Idea[], schema: Schema, meas3: Meas3)
         else if (!byId.has(id)) out.push(`${r.id}: ${field} holds ${id}, which does not exist`);
       }
     }
+    if (r.guarantee?.value !== undefined && r.guarantee.kind !== "ratio") out.push(`${r.id}: a guarantee of the kind ${r.guarantee.kind} has a value`);
+    if (r.guarantee?.source !== undefined && !r.sources.some((s) => s.url === r.guarantee?.source)) out.push(`${r.id}: the source of the guarantee is not in the sources of the record`);
     const used = new Set([...r.wins, ...r.risks, ...measureIdsIn(r.screen)]);
     for (const id of used) if (!known.screen.has(id) && !known.meas3.has(id)) out.push(`${r.id}: the measure ${id} is not in MEASURES or in MEAS3`);
     for (const id of r.dependsOn ?? []) {

@@ -31,10 +31,10 @@ describe("the strategies and options that the pages show", () => {
 
   it("states the counts", () => {
     expect({ strategies: coverage.strategies, leftByDemo: coverage.leftByDemo.length, leftByPages: coverage.leftByPages.length, controls: coverage.controls, fixed: coverage.fixed }).toEqual({
-      strategies: 122,
-      leftByDemo: 4,
-      leftByPages: 4,
-      controls: 752,
+      strategies: 178,
+      leftByDemo: 39,
+      leftByPages: 39,
+      controls: 899,
       fixed: 43,
     });
   });

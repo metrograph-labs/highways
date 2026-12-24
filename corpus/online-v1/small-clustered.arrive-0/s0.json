@@ -1,0 +1,31 @@
+{
+  "boxes": [
+    {"h": 25, "id": "n35", "w": 59, "x": 398, "y": 490},
+    {"h": 29, "id": "n33", "w": 45, "x": 382, "y": 819},
+    {"h": 21, "id": "n68", "ports": [{"id": "out", "side": "right", "x": 31, "y": 13}], "w": 31, "x": 410, "y": 983},
+    {"h": 20, "id": "n1", "w": 36, "x": 19, "y": 571},
+    {"h": 26, "id": "n31", "w": 48, "x": -64, "y": -204},
+    {"h": 23, "id": "n30", "w": 33, "x": 342, "y": 681},
+    {"h": 25, "id": "n44", "w": 46, "x": 303, "y": -57},
+    {"h": 25, "id": "n8", "w": 39, "x": -47, "y": 325},
+    {"h": 24, "id": "n11", "w": 49, "x": -95, "y": 127},
+    {"h": 24, "id": "n16", "w": 42, "x": -267, "y": 75},
+    {"h": 26, "id": "n46", "w": 48, "x": 255, "y": 100},
+    {"h": 18, "id": "n75", "w": 36, "x": 88, "y": -100},
+    {"h": 24, "id": "n41", "w": 49, "x": -71, "y": 565}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeAspect", "count": "10", "edgeDensity": "medium", "edgeShape": "clustered", "groups": "none", "mode": "online", "obstacles": "none", "ports": "fixed"},
+  "edges": [
+    {"data": {"collection": "modes"}, "id": "e49", "source": "n33", "target": "n68"},
+    {"data": {"collection": "teams"}, "id": "e114", "source": "n11", "target": "n8"},
+    {"data": {"collection": "scores"}, "id": "e178", "source": "n75", "target": "n11"}
+  ],
+  "family": "small-clustered.arrive-0",
+  "generator": {"name": "arrival", "params": {"base": {"name": "fixture", "params": {"edgesPerNode": 2, "fixedPorts": 0.2, "kind": "clustered", "nodes": 100}, "version": 1}, "eighths": 1}, "seed": 2, "version": 1},
+  "hash": "d92518cf8c3af932",
+  "id": "online-v1/small-clustered.arrive-0/s0",
+  "schema": "layout-input/1",
+  "seed": 0,
+  "set": "online-v1",
+  "source": "made-up"
+}

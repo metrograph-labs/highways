@@ -12,16 +12,24 @@ const BOARDS = COMPARE_BOARDS.map((b) => b.id);
  */
 const NO_EFFECT: Readonly<Record<string, string>> = {
   "quadtree.collapse": "No cell of these boards shrinks two times without a split.",
+  "termites.collapse": "No cell of these boards shrinks two times without a split.",
+  "termites.radius": "The option moves only the hubs of the sections. The panel of the step `group` draws the cells of the sections, and no hub.",
+  "termites.steps": "The option moves only the hubs of the sections. The panel of the step `group` draws the cells of the sections, and no hub.",
+  "termites.decay": "The option moves only the hubs of the sections. The panel of the step `group` draws the cells of the sections, and no hub.",
+  "termites.cell": "The option moves only the hubs of the sections. The panel of the step `group` draws the cells of the sections, and no hub.",
+  "keys.nest": "The keys of these boards have no `/`, so each key is one group with and without `nest`.",
   "sections.collapse": "No cell of these boards shrinks two times without a split.",
   "sections-tree.collapse": "No cell of these boards shrinks two times without a split.",
   "sections.tightMargin": "Only a level link whose plugs at the middle of a side find no way uses the second corner graph. No link of these boards does.",
   "sections-tree.tightMargin": "Only a level link whose plugs at the middle of a side find no way uses the second corner graph. No link of these boards does.",
   "trunks.laneOrder": "On these boards, the trunks give each shared way the same lane order with `bundle` and with `run`.",
-  "shared.smooth": "The router `shared` finds its ways in the corner graph itself, and it does not read `smooth`. This is a gap of the core.",
-  "shared-all.smooth": "The router `shared` finds its ways in the corner graph itself, and it does not read `smooth`. This is a gap of the core.",
-  "shared-stretch.smooth": "The router `shared` finds its ways in the corner graph itself, and it does not read `smooth`. This is a gap of the core.",
   "portfolio.hashes": "The option changes only the output hashes of the trace of the router. The page reads the routes.",
   "tight.penalty": "The slack of a way orders the ways. On these boards, no value of `penalty` changes a route.",
+  "hobby.curl": "Each route of these boards has a normal at each end. The curl acts only at an end without a normal.",
+  "adam.crossingCount": "The two counts send the same boards back to `shared`, so no route of these boards changes.",
+  "rules.crossingCount": "The two counts send the same boards back to `shared`, so no route of these boards changes.",
+  "rules.samples": "The default rule file `elastic` has no term that reads a sample of other legs.",
+  "rules.seed": "The seed draws only the samples, and the default rule file `elastic` has no term that reads them.",
   "canals.steps": "The updates of `canals` stop when the ways do not change for 3 updates. On these boards, they stop before the lowest limit of 30.",
   "levels.collapse": "No cell of these boards shrinks two times without a split.",
   "routes.lanes": "Each pair of boxes of these boards has one edge or none. So a link takes one lane with `link` and with `count`.",
@@ -35,25 +43,22 @@ const NO_EFFECT: Readonly<Record<string, string>> = {
   "corners-smooth.inner": "The boards of the compare page have no frames (INTERIOR-ROUTE), so they have no inner routes.",
   "corners.bendCost": "The boards of the compare page have no frames (INTERIOR-ROUTE), so they have no inner routes.",
   "corners-smooth.bendCost": "The boards of the compare page have no frames (INTERIOR-ROUTE), so they have no inner routes.",
+  "corners.trueShapes": "Each node of the boards of the compare page is its box, so no true shape differs from a box.",
+  "corners-smooth.trueShapes": "Each node of the boards of the compare page is its box, so no true shape differs from a box.",
   "corners.joinWork": "A route of these boards takes no link of the join (CORNER-REACH), so its limit changes no drawing.",
   "corners-smooth.joinWork": "A route of these boards takes no link of the join (CORNER-REACH), so its limit changes no drawing.",
   "corners.joinRegions": "The regions (JOIN-COST) skip only pairs that cannot link, so the drawing stays the same.",
   "corners-smooth.joinRegions": "The regions (JOIN-COST) skip only pairs that cannot link, so the drawing stays the same.",
   "sections.levelJoinWork": "The level graphs of these boards have no part that the join can link (JOIN-COST), so its limit changes no drawing.",
   "sections-tree.levelJoinWork": "The level graphs of these boards have no part that the join can link (JOIN-COST), so its limit changes no drawing.",
-  "corners.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "corners-smooth.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "trunks.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "shared.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "shared-all.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "shared-stretch.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "sections.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
-  "sections-tree.outSteps": "Each route of these boards has a way at the whole margin (PLUG-OUT-BLOCKED), so the steps of the margin do not start.",
+  "corners-smooth.turnHooks": "The round corners split a hook into small legs, and the option reads the angle of the first two legs.",
 };
 
 /** The options that act only with another option. The test sets the other option in the base state and in the changed state. */
 const WITH: Readonly<Record<string, Readonly<Record<string, number | boolean | string>>>> = {
   "highway.jogPieces": { jog: "quintic" },
+  // Only the passes of `refine` read the band.
+  "cut.band": { refine: 2 },
   // At the radius 12, one cubic piece of a clothoid is in each tolerance. A long clothoid of a large radius needs more pieces.
   "clothoid.tolerance": { radius: 48, spiral: 1 },
   // The router `sections-tree` has no hub limit (`stretch` is `Infinity`), so the pad of the hub limit acts only with a finite `stretch`.

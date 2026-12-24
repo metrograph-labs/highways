@@ -17,7 +17,7 @@ import { measureLevelFaults, sumFaults } from "./links.ts";
 import { routePairCrossings } from "./quality.ts";
 import { checkLevels } from "./properties.ts";
 import { ambiguity, inkSaved } from "./measures/bundles.ts";
-import { bendingEnergy, curvatureVariation, curveDeviation, curveFaults, g1Defect, g2Defect } from "./measures/curves.ts";
+import { bendingEnergy, curvatureExtrema, curvatureVariation, curveDeviation, curveFaults, g1Defect, g2Defect } from "./measures/curves.ts";
 import { balance, cutShare, farLevel, groupStability, levelGrouping, modularity, treeCost } from "./measures/groups.ts";
 import { nestingFaults, orderStability, positionStability } from "./measures/levels.ts";
 import { paretoFront, type Objective } from "./measures/pareto.ts";
@@ -92,14 +92,17 @@ export interface SuiteOptions {
   readonly pair?: string;
   /** The paired arm routes only the fixtures up to this number of nodes. The default is 1000. */
   readonly pairMax?: number;
-  /** This function gets one line of progress for each fixture and seed. */
+  /** This function gets one line of progress for each fixture and seed, and one before each part of a cell of a fixture above `seedsMaxNodes`. */
   readonly log?: (line: string) => void;
 }
 
 /** A family of packed boards for the step `room`: `packedGridBoard` with a seed for each member. */
 export interface RoomFamily {
+  /** The name of the family. */
   readonly name: string;
+  /** The number of columns of boxes. */
   readonly cols: number;
+  /** The number of rows of boxes. */
   readonly rows: number;
   /** The number of long links. */
   readonly long: number;
@@ -113,13 +116,17 @@ export const ROOM_FAMILIES: readonly RoomFamily[] = [
 
 /** One row of the suite: one strategy of one step on one member of a fixture family. */
 export interface SuiteRow {
+  /** The step that the strategy implements. */
   readonly step: Step;
   /** The name of the fixture family. */
   readonly fixture: string;
   /** The index of the seed in the family, from 0. */
   readonly seed: number;
+  /** The name of the strategy. */
   readonly strategy: string;
+  /** The number of nodes of the fixture. */
   readonly nodes: number;
+  /** The number of edges of the fixture. */
   readonly edges: number;
   /**
    * The violations of the hard rules of today. The step `router` checks `checkProperties` and "same twice".
@@ -144,8 +151,11 @@ export interface SuiteRow {
 
 /** A cell that the suite did not route, because the fixture is larger than the cap of the strategy (`SuiteOptions.caps`). */
 export interface CappedCell {
+  /** The step that the strategy implements. */
   readonly step: Step;
+  /** The name of the strategy. */
   readonly strategy: string;
+  /** The name of the fixture family. */
   readonly fixture: string;
   /** The nodes of the fixture. */
   readonly nodes: number;
@@ -155,21 +165,31 @@ export interface CappedCell {
 
 /** The spread of each measure of one strategy on one fixture family, over the seeds. */
 export interface SuiteSummary {
+  /** The step that the strategy implements. */
   readonly step: Step;
+  /** The name of the fixture family. */
   readonly fixture: string;
+  /** The name of the strategy. */
   readonly strategy: string;
+  /** The number of nodes of the fixture. */
   readonly nodes: number;
+  /** The number of seeds of the summary. */
   readonly seeds: number;
   /** The sum of the violations over the seeds. */
   readonly violations: number;
+  /** The spread of each measure, by its key. */
   readonly measures: Readonly<Record<string, Spread>>;
 }
 
 /** The Pareto front of one step on one fixture family, over the medians of the seeds. */
 export interface SuiteFront {
+  /** The step that the strategies implement. */
   readonly step: Step;
+  /** The name of the fixture family. */
   readonly fixture: string;
+  /** The number of nodes of the fixture. */
   readonly nodes: number;
+  /** The axes of the front. */
   readonly objectives: readonly Objective[];
   /** The strategies on the front, in the order of the registry. */
   readonly front: readonly string[];
@@ -181,14 +201,19 @@ export interface SuiteFront {
 
 /** The count of one proposed hard rule for one strategy, over each fixture and each seed. */
 export interface RuleCount {
+  /** The step that the strategy implements. */
   readonly step: Step;
+  /** The name of the strategy. */
   readonly strategy: string;
+  /** The name of the proposed rule. */
   readonly rule: string;
+  /** The number of times that the strategy broke the rule. */
   readonly count: number;
 }
 
 /** The report of the suite. The workflow `Bench` keeps it as an artifact. */
 export interface SuiteReport {
+  /** The options of the run, with the defaults filled in. */
   readonly options: {
     readonly max: number;
     readonly seeds: number;
@@ -198,9 +223,13 @@ export interface SuiteReport {
     readonly curveMax: number;
     readonly curveRouter: string;
   };
+  /** One row for each strategy, fixture and seed. */
   readonly rows: readonly SuiteRow[];
+  /** The spread of each measure over the seeds. */
   readonly summaries: readonly SuiteSummary[];
+  /** The Pareto front of each step on each fixture family. */
   readonly fronts: readonly SuiteFront[];
+  /** The counts of the proposed hard rules. */
   readonly rules: readonly RuleCount[];
   /** The cells over the cap of their strategy, one for each strategy and fixture. A report with no cap has no such field. */
   readonly capped?: readonly CappedCell[];
@@ -275,7 +304,7 @@ export function levelMeasures(graph: Graph, result: Result): Record<string, numb
 export function routeMeasures(graph: Graph, result: Result, row: BenchRow): Record<string, number> {
   const routes = result.routes;
   const m = Math.max(1, graph.edges.length);
-  const ca = crossingAngles(drawnSegments(routes));
+  const ca = crossingAngles(drawnSegments(routes), { routes });
   const turn = totalTurn(routes);
   const detour = detourSpread(routes);
   const plugs = plugSpacing(graph, routes);
@@ -286,6 +315,8 @@ export function routeMeasures(graph: Graph, result: Result, row: BenchRow): Reco
     "R1.crossings": row.quality.crossings,
     "R1.perEdge": row.quality.crossings / m,
     "R1.estimated": row.quality.crossingsEstimated ? 1 : 0,
+    "R1.low": row.quality.crossingsLow ?? row.quality.crossings,
+    "R1.high": row.quality.crossingsHigh ?? row.quality.crossings,
     "R1.pairs": pairs.pairs,
     "R1.pairsEstimated": pairs.estimated ? 1 : 0,
     "R1.pairsLow": pairs.low,
@@ -301,9 +332,12 @@ export function routeMeasures(graph: Graph, result: Result, row: BenchRow): Reco
     "R5.median": detour.median,
     "R5.q95": detour.q95,
     "R5.mean": detour.mean,
+    "R5.length": routes.reduce((sum, r) => sum + polylineLength(r.points), 0),
     "R6.worstDetour": row.faults.worstDetour,
-    "R7.backtrack": row.faults.backtrack / m,
+    "R7.backtrack": row.faults.backtrack / Math.max(m, row.faults.links),
     "R9.through": row.faults.through,
+    "R8.clearance": row.quality.clearance,
+    "R8.tight": row.quality.tight,
     "R13.outside": row.faults.outside,
     "R11.min": plugs.min,
     "R11.q05": plugs.q05,
@@ -328,9 +362,9 @@ export interface CurveRunOptions {
   readonly fixture: string;
   /** The index of the seed in the family, for the rows. */
   readonly seed: number;
-  /** The curve strategies that are G1 by their design. The rule `curve-g1` examines them. */
+  /** The curve strategies that are G1 by their design. The rule `curve-g1` examines them, and each strategy with `curveRules.g1`. */
   readonly smooth: ReadonlySet<string>;
-  /** The curve strategies that read the normals of the plugs. The rule `curve-ends` examines their end tangents. */
+  /** The curve strategies that read the normals of the plugs. The rule `curve-ends` examines their end tangents, and those of each strategy with `curveRules.normals`. */
   readonly normals: ReadonlySet<string>;
   /** The options of each curve strategy, by its name. A strategy without an entry gets its defaults. */
   readonly curveOptions?: Readonly<Record<string, object>>;
@@ -386,6 +420,7 @@ export function curveRuns(graph: Graph, result: Result, curves: readonly Strateg
     const g2: number[] = [];
     const energy: number[] = [];
     const variation: number[] = [];
+    const extrema: number[] = [];
     const deviation: number[] = [];
     const rules = { "curve-clear": 0, "curve-ends": 0, "curve-g1": 0, "curve-simple": 0 };
     let length = 0;
@@ -396,15 +431,16 @@ export function curveRuns(graph: Graph, result: Result, curves: readonly Strateg
       g2.push(g2Defect(segments, u));
       energy.push(bendingEnergy(s, 0.25));
       variation.push(curvatureVariation(s, 0.25));
+      extrema.push(curvatureExtrema(s, 0.25));
       deviation.push(curveDeviation(s, r.points, u / 4) / u);
       length += polylineLength(s);
-      const normals = options.normals.has(curve.name);
+      const normals = options.normals.has(curve.name) || curve.curveRules?.normals === true;
       const f = curveFaults({
         polyline: r.points,
         segments,
         samples: s,
         space,
-        smooth: options.smooth.has(curve.name),
+        smooth: options.smooth.has(curve.name) || curve.curveRules?.g1 === true,
         ...(normals ? { startNormal: r.startNormal, endNormal: r.endNormal } : {}),
       });
       if (f.clear) rules["curve-clear"]++;
@@ -422,6 +458,8 @@ export function curveRuns(graph: Graph, result: Result, curves: readonly Strateg
       "C3.q95": quantile(energy, 0.95) || 0,
       "C4.median": quantile(variation, 0.5) || 0,
       "C4.q95": quantile(variation, 0.95) || 0,
+      "C11.mean": extrema.reduce((m, x) => m + x, 0) / n,
+      "C11.max": extrema.reduce((m, x) => Math.max(m, x), 0),
       "C8.median": quantile(deviation, 0.5) || 0,
       "C8.max": deviation.reduce((m, x) => Math.max(m, x), 0),
       "C6.length": ink > 0 ? length / ink : 1,
@@ -504,7 +542,12 @@ export function fixtureGroupOptions(strategy: string, graph: Graph): object {
  * This function starts the measure suite of MEAS1. The suite measures each strategy of each step on each seed of each fixture family.
  * The step `router` keeps the rows of today in `bench` for the first seed, so the tables of the benchmark stay the same.
  */
-export function runSuite(options: SuiteOptions = {}): { report: SuiteReport; bench: BenchRow[] } {
+export function runSuite(options: SuiteOptions = {}): {
+  /** The report of the suite. */
+  report: SuiteReport;
+  /** The rows of the step `router` for the first seed. */
+  bench: BenchRow[];
+} {
   const max = options.max ?? 1000;
   const seeds = Math.max(1, Math.floor(options.seeds ?? 5));
   const seedsMaxNodes = options.seedsMaxNodes ?? 1000;
@@ -516,8 +559,8 @@ export function runSuite(options: SuiteOptions = {}): { report: SuiteReport; ben
   const curveMax = options.curveMax ?? 1000;
   const curveRouter = options.curveRouter ?? "corners";
   const registry = options.registry ?? STRATEGIES;
-  const smooth = new Set(options.smoothCurves ?? ["rounded", "arc", "spline", "smooth", "clothoid", "highway"]);
-  const normals = new Set(options.normalCurves ?? ["spline"]);
+  const smooth = new Set(options.smoothCurves ?? ["rounded", "arc", "spline", "smooth", "clothoid", "highway", "elastic"]);
+  const normals = new Set(options.normalCurves ?? ["spline", "elastic"]);
   const log = options.log ?? ((): void => {});
   const shard = options.shard ?? { index: 0, count: 1 };
   if (!Number.isInteger(shard.count) || shard.count < 1 || !Number.isInteger(shard.index) || shard.index < 0 || shard.index >= shard.count)
@@ -554,6 +597,10 @@ export function runSuite(options: SuiteOptions = {}): { report: SuiteReport; ben
       const graph = makeFixture({ ...spec, seed });
       const change = changeGraph(graph, seed);
       log(`${spec.name} seed ${k}: ${graph.nodes.length} nodes, ${graph.edges.length} edges`);
+      // A large cell can use all of the heap, and V8 then stops the process. So the log names the router and the part before the part starts.
+      const cellLog = (step: Step, strategy: string, part: string): void => {
+        if (graph.nodes.length > seedsMaxNodes) log(`${spec.name} seed ${k}: ${step}/${strategy}: ${part}`);
+      };
       const first = rows.length;
       // The step `router`: the hard rules and the measures of today, then the new measures.
       for (const [place, strategy] of routers.entries()) {
@@ -562,10 +609,12 @@ export function runSuite(options: SuiteOptions = {}): { report: SuiteReport; ben
         if (overCap("router", strategy.name, spec.name, graph.nodes.length, k)) continue;
         const router = asRouter(strategy);
         const paired = k === 0 && graph.nodes.length <= pairMax ? pair : undefined;
+        cellLog("router", strategy.name, "routes, hard rules and quality");
         const t0 = now();
         const { row, result } = benchRun(router, spec.name, graph, k === 0 ? repeat : 1, cellLimit, paired);
         const ms = now() - t0;
         if (k === 0) bench.push(row);
+        cellLog("router", strategy.name, "the other measures");
         const t1 = now();
         const values: Record<string, number> = routeMeasures(graph, result, row);
         const measureMs = now() - t1;
@@ -585,7 +634,7 @@ export function runSuite(options: SuiteOptions = {}): { report: SuiteReport; ben
           strategy: strategy.name,
           nodes: row.nodes,
           edges: row.edges,
-          violations: row.violations + (row.deterministic ? 0 : 1),
+          violations: row.violations + (row.deterministic === false ? 1 : 0),
           ms,
           measureMs,
           extraMs,
@@ -602,9 +651,11 @@ export function runSuite(options: SuiteOptions = {}): { report: SuiteReport; ben
         if (overCap("highway", strategy.name, spec.name, graph.nodes.length, k)) continue;
         const router = asRouter(strategy);
         const paired = k === 0 && graph.nodes.length <= pairMax ? pair : undefined;
+        cellLog("highway", strategy.name, "routes, hard rules and quality");
         const t0 = now();
         const { row, result } = benchRun(router, spec.name, graph, 2, cellLimit, paired);
         const ms = now() - t0;
+        cellLog("highway", strategy.name, "the other measures");
         const t1 = now();
         const values: Record<string, number> = routeMeasures(graph, result, row);
         const measureMs = now() - t1;
@@ -624,7 +675,7 @@ export function runSuite(options: SuiteOptions = {}): { report: SuiteReport; ben
           strategy: strategy.name,
           nodes: row.nodes,
           edges: row.edges,
-          violations: row.violations + (row.deterministic ? 0 : 1),
+          violations: row.violations + (row.deterministic === false ? 1 : 0),
           ms,
           measureMs,
           extraMs,
@@ -634,6 +685,7 @@ export function runSuite(options: SuiteOptions = {}): { report: SuiteReport; ben
       }
       // The step `group`: the router `sections` with each grouping rule, and the grouping of the changed graph (G9).
       for (const strategy of groups) {
+        cellLog("group", strategy.name, "routes and measures");
         const opts = fixtureGroupOptions(strategy.name, graph);
         const changed = { graph: change.graph, options: fixtureGroupOptions(strategy.name, change.graph) };
         rows.push(groupRun(graph, strategy, opts, changed, { fixture: spec.name, seed: k }).row);

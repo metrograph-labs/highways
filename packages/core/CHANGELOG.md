@@ -1,28 +1,267 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.22.0
+
+### Minor Changes
+
+- af394fa: The router `rules` has the term `image` on the selection `free-image`: the image loss of the router `image` is a term of a rule file. A rule with the term `angle` can have a `window`, the number of legs that it reads on each side of a crossing. The presets `torque` (RULE-049) and `image` are new. `TermContext` has two new fields, `countOf` and `imageOf`, so a caller that makes its own context adds them. The other presets give the same routes.
+
+### Patch Changes
+
+- af394fa: The setup of the join of the corner graph is cheaper. The parts of the graph come with its links, and the labels of the free regions join runs of cells. The links, the routes and the counts of the join stay the same.
+- af394fa: The corpus gets four new sets. `screen-v8` has one board under each value of the sizes of the boxes, and the family `walled-level`. `counts-v1` has boards of 1, 10 and 1000 boxes, and `counts-10k-v1` has boards of 10,000 boxes. `online-v1` has boards that grow box by box, so a screen measures the stability of a router at each arrival. The family `cells` gets the dimensions `sizes` and `count`. The new exports are `SCREEN_V8`, `COUNTS_V1`, `COUNTS_10K_V1`, `ONLINE_V1`, `CELL_SIZES`, `CELL_COUNTS`, `arrivalBoard` and `arrivalFamilies`.
+- c791ccf: The router `corners-smooth` keeps its routes near the board when a free plug moves to an open side. The curve between two outer sides went up to 780 units out of the board on `packed-grid`. Now the way around with round corners also takes part, and the shorter way wins.
+  
+  The class `WayFinder` gets the method `around`: the way through the corner graph, also when the plugs are in clear view.
+- af394fa: PATCH: thirteen new strategies by key, with no change of a default: `room/rudy`, `room/desire`, `room/sandpile`, `room/prices`, `curve/schematic`, `curve/pegs`, `curve/rod`, `curve/pick`, `group/vote`, `group/corridors`, `plugs/diagonal`, `levels/simplify` and `levels/medoid`. `catalogOperators` gives them with their typed options. New exports: the function and the option types of each strategy.
+
+## 0.21.0
+
+### Minor Changes
+
+- 35566b3: The control `border-walk` (`borderWalkRouter`) goes over the corners of the boxes with no clearance. It reads 0 on `route.through`, so a claim on that measure needs a second measure. No chooser offers this control. The screen has the new measure `R5.length`, the sum of the lengths of the routes.
+- 35566b3: A node can have a `margin`, one number or one number for each side, as a box of `layout-contract` has.
+  The margin is a ring around the box. No route goes into the ring, apart from the stub that leaves the box at a right angle.
+  A packer that packs the grown boxes and a router thus read the same clearance from one field.
+  Each router, each router strategy and each highway router reads the field, in `route` and in a session.
+  The new function `withBoxMargins` gives a router of a caller the same margins, and `ringBreaks` counts the routes in a ring.
+  A graph without margins gets the same bytes as before.
+  When the rings close each way, they shrink until a lane fits, so no route goes through a box to keep a margin.
+  The form `inputGraph` of a contract file keeps the margins, so an input with margins gets other routes than before.
+- 35566b3: The router `corners` gives an edge between two frames three legs: from the source to the wall of its frame, around the other frames, and from the wall of the other frame to the target. The two inner legs share the rooms of the inner edges, so the route goes through no box of a frame. When a leg has no route, the edge keeps the outer way of the version before.
+  
+  `measureRouteFaults` and `checkProperties` do not count a frame that holds an end of the route. New exports: `framesOf`, the type `FrameItem`, and the input families `NESTED`, `TREE` and `GEOMETRIC`. A graph with no edge between frames keeps its bytes.
+  
+  An inner route, and a join of two legs, keeps no stop on a straight line between its two neighbours (`dropStraightStops`, a new export). The path of the route stays the same.
+- 35566b3: Each keyed router has a fingerprint: a hash of its routes on fixed probe boards. `routerEntries` gives each keyed router with its field `fingerprint`, and `ENTRY_FINGERPRINTS` is the table of the release. A consumer routes again only the routers with a changed fingerprint. `readEntry`, `fingerprintProbes` and `fingerprintFindings` read and compare the table.
+- 35566b3: Two geometric decisions near zero take the exact sign of `@mark1russell7/predicates`. A float filter answers first, so only a near case costs more.
+  
+  - `segmentHitsBox` and `segmentHitsRect` give the correct answer for a segment that touches a corner of a box, or passes it by less than the rounding.
+  - The router `repel` finds the side of a box against the chord of a route with no rounding.
+  
+  A route of `repel` can change when the middle of a box is on the chord within the rounding. The function `segmentBoxDistance` can change by the size of the rounding. This change is MINOR, because a changed decision can change a route.
+- 35566b3: The default fit of `routePortfolio` takes its time target from measured residuals, one target for each size band. At 41 to 64 nodes, the rule `all` at the cap 1.5 runs `hw:growth` again, and the rule `collection` at the cap 1.25 runs `hw:lanes`. Up to 24 nodes, three cells of the caps 1.1 and 1.25 run fewer members. At 25 to 40 nodes, the rule `all` at the cap 1.1 runs its second member at all sizes. The default rule and cap (`collection` at 1.5) do not change.
+- 35566b3: The grouping rule `keys` has the option `nest`. With it, a key is a path, and each `/` starts a group in a group. The default stays: each key is one group.
+- 35566b3: `highwayCurves` takes the offset of the lanes at a join from the same leg for each direction. Before, two lanes in opposite directions could shift on two different legs, and there they crossed.
+  This occurs where two ways with the same lanes have a different room. The narrower way gives the offset. The painted lanes of the router `shared-all` lose 390 crossing points on 84 boards.
+  
+  The new function `chainLanes` gives each chain of open ways one lane width, the smallest one of the chain. Its result is a source for `laneRoutes`, `pullApart` and `highwayCurves`.
+  A lane then keeps its distance through each join, and no lane goes nearer to a box. The lanes are nearer to each other, so the function is a choice of the caller.
+- 35566b3: Each row of `MEASURES` has the new fields `min` and `max`, the range of the values of the measure. `RANGES` gives each range with its reason. The unit texts name no range: a share and a flag have the unit `share`, a signed value has `no unit`, and the share of the gap has `ratio`.
+  
+  - `route.backtrack` and `treeCost` stay from 0 to 1 also for a result with more routes than edges, or with a node two times in an item. A valid result keeps its values.
+  - The lengths of Z10 and Z12 are over the width `W` of the board, not over the unit of the board. The new function `boardWidth` gives `W`. Thus a stability value compares across boards of different sizes.
+- 35566b3: A free plug moves to an open side of its box when the side that faces the other end is closed. On a board of boxes that touch, a route between two boxes at the edge goes around the outside of the board. Before this version, that route went through the boxes between them.
+  
+  This changes the default output of `corners`, `shared`, `shared-all`, `trunks`, `sections` and the highway strategies on such boards only. A route that goes through no box keeps its bytes. With `outSteps: false`, no route changes.
+- 35566b3: The space `routeSpace` holds the 10 opt-in routers `adam`, `annealing`, `attraction`, `canals`, `nudge`, `repel`, `reroute`, `springs`, `tight` and `seams` as named points, and the control `shared-ways-all`. The new export `routerOfConfig(config)` gives the `Router` of a config. `configOfMember` gives the named point for a name without a form. The routes of each router stay the same.
+- 35566b3: The new export `pointAtFraction(line, t)` gives the point and the unit tangent at a share of the length of a polyline or a curve. A renderer uses it to put a label or an arrow along a route.
+- 35566b3: The portfolio router is a point of `routeSpace`: the option `portfolio` of the new stage `combine`, with the params `rule` and `cap`.
+  
+  - The version of the space is 2. Each config of version 1 keeps its id. A seeded sample of the space gives other configs, because the space has one more stage.
+  - `routeConfig` of the named point `portfolio` gives the routes of `portfolioStrategy`.
+  - `configOfMember("portfolio")` gives this point, and it gave a reason before. `MEMBER_MISFITS` has no row for it.
+  - MINOR before 1.0, because the result of `configOfMember("portfolio")` changes.
+- 35566b3: Add the opt-in router `rules`: a rule file as data compiles to one energy, and one solver moves the free legs or the free points of `shared` down it. The new exports are `rulesRouter`, `rulesStrategy`, `solveRules`, `compileRules`, `checkRules`, `freeVariables`, `sendBack`, `dropCauses` and the rule files `ADAM_RULES`, `ELASTIC_RULES` and `REPULSION_RULES`. The router `adam` runs the file `ADAM_RULES` and keeps its routes.
+- 35566b3: The new option `baselines` of `screen` names the built-in strategies that run as the baseline. A narrow rerun then runs only the baselines of its verdict.
+- 35566b3: The crossing count reads an end that lies on another segment by the rule of a shared run. It compares the side where a route joins the run with the side where it leaves.
+  
+  - Before, the float sign of the end decided. It left out a crossing when the end lay on the line.
+  - The counts rise by approximately 5% on the screen boards.
+  - `countCrossings` has the new option `routes`, `crossingAngles` has the new parameter `routes`, and `paintedCrossings` is new.
+  - A board with more than 20 000 pairs of routes to read keeps the count of the signs, and `crossingsEstimated` is `true`.
+  - MINOR before 1.0, because the value of a measure changes.
+- 35566b3: `strategyCatalog` is each strategy as data, in the shared form of `@mark1russell7/layout-contract`. The package also holds it as `strategy-catalog.json`.
+  
+  - The option types and functions (`listOptions`, `sweepOf` and the others) come from `layout-contract`, under the same names.
+  - An option without a default says why in `noDefault`.
+  - `checkOptions` stays here, because it refuses a text for an option of the type `strategy`.
+  - MINOR before 1.0, because the type parameters of some option types change. No route changes.
+- 35566b3: A route that goes through no box, but passes nearer than its line is wide to a box, has the new field `near` with the ids of those boxes. The new export `NEAR_WIDTH`, 1.1 units, is that width.
+
+### Patch Changes
+
+- 35566b3: The corpus gets two new sets. `screen-v7` has one board under each value of the cells of obstacles, groups, ports and box shapes. `changes-v1` has 30 change sequences, so a screen measures the stability of a router under each change. The new exports are `SCREEN_V7`, `CHANGES_V1`, `CELLS`, `CELL_FAMILIES`, `applyChange` and `cellCoverage`. `graphInput` writes the shapes of the boxes and the obstacles.
+- 35566b3: PATCH: the choosers `board-portfolio`, `crops`, `fireflies`, `search` and `adam` take the option `crossingCount`: `drawn` (the default, with no change of the output) or `pairs`. New exports: `choiceCrossings`, `CROSSING_COUNT_KINDS` and the type `CrossingCountKind`.
+- 35566b3: `exactStretches`, `measureQuality` and `checkProperties` are faster on a dense board. Each value stays the same.
+- 35566b3: The option `lambda` of the highway strategy `diffusion` accepts values up to 4. The limit was 2. The default stays 1, and each old config keeps its id and its routes.
+  `configOfMember` gives a point for `w3a:diffusion-l3`.
+- 35566b3: PATCH: six new strategies by key, with no change of a default: `highway/savings`, `highway/current-corridors`, `highway/grassfire`, `group/termites`, `router/angle-cross` and `whole/layers`. A `Section` has the new optional field `hub`, the place of its hub. `CornerGraph` takes an optional list `points` in place of the corners, and it has the new method `pathThrough`. The functions `bundleTerminal`, `discountedCorridorPlan` and `blurImage` are new exports.
+- 35566b3: PATCH: six new strategies by key, with no change of a default: `highway/concave-convex`, `highway/currents`, `highway/cut-streets`, `plugs/auction`, `router/rip-up` and `whole/moats`. The function `moatFloor` gives the lower bound of the ink that `whole/moats` compares with.
+- 35566b3: `fixPorts` has the new option `plugs`. With `true`, the output also has the field `plugs`: the node, the port, the point and the side of each port that the call fixed. Without it, the output does not change.
+- 35566b3: The step `curve` has four more strategies: `hobby`, `bspline`, `biarc` and `superellipse`. Each one has its options, its schema and a function without the registry. The types and the defaults of `curveOf` do not change.
+- 35566b3: PATCH: `countCrossings` and `measureQuality` give a full count up to 20,000,000 crossings. The old limit was 20,000 segments. Above the budget, the estimate has a 95% interval. New exports: `readCrossings` and `CROSSING_BUDGET`. `measureQuality` takes optional options.
+- 35566b3: The highway strategies `fdeb`, `hdbscan`, `spectral` and `resistance` have the new option `groupWeight`, from 0 to 1. The compatibility of two edges of two groups gets the factor `1 - groupWeight`, so a mixed bundle splits. The default is 0, and it changes no route. The new measure `bundlePurity` (`route.bundle.purity`) gives the share of the largest group on the shared ways.
+- 35566b3: The functions `signTestPower`, `kendallTau`, `bootstrapMedian` and `regionBounds` use the functions of `rigor-statistics` and `layout-contract`. Each result has the same bits as before.
+- 35566b3: The routers `sections` and `sections-tree` have the option `hubTest`. With `direct`, a way through the hubs is measured on the direct way around the nodes, so a board with closed walls keeps shared ways. The default `line` gives the same routes as before.
+- 35566b3: A new opt-in router `image` (RULE-027, RULE-029 and RULE-031), with its key `router/image`. It moves the free points of the routes of `shared` down the gradient of a loss of an image of the drawing. `imageLoss` gives the loss and its gradient, and `imageRoutes` moves the routes of any router. The output has no more crossings and no more breaks of a hard rule than its input. The default routes do not change.
+- 35566b3: The containment test `Obstacles.inside` counts the pad of each box within `pad` of the point. Before, it read only the grid bucket of the point, so a box in the next bucket did not count its pad. A corner in that pad stayed in the visibility graph. Some routes of `trunks`, `sections` and the routers that use their graph get other points on boards with dense groups. This version is a PATCH: it corrects a fault, and it changes no export.
+- 35566b3: The join of the corner graph skips each corner in the shadow of a box, because that corner has no sight. The links and the routes stay the same. The largest maze boards need 80 times fewer sight tests in the join. A limit of `joinWork` that stopped the join before can now let it end. `CornerGraph.joinTests` gives the count of the sight tests.
+- 35566b3: The lane order of a dense run is faster. A compare of two lanes reads the length of their common part from a table, and does not walk it. Each route stays the same.
+- 35566b3: The new function `longStubs` makes the plug stubs of a bundle longer, so that the arcs at the plugs get the smallest radius. The room benchmark has a row for it.
+- 35566b3: The marks `through` and `near` of the routes need less memory. The test of a box makes no new box, and the list of the ids has no free room. On a dense board of 1,000 boxes and 4,000 edges, the router `plugs` makes 100 MB of objects in place of 410 MB. No route and no mark changes.
+- 35566b3: A row of `MEASURES` can have the field `inactive`: the reason why each correct output has the same value. Ten measures have it, for example `route.level.link-ends`. `activeMeasures` gives the other measures, and `guardMeasure` refuses an inactive measure as a guard. A record of the screen has no `route.bundle.runs` when the result has no shared segment. `passesQ95` and `Q95_FLOOR` give the guard on the stretch with a floor of 1.1. This version is a PATCH: it adds exports, and it corrects a measure.
+- 35566b3: PATCH: nine new strategies by key, with no change of a default: `plugs/golden`, `plugs/spill`, `group/lines`, `group/foam`, `group/sorting`, `levels/ladder`, `levels/frontier`, `room/fill` and `room/remodel`. New exports: `catalogOperators`, `CATALOG_OPERATORS` and the functions and option types of each strategy.
+- 35566b3: The portfolio router builds each corner graph one time. Before this version, the key and each member built an equal graph again. The outputs keep their bytes. `PortfolioRoute` has a new field `graphs`. It counts the graphs that the pick built, and the uses that needed no new graph.
+- 35566b3: The routes along one highway plan need less memory. The function keeps no lists for a next plan, and it makes the reverse of a route one time, not one time for each shared run. On a dense board of 1,000 boxes and 4,000 edges, the peak of the router `gaps` is 260 MB or less in place of 376 MB. No route, no lane order and no count of the work changes.
+- 35566b3: `PICK_SCHEMA` declares the thresholds of `pickLevel`, and `GUTTER_SCHEMA` declares the options of `gutterRoutes`. One declaration of `bendCost` holds the range for `corners` too. The list `OPTION_RECORDS` holds each option record that no strategy has. `listOptions`, `optionDefaults`, `checkOptions`, `clampOptions` and `checkSchema` take such a record. This version is a PATCH: it adds exports, and no output changes.
+- 35566b3: PATCH: two new opt-in measures. `Z11b` tells how many routes that do not touch a moved box change. `B5b` counts the pairs of lanes that cross at the ends of a run. New exports: `laneBreaks` and `commonWay`.
+- 35566b3: The interval of a sampled pair count comes from `uStatisticInterval` of `@mark1russell7/rigor-statistics`. Before, `routePairCrossings` had its own bootstrap, and its interval was too narrow at a small sample. For 8 of 40 routes, the interval now holds the full count for 192 of 200 seeds, from 177. A sample has 3 routes or more. The count `pairs` does not change for a sample of 3 routes or more, and a count of all routes does not change.
+- 35566b3: The plug strategies `spread` and `leaders` keep the rows of two walls apart near a corner of a box. A board without a `rowHeight` keeps its plugs. The measure R18 has the new value `corner`: the number of pairs of rows that overlap near a corner.
+- 35566b3: The first step from a plug does not end on the wall of a box. When two boxes stand exactly one margin apart, the step takes half of the margin. No route at the default options changes. The README states what a margin promises.
+- 35566b3: A record of the screen has the optional fields `msRuns` (the time of each repeat) and `env` (the computer of the run). `benchRun` gives `msRuns` next to its row.
+- 35566b3: The screen has the measures that the research notes ask for: the ink over its floor, the tracing load, the ink hot spots, the monotone share, the leg alignment, the badge overlaps, the loops of the shared segments, the thin lanes and the growth of the wide links with the zoom, and the curvature extrema. `M1.openGaps` gives the area of the board after its gaps open to the lanes, and `M4.laneOnly` counts the lanes that go through a box although their route does not. New exports of `/bench`: `inkFloor`, `inkOverFloor`, `hotSpots`, `networkLoops`, `legAlignment`, `monotoneShare`, `badgeOverlaps`, `thinLanes`, `wideLinkGrowth`, `curvatureExtrema`, `openGapsArea` and `lanesOnlyThrough`. `routeGaps` of the room gives the need of each gap for routes that are already there, and `LinkFaultOptions` has the callback `onThrough`.
+- 35566b3: The plug strategy `assign` reads the `rowHeight` of the ports, as `spread` and `leaders` do. The gap of a wall is at least the height of its tallest row. So a board with rows taller than 24 needs no `plugGap` above the limit of the schema. A board without a `rowHeight` keeps its plugs.
+- 35566b3: The highway strategy `search` is faster. It keeps the routes and the parts of the score that a move does not change. Each plan stays the same. The new option `full` of `searchRun` routes and scores all the edges of each plan.
+- 35566b3: The routers `shared`, `shared-all` and `shared-stretch` read their option `smooth`. Before, the option changed nothing. The own stretches of a route get round corners, and a shared stretch keeps its points. `WayFinder` gains `clearCurve` and `rounded`. No route changes with the option off, which is the default.
+- 35566b3: Each option of `routeSpace` declares that it supports only nodes with the shape `rect`. This version is a PATCH: the space gets one more field, and no config, id or route changes.
+- 35566b3: PATCH: the new highway strategy `corridors+split-hysteresis` and its gate `splitHysteresisGate`, with no change of a default. An edge leaves its highway after some runs with a narrow gap or a long detour, and it joins again after more calm runs. A plan keeps the memory in the new optional field `splits`. The new measure `Z13.flicker` counts the joins and the leaves of each edge over the seeded edits, and `compareAnyStep` has the new option `edits`.
+- 35566b3: Each strategy has a source file and a test in the folder of its step, and a test holds this rule. No output changes.
+- 35566b3: Three new grouping rules: `agglomerative` merges near groups from the bottom up, `leiden` finds the groups that keep the most edges inside them, and `pack` fills groups for boards of 100 000 nodes. The rule `cut` has the new options `boxCost`, `refine` and `band`. The defaults of `cut` give the same groups as before.
+- 35566b3: The independent check of the field `through` reads a depth of 1e-6 or less as a depth of 0. Before, a route on a wall with a depth of 6e-14 got the class `band`, and not `wall`. No contact and no route changes.
+- 35566b3: The option `trueShapes` also reads a polygon with its holes, an ellipse, and a rectangle that is a part of the box. A way goes around the shape, and a way between two nodes in a hole stays in the hole. `Obstacles` gets the method `outline`, and its method `touches` reads the shapes too. This version is a PATCH: before 1.0.0, a feature raises PATCH. No default route changes.
+- 35566b3: The router `corners` and the `WayFinder` get the option `trueShapes`. With it, a way goes around the disc of a node with a circle as its `shape`, not around its box. The constructor of `Obstacles` gets a third parameter with the same option. This version is a PATCH: before 1.0.0, a new option with a default that keeps the old behavior raises PATCH. No default route changes.
+- 35566b3: The router `corners` has the option `turnHooks`. A route that leaves a free plug and comes back past the wall tries the other sides of the box, and the best way stays.
+  
+  - On 84 boards, 25 of 6 307 routes have such a hook. With the option, 2 hooks stay, both at a plug that the graph fixes.
+  - The default is `false`, so each route keeps its bytes. A plug with a fixed side keeps its side, and the options `plug` and `plugGap` own their plugs.
+  - `routeSpace` has the option as a param of `corners`.
+  - PATCH before 1.0: a new optional option with the old behaviour as its default.
+- 35566b3: PATCH: `variantsOf` gives the variants of a strategy: another metric, another neighbour graph, another order of the edges, a repair step or a cost for each link. The routers take the new option `linkCost`. Its default 0 changes no route. New exports: `VARIANT_TRANSFORMS`, `VARIANT_KINDS`, `EDGE_ORDERS`, `orderEdges`, `inEdgeOrder` and the functions of each transform.
+- 35566b3: The new function `withFrames(router, options)` gives a router that routes the outer edges and the inner edges of the frames in one call. The given router routes the outer edges, and `frameRoutes` routes the inner edges.
+
+## 0.20.0
+
+### Minor Changes
+
+- e7e252b: The release train: the ranges of @mark1russell7/layout-contract change to a version outside the old range. This release has breaking changes.
+
+## 0.19.5
+
+An automated dependency update changes the shipped files, so this PATCH ships them.
+
+## 0.19.4
+
+This version is a PATCH: the repository moved to metrograph-labs. The fields `repository` and `homepage` of `package.json` and the links of the README name the new repository. The code does not change.
+
+## 0.19.3
+
+This version is a PATCH: three private functions use their home, and the range of a dependency goes up. No output changes.
+
+### The nearest point of a segment comes from its home
+
+- The router `adam` uses `nearestOnSegment` of `@mark1russell7/layout-contract` for the point of a leg nearest to a point.
+- `nearestOnLine` of `sbeb` uses `nearestOnSegment` for each leg. Its choice between the legs does not change.
+- The error of a clothoid fit uses `pointSegmentDistance` for the distance to each leg of the dense polyline.
+- Each of the three copies had the float formula of the home. Thus each route, each curve and each record has the same bytes.
+- The range of `@mark1russell7/layout-contract` is `^0.10.6`, the first version with `nearestOnSegment`.
+- The roadmap item NEAREST-COPIES moves the other five copies.
+
+## 0.19.2
+
+This version is a PATCH: it adds two functions and their types. No output changes.
+
+### Two measures of the joins
+
+- The new function `falseJoins(graph, routes, options)` gives the measure B12: the share of the ink where edges of two groups or more read as one line.
+- A point of a leg is a false join when edges of two group keys draw the leg.
+- A point is also a false join when a parallel leg of a different key is nearer than `near` and its projection covers the point.
+- The group key of an edge comes from the option `rule`, with the default `byCollection`. An edge without a key is a group alone.
+- The options `near` and `maxAngle` have the defaults of `routeSeparation`: 4 units and 5 degrees.
+- The result has the share, the length of the false joins, the ink and the values of each edge.
+- The new function `curveAgreement(routes, curve, options)` gives the measure C12: the gap between the drawn curves of routes on a run of points that they share.
+- The parameter `curve` gives the drawn curve of a route, for example with `curveOf`.
+- The result has the count of the runs, their length and the length that the function read. It also has the length with a gap above `apart`, the share and the largest gap.
+- A count of 0 tells that the routes share no run. Thus a gate can tell "no read" from a good value.
+- The defaults are 1 unit for `apart`, 0.25 for `tolerance` and 1 unit for `step`. The option `ends` keeps the ends of each run out of the read.
+- No suite, no screen and no gate reads the two measures. `measureQuality` and the type `Quality` do not change.
+- The note on the measures has the rows B12 and C12.
+
+## 0.19.1
+
+This version is a PATCH: it adds an optional method, a type and an export. No output changes.
+
+### A session of a router
+
+- The type `Router` has a new optional method `session(graph)`. It gives a `RouterSession` with `route(edges)` and `dispose()`.
+- `session.route(edges)` gives the result of `router.route({ ...graph, edges })`: the same routes, the same points and the same notes.
+- The session of `cornersRouter` keeps the obstacles and the corner graph of the nodes. A route of a few edges among many nodes does not make them again.
+- The new function `routerSession(router, graph)` gives the session of each router. A router without the method gets a session with no kept work.
+- A copy of a router of `cornersRouter` with a different `route`, for example `withRepair(router)`, gets a session with no kept work. Thus it keeps its own results.
+- The session holds a snapshot of the nodes. A change of a node needs a new session.
+- A test compares the session with the plain route on 350 sets of edges for 10 sets of options of `corners`, and on 105 sets for 3 other routers.
+- The script `scripts/session-time.ts` times the plain route and the session for 2 edges among 400, 800 and 2000 nodes. The workflow `Records` starts it.
+
+### The stamps of a long session
+
+- A grid and the search of a corner graph mark their entries with a stamp. Each query takes the next stamp, and a mark is a 32-bit value.
+- A session keeps its grids and its corner graphs for each route, so a stamp can come to the largest 32-bit value.
+- At that value, a grid and a search set their marks to 0 and start again at the stamp 1. The cost is one test for each query.
+- Without this new start, a grid gives an item more than one time after 2^31 queries, and a search does not end after 2^31 searches.
+- The search of `SoftGraph` has the same stamps and the same new start. No session keeps a `SoftGraph`.
+- A test lowers the limit, so that one session comes to it many times. Each result keeps the value, the bytes and the work of the default limit.
+
+## 0.19.0
+
+The release train changes the range of `@mark1russell7/rigor-generators`, `@mark1russell7/rigor-statistics` to a version outside the old range. The public types name @mark1russell7/rigor-generators, @mark1russell7/rigor-statistics, so its new version outside the old range can change them.
+
+### Breaking
+
+- The range `^0.1.1` of `@mark1russell7/rigor-generators` in `dependencies` does not hold `0.2.0`, so it changes.
+- The range `^0.1.22` of `@mark1russell7/rigor-statistics` in `dependencies` does not hold `0.2.10`, so it changes.
+
+## 0.18.0
+
+The release train changes the range of `@mark1russell7/layout-contract` to a version outside the old range. The public types name @mark1russell7/layout-contract, so its new version outside the old range can change them.
+
+### Breaking
+
+- The range `^0.5.1` of `@mark1russell7/layout-contract` in `dependencies` does not hold `0.10.0`, so it changes.
+
+## 0.17.1
+
+This version is a PATCH: it adds an export and an optional parameter. No output changes.
+
+### The pick of a level
+
+- `itemSizes(levels, side)` takes an optional side, `long` (the default) or `short`. The type `ItemSide` names the two values.
+- The new function `pickLevelOf(levels, scale, options)` picks a level from the levels themselves. Its options are the thresholds of `pickLevel`, `side` and `minItems`.
+- With `minItems`, the search from fine to coarse stops at a level with fewer items. When no level passes, the pick is the coarsest level with enough items.
+- Without `side` and `minItems`, `pickLevelOf` gives the result of `pickLevel`. A test compares a rule with one threshold on 400 random sets of levels.
+
 ## 0.17.0
 
-This version is a MINOR before 1.0, because default routes change. The public API does not change.
-
-### Read this first
-
-- The claim is only this: a tie of two path costs does not decide the route. A route can still move under a shift of the board.
-- The routes of the 6 routers move under 5 shifts of 1e-12. On `corners`, 15 to 64 of 6,307 routes move. On `sections`, 322 to 589 move.
-- The item GRAPH-SHIFT reads the cause of these moves. No text of this version says that routes do not move under a shift.
+This version is a MINOR before 1.0, because default routes of `sectionsRouter` change. The public API does not change.
 
 ### Routes that change
 
-- The search of the corner graph has a tie rule (ROUTE-TIE). Two path costs within 1e-9 tie. The route then does not depend on the search floor.
-- Among the paths that tie, the walk takes the straightest corner. A near-tie of the straightness goes to the lowest index.
-- On 84 boards, 6,307 routes for each router, the routes that move against 0.16.0 are 100 on `corners` (1.59%) and 524 on `shared-all` (8.31%).
-- The search of the corner graph is the same in 0.15.0 and 0.16.0.
-- The same inputs at the floors 1, 0.5 and 0.25 give the same bytes on each of the 6 routers. Before the rule, 16 to 117 routes moved.
-- `shared` with no key gives the routes of `corners`.
+- A way through the hubs that goes through a box gives way to the direct way, when the direct way goes through no box (SITE-HUB-THROUGH).
+- The way goes through a box when a piece between two hubs has no way. A step from a plug into a box does too.
+- The options `margin: 20, stretch: 3, cap: 6` move 4 of 6,307 routes of 84 boards. Their `route.through` goes from 296 to 292.
+- With the default options, no route of these boards moves. The option `outSteps: false` keeps the routes of 0.16.0.
 
-### Work and time
+## 0.16.1
 
-- The count `WORK.corner` rises by a ratio of 1.216 on `corners`, 1.274 on `sections` and 1.197 on `sections-site`. This is a count, not a time.
-- The record `route-tie/1` in `scripts/data/route-tie/` holds each row, the tolerances from 1e-12 to 1e-5 and the floor of each route measure.
+This version is a PATCH before 1.0: it adds two strategies, a new optional field and new exports. The default routes do not change.
+
+### Strategies
+
+- The curve strategy `elastic` (NAT-026) is an elastic band on the polyline of a route. Springs pull the band taut, and the boxes near it push it away. A spline goes through the band.
+- When a route has no band, `elastic` gives the spline of the polyline with the plug normals. Thus the curve leaves along the normal of each plug.
+- The plug strategy `charges` (RULE-054) pushes the free plugs of a side apart as equal charges. A spring pulls each plug to the place of `facing`.
+- `routeSpace` has 10 plug options. The record `space-size/1` counts 1016275071962 base configs.
+
+### The rules of a curve
+
+- A curve strategy can declare `curveRules`: `g1` for a curve with no kink, and `normals` for a curve that leaves along the plug normals.
+- The bench checks the rules C1 and C10 of each strategy that declares them. Before, the bench checked a fixed list of names. Thus a variant of a screen got no check.
+- The built-in curves declare the rules that the fixed list gave them. The results of the bench do not change.
+
+### Exports
+
+- `elasticCurve`, `relaxBand`, `ELASTIC_DEFAULTS`, `ElasticOptions` and `ElasticStrategyOptions`.
+- `chargeEnds`, `chargePlugs`, `CHARGE_DEFAULTS` and `ChargeOptions`.
+- `CurveRules`, and the optional field `curveRules` of `Strategy` and `StrategyDefinition`.
 
 ## 0.16.0
 

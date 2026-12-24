@@ -207,7 +207,7 @@ interface RouteDiff {
   readonly verdict: "same" | "ulps" | "decision";
 }
 
-/** A move of more than this distance, in the units of the board, is a change of a decision, not a rounding of the last bits. */
+/** A move of more than this distance, in the units of the board, is a change of a decision. It is not a rounding of the last bits. */
 const FAR = 1e-6;
 
 /** This function compares the exact results of two cells. */
@@ -325,7 +325,7 @@ function shortCells(cells: readonly Cell[], rows: number): string[] {
   return cells.filter((c) => c.rows.size !== rows).map((c) => `${c.id} holds ${c.rows.size} rows of the stated ${rows}.`);
 }
 
-/** This function gives a line for each route that fails the gate: a hash or an exact result that differs from the reference cell, or repeats of a cell that differ. */
+/** This function gives a line for each route that fails the gate. A route fails when a hash or an exact result differs from the reference cell, or when the repeats of a cell differ. */
 function routeFaults(cells: readonly Cell[], ref: Cell, keys: readonly string[]): string[] {
   const faults: string[] = [];
   for (const key of keys) {

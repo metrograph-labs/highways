@@ -21,13 +21,13 @@ This note is the result of the item ORACLE of the [roadmap](../ROADMAP.md). A se
 
 | Set | CI run | Records | Commit |
 |---|---|---:|---|
-| `exact-v1` | [40621199517](https://github.com/mark1russell7/highways/actions/runs/40621199517) | 9120 | `cc6f8e0` |
-| `screen-v1`, `small-clustered` | [40621202168](https://github.com/mark1russell7/highways/actions/runs/40621202168) | 684 | `cc6f8e0` |
-| `screen-v1`, `dense-groups` | [40621205190](https://github.com/mark1russell7/highways/actions/runs/40621205190) | 684 | `cc6f8e0` |
-| `screen-v1`, `hub-chain` | [40621207466](https://github.com/mark1russell7/highways/actions/runs/40621207466) | 228 | `cc6f8e0` |
-| `screen-v1`, `many-groups` | [40621210643](https://github.com/mark1russell7/highways/actions/runs/40621210643) | 228 | `cc6f8e0` |
-| `screen-v1`, `tiny-uniform` | [40621213366](https://github.com/mark1russell7/highways/actions/runs/40621213366) | 684 | `cc6f8e0` |
-| `screen-v1`, `packed-grid` | [40621215539](https://github.com/mark1russell7/highways/actions/runs/40621215539) | 684 | `cc6f8e0` |
+| `exact-v1` | [40621199517](https://github.com/metrograph-labs/highways/actions/runs/40621199517) | 9120 | `cc6f8e0` |
+| `screen-v1`, `small-clustered` | [40621202168](https://github.com/metrograph-labs/highways/actions/runs/40621202168) | 684 | `cc6f8e0` |
+| `screen-v1`, `dense-groups` | [40621205190](https://github.com/metrograph-labs/highways/actions/runs/40621205190) | 684 | `cc6f8e0` |
+| `screen-v1`, `hub-chain` | [40621207466](https://github.com/metrograph-labs/highways/actions/runs/40621207466) | 228 | `cc6f8e0` |
+| `screen-v1`, `many-groups` | [40621210643](https://github.com/metrograph-labs/highways/actions/runs/40621210643) | 228 | `cc6f8e0` |
+| `screen-v1`, `tiny-uniform` | [40621213366](https://github.com/metrograph-labs/highways/actions/runs/40621213366) | 684 | `cc6f8e0` |
+| `screen-v1`, `packed-grid` | [40621215539](https://github.com/metrograph-labs/highways/actions/runs/40621215539) | 684 | `cc6f8e0` |
 
 - Each run uses the screen module `scripts/screens/meas2.ts`, so each run has the same 228 strategies. The strategies of wave 3D are in it.
 - The records of the wave screens came from different commits and different modules. Thus this note does not use them. It screens the whole portfolio again, at one commit.
@@ -45,7 +45,7 @@ pnpm --filter @mark1russell7/highways oracle --exact <folder> --screen <folder,.
 - **The best single strategy.** This is the strategy with the best median over the inputs. On `exact-v1`, it must have a value on at least half of the inputs, as in [`GAP.md`](GAP.md).
 - **The interval.** The interval is the 95% paired bootstrap interval, with 10000 samples from the seed 1 ([`PROMOTION.md`](../PROMOTION.md)). Each sample takes the oracle value and the value of the best single strategy of the same input.
 - **The gap closed.** The value is B10 with the rule of each run, as in `GAP.md`. A run above the cap 1.5 has no value. The paired tables use the inputs where the best single strategy has a value.
-- **The guard of `screen-v1`.** A run passes when its B3 q95 is at most the B3 q95 of `shared` on the same input. A difference of `RECORD_EPS` or less is a tie, so it passes.
+- **The guard of `screen-v1`.** A run passes when its B3 q95 is at most the B3 q95 of `shared` on the same input. A difference of `RECORD_EPS` or less is a tie, so it passes. The tables of this note use this guard. Since then, a run also passes with a B3 q95 of 1.1 or less ([the floor](PORTFOLIO.md#the-floor-of-the-guard-q95)).
 - **The ratio of `screen-v1`.** The ratio of a run is its B1 divided by the B1 of `shared`. An input where `shared` has a B1 of 0 has no ratio. Thus `tiny-uniform/s0`, `packed-grid/s0` and `packed-grid/s1` are not in the tables.
 - **The best single strategy of `screen-v1`.** It passes the guard on each input of the 4 boards that decide. The single strategy with a fall back takes the ratio 1 of `shared` where it fails the guard.
 - **The boards that decide.** The boards are `small-clustered`, `dense-groups`, `hub-chain` and `many-groups`, as in the screens of waves 2 and 3.

@@ -3,7 +3,8 @@
 // Thus two neighbour runs cannot break a cycle of the lane relation in two ways, and their lanes do not cross between them.
 import { byText } from "../../compare.ts";
 import type { Point } from "../../geom.ts";
-import { byBundle, byEdge, mergeSort, placeRoutes, type PlacedRoute } from "../../lane-order.ts";
+import { byEdge, laneRelation, mergeSort, placeRoutes, type PlacedRoute } from "../../lane-order.ts";
+import { RouteTails } from "../../lane-tails.ts";
 import type { Route } from "../../model.ts";
 
 /**
@@ -56,6 +57,8 @@ interface Prepared {
   readonly key: string;
   /** This value is true when an edge goes two times through the run. Then the run is a stretch alone, with the order `bundle`. */
   readonly twice: boolean;
+  /** The table of the common points of the routes of all the runs. */
+  readonly tails: RouteTails;
 }
 
 /** A link between two runs that follow each other on a route. `turn` is -1 when the route goes through one of them in reverse. */
@@ -66,12 +69,13 @@ interface Link {
 
 /** This function places the routes of each run, and gives the key of each run. */
 function prepare(runs: readonly LaneRun[]): Prepared[] {
+  const tails = new RouteTails([...new Set(runs.flatMap((run) => run.routes))]);
   return runs.map((run) => {
     const { placed, lost } = placeRoutes(run.points, run.routes);
     const byEdgeMap = new Map(placed.map((p) => [p.edge, p] as const));
     const edges = placed.map((p) => p.edge).sort(byText);
     const key = `${edges.join("\u0001")}\u0002${run.points.map((q) => `${q.x},${q.y}`).join(";")}`;
-    return { placed, lost: [...lost].sort(byText), byEdge: byEdgeMap, key, twice: byEdgeMap.size !== placed.length };
+    return { placed, lost: [...lost].sort(byText), byEdge: byEdgeMap, key, twice: byEdgeMap.size !== placed.length, tails };
   });
 }
 
@@ -279,7 +283,8 @@ function sift(rel: Relation, start: readonly number[], passes: number): number[]
 
 /** This function gives the order `bundle` of the placed routes of one run, from left to right in the way of the run. */
 function bundleOrder(run: Prepared): string[] {
-  return mergeSort([...run.placed].sort(byEdge), byBundle).map((p) => p.edge);
+  const lanes = [...run.placed].sort(byEdge);
+  return mergeSort(lanes.map((_, i) => i), laneRelation(lanes, "bundle", run.tails)).map((i) => lanes[i]!.edge);
 }
 
 /**
@@ -347,8 +352,9 @@ function sidesOf(run: Prepared, idOf: ReadonlyMap<string, number>): RunSides {
   const n = lanes.length;
   const ids = Int32Array.from(lanes, (l) => idOf.get(l.edge)!);
   const sides = new Int8Array((n * (n - 1)) / 2);
+  const relation = laneRelation(lanes, "bundle", run.tails);
   let k = 0;
-  for (let x = 0; x < n; x++) for (let y = x + 1; y < n; y++) sides[k++] = byBundle(lanes[x]!, lanes[y]!) > 0 ? 1 : -1;
+  for (let x = 0; x < n; x++) for (let y = x + 1; y < n; y++) sides[k++] = relation(x, y) > 0 ? 1 : -1;
   return { ids, sides };
 }
 

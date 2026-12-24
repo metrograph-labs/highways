@@ -2,6 +2,7 @@
  * The whole strategy `crops` (WILD-048): tune on crops of the board. A few seeded windows of the board rank the settings, and the whole board routes with the best one.
  * The idea WILD-047 (successive halving) is not built, so the fixed list of settings of `board-portfolio` is the tuner.
  */
+import type { CrossingCountKind } from "../../bench/choice.ts";
 import { checkProperties } from "../../bench/properties.ts";
 import { rng } from "../../fixtures.ts";
 import { center, type Box, type Point } from "../../geom.ts";
@@ -20,10 +21,12 @@ export interface CropOptions {
   readonly settings: number;
   /** The seed of the centers of the windows. The default is 1. */
   readonly seed: number;
+  /** The count of the crossings (R1): the drawn crossings, or the pairs of routes that cross. The default is `drawn`. */
+  readonly crossingCount?: CrossingCountKind;
 }
 
 /** The default options of the strategy `crops`. */
-export const CROP_DEFAULTS: Readonly<CropOptions> = Object.freeze({ windows: 3, nodes: 50, settings: 4, seed: 1 });
+export const CROP_DEFAULTS: Readonly<CropOptions> = Object.freeze({ windows: 3, nodes: 50, settings: 4, seed: 1, crossingCount: "drawn" });
 
 /** The distance from the boxes of a window to its border, where the cut edges end. */
 const BORDER = 24;
@@ -125,7 +128,7 @@ export function crops(graph: Graph, list: readonly PortfolioSetting[], options: 
   const count = Math.max(1, Math.min(list.length, Math.floor(o.settings)));
   const size = Math.max(2, Math.floor(o.nodes));
   if (graph.nodes.length <= size) {
-    const run = boardPortfolio(graph, list, { ...BOARD_PORTFOLIO_DEFAULTS, settings: count });
+    const run = boardPortfolio(graph, list, { ...BOARD_PORTFOLIO_DEFAULTS, settings: count, crossingCount: o.crossingCount ?? "drawn" });
     return { output: run.output, pick: run.pick, scores: [] };
   }
   const settings = list.slice(0, count).filter((s) => {
@@ -140,7 +143,7 @@ export function crops(graph: Graph, list: readonly PortfolioSetting[], options: 
     const window = cropWindow(graph, center(pick.box), size);
     const runs = settings.map((s) => {
       const out = runPipeline(window, s.pipeline);
-      return checkProperties(out.graph, out.result, 1).length > 0 ? undefined : portfolioMeasures(out.graph, out.result);
+      return checkProperties(out.graph, out.result, 1).length > 0 ? undefined : portfolioMeasures(out.graph, out.result, o.crossingCount);
     });
     const good = runs.flatMap((r, i) => (r === undefined ? [] : [{ r, i }]));
     const r1 = rankShares(good.map((g) => g.r.crossings), true);

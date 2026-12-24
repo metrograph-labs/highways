@@ -245,7 +245,7 @@ What the run shows:
 
 ## The build order for GRP2
 
-Each rule is a strategy of the step `group`, with its folder, its tests, its `schema` and a row of `groupSettings` in the benchmark. Each rule passes `checkSections` and the proposed rule `level-nesting` on each fixture. The order puts a low cost and a clear gain first.
+Each rule is a strategy of the step `group`, with its folder, its tests, its `schema` and a row of `groupSettings` in the benchmark. Each rule passes `checkSections` and the proposed rule `level-nesting` on each fixture. The order puts a low cost and a clear gain first. All five rules are in the registry.
 
 | Order | Rule | Why at this place |
 |---|---|---|
@@ -269,11 +269,12 @@ Each rule is a strategy of the step `group`, with its folder, its tests, its `sc
 | `cut` | `objective` | `ratio`, `normalized`, `sparsest` | 3 values | `ratio` | The cost of a line: `cut / min(abs(A), abs(B))`, the normalized cut or `cut / (abs(A) · abs(B))` |
 | `cut` | `pull` | number | 0 to 4 | 0.5 | The cost of a line also grows by `pull` times its distance from the middle, as a share of the cell. |
 | `cut` | `guard` | boolean | 2 values | `true` | It also tests the quadtree split, and keeps the split with the lower cut. |
+| `cut` | `boxCost` | number | 0 to 8 | 0 | The cost of a box that a line goes through, in edges. The section [The lines through boxes](#the-lines-through-boxes) gives its effect. |
 | `cut` | `refine` | integer | 0 to 8 | 0 | The number of passes of the move step of Fiduccia and Mattheyses. With 0, the parts stay rectangles. |
 | `cut` | `band` | number | 0 to 4 | 1 | A move of `refine` stays within this many units `u` of the line. |
 | `agglomerative` | `linkage` | `ward`, `average`, `single`, `complete` | 4 values | `ward` | The distance between two groups |
 | `agglomerative` | `alpha` (`α`) | number | 0 to 1 | 0 | The weight of the edges in the distance. With 0, it reads the positions only. |
-| `agglomerative` | `neighbours` | `delaunay`, or an integer `κ` from 4 to 16 | 2 kinds | `delaunay` | The graph of neighbours. Only two groups that touch in it merge. |
+| `agglomerative` | `neighbours` (`κ`) | integer | 0 to 16 | 0 | The graph of neighbours. With 0, it is the Delaunay graph of the centers. Only two groups that touch in it merge. |
 | `agglomerative` | `ratio` (`r`) | number | 2 to 8 | 4 | The level ratio: each level has `r` times fewer items than the level below. |
 | `leiden` | `resolution` (`γ`) | number, log scale | 0.1 to 4 | 1 | A larger value gives smaller groups. |
 | `leiden` | `spatial` | number | 0 to 1 | 0.3 | The weight of the proximity edges against the edges of the graph |
@@ -306,55 +307,147 @@ Each rule is a strategy of the step `group`, with its folder, its tests, its `sc
 - For `leiden`, the first sweep is `resolution` against `spatial`. For `agglomerative`, it is `alpha` against `linkage`.
 - The measures G1, G2 and G8 are `linear`. G9 needs an extra run for each change, so TUNE measures it only on the front.
 
+### What the rules do in another way than the articles
+
+- `agglomerative` with `average` and `ward` uses the squared distances. Then the sums of a group give the distance in `O(1)`.
+- `agglomerative` with `single` reads only the pairs of neighbours. The Delaunay graph holds the shortest link between two groups that touch.
+- `leiden` takes the best merge in its refine step, and [Traag 2019][traag19] takes a random one. Thus one seed gives one result with no exponential function.
+- `leiden` keeps a level only when it has two times fewer groups than the level below it.
+- `cut` with `refine` lets a node of the band move at most one time in each pass. The pass keeps its best prefix, and that prefix cuts no more edges than the start.
+
+### The lines through boxes
+
+The rule `cut` raises the level through on three boards against the quadtree. A line of `cut` goes between two centers, and it does not look at the boxes. On `grid-400`, the centers of one column differ by the rounding alone. Thus a line divides a column, and the boxes of two groups overlap. An item that overlaps others has walls around it, and its links go through a box.
+
+The option `boxCost` counts each box on a line as edges. This table gives the level through and, after the slash, the pairs of items that overlap. The counts are deterministic sums over all levels.
+
+| Board | `quadtree` | `cut` | `boxCost` 1 | `boxCost` 2 | `refine` 2 | `refine` 2, `band` 2 |
+|---|---:|---:|---:|---:|---:|---:|
+| `case-dense-groups` | 0 / 30 | 15 / 47 | 0 / 22 | 0 / 12 | 17 / 44 | 23 / 55 |
+| `grid-400` | 0 / 0 | 11 / 54 | 0 / 0 | 0 / 0 | 12 / 61 | 248 / 218 |
+| `nested-grid` | 42 / 0 | 211 / 0 | 211 / 0 | 211 / 0 | 112 / 147 | 255 / 194 |
+| `small-clustered` | 0 / 22 | 0 / 18 | 0 / 1 | 0 / 0 | 0 / 18 | 0 / 29 |
+
+- With `boxCost` 1, the raised level through is gone on `case-dense-groups` and on `grid-400`. Fewer items overlap on the three boards of the table with an overlap.
+- On `nested-grid`, the boxes touch each other, so no level has room between its items. No line through a box is the cause there, and `boxCost` changes nothing.
+- A refinement makes parts that are not rectangles, so more items overlap. A wide band makes this much worse on a grid.
+- The default of `boxCost` stays 0, so the trees of a caller do not change. A screen of `boxCost` 1 can make it the default.
+
+The same run gives the other new rules. Their groups have any shape, so their items overlap more.
+
+| Board | `agglomerative` | `leiden` | `pack` |
+|---|---:|---:|---:|
+| `case-dense-groups` | 0 / 15 | 120 / 131 | 0 / 29 |
+| `grid-400` | 32 / 90 | 313 / 321 | 37 / 99 |
+| `nested-grid` | 42 / 0 | 49 / 72 | 35 / 25 |
+| `small-clustered` | 0 / 15 | 24 / 59 | 0 / 16 |
+
+- `leiden` is a rule for a host that draws the groups in another way than as boxes. Its items overlap on most boards, so its level links go through boxes.
+- On a board where the edges do not follow the places, `leiden` with `contiguous` makes many small regions. There, use `contiguous` off, or use `agglomerative`.
+
 ## Level links through boxes
 
-A level link can go through an item box of its level. This section states that limit. The roadmap item LEVEL-CROSSINGS looks for the cause.
+A level link goes through an item box of its level only when the level has no clear way for it. This section gives the counts over all families, and the cause of each link that stays.
 
-At `levelJoinWork` 0, a level link of walled items can go through a wall box, and no link is lost. `levelLinks` gives one link for each pair of items, so the join changes the way of a link and not the number of links.
+**The rule.** A link that goes through a box takes the way of `SoftGraph` first, as before. When the link still goes through a box, it takes a clear way. The function `freeSpace` (`packages/core/src/free-space.ts`) cuts the plane at the edges of the boxes, so it finds a clear way whenever one exists. The corner graph joins only near corners, so it misses some of them.
+A frame is a box that holds a whole end of the link. Each way goes through it, so a frame does not count as a crossing.
+A level with more than 500 items keeps the first way, because the table grows with the square of the number of items.
 
-**The scope of the record.** The record is `packages/core/scripts/data/level-join/crossings.json`. It has 5 families with 4 seeds each, and 1 board of `maze` at the largest size. The count over all families is open, so these rows are a sample and not a total. The counts are deterministic, and one core on a local computer wrote them. The command, from `packages/core`:
+**The scope of the records.** The records are `all-families-sections-tree.json` and `all-families-sections.json` in `packages/core/scripts/data/level-join/`. Each one has the 31 families with 20 seeds each, and 4 boards of `maze` and `walled-level` at the largest size. The counts are deterministic, and one core on a local computer wrote them. The two routers have the same counts of level links. The command, from `packages/core`:
 
 ```sh
-FAMILIES=maze,spiral,comb,channel,bottleneck SEEDS=4 LARGE_SEEDS=1 SAMPLES=0 node scripts/level-crossings.ts scripts/data/level-join/crossings.json
+SEEDS=20 LARGE_SEEDS=4 SAMPLES=3 ROUTER=sections-tree node scripts/level-crossings.ts scripts/data/level-join/all-families-sections-tree.json
 ```
 
-A crossing is one segment through one item box. The measure `levelCrossings` asks `obstacles.through` for each segment. An item that is an end of its link counts too.
+**The counts.** This table has each family with a crossed link. The other 23 families have none. The column "before" is the count with the soft way only, from the record `all-families-soft-way-only.json` with the router `sections-tree`.
 
-**The flat level.** Each board of this table is one flat level, with one item for each node. The real routers do not make this level. In this record, it is the only place where the join removes a crossing.
+| Family | Size | Boards | Level links | Clear way exists, before | Clear way exists | The two ends overlap | No clear way in the level |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `maze` | default | 20 | 375 | 53 | 0 | 15 | 53 |
+| `comb` | default | 20 | 303 | 31 | 0 | 56 | 42 |
+| `spiral` | default | 20 | 402 | 28 | 0 | 2 | 50 |
+| `rings` | default | 20 | 401 | 33 | 0 | 27 | 9 |
+| `walled-level` | default | 20 | 944 | 64 | 0 | 12 | 75 |
+| `nested` | default | 20 | 477 | 4 | 0 | 0 | 0 |
+| `packed-grid` | default | 20 | 1732 | 0 | 0 | 0 | 99 |
+| `two-hubs` | default | 20 | 1568 | 0 | 0 | 10 | 0 |
+| `maze` | largest | 4 | 1063 | 60 | 0 | 56 | 470 |
+| `walled-level` | largest | 4 | 1957 | 47 | 0 | 48 | 597 |
 
-| `maze` member | Size | Level links | Links changed | Crossings at 0 | Crossings with `JOIN_WORK` |
+**The cause of each class.**
+
+- **A clear way exists.** The count is 0 of 320. The cause was the corner graph, which had no join between the parts of a walled level.
+- **The two ends overlap.** One section box goes into the other one, so no way between them is clear of both.
+- **No clear way in the level.** On the wall families, each of these links has a way between the nodes of the board. The box of a section also covers the doors between its walls, so the section boxes close the way. On `packed-grid`, the boxes of the board touch, so the board has no way too.
+
+**The last level.** The links of the last level are the routes of the edges, and the function `levelLinks` does not make them. The field `leaf` of the record counts them apart. On `packed-grid`, 1566 of 2662 routes go through a box, and none has a clear way. On `nested`, 135 of 406 routes of `sections-tree` go through a sibling box while a clear way exists, and 158 of 406 routes of `sections`. That is a fault of the routes on nested boards. It stays open.
+
+**The field.** A level link has the field `through` when it goes through a box: the sorted ids of those items. A clean link has no such field, so its bytes stay.
+The two ends do not count, and a frame of an end does not count. A test compares the field with the measure `levelCrossings` on each family and with each level strategy.
+On 477 of 620 default boards of the 31 families, no link has the field. The other 143 boards are from `packed-grid`, `two-hubs`, `nested` and the five wall families. So most records keep their bytes.
+
+**The time.** A paired read on a busy local computer gives a ratio of 1.02 to 1.05 for `sections-tree` on the wall families. On a board with no crossed link, the router makes no table. The read is rough, and no CI run confirms it yet.
+
+**The older records.** The records `crossings.json` and `walled-level-*.json` show the counts before the clear way. They also count a frame and the last level.
+
+### The join of the levels
+
+At `levelJoinWork` 0, the corner graph of a level has no join between its parts. The join changes the way of a link and not the number of links.
+
+**The flat level.** Each board of this table is one flat level, with one item for each node. The real routers do not make this level. The record `crossings.json` has the two columns with the soft way only.
+
+| `maze` member | Size | Level links | Crossings at 0, before | Crossings at 0 | Crossings with `JOIN_WORK` |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 60599 | default | 11 | 3 | 3 | 0 |
-| 39410 | default | 14 | 8 | 18 | 0 |
-| 10 | default | 12 | 5 | 7 | 0 |
-| 3086 | largest | 116 | 22 | 61 | 0 |
-| 7122 | largest | 113 | 52 | 0 | 0 |
+| 60599 | default | 11 | 3 | 0 | 0 |
+| 39410 | default | 14 | 18 | 0 | 0 |
+| 10 | default | 12 | 7 | 0 | 0 |
+| 3086 | largest | 116 | 61 | 0 | 0 |
+| 7122 | largest | 113 | 0 | 0 | 0 |
 
-**The real router.** This table has the router `sections` with its default options. Links through boxes occur on this path today, with or without the join. With `levelJoinWork: JOIN_WORK`, each row has the same counts and 0 changed links.
+**The real router.** With the clear way, `levelJoinWork: JOIN_WORK` changes 14 of the 944 links of `walled-level` at the default size, and it removes no crossing. It changes no link of the other families. So the join of the levels has no more crossing to remove on these boards.
 
-| Family | Size | Boards | Level links | Links through a box | Crossings | The two ends overlap | A clear way exists | No clear way in the level |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `maze` | default | 4 | 129 | 26 | 59 | 6 | 0 | 20 |
-| `spiral` | default | 4 | 133 | 28 | 65 | 0 | 1 | 27 |
-| `comb` | default | 4 | 110 | 25 | 63 | 18 | 0 | 7 |
-| `channel` | default | 4 | 104 | 0 | 0 | 0 | 0 | 0 |
-| `bottleneck` | default | 4 | 309 | 0 | 0 | 0 | 0 | 0 |
-| `maze` | largest | 1 | 329 | 142 | 488 | 11 | 0 | 131 |
+### The shadows of the join
 
-The last three columns divide the links through a box into three classes. A clear way is a way in the free space of the level, around the boxes of its items.
+The join tests the sight from a corner to each corner of another part, nearest first. In a maze, a wall stops almost each test.
+Each box that stops a test also gives a shadow. A shadow is the range of directions from the corner to the box, with the chord between the two outer corners of the box. A corner behind the chord has no sight, so it gets no test.
+The boxes nearer than the next corner merge into one list of intervals. When the list closes the circle, the corner is done.
 
-**The family `walled-level`.** This table has one family, so it is not a general result. The router is `sections-tree`. The record `walled-level-sections.json` has the same counts for `sections`. Both records are in the same folder.
+The class `Shadows` (`packages/core/src/shadows.ts`) has the proof of the slack. A property test compares it with the sight test of each box, on 90 made-up boards and 2 mazes, with 0 errors in each direction.
+The shadows change no link, so the routes and the levels keep their bytes.
 
-```sh
-ROUTER=sections-tree FAMILIES=walled-level SEEDS=20 LARGE_SEEDS=4 node scripts/level-crossings.ts scripts/data/level-join/walled-level-sections-tree.json
-```
+| Boards | Count | Sight tests of the join before | Sight tests with the shadows | Sight work of `sections-tree` before | With the shadows |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `maze`, largest | 6 | 508 860 | 6398 | 24 963 251 | 13 146 403 |
+| `walled-level`, default | 20 | 6625 | 228 | 4 865 631 | 4 814 226 |
+| `walled-level`, largest | 4 | 70 276 | 644 | 24 190 924 | 23 049 888 |
+| `screen-v3`, each fifth board | 30 | 752 | 146 | 5 934 499 | 5 925 709 |
 
-| Size | Boards | Level links | Crossings at 0 | Crossings with `JOIN_WORK` | Links changed | Better | Worse | Clear way at 0 | Clear way with `JOIN_WORK` |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| default | 20 | 1208 | 339 | 319 | 14 | 14 | 0 | 16 | 2 |
-| largest | 4 | 2414 | 2545 | 2545 | 0 | 0 | 0 | 1 | 1 |
+With the shadows, `levelJoinWork: JOIN_WORK` adds 0.06 % of the sight work on the largest `maze` boards and 0.02 % on the largest `walled-level` boards. On the default `maze` boards, it adds 0.2 %. A test holds the limit of 1 %.
+It changes no level of the 150 boards of `screen-v3`. These counts are deterministic.
 
-On this family, the join removes crossings on the real router. The roadmap items JOIN-SHADOW and LEVEL-CROSSINGS use this family as a test.
+The time comes from [a run of the workflow `Join cost`](https://github.com/metrograph-labs/highways/actions/runs/50962496969) on 2026-12-22, with `sections-tree` and the join of the routes in both arms. A ratio above 1 is a slower route with `levelJoinWork: JOIN_WORK`. The A/A band is 0.980 to 1.021.
+
+| Boards | Time with the join of the levels, against no join of the levels |
+| --- | ---: |
+| `screen-v3` | 1.006 |
+| `maze`, default | 1.018 |
+| `maze`, default, 6 seeds that no result chose | 1.023 |
+| `maze`, twice the default | 1.008 |
+| `maze`, 4 times the default | 1.000 |
+| `maze`, largest | 0.998 |
+| `walled-level`, default | 1.031 |
+| `walled-level`, largest | 1.022 |
+
+Three groups are above the band: the two groups of `walled-level` and the unpicked `maze` boards. So the cost is small, but it is not zero, and the default of `levelJoinWork` stays 0.
+
+**The setup of the join.** On a level of `walled-level`, the join adds almost no link. So its cost is the setup: the parts of the graph and the labels of the free regions.
+Two changes make the setup cheaper, and no link changes.
+
+- The constructor keeps the parts in a forest while it makes the links. So the join does not walk the links again, and a graph of one part ends there.
+- The labels join runs of free cells, not single cells. The method looks at each cell one time. A test holds the limit of 2 steps for each cell, and compares the labels with a plain flood on 60 boards.
+
+On 772 corner graphs of `maze` and `walled-level`, the links and the counts of the join are equal before and after. On the default `walled-level` boards, the setup of one graph took 56 to 60 microseconds before. The new setup takes 38 to 48 microseconds.
+These times come from one shared computer, so they are only a guide. The next run of the workflow `Join cost` gives the ratio of the route. The default stays 0 until that ratio is in the A/A band.
 
 ## Sources
 

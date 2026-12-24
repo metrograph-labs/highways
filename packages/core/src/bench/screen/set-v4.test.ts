@@ -75,8 +75,8 @@ describe("the routes with no graph (R17)", () => {
   const input = old("screen-v2/packed-grid/s8");
   const graph = inputGraph(input);
 
-  it("counts the 133 straight routes of corners on the seed s8, and no route of a board with a graph", () => {
-    expect(noGraphRoutes(graph, corners.route(graph).routes)).toBe(133);
+  it("counts the 118 straight routes of corners on the seed s8, and no route of a board with a graph", () => {
+    expect(noGraphRoutes(graph, corners.route(graph).routes)).toBe(118);
     const open = inputGraph(old("screen-v2/tiny-uniform/s0"));
     expect(noGraphRoutes(open, corners.route(open).routes)).toBe(0);
   });
@@ -89,13 +89,13 @@ describe("the routes with no graph (R17)", () => {
 
   it("writes the measure in the record, and the absolute counts in the summary", () => {
     const { records, summary } = screen("router", ["corners"], { inputs: [input], baseline: false });
-    expect(records[0]!.measures["route.no-graph"]).toBe(133);
+    expect(records[0]!.measures["route.no-graph"]).toBe(118);
     const row = summary.strategies[0]!;
-    expect(row.noGraph).toBe(133);
+    expect(row.noGraph).toBe(118);
     expect(row.through).toBe(records[0]!.hard["no-pass-through"]);
-    expect(row.through).toBe(97);
+    expect(row.through).toBe(82);
     expect(formatScreen(summary)).toContain("| over the floor | through | no graph |");
-    expect(formatScreen(summary)).toContain(`| ${row.hardTotal} | ${row.hardOverFloor} | 97 | 133 |`);
+    expect(formatScreen(summary)).toContain(`| ${row.hardTotal} | ${row.hardOverFloor} | 82 | 118 |`);
   });
 
   it("sums the breaks of one strategy, and a record without the rule counts 0", () => {

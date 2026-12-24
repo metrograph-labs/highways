@@ -14,21 +14,29 @@ export const STREET_SOURCES: readonly StreetSource[] = Object.freeze(["room", "c
 
 /** One axis-parallel street in the free space, from `a` to `b`. */
 export interface FreeLine {
+  /** The start of the street. */
   readonly a: Point;
+  /** The end of the street. */
   readonly b: Point;
 }
 
 /** One edge for the streets: its two points out of its plugs, and the length of its first route. */
 export interface StreetEdge {
+  /** The id of the edge. */
   readonly edge: string;
+  /** The point out of the source plug. */
   readonly s: Point;
+  /** The point out of the target plug. */
   readonly t: Point;
+  /** The length of the first route of the edge. */
   readonly base: number;
 }
 
 /** The ride of one edge on one street. It has the points where the edge joins and leaves the street, and two lengths. */
 export interface StreetRide {
+  /** The point where the edge joins the street. */
   readonly on: Point;
+  /** The point where the edge leaves the street. */
   readonly off: Point;
   /** The length on the street. */
   readonly ride: number;
@@ -42,7 +50,7 @@ const round = (v: number): number => Math.round(v * 2) / 2;
  * This function gives the free pieces of the line `x = c` (axis `x`) or `y = c` (axis `y`). A box closer than `pad` to the line blocks it.
  * A piece shorter than `min` is not in the list. The pieces run over the board and `2 pad` past it.
  */
-function freePieces(finder: WayFinder, axis: "x" | "y", c: number, pad: number, min: number, lo: number, hi: number): FreeLine[] {
+export function freePieces(finder: WayFinder, axis: "x" | "y", c: number, pad: number, min: number, lo: number, hi: number): FreeLine[] {
   const blocks: [number, number][] = [];
   const strip = axis === "x" ? { x: c - pad, y: lo, w: 2 * pad, h: hi - lo } : { x: lo, y: c - pad, w: hi - lo, h: 2 * pad };
   finder.obstacles.query(strip, (n) => {

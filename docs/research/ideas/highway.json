@@ -16,6 +16,9 @@
     "mechanism": "Each edge follows the path of hub points from its source section up to the lowest common section and down to its target section. A straightness value beta pulls the path toward the straight line. Edges with the same section path share the spine between the hubs.",
     "math": "Control points P = hubs on path(s, lca, t). Bundled point p_i' = beta p_i + (1 - beta)(s + (i/(k-1))(t - s)). Highway = maximal run of hubs shared by >= minSize edges.",
     "cost": "O(m depth) after the group step. 100 nodes: < 5 ms. 1000 nodes: < 30 ms, plus the ramps through the corner graph.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "beta 0..1 (default 0.85)",
       "minSize 2..16",
@@ -221,6 +224,9 @@
     "mechanism": "Each edge gets subdivision points. Springs keep each edge smooth. Compatible edges attract their matching points. Boxes repel the points. After the cycles, points of different edges that come within the lane width snap together, and each snapped run with enough edges is a highway.",
     "math": "F_i = k_p(|p_{i-1}-p_i| + |p_{i+1}-p_i|) + sum_{q compatible} C(P,Q)/|p_i - q_i| - sum_{boxes} repel. C = Ca Cs Cp Cv (angle, scale, position, visibility), keep pairs with C >= 0.6.",
     "cost": "O(c P I) for c compatible pairs, P points per edge, I steps (6 cycles, P doubles). 100 nodes: 50 to 150 ms. 1000 nodes: 2 to 10 s with a grid for the pairs.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "compatibility threshold 0.3..0.9",
       "k spring 0.05..0.5",
@@ -405,6 +411,9 @@
     "mechanism": "Each edge is a point in 4D (its two ends). A k-nearest-neighbour graph of these points gives merge candidates. Two neighbours merge into one bundle when the ink of the bundle with its two meeting points is less than the sum of their inks. The merges repeat on the coarser graph, level by level.",
     "math": "Gain(A,B) = ink(A) + ink(B) - ink(A u B). ink(G) = sum |s_i - M1| + |M1 - M2| + sum |M2 - t_i| with M1, M2 the optimal meeting points (Weiszfeld). Merge while gain > 0 and the turn at M1, M2 <= 40 deg.",
     "cost": "O(m log m) per level with a k-d tree, 4 to 8 levels. 100 nodes: < 10 ms. 1000 nodes: 30 to 100 ms, plus routes of the ramps and trunks.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "k neighbours 4..16",
       "max turn 20..60 deg",
@@ -657,6 +666,9 @@
     "mechanism": "A mesh covers the free space. Its edges follow the main local direction of the straight lines. Where many lines cross one mesh edge, their crossing points cluster to a few control points. Each edge goes through the control points of its clusters, so edges of one cluster share a way.",
     "math": "Grid of cells, dominant direction per cell from the angle histogram of the lines. Constrained Delaunay mesh along those directions. On each mesh edge, k-means of the crossing points, k = ceil(count / capacity).",
     "cost": "O(m cells_crossed + mesh) . 100 nodes: 10 to 30 ms. 1000 nodes: 100 to 300 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "cell size 2..8 u",
       "capacity of a control point 2..32",
@@ -826,6 +838,9 @@
     "mechanism": "A quadtree or Voronoi grid covers the board. Each edge takes a shortest path in the grid. After each pass, the weight of each grid edge drops with its use, so the next pass attracts more edges to the busy grid edges. Shared grid edges become highways.",
     "math": "w_k(e) = len(e) / (1 + lambda use_{k-1}(e))^gamma. Repeat shortest paths for K passes. Highway = grid edge chain with use >= minSize.",
     "cost": "O(K m (V log V)) for the grid with V nodes. 100 nodes: 50 ms for K = 3. 1000 nodes: 1 to 3 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "passes K 1..6",
       "lambda 0..2",
@@ -1106,6 +1121,9 @@
     "mechanism": "The straight lines or first routes draw a density image. Each sample point of each edge moves up the gradient of the density. The bandwidth shrinks each step, so the edges gather into ridges. Boxes are a mask with zero density and a push out. The final ridges are the highway spines.",
     "math": "rho(x) = sum_e sum_samples K_h(x - p). p <- p + eps grad rho(p) / |grad rho(p)|. h_{k+1} = 0.7 h_k. Then Laplacian smoothing of each polyline.",
     "cost": "O(I (S + W H)) for S samples and an image of W x H pixels. 100 nodes: 30 to 80 ms at 256^2. 1000 nodes: 0.3 to 1 s at 512^2.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "start bandwidth 2..16 u",
       "decay 0.5..0.9",
@@ -1303,6 +1321,9 @@
     "mechanism": "The same advection as KDEEB, but the density comes from a separable kernel (CUBu) or from a product in the frequency domain (FFTEB). Resampling keeps the sample spacing even. This makes a density step cheap enough to run at each zoom.",
     "math": "rho = splat * K_h. CUBu: two 1D convolutions, O(W H h). FFTEB: rho = IFFT(FFT(splat) . FFT(K_h)), O(W H log(W H)), with no dependence on h.",
     "cost": "O(I W H log(W H)). 100 nodes: 10 to 30 ms. 1000 nodes: 80 to 250 ms on the CPU at 512^2.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "as KDEEB",
       "kernel: separable or FFT",
@@ -1454,6 +1475,9 @@
     "mechanism": "Each sample point moves to a local least squares fit of the samples of the other edges near it. The weight falls with the distance and the angle. The moves repeat with a shrinking radius. The edges converge onto shared local lines, which become the highway spines.",
     "math": "For a point p, fit a line or a parabola f to the samples q within r, weights w = exp(-|q-p|^2 / r^2) cos(angle). p <- projection of p on f. r_{k+1} = 0.8 r_k.",
     "cost": "O(I S k) for k neighbours per sample with a grid. 100 nodes: 20 to 60 ms. 1000 nodes: 0.3 to 1 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "start radius 2..12 u",
       "decay 0.6..0.9",
@@ -1664,6 +1688,9 @@
     "mechanism": "A clusterer gives groups of edges. Each group draws a thick shape, the union of its edges with a radius. The medial axis (skeleton) of the shape is the highway spine. Each edge moves toward the skeleton, and the skeleton points where edges join or leave give the ramps.",
     "math": "Shape = union of disks of radius r along the edges, minus the boxes. Skeleton by the distance transform and its ridge. Attraction p <- p + a (closest skeleton point - p), a falls with the distance.",
     "cost": "O(groups x W H) for the distance transforms. 100 nodes: 20 to 60 ms. 1000 nodes: 0.2 to 0.8 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "shape radius 1..6 u",
       "attraction 0..1",
@@ -1876,6 +1903,9 @@
     "mechanism": "Each cluster of edges is drawn as one smooth area with a shade that is darker at its spine. The single edges disappear at a far zoom. The highway thus has a shape and a width, not only a line. A closer zoom opens the area into lanes.",
     "math": "Area = offset of the cluster skeleton by the local spread of its edges. Shade = distance to the skeleton / local half width.",
     "cost": "O(groups x W H). 100 nodes: 20 to 50 ms. 1000 nodes: 0.2 to 0.5 s. A renderer can do it on the GPU.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "width rule: spread or count",
       "shade curve",
@@ -2053,6 +2083,9 @@
     "mechanism": "Edges of opposite directions in one corridor go on two sides of the spine, as traffic on a road. Edges of one direction attract each other. Edges of opposite direction attract a point at a fixed offset. The highway thus has two carriageways, and a reader sees the direction.",
     "math": "Target of p_i for an opposite edge q: q_i + o n(q_i), with n the left normal and o the half width. Compatibility as FDEB. Lane order by direction first, then by the lane order of today.",
     "cost": "The cost of the base method plus O(m). In the lane order only: O(m log m).",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "side offset 1..4 lanes",
       "rule: left-hand or right-hand traffic"
@@ -2258,6 +2291,11 @@
     "mechanism": "For each long edge, find a shortest path between its ends through other edges of the graph. Its length is at most k times the length of the edge. If such a path exists, the edge rides next to the routes of that path. Bundles then always follow real paths, so they show no false link.",
     "math": "Weight w(e) = len(e)^d. Process edges by decreasing length. Bundle e = (s,t) along P if len(P) <= k len(e) and no edge of P is bundled. Each middle node is passed at the clearance, never through.",
     "cost": "O(m (m + n log n)) with Dijkstra per edge, less with a spanner. 100 nodes: 20 to 50 ms. 1000 nodes: 1 to 4 s, 0.2 to 0.6 s with the spanner.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "The way of a bundled edge is at most `k` times the straight length of the edge.",
+      "source": "https://arxiv.org/abs/2108.05467"
+    },
     "params": [
       "k max distortion 1.5..4",
       "d edge weight power 1..3",
@@ -2451,6 +2489,10 @@
     "mechanism": "Edges merge smoothly at junctions, as train tracks. A biclique of edges between node sets A and B becomes one track. The track has a merge junction near the first set and a split junction near the second set. A path from u to v that turns smoothly at each junction is an edge, so the drawing is exact.",
     "math": "Find bicliques K(A,B) with |A| |B| >= q. Replace |A| |B| edges by |A| + |B| + 1 curves. Junction angles below the smooth limit. Recognition is NP-hard in general, so use a greedy biclique search.",
     "cost": "Greedy bicliques O(m deg). 100 nodes: < 10 ms. 1000 nodes: 20 to 80 ms, plus the routes.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The recognition of a confluent drawing is NP-hard in general. The greedy biclique search has no ratio."
+    },
     "params": [
       "min biclique size q 4..16",
       "junction distance from the boxes 1..6 u"
@@ -2660,6 +2702,9 @@
     "mechanism": "Nodes with the same neighbours form a module. All edges between two modules become one power edge, drawn as one highway from module to module. Nested modules give nested highways. The compression is lossless, so the highway is exact.",
     "math": "Modular decomposition in O(n + m). Power graph: greedy merge of node sets by the count of edges saved, |A||B| - 1 for each new power edge.",
     "cost": "O(n + m) for modules. Power graph greedy O(m^1.5). 100 nodes: < 10 ms. 1000 nodes: 20 to 200 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "min edges saved 2..16",
       "nesting depth 1..4",
@@ -2865,6 +2910,9 @@
     "mechanism": "Edges bundle only near their ends. At a node, the edges that leave within an angle window share a short stub. The middle of each edge stays its own. The stubs show the fan of each node with no ambiguity in the middle. The router trunks does this at the source today, and this idea adds the target side.",
     "math": "At node v, sort the edges by angle. Group runs with an angle spread <= omega. Stub length = min(sigma span, half the distance to the nearest target). Each edge has at most one turn point between its two stubs.",
     "cost": "O(m log m). 100 nodes: < 5 ms. 1000 nodes: < 20 ms, plus the routes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "angle window omega 10..60 deg",
       "stub share sigma 0.1..0.4",
@@ -3093,6 +3141,9 @@
     "mechanism": "Routes go through a sparse graph of the free space with a discount on shared links, as the router shared does. A channel between two boxes has a capacity from its width. A link whose lanes do not fit costs more, so a highway does not enter a gap that is too narrow. Lanes get a metro-line order.",
     "math": "cost(e) = len(e) (1 - discount [shared]) + mu max(0, lanes(e) w - width(e)). Lane order by the metro-line crossing minimization of the common subpaths.",
     "cost": "As shared plus O(1) per link. 100 nodes: as shared + 5%. 1000 nodes: as shared + 10%.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "discount 0.05..1",
       "lane width w 2..8",
@@ -3391,6 +3442,11 @@
     "mechanism": "One source node with many targets gets a branching tree. Each branch is a spiral arc with a fixed angle to the source, so each target path goes away from the source all the time. The tree avoids the boxes. Its trunk and its branches are the highway, with the flow as the width.",
     "math": "Spiral tree: approximate Steiner arborescence where each path makes angle <= alpha with the line to the root. Merge the two targets with the largest join point first. Width of a branch = k^(1/2) times the lane width, or the count of lanes.",
     "cost": "O(k log k) per source with k targets, plus the box test. 100 nodes: < 10 ms. 1000 nodes: 20 to 80 ms.",
+    "guarantee": {
+      "kind": "ratio",
+      "value": 2,
+      "text": "The greedy sweep gives a tree of at most 2 times the shortest spiral tree. The boxes are not in the proof."
+    },
     "params": [
       "spiral angle alpha 10..40 deg",
       "min targets 3..20",
@@ -3613,6 +3669,11 @@
     "mechanism": "A well-separated pair decomposition splits all node pairs into pairs of compact sets (A,B), far apart compared with their size. All edges from A to B form one cluster, and each cluster gets one highway from A to B on a sparse visibility graph. The clusters are compatible by proof.",
     "math": "Pairs (A,B) with dist(A,B) >= s max(diam A, diam B). O(s^2 n) pairs. Each edge is in exactly one pair. Highway of (A,B) if it has >= minSize edges.",
     "cost": "O(n log n + s^2 n) for the WSPD, O(m) to assign. 100 nodes: < 10 ms. 1000 nodes: 20 to 60 ms, plus the routes.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "Each pair of points is in exactly one of `O(s^2 n)` separated pairs.",
+      "source": "https://doi.org/10.1145/200836.200853"
+    },
     "params": [
       "separation s 1..8",
       "minSize 2..16",
@@ -3875,6 +3936,9 @@
     "mechanism": "Today a key splits the edges into hard groups. Here the key is one more term of the distance between two edges. Other data, for example a weight or a time, add more terms. Edges with other keys can still share a highway when they are very near. Edges with one key do not bundle when they are far.",
     "math": "d(e,f) = d_geom(e,f) + lambda [key(e) != key(f)] + sum_a w_a |a(e) - a(f)|. Any clusterer of this note takes d.",
     "cost": "The cost of the clusterer. O(1) more per pair.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "key weight lambda 0..inf (inf = today)",
       "attribute weights 0..4"
@@ -4066,6 +4130,9 @@
     "mechanism": "The density of the edges is spread on the links of the corner graph, not on pixels. A diffusion along the graph smooths it. Then each edge takes a shortest path where a dense link costs less. Highways appear on the dense links, and they always stay in the free space.",
     "math": "rho_0(l) = number of first routes on link l. rho_{k+1} = (1 - a) rho_k + a mean_{l' adjacent} rho_k(l'). cost(l) = len(l) / (1 + lambda rho(l))^gamma.",
     "cost": "O(K L + m L log L) for L links. 100 nodes: 30 to 60 ms. 1000 nodes: 0.5 to 1.5 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "diffusion a 0..0.5",
       "diffusion steps K 0..10",
@@ -4268,6 +4335,10 @@
     "mechanism": "The effective resistance of an edge in the graph tells if other paths join its ends. An edge with a low resistance lies in a dense part, so a bundle with its neighbours hides little. An edge with a high resistance is a bridge and stays alone. The resistance thus scales the compatibility of each pair.",
     "math": "R(u,v) = (e_u - e_v)^T L^+ (e_u - e_v). Approximate with a few random projections and a Laplacian solver. C'(e,f) = C(e,f) (1 - R_e R_f).",
     "cost": "O(m log n / eps^2) with random projections. 100 nodes: 10 to 30 ms. 1000 nodes: 100 to 400 ms with a simple conjugate gradient.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The source bounds the error of the sparse graph by `eps`. The clusters after it have no bound."
+    },
     "params": [
       "projections 8..64",
       "resistance weight 0..1",
@@ -4443,6 +4514,10 @@
     "mechanism": "Where a group of parallel edges crosses another group, all the crossings happen in one block. The model is two roads that cross at one bridge. The rule moves the crossings of two highways to one place. The reader thus sees one bundled crossing and not many single ones.",
     "math": "Partition the crossings into bundled crossings (two bundles crossing as a complete crossbar). Minimum is NP-hard, an O(1) approximation exists for fixed embeddings. Greedy: grow a crossbar while the lanes stay parallel.",
     "cost": "O(X log X) for X crossings, greedy. 100 nodes: < 10 ms. 1000 nodes: 20 to 100 ms.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The smallest set is NP-hard. An `O(1)` approximation exists for a fixed embedding, but the greedy search of this record is not that method."
+    },
     "params": [
       "parallel tolerance 5..20 deg",
       "min crossbar 2x2..4x4"
@@ -4671,6 +4746,9 @@
     "mechanism": "Each edge is a 4D point: its source and its target. Two edges are near when both their sources and their targets are near, relative to their length. A hierarchical clustering with this distance gives groups of edges that go from one area to another area. Each group with enough edges is a highway.",
     "math": "d(e,f) = max(|s_e - s_f|, |t_e - t_f|) / min(len e, len f), and min with the swapped ends for undirected edges. Average linkage, cut at d <= tau.",
     "cost": "O(m log m) with a k-d tree in 4D and a sparse linkage. 100 nodes: < 10 ms. 1000 nodes: 20 to 80 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "tau 0.1..0.6",
       "linkage: average, complete, single",
@@ -4869,6 +4947,9 @@
     "mechanism": "Each straight line of an edge votes for its line parameters (angle, offset) in an accumulator, with a weight of its length. Each peak of the votes is a corridor that many edges follow. The edges near a peak join its highway, and the highway runs over the common span of their projections.",
     "math": "theta = atan2(dy,dx) mod pi, rho = x cos theta + y sin theta. Vote with a Gaussian of widths (d theta, d rho). Peaks by non-maximum suppression. An edge joins a peak if |theta - theta_p| <= d theta and |rho - rho_p| <= d rho.",
     "cost": "O(m B) for B bins of the vote kernel. 100 nodes: < 5 ms. 1000 nodes: 10 to 30 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "d theta 3..20 deg",
       "d rho 1..8 u",
@@ -5077,6 +5158,9 @@
     "mechanism": "Each first route breaks into a few long segments by a minimum description length rule. Segments that are near in distance and angle cluster by density. Each dense cluster of segments from enough edges is a highway section, and its representative line is the spine. One edge can join several highways along its way.",
     "math": "Distance of segments: d = w_perp d_perp + w_par d_par + w_theta d_theta. DBSCAN with eps and minLns. Representative: sweep along the mean direction, average the segments that cover each point.",
     "cost": "O(S log S) with a grid for S segments. 100 nodes: 10 to 30 ms. 1000 nodes: 80 to 250 ms, plus one run of corners.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "eps 1..6 u",
       "minLns 2..16",
@@ -5343,6 +5427,9 @@
     "mechanism": "Each edge (straight line or first route) resamples to K points. In one pass, an edge joins the nearest cluster whose centroid is within a threshold, else it starts a new cluster. The centroid line of each cluster is the highway spine. The pass is online, so an added edge does not change the old clusters.",
     "math": "MDF(e,f) = min(mean_i |e_i - f_i|, mean_i |e_i - f_{K-1-i}|). Join if MDF <= theta, update the centroid as a running mean.",
     "cost": "O(m c K) for c clusters. 100 nodes: < 5 ms. 1000 nodes: 10 to 50 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "theta 1..10 u",
       "K points 6..24",
@@ -5559,6 +5646,9 @@
     "mechanism": "Find each subpath that at least k first routes follow within a Fréchet distance eps. Such a subpath is a highway with k lanes, and its length is as long as possible. The method finds shared parts of routes that start and end in different places.",
     "math": "Find the longest subpath P of a route with >= k other subroutes within Fréchet distance eps of P. Exact is O(n^3 k) in the worst case. Use the free space diagram with a grid of candidate starts.",
     "cost": "O(m^2 p^2) for p points per route in the worst case. 100 nodes: 0.1 to 0.5 s. 1000 nodes: 10 s or more, so only below 300 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "eps 1..6 u",
       "k min lanes 2..8",
@@ -5773,6 +5863,9 @@
     "mechanism": "The distance between two edges is 1 minus their FDEB compatibility, or the 4D end point distance. HDBSCAN builds the tree of all density levels and keeps the clusters that live over a long range. Noise edges stay alone. The kept clusters are the highways, with no fixed count.",
     "math": "d(e,f) = 1 - Ca Cs Cp Cv. Mutual reachability d_m = max(core_k(e), core_k(f), d). Minimum spanning tree, condensed tree, stability = sum (lambda_leave - lambda_birth).",
     "cost": "O(m log m) with a k-d tree on 4D, O(m^2) with the compatibility. 100 nodes: 10 to 40 ms. 1000 nodes: 0.1 to 2 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "min cluster size 2..16",
       "min samples k 1..8",
@@ -6017,6 +6110,9 @@
     "mechanism": "A graph has one vertex for each edge of the board, and a weight for each compatible pair. A spectral cut splits this graph into groups with many strong pairs inside them. The eigengap gives the count of highways, so the count is not a guess.",
     "math": "W_ef = C(e,f) if C >= c0. L_sym = I - D^-1/2 W D^-1/2. k = argmax eigengap. k-means on the first k eigenvectors.",
     "cost": "O(nnz(W) k t) with Lanczos. 100 nodes: 20 to 50 ms. 1000 nodes: 0.3 to 1.5 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "c0 0.2..0.8",
       "k: eigengap or fixed 2..64"
@@ -6190,6 +6286,9 @@
     "mechanism": "Two edges that share a node are similar when their other ends have similar neighbours. A clustering of the edges with this similarity gives link communities, which can overlap in the nodes. A link community is a set of edges that belong together in the graph, so its highway shows no false link.",
     "math": "S(e_ik, e_jk) = |N+(i) n N+(j)| / |N+(i) u N+(j)|. Single linkage, cut at the best partition density D = 2/m sum m_c (m_c - n_c + 1) / ((n_c - 2)(n_c - 1)).",
     "cost": "O(n k_max^2) for the pairs. 100 nodes: < 10 ms. 1000 nodes: 20 to 100 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "cut: best density or a fixed share",
       "min community 2..16",
@@ -6357,6 +6456,9 @@
     "mechanism": "Route each edge alone first (corners). The signature of a route is its list of corner graph links. Two edges overlap by the length of their common links. Edges whose overlap is long make a cluster, and the common run of their links is the highway. MinHash finds the pairs fast.",
     "math": "ov(e,f) = sum len(l) over l in links(e) n links(f). Join if ov >= max(L*, rho min(len e, len f)). MinHash with h hashes and b bands finds candidates with Jaccard >= j0. Union-find for the clusters, then the longest common run in order.",
     "cost": "O(m h + candidates p). 100 nodes: < 10 ms after corners. 1000 nodes: 20 to 60 ms after corners.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "rho share 0.1..0.8",
       "minSize 2..16",
@@ -6647,6 +6749,9 @@
     "mechanism": "Draw the density of the straight lines or of the first routes once, with no advection. Find its ridges with the Hessian. A ridge with a high density and a length above a limit is a highway spine. Edges near a ridge snap to it between their nearest entry and exit points.",
     "math": "Ridge where the larger eigenvalue of the Hessian of rho is negative and the gradient along its eigenvector is zero. Strength = rho times |lambda|. Keep ridges with strength >= s0 and length >= l0.",
     "cost": "O(W H) for one blur and one Hessian. 100 nodes: 5 to 20 ms. 1000 nodes: 30 to 100 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "bandwidth 1..8 u",
       "s0 strength",
@@ -6853,6 +6958,9 @@
     "mechanism": "Characteristic points (the plugs, the bends of the first routes) cluster by distance. The cluster centres make Voronoi cells. Each route becomes a list of cell crossings, and the counts give a flow between neighbour cells. Strong flows between cells are the highways, and the cell centres are the interchanges.",
     "math": "Points -> groups of radius r -> centroids -> Voronoi. flow(c, c') = count of routes that cross from c to c'. Highway segment where flow >= minSize. The radius r sets the scale.",
     "cost": "O(P log P) for P points. 100 nodes: 10 to 20 ms. 1000 nodes: 50 to 150 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "radius r 2..20 u",
       "minSize 2..16",
@@ -7017,6 +7125,9 @@
     "mechanism": "Count how many first routes use each link of the corner graph. Links with a high count form the highway network, as the main roads of a road map. A second routing pass gives these links a discount, so more edges join them. Road classes come from quantiles of the count.",
     "math": "use(l) = |{e : l in route(e)}|. Highway links H = {l : use(l) >= max(minSize, q_p(use))}. Second pass cost(l) = len(l) (1 - delta [l in H]).",
     "cost": "Two runs of corners plus O(sum route links). 100 nodes: 2 x corners. 1000 nodes: 2 x corners + 10 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "quantile p 0.8..0.99",
       "minSize 2..16",
@@ -7311,6 +7422,9 @@
     "mechanism": "Several clusterers (or one clusterer with several seeds and thresholds) each give highways. A pair of edges gets one vote for each clustering that puts them in one highway. A final clustering of the vote matrix keeps only the pairs that most runs agree on. The result is stable after small edits.",
     "math": "Co-association A_ef = (1/R) sum_r [c_r(e) = c_r(f)]. Single or average linkage on 1 - A, cut at 0.5.",
     "cost": "R times the base cost plus O(pairs). 100 nodes: R x base. 1000 nodes: R x base + 20 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "runs R 3..20",
       "members: which clusterers",
@@ -7510,6 +7624,11 @@
     "mechanism": "The plugs of a group of edges (one source and its targets, or a key group) are the terminals. A rectilinear Steiner tree joins them with the least length around the boxes. The tree is the highway network of the group, with the Steiner points as junctions. Diagram editors route hyperedges this way.",
     "math": "Candidate Steiner points on the Hanan grid of the terminals and the box corners. Iterated 1-Steiner or FLUTE tables for small groups, then a repair around the boxes.",
     "cost": "O(k^2 log k) per group of k terminals with iterated 1-Steiner. 100 nodes: < 20 ms. 1000 nodes: 50 to 200 ms.",
+    "guarantee": {
+      "kind": "ratio",
+      "value": 1.5,
+      "text": "The iterated 1-Steiner method starts at the spanning tree and only makes it shorter. That tree is at most 1.5 times the rectilinear Steiner tree. The boxes are not in the proof."
+    },
     "params": [
       "max group 3..32",
       "Steiner method: 1-Steiner or FLUTE-like",
@@ -7649,6 +7768,12 @@
     "mechanism": "For one source and many targets, build a tree where each target path is a shortest path from the source. The tree shares as much as it can without a detour. Each target thus keeps its direct length, and the shared trunk saves ink. It is the monotone form of the trunk of today.",
     "math": "Rectilinear Steiner arborescence: greedy merge of the two points p, q whose meet point (min x, min y in the quadrant frame) is farthest from the root. Ratio 2 to the optimum.",
     "cost": "O(k log k) per source. 100 nodes: < 5 ms. 1000 nodes: 10 to 30 ms.",
+    "guarantee": {
+      "kind": "ratio",
+      "value": 2,
+      "text": "The greedy merge gives an arborescence of at most 2 times the shortest one. The boxes are not in the proof.",
+      "source": "https://doi.org/10.1007/BF01758754"
+    },
     "params": [
       "min targets 2..20",
       "quadrant split: 4 or by angle",
@@ -7854,6 +7979,10 @@
     "mechanism": "A link that carries f edges costs f^alpha times its length, with alpha between 0 and 1. A smaller alpha rewards sharing more. The best network has closed-form merge angles and a closed-form rule for when two edges merge. One number, alpha, thus sets when highways form, where they merge and how wide they are.",
     "math": "Cost = sum_l f_l^alpha len_l. Two equal flows merge at a half angle theta with cos theta = 2^(alpha-1) (alpha 0: 60 deg, 0.5: 45 deg). Two parallel edges at gap d merge if their overlap L > d sqrt((2+t)/(2-t)), t = 2^alpha.",
     "cost": "Local search over the merge points: O(m log m) per pass, 3 to 10 passes. 100 nodes: 10 to 40 ms. 1000 nodes: 0.1 to 0.5 s.",
+    "guarantee": {
+      "kind": "none",
+      "text": "Gilbert gives the angles of an optimal network. The passes stop at a local optimum."
+    },
     "params": [
       "alpha 0..1 (default 0.6)",
       "passes 1..10",
@@ -8091,6 +8220,10 @@
     "mechanism": "Each edge routes on the marginal cost of a concave function of the load of each link. The order of the edges changes the result. Thus a second phase rips up each edge and routes it again on the loads of all the others. The router shared is the first pass with one fixed discount.",
     "math": "Marginal cost of link l for one more edge: len_l (g(f_l + 1) - g(f_l)), g concave (f^alpha, log(1+f), or 1 + delta (f - 1)). Rip-up passes until no change or P passes.",
     "cost": "O(P m L log L). 100 nodes: 3 x shared. 1000 nodes: 3 to 5 x shared.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The rip-up passes stop at a local optimum."
+    },
     "params": [
       "g: power, log, fixed charge",
       "alpha 0.2..0.9",
@@ -8507,6 +8640,9 @@
     "mechanism": "Choose p hubs among candidate points of the free space. Each edge goes from its source to a hub, maybe to a second hub, and to its target. A link between two hubs costs alpha times its length, so many edges share it. The hub links are the highways.",
     "math": "min sum_e min_{h,k} (d(s,h) + alpha d(h,k) + d(k,t)). Single allocation: each node to one hub. Heuristic: p-median of the plugs for the hubs, then assignment, then swap hubs.",
     "cost": "O(m p^2) for the assignment, times the swaps. 100 nodes: 10 to 50 ms. 1000 nodes: 0.2 to 1 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "p hubs 2..sqrt(n)",
       "alpha 0.2..0.8",
@@ -8699,6 +8835,9 @@
     "mechanism": "Instead of hubs, choose q discounted arcs directly. An edge can use at most one arc (or a path of arcs) with the discount alpha, and the rest of its way at full cost. The q chosen arcs are the highways. The model answers the exact question of this note: which few shared ways serve the most edges.",
     "math": "min sum_e min(d(s,t), min_{arc (h,k) in Q} d(s,h) + alpha d(h,k) + d(k,t)), |Q| = q. Greedy: add the arc with the largest saving, then swap arcs.",
     "cost": "O(q A m) for A candidate arcs. 100 nodes: 20 to 80 ms. 1000 nodes: 0.5 to 2 s with candidate arcs from the corridor signatures.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "q arcs 1..64, or until the saving < s0",
       "alpha 0.2..0.8",
@@ -8942,6 +9081,11 @@
     "mechanism": "Find the merge point M1 near the sources of a group and the split point M2 near its targets. Together they give the least weighted ink. The trunk M1 to M2 has the weight of its load. Weiszfeld iterations solve it fast. Any clusterer of this note can use it to place the ends of a highway.",
     "math": "min_{M1,M2} sum_i |s_i - M1| + w |M1 - M2| + sum_i |M2 - t_i|, w = k^alpha. Alternate Weiszfeld steps: M1 = (sum s_i/|s_i - M1| + w M2/|M1 - M2|) / (sum 1/|s_i - M1| + w/|M1 - M2|).",
     "cost": "O(k I) per group, I = 10 to 30. 100 nodes: < 2 ms. 1000 nodes: < 10 ms.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "The sum of the lengths is convex, and no Weiszfeld step makes it larger. The boxes are not in the proof.",
+      "source": "https://doi.org/10.1007/s10957-014-0586-7"
+    },
     "params": [
       "alpha 0..1",
       "steps 10..50",
@@ -9154,6 +9298,9 @@
     "mechanism": "PathFinder in chip routing raises the cost of busy links until the routes spread. Here the history term lowers the cost of links that many edges used in earlier passes. A capacity term stops a highway from growing past its width. The passes converge to a few strong highways that fit their gaps.",
     "math": "cost_k(l) = len(l) (1 - a h_k(l)) (1 + b max(0, use_k(l) - cap(l))). h_{k+1}(l) = h_k(l) + use_k(l)/m, capped at 0.9/a.",
     "cost": "O(K m L log L). 100 nodes: 3 to 5 x shared. 1000 nodes: 3 to 6 x shared.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "passes K 2..10",
       "attraction a 0..1",
@@ -9316,6 +9463,10 @@
     "mechanism": "Several generators (clusterers, Steiner trees, hub arcs) each propose candidate highways. Each candidate has a gain (ink saved) and a cost (stretch, ambiguity, width). A selection picks the set of candidates with the largest net gain, where each edge rides at most one highway at each place. This splits where a highway runs from the choice to make it.",
     "math": "max sum_h x_h (gain_h - lambda_3 stretch_h - lambda_4 amb_h), x_h in {0,1}, conflicts: x_h + x_h' <= 1 when they claim one edge on one stretch. Greedy by net gain per edge, then 1-swap local search.",
     "cost": "O(H log H + conflicts) for H candidates. 100 nodes: < 10 ms. 1000 nodes: 20 to 100 ms, plus the generators.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The greedy choice with swaps stops at a local optimum."
+    },
     "params": [
       "generators: list",
       "weights lambda_3, lambda_4 0..4",
@@ -9516,6 +9667,10 @@
     "mechanism": "A highway forms when k_on edges share a corridor and dissolves only when fewer than k_off remain, with k_off < k_on. An edit that adds or removes one edge near the threshold thus does not make a highway flicker. Today the rule is one number, minSize 2.",
     "math": "state(h) = on if n_h >= k_on, off if n_h < k_off, else the state of the previous result.",
     "cost": "O(H). No measurable time.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "A highway does not change its state while its count stays from `k_off` to `k_on`."
+    },
     "params": [
       "k_on 2..16",
       "k_off 1..k_on"
@@ -9852,6 +10007,10 @@
     "mechanism": "Two edges at gap d merge only if their common stretch is longer than d sqrt((2+t)/(2-t)). Here t is the drawn cost of a shared stretch. With t = 1 (B1 ink, one line) the limit is sqrt(3) d. A short or wide overlap thus does not make a highway that adds ink.",
     "math": "Ink of the merged pair = t L + d sqrt(4 - t^2) with the optimal merge legs. Merge if 2L > that, so L* = d sqrt((2+t)/(2-t)). Merge leg half angle theta: cos theta = t/2.",
     "cost": "O(1) per candidate pair.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "A merge happens only when the ink of the merged pair is less than the ink of the two routes."
+    },
     "params": [
       "t 1..1.9 (or alpha 0..0.93)",
       "d: lane gap or the gap of the straight lines"
@@ -10018,6 +10177,10 @@
     "mechanism": "An edge joins a highway only if its route on the highway is at most s times its own first route, plus a pad. An edge that fails stays alone, and the highway does not bend for it. The router sections has this limit for hubs today, and this rule makes it general.",
     "math": "join(e,h) iff len(ramp_in) + len(spine part) + len(ramp_out) <= s len(first(e)) + pad.",
     "cost": "O(1) per test with the spine length table.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "An edge joins only when its new way is at most `s` times its first route plus `pad`."
+    },
     "params": [
       "s 1.0..2.0",
       "pad 0..4 margins"
@@ -10205,6 +10368,10 @@
     "mechanism": "A merge of two groups adds false neighbours: pairs of nodes whose routes share a way with no edge between them. The guard counts them before the merge and refuses a merge that adds more than a share of false pairs. Highways then join edges that belong together.",
     "math": "amb(A u B) = false pairs / all pairs of the ends of A u B. Refuse if amb(A u B) - max(amb A, amb B) > a0, or if the ends of A and B share no node and no group.",
     "cost": "O(|A| |B|) per merge test, sampled above 64 x 64.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "One merge raises the ambiguity by `a0` at most."
+    },
     "params": [
       "a0 0..0.5",
       "group test: same section pair on or off"
@@ -10358,6 +10525,9 @@
     "mechanism": "For each edge of a highway, the on-ramp is the first point where its first route comes within one lane of the spine. The off-ramp is the last such point. Merges thus happen late and splits early, where the routes really meet. The option leave: part of the router trunks does the same for one trunk.",
     "math": "on(e) = min{s : dist(first(e)(s), spine) <= w}, off(e) = max{s : ...}. Clamp so that on < off and the ramp turn <= theta_max.",
     "cost": "O(p log p) per edge with a grid on the spine. 100 nodes: < 5 ms. 1000 nodes: < 30 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "w 0.5..2 lanes",
       "theta_max 20..60 deg",
@@ -10580,6 +10750,9 @@
     "mechanism": "The width of a highway is its lanes times the lane gap, capped by maxWidth. Where a gap between boxes is narrower than the width, the highway splits into two parallel highways in two gaps. Or it asks the room step for space. A width rule f^beta gives a calmer far view, with beta near 1/3 as in Murray's law.",
     "math": "W = min(maxWidth, n w) for lanes, or W = w0 n^beta for one fat line. If W > gap(l) on a link l: split the lanes into two sets by lane order, or add demand W - gap(l) to the room step.",
     "cost": "O(links of the spine) per highway.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "lane gap w 2..8",
       "maxWidth 8..64",
@@ -10838,6 +11011,10 @@
     "mechanism": "Each zoom level gets its own set of highways from the same rule with a coarser scale. A highway of a fine level must lie inside one highway of the coarser level. Thus zooming in only splits highways and does not move them. Far levels show few wide highways. Close levels show many narrow ones.",
     "math": "Scale sigma_d = sigma_0 r^d. H_d = rule(edges, sigma_d) restricted to the edges of each h in H_{d-1}. Nesting check: each h in H_d has its edges inside one h' in H_{d-1}.",
     "cost": "Depth times the rule cost, with the edges split. 100 nodes: 2 to 3 x the rule. 1000 nodes: 2 to 4 x the rule.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "Each highway of a level has its edges inside one highway of the level above."
+    },
     "params": [
       "levels 2..6",
       "scale ratio r 1.5..4",
@@ -11034,6 +11211,9 @@
     "mechanism": "Run a density or clustering rule at many scales. Track each highway from the scale where it is born to the scale where it merges into a larger one. Long-lived highways are real, short-lived ones are noise. The zoom levels take the highways that live at their scale, so a zoom shows only stable structure.",
     "math": "persistence(h) = log(sigma_death / sigma_birth). Keep h at level d if sigma_d in [sigma_birth, sigma_death) and persistence(h) >= p0.",
     "cost": "S scales times the rule. 100 nodes: 50 to 200 ms. 1000 nodes: 0.5 to 2 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "scales S 4..16",
       "p0 0.3..2",
@@ -11228,6 +11408,10 @@
     "mechanism": "After an edit, the rule starts from the previous highways (warm start). Each new highway gets the id of the old highway with the most common edges. A renderer can then animate a highway as one object. Unmatched highways are new, and their old ones end.",
     "math": "Match by max sum J(h, h') with the Hungarian method, J = Jaccard of the edge sets, keep matches with J >= 0.5. Warm start: seed the clusterer with the old centroids.",
     "cost": "O(H^3) Hungarian, or greedy O(H log H). 1000 nodes: < 10 ms greedy.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The Hungarian method gives the best match of the ids. The greedy match has no such proof here."
+    },
     "params": [
       "min Jaccard 0.3..0.8",
       "warm start on or off"
@@ -11373,6 +11557,9 @@
     "mechanism": "Start with the longest edge as a seed highway. Each next edge, from long to short, joins the highway that gives it the largest saving, if the saving beats its own route. A highway extends at an end while enough lanes go on together. The growth is local, fast and online.",
     "math": "save(e,h) = len(first e) - (ramp_in + t spine part + ramp_out). Join argmax_h save if > 0, else e is a new seed. Extend an end while >= k lanes stay within w of each other.",
     "cost": "O(m H) with a grid on the spines. 100 nodes: < 10 ms. 1000 nodes: 30 to 100 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "order: length or input",
       "t shared cost 1..1.9",
@@ -11562,6 +11749,9 @@
     "mechanism": "At the far view, a level link stands for the edges between two items. At the close view, those same edges ride one highway along the path of that level link. The highway set is thus the level links, and a zoom shows the same lines that open into lanes.",
     "math": "For each level link (A, B, count) with count >= minSize: highway spine = link points outside A and B, edges = the edges from A to B. Ramps through the corner graph inside A and B.",
     "cost": "O(m) after the levels. 100 nodes: < 5 ms. 1000 nodes: < 20 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "depth of the level 1..3",
       "minSize 2..16",
@@ -11827,6 +12017,9 @@
     "mechanism": "The room step knows the gaps between boxes and the demand of each gap. A gap with demand of k or more lanes holds one highway along its middle line. The highways of neighbour gaps join at the crossings of the gaps. The highway network is thus the street plan of the board.",
     "math": "Gap graph: nodes = gap crossings, links = gap middle lines. Demand from the first routes. Highway link if demand >= k. Edges route on the gap graph with the highway discount.",
     "cost": "O(gaps + m log gaps). 100 nodes: < 10 ms. 1000 nodes: 30 to 80 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "k 2..16",
       "discount 0.1..0.8",
@@ -11969,6 +12162,10 @@
     "mechanism": "For an orthogonal style, candidate streets are horizontal and vertical lines in the gaps. Each street covers the edges whose legs can run on it with a small detour. A greedy set cover picks the few streets that cover the most edges. Edges then route with legs on the streets.",
     "math": "Candidates: gap lines y = c, x = c. cover(street) = {e : detour of e via street <= s}. Greedy: pick the street with the largest new cover per unit length, until the gain < g0.",
     "cost": "O(C m) for C candidates. 100 nodes: < 20 ms. 1000 nodes: 0.1 to 0.3 s.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The source proves a ratio for a full greedy cover. The rule stops at the gain `g0`, so the ratio does not hold."
+    },
     "params": [
       "detour limit s 1.0..1.5",
       "g0 min gain",
@@ -12103,6 +12300,10 @@
     "mechanism": "Start from any highway set. Moves add a candidate, drop a highway, move one edge to another highway, or move a merge point. Each move is kept if a weighted sum of the measures improves, or by an annealing rule. The search tunes the result on the measures of MEAS0 directly.",
     "math": "Score = w1 B1 - w3 B3_q95 - w4 B4 - w6 B6. Accept if delta > 0 or with probability exp(delta / T). T falls by 0.95 per sweep.",
     "cost": "Sweeps times moves times the delta cost. 100 nodes: 0.1 to 0.5 s. 1000 nodes: 2 to 10 s, so CI only.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The annealing has a limit in time, so the source gives no bound for it."
+    },
     "params": [
       "weights w 0..4",
       "sweeps 5..50",
@@ -12240,6 +12441,9 @@
     "mechanism": "Highways do not stay alone: they meet at interchanges, where edges change from one highway to another. An edge can ride two or three highways in a row. The interchanges sit where several highways come near, and a budget limits their count. The highways thus make a small road graph of the board.",
     "math": "Interchange candidates: points where >= 2 spines come within w. Each edge takes the cheapest path over the highway graph with a change cost c. Keep interchanges with >= k changes.",
     "cost": "O(H^2 + m H log H). 100 nodes: < 20 ms. 1000 nodes: 0.1 to 0.4 s.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "change cost c 0..8 u",
       "interchange budget 1..32",
@@ -12339,5 +12543,42 @@
       "verdict": "screened",
       "note": "The records are the screen-v2 run 40761862381 and the screen-v1 run 40764832307, at a32522f. On both sets, interchanges is better on B1 with 0 families against. The median B1 ratio is 1.450, and the B3 q95 ratio is 1.019. B8 runs is worse on both sets, but B8 runs is 0 for shared on hub-chain and many-groups (MEAS-FLAT). Z9 has no value for a highway plan. The time is 3.03 times shared. It adds 0 hard-rule breaks. Rescreen after MEAS-FLAT fixes B8 runs."
     }
+  },
+  {
+    "id": "HWY-061",
+    "family": "highway",
+    "name": "Split and merge with hysteresis for each edge",
+    "kind": "ours",
+    "sources": [],
+    "step": "highway",
+    "mechanism": "An edge leaves its highway when the gap of the spine is too narrow for the lanes. It also leaves when the highway is a long detour for it. The condition must hold for some runs in a row. The edge joins again only after more calm runs and a drop of the lane demand. So an edge does not leave and join in a loop over small edits.",
+    "math": "Each run reads one link for each member edge: ends hw and gap, pressure p = lanes w / gap g, closure = (b - 1) a + pad - (route - alone). Split after k_s runs with g < m w and p > 1, or a negative closure. Merge after k_m > k_s runs with g >= 0.9 rest, p < 0.7 and a lower demand.",
+    "cost": "O(H m) for each run, with the routes of edgeLengths. 1000 nodes: < 5 ms over the plan.",
+    "guarantee": {
+      "kind": "none"
+    },
+    "params": [
+      "press runs 1..8",
+      "merge runs 2..12",
+      "lane width 1..20",
+      "detour budget 1..3"
+    ],
+    "wins": [
+      "Z13",
+      "Z10"
+    ],
+    "risks": [
+      "B1"
+    ],
+    "placementDependent": true,
+    "screen": "The seeded edits of the screen option edits (5 edits) on screen-v1. Keep if Z13 drops by 20% against corridors, with B1 within 5%.",
+    "prototype": "S",
+    "stage": "cataloged",
+    "related": [
+      "HWY-046",
+      "HWY-054",
+      "HWY-048"
+    ],
+    "wave": 1
   }
 ]

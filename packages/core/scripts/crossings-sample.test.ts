@@ -8,9 +8,9 @@ const record = JSON.parse(readFileSync(new URL("./data/crossings-sample/record.j
   rows: SampleRow[];
   sets: SetRow[];
 };
-const STALE = `The record crossings-sample/1 is stale. Write it again with: ${REGENERATE}`;
+const STALE = `The record crossings-sample/2 is stale. Write it again with: ${REGENERATE}`;
 
-describe("the record crossings-sample/1", () => {
+describe("the record crossings-sample/2", () => {
   it("holds each cell, above the limit of the full count", () => {
     expect(record.schema).toBe(SCHEMA);
     expect(record.rows.map((r) => `${r.board}/${r.router}`)).toEqual(CELLS.map((c) => `${c.board}/${c.router}`));

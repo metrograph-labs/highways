@@ -2,6 +2,8 @@
 // So no reader copies a number from a page, and no number has a person as its source.
 import { parseResponseRecord } from "@mark1russell7/rigor-statistics";
 import type { BenchMeta } from "./bench-label.ts";
+import { LAG_TARGET, type SiteTarget, target, TARGET_DATES } from "./kpi-targets.ts";
+import { spaceMeasures, type SpaceFacts } from "./space-kpi.ts";
 
 /** The name of the project in the file. */
 export const KPI_PROJECT = "highways";
@@ -25,6 +27,8 @@ export interface KpiFacts {
   readonly cardStrategies?: readonly string[];
   /** The date of the commit of the build. A page is live from the date of its commit. */
   readonly commitDate?: string;
+  /** The facts of the layout space measures (SPACE-KPI). Without them, the file has no layout space measure. */
+  readonly space?: SpaceFacts;
 }
 
 /** The folder of the sweep records, relative to the root of the repository. */
@@ -32,6 +36,17 @@ export const SWEEP_DIR = "docs/research/sweeps";
 
 /** The two categorical dimensions that name a card in a sweep record. */
 export const CARD_DIMENSIONS = ["step", "strategy"] as const;
+
+/** The categorical dimension of a sweep record with the family of each input. An input dimension of a drawn input has a `when` on it (SPACE-INPUTS). */
+export const FAMILY_DIMENSION = "family";
+
+/**
+ * This function tells if a dimension of a sweep record is an option of a strategy. An option is not categorical, and it is not an input dimension.
+ * An input dimension has its `when` on the dimension `family`. Its values come from the input, so it gives no curve of a strategy.
+ */
+export function isOptionDimension(d: { readonly kind: string; readonly when?: { readonly dimension: string } | undefined }): boolean {
+  return d.kind !== "categorical" && d.when?.dimension !== FAMILY_DIMENSION;
+}
 
 /** The things that the count `results-lag` does not read. */
 export const LAG_NOT_COUNTED = "The core of the first run of a snapshot. A stamp verified is a read, and the first core stays in the snapshot only as its source.";
@@ -65,7 +80,7 @@ export interface SweepFile {
 
 /**
  * This function gives the cards of a sweep record that have a response curve. A card is a pair of a step and a strategy.
- * The card has a curve when its measured points have 2 or more values of one option that is not categorical.
+ * The card has a curve when its measured points have 2 or more values of one option (`isOptionDimension`). An input dimension gives no curve.
  * A record that `parseResponseRecord` refuses gives no card.
  */
 export function curveCards(value: unknown): string[] {
@@ -74,7 +89,7 @@ export function curveCards(value: unknown): string[] {
   const { dimensions, points } = parsed.record;
   const named = CARD_DIMENSIONS.every((id) => dimensions.some((d) => d.id === id && d.kind === "categorical"));
   if (!named) return [];
-  const options = dimensions.filter((d) => d.kind !== "categorical").map((d) => d.id);
+  const options = dimensions.filter(isOptionDimension).map((d) => d.id);
   const values = new Map<string, Map<string, Set<string>>>();
   for (const point of points) {
     if (!Object.values(point.measures).some((m) => m !== null)) continue;
@@ -90,17 +105,23 @@ export function curveCards(value: unknown): string[] {
   return [...values].filter(([, byOption]) => [...byOption.values()].some((s) => s.size >= 2)).map(([card]) => card);
 }
 
+/** The type of a function that gives the cards of one sweep record, as `curveCards` does. */
+export type CardsOf = (record: unknown) => readonly string[];
+
 /**
  * This function counts the strategy cards with a response curve in the committed sweep records.
  * A card in two records counts once.
+ *
+ * @param files - The sweep records.
+ * @param cardsOf - The cards of one record. The check of a large record is slow, so a caller with more than one question gives a function that keeps the cards.
  */
-export function cardsWithCurves(files: readonly SweepFile[]): number {
-  return new Set(files.flatMap((f) => curveCards(f.record))).size;
+export function cardsWithCurves(files: readonly SweepFile[], cardsOf: CardsOf = curveCards): number {
+  return new Set(files.flatMap((f) => cardsOf(f.record))).size;
 }
 
-/** This function gives the cards of a list that no committed sweep record gives a curve. */
-export function cardsWithoutCurve(files: readonly SweepFile[], strategies: readonly string[]): string[] {
-  const cards = new Set(files.flatMap((f) => curveCards(f.record)));
+/** This function gives the cards of a list that no committed sweep record gives a curve. `cardsOf` is as in `cardsWithCurves`. */
+export function cardsWithoutCurve(files: readonly SweepFile[], strategies: readonly string[], cardsOf: CardsOf = curveCards): string[] {
+  const cards = new Set(files.flatMap((f) => cardsOf(f.record)));
   return strategies.filter((s) => !cards.has(s));
 }
 
@@ -112,9 +133,9 @@ export function percentDown(done: number, total: number): number {
   return total === 0 ? 0 : Math.floor((1000 * done) / total) / 10;
 }
 
-/** This function gives the share of the cards of a list with a curve, in percent, to one decimal. It rounds down. */
-export function cardShare(files: readonly SweepFile[], strategies: readonly string[]): number {
-  return percentDown(strategies.length - cardsWithoutCurve(files, strategies).length, strategies.length);
+/** This function gives the share of the cards of a list with a curve, in percent, to one decimal. It rounds down. `cardsOf` is as in `cardsWithCurves`. */
+export function cardShare(files: readonly SweepFile[], strategies: readonly string[], cardsOf: CardsOf = curveCards): number {
+  return percentDown(strategies.length - cardsWithoutCurve(files, strategies, cardsOf).length, strategies.length);
 }
 
 /** This function gives the time of the latest date of a list, or `undefined` for a list with no date. */
@@ -126,7 +147,10 @@ export function latestAt(dates: readonly (string | undefined)[]): string | undef
 /** This function gives the field `at` of a measure, or no field when the time is not known. */
 const dated = (at: string | undefined): { at?: string } => (at === undefined ? {} : { at });
 
-/** One measure of the file. */
+/** The reason that the count `cards-with-curves` has no target. */
+const CARDS_NO_TARGET = "This count follows the registry. The plan is on cards-curve-share.";
+
+/** One measure of the file. Each measure has `targets` or `noTarget`, and a test holds this rule. */
 export interface SiteMeasure {
   readonly id: string;
   readonly value: number;
@@ -135,6 +159,10 @@ export interface SiteMeasure {
   readonly at?: string;
   /** The things that this count does not read. */
   readonly notCounted?: string;
+  /** The planned values, in the order of their dates. */
+  targets?: SiteTarget[];
+  /** The reason that the measure has no target. */
+  readonly noTarget?: string;
 }
 
 /** The input of the writer of `kpi.json`. */
@@ -207,36 +235,45 @@ export function resultsUnread(reads: readonly (string | undefined)[], engine: st
 export function siteKpiInput(meta: BenchMeta, core: string, hasPage: (file: string) => boolean, facts: KpiFacts): SiteKpi | undefined {
   if (meta.date === undefined) return undefined;
   // The lag reads the last read of each snapshot: its stamp `verified`, or else its run. A read with the same rows is a current result.
-  // The target is at most 1 minor. The workflow `Read on release` starts the reads after a release.
+  // The target is at most `LAG_TARGET` minor. The workflow `Read on release` starts the reads after a release.
   const reads = [meta.core, ...facts.verdictReads];
   const lag = resultsLag(reads, core);
   // The lag has the date of the oldest read that gives it.
   const lagAt = resultsLagAt(reads, [meta.date, ...(facts.verdictReadDates ?? [])], core);
+  // Four values read the cards, so the check of each record runs one time.
+  const sweeps = facts.sweeps ?? [];
+  const cards = new Map(sweeps.map((f) => [f.record, curveCards(f.record)]));
+  const cardsOf: CardsOf = (record) => cards.get(record) ?? [];
+  const curvesAt = dated(latestAt(sweeps.filter((f) => cardsOf(f.record).length > 0).map((f) => f.date)));
   return {
     project: KPI_PROJECT,
     at: `${meta.date}T00:00:00Z`,
     measures: [
-      ...(lag === undefined ? [] : [{ id: "results-lag", value: lag, unit: "releases", notCounted: LAG_NOT_COUNTED, ...dated(lagAt) }]),
+      ...(lag === undefined ? [] : [{ id: "results-lag", value: lag, unit: "releases", notCounted: LAG_NOT_COUNTED, targets: target(LAG_TARGET, TARGET_DATES.held), ...dated(lagAt) }]),
       // A read of the verdicts is not a run of the benchmark, so this measure has the time of its last read (KPI-CARDS).
-      { id: "results-unread", value: resultsUnread(facts.verdictReads, core), unit: "snapshots", ...dated(latestAt(facts.verdictReadDates ?? [])) },
-      { id: "playground-live", value: facts.demoComplete ? 1 : 0 },
-      { id: "coverage-shown", value: facts.coverageCells > 0 ? 1 : 0 },
-      ...Object.entries(KPI_PAGES).map(([id, file]) => ({ id, value: hasPage(file) ? 1 : 0, ...dated(latestAt([facts.commitDate])) })),
+      { id: "results-unread", value: resultsUnread(facts.verdictReads, core), unit: "snapshots", targets: target(0, TARGET_DATES.runs), ...dated(latestAt(facts.verdictReadDates ?? [])) },
+      { id: "playground-live", value: facts.demoComplete ? 1 : 0, targets: target(1, TARGET_DATES.held) },
+      { id: "coverage-shown", value: facts.coverageCells > 0 ? 1 : 0, targets: target(1, TARGET_DATES.held) },
+      ...Object.entries(KPI_PAGES).map(([id, file]) => ({ id, value: hasPage(file) ? 1 : 0, targets: target(1, TARGET_DATES.held), ...dated(latestAt([facts.commitDate])) })),
       {
         id: "cards-with-curves",
-        value: cardsWithCurves(facts.sweeps ?? []),
+        value: cardsWithCurves(sweeps, cardsOf),
         unit: "cards",
         notCounted: CARDS_NOT_COUNTED,
-        ...dated(latestAt((facts.sweeps ?? []).filter((f) => curveCards(f.record).length > 0).map((f) => f.date))),
+        noTarget: CARDS_NO_TARGET,
+        ...curvesAt,
       },
       // The share has the built-in strategies with a number option as its base, so a new strategy without a card lowers it (CARDS-SHARE).
       {
         id: "cards-curve-share",
-        value: cardShare(facts.sweeps ?? [], facts.cardStrategies ?? []),
+        value: cardShare(sweeps, facts.cardStrategies ?? [], cardsOf),
         unit: "%",
         notCounted: CARDS_SHARE_NOT_COUNTED,
-        ...dated(latestAt((facts.sweeps ?? []).filter((f) => curveCards(f.record).length > 0).map((f) => f.date))),
+        targets: target(100, TARGET_DATES.runs),
+        ...curvesAt,
       },
+      // The layout space measures count the registry and the committed records of the build, so they have the time of its commit.
+      ...(facts.space === undefined ? [] : spaceMeasures(facts.space, latestAt([facts.commitDate]))),
     ],
   };
 }

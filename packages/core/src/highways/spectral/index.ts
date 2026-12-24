@@ -1,11 +1,13 @@
 import type { Point } from "../../geom.ts";
+import type { Edge } from "../../model.ts";
+import { groupFactor, type GroupWeightOptions } from "../group-weight.ts";
 import { groupedPlan, type EdgeGroup, type GroupSpine } from "../grouped.ts";
 import { compatibility } from "../hdbscan/index.ts";
 import type { HighwayInput, HighwayPlan } from "../model.ts";
 import { edgePlugs } from "../stretches.ts";
 
 /** The options of the highway strategy `spectral` (HWY-029 of the note on highways). */
-export interface SpectralOptions {
+export interface SpectralOptions extends GroupWeightOptions {
   /** Two edges are a pair of the graph only when their compatibility is this value or more. The default is 0.5. */
   readonly c0: number;
   /** The number of clusters of each part of the graph. The value 0 lets the largest eigengap choose it. The default is 0. */
@@ -19,7 +21,7 @@ export interface SpectralOptions {
 }
 
 /** The default options of the strategy `spectral`. */
-export const SPECTRAL_DEFAULTS: Readonly<SpectralOptions> = Object.freeze({ c0: 0.5, clusters: 0, kMax: 16, minSize: 2, spine: "trunk" });
+export const SPECTRAL_DEFAULTS: Readonly<SpectralOptions> = Object.freeze({ c0: 0.5, clusters: 0, kMax: 16, minSize: 2, spine: "trunk", groupWeight: 0 });
 
 /** The largest number of edges in one part of the graph. A larger part splits into blocks of edges in the order of their sources. */
 const BLOCK = 400;
@@ -40,7 +42,12 @@ export function edgeEnds(input: HighwayInput): EdgeEnds[] {
  * This function gives the eigenvalues and the eigenvectors of a symmetric matrix of `n` rows (the Householder steps and the QL steps of JAMA).
  * The values are in increasing order. The column `j` of `vectors` (the values `vectors[i * n + j]`) is the unit vector of the value `j`.
  */
-export function symmetricEigen(n: number, a: Float64Array): { values: Float64Array; vectors: Float64Array } {
+export function symmetricEigen(n: number, a: Float64Array): {
+  /** The eigenvalues, in increasing order. */
+  values: Float64Array;
+  /** The eigenvectors: the column `j` is the unit vector of the value `j`. */
+  vectors: Float64Array;
+} {
   const V = Float64Array.from(a);
   const d = new Float64Array(n);
   const e = new Float64Array(n);
@@ -372,11 +379,21 @@ export function edgeBlocks<T extends EdgeEnds>(ends: readonly T[]): T[][] {
   return out;
 }
 
-/** This function gives the spectral clusters of the edges (HWY-029). A pair of edges is in the graph when its compatibility of FDEB is `c0` or more. */
+/** This function gives the factor of the group term for the pairs of edges of one block, or `undefined` for a weight of 0. */
+export function blockFactor(input: HighwayInput, block: readonly EdgeEnds[], groupWeight: number | undefined): ((i: number, j: number) => number) | undefined {
+  if (!groupWeight) return undefined;
+  const byId = new Map<string, Edge>(input.graph.edges.map((e) => [e.id, e] as const));
+  return groupFactor(
+    block.map((e) => byId.get(e.edge)!),
+    groupWeight,
+  );
+}
+
+/** This function gives the spectral clusters of the edges (HWY-029). A pair of edges is in the graph when its compatibility of FDEB is `c0` or more. The group term then scales its weight. */
 export function spectralClusters(input: HighwayInput, o: Readonly<SpectralOptions>): Map<string, EdgeGroup> {
   const groups = new Map<string, EdgeGroup>();
   edgeBlocks(edgeEnds(input)).forEach((block, b) => {
-    const labels = spectralLabels(block.length, compatibilityMatrix(block, o.c0), o);
+    const labels = spectralLabels(block.length, compatibilityMatrix(block, o.c0, blockFactor(input, block, o.groupWeight)), o);
     labelGroups(block, labels, `p${b}:`, groups);
   });
   return groups;

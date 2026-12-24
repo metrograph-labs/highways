@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/mark1russell7/highways/docs/research/ideas/schema.json",
+  "$id": "https://github.com/metrograph-labs/highways/docs/research/ideas/schema.json",
   "title": "Idea record",
   "description": "One idea of the catalog (IDEA0). Each family file holds an array of these records. docs/research/CATALOG.md tells the fields.",
   "type": "object",
@@ -49,6 +49,7 @@
     "mechanism": { "type": "string", "minLength": 1 },
     "math": { "type": "string", "minLength": 1 },
     "cost": { "type": "string", "minLength": 1 },
+    "guarantee": { "$ref": "#/$defs/guarantee", "description": "The proven quality of the method. An idea that a strategy builds has this field." },
     "params": { "type": "array", "items": { "type": "string" } },
     "wins": { "$ref": "#/$defs/measureIds" },
     "risks": { "$ref": "#/$defs/measureIds" },
@@ -107,6 +108,22 @@
     "measureId": { "type": "string", "pattern": "^[A-Z][0-9]{1,2}$" },
     "measureIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/measureId" } },
     "stage": { "enum": ["cataloged", "screened", "prototyped", "built", "kept", "dropped"] },
+    "guarantee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "description": "`ratio` is a proven ratio to the optimum, and 1 is the optimum. `bound` is a different proven limit. `none` tells that the method has no proof.",
+      "properties": {
+        "kind": { "enum": ["ratio", "bound", "none"] },
+        "value": { "type": "number", "minimum": 1, "description": "The largest ratio of the result to the optimum. Only the kind `ratio` has it." },
+        "text": { "type": "string", "minLength": 1, "description": "What the proof tells, or why there is none." },
+        "source": { "type": "string", "pattern": "^https?://", "description": "The URL of the source of the proof. It is one of the `sources` of the record." }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "ratio" } } }, "then": { "required": ["value", "text"] } },
+        { "if": { "properties": { "kind": { "const": "bound" } } }, "then": { "required": ["text"] } }
+      ]
+    },
     "result": {
       "type": "object",
       "additionalProperties": false,

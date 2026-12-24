@@ -77,7 +77,12 @@ interface Candidate {
  * This function gives the ink that a highway saves. It is the sum of the spine lengths of the members, less the length of their union.
  * The extra length of a member is its detour from its first route. The detour goes to the merge point, along the spine and back from the split point.
  */
-export function candidateScore(h: Highway, routes: ReadonlyMap<string, readonly Point[]>): { gain: number; extra: number } {
+export function candidateScore(h: Highway, routes: ReadonlyMap<string, readonly Point[]>): {
+  /** The ink that the highway saves. */
+  gain: number;
+  /** The sum of the extra lengths of the members. */
+  extra: number;
+} {
   const spans = h.members.map((m) => [Math.min(m.on, m.off), Math.max(m.on, m.off)] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   let sum = 0;
   for (const [lo, hi] of spans) sum += lengthBetween(h.spine, lo, hi);

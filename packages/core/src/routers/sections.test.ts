@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { measureRouteFaults } from "../bench/links.ts";
+import { BACKTRACK_MIN, BACKTRACK_SHARE, backtrackOf, measureRouteFaults } from "../bench/links.ts";
 import { checkProperties } from "../bench/properties.ts";
 import { measureQuality } from "../bench/quality.ts";
+import { sameData } from "../bench/run.ts";
+import { highwaysRegistry } from "../families/index.ts";
 import { makeFixture, type FixtureKind } from "../fixtures.ts";
-import { polylineLength, type Box } from "../geom.ts";
-import type { Graph } from "../model.ts";
+import { dist, polylineLength, type Box } from "../geom.ts";
+import { outerGraph, type Graph, type Result } from "../model.ts";
 import { buildSections, treeDepth } from "../sections.ts";
 import { cornersRouter } from "./corners.ts";
-import { sectionsRouter } from "./sections.ts";
+import { sectionsRouter, type SectionsOptions } from "./sections.ts";
 
 const box = (x: number, y: number): Box => ({ x, y, w: 40, h: 20 });
 
@@ -40,25 +42,46 @@ describe("sectionsRouter", () => {
     expect([...(widest?.edges ?? [])].sort()).toEqual(["e00", "e01", "e10", "e11"]);
   });
 
-  it("keeps the hard rules on generated graphs, without routes that go out and back (property, 5 kinds × 3 seeds)", () => {
-    const kinds: FixtureKind[] = ["uniform", "clustered", "grid", "hubs", "collections"];
-    for (const stretch of [2, Infinity]) {
-      for (const kind of kinds) {
-        for (let seed = 1; seed <= 3; seed++) {
-          const g = makeFixture({ name: "t", kind, nodes: 120, edgesPerNode: 2, seed, fixedPorts: 0.2 });
-          const result = sectionsRouter({ name: "sections", stretch }).route(g);
-          const tag = `${stretch} ${kind} ${seed}`;
-          expect(checkProperties(g, result), tag).toEqual([]);
-          expect(measureRouteFaults(g, result).backtrack, tag).toBe(0);
-          const levels = result.levels ?? [];
-          expect(levels).toHaveLength(treeDepth(buildSections(g.nodes)) + 2);
-          // The first level is one item with all the nodes. The last level shows each node alone.
-          expect(levels[0]!.items).toHaveLength(1);
-          expect(levels[0]!.links).toHaveLength(0);
-          expect(levels[levels.length - 1]!.items).toHaveLength(g.nodes.length);
-          if (stretch === Infinity) expect((result.runs ?? []).length, tag).toBeGreaterThan(0);
-        }
+  const kinds: FixtureKind[] = ["uniform", "clustered", "grid", "hubs", "collections"];
+  it.each([2, Infinity].flatMap((stretch) => kinds.map((kind) => ({ stretch, kind }))))(
+    "keeps the hard rules on generated graphs, without routes that go out and back (property, 3 seeds, kind $kind, stretch $stretch)",
+    ({ stretch, kind }) => {
+      for (let seed = 1; seed <= 3; seed++) {
+        const g = makeFixture({ name: "t", kind, nodes: 120, edgesPerNode: 2, seed, fixedPorts: 0.2 });
+        const result = sectionsRouter({ name: "sections", stretch }).route(g);
+        const tag = `${stretch} ${kind} ${seed}`;
+        expect(checkProperties(g, result), tag).toEqual([]);
+        expect(measureRouteFaults(g, result).backtrack, tag).toBe(0);
+        const levels = result.levels ?? [];
+        expect(levels).toHaveLength(treeDepth(buildSections(g.nodes)) + 2);
+        // The first level is one item with all the nodes. The last level shows each node alone.
+        expect(levels[0]!.items).toHaveLength(1);
+        expect(levels[0]!.links).toHaveLength(0);
+        expect(levels[levels.length - 1]!.items).toHaveLength(g.nodes.length);
+        if (stretch === Infinity) expect((result.runs ?? []).length, tag).toBeGreaterThan(0);
       }
+    },
+  );
+
+  it("measures the hub way on the direct way with hubTest direct, so a maze keeps ways through the hubs", () => {
+    const maze = outerGraph(highwaysRegistry().generate("maze", 59, { cols: 24, rows: 16, nodes: 60, edges: 120 } as never).graph);
+    const route = (options: Partial<SectionsOptions>) => sectionsRouter({ name: "sections", ...options }).route(maze);
+    // One section for all the nodes gives the direct way of each edge.
+    const alone = route({ cap: Infinity }).routes;
+    const line = route({});
+    const direct = route({ hubTest: "direct" });
+    expect(sameData(route({ hubTest: "line" }), line)).toBe(true);
+    const onHubs = (r: Result): number => r.routes.filter((x, i) => !sameData(x.points, alone[i]!.points)).length;
+    expect(onHubs(line)).toBeLessThan(maze.edges.length * 0.05);
+    expect(onHubs(direct)).toBeGreaterThan(maze.edges.length * 0.25);
+    expect((direct.runs ?? []).length).toBeGreaterThan((line.runs ?? []).length + 10);
+    expect(measureRouteFaults(maze, direct).through).toBe(0);
+    // The limits hold against the direct way: `stretch` 2, `stretchPad` 4 times the margin 5, and the limits of `goesOutAndBack`.
+    for (const [i, r] of direct.routes.entries()) {
+      const a = alone[i]!.points;
+      const span = dist(a[0]!, a[a.length - 1]!);
+      expect(polylineLength(r.points)).toBeLessThanOrEqual(2 * polylineLength(a) + 20 + 1e-9);
+      expect(backtrackOf(r.points)).toBeLessThanOrEqual(backtrackOf(a) + Math.max(BACKTRACK_MIN, BACKTRACK_SHARE * span) + 1e-9);
     }
   });
 

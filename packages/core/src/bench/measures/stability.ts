@@ -1,8 +1,8 @@
-import { frechet, inflate, type Box } from "../../geom.ts";
+import { dist, frechet, inflate, type Box } from "../../geom.ts";
 import { rng } from "../../fixtures.ts";
 import type { Edge, Graph, Node, Result } from "../../model.ts";
 import { measureStability } from "../quality.ts";
-import { boardUnit } from "./routes.ts";
+import { boardUnit, boardWidth } from "./routes.ts";
 
 /** A small change of a graph, for the stability measures Z10 and G9 of MEAS0. */
 export interface GraphChange {
@@ -71,9 +71,9 @@ export function changeGraph(graph: Graph, seed: number, options: { readonly edge
 
 /** The route stability of a router (Z10 of MEAS0). */
 export interface RouteStability {
-  /** The mean Fréchet distance between the two routes of an edge, divided by the unit of the board. */
+  /** The mean Fréchet distance between the two routes of an edge, divided by the width `W` of the board (`boardWidth`). */
   readonly mean: number;
-  /** The largest Fréchet distance, divided by the unit of the board. */
+  /** The largest Fréchet distance, divided by the width `W` of the board. */
   readonly max: number;
   /** The share of the routes that moved more than 1 unit of length. */
   readonly moved: number;
@@ -88,7 +88,7 @@ export interface RouteStabilityOptions {
 
 /**
  * This function measures the route stability of a router (Z10 of MEAS0) with `measureStability`.
- * It compares the routes of the edges that both results have. Each distance is divided by the unit of the board.
+ * It compares the routes of the edges that both results have. Each distance is divided by the width `W` of `graph` (`boardWidth`).
  * The cost is quadratic for each route, so a seeded sample serves above `sample` routes.
  */
 export function routeStability(graph: Graph, before: Result, after: Result, options: RouteStabilityOptions = {}): RouteStability {
@@ -100,8 +100,8 @@ export function routeStability(graph: Graph, before: Result, after: Result, opti
     routes = Array.from({ length: max }, () => routes[Math.floor(R() * routes.length)]!);
   }
   const s = measureStability(before, { routes });
-  const u = boardUnit(graph);
-  return { mean: s.mean / u, max: s.max / u, moved: s.moved };
+  const w = boardWidth(graph);
+  return { mean: s.mean / w, max: s.max / w, moved: s.moved };
 }
 
 /** The move response of a router (Z11 of MEAS0): the routes after a change that only moves one node by one unit of the board. */
@@ -113,10 +113,27 @@ export interface MoveResponse {
   readonly gain: number;
   /** The share of the other routes that move more than 1 unit of length, as `moved` of Z10. An other route has no end at the moved node. */
   readonly spill: number;
+  /**
+   * The mean Fréchet distance of the other routes, divided by the unit of the board (Z11b). A value of 0 tells that each other route stays where it is.
+   * `spill` counts the other routes that move, and this value tells how far they move.
+   */
+  readonly others: number;
+  /**
+   * The mean Fréchet distance of the routes with an end at the moved node, divided by the distance that its box moves (Z11b).
+   * A value of 1 or less tells that a route follows its box. A larger value tells that a route takes a different way.
+   * There is no value when no such route is in the results.
+   */
+  readonly own?: number;
+}
+
+/** This function gives the distance that the box of a node moves between two graphs. It gives 0 when a graph does not have the node. */
+function boxStep(before: Graph, after: Graph, node: string): number {
+  const [a, b] = [before, after].map((g) => g.nodes.find((n) => n.id === node)?.box);
+  return a && b ? dist(a, b) : 0;
 }
 
 /**
- * This function measures the move response of a router (Z11 of MEAS0). `change` is a change of `changeGraph` with `edges: false`.
+ * This function measures the move response of a router (Z11 of MEAS0, and Z11b). `change` is a change of `changeGraph` with `edges: false`.
  * It gives `undefined` when no node moved. Above `sample` routes, a seeded sample serves, and the sum scales to all the routes.
  */
 export function moveResponse(graph: Graph, change: GraphChange, before: Result, after: Result, options: RouteStabilityOptions = {}): MoveResponse | undefined {
@@ -135,14 +152,23 @@ export function moveResponse(graph: Graph, change: GraphChange, before: Result, 
   const degree = graph.edges.filter((e) => ends.get(e.id) === true).length;
   let sum = 0;
   let far = 0;
+  let farSum = 0;
   let spilled = 0;
   for (const r of routes) {
     const f = frechet(prev.get(r.edge)!, r.points);
     sum += f;
     if (ends.get(r.edge) === true) continue;
     far++;
+    farSum += f;
     if (f > 1) spilled++;
   }
+  const near = routes.length - far;
+  const step = boxStep(graph, change.graph, node);
   const scale = routes.length > 0 ? all / routes.length : 0;
-  return { gain: (sum * scale) / u / Math.max(1, degree), spill: far > 0 ? spilled / far : 0 };
+  return {
+    gain: (sum * scale) / u / Math.max(1, degree),
+    spill: far > 0 ? spilled / far : 0,
+    others: far > 0 ? farSum / far / u : 0,
+    ...(near > 0 && step > 0 ? { own: (sum - farSum) / near / step } : {}),
+  };
 }

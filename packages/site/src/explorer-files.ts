@@ -38,16 +38,29 @@ export function sweepFiles(root: string): SweepFile[] {
     });
 }
 
+/** The largest record that the explorer page takes, in characters of JSON. The page holds its record, so a sweep of 11 MB is too heavy for a phone. */
+export const PAGE_RECORD_LIMIT = 1_000_000;
+
 /**
- * This function gives the data of the explorer page: the newest record of the folder.
+ * This function picks the record of the explorer page: the newest record that is not larger than the limit.
  * The order is the date of the last commit of a file, and then its name.
  * A file with no commit is the newest, so a local build shows a new record before its commit.
+ * When each record is larger than the limit, the function gives the smallest one. An empty list gives `undefined`.
+ */
+export function pageRecord(files: readonly SweepFile[], limit: number = PAGE_RECORD_LIMIT): SweepFile | undefined {
+  const key = (f: SweepFile): string => `${f.date ?? "9999-99-99"} ${f.file}`;
+  const sized = files.map((file) => ({ file, size: JSON.stringify(file.record).length }));
+  const small = sized.filter((s) => s.size <= limit).sort((a, b) => key(a.file).localeCompare(key(b.file)));
+  return (small.at(-1) ?? sized.sort((a, b) => a.size - b.size).at(0))?.file;
+}
+
+/**
+ * This function gives the data of the explorer page: the record that `pageRecord` picks from the folder.
  * A folder with no record stops the build, because the page then has nothing to show.
  */
 export function explorerPage(root: string): ExplorerPage {
   const files = sweepFiles(root);
-  const key = (f: SweepFile): string => `${f.date ?? "9999-99-99"} ${f.file}`;
-  const newest = [...files].sort((a, b) => key(a).localeCompare(key(b))).at(-1);
+  const newest = pageRecord(files);
   if (newest === undefined) throw new Error(`The folder ${SWEEP_DIR} has no sweep record, so the explorer page has nothing to show.`);
   return {
     record: newest.record,

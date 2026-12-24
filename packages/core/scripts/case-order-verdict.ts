@@ -7,6 +7,7 @@
 // The verdict of a case is the equivalence verdict of the strategy (TOST): one effect interval E against the budget b.
 // This module starts no process and reads no clock, so the tests give made-up reports.
 import { mulberry32 } from "@mark1russell7/rigor-generators";
+import { median, sd } from "@mark1russell7/rigor-statistics";
 import { quantileOf, type PairedReport, type RecordEnv } from "./gates/paired.ts";
 
 /** The targets of the run: the paired screen, the times of the zoom levels and the remeasure of PORTFOLIO-SPEED. */
@@ -382,10 +383,7 @@ export type CaseEffect = "slower" | "faster" | "slower and faster" | "no effect 
 /** This function gives the relative spread σ of a set of times: the standard deviation over the median. */
 export function spreadOf(times: readonly number[]): number {
   if (times.length < 2) return Number.NaN;
-  const median = quantileOf(times, 0.5);
-  const mean = times.reduce((a, b) => a + b, 0) / times.length;
-  const variance = times.reduce((a, b) => a + (b - mean) ** 2, 0) / (times.length - 1);
-  return Math.sqrt(variance) / median;
+  return sd(times) / median(times);
 }
 
 /** This function gives the processes n for each arm of a sized run: ((1.64 + 0.84) × σ / b)², rounded up. Without a budget it gives `null`. */

@@ -1,10 +1,12 @@
 # The verdict snapshots
 
-Each file `<set>-<step>.json` holds the verdicts of one screen against the default of its step. `STEP_BASE` of `screen-verdict.ts` gives the defaults. The [results page](https://mark1russell7.github.io/highways/results.html) of the site reads these files at build time.
+Each file `<set>-<step>.json` holds the verdicts of one screen against the default of its step. `STEP_BASE` of `screen-verdict.ts` gives the defaults. The [results page](https://metrograph-labs.github.io/highways/results.html) of the site reads these files at build time.
 
 ## The fields
 
 - The header has `set`, `step`, `base`, `level`, `run`, `commit`, `date` and `core`. A snapshot from VERDICT-RUN on also has `script`, the commit of the script.
+- `baseWays` has the shared ways of the base: the sum, the count of boards with a way and the ways on each family. On a family with 0, the verdict compares with single routes ([the read](../KEY-ARMS.md)).
+- The 15 snapshots of 2026-11 got `baseWays` later, from a run of only the base on the core 0.20.0: `node packages/core/scripts/base-ways.ts <snapshot>`.
 - `run` is the id of the run of the workflow `Screen` that gave the records. `commit` is the commit of the records.
 - `core` is the version of `@mark1russell7/highways` at that commit.
 - Each line of `rows` is one verdict: a strategy on a guard measure, with its label, its families and its breadth.
@@ -29,6 +31,17 @@ To make a snapshot by hand:
 - `--all-json <file>` writes the rows of each strategy of the records, also the opt-in strategies.
 - `--check <snapshot>` reads the rows of a snapshot again from these records. A moved label or a missing row gives the exit code 1.
 
+## The records of a snapshot
+
+GitHub keeps the artifact of a run for 90 days. The folder [`records/`](records/) keeps the records of each snapshot with no time limit.
+
+- The name of a file is `<run>-<set>-<step>.jsonl.gz`, from the header of the snapshot.
+- A line has only the fields that a verdict reads. The 45 files have 1.8 MB in total.
+- Each new snapshot needs its file. In `packages/core`, start `node scripts/verdict-records.ts <screen.jsonl> --for <snapshot>`.
+- The script reads the rows from the full records and from the small records. A difference stops it.
+- A test reads the snapshots again from these files, except the step `highway`. The workflow `Verdict check` reads all of them.
+- To read other measures of an old screen, start the screen again. The small records do not have them.
+
 ## How to read a snapshot on a later core
 
 A new release can leave the verdicts as they are. A read on the new core tells if they changed.
@@ -52,8 +65,18 @@ One run can read all 15 snapshots (SCREEN-MATRIX). Give `set` and `step` as JSON
 - The measure `results-unread` of `kpi.json` counts the snapshots with no read on the minor of the engine.
 - The measure `results-lag` gives the most minors that the last read of a snapshot is behind the engine. A stamp is a read. The target is at most 1.
 - A test of CI holds the target. It reads the committed files, and it fails when `results-lag` on the version of the core is more than 1. Thus a release of a second minor waits for the stamps of the first.
-- The test reads the committed benchmark snapshot. A newer record of the branch `bench-data` counts only after a commit of it to `docs/research/bench/`.
+- The test also reads the benchmark record, with the rule of the Pages build: the later of the branch `bench-data` and `docs/research/bench/`. It starts no fetch. A checkout with no such branch keeps the committed snapshot, and the test tells it in its log.
+- The test reads only the committed stamps. A later stamp of the branch `verdict-data` counts only after a commit of it to this folder.
 - The field `core` of a snapshot names the core of its first run. It tells the source of the rows, and no measure reads it.
+
+## The branch `verdict-data`
+
+The branch `verdict-data` holds the stamped snapshots of the newest full read that landed. The first landing makes the branch.
+
+- `node packages/site/scripts/verdict-land.ts <stamps> <tree> <run>` prepares a landing. It refuses a read with a missing stamp, and a read that is not later than the branch.
+- The site build starts `verdict-overlay.ts` before it reads the snapshots. That script takes only the stamps from the branch. The rows always come from this folder.
+- A snapshot whose rows changed after the read keeps its committed stamp. Thus a pull request with new rows does not get the stamp of the old rows.
+- With no branch, the committed stamps stay. The freshness gate then reads their age, and it fails after 14 days.
 
 ## The rule
 
@@ -64,6 +87,8 @@ An item that screens an idea also starts `pnpm queue` and commits `docs/research
 ## The full rows
 
 The folder [`all/`](all/) holds the rows of each strategy of the 15 screens of the page, 1,500 rows. Each file has the run and the commit of its snapshot.
+
+In the 6 files of `router` and `plugs`, the rows of the opt-in strategies come from an older run than the header tells. The folder `records` also keeps the records of these runs.
 
 ## The opt-in strategies
 

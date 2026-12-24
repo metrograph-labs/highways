@@ -2,7 +2,7 @@
 
 `@mark1russell7/highways` routes the edges of large graphs. It knows no renderer. It takes boxes and edges, and it gives polylines and zoom levels.
 
-The [repository README](https://github.com/mark1russell7/highways#readme) tells the idea, the routers and the benchmark. The [site](https://mark1russell7.github.io/highways/) shows a live map.
+The [repository README](https://github.com/metrograph-labs/highways#readme) tells the idea, the routers and the benchmark. The [site](https://metrograph-labs.github.io/highways/) shows a live map.
 
 ## Install
 
@@ -25,6 +25,10 @@ const graph: Graph = {
 const result = cornersRouter({ name: "corners" }).route(graph);
 // Each route is a polyline: result.routes[0].points
 ```
+
+### Margins of the boxes
+
+A node can have a `margin`: a number, or one number for each side. No other route comes nearer to the box than its margin, if there is a way. See [LAYOUT-RECORDS.md](../../docs/LAYOUT-RECORDS.md) for the case with no way.
 
 ### Plugs
 
@@ -62,6 +66,8 @@ A plug rule is a strategy of the step `plugs`. It places the free plugs of each 
 | `leaders` | The boundary leaders of EDA-041. The plugs of each wall take the order of `po`, `s` or `opo` leaders, with the gap `slotSpacing`. |
 | `assign` | The plugs of each wall go to the ranges of their ports with the gap `plugGap` (PLUG-ASSIGN). The most plugs land in their ranges. The option `rangeShrink` lets a wall take a smaller gap for more plugs in their ranges. |
 | `escape` | The ordered escape of EDA-022. The plugs of each wall take the order of the first legs of their ways, with the gap `slotSpacing`. |
+| `charges` | Charges on a side (RULE-054). The free plugs of each side push apart as equal charges. A spring pulls each plug to the place of `facing`. |
+| `auction` | The plug auction of WILD-003. Each side has even slots, and the plugs of the box bid for them by angle, detour and crossings. |
 
 - `side` gives the plugs of `corners` with `plugs: "side"`. `justify` gives the plugs of `corners` with the same `plugGap`.
 - `spread` keeps the room of a wall free of the corner insets (`inset`) and of the fixed plugs on the wall.
@@ -75,6 +81,14 @@ A plug rule is a strategy of the step `plugs`. It places the free plugs of each 
   - With `sort`, the default, the plugs of a wall keep that order with the least moves. With `flow`, they go on even slots `slotSpacing` apart.
   - The option `cornerReserve` keeps a share of each side free at the corners. The option `rounds` routes the ways again from the new plugs.
   - A fixed plug does not move, and a plug of a port with a range stays in its range.
+- `charges` (RULE-054) starts from the plugs of `facing`. Two plugs with one ideal place come to rest `spacing` apart.
+  - Each of the `rounds` steps is a Jacobi step of the energy. The plugs keep their order on the side.
+  - The result has no hard gap: a crowded side gives plugs closer than `spacing`.
+  - A fixed plug does not move, and a plug of a port with a range stays in its range. `chargePlugs` gives the places on one side.
+- `auction` (WILD-003) gives each side of a box `slots` even slots or more. The free plugs of the box bid for them in an auction of Bertsekas.
+  - The cost of a slot adds `angle` times the angle to the far end and `detour` times the extra length. It also adds `crossing` times the crossings of the stubs.
+  - Each plug also has a private slot at its facing place, with a large cost. So each plug gets a place.
+  - A fixed plug does not move. A plug of a side port stays on its side, and a plug of a port with a range stays in its range.
 - The option `plug` of `corners` takes a plug rule. The other routers place the plugs as `facing` does.
 
 A port can have a `range`: an interval of its side, from 0 to 1 as `along` (PORT-RANGE). A free plug of the port goes in this interval.
@@ -88,8 +102,12 @@ A port can have a `range`: an interval of its side, from 0 to 1 as `along` (PORT
 A port can have a `rowHeight`: the height of its row on the card, along the wall (PLUG-ROW-GAP). The row is centered on the plug.
 
 - `spread` and `leaders` read it. Two neighbor plugs stay as far apart as the mean of their rows, or `plugGap` when that is more.
+- `assign` reads it too. The gap of the whole wall is at least the height of its tallest row. Each row stays on the wall when the room lets it.
+- The option `plugGap` stops at 24. For taller rows, give the `rowHeight` of the ports. On boards with rows of 55, it fits as many rows as a gap of 56, or more.
 - A free plug leaves the row of a fixed plug when the wall has the room. It goes past the fixed plug when the near part of the wall has no room.
 - When the wall has too little room, the distances shrink evenly. No plug drops.
+- Two rows on two walls can overlap near a corner of the box. Then the free plugs of one of the two walls move away from the corner.
+  - The move stays only when the wall has the room. Each row stays on its wall, and each plug stays in its range.
 - A port without a `rowHeight` gives the same plugs as before. The other plug rules do not read it.
 - `resolvePorts` throws a `RangeError` for a height that is negative or not finite.
 
@@ -112,6 +130,7 @@ A port can have a `rowHeight`: the height of its row on the card, along the wall
 - A fixed port keeps its values, and a port of no edge stays free. A port of several ends takes the plug of its first end.
 - An end without a port stays free. With `newPorts: true`, it gets a new fixed port with the id `<edge id>:source` or `<edge id>:target`.
 - The output is a new graph. The function does not change the input.
+- With `plugs: true`, the output also has the field `plugs`: the node, the port, the point and the side of each port that the call fixed. So you do not read them back from the ports.
 - The routes of `corners` on the output are the routes of `corners` with the option `plug` on the input.
 - The option `ranges` tells what to do with a plug out of the range of its port. With `keep`, the plug moves into its range.
   - With `rule`, the plug stays where the rule puts it. The default is `keep`, but `rule` for `assign`.
@@ -132,7 +151,8 @@ A node can name a frame node in `parent`. A frame is a node that holds other nod
 - The router `corners` routes each inner edge inside its frame. The route stays in the box of the frame, smaller by the option `frameInset`.
 - The route goes around the other nodes of the frame. It leaves the plug of the wall into the frame, along the normal of the wall.
 - Each inner route has the id of its frame in `Route.frame`. The inner routes come after the outer routes.
-- Each other router gives no route for an inner edge with a plug of a frame. To route both, use your outer router, then `corners` for the inner routes.
+- Each other router gives no route for an inner edge with a plug of a frame.
+- To route both in one call, use `withFrames(router, options)`. Your router then routes the outer edges, and `frameRoutes` routes each inner edge. Each edge gets one route at most.
 - An outer edge to a plug of the frame routes as before. The outer route and the inner route meet at the plug.
 - A sibling edge is an inner edge too (FRAME-SIBLINGS). It joins two nodes with the same `parent`, and no end is a plug of a frame.
   - The `InnerEdge` of a sibling edge has no `plug`. Its `frame` is the parent of the two nodes.
@@ -140,7 +160,7 @@ A node can name a frame node in `parent`. A frame is a node that holds other nod
   - A port of the node at an end is not a plug of a frame. The route uses that port.
   - The siblings of a frame in a frame stay in the inner frame.
   - Each other router gives a sibling edge an outer route, as before. `outerGraph` keeps the sibling edges.
-  - With your outer router and `corners`, a sibling edge gets two routes. Keep the inner route of `corners`.
+  - With `withFrames`, a sibling edge gets only its inner route.
   - A self-loop of a child is a sibling edge. In the mode `corners`, it gets the short stub out and back at one plug, as an outer self-loop does.
   - In the mode `gutter`, a self-loop goes out of one side of the node and comes back into a different side.
 - An edge at two depths is an inner edge too (INTERIOR-ROUTE slice 2). It joins two nodes with different `parent` values, and a frame holds the two nodes.
@@ -149,8 +169,16 @@ A node can name a frame node in `parent`. A frame is a node that holds other nod
   - The route enters each nested frame that holds an end. It goes around the other nodes and around each nested frame that holds no end.
   - A port of a frame that does not hold the other end is a port of a node. The route uses that port.
   - In a room with such an edge, the option `outside` also applies to a box out of the common frame.
-  - Each other router gives such an edge an outer route, as before. With your outer router and `corners`, the edge gets two routes. Keep the inner route of `corners`.
-  - An edge with no common frame stays an outer edge. An edge from a frame to a node in that frame, without a plug, stays an outer edge too.
+  - Each other router gives such an edge an outer route, as before. With `withFrames`, the edge gets only its inner route.
+  - An edge from a frame to a node in that frame, without a plug, stays an outer edge.
+- An edge between frames stays an outer edge (CROSS-FRAME-ROUTE). It has an end in a frame, and no frame holds its two ends.
+  - The router `corners` routes it in three legs. The first leg goes from the source to a plug of the wall of its top frame.
+  - The outer leg goes from that plug to a plug of the top frame of the target, around the other top nodes.
+  - The last leg goes from that plug into the frame of the target. An end at the top level has no inner leg.
+  - The inner legs go around the other nodes of their frames, as the route of an edge at two depths does.
+  - The route has no `Route.frame`, and it keeps its place among the outer routes.
+  - When a leg has no route, for example with `outside: skip`, the edge gets the outer way between its two ends.
+  - Each other router gives such an edge the outer route, as before.
 - The default of `frameInset` is the margin of the router.
 - A route takes its first stop on the bounds, and each other stop stays in them. A child closer to a wall than `frameInset` gives that wall half of its free strip.
 - A parent that names no node, or a cycle of parents, makes each router throw a `RangeError`.
@@ -169,6 +197,8 @@ A node can name a frame node in `parent`. A frame is a node that holds other nod
 - The space between two lanes is the margin of the router. In a narrow gap, the space becomes smaller.
 - Each way has the field `room`: the distance to the nearest box on each side. `laneRoutes` and `pullApart` keep the lanes of each side in it, in their order, and 1 unit from the box.
 - Two lanes of a side stay at least `LANE_LEAST` apart. A lane that then reaches a box gets the field `outOfRoom`. So a renderer can show that lane, and a count can read it.
+- Each way has its own room, so the lanes can change their width from one way to the next. `chainLanes(graph, open, laneWidth, maxWidth)` gives each chain of open ways its smallest width.
+- The painted lanes then cross less, and they are nearer to each other. On the 84 boards of the families, the crossing points of `shared-all` go down by 4%. The mean distance of two lanes goes down from 2.2 to 1.2 units. So no default uses it.
 - An edge with no way through the free room gets no route, as with `skip`. Rows that touch each other with gap 0 can block a way.
 
 ```ts
@@ -189,14 +219,59 @@ Each built-in router sets the field. The controls `straight` and `plugs` go thro
 - A margin is a preference, not a wall. When the whole margin gives no way, a router tries the steps of `OUT_STEPS`: one half, one quarter and one sixteenth of the margin (PLUG-OUT-BLOCKED).
 - The lowest step is above 0. Boxes that touch stay closed, so a route does not run along their seam. A route with no way says so in `through`.
 - A route of these steps can pass closer to a box than the margin. A route with a way at the whole margin keeps its bytes.
+- The first step from a plug has the length of the margin. When it ends on a wall of a box, the route takes the next step of `OUT_STEPS`.
 - The option `outSteps: false` keeps the whole margin, so a closed gap gives the straight line.
 - A router gives a straight line when it finds no way at any step. The field tells you that the line goes through a box.
 - The corner graph joins the parts that can see each other, so a way that exists stays in the graph. A limit of work bounds this join.
 - Two path costs of the search within 1e-9 tie. Among the paths that tie, the walk takes the straightest corner. So the search floor does not change a route.
 - When the limit stops the join, the result has `joinStopped: true`. Then a route can miss a way that exists.
+- With `trueShapes: true`, the router `corners` goes around the true `shape` of a node: a circle, an ellipse, or a polygon with its holes. Then `through` reads the shape too. [The true shapes](../../docs/research/SHAPES.md) gives the model and the read.
 - The boxes at the ends of the edge do not count. The test is the rule `no-pass-through` of `checkProperties`.
 - A clean route does not have the field, so its bytes do not change.
-- `laneRoutes` keeps the field. The routers with the field are `corners`, `trunks`, `shared` and `sections`, and each plan that `follow` gives.
+- A route that goes through no box, but passes nearer than `NEAR_WIDTH` (1.1 units) to a box, has the field `near` (THIN-GAP).
+  - The field has the ids of those boxes, sorted. The drawn line of such a route can cover the wall of a box.
+  - A route of a lower step of `OUT_STEPS` can get it. A route on the seam of boxes that touch at a corner gets it too.
+  - A renderer draws a route in screen pixels at each zoom. So `NEAR_WIDTH` is a stated unit, not the drawn pixel.
+  - A route has `through` or `near`, not the two. A route with room has neither field.
+- `laneRoutes` keeps the two fields. The routers with the field are `corners`, `trunks`, `shared` and `sections`, and each plan that `follow` gives.
+
+A margin promises these things:
+
+- The corners of the graph stand one margin from their own box. The sight test uses half of the margin, so a leg between two corners keeps at least that half.
+- The first and the last leg have no such promise. A plug between two near boxes takes a shorter step, and the leg after it can pass closer.
+- A plug with no free corner in sight takes the corners that it sees with no clearance. Such a leg can touch a wall or a corner.
+- A touch is not a pass, so `through` does not name it. At a margin of 20 with 3 seeds of each family, 2 routes of `sections` outside `packed-grid` touch a box this way.
+- Give a margin below the least gap between two boxes when a route must keep a distance from each box.
+
+### A session for many sets of edges
+
+A caller that routes a few edges among the same nodes many times makes one session.
+
+- `routerSession(router, graph)` gives a session on the nodes of `graph`. `session.route(edges)` routes one set of edges.
+- `session.route(edges)` gives the same result as `router.route({ ...graph, edges })`: the same routes, points and notes.
+- The session of `corners` keeps the obstacles and the corner graph of the nodes. Thus a route of 2 edges does not make them again.
+- Each other router gets a session with no kept work. Its `route(edges)` is one whole `router.route`.
+- A wrapped router, for example `withRepair(router)`, also gets a session with no kept work.
+- The session holds a snapshot of the nodes. After a change of some nodes, `session.update(nodes)` gives it the whole new list.
+- After an update, `session.route(edges)` gives the result of a new session on the new nodes. An update with the same nodes keeps the work.
+- `edgesToReroute({ before, after, edges, routes })` gives the edges that need a new route after the change. Each other edge can keep its route.
+- For a router with shared ways, give the option `key` too. Then the edges of one trunk stay together.
+- `session.dispose()` releases the data of the session. After it, `session.route` throws an `Error`.
+
+```ts
+import { cornersRouter, edgesToReroute, routerSession } from "@mark1russell7/highways";
+
+const session = routerSession(cornersRouter({ name: "corners" }), graph);
+const first = session.route(graph.edges.slice(0, 2));
+const second = session.route(graph.edges.slice(2, 3));
+
+// The first node moves, and only the edges near it get a new route.
+const before = session.route(graph.edges).routes;
+const nodes = graph.nodes.map((node, i) => (i === 0 ? { ...node, box: { ...node.box, x: node.box.x + 80 } } : node));
+session.update(nodes);
+const again = session.route(edgesToReroute({ before: graph.nodes, after: nodes, edges: graph.edges, routes: before }));
+session.dispose();
+```
 
 ## Curve types
 
@@ -213,11 +288,29 @@ A router gives polylines. The curve layer turns a polyline into a curve of a typ
 
 The curves `smooth` and `clothoid` have no jump of the curvature. The curvature grows from 0 on a leg to `1 / radius` on the arc. A cubic spiral turns by 1 radian or less, so a sharp corner keeps a part of its arc. The free space tests the triangle of each corner of these curves: the start of the corner, the vertex and the end of the corner. The curve stays in this triangle, so the test needs no samples.
 
+The curve strategy `elastic` (NAT-026) is an elastic band on the polyline. It is a strategy of the step `curve`, not a type of `curveOf`. Springs between samples `step` apart pull the route taut. Each box nearer than `clearance` pushes the band away. A centripetal spline goes through the band after `rounds` steps. The band starts and ends at a `lead` along the first and the last legs.
+
+When the spline goes through a box that the polyline avoids, the band moves back toward the polyline. `elasticCurve` and `relaxBand` give the same curve without the registry.
+
+Four more strategies of the step `curve` are not types of `curveOf`. Each one has its function without the registry:
+
+| Strategy | Curve | Options |
+|---|---|---|
+| `hobby` | A Hobby curve through each point, as METAFONT draws it. The tangents make the mock curvature continuous. It leaves and enters each plug along its normal. | `tension` pulls the curve toward the polyline. `curl` sets the curvature at an end without a normal. |
+| `bspline` | A clamped B-spline with the polyline as its control polygon. It cuts each corner. With the degree 3, the curvature has no jump. | `degree` is 2 or 3. `corner` is the distance from a vertex to its two added control points. `weight` pulls the curve to the vertex. |
+| `biarc` | Two circular arcs at each corner, with one tangent at their joint. Each leg has its own tangent length, so a short leg does not make a corner small. | `radius` sets the size of the corners. `joint` selects the joint of the two arcs. |
+| `superellipse` | A quarter of a superellipse at each corner. | `radius` is the distance from the vertex to each end of the corner. `exponent` is 2 for an ellipse and 4 for a squircle. |
+
+The functions are `hobbyCurve`, `bsplineCurve`, `biarcCurve` and `superellipseCurve`. With a free space, each curve goes through no box that its polyline avoids.
+
 The output is a list of segments: `move`, `line`, `cubic` and `arc`. A renderer maps them to SVG path data, to canvas calls or to the vertices of a mesh.
 
 - `curveOf(points, options)` gives the segments of a curve. The `type` of `options` selects the curve type.
 - `toSvgPath(segments, digits = 2)` writes the segments as SVG path data.
 - `sampleCurve(segments, tolerance = 0.5)` gives a polyline within `tolerance` of the curve, for hit tests and measures.
+- `pointAtFraction(line, t)` gives the point and the unit tangent at the share `t` of the length of a polyline or a curve.
+  - A renderer uses it to put a label or an arrow along a route. The share 0.5 gives the middle.
+  - The lengths of lines and arcs are exact. The Gauss-Legendre rule gives the length of each cubic step.
 - `curveSpace(boxes)` makes the free space of a board one time. With `space`, a curve goes through no box that its polyline avoids.
 
 Where the full curve goes through a box, the free space makes the curve smaller. It shrinks the radius of a corner, or the tangents of a piece of a spline. A corner with no clear radius stays sharp. A piece of a spline with no clear tangent is its straight leg.
@@ -323,7 +416,9 @@ Each method answers a different question. The gap of the pair tells if a lane ho
 - `trunks-all` with `part` on `case-dense-groups` reads 0.8% on the gap and 33.5% on the fixed spacing 3.2, with 0 and 40 samples over 25%. The lanes hold their gap of 2.15, and that gap is narrower than the fixed spacing.
 - `trunks-all` with `split` on `case-many-groups` reads 102.7% on the gap and 62.7% on the fixed spacing 4. The table of 2026-10-27 read 68.2% in this cell, on the fixed spacing. The worst sample is on the same two lanes at each commit. Their distance fell from 6.73 to 6.51, and the denominator fell from 4 to 3.21. So the rise comes from the method. That sample is the only one of the 1,008 samples over 100% on the gap, and the fixed spacing reads none. Those lanes are too far apart at one sample, and they do not touch. This opening is older than LANE-ROOM.
 
-Each figure reads one board. The record `scripts/data/split-spacing/record.json` holds both methods on each row and the rows of the bisect. `scripts/split-spacing-bisect.ts` repeats the bisect.
+The set `screen-v3` tells how often lanes open to more than two times their gap on `trunks-all`. With `part`, no sample of its 150 boards does. With `split`, 13 boards have such a sample: each of the 10 boards of `two-hubs`, 2 of `many-groups` and 1 of `dense-groups`. On `two-hubs`, 1,155 of the 13,212 samples are open, and the worst distance is 5.28 gaps. So the opening belongs to `split`, and the default does not have it.
+
+Each figure of the table reads one board. The record `scripts/data/split-spacing/record.json` holds both methods on each row and the rows of the bisect. `scripts/split-spacing-bisect.ts` repeats the bisect.
 
 This table reads version 2 of the bundle counter, at the head of LANE-ROOM. `BUNDLE_COUNTER` gives the version. Version 1 read the middle of a sampled piece, so its body counts were a fault of the counter. The counts of two versions do not compare.
 
@@ -367,6 +462,9 @@ A host layout can pack the boxes of a far view in a grid, with no gap between th
 - With `passes: 2`, `roomDemand` finds the lanes again on the open board and adds the growth that they need. `maxGrowth` limits the sum of the passes.
 - The option `bends` gives room to the bends of the bundles (HWC-D). It is off by default. Its router routes the open board, and each segment with two or more edges is a bundle.
 - With `bends`, a leg of a bundle that is too short for its arcs grows by one gap between its ends. A bend of the width `W` needs the radius `W/2 + minRadius` on its center line.
+- `longStubs(result, graph, options)` makes the plug stubs of the bundles longer. A router makes each stub as long as its margin, so an open gap does not give more length to a stub.
+- `longStubs` moves the end of a stub away from the box, up to `maxStub` (24). All the routes of the bundle move with it, and `clearance` (2.5) keeps them from the boxes.
+- On `case-many-groups` with `shared-all` and `bends`, `longStubs` lowers the arcs under the smallest radius from 124 to 88. The area does not change.
 - `roomLinks(graph)` gives the links of a graph, with the count of the edges of each pair.
 - `gapLanes(items, links, options)` gives each link of a far view its own lane in each gap. The lanes are `spacing` apart, around the middle of the gap.
 - The option `order` of `gapLanes` sets the lane order in a gap: `links` (the order of the list), `ends` (by the sides of the turns) or `crossings` (the default).
@@ -462,23 +560,39 @@ The router `sections` makes its hubs and its zoom levels from a tree of groups. 
 | `stretch` | 2 | `sectionsRouter` | The hub limit. A way through the hubs is at most this many times the straight line. `Infinity` keeps each such way. |
 | `stretchPad` | 4 | `sectionsRouter` | A way through the hubs can be this many margins longer than the hub limit. |
 | `hubSlack` | 80 | `sectionsRouter` | A way skips a hub that is this many units farther from the target than the way was before. |
+| `hubTest` | `line` | `sectionsRouter` | The base of the hub limit. With `direct`, a way that fails on the line is measured again on the direct way around the nodes. Use it for boards with closed walls. |
 | `hubs` | `Infinity` | `sectionsRouter` | The number of hubs on each side of the lowest common section that a way passes. |
 | `cap` | 8 | `buildSections` | The section limit. A section with more nodes splits in four. |
 | `maxDepth` | 16 | `buildSections` | The depth limit of the tree. |
 | `collapse` | 32 | `buildSections` | A cell shrinks to one quarter at most this many times without a split. |
 | `tightMargin` | 1 | `levelLinks` | The margin of the second corner graph of the level links. |
 | `plugInset` | 6 | `levelLinks` | A plug of a level link stays this far from the corners of its side. |
-| `throughCost` | 8 | `levelLinks` | The cost of a level link through a far box, in mean box sizes. The value 0 gives the links of version 0.1.5. |
-| `levelJoinWork` | 0 | `levelLinks` | The limit of the work of the join of parts on the level graphs. At 0, a level link of walled items can go through a wall box, and no link is lost. |
+| `throughCost` | 8 | `levelLinks` | The cost of a level link through a far box, in mean box sizes. A link that still goes through a box takes a clear way, if one exists. The value 0 gives the links of version 0.1.5. |
+| `levelJoinWork` | 0 | `levelLinks` | The limit of the work of the join of parts on the level graphs. At 0, a level link of walled items takes its clear way from the free space of the level. |
 | `routesAt`, `itemAt` | 22, 120 | `pickLevel` | The far-view thresholds, in pixels on the screen. `PICK` holds them. |
 
 `SECTIONS_DEFAULTS`, `SECTION_DEFAULTS`, `LEVEL_LINK_DEFAULTS` and `PICK` give the default numbers. `itemSizes(levels)` gives the sizes that `pickLevel(sizes, scale, options)` reads.
 
+`itemSizes(levels, "short")` measures the short side of each item. `pickLevelOf(levels, scale, options)` picks from the levels themselves, with `side` and `minItems`.
+
+- Without `side` and `minItems`, `pickLevelOf` gives the result of `pickLevel`.
+- With `minItems`, the search from fine to coarse stops at a level with fewer items. When no level passes, the pick is the coarsest level with enough items.
+- One value for `routesAt` and `itemAt`, `side: "short"` and `minItems: 2` give a rule with one threshold.
+
 The built-in grouping rules are in `groupStrategies`. The rule `quadtree` splits the plane, as `buildSections` does. The rule `keys` makes one group for each key of the nodes. Its default key is the string `data.group` of a node, and a node without a key is a group alone. With the option `split`, a large group splits into a quadtree.
+With the option `nest`, a key is a path, and each `/` starts a group in a group. Thus the key `G1/g2` gives the group `g2` in the group `G1`.
 
 The rule `kd` splits the plane with lines across one axis, as a k-d tree does. The option `line` sets the place of each line. The value `median` puts half of the nodes on each side. The value `middle` cuts the cell in half. The value `slide` cuts the cell in half and moves a line with an empty side to the nearest node. With the fan-out 4, each half splits again on the same level.
 
-The rule `cut` also splits the plane with lines, but each line cuts the fewest edges. The option `balance` gives the smallest share of the nodes on each side. The option `objective` sets the cost of a line, and the option `pull` moves the line to the middle of the cell. With the option `guard`, each section also tries the split of the quadtree and keeps the split that cuts fewer edges.
+The rule `cut` also splits the plane with lines, but each line cuts the fewest edges. The option `balance` gives the smallest share of the nodes on each side. The option `objective` sets the cost of a line, and the option `pull` moves the line to the middle of the cell. With the option `guard`, each section also tries the split of the quadtree and keeps the split that cuts fewer edges. With `boxCost` above 0, each box on a line costs that many edges, so a line goes between the boxes. The option `refine` moves nodes across a line when that cuts fewer edges, and `band` keeps the moves near the line.
+
+The rule `agglomerative` merges the two nearest groups, again and again, so a group follows the shape of the layout. The option `linkage` sets the distance of two groups. With `alpha` above 0, the distance also reads the edges. Only two groups that touch in a graph of neighbours merge. The option `ratio` sets how many times fewer groups each level has.
+
+The rule `leiden` finds the groups that keep the most edges inside them. Such a group has any shape, so the boxes of two groups can overlap. The option `resolution` sets the size of the groups, and `spatial` gives a part of the weight to near nodes. With `contiguous`, each group is one region. The option `runs` takes the consensus of more than one seed.
+
+The rule `pack` sorts the nodes and fills each group from the bottom up, as a packed R-tree does. It is the fastest of these rules, for boards of 100 000 nodes. It reads the positions only. The option `order` picks the sort, `leaf` and `fanout` set the size of the groups, and `fill` leaves room in each group.
+
+The rule `termites` of NAT-010 keeps the tree of the quadtree. Only the hubs move. Each section puts its hub on the strongest peak of a deposit of the edge lines. The deposit grows with feedback and decay. The options are `radius`, `steps`, `decay` and `cell`.
 
 A consumer rule groups the nodes by its own field. Then the far view shows one item for each group:
 
@@ -534,14 +648,14 @@ The steps of the pipeline that vary have strategies. Each step has one interface
 
 | Step | Input | Output | Built-in strategies |
 |---|---|---|---|
-| `group` | `Graph` | `Section`: the tree of groups of the router `sections` | `quadtree`, `keys`, `kd`, `cut` |
-| `plugs` | `PlugInput`: the graph, and optionally the ways of the router | `PlugPair[]`: the two plugs of each edge | `facing`, `side`, `justify`, `spread`, `leaders`, `assign`, `escape` |
+| `group` | `Graph` | `Section`: the tree of groups of the router `sections` | `quadtree`, `keys`, `kd`, `cut`, `agglomerative`, `leiden`, `pack`, `termites` |
+| `plugs` | `PlugInput`: the graph, and optionally the ways of the router | `PlugPair[]`: the two plugs of each edge | `facing`, `side`, `justify`, `spread`, `leaders`, `assign`, `escape`, `charges`, `auction` |
 | `router` | `Graph` | `Result` | `straight`, `plugs`, `corners`, `corners-smooth`, `trunks`, `shared`, `shared-all`, `sections`, `sections-tree` |
-| `highway` | `HighwayInput`: the graph, optionally the first routes of a router, and optionally the plan before an edit | `HighwayPlan`: the highways as data | `keys`, `shared-ways`, `corridors`, `meet`, `weiszfeld`, `stubs`, `zipper`, `level-links`, `quickbundles`, `road-classes`, `flow-field`, `wspd`, `od-cells`, `select`, `mingle`, `spiral`, `flow-clusters`, `traclus`, `diffusion`, `nested`, `lanes`, `growth`, `edge-paths`, `soft-keys`, `hough`, `ridges`, `hdbscan`, `hub-arcs`, `divided`, `hierarchy`, `fdeb`, `mesh`, `kdeeb`, `cubu`, `mlseb`, `sbeb`, `areas`, `confluent`, `power`, `crossbars`, `frechet`, `spectral`, `resistance`, `link-communities`, `territories`, `consensus`, `p-hub`, `scale-space`, `gaps`, `streets`, `search`, `interchanges`, `knee`, `bronchial`, `balance`, `manifolds`, `slots`, `two-way`, `global-order`, `approval`, `corridors+breakeven`, `corridors+stretch`, `corridors+ambiguity`, `corridors+hysteresis`, `corridors+ids` |
+| `highway` | `HighwayInput`: the graph, optionally the first routes of a router, and optionally the plan before an edit | `HighwayPlan`: the highways as data | `keys`, `shared-ways`, `corridors`, `meet`, `weiszfeld`, `stubs`, `zipper`, `level-links`, `quickbundles`, `road-classes`, `flow-field`, `wspd`, `od-cells`, `select`, `mingle`, `spiral`, `flow-clusters`, `traclus`, `diffusion`, `nested`, `lanes`, `growth`, `edge-paths`, `soft-keys`, `hough`, `ridges`, `hdbscan`, `hub-arcs`, `divided`, `hierarchy`, `fdeb`, `mesh`, `kdeeb`, `cubu`, `mlseb`, `sbeb`, `areas`, `confluent`, `power`, `crossbars`, `frechet`, `spectral`, `resistance`, `link-communities`, `territories`, `consensus`, `p-hub`, `scale-space`, `gaps`, `streets`, `search`, `interchanges`, `knee`, `bronchial`, `balance`, `manifolds`, `slots`, `two-way`, `global-order`, `approval`, `corridors+breakeven`, `corridors+stretch`, `corridors+ambiguity`, `corridors+hysteresis`, `corridors+ids`, `corridors+split-hysteresis`, `savings`, `current-corridors`, `grassfire` |
 | `levels` | `LevelInput`: the graph, the tree of groups and the routes | `Level[]`: the zoom levels of the router `sections` | `depths`, `venation`, `detail` |
-| `curve` | `CurveInput`: the points, the normals of the plugs, the free space and the lane on its board | `CurveSegment[]` | `straight`, `rounded`, `spline`, `arc`, `smooth`, `clothoid`, `highway` |
+| `curve` | `CurveInput`: the points, the normals of the plugs, the free space and the lane on its board | `CurveSegment[]` | `straight`, `rounded`, `spline`, `arc`, `smooth`, `clothoid`, `highway`, `elastic`, `hobby`, `bspline`, `biarc`, `superellipse` |
 | `room` | `RoomInput`: the boxes and the links of a board, and the tree of sections for `levels` | `Gap[]` | `routes`, `lines`, `levels` |
-| `whole` | `Graph` | `WholeOutput`: the board and its `Result` | `pipeline`, `board-portfolio`, `curriculum`, `preferences`, `fireflies`, `tracing`, `crops`, `choice` |
+| `whole` | `Graph` | `WholeOutput`: the board and its `Result` | `pipeline`, `board-portfolio`, `curriculum`, `preferences`, `fireflies`, `tracing`, `crops`, `choice`, `moats`, `layers` |
 
 `STEPS` gives the steps in the order of the pipeline: `group`, `plugs`, `router`, `highway`, `levels`, `curve`, `room`, `whole`.
 
@@ -555,12 +669,78 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 - `createRegistry(strategies)` makes a registry. Two strategies with one step and one name are an error.
 - `register(registry, ...strategies)` gives a new registry. It does not change the registry before it.
 - `listStrategies(registry, step)` gives the strategies of a step, in order. `findStrategy` and `getStrategy` give one strategy by its name.
-- `keyOfStrategy(strategy)` gives the key of a strategy: its step, a slash and its name, for example `router/adam`. `strategyOfKey(key)` gives the strategy of a key, or a reason. It reads `KEYED_STRATEGIES`, which holds each built-in and each opt-in strategy. `BASELINE_STRATEGIES` gives the strategies of that registry that no chooser offers. `UNSCREENED_STRATEGIES` gives the opt-in strategies that wait for their screen.
+- `keyOfStrategy(strategy)` gives the key of a strategy: its step, a slash and its name, for example `router/adam`. `strategyOfKey(key)` gives the strategy of a key, or a reason. It reads `KEYED_STRATEGIES`, which holds each built-in and each opt-in strategy. `BASELINE_STRATEGIES` gives the strategies of that registry that no chooser offers. `UNSCREENED_STRATEGIES` gives the opt-in strategies that wait for their gain test.
 - `asRouter(strategy, options?)` gives a `Router`, and `routersOf(registry)` gives the routers of a registry.
-- `OPT_IN_STRATEGIES` lists the 11 opt-in routers. `STRATEGIES` does not hold them, so the default race and the screens do not change.
+- `OPT_IN_STRATEGIES` lists the 12 opt-in routers. `STRATEGIES` does not hold them, so the default race and the screens do not change.
 - `ALL_STRATEGIES` is the registry of `STRATEGIES` and `OPT_IN_STRATEGIES`. A page that shows each strategy reads it.
 - `STEP_DEFAULTS` gives the default strategy of each step. The steps `highway` and `curve` have no default.
 - `STRATEGIES` is the registry of `BUILT_IN_STRATEGIES`. The records `groupStrategies`, `plugStrategies`, `routerStrategies`, `highwayStrategies`, `levelStrategies`, `curveStrategies`, `roomStrategies` and `wholeStrategies` give each built-in strategy with its typed options.
+
+### Operators by key
+
+These 31 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has the first numbers of them.
+
+- `router/stress` pulls the bends of `shared` straight, up to a distance from each box. Its routes turn less and cross as often.
+- `plugs/golden` puts the plugs of a side on the places of the golden ratio. A new edge moves no old plug.
+- `plugs/spill` moves the plugs of a full side to the next side.
+- `group/lines` breaks a Hilbert curve through the nodes into groups, as a text breaks into lines.
+- `group/foam` makes groups of equal size with compact shapes.
+- `group/sorting` puts linked neighbours in one group.
+- `highway/drainage` merges the edges of a node into trunks along the gaps, as a river basin does.
+- `highway/branched` merges the edges of a node at Y junctions, where the pulls of the links balance.
+- `highway/vascular` grows the tree of a node one target at a time, as an artery does.
+- `highway/colonies` grows the tree of a node toward its targets in small steps, as the veins of a leaf do.
+- `levels/ladder` picks the depths that give even steps between the zoom levels.
+- `levels/frontier` opens the most useful groups of each level, up to a budget of items.
+- `room/fill` gives the free growth to the lowest gaps first.
+- `room/remodel` grows the gaps with a high load and shrinks the gaps with a low load, inside a fixed area.
+- `plugs/diagonal` also puts plugs on the four corners of a box, for the edges near 45 degrees.
+- `group/vote` joins the neighbours that most of the other grouping rules join.
+- `group/corridors` joins the neighbours whose edges use the same parts of the board.
+- `levels/simplify` removes the small steps of the links of the far levels.
+- `levels/medoid` gives a link of a far level the most central route of its edges.
+- `room/rudy` spreads the wire of each link over its box, so it needs no route.
+- `room/desire` opens the gaps on the straight lines of the edges with a long detour.
+- `room/sandpile` moves the lanes of a full gap to the gaps next to it.
+- `room/prices` opens the gaps with the largest share of lanes that do not fit, until the area is spent.
+- `curve/schematic` draws a route with few directions and few legs.
+- `curve/pegs` pulls a rubber band around round pegs at the box corners.
+- `curve/rod` bends the route as an elastic rod does.
+- `curve/pick` tries four curves for each route and keeps the best one.
+- `room/springs` balances the push of the lanes of each gap against the pull of the board. It has a price of the area, and no limit.
+- `group/cracks` splits each section along a crack through the gaps between the boxes. The crack can bend around a group.
+- `levels/anchor` pulls each link of a level toward the link of the level before it.
+- `group/spots` puts the hubs on the spots of a reaction-diffusion pattern. The spots keep an even spacing.
+
+```ts
+import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";
+
+const result = sectionsRouter({ name: "even", level: catalogOperators.ladder }).route(graph);
+```
+
+### Variants of a strategy
+
+`variantsOf(strategy)` gives new strategies from one strategy. Each variant changes one thing, and its name has a plus sign: `shared+k16`.
+
+| Kind | Suffix | What changes |
+|---|---|---|
+| `metric` | `diamond`, `rank` | A grouping rule sees the nodes in other coordinates |
+| `neighbors` | `gabriel`, `k4`, `k16` | The strategy reads another graph of near points |
+| `edge-order` | `stable`, `short`, `long` | The strategy gets the edges in another order |
+| `repair` | `repair` | One repair step runs after the routes |
+| `cost-term` | `links` | Each corner of a way costs more (`linkCost`) |
+
+A variant is not an operator of its own. It counts only when its output differs from each operator of its step, and [the catalog](../../docs/research/CATALOG.md) gives the counts.
+The registry holds no variant, so a caller makes it by hand.
+
+```ts
+import { routerStrategies, variantsOf } from "@mark1russell7/highways";
+
+const short = variantsOf(routerStrategies.shared).find((v) => v.strategy.name === "shared+short");
+```
+
+The option `linkCost` of the routers adds a cost to each link between two corners. The default is 0, which changes no route.
 
 ### The steps `plugs`, `levels` and `whole`
 
@@ -589,6 +769,8 @@ Each of these steps has one default strategy. The default gives the output of th
 - `preferences` (the step `whole`, RULE-038) fits the weights of five rules to made-up pairs of routes, with a Bradley-Terry model.
   A made-up panel labels the pairs (`PREFERENCE_PANEL`). The pairs do not come from the screen or from a board.
   `fitPreferences()` gives the weights and the agreement with 50 held-out pairs. Each edge takes the route of `CURRICULUM_POOL` with the least weighted cost.
+- `board-portfolio`, `crops`, `fireflies`, `search` and `adam` have the option `crossingCount`.
+  The value `drawn` counts the crossings of the drawn lines, and `pairs` counts the pairs of routes that cross. The default is `drawn`. A shared line lowers the drawn count, and `pairs` does not change with it.
 - `fireflies` (the step `whole`, NAT-047) searches the options `discount` and `margin` of `shared` on the board, with a seeded swarm.
   The option `search` is `firefly` or `bees`. The option `budget` (4 to 40) is the largest number of different settings that the search routes.
   The first setting is the default of `shared`. The attraction of a firefly is rational, so it uses no `Math.exp`.
@@ -601,6 +783,11 @@ Each of these steps has one default strategy. The default gives the output of th
 - `choice` (the step `whole`, WILD-046) reads 9 features of the board and picks one setting by the vote of the `k` nearest rows of `CHOICE_TABLE`.
   The table holds made-up boards only. `scripts/choice-train.ts` makes it from the families with seeds from 100 000, outside the screen sets.
   With an empty table, `choice` routes the first setting of the list. A setting with a break of a hard rule gives its place to the next one.
+- `moats` (the step `whole`, WILD-054) routes the first `settings` settings of `BOARD_PORTFOLIO_SETTINGS` and picks the setting with the largest ink share.
+  `moatFloor(pairs)` grows moats around the plugs, as in the bound of Goemans and Williamson. The floor is a lower bound of the ink of each drawing.
+  The ink share is the saved ink over the most ink that a drawing can save: `(length − ink) / (length − floor)`. The bound reads the first 400 plugs.
+- `layers` (the step `whole`, RULE-017) ranks the settings by the rules of `order`, one layer at a time. Each layer keeps the settings within the share `slack` of its best value.
+  The first setting of the last layer wins. So no sum of ranks trades a high layer for a low layer.
 - `strategyKey(router, step)` gives the option of a router that takes a strategy of the step. `pipeline` uses it for the steps `group`, `plugs` and `levels`.
 - `stepRouterStrategy(strategy)` runs a strategy of a step of `RoutedStep` as a router. `stepRouters(registry, step)` gives one router for each strategy of the step.
 
@@ -687,6 +874,12 @@ The step `highway` decides which edges share a way. It gives a plan, not routes.
 | `two-way` | The two-way lanes of NAT-009. Each run puts the edges of one direction side by side. The option `side` is `right`, `left` or `outer`. |
 | `global-order` | The global lane order of WILD-039. A Hilbert key or an angle key, then sifting, gives one order of the edges for all the runs. |
 | `approval` | The approval corridors of WILD-031. Each edge approves the links of its ways within `1 + eps` of its shortest way. The links with the most approvals become corridors. |
+| `cut-streets` | The streets along the cuts of WILD-035. The free pieces of the cut lines of a guillotine tree become streets. The edges between groups ride them. |
+| `concave-convex` | The concave then convex link cost of EDA-032. Below the capacity of a link each more edge costs less. Above it each more edge costs much more. |
+| `currents` | The summed currents of RULE-051. The edges of one direction class drive a current through the free cells, and their ways follow it. |
+| `savings` | The savings merge of WILD-033 with a fair share. The pairs of edges merge in the order of their saving. Each edge pays its share of the trunk, and a merge stops when an edge pays more than its way alone. |
+| `current-corridors` | The current corridors of NAT-037. The corner graph is a network of resistors, and each edge drives one unit of current. The links with the most current become corridors. |
+| `grassfire` | The grassfire corridors of NAT-034. Fronts burn out from the boxes, and they meet on the medial axis. The highways ride that axis, so they keep the most room from the boxes. |
 
 The strategy `corridors` joins two ways when they share a long length. The length is `BREAK_EVEN` times the lane width or more, and the share `rho` of the shorter way or more.
 The strategies `meet`, `weiszfeld`, `stubs`, `zipper`, `level-links`, `lanes`, `divided`, `crossbars`, `slots`, `two-way` and `global-order` change the plan of the option `from`.
@@ -715,8 +908,25 @@ The new strategy has the options of both. The keys of the options of a gate are 
 | `ambiguity` (HWY-049) | Each highway keeps its largest group of edges whose end nodes have an ambiguity of `maxAmbiguity` or less. The ambiguity is the share of the pairs of end nodes without an edge. |
 | `hysteresis` (HWY-046) | A new highway needs `kOn` edges. A highway of the plan before the edit stays while it has `kOff` edges. |
 | `ids` (HWY-054) | Each highway takes the id of the highway of the plan before the edit with the most common edges. The routes do not change. |
+| `split-hysteresis` (HWY-061) | An edge leaves its highway after `pressEvaluations` runs with a narrow gap or a long detour. It joins again after `mergeEvaluations` calm runs with a lower lane demand. |
 
 The gates `hysteresis` and `ids` read `HighwayInput.previous`: the graph and the plan before an edit. Without it, `hysteresis` uses the limit `kOn` and `ids` changes nothing.
+
+The gate `split-hysteresis` does one evaluation of its policy (`decideSplits`) for each run. A link joins each member edge to its highway, and its id holds the stable id of the highway.
+The plan gives the memory of the gate in `splits`. `previousOf(graph, plan)` puts it in `previous.splits` for the next run. A run without it starts from an empty memory.
+The gate forgets the links of each edge that the graph before the edit has and the graph does not have. The gate reads these values of the plan:
+
+| Value of the policy | Value of the plan |
+|---|---|
+| An end | A highway, or the gap that its spine goes through |
+| `size` | The width of the gap: two times the distance from the spine to the nearest box that is not an end of a member |
+| `restSize` | The width of all the lanes of the highway: `laneWidth` times the lanes |
+| `minSize` | The width of `minLanes` lanes. The default 2 is the `minSize` of the router `trunks`. |
+| `pressure` | The width of the lanes over the width of the gap. The yield pressure is 1. |
+| `closure` | The permitted detour of the edge less its actual detour. The need is the permitted detour: `detourBudget - 1` times the route alone, plus `detourPad`. |
+| `forced` | An edge between two nodes of different frames |
+| `demand` | The width of all the lanes of the plan |
+| `order` | The lane of the edge in its highway |
 The functions `keepMembers`, `edgeLengths`, `matchHighways`, `jaccard` and `commonEdges` help a new gate.
 
 A registry is data. No import changes it. The benchmark and the site take their lists from `STRATEGIES`, so a new built-in strategy gets its rows and its button with no other edit. A consumer makes its own registry:
@@ -775,15 +985,29 @@ The router `attraction` is opt-in. It is not in `STRATEGIES`, so the default out
 - A capacity term raises the cost of a link when its users are more than its width holds.
 - With 1 pass, `attraction: 0` and `capacityWeight: 0`, the routes are the routes of `shared`.
 
+### The router `image`
+
+The router `image` is opt-in, and it is not in `STRATEGIES`. It draws the routes of `shared` into a small image and reads a loss from the image. The free points of the routes then move down the gradient of the loss.
+
+- `imageLoss(boxes, lines, options, bounds)` gives the loss, its parts and its gradient by each point. Any other solver can use it as a term.
+- `density` and `boxInk` weigh the ink over the cap `cap` and the ink in the boxes (RULE-027). `clutter` weighs the ink with no common direction in a window (RULE-029).
+- With `symmetry: 4`, legs at right angles have a common direction. With the default 2, only parallel legs have it.
+- `levels` takes the mean of the loss over up to 4 zoom levels, each at half the scale of the level before it (RULE-031).
+- `imageRoutes(graph, result, options)` moves the routes of any router, and gives the loss before and after and the counts of the moved routes.
+- The runs, the trunks, the ends and the angles at the plugs stay. The repair step (RULE-046) mends a route that breaks a hard rule.
+- The output has no larger loss, no more crossings and no more breaks of a hard rule than its input.
+
+The record [`image-read`](scripts/data/image-read/record.json) has the medians on the 15 families of `screen-v3`. On these boards, no family reaches the fall of 30% of the peak ink that the idea asks for. The best family is `local-mesh` with 13%. The ink over the cap falls by 49% there and by 42% in `pipeline`, and by 28% in `sparse-long`. The router has no screen yet, so no chooser offers it. The screen module is `scripts/screens/image.ts`.
+
 ### The router `seams`
 
 The router `seams` is opt-in, and it is not in `STRATEGIES`. It is for boards with boxes that touch. The plain corner graph has no way on such a board, so each edge gets a straight line through the boxes. The router `seams` gives such an edge a way along the sides of the boxes, with a second corner graph on the real corners. Many routes can share one seam, because a seam has no room for lanes. Use `makeRoom` first when the layout can move.
 
 A seam has no room for lanes. On the packed boards of the record, 84% to 92% of the length lies on a line with another route. Up to 10 routes share one line. The total length is 1.28 to 1.33 times the length of `corners`. Use this router when a pass-through is a worse fault than shared lines.
 
-### The routers `tight`, `annealing`, `reroute`, `canals` and `adam`
+### The routers `tight`, `annealing`, `reroute`, `rip-up`, `canals`, `adam` and `angle-cross`
 
-The routers `tight`, `annealing`, `reroute`, `canals` and `adam` are opt-in. They are not in `STRATEGIES`, so the default outputs do not change. Each one starts from the router `shared`.
+The routers `tight`, `annealing`, `reroute`, `rip-up`, `canals`, `adam` and `angle-cross` are opt-in. They are not in `STRATEGIES`, so the default outputs do not change. Each one starts from the router `shared`.
 
 - `tightRouter(options)` gives the order of WILD-023: the edges whose second way costs much more than their first way go first.
   Its options are `penalty` (2 to 10), `first` (`tight` or `loose`) and `ties` (`id` or `length`). `tightStrategy` is its router strategy.
@@ -794,11 +1018,33 @@ The routers `tight`, `annealing`, `reroute`, `canals` and `adam` are opt-in. The
 - `rerouteRouter(options)` gives the rule prices and the rip-up of RULE-044. A link costs more in a narrow channel and with edges of other keys.
   A link with an edge of the same key costs less. Each round routes again the share `q` of the edges with the largest prices.
   Its options are `alpha`, `beta`, `gamma` and `tau` (0 to 2), `rounds` (1 to 5), `q` (0.05 to 0.3) and `clearance`. `rerouteStrategy` is its router strategy.
+- `ripUpRouter(options)` gives the rip-up and reroute of EDA-010. Each round takes the ways with faults: crossings with other keys, and a way that goes out and back.
+  With `scope: "neighbours"`, the round also takes the ways that cross them. A link costs more with edges of other keys and with crossings.
+  A round stays only when the sum of the faults falls. Its options are `rounds`, `scope`, `order`, `seed`, `beta`, `gamma` and `cross`. `ripUpStrategy` is its router strategy.
 - `canalRouter(options)` gives the feeder trees of NAT-004. The edges of one key at a hub are sources of flux, and a link with more flux gets cheaper.
   Its options are `mu` (1 to 3), `steps` (30 to 150), `decay` (0.5 to 2) and `minMembers` (2 to 8). `canalStrategy` is its router strategy.
 - `adamRouter(options)` gives the steps of Adam of RULE-020. The free legs of the routes move away from near legs and boxes, along their normals.
   No point of a run, of a trunk or of two routes moves. A route goes back when it gets more crossings or a break of a hard rule.
   Its options are `eta` (0.01 to 1), `samples` (4 to 32), `steps` (100 to 2000, the budget), `seed` and `clearance`. The same seed gives the same routes. `adamStrategy` is its router strategy.
+- `angleCrossRouter(options)` gives the angle prices of WILD-025. A crossing costs `alpha0`, and a shallow crossing costs up to `alpha` more. Each round moves a way when its length and its crossing prices fall.
+  Its options are `alpha0`, `alpha`, `p` (the power of the cosine) and `rounds`. `angleCrossStrategy` is its router strategy.
+
+### The router `rules`
+
+The router `rules` is opt-in. It is not in `STRATEGIES`, so the default outputs do not change. A rule file is data: each rule has a selection, a term and a weight. `compileRules` turns a file into one energy, and `solveRules` moves the free legs of `shared` down it with the steps of Adam. A hard rule is not a term: a route that breaks one goes back to its first points.
+
+- `rulesRouter({ name, rules })` takes a rule file. `checkRules(file)` gives one text for each fault.
+- The preset `energy` holds the energy of RULE-019, with the term `angle` at each crossing. The option `descent: "gradient"` takes plain steps over all near legs, and no sample.
+- The term `angle` alone raises the crossing angle on 10 of the 15 families of `screen-v3`. Inside `energy`, the other terms outweigh it, and the angle rises on 4 families and falls on 1. The record is `scripts/data/rules/energy.json`.
+- The selections are `free`, `free-pairs`, `free-boxes`, `free-crossings` and `free-image`. The terms are `hold`, `spring`, `gap`, `angle` and `image`.
+- The term `image` is the loss of the router `image` (RULE-027) as a term. The field `image` of its rule holds the options of the image.
+- The field `window` of a rule with the term `angle` tells how many legs on each side of a crossing the term reads.
+- The preset `torque` holds the crossing torque of RULE-049, and the preset `image` holds the image loss with a `hold`.
+- The field `variable` of a rule file tells what the solver moves. `legs` moves each free leg along its normal, and `points` moves each free point in x and y. The default is `legs`.
+- The field `guard` of a rule file tells what happens when the crossings of a board rise. `board` gives back the first routes of the whole board. `routes` sends back one moved route at a time, and each step costs one count of the board for each moved route. The default is `board`.
+- `freeVariables(graph, result, set, clearance)` gives the variables of a rule file on a result.
+- `ADAM_RULES` is the energy of the router `adam`, and `adam` runs that file. `ELASTIC_RULES` is RULE-001, and `REPULSION_RULES` is RULE-003.
+- The terms are TypeScript at this time, because the solver needs the slope of each term.
 
 ### The physical routers `repel`, `springs` and `nudge`
 
@@ -893,6 +1139,14 @@ The helpers read the declarations:
 - `sweepOf(strategy, key, options)` gives one setting for each value of a sweep. The name of a setting is the key and the value.
 - `sweepGrid(strategy, keys, options)` gives one setting for each combination of the values of the keys.
 
+`OPTION_RECORDS` lists the options of three functions that are not strategies. Each record has a name, one sentence, its defaults and its schema:
+
+- `pick` has the thresholds of `pickLevel`. `PICK_SCHEMA` gives them the range 1 to 16,384 pixels, the largest side of a canvas.
+- `gutter` has the options of `gutterRoutes`. `GUTTER_SCHEMA` holds the one declaration of `bendCost`, and the router `corners` reads it.
+- `lane-stretch` has the options of the stretch order. `LANE_STRETCH_SCHEMA` declares them.
+
+`listOptions`, `optionDefaults`, `checkOptions`, `clampOptions` and `checkSchema` take a record in the place of a strategy.
+
 The benchmark functions take these settings. A sweep from the declarations gives the same table as the hub-limit sweep of CUSTOM:
 
 ```ts
@@ -905,6 +1159,29 @@ const rows = sweepSections("case-hub-chain", graph, sweepOf(routerStrategies.sec
 
 A test examines each built-in strategy with `checkSchema`. Thus an option of `defaults` without a declaration makes the test fail.
 
+### The strategy catalog
+
+`strategyCatalog` is each strategy that has a key, as data. It has the shared form of `@mark1russell7/layout-contract`, so a chooser or a sweep reads each engine in one way.
+
+```ts
+import { strategyCatalog } from "@mark1russell7/highways";
+import { catalogDefaults } from "@mark1russell7/layout-contract";
+
+const shared = strategyCatalog.strategies.find((s) => s.key === "router/shared")!;
+catalogDefaults(shared); // the default of each option that has one
+```
+
+The npm package holds the same catalog as the file `@mark1russell7/highways/strategy-catalog.json`. The build writes it, with the version of the package.
+
+- `optIn` is `true` for each strategy outside `STRATEGIES`. A baseline has `baseline: true` too, and a chooser does not offer it.
+- `deterministic` is `true` for each strategy at its defaults. A test runs each strategy two times, and then in two other processes. It compares each bit.
+- `determinismNote` names an option that starts a clock: `budgetMs` of the router `portfolio` and `budget` of `board-portfolio`.
+- `supports.nodePositions` is `engine` for the room strategies and `host` for the others, at their defaults. A curve strategy gets no node, so it has no value.
+- `limits.nodes.max` is `maxNodes` of the strategy.
+- A list option that names plans, for example `generators` of `select`, holds bare names of the step `highway`.
+
+The test of the catalog states two counts. No run can examine the owner of the node positions for a curve strategy, and each place of `routeSpace` matches an option.
+
 The step `plugs` gives the plugs of the router `corners`. The step `group` gives the grouping rule of the zoom levels, and the step `levels` makes the levels.
 
 ### The strategy space `routeSpace`
@@ -913,13 +1190,14 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 
 | Stage | Options | Routers that read it |
 |---|---|---|
-| `grouping` | `edge-key`, `quadtree`, `kd`, `cut`, `data-keys` | `edge-key`: `trunks`, `shared`, `keys`, `shared-ways`, `soft-keys`. The other options: `sections`. |
+| `grouping` | `edge-key`, `quadtree`, `kd`, `cut`, `agglomerative`, `leiden`, `pack`, `data-keys` | `edge-key`: `trunks`, `shared`, `keys`, `shared-ways`, `soft-keys`. The other options: `sections`. |
 | `plugs` | `facing`, `side`, and `rule-<name>` for each plug strategy | `corners` |
-| `routing` | 6 routers and 61 highway plans | Each config |
+| `routing` | 6 routers, 11 opt-in routers and 67 highway plans | Each config |
 | `gate` | `breakeven`, `stretch`, `ambiguity`, `hysteresis`, `ids` | Each highway plan without the keys of the gate |
 | `lane-order` | `bundle`, `run`, `stretch` | `trunks`, `shared`, `sections`, `keys`, `shared-ways`. Only `shared` and `shared-ways` take `stretch`. |
 | `smoothing` | `smooth` | Each router with the option `smooth` |
 | `levels` | `depths`, `venation`, `detail` | `sections` |
+| `combine` | `portfolio` | No router: the portfolio replaces the other stages. |
 
 - Each router of the router table is a point of `routeSpace.named`, with its name. `routeConfig` of the point gives the same routes as the router.
 - `routeConfig(graph, config)` checks the config with `checkConfig`. A config with a break causes a `RangeError`.
@@ -927,11 +1205,18 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 - A router that does not read a stage has `null` there. The constraints of the space keep the other options out.
 - An infinite limit is a `bool` param `limit<Key>` and a conditional param. An option without a default is a `bool` param `set<Key>` and a conditional param.
 - A list of other plans, for example the `generators` of `select`, is one `bool` param `<key>:<source>` for each source.
+- Each option declares `supports: { shape: ["rect"] }`, because each router reads a node as its box. `spaceShapeKinds(routeSpace)` gives `rect`, and a draw with `shapes: ["circle"]` gives an error.
 - `ROUTE_SPACE_LEFT_OUT` gives each option that the space does not hold, with its reason. The router gets the default of that option.
 - `ROUTE_SPACE_MISFITS` gives each router of the table that is not a named point. The list is empty.
 - `configOfMember(name)` gives the point of a member of `MEMBER_FORMS`, or a reason. `routeConfig` of the point gives the routes of the member.
-- `MEMBER_MISFITS` gives each name with no point, with its reason.
-- The portfolio router is not in the space. It is a selector over the routers.
+- `routerOfConfig(config)` gives the `Router` of a config. Its name is the key of the named point, or the `configId`. It keeps the `maxNodes` of the strategy.
+- A name without a form gets its named point. Thus each opt-in router and the control `shared-ways-all` have a point.
+- `MEMBER_MISFITS` gives each name with no point, with its reason. The list is empty.
+- Each form of `MEMBER_FORMS` is a point. The name `portfolio` gives the point of the stage `combine`.
+- A wider range of an option changes the digest of the space. A config from before the change keeps its id and its routes.
+- The seeded points of `grammar-points.ts` can change with the range, because a draw takes its value from the range.
+- The portfolio router is the point `portfolio` of the stage `combine`, with the params `rule` and `cap`. It chooses its members from the size of the input, so its config has an empty list `members`.
+- The stage `combine` replaces the other stages. A sample or a count without meta options does not hold it, so name the point when you race it.
 
 ```ts
 import { checkSpace, configId } from "@mark1russell7/layout-contract";
@@ -946,19 +1231,23 @@ configId(routeSpace, { space: "highways", stages: { routing: { option: "corridor
 
 ## Measures and the report
 
-The [note on the measures](https://github.com/mark1russell7/highways/blob/main/docs/research/MEASURES.md) gives an id, a formula and a scale to each measure. Each measure is a pure function, and its TSDoc names its id.
+The [note on the measures](https://github.com/metrograph-labs/highways/blob/main/docs/research/MEASURES.md) gives an id, a formula and a scale to each measure. Each measure is a pure function, and its TSDoc names its id.
 
 | Ids | Functions |
 |---|---|
-| R1, R2 | `crossingAngles`: the crossings and their angles |
+| R1, R2 | `crossingAngles`: the crossings and their angles. `countCrossings` stops its full count above `CROSSING_BUDGET` and then gives an estimate with its interval. |
 | R4, R5 | `totalTurn`, `detourSpread` |
 | R11 | `plugSpacing`: the gaps between the plugs of each side |
 | B1, B4 | `inkSaved`, `ambiguity` |
+| B5, B5b | `laneCrossings`: the lanes that flip between two shared segments. `laneBreaks`: the lanes against the sides where their routes part, and all the lane crossings of a way |
+| B12 | `falseJoins`: the share of the ink where edges of two groups or more read as one line, for all routes and for each edge |
 | C1, C2, C3 | `g1Defect`, `g2Defect`, `bendingEnergy` |
 | C4, C8 | `curvatureVariation`, `curveDeviation` |
+| C12 | `curveAgreement`: the gap between the curves of the routes on each run of points that they share |
 | Z5 | `levelRatio`: the largest ratio of the item counts of two levels, and the spread of the ratios |
 | Z6, Z7, Z8 | `nestingFaults`, `positionStability`, `orderStability` |
 | Z10 | `changeGraph` makes a seeded small change, and `routeStability` compares the routes |
+| Z11, Z11b | `moveResponse`: the moves of the routes after one node moves, for the routes of that node and for the others |
 | G1, G2, G8, G9 | `modularity`, `cutShare`, `treeCost`, `groupStability` |
 | G4, G5, G7 | `groupFill`, `itemOverlaps`, `silhouette` |
 | M2, M3, M5 | `roomOrderFaults`, `boxDisplacement`, `distanceDistortion` |
@@ -1016,7 +1305,7 @@ const lanes = compareStep("curve", graph, { curveRouter: "shared", lanes: { widt
 
 - The first 6 families make the boards of `screen-v1` and `screen-v2`.
 - `COVERAGE_FAMILIES` adds 9 families: `frame-rows`, `pipeline`, `fan-out`, `two-hubs`, `uneven-sizes`, `thin-bars`, `sparse-long`, `local-mesh` and `bipartite`.
-- `WEEKLY_FAMILIES` adds worst cases: `bottleneck`, `parallel-edges`, `maze`, `channel`, `comb`, `spiral`, `switchbox`, `escape`, `rings`, `walled-level`, `layered`, `lattice-x` and `arc-row`. They are in no screen set.
+- `WEEKLY_FAMILIES` adds worst cases: `bottleneck`, `parallel-edges`, `maze`, `channel`, `comb`, `spiral`, `switchbox`, `escape`, `rings`, `walled-level`, `layered`, `lattice-x`, `arc-row`, `nested`, `tree` and `geometric`. They are in no screen set.
 - The screen set `screen-v3` has the first 15 families, each with 10 seeds.
 - The screen set `screen-v4` has the 60 boards of `screen-v2`, each after `makeRoom`.
 - `signTestPower(n)` gives the least count of families out of `n` that passes a two-sided sign test at the level 0.05. For 15 families, the count is 12.
@@ -1028,7 +1317,7 @@ const { graph } = highwaysRegistry().generate("fan-out", 4, { leaves: 40 });
 console.log(graph.nodes.length, signTestPower(15)); // 41 12
 ```
 
-[The corpus families](https://github.com/mark1russell7/highways/blob/main/docs/LAYOUT-RECORDS.md#the-corpus-families-corpus-gen) give the dimensions of each family.
+[The corpus families](https://github.com/metrograph-labs/highways/blob/main/docs/LAYOUT-RECORDS.md#the-corpus-families-corpus-gen) give the dimensions of each family.
 
 ## The same routes on each platform
 
@@ -1042,6 +1331,24 @@ A transcendental Math function, for example `Math.atan2` or `Math.hypot`, can gi
 - The workflow `Xplat` compares the routes of 4 cells. Its check `Xplat OK` fails on a route that differs. This claim holds for `corners`, `shared`, `shared-stretch` and `sections`, on 75 rows, and for no other router.
 - Version 0.8.0 changes the default lane order of some shared runs. No route point moves. [The lane order](../../docs/research/XPLAT.md#the-lane-order-lane-order) gives the changes.
 - The note [`XPLAT.md`](../../docs/research/XPLAT.md) gives the result of the item XPLAT-HASH.
+
+## The fingerprint of each router
+
+A fingerprint is a hash of the routes of one keyed router on fixed probe boards. A consumer routes again only the routers with a changed fingerprint.
+
+```ts
+import { routerEntries } from "@mark1russell7/highways";
+
+for (const entry of routerEntries()) console.log(entry.key, entry.fingerprint);
+```
+
+- `routerEntries()` gives the 23 router strategies and the 67 highway strategies of `KEYED_STRATEGIES`. A highway strategy routes with `follow`.
+- `fingerprintProbes()` gives 28 boards with the seed 1. Each corpus family gives one board at its defaults. Each size band of the portfolio has a board.
+- The hash of a probe is `probeHash` of `layout-contract` over `resultForm`. It reads the exact numbers, and it does not read the fields `through` and `near`.
+- A probe that throws, or that has more nodes than `maxNodes` of the router, gets the hash `REFUSED_PROBE`.
+- The fingerprint is `fingerprintOf` over the hashes of the probes: 16 lowercase hex digits.
+- The table `ENTRY_FINGERPRINTS` ships with each release. The CI job `fingerprints` and each cell of `Xplat` compare the table with a fresh read.
+- A change of the routes of a router changes the table. Start `pnpm --filter @mark1russell7/highways fingerprints --write`, and commit `src/fingerprint/table.ts`.
 
 ## License
 

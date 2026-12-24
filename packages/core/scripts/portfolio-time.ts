@@ -71,7 +71,7 @@ export interface TimeRecord {
   /** The time of the score of the portfolio on the output, in ms: B1, B3 q95 against `corners`, and the hard rules. */
   readonly scoreMs: number;
   /**
-   * With `--members`: the time of the key of the portfolio router on the output, in ms: the guard with the facts of the output and the B1 (HASH-LAZY: no hash).
+   * With `--members`: the time of the key of the portfolio router on the output, in ms. It is the guard with the facts of the output and the B1 (HASH-LAZY: no hash).
    * The network of the stretch and the facts of the base are already built. For the base `shared`, the guard is 0 at once, as in the router.
    */
   readonly keyMs?: number;
@@ -189,7 +189,7 @@ export function poolStrategies(): Strategy<"router", object>[] {
   return all.filter((s, i) => all.findIndex((t) => t.name === s.name) === i);
 }
 
-/** The parts of the setup of the key in the lines of `--breakdown`: the network of the stretch, the shortest ways, the hard rules and the mixed segments of the base. */
+/** The parts of the setup of the key in the lines of `--breakdown`. They are the network of the stretch, the shortest ways, the hard rules and the mixed segments of the base. */
 export const SETUP_PARTS = ["@setup-network", "@setup-dist", "@setup-hard", "@setup-mixed"] as const;
 
 /** The forms of the router in the lines of `--breakdown`: the default (the fit) and k = 3, at each rule and cap. */
@@ -585,7 +585,7 @@ function setupOf(lines: readonly CostRecord[]): Map<string, number> {
 
 /**
  * This function gives the rows of the lines of `--member-cost`: each member other than the base, at each node count with lines in the router.
- * The time after the last member of a pick also holds the choice and the hashes of a pick that moves (HASH-LAZY), so the rows do not use it.
+ * The time after the last member of a pick also holds the choice and the hashes of a pick that moves (HASH-LAZY). Thus the rows do not use it.
  */
 export function costRows(lines: readonly CostRecord[]): CostRow[] {
   const setup = setupOf(lines);
@@ -615,7 +615,7 @@ export interface CostPick {
   readonly band: string;
   readonly ms: number;
   /**
-   * The model with the key: the base and its key, the setup, and each member and its key, from the medians alone on the same board.
+   * The model with the key: the base and its key, the setup, and each member and its key. It uses the medians alone on the same board.
    * A pick that moves also hashes the base and the winner (HASH-LAZY), so the model of such a pick has their hashes.
    */
   readonly model: number;
@@ -656,7 +656,7 @@ export function costPicks(lines: readonly CostRecord[]): CostPick[] {
 /**
  * This function writes the table of the lines of `--member-cost` as Markdown (FIT-COST). For each band, it gives:
  * - the medians of the run alone, the key alone (no hash), the hash and the cost in the router, over the members and the node counts
- * - the ratio of the cost in the router to the run alone, and to the run and the key alone: the median, with the q10 and the q90
+ * - two ratios of the cost in the router (median, q10 and q90): to the run alone, and to the run with its key.
  * - the ratio of each pick to the model of the fit, with the key and without it.
  */
 export function costSummary(lines: readonly CostRecord[]): string {
@@ -770,7 +770,7 @@ function ruleCounts(breaks: readonly { readonly rule: string }[]): Record<string
 }
 
 /**
- * This function gives the record of the guard of one strategy on one board (`--guard-records`): B1, the largest stretch of the model, the flag of mixed collections and the hard breaks.
+ * This function gives the record of the guard of one strategy on one board (`--guard-records`). It has B1, the largest stretch of the model, the flag of mixed collections and the hard breaks.
  * The values are the values of the key of the router (`portfolioKey`). A strategy above its node limit gives a skipped record.
  */
 export function guardRecord(strategy: Strategy<"router", object>, input: string, seed: number, graph: Graph): OracleRecord & { readonly nodes: number } {
@@ -858,8 +858,11 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathS
     process.exit(0);
   }
   if (args.includes("--guard-records")) {
-    const pool = memberStrategies().filter((_, i) => i % shards === shard);
-    const boards = sizes.flatMap((n) => EXACT_CLASSES.flatMap((cls: ExactClass) => seeds.map((k) => ({ id: largeInputId(cls, n, k), k, graph: exactBoard(cls, n, k) }))));
+    // With `--sets`, the records are the records of the whole pool on the inputs of these screen sets. So this computer can make the short table again.
+    const sets = opt("--sets")?.split(",");
+    const pool = (sets === undefined ? memberStrategies() : poolStrategies()).filter((_, i) => i % shards === shard);
+    const large = (): { id: string; k: number; graph: Graph }[] => sizes.flatMap((n) => EXACT_CLASSES.flatMap((cls: ExactClass) => seeds.map((k) => ({ id: largeInputId(cls, n, k), k, graph: exactBoard(cls, n, k) }))));
+    const boards = sets === undefined ? large() : sets.flatMap((id) => screenInputs(SCREEN_SETS[id]!).map((input) => ({ id: input.id, k: input.seed, graph: inputGraph(input) })));
     process.stderr.write(`${pool.length} members and ${boards.length} boards in the shard ${shard}/${shards}.\n`);
     const lines: string[] = [];
     for (const s of pool) {

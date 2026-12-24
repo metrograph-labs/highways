@@ -1,4 +1,4 @@
-import { FIXTURES, getStrategy, makeFixture, strategyKey, type BenchRow, type Graph, type Step, type Strategy } from "@mark1russell7/highways";
+import { getStrategy, makeFixture, strategyKey, type BenchRow, type Graph, type Step, type Strategy } from "@mark1russell7/highways";
 import benchText from "../content/bench.md?raw";
 import demoText from "../content/demo.md?raw";
 import levelsText from "../content/levels.md?raw";
@@ -8,13 +8,17 @@ import { benchLabel } from "./bench-label.ts";
 import { html, inline, README, sectionOf } from "./content.ts";
 import { COMPARE_STRATEGIES, OPT_IN_NOTES, OPT_IN_TAG } from "./opt-in.ts";
 import { demoPickers, groupKey, PICK_LABELS, type DemoPick, type DemoPicker } from "./demo-data.ts";
+import { cleanDemoOptions, DEMO_FIXTURES, formatSettings, GENERATED, hasSettings, parseSettings, pickOfSettings, type DemoSettings, type RuleStep } from "./demo-link.ts";
+import { measureRows, shortMeasures } from "./demo-measures.ts";
 import { genPanel } from "./gen-controls.ts";
-import { cleanGen, genGraph, readGen, START_GEN, writeGen, type GenSpec } from "./generated.ts";
+import { cleanGen, genGraph, writeGen, type GenSpec } from "./generated.ts";
 import { optionSet, type OptionValue } from "./option-control.ts";
 import { controlOptions } from "./options.ts";
-import type { RouteDone, RouteReply, RouteRequest } from "./protocol.ts";
+import type { RouteDone, RouteReply } from "./protocol.ts";
+import { RouteQueue } from "./route-queue.ts";
 import "./style.css";
 import { MapView, type BundleView } from "./view.ts";
+import { escapeAttribute as esc } from "@mark1russell7/text";
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
@@ -22,120 +26,62 @@ const $ = <T extends HTMLElement>(id: string): T => {
   return el as T;
 };
 
-// The fixtures of the demo: all fixtures that a browser routes in a few seconds.
-const DEMO_FIXTURES = FIXTURES.filter((f) => f.nodes <= 1000);
 // The registry of the core gives a picker for each step, so a new strategy or step shows up here with no edit.
 const PICKERS = demoPickers();
 const pickerOf = (step: Step): DemoPicker => PICKERS.find((p) => p.step === step)!;
 const ROUTERS = pickerOf("router").names.map((name) => getStrategy(COMPARE_STRATEGIES, "router", name));
 // The steps whose rule a router reads with an option, for example the grouping rule of `sections`. Only such a router uses the pick.
-const RULE_STEPS = PICKERS.map((p) => p.step).filter((step): step is Exclude<Step, "router"> => step !== "router" && ROUTERS.some((r) => strategyKey(r, step)));
-const START = { fixture: "small-clustered", router: "shared" };
-/** The value of the fixture list for a generated board (CORPUS-GEN). The URL hash keeps its family, its seed and its dimensions. */
-const GENERATED = "generated";
-/** The generated board of the hash, when the hash has the key `family`. */
-const hashGen = (): GenSpec | undefined => (location.hash.includes("family=") ? readGen(new URLSearchParams(location.hash.slice(1))) : undefined);
+const RULE_STEPS = PICKERS.map((p) => p.step).filter((step): step is RuleStep => step !== "router" && ROUTERS.some((r) => strategyKey(r, step)));
 const fmt = new Intl.NumberFormat("en-US");
 
-/** This function escapes text for HTML. */
-const esc = (text: string): string =>
-  text.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[ch]!);
-
-interface State {
+/** The state of the page: the settings of the link, and the parts of the view that the link does not keep. */
+interface State extends DemoSettings {
   fixture: string;
-  /** The generated board, when `fixture` is `generated`. */
   gen: GenSpec;
   router: string;
-  /** The pick of each step other than the router, for example the highway plan, the grouping rule, the room strategy and the curve. An empty string is "none". */
-  picks: Record<Exclude<Step, "router">, string>;
-  /** The option values that differ from the defaults, by step, then by strategy. */
-  options: Partial<Record<Step, Record<string, Record<string, number | boolean | string>>>>;
+  picks: Record<RuleStep, string>;
+  options: DemoSettings["options"];
   bundles: BundleView;
   level: number;
   follow: boolean;
   selected: string | undefined;
 }
 
-const firstGen = hashGen();
-const state: State = {
-  fixture: firstGen ? GENERATED : START.fixture,
-  gen: firstGen ?? START_GEN,
-  router: START.router,
-  // A step that the demo can skip starts at "none". The curve starts at `straight`, and each other step at its first strategy.
-  picks: Object.fromEntries(
-    PICKERS.filter((p) => p.step !== "router").map((p) => [p.step, p.step === "curve" ? "straight" : p.none ? "" : (p.names[0] ?? "")]),
-  ) as Record<Exclude<Step, "router">, string>,
-  options: {},
-  bundles: "unpack",
-  level: -1,
-  follow: true,
-  selected: undefined,
+/** This function gives the settings of the link as parts of the state that can change. */
+const settingsOf = (hash: string): Pick<State, keyof DemoSettings> => {
+  const s = parseSettings(hash);
+  return { ...s, picks: { ...s.picks } };
 };
+const state: State = { ...settingsOf(location.hash), bundles: "unpack", level: -1, follow: true, selected: undefined };
 
-/** This function gives the pick of the state for the worker. A pick of "none" stays out. */
-function pickOf(router: string = state.router, highway: string = state.picks.highway): DemoPick {
-  return {
-    router,
-    ...(highway ? { highway } : {}),
-    ...(state.picks.group ? { group: state.picks.group } : {}),
-    ...(state.picks.plugs ? { plugs: state.picks.plugs } : {}),
-    ...(state.picks.levels ? { levels: state.picks.levels } : {}),
-    ...(state.picks.room ? { room: state.picks.room } : {}),
-    ...(state.picks.whole ? { whole: state.picks.whole } : {}),
-    options: state.options,
-  };
-}
+/** This function gives the pick of the state for the worker. */
+const pickOf = (router: string = state.router, highway: string = state.picks.highway, options: DemoSettings["options"] = state.options): DemoPick =>
+  pickOfSettings({ router, picks: { ...state.picks, highway }, options });
 
-// The worker routes one request at a time. A request of the visitor goes before the requests that fill the cache.
-const worker = new Worker(new URL("./route.worker.ts", import.meta.url), { type: "module" });
-const cache = new Map<string, Promise<RouteReply>>();
-const waiting: { req: RouteRequest; resolve: (r: RouteReply) => void; urgent: boolean }[] = [];
-const replies = new Map<number, (r: RouteReply) => void>();
-let busy = false;
-let nextId = 1;
-
-worker.addEventListener("message", (e: MessageEvent<RouteReply>) => {
-  replies.get(e.data.id)?.(e.data);
-  replies.delete(e.data.id);
-  busy = false;
-  pump();
+const queue = new RouteQueue({
+  start: (reply, fail) => {
+    const worker = new Worker(new URL("./route.worker.ts", import.meta.url), { type: "module" });
+    worker.addEventListener("message", (e: MessageEvent<RouteReply>) => reply(e.data));
+    worker.addEventListener("error", (e) => fail(e.message || "The worker stopped."));
+    return worker;
+  },
 });
 
-function pump(): void {
-  if (busy) return;
-  const job = waiting.shift();
-  if (!job) return;
-  busy = true;
-  replies.set(job.req.id, job.resolve);
-  worker.postMessage(job.req);
-}
-
 /** This function gives the name of a board for the cache: the fixture, or the hash keys of the generated board. */
-const boardKey = (fixture: string, gen?: GenSpec): string => (fixture === GENERATED ? `${GENERATED}:${writeGen(gen ?? state.gen).toString()}` : fixture);
+const boardKey = (fixture: string): string => (fixture === GENERATED ? `${GENERATED}:${writeGen(state.gen).toString()}` : fixture);
 
-/** This function gives the key of a route in the cache: the board and each part of the pick. */
-const keyOf = (fixture: string, pick: DemoPick, gen?: GenSpec): string => JSON.stringify([boardKey(fixture, gen), pick]);
+/** This function gives the key of a route in the queue: the board and each part of the pick. */
+const keyOf = (pick: DemoPick): string => JSON.stringify([boardKey(state.fixture), pick]);
 
-function route(fixture: string, pick: DemoPick, urgent: boolean): Promise<RouteReply> {
-  const gen = fixture === GENERATED ? state.gen : undefined;
-  const key = keyOf(fixture, pick, gen);
-  const hit = cache.get(key);
-  if (hit) {
-    // A wanted route moves to the front of the queue.
-    if (urgent) {
-      const i = waiting.findIndex((w) => keyOf(w.req.fixture, w.req.pick, w.req.gen) === key);
-      if (i > 0) waiting.unshift(...waiting.splice(i, 1));
-    }
-    return hit;
-  }
-  const p = new Promise<RouteReply>((resolve) => {
-    const job = { req: { id: nextId++, fixture, pick, ...(gen ? { gen } : {}) }, resolve, urgent };
-    if (urgent) waiting.unshift(job);
-    else waiting.push(job);
-  });
-  cache.set(key, p);
-  pump();
-  return p;
+const route = (pick: DemoPick, urgent: boolean): Promise<RouteReply> =>
+  queue.ask(keyOf(pick), { fixture: state.fixture, pick, ...(state.fixture === GENERATED ? { gen: state.gen } : {}) }, urgent);
+
+/** This function writes the settings into the URL hash. The name of a section in the hash stays, as long as the settings are the first ones. */
+function writeLink(): void {
+  $("copy-said").textContent = "";
+  const hash = formatSettings(state);
+  if (location.hash === hash || (hash === "" && !hasSettings(location.hash))) return;
+  history.replaceState(null, "", hash === "" ? location.pathname + location.search : hash);
 }
 
 const graphs = new Map<string, Graph>();
@@ -227,7 +173,7 @@ fixtureSelect.addEventListener("change", () => {
   update();
 });
 
-/** This function shows the controls of the generated board, and writes its keys into the hash. Another fixture takes the keys out of the hash. */
+/** This function shows the controls of the generated board. */
 function genBoard(): void {
   const field = $("gen-board");
   field.hidden = state.fixture !== GENERATED;
@@ -243,19 +189,20 @@ function genBoard(): void {
         ]
       : []),
   );
-  const hash = state.fixture === GENERATED ? `#${writeGen(state.gen).toString()}` : "";
-  if (hash && location.hash !== hash) history.replaceState(null, "", hash);
-  else if (!hash && location.hash.includes("family=")) history.replaceState(null, "", location.pathname + location.search);
 }
 genBoard();
+// A link of the page to other settings, or the Back button, sets the controls and routes again.
 addEventListener("hashchange", () => {
-  const gen = hashGen();
-  if (!gen || (state.fixture === GENERATED && writeGen(gen).toString() === writeGen(state.gen).toString())) return;
-  state.fixture = GENERATED;
-  state.gen = gen;
-  fixtureSelect.value = GENERATED;
+  if (!hasSettings(location.hash)) return;
+  const before = formatSettings(state);
+  Object.assign(state, settingsOf(location.hash));
+  if (formatSettings(state) === before) return;
+  state.selected = undefined;
+  fixtureSelect.value = state.fixture;
+  for (const [step, select] of selects) select.value = state.picks[step];
   genBoard();
-  update();
+  options(true);
+  void update();
 });
 
 /** This function gives the list of a step. A step without a list in the page gets a new field before the options. */
@@ -276,7 +223,7 @@ function pickSelect(step: Step): HTMLSelectElement {
 }
 
 // A list for each step other than the router, for example the highway plan, the grouping rule, the room strategy and the curve.
-const selects = new Map<Exclude<Step, "router">, HTMLSelectElement>();
+const selects = new Map<RuleStep, HTMLSelectElement>();
 for (const picker of PICKERS) {
   if (picker.step === "router") continue;
   const step = picker.step;
@@ -293,6 +240,7 @@ for (const picker of PICKERS) {
     // The curve changes only the drawing. The other steps change the routes.
     if (step === "curve") {
       options();
+      writeLink();
       render();
     } else update();
   });
@@ -316,19 +264,30 @@ function chosen(): { step: Step; strategy: Strategy<Step, object> }[] {
   return out;
 }
 
-/** This function sets one option of one strategy. The value `undefined` sets the default. A curve option changes only the drawing. */
+/**
+ * This function sets one option of one strategy. The value `undefined` sets the default. A curve option changes only the drawing.
+ * A slider calls it at each move, so the old picture stays until the new routes come.
+ */
 function setOption(step: Step, name: string, key: string, v: OptionValue): void {
   const own = { ...state.options[step]?.[name] };
   if (v === undefined) delete own[key];
   else own[key] = v;
-  state.options = { ...state.options, [step]: { ...state.options[step], [name]: own } };
+  const before = formatSettings(state);
+  state.options = cleanDemoOptions({ ...state.options, [step]: { ...state.options[step], [name]: own } });
   options();
-  if (step === "curve") render();
-  else update();
+  // A move of a slider in the same step of its range changes nothing.
+  if (formatSettings(state) === before) return;
+  if (step === "curve") {
+    writeLink();
+    render();
+  } else void update(true);
 }
 
-/** This function writes the pickers and the options of the chosen strategies. */
-function options(): void {
+/** The strategies whose controls the panel shows. The panel keeps its controls until this text changes, so a slider keeps the focus. */
+let shownOptions = "";
+
+/** This function writes the pickers and the options of the chosen strategies. With `fresh`, it makes each control again from the state. */
+function options(fresh = false): void {
   const router = ROUTERS.find((r) => r.name === state.router)!;
   for (const step of RULE_STEPS) $(`pick-${step}-field`).classList.toggle("off", !strategyKey(router, step) || state.picks.highway !== "");
   $("pick-group-hint").textContent = state.picks.highway
@@ -337,10 +296,16 @@ function options(): void {
       ? `The router ${router.name} makes its zoom levels from this rule.`
       : "Only a router with zoom levels from a rule reads it, for example sections.";
   const body = $("demo-option-body");
-  body.replaceChildren();
+  const list = chosen();
+  const now = list.map((c) => `${c.step}/${c.strategy.name}`).join(" ");
+  const again = fresh || now !== shownOptions;
+  shownOptions = now;
+  if (again) body.replaceChildren();
   let changed = 0;
-  for (const { step, strategy } of chosen()) {
-    const set = optionSet(`demo-${step}`, strategy, state.options[step]?.[strategy.name], (key, v) => setOption(step, strategy.name, key, v), `${step}: ${strategy.name}`);
+  for (const { step, strategy } of list) {
+    const set = again
+      ? optionSet(`demo-${step}`, strategy, state.options[step]?.[strategy.name], (key, v) => setOption(step, strategy.name, key, v), `${step}: ${strategy.name}`, { slider: true })
+      : undefined;
     if (set) body.append(set);
     changed += Object.keys(state.options[step]?.[strategy.name] ?? {}).length;
   }
@@ -350,8 +315,17 @@ function options(): void {
 }
 $("demo-reset").addEventListener("click", () => {
   state.options = {};
-  options();
-  update();
+  options(true);
+  void update(true);
+});
+$("copy-link").addEventListener("click", () => {
+  writeLink();
+  const said = $("copy-said");
+  // A page with no right to the clipboard still has the link in its address.
+  navigator.clipboard.writeText(location.href).then(
+    () => (said.textContent = "The link is on the clipboard."),
+    () => (said.textContent = "The address of this page is the link."),
+  );
 });
 
 for (const input of document.querySelectorAll<HTMLInputElement>('input[name="bundles"]'))
@@ -379,6 +353,8 @@ $("level-field").insertAdjacentHTML("beforeend", `<div class="hint">${html(level
 
 let current: RouteDone | undefined;
 let control: RouteDone | undefined;
+/** The same strategies with their default options, when an option differs from its default. */
+let defaults: RouteDone | undefined;
 let ticket = 0;
 
 function pickRouter(name: string): void {
@@ -422,9 +398,10 @@ function optInMethod(name: string): string {
   return note === undefined ? "" : `${getStrategy(COMPARE_STRATEGIES, "router", name).describe} ${OPT_IN_TAG}. ${note.text}`;
 }
 
-/** This function routes the chosen fixture with the chosen router, then draws the result. */
-async function update(): Promise<void> {
+/** This function routes the chosen fixture with the chosen router, then draws the result. With `keep`, the old picture and its measures stay until the new routes come. */
+async function update(keep = false): Promise<void> {
   const mine = ++ticket;
+  writeLink();
   const graph = graphOf(state.fixture);
   for (const b of routerRow.querySelectorAll<HTMLButtonElement>(".exit")) {
     const on = b.dataset["router"] === state.router && state.picks.highway === "";
@@ -442,31 +419,50 @@ async function update(): Promise<void> {
   options();
   const status = $("status");
   status.textContent = `Routing ${fmt.format(graph.edges.length)} edges with ${name}…`;
-  status.hidden = false;
-  current = undefined;
-  render();
-  const [reply, straight] = await Promise.all([route(state.fixture, pickOf(), true), route(state.fixture, pickOf("straight", ""), true)]);
+  status.hidden = keep && current !== undefined;
+  $("stats").setAttribute("aria-busy", "true");
+  if (!keep) {
+    current = control = defaults = undefined;
+    render();
+  }
+  const pick = pickOf();
+  const line = pickOf("straight", "");
+  // The defaults are worth a route only when an option differs. The default options of a room strategy open the board in their own way.
+  const plain = Object.keys(pick.options ?? {}).length > 0 ? pickOf(state.router, state.picks.highway, {}) : undefined;
+  queue.want([pick, line, ...(plain ? [plain] : [])].map(keyOf));
+  const asked = [route(pick, true), route(line, true), plain ? route(plain, true) : undefined] as const;
+  const reply = await asked[0];
   if (mine !== ticket) return;
+  $("stats").setAttribute("aria-busy", "false");
   if (!reply.ok) {
+    status.hidden = false;
     status.textContent = `The router failed: ${reply.error}`;
+    current = undefined;
+    render();
     return;
   }
   status.hidden = true;
   current = reply;
-  control = straight.ok ? straight : undefined;
+  if (!plain) defaults = undefined;
   const levels = reply.result.levels;
   if (levels) {
     levelInput.max = String(levels.length);
     if (state.level < 0 || state.level > levels.length) state.level = levels.length;
   }
   render();
+  // The picture does not wait for the routes that the measures compare with.
+  const [straight, base] = await Promise.all([asked[1], asked[2]]);
+  if (mine !== ticket) return;
+  control = straight.ok ? straight : undefined;
+  defaults = base?.ok ? base : undefined;
+  stats(boardOf(current), current);
   prefetch(graph);
 }
 
 /** This function routes the built-in routers of a small fixture in the background, so that a change of router is fast. An opt-in router routes only when the visitor picks it. */
 function prefetch(graph: Graph): void {
   if (graph.nodes.length > 400) return;
-  for (const r of ROUTERS) if (OPT_IN_NOTES[r.name] === undefined) void route(state.fixture, pickOf(r.name, ""), false);
+  for (const r of ROUTERS) if (OPT_IN_NOTES[r.name] === undefined) void route(pickOf(r.name, ""), false);
 }
 
 function render(): void {
@@ -506,29 +502,22 @@ function showLevel(level: number): void {
   badge.hidden = false;
 }
 
-function delta(value: number, base: number | undefined, unit: string, fewer = "less", estimated = false): string {
-  if (base === undefined || base === 0 || (state.router === "straight" && !state.picks.highway)) return "";
-  const p = Math.round((1 - value / base) * 100);
-  if (p === 0) return `<span class="delta">${estimated ? "near " : ""}the same as straight lines</span>`;
-  return `<span class="delta ${p > 0 ? "good" : "bad"}">${estimated ? "near " : ""}${Math.abs(p)}% ${p > 0 ? fewer : "more"} ${unit} than straight lines</span>`;
-}
-
 function stats(graph: Graph, done: RouteDone | undefined): void {
   const dl = $("stats");
+  $("live-line").innerHTML = (done ? shortMeasures(done, defaults) : [])
+    .map((s) => `<span>${esc(s.label)} <b>${esc(s.value)}</b>${s.change ? ` <span class="${s.trend}">${esc(s.change)}</span>` : ""}</span>`)
+    .join("");
   if (!done) {
     dl.innerHTML = "";
     return;
   }
-  const q = done.quality;
-  const c = control?.quality;
+  const line = state.router === "straight" && !state.picks.highway;
   const rows: [string, string][] = [
     ["Size", `${fmt.format(graph.nodes.length)} nodes, ${fmt.format(graph.edges.length)} edges`],
-    ["Time", `${done.ms < 10 ? done.ms.toFixed(1) : fmt.format(Math.round(done.ms))} ms on this device`],
-    ["Ink", `${fmt.format(Math.round(q.ink))} ${delta(q.ink, c?.ink, "ink")}`],
-    ["Crossings", `${q.crossingsEstimated ? "≈" : ""}${fmt.format(q.crossings)} ${delta(q.crossings, c?.crossings, "crossings", "fewer", q.crossingsEstimated || c?.crossingsEstimated)}`],
-    ["Bends", `${q.bends.toFixed(1)} for each route`],
-    ["Detour", `${q.detour.toFixed(2)} times the line between the plugs`],
-    ["Broken rules", done.violations === 0 ? `<span class="ok">0</span>` : `<span class="bad">${fmt.format(done.violations)}</span>`],
+    ...measureRows(done, { straight: line ? undefined : control, defaults }).map((r): [string, string] => [
+      r.label,
+      `${r.fault === undefined ? esc(r.value) : `<span class="${r.fault ? "bad" : "ok"}">${esc(r.value)}</span>`}${r.notes.map((n) => `<span class="delta ${n.trend}">${esc(n.text)}</span>`).join("")}`,
+    ]),
   ];
   if (state.selected) {
     const n = graph.edges.filter((e) => e.source.node === state.selected || e.target.node === state.selected).length;

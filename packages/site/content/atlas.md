@@ -5,6 +5,7 @@ This page is the atlas of the solved regions. A region is one family of input bo
 Each grid is one step. The rows are the families, and the columns are the guard measures. Each cell is one region, with its leader in short form and a mark for its state.
 
 - A cell with the mark ● is `solved`. One leader held the region for 4 weeks or more.
+- A cell with the mark ■ is `solved` by a proof. Its leader is at the proven bound, so no strategy can win the region from it.
 - A cell with the mark ◔ is `held`. The leader holds the region, but for less than 4 weeks.
 - The word `base` tells that no strategy is better than the default of the step on that region. Then the default is the leader.
 - The thin bar in a cell shows the days held, from 0 to 28.
@@ -21,13 +22,18 @@ The leader of a region in one week is the strategy with the greatest family mean
 
 A region is solved when one leader holds it for 28 days or more. The days count from the first record of the latest unbroken run of records with the same leader, to the latest record. A region that is not in a record starts a new run after that record.
 
-A region can also be solved by a bound: the leader is within a measured distance of a proven lower bound. That rule is a later slice. So each region tells "no bound yet", and no region is solved by a bound.
+A region is also solved when its leader is at a proven bound. The bound is a limit of the measure that no routing of the same boards can pass. For example, a count of crossings is not below 0.
+
+- The leader is at the bound when its mean is not further from it than the smallest change that counts. That is the same limit as for a win of a strategy.
+- The panel shows the mean of the leader, the bound, the gap between them and the proof in one line.
+- A large gap does not tell that a better routing exists. It tells only that no proof stops one.
+- The record [`bounds.json`](https://github.com/metrograph-labs/highways/blob/main/docs/research/atlas/bounds.json) keeps the bounds. A region with no row in it tells "no bound yet".
 
 ## The weekly records
 
-Each week has one record. The record keeps the leader of each region of the committed [verdict snapshots](https://github.com/mark1russell7/highways/tree/main/docs/research/verdicts) at the end of its date in UTC.
+Each week has one record. The record keeps the leader of each region of the committed [verdict snapshots](https://github.com/metrograph-labs/highways/tree/main/docs/research/verdicts) at the end of its date in UTC.
 
-- The first records are files in [`docs/research/atlas/`](https://github.com/mark1russell7/highways/tree/main/docs/research/atlas).
+- The first records are files in [`docs/research/atlas/`](https://github.com/metrograph-labs/highways/tree/main/docs/research/atlas).
 - The build derives each later week from the git history of `main`. It reads the snapshots of the last commit on that date. No person writes these records.
 - The build of each Sunday adds the record of the Saturday before it. Each merge to `main` also updates this page.
 - A past week does not change. The build compares each final week with the live page, and a change stops the deploy.

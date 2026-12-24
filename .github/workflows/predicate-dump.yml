@@ -1,6 +1,6 @@
 # The dump of the near inputs of the geometric predicates (PREDICATE-CASES), for the exact predicates of the algebra role.
 # Each job runs `packages/core/scripts/predicate-dump.ts` on one board set. It writes one gzip file of JSON lines and a Markdown summary.
-# The artifact `predicate-dump-<set>` keeps the two files for 90 days. The script header tells the format of the lines.
+# The artifact `predicate-dump-<set>` keeps the two files for 90 days. The set dense-board has 8 cells, with the artifacts `predicate-dump-dense-board-1` to `-8`. The script header tells the format of the lines.
 # The schedule dumps all sets on day 1 of each month. The monthly census of the algebra role reads the newest green run on day 4.
 # The 90 days keep a dump when one month fails, so the census still has a run to read.
 name: Predicate dump
@@ -8,7 +8,7 @@ name: Predicate dump
 on:
   # The minute 46 is scheduleMinute of conventions for this repository and file (the rule runner-budget).
   schedule:
-    - cron: "46 2 1 * *"
+    - cron: "33 2 1 * *"
   workflow_dispatch:
     inputs:
       sets:
@@ -30,7 +30,7 @@ defaults:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
@@ -44,12 +44,14 @@ jobs:
         # The node of the runner image builds the matrix. A set that is not in the list fails the job.
         run: |
           node -e '
-            const all = { "exact-v1": 30, "exact-v1-bounds": 90, "screen-v1": 90, "screen-v2": 240, "screen-v3": 345, "fixtures": 345, "fixtures-large": 345, "dense-board": 240 };
+            const all = { "exact-v1": 30, "exact-v1-bounds": 90, "screen-v1": 90, "screen-v2": 240, "screen-v3": 345, "fixtures": 345, "fixtures-large": 345, "dense-board": 345 };
+            // The one board of dense-board does not end in one job. Each cell runs a part of its strategies, and `dumpCells` of the script balances the cells.
+            const cells = { "dense-board": 8 };
             const sets = (process.env.SETS ?? "").trim();
             const want = sets === "" || sets === "all" ? Object.keys(all) : sets.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
             const unknown = want.filter((s) => !(s in all));
             if (unknown.length > 0) { console.log(`::error::There is no board set ${unknown.join(", ")}.`); process.exit(1); }
-            require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify(want.map((set) => ({ set, minutes: all[set] })))}\n`);
+            require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify(want.flatMap((set) => Array.from({ length: cells[set] ?? 1 }, (_, i) => ({ set, minutes: all[set], cell: cells[set] ? `${i + 1}/${cells[set]}` : "", name: cells[set] ? `${set}-${i + 1}` : set }))))}\n`);
           '
 
   dump:
@@ -65,28 +67,30 @@ jobs:
     env:
       SET: ${{ matrix.set }}
       MINUTES: ${{ matrix.minutes }}
+      CELL: ${{ matrix.cell }}
+      NAME: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
       - name: Dump the near inputs of the predicates on the boards of the set
         working-directory: packages/core
         run: |
           # The script exits with the code 1 at its deadline. The summary gets the counts before the step fails.
           status=0
-          node scripts/predicate-dump.ts --set "$SET" --out "$GITHUB_WORKSPACE/out/predicate-dump-$SET.jsonl.gz" --summary "$GITHUB_WORKSPACE/out/predicate-dump-$SET.md" --deadline-minutes "$((MINUTES - 25))" || status=$?
-          [ -f "$GITHUB_WORKSPACE/out/predicate-dump-$SET.md" ] && cat "$GITHUB_WORKSPACE/out/predicate-dump-$SET.md" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/predicate-dump.ts --set "$SET" ${CELL:+--cell "$CELL"} --out "$GITHUB_WORKSPACE/out/predicate-dump-$NAME.jsonl.gz" --summary "$GITHUB_WORKSPACE/out/predicate-dump-$NAME.md" --deadline-minutes "$((MINUTES - 25))" || status=$?
+          [ -f "$GITHUB_WORKSPACE/out/predicate-dump-$NAME.md" ] && cat "$GITHUB_WORKSPACE/out/predicate-dump-$NAME.md" >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: predicate-dump-${{ matrix.set }}
+          name: predicate-dump-${{ matrix.name }}
           path: out/predicate-dump-*
           retention-days: 90
           # The file of the lines has gzip already.

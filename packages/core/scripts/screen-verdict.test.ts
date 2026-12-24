@@ -1,7 +1,8 @@
 // The tests of the verdict step of `Screen` (VERDICT-RUN): the rule of the rows, the bases, the list of steps and the check.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { checkRows, snapshotStrategies, STEP_BASE, VERDICT_STEPS } from "./screen-verdict.ts";
+import type { LayoutRecord } from "../src/bench/screen/forms.ts";
+import { baseWays, baseWaysLine, checkRows, snapshotStrategies, STEP_BASE, VERDICT_STEPS } from "./screen-verdict.ts";
 
 const root = new URL("../../../", import.meta.url);
 const verdicts = new URL("docs/research/verdicts/", root);
@@ -32,8 +33,8 @@ describe("STEP_BASE", () => {
 });
 
 describe("VERDICT_STEPS", () => {
-  it("is the list of steps in the condition of the verdict step of screen.yml", () => {
-    const text = readFileSync(new URL(".github/workflows/screen.yml", root), "utf8");
+  it("is the list of steps in the condition of the verdict step of screen-run.yml", () => {
+    const text = readFileSync(new URL(".github/workflows/screen-run.yml", root), "utf8");
     const lists = [...text.matchAll(/contains\(fromJSON\('(\[[^\]]*\])'\), matrix\.step\)/g)].map((m) => JSON.parse(m[1]!) as string[]);
     expect(lists).toEqual([[...VERDICT_STEPS]]);
   });
@@ -55,5 +56,36 @@ describe("checkRows", () => {
       missing: ["trunks R1: the row is missing"],
       added: ["seams R1: a row that the snapshot does not have"],
     });
+  });
+});
+
+describe("baseWays", () => {
+  const record = (strategy: string, input: string, runs?: number): LayoutRecord =>
+    ({ strategy, input, measures: runs === undefined ? {} : { "route.bundle.runs": runs } }) as unknown as LayoutRecord;
+
+  it("counts the shared ways of the base only, on each family and on each board", () => {
+    const records = [record("shared", "v/keyed/s0", 3), record("shared", "v/keyed/s1", 0), record("shared", "v/plain/s0", 0), record("trunks", "v/plain/s0", 9)];
+    const ways = baseWays(records, "shared")!;
+    expect(ways).toEqual({ ways: 3, boards: 1, of: 3, families: { keyed: 3, plain: 0 } });
+    expect(baseWaysLine("shared", ways)).toBe("The base `shared` has 3 shared ways, on 1 of 3 boards. It has none on 1 of 2 families.");
+  });
+
+  it("counts a record with B1 and no B8 as a board with no shared way", () => {
+    const none = { strategy: "shared", input: "v/plain/s0", measures: { "route.bundle.ink-saved": 0 } } as unknown as LayoutRecord;
+    expect(baseWays([record("shared", "v/keyed/s0", 3), none], "shared")).toEqual({ ways: 3, boards: 1, of: 2, families: { keyed: 3, plain: 0 } });
+  });
+
+  it("gives no read when no record of the base has the measure", () => {
+    expect(baseWays([record("shared", "v/plain/s0"), record("trunks", "v/plain/s0", 2)], "shared")).toBeUndefined();
+  });
+});
+
+describe("the committed snapshots", () => {
+  it("state the shared ways of their base on each family", () => {
+    for (const file of readdirSync(verdicts).filter((f) => /^screen-v\d+-[a-z]+\.json$/.test(f))) {
+      const { rows, baseWays: ways } = JSON.parse(readFileSync(new URL(file, verdicts), "utf8")) as { rows: { families: { family: string }[] }[]; baseWays?: { ways: number; families: Record<string, number> } };
+      expect(Object.keys(ways?.families ?? {}).sort(), file).toEqual(rows[0]!.families.map((f) => f.family).sort());
+      expect(Object.values(ways!.families).reduce((a, b) => a + b, 0), file).toBe(ways!.ways);
+    }
   });
 });

@@ -9,9 +9,9 @@ import { ALL_STRATEGIES, BASELINE_STRATEGIES, KEYED_STRATEGIES, keyOfStrategy, O
 const DEFAULT_ROUTERS = ["straight", "plugs", "corners", "corners-smooth", "trunks", "shared", "shared-all", "sections", "sections-tree"];
 
 describe("the opt-in strategies (PHYSICAL-VISIBLE)", () => {
-  it("has the 11 opt-in routers, in the order of their names", () => {
+  it("has the 12 opt-in routers, in the order of their names", () => {
     const names = OPT_IN_STRATEGIES.map((s) => s.name);
-    expect(names).toEqual(["adam", "annealing", "attraction", "canals", "nudge", "portfolio", "repel", "reroute", "shared-stretch", "springs", "tight"]);
+    expect(names).toEqual(["adam", "annealing", "attraction", "canals", "nudge", "portfolio", "repel", "reroute", "rules", "shared-stretch", "springs", "tight"]);
     for (const s of OPT_IN_STRATEGIES) expect(s.step, s.name).toBe("router");
   });
 
@@ -41,14 +41,50 @@ describe("the keys of the strategies (CATALOG-LOOKUP)", () => {
     expect(new Set(every.map(keyOfStrategy)).size).toBe(every.length);
   });
 
-  it("holds the built-in strategies and the 13 opt-in strategies, with no remainder", () => {
+  it("holds the built-in strategies, the opt-in strategies and the operators from the catalog, with no remainder", () => {
     const builtIn = STEPS.flatMap((step) => listStrategies(STRATEGIES, step) as readonly AnyStrategy[]);
-    expect(builtIn).toHaveLength(107);
+    expect(builtIn).toHaveLength(127);
     const listed = [...builtIn, ...OPT_IN_STRATEGIES, ...BASELINE_STRATEGIES, ...UNSCREENED_STRATEGIES];
-    expect(listed).toHaveLength(122);
+    expect(listed).toHaveLength(178);
     expect(new Set(every)).toEqual(new Set(listed));
-    expect(BASELINE_STRATEGIES.map(keyOfStrategy)).toEqual(["highway/shared-ways-all", "router/one-trunk", "router/perimeter"]);
-    expect(UNSCREENED_STRATEGIES.map(keyOfStrategy)).toEqual(["router/seams"]);
+    expect(BASELINE_STRATEGIES.map(keyOfStrategy)).toEqual(["highway/shared-ways-all", "router/one-trunk", "router/perimeter", "router/border-walk"]);
+    expect(UNSCREENED_STRATEGIES.map(keyOfStrategy)).toEqual([
+      "router/image",
+      "router/rip-up",
+      "router/angle-cross",
+      "router/seams",
+      "router/stress",
+      "plugs/spill",
+      "plugs/golden",
+      "group/lines",
+      "group/foam",
+      "group/sorting",
+      "highway/drainage",
+      "highway/branched",
+      "highway/vascular",
+      "highway/colonies",
+      "levels/frontier",
+      "levels/ladder",
+      "room/fill",
+      "room/remodel",
+      "room/rudy",
+      "room/desire",
+      "room/sandpile",
+      "room/prices",
+      "curve/schematic",
+      "curve/pegs",
+      "curve/rod",
+      "curve/pick",
+      "group/vote",
+      "group/corridors",
+      "plugs/diagonal",
+      "levels/simplify",
+      "levels/medoid",
+      "room/springs",
+      "group/cracks",
+      "levels/anchor",
+      "group/spots",
+    ]);
   });
 
   it("has each strategy of the source, so a strategy on no list fails", () => {

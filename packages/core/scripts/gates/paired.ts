@@ -1,9 +1,9 @@
 // The paired time test of two or more arms, to the shared interface paired-time/1 (MEASURE-ISOLATE).
 // The rule: a comparison runs its arms in one job, in turn on each input, and an A/A arm (the base against itself) gives the noise floor.
-// This module imports only node modules and knows no type of highways. Two other repos keep a copy to the same interface, and the copies merge with no rewrite.
+// The static imports of this module are node modules, so a child loads no package. It knows no type of highways. Mode `fresh` imports the order of the bench home with `import()`. Two other repos keep a copy to the same interface, and the copies merge with no rewrite.
 //
 // - Mode `process`: one process. In each round, the arms run in turn on each input. Odd rounds reverse the order (ABBA).
-// - Mode `fresh`: a fresh process for each arm, each input and each round. Each input takes the arms in turn. The order rotates by the round.
+// - Mode `fresh`: a fresh process for each arm, each input and each round. Each input takes the arms in turn. The order is `armOrder` of `@mark1russell7/rigor-bench`: each pair of arms has each order one time in each two rounds. The option `order` gives another order.
 //
 // The child protocol of mode `fresh`: the helper appends `--input <id> --warmup <n>` to the command of the arm.
 // The child runs the warm-up untimed, times one run itself, and prints one JSON line `{"ms": n, "peakRss"?: bytes}`. `runChild` does this for a script.
@@ -43,6 +43,16 @@ export interface PairedEnv {
   readonly arch: string;
   readonly node: string;
   readonly runner?: string;
+  /** The reads of the fixed work at the start and at the end of the job. A script gives this field with `speedProbe`. */
+  readonly speed?: { readonly start: SpeedProbe; readonly end: SpeedProbe };
+  /** The facts of the first processor. `cpuFacts` gives this field. */
+  readonly cpuFacts?: Readonly<Record<string, string>>;
+}
+
+/** The median time of a fixed work on this computer. One name of a CPU model can hold two speeds, so a report prints this read beside the model. */
+export interface SpeedProbe {
+  readonly cpuMs: number;
+  readonly memoryMs: number;
 }
 
 /** The options of `measureIsolated`. */
@@ -65,6 +75,27 @@ export interface PairedOptions<I> {
   readonly env?: PairedEnv;
   /** The context of the run. The default is `pairedContext()`. */
   readonly context?: string;
+  /**
+   * The order of the arm ids in one round of mode `fresh`. It gets the ids of the arms, with the A/A arm, and the index of the round.
+   * The default is `armOrder` of the bench home, and the report then has the order `mirrored`. With this option, the report keeps the order of each round in `orders`.
+   */
+  readonly order?: (arms: readonly string[], round: number) => readonly string[];
+  /** The global round of the first round of this job. The default is 0. A run of many jobs sets it to `(job - 1) * repeats`, so the order of the arms turns over the rounds of all jobs. */
+  readonly roundOffset?: number;
+  /** The label of the job, for example the index of its CI job. */
+  readonly job?: string;
+}
+
+/** The fields of a report that tell the job of its rounds. An older report has none of them. */
+export interface RunFields {
+  readonly job?: string;
+  /** The global round of the round 0 of the report. */
+  readonly roundOffset?: number;
+  /**
+   * The order of the arms in mode `fresh`. The value `mirrored` is `armOrder` of the bench home on the global round.
+   * A report without this field ran with the arms rotated by the round, and `armOrder` of this module gives that order.
+   */
+  readonly order?: "mirrored";
 }
 
 /** The statistics of the ratios of one arm over the base. */
@@ -98,7 +129,7 @@ export interface PairedInput {
 }
 
 /** The report of a paired time run, with the schema `paired-time/1`. */
-export interface PairedReport {
+export interface PairedReport extends RunFields {
   readonly schema: "paired-time/1";
   readonly mode: Mode;
   /** The context of the run: `BENCH_MODE`, else `ci` or `local`, then the flags of Node.js. */
@@ -112,6 +143,11 @@ export interface PairedReport {
   readonly ratios: Readonly<Record<string, PairedRatio>>;
   /** The ratios of the A/A arm. It is `null` without the A/A arm. */
   readonly noiseFloor: { readonly median: number; readonly p10: number; readonly p90: number } | null;
+  /**
+   * The arm ids of each round, in the order of the run. Only a run of mode `fresh` with the option `order` has it.
+   * A reader takes the first arm of a round from it. A report with no orders has the order of its field `order`.
+   */
+  readonly orders?: readonly (readonly string[])[];
 }
 
 /**
@@ -148,6 +184,53 @@ export function pairedEnv(): PairedEnv {
   };
 }
 
+/** The fields of `/proc/cpuinfo` that a record keeps. */
+const CPU_FACTS = ["cpu family", "model", "stepping", "microcode", "cpu MHz", "cache size", "bogomips"] as const;
+
+/** This function gives the facts of the first processor from the text of `/proc/cpuinfo`, and if its flags name a hypervisor. An empty text gives no facts. The field names are the names that the shared bench home takes. */
+export function cpuFacts(text: string): Readonly<Record<string, string>> {
+  const first = text.split(/\r?\n\r?\n/u)[0] ?? "";
+  const fields = new Map(first.split(/\r?\n/u).map((line) => [line.slice(0, line.indexOf(":")).trim(), line.slice(line.indexOf(":") + 1).trim()] as const));
+  const flags = fields.get("flags");
+  const facts = CPU_FACTS.flatMap((name) => {
+    const value = fields.get(name);
+    return value === undefined ? [] : [[name, value] as const];
+  });
+  return Object.fromEntries(flags === undefined ? facts : [...facts, ["hypervisor", String(flags.split(" ").includes("hypervisor"))] as const]);
+}
+
+/** This function times a fixed loop and a fixed pass over 32 MB, 5 times each, and gives the median of each. It takes under 1 s on a CI runner. */
+export function speedProbe(): SpeedProbe {
+  const timed = (work: () => number): number => {
+    const times: number[] = [];
+    let sink = 0;
+    for (let i = 0; i < 5; i++) {
+      const start = performance.now();
+      sink += work();
+      times.push(performance.now() - start);
+    }
+    if (!Number.isFinite(sink)) throw new Error("The speed probe gave no number.");
+    return times.sort((a, b) => a - b)[2]!;
+  };
+  const cells = new Float64Array(4_000_000);
+  return {
+    cpuMs: timed(() => {
+      let x = 2463534242;
+      for (let i = 0; i < 20_000_000; i++) {
+        x ^= x << 13;
+        x ^= x >>> 17;
+        x ^= x << 5;
+      }
+      return x;
+    }),
+    memoryMs: timed(() => {
+      let sum = 0;
+      for (let pass = 0; pass < 4; pass++) for (let i = 0; i < cells.length; i += 8) sum += cells[i]! + i;
+      return sum;
+    }),
+  };
+}
+
 /** This function gives the context of this process: `BENCH_MODE`, else `ci` in CI and `local` on other computers, then the flags of Node.js. */
 export function pairedContext(): string {
   const where = process.env["BENCH_MODE"] || (process.env["CI"] ? "ci" : "local");
@@ -161,10 +244,10 @@ export function envOf(mode: Mode): RecordEnv {
 }
 
 /**
- * This function gives the order of the arms in one round, as indexes into the arms.
+ * This function gives the order of the arms in one round of a report with no field `order`, as indexes into the arms.
  *
  * - Mode `process`: the order of the arms, reversed in each odd round (ABBA).
- * - Mode `fresh`: the order of the arms, rotated by the index of the round.
+ * - Mode `fresh`: the order of the arms, rotated by the index of the round. A new run does not use it: with 3 or more arms, one arm of a pair runs first in most rounds.
  */
 export function armOrder(arms: number, round: number, mode: Mode): number[] {
   const at = Array.from({ length: arms }, (_, i) => i);
@@ -221,6 +304,8 @@ function armsOf<I>(o: PairedOptions<I>): Arm<I>[] {
 export interface RawTimes {
   readonly ms: Map<string, Map<string, number[]>>;
   readonly peak: Map<string, Map<string, number>>;
+  /** The arm ids of each round, in the order of the run. The report keeps them. */
+  readonly orders?: string[][];
 }
 
 /** This function makes empty raw times for the inputs and the arms. */
@@ -258,7 +343,7 @@ function ratioOf(rows: readonly { readonly group?: string; readonly ratio: numbe
  * - The ratio of an input is the median of the arm over the median of the base. An input with a base median of 0 gets no ratio.
  * - With the A/A arm, the noise floor is its ratios, and `moved` of each arm uses the band [p10, p90] of the A/A ratios.
  */
-export function pairedReport<I>(mode: Mode, env: PairedEnv, context: string | undefined, arms: readonly Arm<I>[], inputs: readonly Input<I>[], raw: RawTimes): PairedReport {
+export function pairedReport<I>(mode: Mode, env: PairedEnv, context: string | undefined, arms: readonly Arm<I>[], inputs: readonly Input<I>[], raw: RawTimes, run: RunFields = {}): PairedReport {
   const base = arms[0]!.id;
   const aa = arms.find((a) => a.id === aaId(base))?.id;
   const rows: PairedInput[] = inputs.map((input) => {
@@ -291,6 +376,9 @@ export function pairedReport<I>(mode: Mode, env: PairedEnv, context: string | un
   return {
     schema: "paired-time/1",
     mode,
+    ...(run.job === undefined ? {} : { job: run.job }),
+    ...(run.roundOffset === undefined ? {} : { roundOffset: run.roundOffset }),
+    ...(run.order === undefined ? {} : { order: run.order }),
     ...(context === undefined ? {} : { context }),
     env,
     base,
@@ -298,6 +386,7 @@ export function pairedReport<I>(mode: Mode, env: PairedEnv, context: string | un
     inputs: rows,
     ratios,
     noiseFloor: floor === undefined ? null : { median: floor.median, p10: floor.p10, p90: floor.p90 },
+    ...(raw.orders === undefined ? {} : { orders: raw.orders }),
   };
 }
 
@@ -357,15 +446,37 @@ function measureProcess<I>(o: PairedOptions<I>, arms: readonly Arm<I>[]): Paired
   return pairedReport("process", o.env ?? pairedEnv(), o.context ?? pairedContext(), arms, o.inputs, raw);
 }
 
-/** This function times the arms with a fresh process for each arm, each input and each round. In round r, each input takes the arms rotated by r. */
+/**
+ * This function gives the indexes of the arms in one round from the option `order`. An order that is not each arm one time throws a `RangeError`.
+ */
+function orderOf(order: NonNullable<PairedOptions<unknown>["order"]>, ids: readonly string[], round: number): number[] {
+  const turn = order(ids, round);
+  const at = turn.map((id) => ids.indexOf(id));
+  if (turn.length !== ids.length || at.some((i) => i < 0) || new Set(at).size !== ids.length) {
+    throw new RangeError(`The order of round ${round} is not each arm one time: ${JSON.stringify(turn)}.`);
+  }
+  return at;
+}
+
+/**
+ * This function times the arms with a fresh process for each arm, each input and each round.
+ * In each round, each input takes the arms in the order of the option `order`, else in the order of the bench home (`mirrored`).
+ * The order gets the global round: the round offset of the job plus the round of the job.
+ */
 async function measureFresh<I>(o: PairedOptions<I>): Promise<PairedReport> {
   const arms = armsOf(o);
+  const { armOrder: mirrored } = await import("@mark1russell7/rigor-bench");
   const start = o.startChild ?? startProcess;
   const warmup = o.warmup ?? 1;
-  const raw = rawOf(o.inputs, arms);
+  const offset = o.roundOffset ?? 0;
+  if (!Number.isInteger(offset) || offset < 0) throw new RangeError(`The round offset is a whole number of 0 or more, not ${offset}.`);
+  const ids = arms.map((a) => a.id);
+  const raw: RawTimes = o.order === undefined ? rawOf(o.inputs, arms) : { ...rawOf(o.inputs, arms), orders: [] };
   for (let round = 0; round < o.repeats; round++) {
+    const turn = orderOf(o.order ?? mirrored, ids, offset + round);
+    raw.orders?.push(turn.map((at) => ids[at]!));
     for (const input of o.inputs) {
-      for (const at of armOrder(arms.length, round, "fresh")) {
+      for (const at of turn) {
         const arm = arms[at]!;
         // The children run one at a time, because two children at one time change the times of each other.
         const result = await start(arm.command!, input.id, warmup);
@@ -378,7 +489,8 @@ async function measureFresh<I>(o: PairedOptions<I>): Promise<PairedReport> {
       }
     }
   }
-  return pairedReport("fresh", o.env ?? pairedEnv(), o.context ?? pairedContext(), arms, o.inputs, raw);
+  const run: RunFields = { ...(o.job === undefined ? {} : { job: o.job }), ...(o.roundOffset === undefined ? {} : { roundOffset: offset }), ...(o.order === undefined ? { order: "mirrored" } : {}) };
+  return pairedReport("fresh", o.env ?? pairedEnv(), o.context ?? pairedContext(), arms, o.inputs, raw, run);
 }
 
 /**

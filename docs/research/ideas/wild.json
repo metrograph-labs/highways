@@ -10,6 +10,9 @@
     "mechanism": "The router does not fix a free plug before the search. The search starts from the whole free side at once, so the first leg goes straight to the first corner. The plug is the foot of that leg.",
     "math": "Multi-source A*. For each corner c in the strip in front of the free side S, a start link has the cost dist(c, S) + λ · angle(c - foot(c), normal), with foot(c) the projection of c on S, clamped to the inset.",
     "cost": "O(k) more start links for each end, with k corners in the strip. Near T_c: 30 ms at 100 nodes, 1 s at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "inset: 2 to 20, default 6",
       "λ (angle weight): 0 to 4, default 1",
@@ -170,6 +173,12 @@
     "mechanism": "Each plug of a side has an ideal place, where its route wants to leave. The plugs keep their order and a gap of at least s_min. The plugs move the least distance from their ideal places.",
     "math": "Minimize Σ (x_i - a_i)^2 with x_(i+1) - x_i ≥ s_min and lo ≤ x_i ≤ hi. Put y_i = x_i - i · s_min: the problem is isotonic regression of a_i - i · s_min. Pool adjacent violators solves it in O(k), then clamp to the side.",
     "cost": "O(k log k) for each side with the sort, O(m log m) in total. Less than 1 ms at 100 nodes and 5 ms at 1 000 nodes.",
+    "guarantee": {
+      "kind": "ratio",
+      "value": 1,
+      "text": "The pool of adjacent violators gives the exact least squares optimum of one side.",
+      "source": "https://doi.org/10.1214/aoms/1177728423"
+    },
     "params": [
       "s_min: 2 to 16, default 6",
       "ideal place: the straight line to the other end, or the first leg of the route",
@@ -317,6 +326,10 @@
     "mechanism": "Each side has slots at an even spacing. Each end of an edge bids for the slots of its box. The auction gives each end one slot at the lowest total cost, and no two ends share a slot.",
     "math": "Assignment problem with c(end, slot) = w_a · angle(slot → other end, normal) + w_d · detour estimate + w_x · crossings of the straight stubs. The auction of Bertsekas with ε-scaling: a bidder raises the price of its best slot by best - second + ε.",
     "cost": "O(s · k · log(C / ε)) for each box with k ends and s slots. Less than 2 ms at 100 nodes and 20 ms at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The auction gives a slot to each plug. A side can have more slots than plugs, so the gap to the least cost has no proof here."
+    },
     "params": [
       "slots on each side: 2 to 16, or side / s_min",
       "w_a, w_d, w_x: 0 to 4",
@@ -335,14 +348,49 @@
     "placementDependent": true,
     "screen": "On case-dense-groups and small-clustered, keep it when R1 drops by 5% or more and the minimum of R11 is 1.0, with the q95 of R5 up by less than 3%.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-002",
       "WILD-004",
       "WILD-024",
       "EDA-022"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/facing@28250a81",
+        "screen-v1/*/auction@28250a81"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against facing": {
+          "base": {
+            "all": 11650
+          },
+          "new": {
+            "all": 11964
+          }
+        },
+        "R11, sum over screen-v1, against facing": {
+          "base": {
+            "all": 2.298
+          },
+          "new": {
+            "all": 5.571
+          }
+        },
+        "R9, sum over screen-v1, against facing": {
+          "base": {
+            "all": 239
+          },
+          "new": {
+            "all": 258
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `auction` of the step `plugs`. The spacing rises on each board. The crossings rise by 3%, and 19 breaks of `no-pass-through` are added on 3 boards. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "WILD-004",
@@ -378,13 +426,48 @@
     "placementDependent": true,
     "screen": "On mid-fanout (in CI) and a case board with a fan of 20 edges, count the sides with R11 below 1. Keep it when that count drops to 0 and the mean of R10 rises by less than 10°.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-002",
       "WILD-003",
       "EDA-022"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/facing@909723c",
+        "screen-v1/*/spill@909723c"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against facing": {
+          "base": {
+            "all": 11484
+          },
+          "new": {
+            "all": 11588
+          }
+        },
+        "R11 q05, sum over screen-v1, against facing": {
+          "base": {
+            "all": 2.338
+          },
+          "new": {
+            "all": 2.475
+          }
+        },
+        "R10, sum over screen-v1, against facing": {
+          "base": {
+            "all": 83.508
+          },
+          "new": {
+            "all": 83.508
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `spill` of the step `plugs`. Few sides are full, so 8 of 14 boards keep the crossings of `facing`. R11 rises a little and R10 does not change. No gain test ran."
+    }
   },
   {
     "id": "WILD-005",
@@ -404,6 +487,12 @@
     "mechanism": "The ends of a box are sorted by the angle toward their other ends. Breaks in the angle split them into cohorts. Each cohort shares one plug and one short stub, then fans out.",
     "math": "Optimal 1D clustering of the angles by dynamic programming: minimize Σ variance within each cohort + β · cohorts. A cohort has 2 or more ends and a spread of θ_max or less.",
     "cost": "O(k^2) for each box with k ends. Less than 2 ms at 100 nodes and 20 ms at 1 000 nodes.",
+    "guarantee": {
+      "kind": "ratio",
+      "value": 1,
+      "text": "The dynamic program gives the optimal clusters of the angles of one box.",
+      "source": "https://journal.r-project.org/archive/2011-2/RJournal_2011-2_Wang+Song.pdf"
+    },
     "params": [
       "θ_max: 5° to 45°, default 20°",
       "β: 0 to 10",
@@ -680,11 +769,54 @@
     "placementDependent": true,
     "screen": "On grid-400 and small-clustered, keep it when the mean of R4 drops by 10% or more and the tight share of R8 does not rise.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-001"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/facing@28250a81",
+        "screen-v1/*/diagonal@28250a81"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against facing": {
+          "base": {
+            "all": 11650
+          },
+          "new": {
+            "all": 11385
+          }
+        },
+        "R4, sum over screen-v1, against facing": {
+          "base": {
+            "all": 6.354
+          },
+          "new": {
+            "all": 5.191
+          }
+        },
+        "R8, sum over screen-v1, against facing": {
+          "base": {
+            "all": 2.846
+          },
+          "new": {
+            "all": 2.921
+          }
+        },
+        "R9, sum over screen-v1, against facing": {
+          "base": {
+            "all": 239
+          },
+          "new": {
+            "all": 203
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `diagonal` of the step `plugs`. The mean turn falls by 18%, and the breaks of `no-pass-through` do not rise on a board. The tight share rises by 3%, and the keep rule asks for no rise. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "WILD-007",
@@ -715,13 +847,48 @@
     "placementDependent": true,
     "screen": "Against cut on the 10 boards of GRP-R, at the same k: keep it when G2 at the far view is lower on 6 boards or more and Z9 drops.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-012",
       "WILD-034",
       "HWY-031"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/cut@28250a81",
+        "screen-v1/*/corridors@28250a81"
+      ],
+      "measures": {
+        "G2, sum over screen-v1, against cut": {
+          "base": {
+            "all": 5.896
+          },
+          "new": {
+            "all": 3.261
+          }
+        },
+        "G4, sum over screen-v1, against cut": {
+          "base": {
+            "all": 3.139
+          },
+          "new": {
+            "all": 5.004
+          }
+        },
+        "Z9, sum over screen-v1, against cut": {
+          "base": {
+            "all": 87.114
+          },
+          "new": {
+            "all": 95.146
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `corridors` of the step `group`. The share of the cut edges is lower on 13 of 14 boards, as predicted. The link agreement is worse on 10 boards, and the keep rule asks for a drop. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "WILD-008",
@@ -760,12 +927,47 @@
     "placementDependent": true,
     "screen": "Against kd and cut at the same k on the 10 boards of GRP-R: keep it when G2 at the far view is not worse on 8 boards and G6 is above 0.9.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-009",
       "WILD-011"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/quadtree@909723c",
+        "screen-v1/*/lines@909723c"
+      ],
+      "measures": {
+        "G1, sum over screen-v1, against quadtree": {
+          "base": {
+            "all": 3.519
+          },
+          "new": {
+            "all": 2.694
+          }
+        },
+        "G2, sum over screen-v1, against quadtree": {
+          "base": {
+            "all": 6.579
+          },
+          "new": {
+            "all": 6.903
+          }
+        },
+        "G5, sum over screen-v1, against quadtree": {
+          "base": {
+            "all": 142
+          },
+          "new": {
+            "all": 122
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `lines` of the step `group`. It groups from the leaves up, with one line-breaking pass for each level. G2 is worse than the quadtree on 8 of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "WILD-009",
@@ -801,13 +1003,48 @@
     "placementDependent": true,
     "screen": "Under the seeded moves of MEAS0: keep it when the ARI of G9 is 0.05 or more above the best single rule, with G2 not worse than the median rule.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-008",
       "WILD-010",
       "HWY-035"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/cut@28250a81",
+        "screen-v1/*/vote@28250a81"
+      ],
+      "measures": {
+        "G2, sum over screen-v1, against cut": {
+          "base": {
+            "all": 5.896
+          },
+          "new": {
+            "all": 4.17
+          }
+        },
+        "G4, sum over screen-v1, against cut": {
+          "base": {
+            "all": 3.139
+          },
+          "new": {
+            "all": 5.2
+          }
+        },
+        "G5, sum over screen-v1, against cut": {
+          "base": {
+            "all": 190
+          },
+          "new": {
+            "all": 137
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `vote` of the step `group`. The share of the cut edges is lower on 13 of 14 boards. This read has no seeded moves, so the keep rule on G9 has no answer. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "WILD-010",
@@ -893,12 +1130,47 @@
     "placementDependent": true,
     "screen": "On nestedGridBoard, case-many-groups and mid-clustered: keep it when the spread of log(lr) of Z5 drops by 30% or more and Z4 is 1 or less at the far view.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-008",
       "WILD-013"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/depths@909723c",
+        "screen-v1/*/ladder@909723c"
+      ],
+      "measures": {
+        "Z5 spread, sum over screen-v1, against depths": {
+          "base": {
+            "all": 4.338
+          },
+          "new": {
+            "all": 2.578
+          }
+        },
+        "Z4, sum over screen-v1, against depths": {
+          "base": {
+            "all": 56
+          },
+          "new": {
+            "all": 56
+          }
+        },
+        "Z3 through, sum over screen-v1, against depths": {
+          "base": {
+            "all": 14
+          },
+          "new": {
+            "all": 14
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `ladder` of the step `levels`. The spread of the level ratio falls by 41% over the 14 boards, and the far items stay the same. No gain test ran."
+    }
   },
   {
     "id": "WILD-012",
@@ -934,7 +1206,7 @@
     "placementDependent": true,
     "screen": "On mid-clustered and case-dense-groups: keep it when Z9 drops by 50% or more and the avoidable level through of Z3 does not rise.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-027",
       "WILD-034",
@@ -943,7 +1215,34 @@
       "NAT-049",
       "HWY-056"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/depths@28250a81",
+        "screen-v1/*/medoid@28250a81"
+      ],
+      "measures": {
+        "Z3, sum over screen-v1, against depths": {
+          "base": {
+            "all": 14
+          },
+          "new": {
+            "all": 14
+          }
+        },
+        "Z9, sum over screen-v1, against depths": {
+          "base": {
+            "all": 87.402
+          },
+          "new": {
+            "all": 72.552
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `medoid` of the step `levels`. The link agreement is better on each board. It falls by 17%, and the prediction and the keep rule ask for 50%. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "WILD-013",
@@ -974,13 +1273,56 @@
     "placementDependent": true,
     "screen": "On mid-clustered and nestedGridBoard: keep it when each level has Z4 of 1 or less and G2 is lower than a fixed depth with the same number of items.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-011",
       "WILD-016",
       "EDA-040"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/depths@909723c",
+        "screen-v1/*/frontier@909723c"
+      ],
+      "measures": {
+        "Z5 spread, sum over screen-v1, against depths": {
+          "base": {
+            "all": 4.338
+          },
+          "new": {
+            "all": 5.036
+          }
+        },
+        "Z4, sum over screen-v1, against depths": {
+          "base": {
+            "all": 56
+          },
+          "new": {
+            "all": 65
+          }
+        },
+        "G2, sum over screen-v1, against depths": {
+          "base": {
+            "all": 6.579
+          },
+          "new": {
+            "all": 6.929
+          }
+        },
+        "Z3 through, sum over screen-v1, against depths": {
+          "base": {
+            "all": 14
+          },
+          "new": {
+            "all": 79
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `frontier` of the step `levels`. The spread of the level ratio, the far items and the links through a box are worse than `depths`. No gain test ran."
+    }
   },
   {
     "id": "WILD-014",
@@ -1075,6 +1417,9 @@
     "mechanism": "When the lanes of a bundle are less than one pixel apart on the screen, the host draws one stroke. Its width grows with the log of the count. Lanes far enough apart get their own lines.",
     "math": "Screen spacing σ = spacing · scale. When σ < σ_min, draw one stroke of width w_0 · (1 + log2(count)). When σ ≥ 2 σ_min, draw the lanes. Blend between the two.",
     "cost": "O(bundles) for each frame.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "σ_min: 0.5 to 3 px, default 1",
       "w_0: 1 to 4 px"
@@ -1255,14 +1600,49 @@
     "placementDependent": true,
     "screen": "On packedGridBoard, against the maxGrowth curve of ROOM-A: keep it when M4 is lower at the areas 1.25 and 1.40.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-019",
       "WILD-018",
       "WILD-049",
       "EDA-039"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-22",
+      "records": [
+        "screen-v1/*/room-routes@909723c",
+        "screen-v1/*/room-fill@909723c"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 17.774
+          },
+          "new": {
+            "all": 16.268
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 1222
+          },
+          "new": {
+            "all": 1320
+          }
+        },
+        "M3, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 77.642
+          },
+          "new": {
+            "all": 47.004
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `fill` of the step `room`, in the pipeline with `corners`. At the same limit of the growth it takes less area and moves the boxes less than `routes`, with more lanes through a box. No gain test ran."
+    }
   },
   {
     "id": "WILD-018",
@@ -1433,6 +1813,9 @@
     "mechanism": "The router shared routes the longest edges first, so the short edges join them. The inverse routes the shortest first: short edges stay direct, and long edges join them. An axis of the box tests five orders.",
     "math": "Order axis: the longest first (today), the shortest first, by the area of the bounding box, by slack (WILD-023), and 8 random orders with the best one kept. The search is the same discounted A*.",
     "cost": "T_c for each order. 8 random orders cost 8 T_c.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "order: longest, shortest, area, slack, random",
       "restarts: 1 to 16"
@@ -1597,6 +1980,9 @@
     "mechanism": "A list scheduler issues first the instructions with the least slack. In the same way, the router routes first the edges with few good ways, and last the edges with many ways of near-equal cost.",
     "math": "slack(e) = L2(e) / L1(e) - 1, with L1 the shortest way and L2 the shortest way after a penalty of 3 times on the links of L1. Route in the order of rising slack.",
     "cost": "Two more A* searches for each edge: 3 T_c. 90 ms at 100 nodes, 3 s at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "penalty: 2 to 10, default 3",
       "ties: by id or by length"
@@ -1770,6 +2156,9 @@
     "mechanism": "A crossing costs less when it is near a right angle. The router then puts each crossing that it cannot avoid at a steep angle.",
     "math": "Link cost len + Σ_x (α_0 + α · (1 - sin θ_x)^p), with θ_x the angle between the link and the leg that it crosses.",
     "cost": "One round with crossing tests: 2 T_c. 60 ms at 100 nodes, 2 s at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "α_0: 0 to 50",
       "α: 0 to 100",
@@ -1904,6 +2293,9 @@
     "mechanism": "Each edge gets k candidate routes that pass the boxes on different sides. A local search picks one candidate for each edge, to lower the crossings and the length together.",
     "math": "Candidates: the k shortest loopless ways of Yen on the corner graph, one for each class of the boxes passed on the left. A table X[e, i][f, j] of crossings, pruned by bounding boxes. Minimize Σ L + α Σ X with simulated annealing or tabu search.",
     "cost": "k T_c for the candidates and O(k^2 m^2) for the table before the pruning. 1 s at 100 nodes. Too slow above 1 000 nodes without more pruning.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "k: 2 to 8",
       "α: 0 to 100",
@@ -2081,6 +2473,9 @@
     "mechanism": "Each edge routes alone. Then the step finds the stretches where several routes run near each other, and makes each stretch a highway with its lanes. The trigger is the overlap, not a key.",
     "math": "Sample each route each u / 2, and put the samples in cells of side w. A stretch is a longest sequence of cells that the same set S of routes crosses in order, with abs(S) ≥ 2 and a length of L_min or more. The spine is the mean of the samples of S. The lanes snap to it.",
     "cost": "O(samples · log) after T_c. 40 ms at 100 nodes, 1.3 s at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "w: 2 to 20, default 2 · spacing",
       "L_min: 2 to 20 u",
@@ -2137,6 +2532,10 @@
     "mechanism": "Each edge approves each link that lies on a way within 1 + ε of its shortest. A greedy cover picks few links that serve the most edges. The edges then route on the picked links at a discount.",
     "math": "Approve (i, j) when d_s(i) + w_ij + d_t(j) ≤ (1 + ε) · d*_e, from one forward and one backward search for each edge. Score of a link = its approvals. Pick the top links until each edge has an approved way in the set. Then discounted A*, as in shared.",
     "cost": "Two full searches for each edge: 2 T_c to 3 T_c. 100 ms at 100 nodes, 3 s at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The source proves a ratio for a full greedy cover. The rule of the top links has none."
+    },
     "params": [
       "ε: 0.05 to 0.5",
       "discount: 0.3 to 0.9",
@@ -2188,7 +2587,7 @@
             "dense-groups": 0.323,
             "hub-chain": 0.041,
             "many-groups": 0.083,
-            "packed-grid": 0.0,
+            "packed-grid": 0,
             "small-clustered": 0.225,
             "tiny-uniform": 0.018
           },
@@ -2196,7 +2595,7 @@
             "dense-groups": 0.325,
             "hub-chain": 0.367,
             "many-groups": 0.473,
-            "packed-grid": 0.0,
+            "packed-grid": 0,
             "small-clustered": 0.287,
             "tiny-uniform": 0.13
           }
@@ -2260,6 +2659,9 @@
     "mechanism": "The step counts the edges between each pair of groups at a level, as a survey of trips. A pair with demand over a warrant gets a highway between the hubs of its groups. Light pairs go direct.",
     "math": "OD_d(A, B) = the edges between the items A and B of level d. A highway when OD ≥ τ and span(A, B) ≥ L_min. An edge of the pair goes plug, hub of A, spine, hub of B, plug. d is the coarsest level that splits the pair.",
     "cost": "O(m) for the matrix, and T_c for the spines and the legs. Near the cost of sections.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "τ: 2 to 20",
       "level: coarsest, or by span",
@@ -2499,6 +2901,9 @@
     "mechanism": "Each edge starts alone. The two bundles whose merge saves the most ink merge first. A merge holds only when each edge pays less than alone: its share of the shared ink plus its own detour.",
     "math": "s(A, B) = ink(A) + ink(B) - ink(A ∪ B), with the ink of a trunk to the split point. Accept when for each e: shared / abs(A ∪ B) + own(e) + detour(e) ≤ alone(e). A priority queue of the savings over pairs of near bundles.",
     "cost": "O(p log p) merges for p candidate pairs, each with a trunk test. 50 ms at 100 nodes, 2 s at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "pairs: the 4 to 16 nearest bundles",
       "detour cap: 1.1 to 2",
@@ -2536,6 +2941,9 @@
     "mechanism": "The router routes the links of the far view first. Each edge between two far items follows the link of its items as its highway, and its lanes stack along the link.",
     "math": "For e = (u, v): d* = the coarsest level where u and v are in different items A and B. The way: plug of u, the start of link_d*(A, B) through A, the link, the end of the link, plug of v. Inside an item, the same rule repeats on the finer level.",
     "cost": "The level links of today and two short A* searches for each edge: near 0.5 T_c. 20 ms at 100 nodes, 0.6 s at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "level: coarsest, or by span",
       "repeat inside the items: on or off",
@@ -2805,6 +3213,9 @@
     "mechanism": "A guillotine grouping cuts the board with lines. The free parts of those lines become streets. Each edge between groups goes to the nearest street and travels along the streets.",
     "math": "The street graph: the cut lines of cut or kd, cut to their free parts, with nodes at their crossings. Each edge: A* to the nearest street point on the border of its group, A* on the street graph, then A* down. Lanes on each street in bundle order.",
     "cost": "O(n) street segments. T_c on a smaller graph. 30 ms at 100 nodes, 1 s at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "grouping rule: cut or kd",
       "street levels: 1 to 3",
@@ -2844,6 +3255,9 @@
     "mechanism": "When one node links to many boxes in a row, one header line goes along the row, in the gap before it. A short tap leaves the header at a right angle to each box.",
     "math": "Find the targets of u whose centers lie in one band on an axis, with 1D clustering, k_min or more. The header lies on the free line in the gap before the row, from the first tap to the last. The feed goes from u to the start of the header by A*.",
     "cost": "O(m log m) and T_c of the feeds. 5 ms at 100 nodes, 100 ms at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "k_min: 3 to 8",
       "band: 0.5 to 2 box heights",
@@ -2993,6 +3407,10 @@
     "mechanism": "Two routes that go parallel and close become one corridor, as a compiler merges two copies of one value. The merge is conservative: it adds no crossing and no route through a box.",
     "math": "A candidate pair: legs within 5° and a distance d or less, with an overlap of L or more. The merge moves both legs to their mean line. Accept when crossings(after) ≤ crossings(before), through = 0 and the detour is under its cap. Repeat to a fixed point, cheapest first.",
     "cost": "O(m log m) with a grid of segments. 5 ms at 100 nodes, 100 ms at 1 000 nodes.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "A merge is not accepted when it adds a crossing, goes through a box or passes the cap of the detour."
+    },
     "params": [
       "d: 2 to 20",
       "angle: 2° to 10°",
@@ -3341,6 +3759,9 @@
     "mechanism": "Today each run, or each stretch of a bundle, orders its lanes. The inverse fixes one order of all the edges, and every run uses it. Two edges then keep one side of each other everywhere.",
     "math": "Key of e: the rank of its source along a Hilbert curve, then the rank of its target. Or sifting: move one edge at a time to its best place in π, with incremental counts of the crossings of the runs.",
     "cost": "O(m log m) for the key. O(m^2) for sifting, with a cap at 2 000 edges.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "key: Hilbert, angle, or spectral",
       "sifting passes: 0 to 3"
@@ -3605,11 +4026,46 @@
     "placementDependent": true,
     "screen": "On case-dense-groups and small-clustered: keep it when the median score beats the best single type by 5%, with less than 30% of the routes in a second style.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-045"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-23",
+      "records": [
+        "screen-v1/*/arc@28250a81",
+        "screen-v1/*/pick@28250a81"
+      ],
+      "measures": {
+        "C3, sum over screen-v1, against arc": {
+          "base": {
+            "all": 206.461
+          },
+          "new": {
+            "all": 204.623
+          }
+        },
+        "C6, sum over screen-v1, against arc": {
+          "base": {
+            "all": 13.946
+          },
+          "new": {
+            "all": 13.947
+          }
+        },
+        "C8, sum over screen-v1, against arc": {
+          "base": {
+            "all": 2.172
+          },
+          "new": {
+            "all": 3.739
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `pick` of the step `curve`. The bending is 1% lower than with `arc`, and the largest distance from the route is higher on 7 boards. The keep rule asks for a gain of 5%. This is a local read on one set of 14 boards. No gain test ran."
+    }
   },
   {
     "id": "WILD-045",
@@ -3635,6 +4091,9 @@
     "mechanism": "For one board, the pipeline tries a short list of complete settings: group, router, curve and room. The suite measures each, and the pipeline keeps the best weighted score within a time budget.",
     "math": "score(s) = Σ_i w_i · rank-normalized measure_i(s). Keep the setting with the lowest score, and the Pareto set to show. Stop a setting when its time passes the budget.",
     "cost": "The sum of the times of the settings. CI for the full list.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "settings: 3 to 20",
       "weights of the measures",
@@ -3763,6 +4222,9 @@
     "mechanism": "Features of the board predict the best setting, so only one setting routes. A model trained on the records of SCREEN maps the features to the winner of WILD-045.",
     "math": "Features: n, m, m / n, degree skew, the coefficient of variation of the box sizes, the nearest-neighbour ratio of the centers, the share of edges with keys, the largest fan-out and the mean span over u. Model: k nearest neighbours or gradient-boosted trees.",
     "cost": "Features in O(n log n). The training is offline.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "model: kNN or trees",
       "k: 1 to 10",
@@ -3850,7 +4312,7 @@
             "dense-groups": 0.066,
             "hub-chain": 0.041,
             "many-groups": 0.082,
-            "packed-grid": 0.0,
+            "packed-grid": 0,
             "small-clustered": 0.045,
             "tiny-uniform": 0.007
           },
@@ -3858,7 +4320,7 @@
             "dense-groups": 0.323,
             "hub-chain": 0.041,
             "many-groups": 0.083,
-            "packed-grid": 0.0,
+            "packed-grid": 0,
             "small-clustered": 0.225,
             "tiny-uniform": 0.018
           }
@@ -3926,6 +4388,9 @@
     "mechanism": "A large board is costly to tune. The tuner cuts a few windows of 100 to 200 nodes from it and tunes on the windows. The whole board then uses the best setting.",
     "math": "k random squares that hold n_w nodes each. An edge cut by the border goes to a fixed point on the border. Rank the settings on the windows. The Kendall tau between the window ranks and the full ranks checks the proxy.",
     "cost": "k windows times the settings times T_c(n_w).",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "k: 3 to 10",
       "n_w: 50 to 300"
@@ -3990,7 +4455,7 @@
             "dense-groups": 0.066,
             "hub-chain": 0.041,
             "many-groups": 0.082,
-            "packed-grid": 0.0,
+            "packed-grid": 0,
             "small-clustered": 0.045,
             "tiny-uniform": 0.007
           },
@@ -3998,7 +4463,7 @@
             "dense-groups": 0.323,
             "hub-chain": 0.251,
             "many-groups": 0.282,
-            "packed-grid": 0.0,
+            "packed-grid": 0,
             "small-clustered": 0.238,
             "tiny-uniform": 0.172
           }
@@ -4324,6 +4789,10 @@
     "mechanism": "Bundles save ink, but the largest possible saving is not known. A primal-dual bound of the Steiner forest gives a floor for the ink of each drawing that joins the same plug pairs. B1 then has a ceiling.",
     "math": "Grow moats around the plugs of the pairs that are not yet joined, at one rate. The sum of the growth of the active moats is a dual value LB ≤ OPT. Then inkSaved ≤ 1 - LB / Σ L(r_e). Boxes make OPT larger, so the bound holds.",
     "cost": "O(p^2 log p) for p plugs. Up to 2 000 plugs in less than 1 s.",
+    "guarantee": {
+      "kind": "bound",
+      "text": "The floor of the moats is not more than the ink of each drawing, with boxes or without them."
+    },
     "params": [
       "none"
     ],
@@ -4492,6 +4961,9 @@
     "mechanism": "A reader traces one edge from end to end. Each crossing, merge and split on the way is a place to choose. The measure counts these places for each edge, with a weight for how hard each one is.",
     "math": "T(e) = crossings + 2 · (merges and splits where e is not the outer lane) + 0.5 · bends. Report q_0.5 and q_0.95.",
     "cost": "O(n log n) with the pass of R1.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "weights: 0 to 4"
     ],

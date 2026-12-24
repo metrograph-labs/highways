@@ -10,5 +10,7 @@ export * from "./pareto.ts";
 export * from "./order.ts";
 export * from "./highways.ts";
 export * from "./lanes.ts";
+export * from "./network.ts";
+export * from "./zoom.ts";
 export * from "./rows.ts";
 export * from "./symmetry.ts";

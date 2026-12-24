@@ -1,6 +1,6 @@
 /**
  * This module makes the rows of the record `route-pairs/2` (ROUTE-PAIRS).
- * Each row reads one board and one router: the ink crossings `R1`, the crossings between pairs of routes, and the moves of that count under small shifts.
+ * Each row reads one board and one router. It has the ink crossings `R1`, the crossings between pairs of routes, and the moves of that count under small shifts.
  * The script `route-pairs.ts` writes the record, and the gate `route-pairs.test.ts` compares a part of it with fresh rows.
  */
 import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";
@@ -29,12 +29,13 @@ const SITE = sectionsRouter({ name: "sections-site", margin: 20, stretch: 3, cap
 /** The routers of the record. `corners` is the base of each ratio. */
 export const NAMES = ["corners", "shared", "shared-all", "sections", "sections-site"] as const;
 /**
- * The families of the record `route-pairs/2`: the 25 families when the record started. A new family of `HIGHWAYS_FAMILIES` does not change the record.
+ * The families of the record `route-pairs/2`: the 28 families of its last change of families. A new family of `HIGHWAYS_FAMILIES` does not change the record.
  * A record of more families needs a new schema and new claims of its test.
  */
 export const PAIR_FAMILIES: readonly string[] = [
   "tiny-uniform", "small-clustered", "dense-groups", "hub-chain", "many-groups", "packed-grid", "frame-rows", "pipeline", "fan-out", "two-hubs", "uneven-sizes", "thin-bars", "sparse-long",
-  "local-mesh", "bipartite", "bottleneck", "parallel-edges", "maze", "channel", "comb", "spiral", "switchbox", "escape", "rings", "walled-level",
+  "local-mesh", "bipartite", "bottleneck", "parallel-edges", "maze", "channel", "comb", "spiral", "switchbox", "escape", "rings", "walled-level", "layered",
+  "lattice-x", "arc-row",
 ];
 /** This function gives the router of a name of `NAMES`. */
 export function routerOf(name: string): Router {
@@ -105,9 +106,9 @@ function moved(routes: readonly Route[], move: (key: string) => readonly [number
   }));
 }
 
-/** This function reads the moves of the pair count on one board. The seeds come from the names of the board, the size and the draw. */
-function shiftRows(routes: readonly Route[], base: number, name: string): ShiftRow[] {
-  return SIZES.map((size) => {
+/** This function reads the moves of the pair count on one board, for each size. The seeds come from the names of the board, the size and the draw. */
+export function shiftRows(routes: readonly Route[], base: number, name: string, sizes: readonly number[] = SIZES): ShiftRow[] {
+  return sizes.map((size) => {
     const one: number[] = [];
     const each: number[] = [];
     for (let draw = 0; draw < DRAWS; draw++) {

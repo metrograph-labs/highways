@@ -1,11 +1,13 @@
 {
  "schema": "control-wins/1",
  "regenerate": "node packages/core/scripts/control-wins.ts packages/core/scripts/data/control-wins/record.json",
- "boards": 84,
+ "boards": 93,
  "race": [
   "one-trunk",
   "perimeter",
   "straight",
+  "border-walk",
+  "border-walk-short",
   "corners",
   "shared",
   "shared-all",
@@ -21,6 +23,14 @@
    },
    {
     "measure": "route.crossings.per-edge",
+    "partner": "route.crossings.pairs"
+   },
+   {
+    "measure": "route.crossings.low",
+    "partner": "route.crossings.pairs"
+   },
+   {
+    "measure": "route.crossings.high",
     "partner": "route.crossings.pairs"
    },
    {
@@ -45,14 +55,6 @@
    }
   ],
   "perimeter": [
-   {
-    "measure": "route.crossings",
-    "partner": "route.crossings.pairs"
-   },
-   {
-    "measure": "route.crossings.per-edge",
-    "partner": "route.crossings.pairs"
-   },
    {
     "measure": "route.crossing-angle.mean",
     "partner": "route.crossings.pairs"
@@ -104,6 +106,10 @@
     "partner": "route.through"
    },
    {
+    "measure": "route.length",
+    "partner": "route.through"
+   },
+   {
     "measure": "route.detour.max",
     "partner": "route.through"
    },
@@ -123,7 +129,9 @@
     "measure": "route.bundle.reach",
     "partner": "route.through"
    }
-  ]
+  ],
+  "border-walk": [],
+  "border-walk-short": []
  },
  "ties": {
   "one-trunk": [
@@ -144,6 +152,22 @@
    "route.crossings.pairs.contact-sampled",
    "route.backtrack",
    "route.outside"
+  ],
+  "border-walk": [
+   "route.crossings.estimated",
+   "route.crossings.pairs.estimated",
+   "route.crossings.pairs.contact-sampled",
+   "route.backtrack",
+   "route.through",
+   "route.outside"
+  ],
+  "border-walk-short": [
+   "route.crossings.estimated",
+   "route.crossings.pairs.estimated",
+   "route.crossings.pairs.contact-sampled",
+   "route.backtrack",
+   "route.through",
+   "route.outside"
   ]
  },
  "throughByFamily": {
@@ -151,6 +175,8 @@
    "one-trunk": 20,
    "perimeter": 0,
    "straight": 16,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -161,6 +187,8 @@
    "one-trunk": 515,
    "perimeter": 183,
    "straight": 286,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -171,6 +199,8 @@
    "one-trunk": 761,
    "perimeter": 364,
    "straight": 448,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -181,6 +211,8 @@
    "one-trunk": 263,
    "perimeter": 139,
    "straight": 77,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -191,6 +223,8 @@
    "one-trunk": 502,
    "perimeter": 452,
    "straight": 251,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -201,16 +235,20 @@
    "one-trunk": 357,
    "perimeter": 333,
    "straight": 292,
-   "corners": 292,
-   "shared": 292,
-   "shared-all": 292,
-   "sections": 292,
-   "sections-site": 292
+   "border-walk": 0,
+   "border-walk-short": 0,
+   "corners": 246,
+   "shared": 246,
+   "shared-all": 246,
+   "sections": 246,
+   "sections-site": 246
   },
   "frame-rows": {
    "one-trunk": 44,
    "perimeter": 96,
    "straight": 44,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -221,6 +259,8 @@
    "one-trunk": 154,
    "perimeter": 138,
    "straight": 17,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -231,6 +271,8 @@
    "one-trunk": 281,
    "perimeter": 302,
    "straight": 192,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -241,6 +283,8 @@
    "one-trunk": 276,
    "perimeter": 229,
    "straight": 274,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -251,6 +295,8 @@
    "one-trunk": 362,
    "perimeter": 245,
    "straight": 324,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -261,16 +307,20 @@
    "one-trunk": 164,
    "perimeter": 136,
    "straight": 118,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
    "sections": 0,
-   "sections-site": 2
+   "sections-site": 0
   },
   "sparse-long": {
    "one-trunk": 58,
    "perimeter": 3,
    "straight": 49,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -281,6 +331,8 @@
    "one-trunk": 488,
    "perimeter": 450,
    "straight": 0,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -291,6 +343,8 @@
    "one-trunk": 144,
    "perimeter": 104,
    "straight": 38,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -301,6 +355,8 @@
    "one-trunk": 136,
    "perimeter": 92,
    "straight": 136,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -311,6 +367,8 @@
    "one-trunk": 208,
    "perimeter": 172,
    "straight": 176,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -321,6 +379,8 @@
    "one-trunk": 43,
    "perimeter": 43,
    "straight": 38,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -331,6 +391,8 @@
    "one-trunk": 0,
    "perimeter": 66,
    "straight": 0,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -341,16 +403,20 @@
    "one-trunk": 39,
    "perimeter": 41,
    "straight": 38,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
    "sections": 0,
-   "sections-site": 2
+   "sections-site": 0
   },
   "spiral": {
    "one-trunk": 41,
    "perimeter": 36,
    "straight": 39,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -361,6 +427,8 @@
    "one-trunk": 11,
    "perimeter": 47,
    "straight": 10,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -371,6 +439,8 @@
    "one-trunk": 80,
    "perimeter": 74,
    "straight": 79,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -381,6 +451,8 @@
    "one-trunk": 37,
    "perimeter": 42,
    "straight": 36,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -391,6 +463,8 @@
    "one-trunk": 39,
    "perimeter": 39,
    "straight": 35,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -401,6 +475,8 @@
    "one-trunk": 53,
    "perimeter": 31,
    "straight": 16,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -411,6 +487,8 @@
    "one-trunk": 95,
    "perimeter": 86,
    "straight": 0,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
@@ -421,11 +499,582 @@
    "one-trunk": 55,
    "perimeter": 0,
    "straight": 55,
+   "border-walk": 0,
+   "border-walk-short": 0,
    "corners": 0,
    "shared": 0,
    "shared-all": 0,
    "sections": 0,
    "sections-site": 0
+  },
+  "nested": {
+   "one-trunk": 39,
+   "perimeter": 26,
+   "straight": 25,
+   "border-walk": 21,
+   "border-walk-short": 21,
+   "corners": 0,
+   "shared": 25,
+   "shared-all": 25,
+   "sections": 24,
+   "sections-site": 26
+  },
+  "tree": {
+   "one-trunk": 24,
+   "perimeter": 7,
+   "straight": 7,
+   "border-walk": 0,
+   "border-walk-short": 0,
+   "corners": 0,
+   "shared": 0,
+   "shared-all": 0,
+   "sections": 0,
+   "sections-site": 0
+  },
+  "geometric": {
+   "one-trunk": 86,
+   "perimeter": 18,
+   "straight": 1,
+   "border-walk": 0,
+   "border-walk-short": 0,
+   "corners": 0,
+   "shared": 0,
+   "shared-all": 0,
+   "sections": 0,
+   "sections-site": 0
+  }
+ },
+ "throughPartners": [
+  "route.clearance.tight",
+  "route.length"
+ ],
+ "partnersByFamily": {
+  "tiny-uniform": {
+   "corners": {
+    "through": 0,
+    "tight": 0.06666666666666667,
+    "length": 5775.4292339722615
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.4666666666666667,
+    "length": 5654.304008986937
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.4666666666666667,
+    "length": 5654.304008986937
+   }
+  },
+  "small-clustered": {
+   "corners": {
+    "through": 0,
+    "tight": 0.105,
+    "length": 180109.3932081721
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.5,
+    "length": 186258.82833490864
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.52,
+    "length": 176809.25969818968
+   }
+  },
+  "dense-groups": {
+   "corners": {
+    "through": 0,
+    "tight": 0.10666666666666667,
+    "length": 302006.94161873026
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.55,
+    "length": 315923.2356076604
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.54,
+    "length": 297319.92534779466
+   }
+  },
+  "hub-chain": {
+   "corners": {
+    "through": 0,
+    "tight": 0.05128205128205128,
+    "length": 104221.75131244739
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.20512820512820512,
+    "length": 105550.27436898946
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.20512820512820512,
+    "length": 103673.50816546085
+   }
+  },
+  "many-groups": {
+   "corners": {
+    "through": 0,
+    "tight": 0.021164021164021163,
+    "length": 165390.47942292053
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.4627659574468085,
+    "length": 184868.1598474529
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.4627659574468085,
+    "length": 159594.89535975497
+   }
+  },
+  "packed-grid": {
+   "corners": {
+    "through": 246,
+    "tight": 0.7194244604316546,
+    "length": 110090.54801102883
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.8702290076335878,
+    "length": 127727.18398268399
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.8702290076335878,
+    "length": 127727.18398268399
+   }
+  },
+  "frame-rows": {
+   "corners": {
+    "through": 0,
+    "tight": 0,
+    "length": 41920.87137335168
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.3548387096774194,
+    "length": 43018.19307477298
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.3548387096774194,
+    "length": 40916.94810430517
+   }
+  },
+  "pipeline": {
+   "corners": {
+    "through": 0,
+    "tight": 0.012658227848101266,
+    "length": 24643.959973884506
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.0759493670886076,
+    "length": 24585.625075302312
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.0759493670886076,
+    "length": 24509.344586322855
+   }
+  },
+  "fan-out": {
+   "corners": {
+    "through": 0,
+    "tight": 0.07692307692307693,
+    "length": 109408.18521171837
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.6796116504854369,
+    "length": 114643.15641300872
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.6796116504854369,
+    "length": 107704.18822967664
+   }
+  },
+  "two-hubs": {
+   "corners": {
+    "through": 0,
+    "tight": 0.01652892561983471,
+    "length": 103538.22726764267
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.7933884297520661,
+    "length": 109581.43958224176
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.6776859504132231,
+    "length": 96464.01574040923
+   }
+  },
+  "uneven-sizes": {
+   "corners": {
+    "through": 0,
+    "tight": 0.10687022900763359,
+    "length": 194188.08311396322
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.8702290076335878,
+    "length": 210467.42135211168
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.8625954198473282,
+    "length": 188668.37664382893
+   }
+  },
+  "thin-bars": {
+   "corners": {
+    "through": 0,
+    "tight": 0.06666666666666667,
+    "length": 74512.94004121427
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.7666666666666667,
+    "length": 75844.10387697321
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.75,
+    "length": 72233.98283122416
+   }
+  },
+  "sparse-long": {
+   "corners": {
+    "through": 0,
+    "tight": 0.05714285714285714,
+    "length": 206853.651769666
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.5142857142857142,
+    "length": 211093.1619012787
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.45714285714285713,
+    "length": 206082.86224860066
+   }
+  },
+  "local-mesh": {
+   "corners": {
+    "through": 0,
+    "tight": 0,
+    "length": 17482.867924073144
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0,
+    "length": 15851.607620186678
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0,
+    "length": 15851.607620186678
+   }
+  },
+  "bipartite": {
+   "corners": {
+    "through": 0,
+    "tight": 0,
+    "length": 68805.91503574392
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.21052631578947367,
+    "length": 69378.89821901389
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.21052631578947367,
+    "length": 68344.54967423863
+   }
+  },
+  "bottleneck": {
+   "corners": {
+    "through": 0,
+    "tight": 0.15555555555555556,
+    "length": 98939.19681229217
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 1,
+    "length": 105132.38106555649
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 1,
+    "length": 96984.7701830118
+   }
+  },
+  "parallel-edges": {
+   "corners": {
+    "through": 0,
+    "tight": 0.012195121951219513,
+    "length": 111975.99140579469
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.7380952380952381,
+    "length": 121929.81750656813
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.75,
+    "length": 109681.3360341705
+   }
+  },
+  "maze": {
+   "corners": {
+    "through": 0,
+    "tight": 0.06666666666666667,
+    "length": 38144.18581562904
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.8666666666666667,
+    "length": 17119.570461752202
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.8666666666666667,
+    "length": 15519.374452684158
+   }
+  },
+  "channel": {
+   "corners": {
+    "through": 0,
+    "tight": 0,
+    "length": 27111.61359069456
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.08333333333333333,
+    "length": 26659.216430606153
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.08333333333333333,
+    "length": 26659.216430606153
+   }
+  },
+  "comb": {
+   "corners": {
+    "through": 0,
+    "tight": 0,
+    "length": 48224.818490542355
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.9230769230769231,
+    "length": 24230.485511776667
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.9230769230769231,
+    "length": 23215.119007773712
+   }
+  },
+  "spiral": {
+   "corners": {
+    "through": 0,
+    "tight": 0,
+    "length": 113874.10996945287
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.9285714285714286,
+    "length": 37828.84695179516
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.9285714285714286,
+    "length": 36178.90631566915
+   }
+  },
+  "switchbox": {
+   "corners": {
+    "through": 0,
+    "tight": 0,
+    "length": 14279.842548749664
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.75,
+    "length": 15192.148708605639
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.75,
+    "length": 13968.192559353149
+   }
+  },
+  "escape": {
+   "corners": {
+    "through": 0,
+    "tight": 0.03333333333333333,
+    "length": 30078.976730662573
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.9333333333333333,
+    "length": 30241.3411831941
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.9333333333333333,
+    "length": 28050.162461007254
+   }
+  },
+  "rings": {
+   "corners": {
+    "through": 0,
+    "tight": 0,
+    "length": 39910.11074509492
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.9230769230769231,
+    "length": 19910.658237601776
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.9230769230769231,
+    "length": 18300.403336534302
+   }
+  },
+  "walled-level": {
+   "corners": {
+    "through": 0,
+    "tight": 0.4,
+    "length": 30693.84374821344
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.9230769230769231,
+    "length": 16653.9116712591
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.9230769230769231,
+    "length": 14623.001680353327
+   }
+  },
+  "layered": {
+   "corners": {
+    "through": 0,
+    "tight": 0.06896551724137931,
+    "length": 23652.16313271956
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.27586206896551724,
+    "length": 23962.26467903039
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.3103448275862069,
+    "length": 23443.43670522215
+   }
+  },
+  "lattice-x": {
+   "corners": {
+    "through": 0,
+    "tight": 0,
+    "length": 14065.506090120956
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0,
+    "length": 13727.417819823224
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0,
+    "length": 13727.417819823224
+   }
+  },
+  "arc-row": {
+   "corners": {
+    "through": 0,
+    "tight": 0,
+    "length": 17055.274482107267
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.8260869565217391,
+    "length": 16351.885122408312
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.8260869565217391,
+    "length": 16351.885122408312
+   }
+  },
+  "nested": {
+   "corners": {
+    "through": 0,
+    "tight": 1,
+    "length": 9957.30077451912
+   },
+   "border-walk": {
+    "through": 21,
+    "tight": 1,
+    "length": 6248.339971325389
+   },
+   "border-walk-short": {
+    "through": 21,
+    "tight": 1,
+    "length": 6248.339971325389
+   }
+  },
+  "tree": {
+   "corners": {
+    "through": 0,
+    "tight": 0.025,
+    "length": 13489.280201849311
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.075,
+    "length": 13392.729367952383
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.1,
+    "length": 13338.027442909126
+   }
+  },
+  "geometric": {
+   "corners": {
+    "through": 0,
+    "tight": 0,
+    "length": 12283.804993234695
+   },
+   "border-walk": {
+    "through": 0,
+    "tight": 0.0196078431372549,
+    "length": 12113.407836997227
+   },
+   "border-walk-short": {
+    "through": 0,
+    "tight": 0.0196078431372549,
+    "length": 12113.407836997227
+   }
   }
  },
  "rows": [
@@ -435,27 +1084,30 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 0,
-    "straight": 77,
-    "corners": 68.5,
-    "shared": 68.5,
-    "shared-all": 18.5,
-    "sections": 35.5,
-    "sections-site": 80
+    "perimeter": 52,
+    "straight": 57,
+    "border-walk": 36,
+    "border-walk-short": 62,
+    "corners": 64,
+    "shared": 64,
+    "shared-all": 19,
+    "sections": 40,
+    "sections-site": 66
    },
    "sums": {
     "one-trunk": 0,
-    "perimeter": 1485,
-    "straight": 22483,
-    "corners": 20652,
-    "shared": 16777,
-    "shared-all": 6955,
-    "sections": 13015,
-    "sections-site": 21262
+    "perimeter": 14577,
+    "straight": 22529,
+    "border-walk": 16436,
+    "border-walk-short": 21618,
+    "corners": 21626,
+    "shared": 17907,
+    "shared-all": 7665,
+    "sections": 14642,
+    "sections-site": 22281
    },
    "best": [
-    "one-trunk",
-    "perimeter"
+    "one-trunk"
    ]
   },
   {
@@ -464,27 +1116,30 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 0,
-    "straight": 1.302606484424666,
-    "corners": 1.2641446267157685,
-    "shared": 1.2641446267157685,
-    "shared-all": 0.45208333333333334,
-    "sections": 1.0853365384615383,
-    "sections-site": 2.2476190476190476
+    "perimeter": 0.7897727272727273,
+    "straight": 0.983739837398374,
+    "border-walk": 0.8666666666666667,
+    "border-walk-short": 1.0508474576271187,
+    "corners": 1.2718446601941749,
+    "shared": 1.2718446601941749,
+    "shared-all": 0.5384615384615384,
+    "sections": 1.2666666666666666,
+    "sections-site": 2.418848167539267
    },
    "sums": {
     "one-trunk": 0,
-    "perimeter": 50.558711190406996,
-    "straight": 219.90300125257954,
-    "corners": 195.6600547091862,
-    "shared": 180.86005470918622,
-    "shared-all": 90.15459996188304,
-    "sections": 115.2336080983002,
-    "sections-site": 228.40710810887865
+    "perimeter": 188.57486358236164,
+    "straight": 221.97208490886624,
+    "border-walk": 171.72758288387215,
+    "border-walk-short": 203.72936893228746,
+    "corners": 213.48852874445518,
+    "shared": 199.08727266307528,
+    "shared-all": 103.3603127681628,
+    "sections": 140.6797299639463,
+    "sections-site": 249.87121211706227
    },
    "best": [
-    "one-trunk",
-    "perimeter"
+    "one-trunk"
    ]
   },
   {
@@ -495,6 +1150,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -505,6 +1162,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -515,6 +1174,8 @@
     "one-trunk",
     "perimeter",
     "straight",
+    "border-walk",
+    "border-walk-short",
     "corners",
     "shared",
     "shared-all",
@@ -523,28 +1184,96 @@
    ]
   },
   {
+   "name": "route.crossings.low",
+   "key": "R1.low",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 0,
+    "perimeter": 52,
+    "straight": 57,
+    "border-walk": 36,
+    "border-walk-short": 62,
+    "corners": 64,
+    "shared": 64,
+    "shared-all": 19,
+    "sections": 40,
+    "sections-site": 66
+   },
+   "sums": {
+    "one-trunk": 0,
+    "perimeter": 14577,
+    "straight": 22529,
+    "border-walk": 16436,
+    "border-walk-short": 21618,
+    "corners": 21626,
+    "shared": 17907,
+    "shared-all": 7665,
+    "sections": 14642,
+    "sections-site": 22281
+   },
+   "best": [
+    "one-trunk"
+   ]
+  },
+  {
+   "name": "route.crossings.high",
+   "key": "R1.high",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 0,
+    "perimeter": 52,
+    "straight": 57,
+    "border-walk": 36,
+    "border-walk-short": 62,
+    "corners": 64,
+    "shared": 64,
+    "shared-all": 19,
+    "sections": 40,
+    "sections-site": 66
+   },
+   "sums": {
+    "one-trunk": 0,
+    "perimeter": 14577,
+    "straight": 22529,
+    "border-walk": 16436,
+    "border-walk-short": 21618,
+    "corners": 21626,
+    "shared": 17907,
+    "shared-all": 7665,
+    "sections": 14642,
+    "sections-site": 22281
+   },
+   "best": [
+    "one-trunk"
+   ]
+  },
+  {
    "name": "route.crossings.pairs",
    "key": "R1.pairs",
    "better": "lower",
    "medians": {
-    "one-trunk": 120.5,
-    "perimeter": 177.5,
-    "straight": 84.5,
-    "corners": 103.5,
-    "shared": 103.5,
-    "shared-all": 112,
-    "sections": 133,
-    "sections-site": 243
+    "one-trunk": 101,
+    "perimeter": 121,
+    "straight": 57,
+    "border-walk": 79,
+    "border-walk-short": 77,
+    "corners": 90,
+    "shared": 90,
+    "shared-all": 92,
+    "sections": 101,
+    "sections-site": 149
    },
    "sums": {
-    "one-trunk": 50829,
-    "perimeter": 67320,
-    "straight": 24837,
-    "corners": 32383,
-    "shared": 34363,
-    "shared-all": 35878,
-    "sections": 44287,
-    "sections-site": 70062
+    "one-trunk": 51039,
+    "perimeter": 67601,
+    "straight": 24889,
+    "border-walk": 29134,
+    "border-walk-short": 29870,
+    "corners": 32315,
+    "shared": 34274,
+    "shared-all": 35808,
+    "sections": 44279,
+    "sections-site": 69276
    },
    "best": [
     "straight"
@@ -558,6 +1287,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -568,6 +1299,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -578,6 +1311,8 @@
     "one-trunk",
     "perimeter",
     "straight",
+    "border-walk",
+    "border-walk-short",
     "corners",
     "shared",
     "shared-all",
@@ -590,24 +1325,28 @@
    "key": "R1.pairsLow",
    "better": "lower",
    "medians": {
-    "one-trunk": 120.5,
-    "perimeter": 177.5,
-    "straight": 84.5,
-    "corners": 103.5,
-    "shared": 103.5,
-    "shared-all": 112,
-    "sections": 133,
-    "sections-site": 243
+    "one-trunk": 101,
+    "perimeter": 121,
+    "straight": 57,
+    "border-walk": 79,
+    "border-walk-short": 77,
+    "corners": 90,
+    "shared": 90,
+    "shared-all": 92,
+    "sections": 101,
+    "sections-site": 149
    },
    "sums": {
-    "one-trunk": 50829,
-    "perimeter": 67320,
-    "straight": 24837,
-    "corners": 32383,
-    "shared": 34363,
-    "shared-all": 35878,
-    "sections": 44287,
-    "sections-site": 70062
+    "one-trunk": 51039,
+    "perimeter": 67601,
+    "straight": 24889,
+    "border-walk": 29134,
+    "border-walk-short": 29870,
+    "corners": 32315,
+    "shared": 34274,
+    "shared-all": 35808,
+    "sections": 44279,
+    "sections-site": 69276
    },
    "best": [
     "straight"
@@ -618,24 +1357,28 @@
    "key": "R1.pairsHigh",
    "better": "lower",
    "medians": {
-    "one-trunk": 120.5,
-    "perimeter": 177.5,
-    "straight": 84.5,
-    "corners": 103.5,
-    "shared": 103.5,
-    "shared-all": 112,
-    "sections": 133,
-    "sections-site": 243
+    "one-trunk": 101,
+    "perimeter": 121,
+    "straight": 57,
+    "border-walk": 79,
+    "border-walk-short": 77,
+    "corners": 90,
+    "shared": 90,
+    "shared-all": 92,
+    "sections": 101,
+    "sections-site": 149
    },
    "sums": {
-    "one-trunk": 50829,
-    "perimeter": 67320,
-    "straight": 24837,
-    "corners": 32383,
-    "shared": 34363,
-    "shared-all": 35878,
-    "sections": 44287,
-    "sections-site": 70062
+    "one-trunk": 51039,
+    "perimeter": 67601,
+    "straight": 24889,
+    "border-walk": 29134,
+    "border-walk-short": 29870,
+    "corners": 32315,
+    "shared": 34274,
+    "shared-all": 35808,
+    "sections": 44279,
+    "sections-site": 69276
    },
    "best": [
     "straight"
@@ -649,6 +1392,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -659,6 +1404,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -669,6 +1416,8 @@
     "one-trunk",
     "perimeter",
     "straight",
+    "border-walk",
+    "border-walk-short",
     "corners",
     "shared",
     "shared-all",
@@ -683,22 +1432,26 @@
    "medians": {
     "one-trunk": 1,
     "perimeter": 1,
-    "straight": 0.6224845197064348,
-    "corners": 0.5482318820872043,
-    "shared": 0.5482318820872043,
-    "shared-all": 0.6237871235140373,
-    "sections": 0.5763850149763399,
-    "sections-site": 0.6605027767430989
+    "straight": 0.6349023580435603,
+    "border-walk": 0.6372920830939807,
+    "border-walk-short": 0.6148250983393511,
+    "corners": 0.6096451080109839,
+    "shared": 0.6096451080109839,
+    "shared-all": 0.6892086134688655,
+    "sections": 0.621937669669931,
+    "sections-site": 0.6903477360051726
    },
    "sums": {
-    "one-trunk": 84,
-    "perimeter": 84,
-    "straight": 50.98251931910049,
-    "corners": 44.071222260903305,
-    "shared": 44.178234718974025,
-    "shared-all": 50.65705203344274,
-    "sections": 45.80026468149347,
-    "sections-site": 56.273675095027784
+    "one-trunk": 93,
+    "perimeter": 93,
+    "straight": 58.42652050849573,
+    "border-walk": 59.12560643955298,
+    "border-walk-short": 55.07283475400445,
+    "corners": 54.18643492190385,
+    "shared": 54.43214904955529,
+    "shared-all": 63.50079157606008,
+    "sections": 56.751784604846875,
+    "sections-site": 63.968754902641535
    },
    "best": [
     "one-trunk",
@@ -712,22 +1465,26 @@
    "medians": {
     "one-trunk": 90,
     "perimeter": 90,
-    "straight": 9.128105487784524,
-    "corners": 4.360334912920157,
-    "shared": 4.360334912920157,
-    "shared-all": 12.480069247594493,
-    "sections": 5.951310218966529,
-    "sections-site": 4.405896738838709
+    "straight": 12.157966418323449,
+    "border-walk": 10.34630505741533,
+    "border-walk-short": 9.14164022352499,
+    "corners": 4.475001847391737,
+    "shared": 4.475001847391737,
+    "shared-all": 13.029194807943739,
+    "sections": 6.095861544595815,
+    "sections-site": 3.8102220239073414
    },
    "sums": {
-    "one-trunk": 7560,
-    "perimeter": 7560,
-    "straight": 1825.8713971387392,
-    "corners": 1280.8024810677434,
-    "shared": 1282.8799677682766,
-    "shared-all": 2043.3990311572134,
-    "sections": 1310.8626719012984,
-    "sections-site": 832.8184889019274
+    "one-trunk": 8370,
+    "perimeter": 8370,
+    "straight": 2356.4359993715184,
+    "border-walk": 2305.284950834621,
+    "border-walk-short": 2046.1815824029916,
+    "corners": 1693.016041043584,
+    "shared": 1707.0397498880284,
+    "shared-all": 2495.3810196272816,
+    "sections": 1499.700152510395,
+    "sections-site": 964.6065703462987
    },
    "best": [
     "one-trunk",
@@ -740,23 +1497,27 @@
    "better": "lower",
    "medians": {
     "one-trunk": 1,
-    "perimeter": 1.4629120879120878,
+    "perimeter": 1.4375,
     "straight": 0,
-    "corners": 0.731865989210031,
-    "shared": 0.7891854731939241,
-    "shared-all": 1.0861147364191934,
-    "sections": 1.578420691040153,
-    "sections-site": 2.328622345401489
+    "border-walk": 0.37424205546806605,
+    "border-walk-short": 0.11689514626238333,
+    "corners": 0.6476165033340232,
+    "shared": 0.7557029038880267,
+    "shared-all": 1.0501263963542258,
+    "sections": 1.4948234090153314,
+    "sections-site": 2.25917002953392
    },
    "sums": {
-    "one-trunk": 81.52287245327277,
-    "perimeter": 120.87256692830218,
+    "one-trunk": 90.41399087432539,
+    "perimeter": 132.6385502953332,
     "straight": 0,
-    "corners": 87.42997225884841,
-    "shared": 89.02063804521067,
-    "shared-all": 115.277723738941,
-    "sections": 145.16553537263175,
-    "sections-site": 186.67704298009255
+    "border-walk": 43.314573264048484,
+    "border-walk-short": 26.69126312058366,
+    "corners": 91.9517976893267,
+    "shared": 90.91744389330398,
+    "shared-all": 117.27196365242283,
+    "sections": 148.17637932505917,
+    "sections-site": 193.37471342573977
    },
    "best": [
     "straight"
@@ -770,21 +1531,25 @@
     "one-trunk": 90,
     "perimeter": 90,
     "straight": 0,
-    "corners": 86.30479539535615,
-    "shared": 87.36632657687156,
-    "shared-all": 112.36458556326022,
+    "border-walk": 90,
+    "border-walk-short": 51.34019174590991,
+    "corners": 88.30898752874047,
+    "shared": 86.42366562500266,
+    "shared-all": 102.43323518809565,
     "sections": 180,
     "sections-site": 180
    },
    "sums": {
-    "one-trunk": 9630,
-    "perimeter": 9180,
+    "one-trunk": 10800,
+    "perimeter": 10260,
     "straight": 0,
-    "corners": 6636.119311664904,
-    "shared": 6915.9252878443285,
-    "shared-all": 9860.547342607442,
-    "sections": 13789.289832275374,
-    "sections-site": 14632.780004808465
+    "border-walk": 7553.459180114993,
+    "border-walk-short": 4696.315642623405,
+    "corners": 7536.644295857228,
+    "shared": 7549.723920712439,
+    "shared-all": 10537.994953117635,
+    "sections": 15072.706356263658,
+    "sections-site": 15957.401617673802
    },
    "best": [
     "straight"
@@ -795,24 +1560,28 @@
    "key": "R5.median",
    "better": "lower",
    "medians": {
-    "one-trunk": 1.410838929044521,
-    "perimeter": 2.319437226050915,
+    "one-trunk": 1.4139191492206649,
+    "perimeter": 2.3306712866022066,
     "straight": 1,
-    "corners": 1.023332921874794,
-    "shared": 1.0254912240815668,
-    "shared-all": 1.064766568881169,
-    "sections": 1.1171713178540703,
-    "sections-site": 1.3757750730582716
+    "border-walk": 1.0002663608152247,
+    "border-walk-short": 1.0000917268301353,
+    "corners": 1.0209664077867173,
+    "shared": 1.0238459484212399,
+    "shared-all": 1.0437473082221964,
+    "sections": 1.0935174671783057,
+    "sections-site": 1.3577653593518586
    },
    "sums": {
-    "one-trunk": 136.90487271688878,
-    "perimeter": 241.27612605715305,
-    "straight": 84,
-    "corners": 115.68391834317919,
-    "shared": 115.74154792500036,
-    "shared-all": 119.4239352579797,
-    "sections": 124.67124116688946,
-    "sections-site": 147.22996403228544
+    "one-trunk": 162.10311274958093,
+    "perimeter": 264.58138835267994,
+    "straight": 93,
+    "border-walk": 100.97591428139293,
+    "border-walk-short": 98.29573289477311,
+    "corners": 124.827686081499,
+    "shared": 124.78601042543663,
+    "shared-all": 128.46849997175482,
+    "sections": 133.73125786402392,
+    "sections-site": 158.26564852454274
    },
    "best": [
     "straight"
@@ -823,24 +1592,28 @@
    "key": "R5.q95",
    "better": "lower",
    "medians": {
-    "one-trunk": 3.081260870558432,
-    "perimeter": 6.102466116901162,
+    "one-trunk": 3.094919295921555,
+    "perimeter": 6.19804186427472,
     "straight": 1,
-    "corners": 1.148938623641606,
-    "shared": 1.1973189313967005,
-    "shared-all": 1.3390737304968097,
-    "sections": 1.8856906739366888,
-    "sections-site": 2.997387913428713
+    "border-walk": 1.1972564407529553,
+    "border-walk-short": 1.0430856515025781,
+    "corners": 1.1434454545627675,
+    "shared": 1.1499597079941173,
+    "shared-all": 1.3096984525305688,
+    "sections": 1.8672591597793198,
+    "sections-site": 3.001855407057693
    },
    "sums": {
-    "one-trunk": 303.87124283978125,
-    "perimeter": 711.8819901787807,
-    "straight": 84,
-    "corners": 216.56968614471572,
-    "shared": 217.4711620207973,
-    "shared-all": 230.86792054698222,
-    "sections": 256.17011594215626,
-    "sections-site": 400.564717384026
+    "one-trunk": 348.2396842123283,
+    "perimeter": 797.2866539266568,
+    "straight": 93,
+    "border-walk": 133.00149628097432,
+    "border-walk-short": 122.00960385829345,
+    "corners": 228.42255195415296,
+    "shared": 227.04487592030944,
+    "shared-all": 240.50035796629683,
+    "sections": 268.7810754650168,
+    "sections-site": 420.5262120015349
    },
    "best": [
     "straight"
@@ -851,24 +1624,60 @@
    "key": "R5.mean",
    "better": "lower",
    "medians": {
-    "one-trunk": 1.75354103674582,
-    "perimeter": 2.9244172927366177,
+    "one-trunk": 1.8143066200906783,
+    "perimeter": 3.0236396870016264,
     "straight": 1,
-    "corners": 1.0551452362881628,
-    "shared": 1.070849559210913,
-    "shared-all": 1.1110895090268613,
-    "sections": 1.2707625864955343,
-    "sections-site": 1.7121140181496186
+    "border-walk": 1.0462905286779052,
+    "border-walk-short": 1.0113180855767236,
+    "corners": 1.0439732824465755,
+    "shared": 1.0608443487633965,
+    "shared-all": 1.1054934452580114,
+    "sections": 1.2404648153822952,
+    "sections-site": 1.6982503702378529
    },
    "sums": {
-    "one-trunk": 159.93625107473605,
-    "perimeter": 314.4695253914703,
-    "straight": 84,
-    "corners": 129.9903967524068,
-    "shared": 130.20966469624446,
-    "shared-all": 135.21836154692198,
-    "sections": 143.21993563085843,
-    "sections-site": 189.64456630831305
+    "one-trunk": 185.83130431830298,
+    "perimeter": 349.79632229550225,
+    "straight": 93,
+    "border-walk": 105.92158623991196,
+    "border-walk-short": 101.76183479526075,
+    "corners": 139.59399743761054,
+    "shared": 139.36751472620466,
+    "shared-all": 144.39641390612385,
+    "sections": 152.7832493741205,
+    "sections-site": 200.77350477060847
+   },
+   "best": [
+    "straight"
+   ]
+  },
+  {
+   "name": "route.length",
+   "key": "R5.length",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 24190.5,
+    "perimeter": 35888,
+    "straight": 9060.906978088207,
+    "border-walk": 10012.60356840519,
+    "border-walk-short": 9437.197340409943,
+    "corners": 15596.21579032757,
+    "shared": 15596.21579032757,
+    "shared-all": 16126.5961395198,
+    "sections": 16320.696402400648,
+    "sections-site": 20176.46824384489
+   },
+   "sums": {
+    "one-trunk": 4339298.5,
+    "perimeter": 8734692,
+    "straight": 2090225.135014392,
+    "border-walk": 2301140.0157918255,
+    "border-walk-short": 2159957.949601514,
+    "corners": 2352685.2640502066,
+    "shared": 2381917.3915624106,
+    "shared-all": 2547346.403805778,
+    "sections": 2856970.1431325967,
+    "sections-site": 3666945.911762912
    },
    "best": [
     "straight"
@@ -879,24 +1688,28 @@
    "key": "R6.worstDetour",
    "better": "lower",
    "medians": {
-    "one-trunk": 3.6460983493245944,
-    "perimeter": 8.758615354044842,
+    "one-trunk": 3.7037037037037037,
+    "perimeter": 8.938759752585653,
     "straight": 1,
-    "corners": 1.2543734454878432,
-    "shared": 1.2543734454878432,
-    "shared-all": 1.4210812364314944,
-    "sections": 2.034989430418588,
-    "sections-site": 3.57865171670721
+    "border-walk": 1.3177809402530014,
+    "border-walk-short": 1.1399005982494248,
+    "corners": 1.2595176990013475,
+    "shared": 1.2513155268590044,
+    "shared-all": 1.387752859617101,
+    "sections": 2.0313022359244335,
+    "sections-site": 3.6240556244007176
    },
    "sums": {
-    "one-trunk": 432.15483459347485,
-    "perimeter": 1322.6312348793185,
-    "straight": 84,
-    "corners": 254.94035145053675,
-    "shared": 255.58122725418502,
-    "shared-all": 273.2536102854824,
-    "sections": 302.6565830396201,
-    "sections-site": 682.6866059585134
+    "one-trunk": 484.4261469051812,
+    "perimeter": 1450.630191898248,
+    "straight": 93,
+    "border-walk": 156.07967831113365,
+    "border-walk-short": 137.17725854826313,
+    "corners": 270.4456657049214,
+    "shared": 268.18343711208604,
+    "shared-all": 286.336816877035,
+    "sections": 319.249917457047,
+    "sections-site": 677.4972959993455
    },
    "best": [
     "straight"
@@ -907,9 +1720,11 @@
    "key": "R7.backtrack",
    "better": "lower",
    "medians": {
-    "one-trunk": 0.10263157894736842,
-    "perimeter": 0.42857142857142855,
+    "one-trunk": 0.13043478260869565,
+    "perimeter": 0.45454545454545453,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -917,17 +1732,21 @@
     "sections-site": 0
    },
    "sums": {
-    "one-trunk": 12.633682267391146,
-    "perimeter": 40.92372968784593,
+    "one-trunk": 17.187471019734186,
+    "perimeter": 45.04062118128541,
     "straight": 0,
-    "corners": 7.029534307500409,
-    "shared": 7.029534307500409,
-    "shared-all": 7.269224910564952,
-    "sections": 7.029534307500409,
-    "sections-site": 10.874935068727419
+    "border-walk": 1.4260956342144075,
+    "border-walk-short": 1.1696947120675931,
+    "corners": 7.037167895286669,
+    "shared": 7.037167895286669,
+    "shared-all": 7.276858498351213,
+    "sections": 7.037167895286669,
+    "sections-site": 10.883434734365942
    },
    "best": [
     "straight",
+    "border-walk",
+    "border-walk-short",
     "corners",
     "shared",
     "shared-all",
@@ -936,13 +1755,80 @@
    ]
   },
   {
+   "name": "route.clearance.mean",
+   "key": "R8.clearance",
+   "better": "higher",
+   "medians": {
+    "one-trunk": 3.076923076923077,
+    "perimeter": 5.835978835978836,
+    "straight": 8,
+    "border-walk": 8,
+    "border-walk-short": 8.895019697487749,
+    "corners": 12.272271046339384,
+    "shared": 12.272271046339384,
+    "shared-all": 11.355929598151004,
+    "sections": 10.267521424851749,
+    "sections-site": 17.301111707469072
+   },
+   "sums": {
+    "one-trunk": 509.79504771472955,
+    "perimeter": 782.0655332406201,
+    "straight": 1219.747272380513,
+    "border-walk": 1226.3938965795794,
+    "border-walk-short": 1231.4962867082943,
+    "corners": 1468.4496633504095,
+    "shared": 1467.9746480701137,
+    "shared-all": 1458.540713419431,
+    "sections": 1349.612510838401,
+    "sections-site": 1699.7061811055428
+   },
+   "best": [
+    "sections-site"
+   ]
+  },
+  {
+   "name": "route.clearance.tight",
+   "key": "R8.tight",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 0.8846153846153846,
+    "perimeter": 0.7796610169491526,
+    "straight": 0.6219512195121951,
+    "border-walk": 0.6219512195121951,
+    "border-walk-short": 0.6219512195121951,
+    "corners": 0.02531645569620253,
+    "shared": 0.02531645569620253,
+    "shared-all": 0,
+    "sections": 0.034482758620689655,
+    "sections-site": 0
+   },
+   "sums": {
+    "one-trunk": 75.80098280684487,
+    "perimeter": 62.63780170173407,
+    "straight": 52.727986345252845,
+    "border-walk": 52.3538375500695,
+    "border-walk-short": 52.03175588244103,
+    "corners": 10.050705913270285,
+    "shared": 9.939039246603619,
+    "shared-all": 8.751973380616715,
+    "sections": 12.747421581162842,
+    "sections-site": 11.434659804143703
+   },
+   "best": [
+    "shared-all",
+    "sections-site"
+   ]
+  },
+  {
    "name": "route.through",
    "key": "R9.through",
    "better": "lower",
    "medians": {
-    "one-trunk": 39,
-    "perimeter": 31.5,
-    "straight": 15.5,
+    "one-trunk": 29,
+    "perimeter": 29,
+    "straight": 14,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -950,16 +1836,20 @@
     "sections-site": 0
    },
    "sums": {
-    "one-trunk": 5226,
-    "perimeter": 3943,
-    "straight": 3084,
-    "corners": 292,
-    "shared": 292,
-    "shared-all": 292,
-    "sections": 292,
-    "sections-site": 296
+    "one-trunk": 5375,
+    "perimeter": 3994,
+    "straight": 3117,
+    "border-walk": 21,
+    "border-walk-short": 21,
+    "corners": 246,
+    "shared": 271,
+    "shared-all": 271,
+    "sections": 270,
+    "sections-site": 272
    },
    "best": [
+    "border-walk",
+    "border-walk-short",
     "corners",
     "shared",
     "shared-all",
@@ -974,22 +1864,26 @@
    "medians": {
     "one-trunk": 1,
     "perimeter": 1,
-    "straight": 0.14642857142857008,
-    "corners": 0.15768777096519238,
-    "shared": 0.15768777096519238,
-    "shared-all": 0.15768777096519238,
-    "sections": 0.15768777096519238,
-    "sections-site": 0.15768777096519238
+    "straight": 0.1653755419303853,
+    "border-walk": 0.17857142857142586,
+    "border-walk-short": 0.17857142857142586,
+    "corners": 0.1875,
+    "shared": 0.17857142857142586,
+    "shared-all": 0.17857142857142586,
+    "sections": 0.17857142857142586,
+    "sections-site": 0.17857142857142586
    },
    "sums": {
-    "one-trunk": 79.19449305284678,
-    "perimeter": 78.78701298701299,
-    "straight": 28.3308379176305,
-    "corners": 26.752709769486394,
-    "shared": 26.752709769486394,
-    "shared-all": 26.752709769486394,
-    "sections": 26.752709769486394,
-    "sections-site": 26.752709769486394
+    "one-trunk": 88.19449305284678,
+    "perimeter": 87.78701298701299,
+    "straight": 32.138588921521354,
+    "border-walk": 30.395046557456563,
+    "border-walk-short": 30.395046557456563,
+    "corners": 30.602637710896055,
+    "shared": 30.359264998004296,
+    "shared-all": 30.359264998004296,
+    "sections": 30.359264998004296,
+    "sections-site": 30.359264998004296
    },
    "best": [
     "one-trunk",
@@ -1003,22 +1897,26 @@
    "medians": {
     "one-trunk": 1,
     "perimeter": 1,
-    "straight": 0.22854166666666653,
-    "corners": 0.21861787108589692,
-    "shared": 0.21861787108589692,
-    "shared-all": 0.21861787108589692,
-    "sections": 0.21861787108589692,
-    "sections-site": 0.21861787108589692
+    "straight": 0.23892853823761587,
+    "border-walk": 0.23842889623928495,
+    "border-walk-short": 0.23842889623928495,
+    "corners": 0.24416666666666773,
+    "shared": 0.23842889623928495,
+    "shared-all": 0.23842889623928495,
+    "sections": 0.23842889623928495,
+    "sections-site": 0.23842889623928495
    },
    "sums": {
-    "one-trunk": 79.53274172806914,
-    "perimeter": 79.2030582387369,
-    "straight": 31.548436085066815,
-    "corners": 30.419972823554875,
-    "shared": 30.419972823554875,
-    "shared-all": 30.419972823554875,
-    "sections": 30.419972823554875,
-    "sections-site": 30.419972823554875
+    "one-trunk": 88.53274172806914,
+    "perimeter": 88.2030582387369,
+    "straight": 36.069844497120116,
+    "border-walk": 34.490195449953276,
+    "border-walk-short": 34.490195449953276,
+    "corners": 34.68168344921103,
+    "shared": 34.31309938950615,
+    "shared-all": 34.31309938950615,
+    "sections": 34.31309938950615,
+    "sections-site": 34.31309938950615
    },
    "best": [
     "one-trunk",
@@ -1033,6 +1931,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -1043,16 +1943,20 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 5,
+    "border-walk-short": 0,
     "corners": 2,
     "shared": 2,
     "shared-all": 0,
     "sections": 2,
-    "sections-site": 7
+    "sections-site": 6
    },
    "best": [
     "one-trunk",
     "perimeter",
     "straight",
+    "border-walk",
+    "border-walk-short",
     "corners",
     "shared",
     "shared-all",
@@ -1065,24 +1969,28 @@
    "key": "B1.inkSaved",
    "better": "higher",
    "medians": {
-    "one-trunk": 0.7409237646143065,
-    "perimeter": 0.4356748721149041,
+    "one-trunk": 0.7241346896297043,
+    "perimeter": 0.4251414316896076,
     "straight": 0,
-    "corners": 0.06615535047119209,
-    "shared": 0.07005777220161113,
-    "shared-all": 0.42439712122464457,
-    "sections": 0.3417866546226462,
-    "sections-site": 0.3758567552150657
+    "border-walk": 0.09127286056526496,
+    "border-walk-short": 0.023191708408880407,
+    "corners": 0.06330057755593466,
+    "shared": 0.06330057755593466,
+    "shared-all": 0.37990884964580784,
+    "sections": 0.32632818211957715,
+    "sections-site": 0.3306882177442637
    },
    "sums": {
-    "one-trunk": 60.251979200356146,
-    "perimeter": 35.74041099538813,
+    "one-trunk": 65.49505178078756,
+    "perimeter": 38.80111408157546,
     "straight": 2.1135504052083096,
-    "corners": 12.983049276219042,
-    "shared": 14.202646397826376,
-    "shared-all": 32.137302229586055,
-    "sections": 27.53950833088315,
-    "sections-site": 27.598888192153108
+    "border-walk": 14.444826264674681,
+    "border-walk-short": 6.9188018712001575,
+    "corners": 13.430360604999565,
+    "shared": 14.206603952429488,
+    "shared-all": 32.45166810983454,
+    "sections": 27.603716599971523,
+    "sections-site": 28.06581248910553
    },
    "best": [
     "one-trunk"
@@ -1093,24 +2001,28 @@
    "key": "B11.share",
    "better": "lower",
    "medians": {
-    "one-trunk": 0.9696646465416449,
-    "perimeter": 0.9782450938065411,
+    "one-trunk": 0.967215788615234,
+    "perimeter": 0.9785762308303504,
     "straight": 0,
-    "corners": 0.035189952805125144,
-    "shared": 0.04377707259499758,
-    "shared-all": 0.1661664374131968,
-    "sections": 0.1537144822429595,
-    "sections-site": 0.17618658941158719
+    "border-walk": 0.13183840010935477,
+    "border-walk-short": 0.015693929017383257,
+    "corners": 0.04247186942815137,
+    "shared": 0.04463114602036682,
+    "shared-all": 0.1585014787556883,
+    "sections": 0.14708261719517435,
+    "sections-site": 0.15641984324797675
    },
    "sums": {
-    "one-trunk": 77.13245023536076,
-    "perimeter": 80.25814861759575,
-    "straight": 5.179478538044017,
-    "corners": 11.132974638662258,
-    "shared": 11.362763233866406,
-    "shared-all": 18.8357046561766,
-    "sections": 17.038161152435862,
-    "sections-site": 18.102446942624844
+    "one-trunk": 85.02929499999999,
+    "perimeter": 88.32343935099576,
+    "straight": 5.332419846363803,
+    "border-walk": 20.23368555158334,
+    "border-walk-short": 10.225058285026742,
+    "corners": 12.165164257284202,
+    "shared": 12.223857810410248,
+    "shared-all": 19.8896600597015,
+    "sections": 17.896386746136276,
+    "sections-site": 19.034713519999382
    },
    "best": [
     "straight"
@@ -1121,24 +2033,28 @@
    "key": "B11.peak",
    "better": "lower",
    "medians": {
-    "one-trunk": 18.5,
-    "perimeter": 14,
+    "one-trunk": 16,
+    "perimeter": 13,
     "straight": 1,
+    "border-walk": 4,
+    "border-walk-short": 2,
     "corners": 4,
     "shared": 4,
-    "shared-all": 7,
+    "shared-all": 6,
     "sections": 6,
     "sections-site": 6
    },
    "sums": {
-    "one-trunk": 2525,
-    "perimeter": 1942,
-    "straight": 135,
-    "corners": 379,
-    "shared": 406,
-    "shared-all": 917,
-    "sections": 603,
-    "sections-site": 747
+    "one-trunk": 2596,
+    "perimeter": 2005,
+    "straight": 145,
+    "border-walk": 540,
+    "border-walk-short": 306,
+    "corners": 405,
+    "shared": 427,
+    "shared-all": 941,
+    "sections": 622,
+    "sections-site": 764
    },
    "best": [
     "straight"
@@ -1149,24 +2065,28 @@
    "key": "B4.ambiguity",
    "better": "lower",
    "medians": {
-    "one-trunk": 0.9081668355285377,
-    "perimeter": 0.6764386627594365,
+    "one-trunk": 0.897196261682243,
+    "perimeter": 0.6729131175468483,
     "straight": 0,
-    "corners": 0.31779398076326404,
-    "shared": 0.36008325624421833,
-    "shared-all": 0.7108187134502923,
-    "sections": 0.6706615986623227,
-    "sections-site": 0.6262044407205698
+    "border-walk": 0.431924882629108,
+    "border-walk-short": 0.1044776119402985,
+    "corners": 0.3125,
+    "shared": 0.3125,
+    "shared-all": 0.6825396825396826,
+    "sections": 0.6341463414634146,
+    "sections-site": 0.59375
    },
    "sums": {
-    "one-trunk": 72.3602533205629,
-    "perimeter": 57.878650686694506,
+    "one-trunk": 79.47513184670646,
+    "perimeter": 63.270993124958,
     "straight": 0,
-    "corners": 27.942214244821148,
-    "shared": 30.444724422456748,
-    "shared-all": 48.32154883622277,
-    "sections": 47.691912822596095,
-    "sections-site": 47.394635988279354
+    "border-walk": 33.509027950683176,
+    "border-walk-short": 17.37918187065975,
+    "corners": 28.968112064275967,
+    "shared": 30.582527003816327,
+    "shared-all": 49.1226068613256,
+    "sections": 47.78075598116997,
+    "sections-site": 47.45839468264063
    },
    "best": [
     "straight"
@@ -1177,24 +2097,28 @@
    "key": "B4.reach",
    "better": "lower",
    "medians": {
-    "one-trunk": 0.3667534722222222,
-    "perimeter": 0.10825347222222223,
+    "one-trunk": 0.33745659722222227,
+    "perimeter": 0.1076388888888889,
     "straight": 0,
-    "corners": 0.016707327499675254,
-    "shared": 0.016925154320987658,
-    "shared-all": 0.06456597222222221,
-    "sections": 0.05604166666666667,
-    "sections-site": 0.05666666666666667
+    "border-walk": 0.013888888888888888,
+    "border-walk-short": 0.0023781212841854932,
+    "corners": 0.0144,
+    "shared": 0.0144,
+    "shared-all": 0.05092592592592592,
+    "sections": 0.0471875,
+    "sections-site": 0.0371900826446281
    },
    "sums": {
-    "one-trunk": 34.11375428147957,
-    "perimeter": 14.54194747416554,
+    "one-trunk": 36.437814183218045,
+    "perimeter": 15.529044349952894,
     "straight": 0,
-    "corners": 2.437886146344946,
-    "shared": 2.9182194796782794,
-    "shared-all": 9.805160372052775,
-    "sections": 6.477244317555203,
-    "sections-site": 7.687385984072975
+    "border-walk": 3.9123560433010347,
+    "border-walk-short": 1.4868418220259794,
+    "corners": 2.486034196074097,
+    "shared": 2.9247008627407634,
+    "shared-all": 9.886944098274746,
+    "sections": 6.4901873998807265,
+    "sections-site": 7.6949038951057
    },
    "best": [
     "straight"
@@ -1208,23 +2132,27 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 73,
+    "perimeter": 525,
     "straight": 650,
-    "corners": 649,
-    "shared": 503.5,
-    "shared-all": 153.5,
-    "sections": 402,
-    "sections-site": 447
+    "border-walk": 526.5,
+    "border-walk-short": 588.5,
+    "corners": 670.5,
+    "shared": 532.5,
+    "shared-all": 178.5,
+    "sections": 450.5,
+    "sections-site": 496.5
    },
    "sums": {
     "one-trunk": 0,
-    "perimeter": 146,
+    "perimeter": 1050,
     "straight": 1300,
-    "corners": 1298,
-    "shared": 1007,
-    "shared-all": 307,
-    "sections": 804,
-    "sections-site": 894
+    "border-walk": 1053,
+    "border-walk-short": 1177,
+    "corners": 1341,
+    "shared": 1065,
+    "shared-all": 357,
+    "sections": 901,
+    "sections-site": 993
    },
    "best": [
     "one-trunk"
@@ -1236,23 +2164,27 @@
    "better": "lower",
    "medians": {
     "one-trunk": 0,
-    "perimeter": 0.365,
+    "perimeter": 3.7444444444444445,
     "straight": 6.418888888888889,
-    "corners": 5.7508333333333335,
-    "shared": 5.023333333333333,
-    "shared-all": 0.7933333333333333,
-    "sections": 2.8711111111111114,
-    "sections-site": 2.923888888888889
+    "border-walk": 3.9930555555555554,
+    "border-walk-short": 4.277222222222223,
+    "corners": 6.0649999999999995,
+    "shared": 5.375,
+    "shared-all": 0.9872222222222222,
+    "sections": 3.251388888888889,
+    "sections-site": 3.352222222222222
    },
    "sums": {
     "one-trunk": 0,
-    "perimeter": 0.73,
+    "perimeter": 7.488888888888889,
     "straight": 12.837777777777777,
-    "corners": 11.501666666666667,
-    "shared": 10.046666666666667,
-    "shared-all": 1.5866666666666667,
-    "sections": 5.742222222222223,
-    "sections-site": 5.847777777777778
+    "border-walk": 7.986111111111111,
+    "border-walk-short": 8.554444444444446,
+    "corners": 12.129999999999999,
+    "shared": 10.75,
+    "shared-all": 1.9744444444444444,
+    "sections": 6.502777777777778,
+    "sections-site": 6.704444444444444
    },
    "best": [
     "one-trunk"
@@ -1266,6 +2198,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -1276,6 +2210,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -1286,11 +2222,77 @@
     "one-trunk",
     "perimeter",
     "straight",
+    "border-walk",
+    "border-walk-short",
     "corners",
     "shared",
     "shared-all",
     "sections",
     "sections-site"
+   ]
+  },
+  {
+   "name": "route.crossings.low",
+   "key": "R1.low",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 0,
+    "perimeter": 525,
+    "straight": 650,
+    "border-walk": 526.5,
+    "border-walk-short": 588.5,
+    "corners": 670.5,
+    "shared": 532.5,
+    "shared-all": 178.5,
+    "sections": 450.5,
+    "sections-site": 496.5
+   },
+   "sums": {
+    "one-trunk": 0,
+    "perimeter": 1050,
+    "straight": 1300,
+    "border-walk": 1053,
+    "border-walk-short": 1177,
+    "corners": 1341,
+    "shared": 1065,
+    "shared-all": 357,
+    "sections": 901,
+    "sections-site": 993
+   },
+   "best": [
+    "one-trunk"
+   ]
+  },
+  {
+   "name": "route.crossings.high",
+   "key": "R1.high",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 0,
+    "perimeter": 525,
+    "straight": 650,
+    "border-walk": 526.5,
+    "border-walk-short": 588.5,
+    "corners": 670.5,
+    "shared": 532.5,
+    "shared-all": 178.5,
+    "sections": 450.5,
+    "sections-site": 496.5
+   },
+   "sums": {
+    "one-trunk": 0,
+    "perimeter": 1050,
+    "straight": 1300,
+    "border-walk": 1053,
+    "border-walk-short": 1177,
+    "corners": 1341,
+    "shared": 1065,
+    "shared-all": 357,
+    "sections": 901,
+    "sections-site": 993
+   },
+   "best": [
+    "one-trunk"
    ]
   },
   {
@@ -1301,21 +2303,25 @@
     "one-trunk": 1513.5,
     "perimeter": 2302.5,
     "straight": 650,
+    "border-walk": 946,
+    "border-walk-short": 878.5,
     "corners": 996.5,
     "shared": 1039.5,
     "shared-all": 895.5,
     "sections": 1403.5,
-    "sections-site": 1665
+    "sections-site": 1666.5
    },
    "sums": {
     "one-trunk": 3027,
     "perimeter": 4605,
     "straight": 1300,
+    "border-walk": 1892,
+    "border-walk-short": 1757,
     "corners": 1993,
     "shared": 2079,
     "shared-all": 1791,
     "sections": 2807,
-    "sections-site": 3330
+    "sections-site": 3333
    },
    "best": [
     "straight"
@@ -1329,6 +2335,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -1339,6 +2347,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -1349,6 +2359,8 @@
     "one-trunk",
     "perimeter",
     "straight",
+    "border-walk",
+    "border-walk-short",
     "corners",
     "shared",
     "shared-all",
@@ -1364,21 +2376,25 @@
     "one-trunk": 1513.5,
     "perimeter": 2302.5,
     "straight": 650,
+    "border-walk": 946,
+    "border-walk-short": 878.5,
     "corners": 996.5,
     "shared": 1039.5,
     "shared-all": 895.5,
     "sections": 1403.5,
-    "sections-site": 1665
+    "sections-site": 1666.5
    },
    "sums": {
     "one-trunk": 3027,
     "perimeter": 4605,
     "straight": 1300,
+    "border-walk": 1892,
+    "border-walk-short": 1757,
     "corners": 1993,
     "shared": 2079,
     "shared-all": 1791,
     "sections": 2807,
-    "sections-site": 3330
+    "sections-site": 3333
    },
    "best": [
     "straight"
@@ -1392,21 +2408,25 @@
     "one-trunk": 1513.5,
     "perimeter": 2302.5,
     "straight": 650,
+    "border-walk": 946,
+    "border-walk-short": 878.5,
     "corners": 996.5,
     "shared": 1039.5,
     "shared-all": 895.5,
     "sections": 1403.5,
-    "sections-site": 1665
+    "sections-site": 1666.5
    },
    "sums": {
     "one-trunk": 3027,
     "perimeter": 4605,
     "straight": 1300,
+    "border-walk": 1892,
+    "border-walk-short": 1757,
     "corners": 1993,
     "shared": 2079,
     "shared-all": 1791,
     "sections": 2807,
-    "sections-site": 3330
+    "sections-site": 3333
    },
    "best": [
     "straight"
@@ -1420,6 +2440,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -1430,6 +2452,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -1440,6 +2464,8 @@
     "one-trunk",
     "perimeter",
     "straight",
+    "border-walk",
+    "border-walk-short",
     "corners",
     "shared",
     "shared-all",
@@ -1455,21 +2481,25 @@
     "one-trunk": 1,
     "perimeter": 1,
     "straight": 0.4454112611212714,
-    "corners": 0.44229908749453106,
-    "shared": 0.4573223266404079,
-    "shared-all": 0.6999046120545396,
-    "sections": 0.5080157339121097,
-    "sections-site": 0.7083775384484696
+    "border-walk": 0.5435771721037075,
+    "border-walk-short": 0.42084831153214153,
+    "corners": 0.4405762829899992,
+    "shared": 0.45897124128870465,
+    "shared-all": 0.7268956606568535,
+    "sections": 0.5414562336444739,
+    "sections-site": 0.6804264110009782
    },
    "sums": {
     "one-trunk": 2,
     "perimeter": 2,
     "straight": 0.8908225222425428,
-    "corners": 0.8845981749890621,
-    "shared": 0.9146446532808158,
-    "shared-all": 1.3998092241090792,
-    "sections": 1.0160314678242195,
-    "sections-site": 1.4167550768969392
+    "border-walk": 1.087154344207415,
+    "border-walk-short": 0.8416966230642831,
+    "corners": 0.8811525659799984,
+    "shared": 0.9179424825774093,
+    "shared-all": 1.453791321313707,
+    "sections": 1.0829124672889479,
+    "sections-site": 1.3608528220019565
    },
    "best": [
     "one-trunk",
@@ -1484,9 +2514,11 @@
     "one-trunk": 90,
     "perimeter": 90,
     "straight": 2.670898194739488,
-    "corners": 0.958675327126268,
-    "shared": 1.3722277265604577,
-    "shared-all": 15.32208488205736,
+    "border-walk": 1.89805382272688,
+    "border-walk-short": 1.5920470544489391,
+    "corners": 0.8965376812402319,
+    "shared": 1.3100900806744216,
+    "shared-all": 12.621570566763925,
     "sections": 2.837295250988502,
     "sections-site": 1.1106289549841954
    },
@@ -1494,9 +2526,11 @@
     "one-trunk": 180,
     "perimeter": 180,
     "straight": 5.341796389478976,
-    "corners": 1.917350654252536,
-    "shared": 2.7444554531209153,
-    "shared-all": 30.64416976411472,
+    "border-walk": 3.79610764545376,
+    "border-walk-short": 3.1840941088978783,
+    "corners": 1.7930753624804638,
+    "shared": 2.620180161348843,
+    "shared-all": 25.24314113352785,
     "sections": 5.674590501977004,
     "sections-site": 2.221257909968391
    },
@@ -1513,21 +2547,25 @@
     "one-trunk": 1,
     "perimeter": 1.4454166666666666,
     "straight": 0,
+    "border-walk": 0.9132312120576767,
+    "border-walk-short": 0.2967524498412545,
     "corners": 0.8090922665593979,
     "shared": 0.9044259454286488,
     "shared-all": 1.652166870928093,
     "sections": 2.101441952868779,
-    "sections-site": 2.4699199124974673
+    "sections-site": 2.466259287055868
    },
    "sums": {
     "one-trunk": 2,
     "perimeter": 2.890833333333333,
     "straight": 0,
+    "border-walk": 1.8264624241153533,
+    "border-walk-short": 0.593504899682509,
     "corners": 1.6181845331187958,
     "shared": 1.8088518908572977,
     "shared-all": 3.304333741856186,
     "sections": 4.202883905737558,
-    "sections-site": 4.939839824994935
+    "sections-site": 4.932518574111736
    },
    "best": [
     "straight"
@@ -1541,6 +2579,8 @@
     "one-trunk": 90,
     "perimeter": 135,
     "straight": 0,
+    "border-walk": 125.2464961908866,
+    "border-walk-short": 82.35172634278496,
     "corners": 92.362342914538,
     "shared": 108.59674198122755,
     "shared-all": 165.2788686691913,
@@ -1551,6 +2591,8 @@
     "one-trunk": 180,
     "perimeter": 270,
     "straight": 0,
+    "border-walk": 250.4929923817732,
+    "border-walk-short": 164.7034526855699,
     "corners": 184.724685829076,
     "shared": 217.1934839624551,
     "shared-all": 330.5577373383826,
@@ -1569,6 +2611,8 @@
     "one-trunk": 1.769791123949982,
     "perimeter": 4.523558211976996,
     "straight": 1,
+    "border-walk": 1.0614199310041332,
+    "border-walk-short": 1.0191351869899186,
     "corners": 1.0395113359889967,
     "shared": 1.0433577424709664,
     "shared-all": 1.1234886066791898,
@@ -1579,6 +2623,8 @@
     "one-trunk": 3.539582247899964,
     "perimeter": 9.047116423953993,
     "straight": 2,
+    "border-walk": 2.1228398620082665,
+    "border-walk-short": 2.038270373979837,
     "corners": 2.0790226719779934,
     "shared": 2.0867154849419327,
     "shared-all": 2.2469772133583796,
@@ -1597,21 +2643,25 @@
     "one-trunk": 5.259043345935622,
     "perimeter": 17.27797525995843,
     "straight": 1,
+    "border-walk": 1.4200556092240113,
+    "border-walk-short": 1.2167975385338918,
     "corners": 1.3083427410764252,
     "shared": 1.361362533460488,
     "shared-all": 1.5330233466360565,
     "sections": 1.8296864213133572,
-    "sections-site": 4.494118809850574
+    "sections-site": 4.467900601508771
    },
    "sums": {
     "one-trunk": 10.518086691871243,
     "perimeter": 34.55595051991686,
     "straight": 2,
+    "border-walk": 2.8401112184480226,
+    "border-walk-short": 2.4335950770677837,
     "corners": 2.6166854821528505,
     "shared": 2.722725066920976,
     "shared-all": 3.066046693272113,
     "sections": 3.6593728426267145,
-    "sections-site": 8.988237619701149
+    "sections-site": 8.935801203017542
    },
    "best": [
     "straight"
@@ -1625,21 +2675,57 @@
     "one-trunk": 2.2271458403462354,
     "perimeter": 6.535030143383588,
     "straight": 1,
+    "border-walk": 1.122629900116304,
+    "border-walk-short": 1.0611337409099164,
     "corners": 1.0901352183798996,
     "shared": 1.1013594809924552,
     "shared-all": 1.2024256211802609,
     "sections": 1.2841997742842728,
-    "sections-site": 2.392779625042059
+    "sections-site": 2.3974045391533267
    },
    "sums": {
     "one-trunk": 4.454291680692471,
     "perimeter": 13.070060286767175,
     "straight": 2,
+    "border-walk": 2.245259800232608,
+    "border-walk-short": 2.122267481819833,
     "corners": 2.180270436759799,
     "shared": 2.2027189619849104,
     "shared-all": 2.4048512423605217,
     "sections": 2.5683995485685456,
-    "sections-site": 4.785559250084118
+    "sections-site": 4.7948090783066535
+   },
+   "best": [
+    "straight"
+   ]
+  },
+  {
+   "name": "route.length",
+   "key": "R5.length",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 89323,
+    "perimeter": 253393.5,
+    "straight": 43120.744960376716,
+    "border-walk": 47390.89258465795,
+    "border-walk-short": 44375.613813843214,
+    "corners": 45242.318476306355,
+    "shared": 46162.32393530296,
+    "shared-all": 50242.370235384995,
+    "sections": 56562.89054145313,
+    "sections-site": 87216.5111407496
+   },
+   "sums": {
+    "one-trunk": 178646,
+    "perimeter": 506787,
+    "straight": 86241.48992075343,
+    "border-walk": 94781.7851693159,
+    "border-walk-short": 88751.22762768643,
+    "corners": 90484.63695261271,
+    "shared": 92324.64787060591,
+    "shared-all": 100484.74047076999,
+    "sections": 113125.78108290627,
+    "sections-site": 174433.0222814992
    },
    "best": [
     "straight"
@@ -1653,6 +2739,8 @@
     "one-trunk": 8.105406896440075,
     "perimeter": 40.02889786822078,
     "straight": 1,
+    "border-walk": 2.0167685245851477,
+    "border-walk-short": 1.8838907966885294,
     "corners": 2.1273925463228123,
     "shared": 2.1273925463228123,
     "shared-all": 2.414160775415189,
@@ -1663,6 +2751,8 @@
     "one-trunk": 16.21081379288015,
     "perimeter": 80.05779573644156,
     "straight": 2,
+    "border-walk": 4.033537049170295,
+    "border-walk-short": 3.767781593377059,
     "corners": 4.2547850926456245,
     "shared": 4.2547850926456245,
     "shared-all": 4.828321550830378,
@@ -1681,27 +2771,97 @@
     "one-trunk": 0.23,
     "perimeter": 0.8536111111111111,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0.011111111111111112,
     "sections": 0,
-    "sections-site": 0.2544444444444444
+    "sections-site": 0.2569444444444444
    },
    "sums": {
     "one-trunk": 0.46,
     "perimeter": 1.7072222222222222,
     "straight": 0,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0.022222222222222223,
     "sections": 0,
-    "sections-site": 0.5088888888888888
+    "sections-site": 0.5138888888888888
    },
    "best": [
     "straight",
+    "border-walk",
+    "border-walk-short",
     "corners",
     "shared",
     "sections"
+   ]
+  },
+  {
+   "name": "route.clearance.mean",
+   "key": "R8.clearance",
+   "better": "higher",
+   "medians": {
+    "one-trunk": 0.6399927316325221,
+    "perimeter": 7.998125217336828,
+    "straight": 6.259466391498635,
+    "border-walk": 6.483290059897273,
+    "border-walk-short": 6.294682021751085,
+    "corners": 9.802881958780278,
+    "shared": 9.795727196128714,
+    "shared-all": 9.790572294675524,
+    "sections": 8.921913659045876,
+    "sections-site": 16.076942915736083
+   },
+   "sums": {
+    "one-trunk": 1.2799854632650443,
+    "perimeter": 15.996250434673655,
+    "straight": 12.51893278299727,
+    "border-walk": 12.966580119794546,
+    "border-walk-short": 12.58936404350217,
+    "corners": 19.605763917560555,
+    "shared": 19.59145439225743,
+    "shared-all": 19.581144589351048,
+    "sections": 17.84382731809175,
+    "sections-site": 32.15388583147217
+   },
+   "best": [
+    "sections-site"
+   ]
+  },
+  {
+   "name": "route.clearance.tight",
+   "key": "R8.tight",
+   "better": "lower",
+   "medians": {
+    "one-trunk": 0.9475,
+    "perimeter": 0.5847222222222223,
+    "straight": 0.7625,
+    "border-walk": 0.75,
+    "border-walk-short": 0.76,
+    "corners": 0.18722222222222223,
+    "shared": 0.16722222222222222,
+    "shared-all": 0.03861111111111111,
+    "sections": 0.2738888888888889,
+    "sections-site": 0.0275
+   },
+   "sums": {
+    "one-trunk": 1.895,
+    "perimeter": 1.1694444444444445,
+    "straight": 1.525,
+    "border-walk": 1.5,
+    "border-walk-short": 1.52,
+    "corners": 0.37444444444444447,
+    "shared": 0.33444444444444443,
+    "shared-all": 0.07722222222222222,
+    "sections": 0.5477777777777778,
+    "sections-site": 0.055
+   },
+   "best": [
+    "sections-site"
    ]
   },
   {
@@ -1712,6 +2872,8 @@
     "one-trunk": 111,
     "perimeter": 46,
     "straight": 70,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -1722,6 +2884,8 @@
     "one-trunk": 222,
     "perimeter": 92,
     "straight": 140,
+    "border-walk": 0,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -1729,6 +2893,8 @@
     "sections-site": 0
    },
    "best": [
+    "border-walk",
+    "border-walk-short",
     "corners",
     "shared",
     "shared-all",
@@ -1744,6 +2910,8 @@
     "one-trunk": 0.736842105263158,
     "perimeter": 0.5681818181818182,
     "straight": 0.05289762190327104,
+    "border-walk": 0.05289762190327104,
+    "border-walk-short": 0.05289762190327104,
     "corners": 0.05289762190327104,
     "shared": 0.05289762190327104,
     "shared-all": 0.05289762190327104,
@@ -1754,6 +2922,8 @@
     "one-trunk": 1.473684210526316,
     "perimeter": 1.1363636363636365,
     "straight": 0.10579524380654208,
+    "border-walk": 0.10579524380654208,
+    "border-walk-short": 0.10579524380654208,
     "corners": 0.10579524380654208,
     "shared": 0.10579524380654208,
     "shared-all": 0.10579524380654208,
@@ -1772,6 +2942,8 @@
     "one-trunk": 0.7408428165007113,
     "perimeter": 0.5898119122257053,
     "straight": 0.09974245264362014,
+    "border-walk": 0.09689209296184909,
+    "border-walk-short": 0.09689209296184909,
     "corners": 0.09689209296184909,
     "shared": 0.09689209296184909,
     "shared-all": 0.09689209296184909,
@@ -1782,6 +2954,8 @@
     "one-trunk": 1.4816856330014225,
     "perimeter": 1.1796238244514106,
     "straight": 0.19948490528724028,
+    "border-walk": 0.19378418592369817,
+    "border-walk-short": 0.19378418592369817,
     "corners": 0.19378418592369817,
     "shared": 0.19378418592369817,
     "shared-all": 0.19378418592369817,
@@ -1800,6 +2974,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 0.5,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -1810,6 +2986,8 @@
     "one-trunk": 0,
     "perimeter": 0,
     "straight": 0,
+    "border-walk": 1,
+    "border-walk-short": 0,
     "corners": 0,
     "shared": 0,
     "shared-all": 0,
@@ -1820,6 +2998,7 @@
     "one-trunk",
     "perimeter",
     "straight",
+    "border-walk-short",
     "corners",
     "shared",
     "shared-all",
@@ -1835,21 +3014,25 @@
     "one-trunk": 0.8419931270169547,
     "perimeter": 0.5265350015255734,
     "straight": 0,
+    "border-walk": 0.2765661023993069,
+    "border-walk-short": 0.16960729798389684,
     "corners": 0.16776167359800587,
     "shared": 0.23107539509333097,
     "shared-all": 0.5877595671308231,
     "sections": 0.47713595278867765,
-    "sections-site": 0.44991747732999465
+    "sections-site": 0.4501654989109583
    },
    "sums": {
     "one-trunk": 1.6839862540339094,
     "perimeter": 1.0530700030511468,
     "straight": 0,
+    "border-walk": 0.5531322047986138,
+    "border-walk-short": 0.3392145959677937,
     "corners": 0.33552334719601173,
     "shared": 0.46215079018666194,
     "shared-all": 1.1755191342616462,
     "sections": 0.9542719055773553,
-    "sections-site": 0.8998349546599893
+    "sections-site": 0.9003309978219166
    },
    "best": [
     "one-trunk"
@@ -1863,21 +3046,25 @@
     "one-trunk": 0.982967810533781,
     "perimeter": 0.980238120063702,
     "straight": 0,
+    "border-walk": 0.2704013753284452,
+    "border-walk-short": 0.010768712224008905,
     "corners": 0.0616544763629852,
     "shared": 0.07740441090974576,
     "shared-all": 0.22087142386261854,
     "sections": 0.10994757738114296,
-    "sections-site": 0.08917778069083868
+    "sections-site": 0.08919186848814245
    },
    "sums": {
     "one-trunk": 1.965935621067562,
     "perimeter": 1.960476240127404,
     "straight": 0,
+    "border-walk": 0.5408027506568904,
+    "border-walk-short": 0.02153742444801781,
     "corners": 0.1233089527259704,
     "shared": 0.15480882181949152,
     "shared-all": 0.4417428477252371,
     "sections": 0.2198951547622859,
-    "sections-site": 0.17835556138167735
+    "sections-site": 0.1783837369762849
    },
    "best": [
     "straight"
@@ -1891,6 +3078,8 @@
     "one-trunk": 53.5,
     "perimeter": 35,
     "straight": 1,
+    "border-walk": 15.5,
+    "border-walk-short": 6.5,
     "corners": 6,
     "shared": 7,
     "shared-all": 25,
@@ -1901,6 +3090,8 @@
     "one-trunk": 107,
     "perimeter": 70,
     "straight": 2,
+    "border-walk": 31,
+    "border-walk-short": 13,
     "corners": 12,
     "shared": 14,
     "shared-all": 50,
@@ -1919,21 +3110,25 @@
     "one-trunk": 0.9413631516441805,
     "perimeter": 0.8029538904899136,
     "straight": 0,
+    "border-walk": 0.726947858902331,
+    "border-walk-short": 0.4873948534169529,
     "corners": 0.5802146589464765,
     "shared": 0.7405310498939026,
     "shared-all": 0.9001976999300818,
     "sections": 0.8165435104779077,
-    "sections-site": 0.8826437244930154
+    "sections-site": 0.8828451184074284
    },
    "sums": {
     "one-trunk": 1.882726303288361,
     "perimeter": 1.6059077809798272,
     "straight": 0,
+    "border-walk": 1.453895717804662,
+    "border-walk-short": 0.9747897068339058,
     "corners": 1.160429317892953,
     "shared": 1.4810620997878052,
     "shared-all": 1.8003953998601636,
     "sections": 1.6330870209558155,
-    "sections-site": 1.7652874489860308
+    "sections-site": 1.7656902368148568
    },
    "best": [
     "straight"
@@ -1947,21 +3142,25 @@
     "one-trunk": 0.6187,
     "perimeter": 0.1728,
     "straight": 0,
+    "border-walk": 0.23629999999999998,
+    "border-walk-short": 0.129,
     "corners": 0.1076,
     "shared": 0.1333,
     "shared-all": 0.3907,
     "sections": 0.25470000000000004,
-    "sections-site": 0.3387
+    "sections-site": 0.339
    },
    "sums": {
     "one-trunk": 1.2374,
     "perimeter": 0.3456,
     "straight": 0,
+    "border-walk": 0.47259999999999996,
+    "border-walk-short": 0.258,
     "corners": 0.2152,
     "shared": 0.2666,
     "shared-all": 0.7814,
     "sections": 0.5094000000000001,
-    "sections-site": 0.6774
+    "sections-site": 0.678
    },
    "best": [
     "straight"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { highwaysRegistry } from "./families/index.ts";
-import type { Point } from "./geom.ts";
+import { dist, type Point } from "./geom.ts";
 import { edgePlugs } from "./highways/stretches.ts";
 import { resolvePorts, splitFrames, type Graph, type Route, type Router } from "./model.ts";
 import { ROUTERS } from "./routers/index.ts";
@@ -52,6 +52,25 @@ describe("the tie rule of the corner search (ROUTE-TIE)", () => {
     const paths = pathsAt(board, 0.5);
     expect(paths.size, id).toBeGreaterThan(0);
     expect([...paths.values()].filter((text) => text !== "null").length, id).toBeGreaterThan(0);
+  });
+
+  it("walks back on a path of the cost of the search, also with a cost for each link", () => {
+    let read = 0;
+    for (const { id, board } of boards()) {
+      const { graph } = splitFrames(resolvePorts(board));
+      for (const linkCost of [0, 20]) {
+        const ways = new WayFinder(graph.nodes, { linkCost });
+        for (const { edge, ps, pt } of edgePlugs(graph)) {
+          const found = ways.corners.pathAmong([{ point: ways.out(ps!), cost: 0 }], [{ point: ways.out(pt!), cost: 0 }]);
+          if (found === undefined || found.points.length < 3) continue;
+          // The links are the legs between two corners. The first leg and the last leg join a corner to an end, and they are not links.
+          const length = found.points.slice(1).reduce((sum, p, i) => sum + dist(found.points[i]!, p), 0);
+          expect(Math.abs(length + linkCost * (found.points.length - 3) - found.cost), `${id} ${edge.id} at ${linkCost}`).toBeLessThan(1e-6);
+          read++;
+        }
+      }
+    }
+    expect(read).toBeGreaterThan(100);
   });
 
   it("makes `shared` with no key equal to `corners`", () => {

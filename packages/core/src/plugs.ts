@@ -4,7 +4,9 @@ import { clampToRange } from "./plugs/range.ts";
 
 /** A plug: the point where a route leaves or enters a node, and the outward normal of its side. */
 export interface Plug {
+  /** The point on the side of the node. */
   readonly point: Point;
+  /** The unit vector that points out of the side. */
   readonly normal: Point;
   /** With `true`, the point of this plug is the first stop of a way, and a way takes no step along the normal. The start of an inner route lies on the bounds of its room, so it has no step left. */
   readonly noStep?: true;

@@ -3,8 +3,8 @@
 // This module has only the parts of highways: the cases of a mixed pair, of a time test and of the sections gate.
 // It imports a package, so the modules that start with no install (`time-gate.ts`, `sections-gate-verdict.ts`) do not import it.
 import { gateLine, jobModels, type CaseRead, type GateLine } from "@mark1russell7/rigor-bench";
-import { recordVerdict, type GateCheck, type GateRecord } from "../sections-gate-verdict.ts";
-import type { TimeCheck, TimeTest } from "./time-gate.ts";
+import { gateEnd, noReadText, recordVerdict, type GateCheck, type GateRun } from "../sections-gate-verdict.ts";
+import type { TimeTest } from "./win-time.ts";
 
 /** A record with a value of each measure, for an input and a seed. */
 interface Measured {
@@ -41,16 +41,32 @@ export function droppedLine(before: readonly Measured[], after: readonly Measure
   return reads.length === 0 ? undefined : gateLine(reads, { title, enforced: false, reason: mixedKindsWhy(name) });
 }
 
-/** The outcome of a check of the time test in the words that `gateLine` reads. */
-const TIME_READ: Readonly<Record<TimeCheck["verdict"], string>> = { pass: "pass", fail: "slower", noise: "cannot decide", "not measured": "no read" };
+/** One check of a time test: its name, its word for `gateLine` and the reason of the home. */
+interface TimeRead {
+  readonly check: "pooled time" | "tail";
+  readonly outcome: string;
+  readonly reason: string;
+}
+
+/** This function gives the two checks of a time test, the pooled outcome and the time tail. With fewer jobs than the policy, no check can decide. A void test has no checks. */
+function timeChecks(t: TimeTest): TimeRead[] {
+  if (t.status === "void" || t.tail === undefined) return [];
+  const few = t.jobs < t.policy;
+  const pooled = t.outcome === "slower" || t.outcome === "cannot decide" ? t.outcome : "pass";
+  const tail = { pass: "pass", fail: "beyond", "cannot decide": "cannot decide", "not measured": "no read" }[t.tail.status];
+  return [
+    { check: "pooled time", outcome: few ? "cannot decide" : pooled, reason: t.reason },
+    { check: "tail", outcome: few ? "cannot decide" : tail, reason: few ? t.reason : t.tail.reason },
+  ];
+}
 
 /**
  * This function gives one case read for each check of a time test.
- * A fail is `slower`, a check that cannot decide is `cannot decide`, and a tail with no input above the floor is `no read`.
+ * A slower candidate is `slower`, and a failed tail is `beyond`. A check that cannot decide is `cannot decide`, and a tail with no input above the floor is `no read`.
  * A void test has no checks, so it gives an empty list. `gateLine` reads an empty list as a no read.
  */
 export function timeReads(t: TimeTest): CaseRead[] {
-  return t.checks.map((c) => ({ case: `the ${c.check} over ${t.inputs} inputs`, outcome: TIME_READ[c.verdict] }));
+  return timeChecks(t).map((c) => ({ case: `the ${c.check} over ${t.inputs} inputs`, outcome: c.outcome }));
 }
 
 /**
@@ -59,11 +75,10 @@ export function timeReads(t: TimeTest): CaseRead[] {
  * A test that passes each check gives `undefined`.
  */
 export function timeLine(t: TimeTest, title: string): GateLine | undefined {
-  const parts = [...new Set(t.checks.filter((c) => c.verdict !== "pass").map((c) => (c.verdict === "fail" ? `The ${c.check} ${c.worst.toFixed(2)} is above ${c.limit}` : (c.why ?? c.verdict))))];
-  const few = `${t.jobs} ${t.jobs === 1 ? "job" : "jobs"} of ${t.policy}`;
-  const why = t.status === "void" ? (t.reason ?? "no paired time report") : t.jobs < t.policy ? `${parts.join(", and ") || few}, so the checks cannot decide` : parts.join(", and ");
+  const parts = [...new Set(timeChecks(t).filter((c) => c.outcome !== "pass").map((c) => c.reason))];
+  const why = t.status === "void" ? t.reason : t.jobs < t.policy ? `${t.reason}, so the checks cannot decide` : parts.join(" ");
   const reason = why.charAt(0).toUpperCase() + why.slice(1);
-  return gateLine(timeReads(t), { title, enforced: false, reason, ...(t.cpus.length === 0 ? {} : { models: jobModels(t.cpus.map((cpu) => ({ cpu }))) }) });
+  return gateLine(timeReads(t), { title, enforced: false, reason, ...(t.jobVerdicts.length === 0 ? {} : { models: jobModels(t.jobVerdicts.map(({ cpu }) => ({ cpu }))) }) });
 }
 
 /**
@@ -71,7 +86,7 @@ export function timeLine(t: TimeTest, title: string): GateLine | undefined {
  * A check that cannot decide is `cannot decide`, and a check with no time is `no read`.
  * A fail against the parent is `slower`, and a fail against the fixed base is `beyond` its limit.
  */
-export function checkReads(record: GateRecord): CaseRead[] {
+export function checkReads(record: GateRun): CaseRead[] {
   const read = `${record.router} on ${record.fixture}, ${record.rounds} rounds of each arm`;
   const word = (c: GateCheck): string => (c.verdict === "not measured" ? "no read" : c.verdict !== "fail" ? c.verdict : c.check === "parent" ? "slower" : "beyond");
   return recordVerdict(record).checks.map((c) => ({ case: `${read}, against the ${c.check}`, outcome: word(c) }));
@@ -80,17 +95,19 @@ export function checkReads(record: GateRecord): CaseRead[] {
 /**
  * This function gives the check line of a run of the sections gate that does not pass.
  * A first run that cannot decide only reports, because the job `retry` decides. So its line is a warning. Each other line is an error.
+ * A second run that cannot decide is a no read, for example "no read: cannot decide at 20 rounds", and its line is an error.
  * The four arms of a run time on one runner, so the line names one CPU model with 1 job. A pass gives no line.
  */
-export function checkLine(record: GateRecord): GateLine | undefined {
+export function checkLine(record: GateRun): GateLine | undefined {
   const g = recordVerdict(record);
-  if (g.outcome === "pass") return undefined;
-  const retry = g.outcome === "cannot decide" && record.attempt === 1;
+  const end = gateEnd(g.outcome, record.attempt);
+  if (end === "pass") return undefined;
+  const retry = end === "retry";
   const next =
-    g.outcome === "cannot decide"
-      ? retry
-        ? "The job retry times the gate on a fresh runner."
-        : "The first run could not decide too, so the gate fails."
+    end === "retry"
+      ? "The job retry times the gate on a fresh runner, with 2 times the rounds."
+      : end === "no read"
+        ? `The gate fails with a ${noReadText(record.rounds)}. The first run could not decide too.`
       : g.words === "not measured"
         ? `${record.skipped === null ? "" : `${record.skipped} `}The gate fails (FAIL-CLOSED).`
         : "The gate fails.";

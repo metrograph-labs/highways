@@ -1,0 +1,5309 @@
+{
+ "schema": "hub-test/1",
+ "rows": [
+  {
+   "board": "maze-default/59",
+   "router": "sections",
+   "edges": 14,
+   "directTooLong": 8,
+   "directBack": 3,
+   "directStretch": 2.308980661638165,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5270.450405843131,
+    "detour": 2.1280531591513956,
+    "crossings": 4,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 9,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 5291.808234570728,
+    "detour": 2.602086665220573,
+    "crossings": 4,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-default/59",
+   "router": "sections-tree",
+   "edges": 14,
+   "directTooLong": 8,
+   "directBack": 3,
+   "directStretch": 2.308980661638165,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5380.246730163653,
+    "detour": 2.249945230197246,
+    "crossings": 4,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 9,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 5291.808234570728,
+    "detour": 2.602086665220573,
+    "crossings": 4,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-default/1068",
+   "router": "sections",
+   "edges": 13,
+   "directTooLong": 2,
+   "directBack": 2,
+   "directStretch": 1.1545751586916775,
+   "line": {
+    "hubRoutes": 3,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4926.316997616785,
+    "detour": 1.650669163229004,
+    "crossings": 15,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 3,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4926.316997616785,
+    "detour": 1.650669163229004,
+    "crossings": 15,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-default/1068",
+   "router": "sections-tree",
+   "edges": 13,
+   "directTooLong": 2,
+   "directBack": 2,
+   "directStretch": 1.1545751586916775,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5641.213932212806,
+    "detour": 1.8182041727965588,
+    "crossings": 17,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5641.213932212806,
+    "detour": 1.8182041727965588,
+    "crossings": 17,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-default/2077",
+   "router": "sections",
+   "edges": 16,
+   "directTooLong": 7,
+   "directBack": 6,
+   "directStretch": 1.9486351141561489,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 6466.778779042561,
+    "detour": 2.6820705795923954,
+    "crossings": 6,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 3,
+    "onWays": 4,
+    "ink": 6824.96816595743,
+    "detour": 2.91770175069754,
+    "crossings": 5,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-default/2077",
+   "router": "sections-tree",
+   "edges": 16,
+   "directTooLong": 7,
+   "directBack": 6,
+   "directStretch": 1.9486351141561489,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 6433.7289054017265,
+    "detour": 2.7382491112601195,
+    "crossings": 4,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 3,
+    "onWays": 4,
+    "ink": 6824.96816595743,
+    "detour": 2.91770175069754,
+    "crossings": 5,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-default/3086",
+   "router": "sections",
+   "edges": 14,
+   "directTooLong": 6,
+   "directBack": 5,
+   "directStretch": 1.5847079137707825,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7171.061284463267,
+    "detour": 2.7417623530133177,
+    "crossings": 11,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7947.988429937795,
+    "detour": 3.030034298250567,
+    "crossings": 14,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-default/3086",
+   "router": "sections-tree",
+   "edges": 14,
+   "directTooLong": 6,
+   "directBack": 5,
+   "directStretch": 1.5847079137707825,
+   "line": {
+    "hubRoutes": 2,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7681.74916221823,
+    "detour": 2.8566550745252486,
+    "crossings": 13,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7947.988429937795,
+    "detour": 3.030034298250567,
+    "crossings": 14,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-default/7122",
+   "router": "sections",
+   "edges": 11,
+   "directTooLong": 10,
+   "directBack": 10,
+   "directStretch": 5.37527390227878,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 6525.837016629893,
+    "detour": 8.26887719268077,
+    "crossings": 5,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 8432.151585337962,
+    "detour": 8.736229492811193,
+    "crossings": 9,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-default/7122",
+   "router": "sections-tree",
+   "edges": 11,
+   "directTooLong": 10,
+   "directBack": 10,
+   "directStretch": 5.37527390227878,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 6525.837016629893,
+    "detour": 8.26887719268077,
+    "crossings": 5,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 8432.151585337962,
+    "detour": 8.736229492811193,
+    "crossings": 9,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-default/9140",
+   "router": "sections",
+   "edges": 16,
+   "directTooLong": 9,
+   "directBack": 7,
+   "directStretch": 2.3068004392556194,
+   "line": {
+    "hubRoutes": 3,
+    "ways": 3,
+    "onWays": 2,
+    "ink": 7445.148214902653,
+    "detour": 2.5501847786406104,
+    "crossings": 16,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 6,
+    "onWays": 6,
+    "ink": 7469.322240048214,
+    "detour": 2.766873951847393,
+    "crossings": 13,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-default/9140",
+   "router": "sections-tree",
+   "edges": 16,
+   "directTooLong": 9,
+   "directBack": 7,
+   "directStretch": 2.3068004392556194,
+   "line": {
+    "hubRoutes": 6,
+    "ways": 3,
+    "onWays": 3,
+    "ink": 7615.842821014505,
+    "detour": 2.73392164319255,
+    "crossings": 16,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 10,
+    "ways": 7,
+    "onWays": 8,
+    "ink": 6889.298511494837,
+    "detour": 3.1528627194875143,
+    "crossings": 16,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/59",
+   "router": "sections",
+   "edges": 115,
+   "directTooLong": 102,
+   "directBack": 86,
+   "directStretch": 4.344519471220587,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 60454.183736905485,
+    "detour": 6.160718369135021,
+    "crossings": 92,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 60,
+    "ways": 44,
+    "onWays": 53,
+    "ink": 64268.72946347893,
+    "detour": 7.032739385184368,
+    "crossings": 154,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/59",
+   "router": "sections-tree",
+   "edges": 115,
+   "directTooLong": 102,
+   "directBack": 86,
+   "directStretch": 4.344519471220587,
+   "line": {
+    "hubRoutes": 7,
+    "ways": 5,
+    "onWays": 4,
+    "ink": 62080.41506342268,
+    "detour": 6.236308496931085,
+    "crossings": 130,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 71,
+    "ways": 58,
+    "onWays": 65,
+    "ink": 62324.709524160484,
+    "detour": 7.756539708246208,
+    "crossings": 145,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/1068",
+   "router": "sections",
+   "edges": 114,
+   "directTooLong": 97,
+   "directBack": 79,
+   "directStretch": 4.291055044335724,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 60040.43492730858,
+    "detour": 7.777401686513404,
+    "crossings": 99,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 45,
+    "ways": 31,
+    "onWays": 39,
+    "ink": 64371.29529962169,
+    "detour": 8.573209991905134,
+    "crossings": 150,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/1068",
+   "router": "sections-tree",
+   "edges": 114,
+   "directTooLong": 97,
+   "directBack": 79,
+   "directStretch": 4.291055044335724,
+   "line": {
+    "hubRoutes": 6,
+    "ways": 5,
+    "onWays": 4,
+    "ink": 62511.050832803485,
+    "detour": 7.822840795851691,
+    "crossings": 125,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 50,
+    "ways": 33,
+    "onWays": 44,
+    "ink": 64580.83406048552,
+    "detour": 10.19896487165055,
+    "crossings": 142,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/2077",
+   "router": "sections",
+   "edges": 111,
+   "directTooLong": 91,
+   "directBack": 85,
+   "directStretch": 4.821915542034804,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 57575.93800521289,
+    "detour": 7.389255381333177,
+    "crossings": 174,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 47,
+    "ways": 30,
+    "onWays": 37,
+    "ink": 61095.7692059544,
+    "detour": 8.141856299388321,
+    "crossings": 238,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/2077",
+   "router": "sections-tree",
+   "edges": 111,
+   "directTooLong": 91,
+   "directBack": 85,
+   "directStretch": 4.821915542034804,
+   "line": {
+    "hubRoutes": 3,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 58638.26988947229,
+    "detour": 7.40638936151575,
+    "crossings": 182,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 62,
+    "ways": 42,
+    "onWays": 52,
+    "ink": 59339.427260023665,
+    "detour": 9.040328538873842,
+    "crossings": 233,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/3086",
+   "router": "sections",
+   "edges": 116,
+   "directTooLong": 95,
+   "directBack": 84,
+   "directStretch": 4.95884163826387,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 56689.2390796812,
+    "detour": 7.029208652229791,
+    "crossings": 95,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 54,
+    "ways": 40,
+    "onWays": 48,
+    "ink": 60601.338594968525,
+    "detour": 8.10354029595565,
+    "crossings": 128,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/3086",
+   "router": "sections-tree",
+   "edges": 116,
+   "directTooLong": 95,
+   "directBack": 84,
+   "directStretch": 4.95884163826387,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 2,
+    "onWays": 2,
+    "ink": 57834.08239157586,
+    "detour": 7.056578529689861,
+    "crossings": 108,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 63,
+    "ways": 50,
+    "onWays": 57,
+    "ink": 60125.60924162656,
+    "detour": 9.228162661730643,
+    "crossings": 127,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/7122",
+   "router": "sections",
+   "edges": 113,
+   "directTooLong": 98,
+   "directBack": 74,
+   "directStretch": 4.239299086618256,
+   "line": {
+    "hubRoutes": 5,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 55271.55180297196,
+    "detour": 5.912076693043932,
+    "crossings": 116,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 52,
+    "ways": 32,
+    "onWays": 45,
+    "ink": 61776.44448441947,
+    "detour": 6.712292197492439,
+    "crossings": 142,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/7122",
+   "router": "sections-tree",
+   "edges": 113,
+   "directTooLong": 98,
+   "directBack": 74,
+   "directStretch": 4.239299086618256,
+   "line": {
+    "hubRoutes": 16,
+    "ways": 11,
+    "onWays": 9,
+    "ink": 58555.03258866451,
+    "detour": 6.002549029864688,
+    "crossings": 141,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 66,
+    "ways": 47,
+    "onWays": 58,
+    "ink": 61593.26724419795,
+    "detour": 7.530747107607426,
+    "crossings": 135,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/9140",
+   "router": "sections",
+   "edges": 115,
+   "directTooLong": 102,
+   "directBack": 81,
+   "directStretch": 3.8823784935917547,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 55969.609301207616,
+    "detour": 5.62386891725492,
+    "crossings": 94,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 31,
+    "ways": 22,
+    "onWays": 22,
+    "ink": 59731.13124093987,
+    "detour": 6.1128794878110595,
+    "crossings": 128,
+    "through": 0
+   }
+  },
+  {
+   "board": "maze-largest/9140",
+   "router": "sections-tree",
+   "edges": 115,
+   "directTooLong": 102,
+   "directBack": 81,
+   "directStretch": 3.8823784935917547,
+   "line": {
+    "hubRoutes": 3,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 55850.456557638274,
+    "detour": 5.627181308368996,
+    "crossings": 96,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 40,
+    "ways": 33,
+    "onWays": 34,
+    "ink": 60945.559823814896,
+    "detour": 6.646676093750696,
+    "crossings": 128,
+    "through": 0
+   }
+  },
+  {
+   "board": "tiny-uniform/0",
+   "router": "sections",
+   "edges": 15,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0121692823805724,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 2,
+    "onWays": 4,
+    "ink": 1990.7084141766532,
+    "detour": 1.1551456438166956,
+    "crossings": 20,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 4,
+    "ways": 2,
+    "onWays": 4,
+    "ink": 1990.7084141766532,
+    "detour": 1.1551456438166956,
+    "crossings": 20,
+    "through": 0
+   }
+  },
+  {
+   "board": "tiny-uniform/0",
+   "router": "sections-tree",
+   "edges": 15,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0121692823805724,
+   "line": {
+    "hubRoutes": 6,
+    "ways": 2,
+    "onWays": 5,
+    "ink": 2118.8975519461505,
+    "detour": 1.4331301500351066,
+    "crossings": 22,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 2,
+    "onWays": 5,
+    "ink": 2118.8975519461505,
+    "detour": 1.4331301500351066,
+    "crossings": 22,
+    "through": 0
+   }
+  },
+  {
+   "board": "tiny-uniform/1",
+   "router": "sections",
+   "edges": 15,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0167477046827662,
+   "line": {
+    "hubRoutes": 8,
+    "ways": 1,
+    "onWays": 3,
+    "ink": 2220.92498127438,
+    "detour": 1.3076370055982538,
+    "crossings": 16,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 1,
+    "onWays": 3,
+    "ink": 2220.92498127438,
+    "detour": 1.3076370055982538,
+    "crossings": 16,
+    "through": 0
+   }
+  },
+  {
+   "board": "tiny-uniform/1",
+   "router": "sections-tree",
+   "edges": 15,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0167477046827662,
+   "line": {
+    "hubRoutes": 8,
+    "ways": 1,
+    "onWays": 3,
+    "ink": 2220.92498127438,
+    "detour": 1.3076370055982538,
+    "crossings": 16,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 1,
+    "onWays": 3,
+    "ink": 2220.92498127438,
+    "detour": 1.3076370055982538,
+    "crossings": 16,
+    "through": 0
+   }
+  },
+  {
+   "board": "tiny-uniform/2",
+   "router": "sections",
+   "edges": 15,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.006572118507657,
+   "line": {
+    "hubRoutes": 5,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 1943.996178237825,
+    "detour": 1.2104811331698155,
+    "crossings": 19,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 7,
+    "ways": 3,
+    "onWays": 6,
+    "ink": 1891.193009549028,
+    "detour": 1.3693494365665477,
+    "crossings": 14,
+    "through": 0
+   }
+  },
+  {
+   "board": "tiny-uniform/2",
+   "router": "sections-tree",
+   "edges": 15,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.006572118507657,
+   "line": {
+    "hubRoutes": 9,
+    "ways": 3,
+    "onWays": 7,
+    "ink": 2009.9815345978118,
+    "detour": 1.5755817034988155,
+    "crossings": 9,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 9,
+    "ways": 3,
+    "onWays": 7,
+    "ink": 2009.9815345978118,
+    "detour": 1.5755817034988155,
+    "crossings": 9,
+    "through": 0
+   }
+  },
+  {
+   "board": "small-clustered/0",
+   "router": "sections",
+   "edges": 200,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0210211789392485,
+   "line": {
+    "hubRoutes": 65,
+    "ways": 37,
+    "onWays": 47,
+    "ink": 50315.592014858645,
+    "detour": 1.2147060359299493,
+    "crossings": 785,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 66,
+    "ways": 37,
+    "onWays": 47,
+    "ink": 50429.48029403018,
+    "detour": 1.2201107630393968,
+    "crossings": 794,
+    "through": 0
+   }
+  },
+  {
+   "board": "small-clustered/0",
+   "router": "sections-tree",
+   "edges": 200,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0210211789392485,
+   "line": {
+    "hubRoutes": 99,
+    "ways": 51,
+    "onWays": 81,
+    "ink": 48651.22940292182,
+    "detour": 1.488127024160488,
+    "crossings": 612,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 100,
+    "ways": 52,
+    "onWays": 82,
+    "ink": 48731.92789372893,
+    "detour": 1.4956607868196454,
+    "crossings": 612,
+    "through": 0
+   }
+  },
+  {
+   "board": "small-clustered/1",
+   "router": "sections",
+   "edges": 200,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0185573924601004,
+   "line": {
+    "hubRoutes": 63,
+    "ways": 34,
+    "onWays": 45,
+    "ink": 51705.55649028455,
+    "detour": 1.2088504466506838,
+    "crossings": 669,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 65,
+    "ways": 35,
+    "onWays": 46,
+    "ink": 51310.09655199149,
+    "detour": 1.2217501668394595,
+    "crossings": 655,
+    "through": 0
+   }
+  },
+  {
+   "board": "small-clustered/1",
+   "router": "sections-tree",
+   "edges": 200,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0185573924601004,
+   "line": {
+    "hubRoutes": 94,
+    "ways": 50,
+    "onWays": 79,
+    "ink": 49799.03241132776,
+    "detour": 1.4535521716230155,
+    "crossings": 590,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 94,
+    "ways": 50,
+    "onWays": 79,
+    "ink": 49799.03241132776,
+    "detour": 1.4535521716230155,
+    "crossings": 590,
+    "through": 0
+   }
+  },
+  {
+   "board": "small-clustered/2",
+   "router": "sections",
+   "edges": 200,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0192550367237394,
+   "line": {
+    "hubRoutes": 71,
+    "ways": 41,
+    "onWays": 56,
+    "ink": 49139.51391369682,
+    "detour": 1.2393926839548555,
+    "crossings": 755,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 73,
+    "ways": 42,
+    "onWays": 58,
+    "ink": 48951.87710789763,
+    "detour": 1.2505024853410662,
+    "crossings": 747,
+    "through": 0
+   }
+  },
+  {
+   "board": "small-clustered/2",
+   "router": "sections-tree",
+   "edges": 200,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0192550367237394,
+   "line": {
+    "hubRoutes": 94,
+    "ways": 44,
+    "onWays": 71,
+    "ink": 50420.59882014806,
+    "detour": 1.4559943741110541,
+    "crossings": 762,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 95,
+    "ways": 44,
+    "onWays": 72,
+    "ink": 50362.35020718069,
+    "detour": 1.4629598708817186,
+    "crossings": 761,
+    "through": 0
+   }
+  },
+  {
+   "board": "dense-groups/0",
+   "router": "sections",
+   "edges": 300,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.013799698984727,
+   "line": {
+    "hubRoutes": 87,
+    "ways": 46,
+    "onWays": 61,
+    "ink": 83464.1650314937,
+    "detour": 1.1938088525771218,
+    "crossings": 1296,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 89,
+    "ways": 46,
+    "onWays": 62,
+    "ink": 83848.2051930389,
+    "detour": 1.2006909764530453,
+    "crossings": 1319,
+    "through": 0
+   }
+  },
+  {
+   "board": "dense-groups/0",
+   "router": "sections-tree",
+   "edges": 300,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.013799698984727,
+   "line": {
+    "hubRoutes": 132,
+    "ways": 68,
+    "onWays": 95,
+    "ink": 81801.05130694066,
+    "detour": 1.4331057196705768,
+    "crossings": 1145,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 132,
+    "ways": 68,
+    "onWays": 95,
+    "ink": 81801.05130694066,
+    "detour": 1.4331057196705768,
+    "crossings": 1145,
+    "through": 0
+   }
+  },
+  {
+   "board": "dense-groups/1",
+   "router": "sections",
+   "edges": 300,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0185594501161335,
+   "line": {
+    "hubRoutes": 97,
+    "ways": 56,
+    "onWays": 77,
+    "ink": 79758.4788228507,
+    "detour": 1.204775298848097,
+    "crossings": 1203,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 98,
+    "ways": 56,
+    "onWays": 78,
+    "ink": 79923.70468821701,
+    "detour": 1.2083125924542992,
+    "crossings": 1207,
+    "through": 0
+   }
+  },
+  {
+   "board": "dense-groups/1",
+   "router": "sections-tree",
+   "edges": 300,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0185594501161335,
+   "line": {
+    "hubRoutes": 144,
+    "ways": 69,
+    "onWays": 114,
+    "ink": 79665.89855114142,
+    "detour": 1.4705375747970846,
+    "crossings": 1049,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 144,
+    "ways": 69,
+    "onWays": 114,
+    "ink": 79665.89855114142,
+    "detour": 1.4705375747970846,
+    "crossings": 1049,
+    "through": 0
+   }
+  },
+  {
+   "board": "dense-groups/2",
+   "router": "sections",
+   "edges": 300,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0172950869017523,
+   "line": {
+    "hubRoutes": 97,
+    "ways": 44,
+    "onWays": 70,
+    "ink": 85532.65284414729,
+    "detour": 1.2024758695593376,
+    "crossings": 1514,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 99,
+    "ways": 46,
+    "onWays": 73,
+    "ink": 85405.81797761214,
+    "detour": 1.2098207378385004,
+    "crossings": 1501,
+    "through": 0
+   }
+  },
+  {
+   "board": "dense-groups/2",
+   "router": "sections-tree",
+   "edges": 300,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0172950869017523,
+   "line": {
+    "hubRoutes": 146,
+    "ways": 65,
+    "onWays": 110,
+    "ink": 83518.36406279603,
+    "detour": 1.4904932561749387,
+    "crossings": 1306,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 146,
+    "ways": 65,
+    "onWays": 110,
+    "ink": 83518.36406279603,
+    "detour": 1.4904932561749387,
+    "crossings": 1306,
+    "through": 0
+   }
+  },
+  {
+   "board": "hub-chain/0",
+   "router": "sections",
+   "edges": 123,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 25,
+    "ways": 10,
+    "onWays": 14,
+    "ink": 37296.07111667493,
+    "detour": 1.0682910555619742,
+    "crossings": 133,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 25,
+    "ways": 10,
+    "onWays": 14,
+    "ink": 37296.07111667493,
+    "detour": 1.0682910555619742,
+    "crossings": 133,
+    "through": 0
+   }
+  },
+  {
+   "board": "hub-chain/0",
+   "router": "sections-tree",
+   "edges": 123,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 26,
+    "ways": 10,
+    "onWays": 14,
+    "ink": 38269.390279687104,
+    "detour": 1.0823015444310036,
+    "crossings": 134,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 26,
+    "ways": 10,
+    "onWays": 14,
+    "ink": 38269.390279687104,
+    "detour": 1.0823015444310036,
+    "crossings": 134,
+    "through": 0
+   }
+  },
+  {
+   "board": "hub-chain/1",
+   "router": "sections",
+   "edges": 117,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 18,
+    "ways": 6,
+    "onWays": 9,
+    "ink": 33174.64416216813,
+    "detour": 1.0352410869010196,
+    "crossings": 100,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 18,
+    "ways": 6,
+    "onWays": 9,
+    "ink": 33174.64416216813,
+    "detour": 1.0352410869010196,
+    "crossings": 100,
+    "through": 0
+   }
+  },
+  {
+   "board": "hub-chain/1",
+   "router": "sections-tree",
+   "edges": 117,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 20,
+    "ways": 7,
+    "onWays": 11,
+    "ink": 34194.473976970854,
+    "detour": 1.0606959243713812,
+    "crossings": 115,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 20,
+    "ways": 7,
+    "onWays": 11,
+    "ink": 34194.473976970854,
+    "detour": 1.0606959243713812,
+    "crossings": 115,
+    "through": 0
+   }
+  },
+  {
+   "board": "hub-chain/2",
+   "router": "sections",
+   "edges": 116,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 19,
+    "ways": 7,
+    "onWays": 12,
+    "ink": 30126.628120414534,
+    "detour": 1.0410034099094188,
+    "crossings": 88,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 19,
+    "ways": 7,
+    "onWays": 12,
+    "ink": 30126.628120414534,
+    "detour": 1.0410034099094188,
+    "crossings": 88,
+    "through": 0
+   }
+  },
+  {
+   "board": "hub-chain/2",
+   "router": "sections-tree",
+   "edges": 116,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 21,
+    "ways": 8,
+    "onWays": 14,
+    "ink": 30051.001336505356,
+    "detour": 1.0629101564669245,
+    "crossings": 85,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 21,
+    "ways": 8,
+    "onWays": 14,
+    "ink": 30051.001336505356,
+    "detour": 1.0629101564669245,
+    "crossings": 85,
+    "through": 0
+   }
+  },
+  {
+   "board": "many-groups/0",
+   "router": "sections",
+   "edges": 191,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0313398653639483,
+   "line": {
+    "hubRoutes": 62,
+    "ways": 28,
+    "onWays": 55,
+    "ink": 34269.8783620768,
+    "detour": 1.1923291641065272,
+    "crossings": 458,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 68,
+    "ways": 33,
+    "onWays": 62,
+    "ink": 34109.59847940194,
+    "detour": 1.227015792191886,
+    "crossings": 394,
+    "through": 0
+   }
+  },
+  {
+   "board": "many-groups/0",
+   "router": "sections-tree",
+   "edges": 191,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0313398653639483,
+   "line": {
+    "hubRoutes": 76,
+    "ways": 35,
+    "onWays": 66,
+    "ink": 33785.35003435467,
+    "detour": 1.289095690480844,
+    "crossings": 347,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 76,
+    "ways": 35,
+    "onWays": 66,
+    "ink": 33785.35003435467,
+    "detour": 1.289095690480844,
+    "crossings": 347,
+    "through": 0
+   }
+  },
+  {
+   "board": "many-groups/1",
+   "router": "sections",
+   "edges": 188,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0359223519982517,
+   "line": {
+    "hubRoutes": 51,
+    "ways": 29,
+    "onWays": 41,
+    "ink": 31643.878898432096,
+    "detour": 1.1968310588310844,
+    "crossings": 460,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 54,
+    "ways": 30,
+    "onWays": 44,
+    "ink": 31734.362399569975,
+    "detour": 1.2138481057412327,
+    "crossings": 455,
+    "through": 0
+   }
+  },
+  {
+   "board": "many-groups/1",
+   "router": "sections-tree",
+   "edges": 188,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0359223519982517,
+   "line": {
+    "hubRoutes": 65,
+    "ways": 33,
+    "onWays": 51,
+    "ink": 32007.759915268554,
+    "detour": 1.3070433458597672,
+    "crossings": 404,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 65,
+    "ways": 33,
+    "onWays": 51,
+    "ink": 32007.759915268554,
+    "detour": 1.3070433458597672,
+    "crossings": 404,
+    "through": 0
+   }
+  },
+  {
+   "board": "many-groups/2",
+   "router": "sections",
+   "edges": 189,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0415376542609927,
+   "line": {
+    "hubRoutes": 55,
+    "ways": 24,
+    "onWays": 47,
+    "ink": 34856.34227217722,
+    "detour": 1.1832265233188866,
+    "crossings": 519,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 61,
+    "ways": 28,
+    "onWays": 54,
+    "ink": 33336.06906514129,
+    "detour": 1.2157742739472073,
+    "crossings": 449,
+    "through": 0
+   }
+  },
+  {
+   "board": "many-groups/2",
+   "router": "sections-tree",
+   "edges": 189,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0415376542609927,
+   "line": {
+    "hubRoutes": 71,
+    "ways": 33,
+    "onWays": 64,
+    "ink": 32392.57439166277,
+    "detour": 1.306166385527129,
+    "crossings": 356,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 71,
+    "ways": 33,
+    "onWays": 64,
+    "ink": 32392.57439166277,
+    "detour": 1.306166385527129,
+    "crossings": 356,
+    "through": 0
+   }
+  },
+  {
+   "board": "packed-grid/0",
+   "router": "sections",
+   "edges": 133,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 10,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 33437.88276638112,
+    "detour": 1.0711270491654568,
+    "crossings": 213,
+    "through": 83
+   },
+   "direct": {
+    "hubRoutes": 10,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 33437.88276638112,
+    "detour": 1.0711270491654568,
+    "crossings": 213,
+    "through": 83
+   }
+  },
+  {
+   "board": "packed-grid/0",
+   "router": "sections-tree",
+   "edges": 133,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 35,
+    "ways": 3,
+    "onWays": 5,
+    "ink": 46904.246125508784,
+    "detour": 1.4822694559929566,
+    "crossings": 224,
+    "through": 83
+   },
+   "direct": {
+    "hubRoutes": 35,
+    "ways": 3,
+    "onWays": 5,
+    "ink": 46904.246125508784,
+    "detour": 1.4822694559929566,
+    "crossings": 224,
+    "through": 83
+   }
+  },
+  {
+   "board": "packed-grid/1",
+   "router": "sections",
+   "edges": 131,
+   "directTooLong": 1,
+   "directBack": 1,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 12,
+    "ways": 3,
+    "onWays": 7,
+    "ink": 44528.73204728362,
+    "detour": 1.0932058376430007,
+    "crossings": 204,
+    "through": 73
+   },
+   "direct": {
+    "hubRoutes": 12,
+    "ways": 3,
+    "onWays": 7,
+    "ink": 44528.73204728362,
+    "detour": 1.0932058376430007,
+    "crossings": 204,
+    "through": 73
+   }
+  },
+  {
+   "board": "packed-grid/1",
+   "router": "sections-tree",
+   "edges": 131,
+   "directTooLong": 1,
+   "directBack": 1,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 28,
+    "ways": 4,
+    "onWays": 12,
+    "ink": 49952.08584209942,
+    "detour": 1.31541870504454,
+    "crossings": 208,
+    "through": 73
+   },
+   "direct": {
+    "hubRoutes": 28,
+    "ways": 4,
+    "onWays": 12,
+    "ink": 49952.08584209942,
+    "detour": 1.31541870504454,
+    "crossings": 208,
+    "through": 73
+   }
+  },
+  {
+   "board": "packed-grid/2",
+   "router": "sections",
+   "edges": 139,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 12,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 40805.653603817875,
+    "detour": 1.1074591195705425,
+    "crossings": 280,
+    "through": 90
+   },
+   "direct": {
+    "hubRoutes": 12,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 40805.653603817875,
+    "detour": 1.1074591195705425,
+    "crossings": 280,
+    "through": 90
+   }
+  },
+  {
+   "board": "packed-grid/2",
+   "router": "sections-tree",
+   "edges": 139,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 31,
+    "ways": 4,
+    "onWays": 7,
+    "ink": 51459.402566032426,
+    "detour": 1.3903015893134005,
+    "crossings": 332,
+    "through": 90
+   },
+   "direct": {
+    "hubRoutes": 31,
+    "ways": 4,
+    "onWays": 7,
+    "ink": 51459.402566032426,
+    "detour": 1.3903015893134005,
+    "crossings": 332,
+    "through": 90
+   }
+  },
+  {
+   "board": "frame-rows/0",
+   "router": "sections",
+   "edges": 31,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0267378199249084,
+   "line": {
+    "hubRoutes": 19,
+    "ways": 11,
+    "onWays": 15,
+    "ink": 10994.793214479721,
+    "detour": 1.288674223050089,
+    "crossings": 60,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 21,
+    "ways": 13,
+    "onWays": 18,
+    "ink": 11157.000555261371,
+    "detour": 1.3580316994357426,
+    "crossings": 60,
+    "through": 0
+   }
+  },
+  {
+   "board": "frame-rows/0",
+   "router": "sections-tree",
+   "edges": 31,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0267378199249084,
+   "line": {
+    "hubRoutes": 28,
+    "ways": 18,
+    "onWays": 22,
+    "ink": 11250.756978112498,
+    "detour": 1.7016350882513547,
+    "crossings": 46,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 28,
+    "ways": 18,
+    "onWays": 22,
+    "ink": 11250.756978112498,
+    "detour": 1.7016350882513547,
+    "crossings": 46,
+    "through": 0
+   }
+  },
+  {
+   "board": "frame-rows/1",
+   "router": "sections",
+   "edges": 32,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.022819895328348,
+   "line": {
+    "hubRoutes": 19,
+    "ways": 9,
+    "onWays": 14,
+    "ink": 10159.373770456328,
+    "detour": 1.2280907633534774,
+    "crossings": 49,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 19,
+    "ways": 9,
+    "onWays": 14,
+    "ink": 10159.373770456328,
+    "detour": 1.2280907633534774,
+    "crossings": 49,
+    "through": 0
+   }
+  },
+  {
+   "board": "frame-rows/1",
+   "router": "sections-tree",
+   "edges": 32,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.022819895328348,
+   "line": {
+    "hubRoutes": 26,
+    "ways": 16,
+    "onWays": 23,
+    "ink": 11134.966104576852,
+    "detour": 1.546422194070206,
+    "crossings": 50,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 26,
+    "ways": 16,
+    "onWays": 23,
+    "ink": 11134.966104576852,
+    "detour": 1.546422194070206,
+    "crossings": 50,
+    "through": 0
+   }
+  },
+  {
+   "board": "frame-rows/2",
+   "router": "sections",
+   "edges": 33,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0258124638108728,
+   "line": {
+    "hubRoutes": 21,
+    "ways": 11,
+    "onWays": 14,
+    "ink": 12413.140347264312,
+    "detour": 1.2706267254220924,
+    "crossings": 78,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 23,
+    "ways": 14,
+    "onWays": 16,
+    "ink": 12665.524671564095,
+    "detour": 1.3256952568165612,
+    "crossings": 78,
+    "through": 0
+   }
+  },
+  {
+   "board": "frame-rows/2",
+   "router": "sections-tree",
+   "edges": 33,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0258124638108728,
+   "line": {
+    "hubRoutes": 27,
+    "ways": 15,
+    "onWays": 19,
+    "ink": 13386.348768725138,
+    "detour": 1.4913656032683,
+    "crossings": 67,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 27,
+    "ways": 15,
+    "onWays": 19,
+    "ink": 13386.348768725138,
+    "detour": 1.4913656032683,
+    "crossings": 67,
+    "through": 0
+   }
+  },
+  {
+   "board": "pipeline/0",
+   "router": "sections",
+   "edges": 79,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 9454.79727687028,
+    "detour": 1.0340951192454122,
+    "crossings": 0,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 9454.79727687028,
+    "detour": 1.0340951192454122,
+    "crossings": 0,
+    "through": 0
+   }
+  },
+  {
+   "board": "pipeline/0",
+   "router": "sections-tree",
+   "edges": 79,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 8,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 10597.824262450747,
+    "detour": 1.1094985010331095,
+    "crossings": 0,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 10597.824262450747,
+    "detour": 1.1094985010331095,
+    "crossings": 0,
+    "through": 0
+   }
+  },
+  {
+   "board": "pipeline/1",
+   "router": "sections",
+   "edges": 78,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 2,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7518.777143342927,
+    "detour": 1.0174233728742514,
+    "crossings": 5,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 2,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7518.777143342927,
+    "detour": 1.0174233728742514,
+    "crossings": 5,
+    "through": 0
+   }
+  },
+  {
+   "board": "pipeline/1",
+   "router": "sections-tree",
+   "edges": 78,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 3,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7918.926563689494,
+    "detour": 1.038362641338227,
+    "crossings": 5,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 3,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7918.926563689494,
+    "detour": 1.038362641338227,
+    "crossings": 5,
+    "through": 0
+   }
+  },
+  {
+   "board": "pipeline/2",
+   "router": "sections",
+   "edges": 79,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 6,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 9411.66362772028,
+    "detour": 1.020538325829449,
+    "crossings": 2,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 9411.66362772028,
+    "detour": 1.020538325829449,
+    "crossings": 2,
+    "through": 0
+   }
+  },
+  {
+   "board": "pipeline/2",
+   "router": "sections-tree",
+   "edges": 79,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 7,
+    "ways": 2,
+    "onWays": 2,
+    "ink": 9237.200914528486,
+    "detour": 1.0436741508424041,
+    "crossings": 2,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 7,
+    "ways": 2,
+    "onWays": 2,
+    "ink": 9237.200914528486,
+    "detour": 1.0436741508424041,
+    "crossings": 2,
+    "through": 0
+   }
+  },
+  {
+   "board": "fan-out/0",
+   "router": "sections",
+   "edges": 104,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0183865160629049,
+   "line": {
+    "hubRoutes": 52,
+    "ways": 19,
+    "onWays": 46,
+    "ink": 28609.976621466132,
+    "detour": 1.270898447568976,
+    "crossings": 170,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 55,
+    "ways": 22,
+    "onWays": 50,
+    "ink": 28173.706428464327,
+    "detour": 1.302332779147776,
+    "crossings": 181,
+    "through": 0
+   }
+  },
+  {
+   "board": "fan-out/0",
+   "router": "sections-tree",
+   "edges": 104,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0183865160629049,
+   "line": {
+    "hubRoutes": 75,
+    "ways": 25,
+    "onWays": 64,
+    "ink": 29162.939193892224,
+    "detour": 1.6091965096749379,
+    "crossings": 213,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 75,
+    "ways": 25,
+    "onWays": 64,
+    "ink": 29162.939193892224,
+    "detour": 1.6091965096749379,
+    "crossings": 213,
+    "through": 0
+   }
+  },
+  {
+   "board": "fan-out/1",
+   "router": "sections",
+   "edges": 103,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0183984164137114,
+   "line": {
+    "hubRoutes": 52,
+    "ways": 18,
+    "onWays": 43,
+    "ink": 29291.909254630777,
+    "detour": 1.2899082930400132,
+    "crossings": 182,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 53,
+    "ways": 18,
+    "onWays": 44,
+    "ink": 29553.75734312465,
+    "detour": 1.2995132105360527,
+    "crossings": 183,
+    "through": 0
+   }
+  },
+  {
+   "board": "fan-out/1",
+   "router": "sections-tree",
+   "edges": 103,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0183984164137114,
+   "line": {
+    "hubRoutes": 69,
+    "ways": 25,
+    "onWays": 61,
+    "ink": 28177.573123846334,
+    "detour": 1.5266521404412392,
+    "crossings": 174,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 69,
+    "ways": 25,
+    "onWays": 61,
+    "ink": 28177.573123846334,
+    "detour": 1.5266521404412392,
+    "crossings": 174,
+    "through": 0
+   }
+  },
+  {
+   "board": "fan-out/2",
+   "router": "sections",
+   "edges": 104,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0164409610079588,
+   "line": {
+    "hubRoutes": 50,
+    "ways": 21,
+    "onWays": 42,
+    "ink": 29904.921389329516,
+    "detour": 1.2404648153822952,
+    "crossings": 247,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 55,
+    "ways": 24,
+    "onWays": 49,
+    "ink": 29232.257384256383,
+    "detour": 1.2901213000491496,
+    "crossings": 219,
+    "through": 0
+   }
+  },
+  {
+   "board": "fan-out/2",
+   "router": "sections-tree",
+   "edges": 104,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0164409610079588,
+   "line": {
+    "hubRoutes": 71,
+    "ways": 29,
+    "onWays": 64,
+    "ink": 29988.132911808567,
+    "detour": 1.566534564010306,
+    "crossings": 248,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 71,
+    "ways": 29,
+    "onWays": 64,
+    "ink": 29988.132911808567,
+    "detour": 1.566534564010306,
+    "crossings": 248,
+    "through": 0
+   }
+  },
+  {
+   "board": "two-hubs/0",
+   "router": "sections",
+   "edges": 121,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0869631486407694,
+   "line": {
+    "hubRoutes": 35,
+    "ways": 11,
+    "onWays": 27,
+    "ink": 28434.81759593525,
+    "detour": 1.260878524942224,
+    "crossings": 340,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 42,
+    "ways": 13,
+    "onWays": 34,
+    "ink": 28082.140127984854,
+    "detour": 1.321965179384425,
+    "crossings": 327,
+    "through": 0
+   }
+  },
+  {
+   "board": "two-hubs/0",
+   "router": "sections-tree",
+   "edges": 121,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0869631486407694,
+   "line": {
+    "hubRoutes": 61,
+    "ways": 17,
+    "onWays": 51,
+    "ink": 28313.165272394614,
+    "detour": 1.6044112257438976,
+    "crossings": 420,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 63,
+    "ways": 17,
+    "onWays": 52,
+    "ink": 28494.138042778286,
+    "detour": 1.6355670392894297,
+    "crossings": 421,
+    "through": 0
+   }
+  },
+  {
+   "board": "two-hubs/1",
+   "router": "sections",
+   "edges": 121,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0761814942658712,
+   "line": {
+    "hubRoutes": 41,
+    "ways": 9,
+    "onWays": 28,
+    "ink": 26921.011740212794,
+    "detour": 1.2852530054077371,
+    "crossings": 189,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 49,
+    "ways": 10,
+    "onWays": 36,
+    "ink": 26406.259281656814,
+    "detour": 1.3537762925013948,
+    "crossings": 181,
+    "through": 0
+   }
+  },
+  {
+   "board": "two-hubs/1",
+   "router": "sections-tree",
+   "edges": 121,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0761814942658712,
+   "line": {
+    "hubRoutes": 72,
+    "ways": 15,
+    "onWays": 58,
+    "ink": 26630.700116353528,
+    "detour": 1.6536645241251815,
+    "crossings": 195,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 73,
+    "ways": 15,
+    "onWays": 58,
+    "ink": 26772.84886695772,
+    "detour": 1.6692424308979474,
+    "crossings": 197,
+    "through": 0
+   }
+  },
+  {
+   "board": "two-hubs/2",
+   "router": "sections",
+   "edges": 121,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0847573527647785,
+   "line": {
+    "hubRoutes": 37,
+    "ways": 13,
+    "onWays": 29,
+    "ink": 25679.343533966323,
+    "detour": 1.2909134132337867,
+    "crossings": 248,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 47,
+    "ways": 15,
+    "onWays": 37,
+    "ink": 26646.92665966631,
+    "detour": 1.3820164840048135,
+    "crossings": 273,
+    "through": 0
+   }
+  },
+  {
+   "board": "two-hubs/2",
+   "router": "sections-tree",
+   "edges": 121,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0847573527647785,
+   "line": {
+    "hubRoutes": 69,
+    "ways": 18,
+    "onWays": 55,
+    "ink": 28467.576627202103,
+    "detour": 1.7012640345905854,
+    "crossings": 278,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 71,
+    "ways": 19,
+    "onWays": 57,
+    "ink": 29070.131207799266,
+    "detour": 1.7395649889026756,
+    "crossings": 281,
+    "through": 0
+   }
+  },
+  {
+   "board": "uneven-sizes/0",
+   "router": "sections",
+   "edges": 128,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0366037241541832,
+   "line": {
+    "hubRoutes": 60,
+    "ways": 43,
+    "onWays": 57,
+    "ink": 41228.634625051134,
+    "detour": 1.3236626197104622,
+    "crossings": 568,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 69,
+    "ways": 47,
+    "onWays": 66,
+    "ink": 39997.01600334345,
+    "detour": 1.3959045451159011,
+    "crossings": 498,
+    "through": 0
+   }
+  },
+  {
+   "board": "uneven-sizes/0",
+   "router": "sections-tree",
+   "edges": 128,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0366037241541832,
+   "line": {
+    "hubRoutes": 87,
+    "ways": 50,
+    "onWays": 83,
+    "ink": 38564.11391681654,
+    "detour": 1.6296089358038777,
+    "crossings": 393,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 87,
+    "ways": 50,
+    "onWays": 83,
+    "ink": 38564.11391681654,
+    "detour": 1.6296089358038777,
+    "crossings": 393,
+    "through": 0
+   }
+  },
+  {
+   "board": "uneven-sizes/1",
+   "router": "sections",
+   "edges": 131,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0483306501011334,
+   "line": {
+    "hubRoutes": 55,
+    "ways": 28,
+    "onWays": 48,
+    "ink": 44909.45495017569,
+    "detour": 1.2720876546840383,
+    "crossings": 703,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 65,
+    "ways": 34,
+    "onWays": 57,
+    "ink": 42867.099388882554,
+    "detour": 1.3586252066818139,
+    "crossings": 591,
+    "through": 0
+   }
+  },
+  {
+   "board": "uneven-sizes/1",
+   "router": "sections-tree",
+   "edges": 131,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0483306501011334,
+   "line": {
+    "hubRoutes": 92,
+    "ways": 44,
+    "onWays": 78,
+    "ink": 40089.973386456535,
+    "detour": 1.7117389127366267,
+    "crossings": 426,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 92,
+    "ways": 44,
+    "onWays": 78,
+    "ink": 40089.973386456535,
+    "detour": 1.7117389127366267,
+    "crossings": 426,
+    "through": 0
+   }
+  },
+  {
+   "board": "uneven-sizes/2",
+   "router": "sections",
+   "edges": 131,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0438547585951121,
+   "line": {
+    "hubRoutes": 54,
+    "ways": 29,
+    "onWays": 49,
+    "ink": 45354.44772246582,
+    "detour": 1.2818779597253296,
+    "crossings": 701,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 60,
+    "ways": 31,
+    "onWays": 56,
+    "ink": 44889.44704542696,
+    "detour": 1.3279107272551354,
+    "crossings": 655,
+    "through": 0
+   }
+  },
+  {
+   "board": "uneven-sizes/2",
+   "router": "sections-tree",
+   "edges": 131,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0438547585951121,
+   "line": {
+    "hubRoutes": 85,
+    "ways": 45,
+    "onWays": 81,
+    "ink": 41029.4716912244,
+    "detour": 1.6611961514066622,
+    "crossings": 443,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 85,
+    "ways": 45,
+    "onWays": 81,
+    "ink": 41029.4716912244,
+    "detour": 1.6611961514066622,
+    "crossings": 443,
+    "through": 0
+   }
+  },
+  {
+   "board": "thin-bars/0",
+   "router": "sections",
+   "edges": 60,
+   "directTooLong": 5,
+   "directBack": 4,
+   "directStretch": 1.0115706368364434,
+   "line": {
+    "hubRoutes": 18,
+    "ways": 7,
+    "onWays": 14,
+    "ink": 19999.212475135126,
+    "detour": 1.5042602392959312,
+    "crossings": 64,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 20,
+    "ways": 7,
+    "onWays": 14,
+    "ink": 20258.095308196087,
+    "detour": 1.550607013747224,
+    "crossings": 64,
+    "through": 0
+   }
+  },
+  {
+   "board": "thin-bars/0",
+   "router": "sections-tree",
+   "edges": 60,
+   "directTooLong": 5,
+   "directBack": 4,
+   "directStretch": 1.0115706368364434,
+   "line": {
+    "hubRoutes": 22,
+    "ways": 7,
+    "onWays": 14,
+    "ink": 20524.43987510131,
+    "detour": 1.6129955874515562,
+    "crossings": 63,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 23,
+    "ways": 7,
+    "onWays": 14,
+    "ink": 21009.25480342053,
+    "detour": 1.7347309253426368,
+    "crossings": 63,
+    "through": 0
+   }
+  },
+  {
+   "board": "thin-bars/1",
+   "router": "sections",
+   "edges": 59,
+   "directTooLong": 8,
+   "directBack": 5,
+   "directStretch": 1.008610904037308,
+   "line": {
+    "hubRoutes": 24,
+    "ways": 16,
+    "onWays": 21,
+    "ink": 20661.92200715466,
+    "detour": 1.5312605742381866,
+    "crossings": 57,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 26,
+    "ways": 16,
+    "onWays": 21,
+    "ink": 20625.13133537549,
+    "detour": 1.5444064501297061,
+    "crossings": 58,
+    "through": 0
+   }
+  },
+  {
+   "board": "thin-bars/1",
+   "router": "sections-tree",
+   "edges": 59,
+   "directTooLong": 8,
+   "directBack": 5,
+   "directStretch": 1.008610904037308,
+   "line": {
+    "hubRoutes": 28,
+    "ways": 19,
+    "onWays": 24,
+    "ink": 20489.644147134375,
+    "detour": 1.615449702843348,
+    "crossings": 60,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 29,
+    "ways": 19,
+    "onWays": 24,
+    "ink": 20578.80619101627,
+    "detour": 1.6225205514443481,
+    "crossings": 60,
+    "through": 0
+   }
+  },
+  {
+   "board": "thin-bars/2",
+   "router": "sections",
+   "edges": 60,
+   "directTooLong": 5,
+   "directBack": 4,
+   "directStretch": 1.004635947772487,
+   "line": {
+    "hubRoutes": 15,
+    "ways": 5,
+    "onWays": 10,
+    "ink": 22050.62447826845,
+    "detour": 1.3687004126219338,
+    "crossings": 83,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 19,
+    "ways": 6,
+    "onWays": 11,
+    "ink": 22617.407263404973,
+    "detour": 1.4163628150120313,
+    "crossings": 92,
+    "through": 0
+   }
+  },
+  {
+   "board": "thin-bars/2",
+   "router": "sections-tree",
+   "edges": 60,
+   "directTooLong": 5,
+   "directBack": 4,
+   "directStretch": 1.004635947772487,
+   "line": {
+    "hubRoutes": 29,
+    "ways": 10,
+    "onWays": 18,
+    "ink": 20785.20811993213,
+    "detour": 1.682080690116613,
+    "crossings": 96,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 31,
+    "ways": 11,
+    "onWays": 19,
+    "ink": 20920.232930984665,
+    "detour": 1.7076585688846633,
+    "crossings": 99,
+    "through": 0
+   }
+  },
+  {
+   "board": "sparse-long/0",
+   "router": "sections",
+   "edges": 32,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0010031761596199,
+   "line": {
+    "hubRoutes": 30,
+    "ways": 16,
+    "onWays": 28,
+    "ink": 52901.45338993943,
+    "detour": 1.2957598490455677,
+    "crossings": 58,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 30,
+    "ways": 16,
+    "onWays": 28,
+    "ink": 52901.45338993943,
+    "detour": 1.2957598490455677,
+    "crossings": 58,
+    "through": 0
+   }
+  },
+  {
+   "board": "sparse-long/0",
+   "router": "sections-tree",
+   "edges": 32,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0010031761596199,
+   "line": {
+    "hubRoutes": 31,
+    "ways": 18,
+    "onWays": 30,
+    "ink": 51860.58559818809,
+    "detour": 1.3365364221279148,
+    "crossings": 51,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 31,
+    "ways": 18,
+    "onWays": 30,
+    "ink": 51860.58559818809,
+    "detour": 1.3365364221279148,
+    "crossings": 51,
+    "through": 0
+   }
+  },
+  {
+   "board": "sparse-long/1",
+   "router": "sections",
+   "edges": 35,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.002180044076096,
+   "line": {
+    "hubRoutes": 33,
+    "ways": 22,
+    "onWays": 31,
+    "ink": 46295.70956241561,
+    "detour": 1.3728257649927378,
+    "crossings": 65,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 33,
+    "ways": 22,
+    "onWays": 31,
+    "ink": 46295.70956241561,
+    "detour": 1.3728257649927378,
+    "crossings": 65,
+    "through": 0
+   }
+  },
+  {
+   "board": "sparse-long/1",
+   "router": "sections-tree",
+   "edges": 35,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.002180044076096,
+   "line": {
+    "hubRoutes": 34,
+    "ways": 22,
+    "onWays": 31,
+    "ink": 47633.604496670414,
+    "detour": 1.414714945053762,
+    "crossings": 68,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 34,
+    "ways": 22,
+    "onWays": 31,
+    "ink": 47633.604496670414,
+    "detour": 1.414714945053762,
+    "crossings": 68,
+    "through": 0
+   }
+  },
+  {
+   "board": "sparse-long/2",
+   "router": "sections",
+   "edges": 35,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0014278088451556,
+   "line": {
+    "hubRoutes": 33,
+    "ways": 18,
+    "onWays": 32,
+    "ink": 42030.8568480889,
+    "detour": 1.297642420796925,
+    "crossings": 50,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 33,
+    "ways": 18,
+    "onWays": 32,
+    "ink": 42030.8568480889,
+    "detour": 1.297642420796925,
+    "crossings": 50,
+    "through": 0
+   }
+  },
+  {
+   "board": "sparse-long/2",
+   "router": "sections-tree",
+   "edges": 35,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0014278088451556,
+   "line": {
+    "hubRoutes": 35,
+    "ways": 19,
+    "onWays": 34,
+    "ink": 42819.918885210696,
+    "detour": 1.388145620887413,
+    "crossings": 37,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 35,
+    "ways": 19,
+    "onWays": 34,
+    "ink": 42819.918885210696,
+    "detour": 1.388145620887413,
+    "crossings": 37,
+    "through": 0
+   }
+  },
+  {
+   "board": "local-mesh/0",
+   "router": "sections",
+   "edges": 177,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.1071231601788165,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5773.021033108208,
+    "detour": 1.0903053697564855,
+    "crossings": 21,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5773.021033108208,
+    "detour": 1.0903053697564855,
+    "crossings": 21,
+    "through": 0
+   }
+  },
+  {
+   "board": "local-mesh/0",
+   "router": "sections-tree",
+   "edges": 177,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.1071231601788165,
+   "line": {
+    "hubRoutes": 11,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 6870.584332788746,
+    "detour": 1.3505631372799274,
+    "crossings": 51,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 11,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 6870.584332788746,
+    "detour": 1.3505631372799274,
+    "crossings": 51,
+    "through": 0
+   }
+  },
+  {
+   "board": "local-mesh/1",
+   "router": "sections",
+   "edges": 176,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0209664077867173,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5627.380059768066,
+    "detour": 1.087145438455731,
+    "crossings": 23,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5627.380059768066,
+    "detour": 1.087145438455731,
+    "crossings": 23,
+    "through": 0
+   }
+  },
+  {
+   "board": "local-mesh/1",
+   "router": "sections-tree",
+   "edges": 176,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0209664077867173,
+   "line": {
+    "hubRoutes": 10,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 6680.493685911296,
+    "detour": 1.3724723624070752,
+    "crossings": 52,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 10,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 6680.493685911296,
+    "detour": 1.3724723624070752,
+    "crossings": 52,
+    "through": 0
+   }
+  },
+  {
+   "board": "local-mesh/2",
+   "router": "sections",
+   "edges": 192,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0520909515408081,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 6181.371296340896,
+    "detour": 1.0795400153762336,
+    "crossings": 28,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 6181.371296340896,
+    "detour": 1.0795400153762336,
+    "crossings": 28,
+    "through": 0
+   }
+  },
+  {
+   "board": "local-mesh/2",
+   "router": "sections-tree",
+   "edges": 192,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0520909515408081,
+   "line": {
+    "hubRoutes": 8,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7284.915009884668,
+    "detour": 1.2886000849113728,
+    "crossings": 59,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7284.915009884668,
+    "detour": 1.2886000849113728,
+    "crossings": 59,
+    "through": 0
+   }
+  },
+  {
+   "board": "bipartite/0",
+   "router": "sections",
+   "edges": 57,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0034754934969035,
+   "line": {
+    "hubRoutes": 22,
+    "ways": 10,
+    "onWays": 13,
+    "ink": 20546.953851357477,
+    "detour": 1.2013957196286627,
+    "crossings": 231,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 22,
+    "ways": 10,
+    "onWays": 13,
+    "ink": 20546.953851357477,
+    "detour": 1.2013957196286627,
+    "crossings": 231,
+    "through": 0
+   }
+  },
+  {
+   "board": "bipartite/0",
+   "router": "sections-tree",
+   "edges": 57,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0034754934969035,
+   "line": {
+    "hubRoutes": 33,
+    "ways": 13,
+    "onWays": 22,
+    "ink": 21908.283892483512,
+    "detour": 1.5012668134866403,
+    "crossings": 239,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 33,
+    "ways": 13,
+    "onWays": 22,
+    "ink": 21908.283892483512,
+    "detour": 1.5012668134866403,
+    "crossings": 239,
+    "through": 0
+   }
+  },
+  {
+   "board": "bipartite/1",
+   "router": "sections",
+   "edges": 58,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0041677912984084,
+   "line": {
+    "hubRoutes": 24,
+    "ways": 12,
+    "onWays": 18,
+    "ink": 21823.178596184673,
+    "detour": 1.2140907374191192,
+    "crossings": 249,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 24,
+    "ways": 12,
+    "onWays": 18,
+    "ink": 21823.178596184673,
+    "detour": 1.2140907374191192,
+    "crossings": 249,
+    "through": 0
+   }
+  },
+  {
+   "board": "bipartite/1",
+   "router": "sections-tree",
+   "edges": 58,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0041677912984084,
+   "line": {
+    "hubRoutes": 37,
+    "ways": 15,
+    "onWays": 28,
+    "ink": 22821.792932975797,
+    "detour": 1.561420053787603,
+    "crossings": 250,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 37,
+    "ways": 15,
+    "onWays": 28,
+    "ink": 22821.792932975797,
+    "detour": 1.561420053787603,
+    "crossings": 250,
+    "through": 0
+   }
+  },
+  {
+   "board": "bipartite/2",
+   "router": "sections",
+   "edges": 57,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0034754934969035,
+   "line": {
+    "hubRoutes": 22,
+    "ways": 13,
+    "onWays": 18,
+    "ink": 20715.89123188025,
+    "detour": 1.1709284426736106,
+    "crossings": 241,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 22,
+    "ways": 13,
+    "onWays": 18,
+    "ink": 20715.89123188025,
+    "detour": 1.1709284426736106,
+    "crossings": 241,
+    "through": 0
+   }
+  },
+  {
+   "board": "bipartite/2",
+   "router": "sections-tree",
+   "edges": 57,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0034754934969035,
+   "line": {
+    "hubRoutes": 32,
+    "ways": 15,
+    "onWays": 24,
+    "ink": 21894.962115870494,
+    "detour": 1.4434798266828708,
+    "crossings": 254,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 32,
+    "ways": 15,
+    "onWays": 24,
+    "ink": 21894.962115870494,
+    "detour": 1.4434798266828708,
+    "crossings": 254,
+    "through": 0
+   }
+  },
+  {
+   "board": "bottleneck/0",
+   "router": "sections",
+   "edges": 45,
+   "directTooLong": 1,
+   "directBack": 0,
+   "directStretch": 1.0580014930387447,
+   "line": {
+    "hubRoutes": 29,
+    "ways": 9,
+    "onWays": 24,
+    "ink": 14273.82541821763,
+    "detour": 1.3536935126385963,
+    "crossings": 116,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 31,
+    "ways": 11,
+    "onWays": 27,
+    "ink": 13899.209423780456,
+    "detour": 1.3928100552419993,
+    "crossings": 108,
+    "through": 0
+   }
+  },
+  {
+   "board": "bottleneck/0",
+   "router": "sections-tree",
+   "edges": 45,
+   "directTooLong": 1,
+   "directBack": 0,
+   "directStretch": 1.0580014930387447,
+   "line": {
+    "hubRoutes": 31,
+    "ways": 11,
+    "onWays": 27,
+    "ink": 13899.209423780456,
+    "detour": 1.3928100552419993,
+    "crossings": 108,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 31,
+    "ways": 11,
+    "onWays": 27,
+    "ink": 13899.209423780456,
+    "detour": 1.3928100552419993,
+    "crossings": 108,
+    "through": 0
+   }
+  },
+  {
+   "board": "bottleneck/1",
+   "router": "sections",
+   "edges": 46,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.057219753894395,
+   "line": {
+    "hubRoutes": 30,
+    "ways": 12,
+    "onWays": 30,
+    "ink": 12475.758172780912,
+    "detour": 1.3645264893771236,
+    "crossings": 73,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 32,
+    "ways": 13,
+    "onWays": 31,
+    "ink": 13041.456744432138,
+    "detour": 1.4357206740707094,
+    "crossings": 85,
+    "through": 0
+   }
+  },
+  {
+   "board": "bottleneck/1",
+   "router": "sections-tree",
+   "edges": 46,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.057219753894395,
+   "line": {
+    "hubRoutes": 35,
+    "ways": 13,
+    "onWays": 34,
+    "ink": 12989.195621814513,
+    "detour": 1.517503626097685,
+    "crossings": 93,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 35,
+    "ways": 13,
+    "onWays": 34,
+    "ink": 12989.195621814513,
+    "detour": 1.517503626097685,
+    "crossings": 93,
+    "through": 0
+   }
+  },
+  {
+   "board": "bottleneck/2",
+   "router": "sections",
+   "edges": 45,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.040351158305586,
+   "line": {
+    "hubRoutes": 33,
+    "ways": 14,
+    "onWays": 28,
+    "ink": 11268.643934222257,
+    "detour": 1.2054914054613195,
+    "crossings": 92,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 34,
+    "ways": 14,
+    "onWays": 28,
+    "ink": 11552.85795624969,
+    "detour": 1.2287403076681072,
+    "crossings": 94,
+    "through": 0
+   }
+  },
+  {
+   "board": "bottleneck/2",
+   "router": "sections-tree",
+   "edges": 45,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.040351158305586,
+   "line": {
+    "hubRoutes": 35,
+    "ways": 14,
+    "onWays": 29,
+    "ink": 11375.528834396302,
+    "detour": 1.2556480391134797,
+    "crossings": 88,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 35,
+    "ways": 14,
+    "onWays": 29,
+    "ink": 11375.528834396302,
+    "detour": 1.2556480391134797,
+    "crossings": 88,
+    "through": 0
+   }
+  },
+  {
+   "board": "parallel-edges/0",
+   "router": "sections",
+   "edges": 82,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0208192059306258,
+   "line": {
+    "hubRoutes": 31,
+    "ways": 19,
+    "onWays": 30,
+    "ink": 10560.76427623985,
+    "detour": 1.2004508310469175,
+    "crossings": 52,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 49,
+    "ways": 32,
+    "onWays": 49,
+    "ink": 10569.48542702004,
+    "detour": 1.4252560637522158,
+    "crossings": 42,
+    "through": 0
+   }
+  },
+  {
+   "board": "parallel-edges/0",
+   "router": "sections-tree",
+   "edges": 82,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0208192059306258,
+   "line": {
+    "hubRoutes": 57,
+    "ways": 34,
+    "onWays": 57,
+    "ink": 10672.042795566094,
+    "detour": 1.6223763520962462,
+    "crossings": 40,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 57,
+    "ways": 34,
+    "onWays": 57,
+    "ink": 10672.042795566094,
+    "detour": 1.6223763520962462,
+    "crossings": 40,
+    "through": 0
+   }
+  },
+  {
+   "board": "parallel-edges/1",
+   "router": "sections",
+   "edges": 84,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0176349865237313,
+   "line": {
+    "hubRoutes": 44,
+    "ways": 33,
+    "onWays": 44,
+    "ink": 12191.406391823262,
+    "detour": 1.249443657729846,
+    "crossings": 68,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 44,
+    "ways": 33,
+    "onWays": 44,
+    "ink": 12191.406391823262,
+    "detour": 1.249443657729846,
+    "crossings": 68,
+    "through": 0
+   }
+  },
+  {
+   "board": "parallel-edges/1",
+   "router": "sections-tree",
+   "edges": 84,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0176349865237313,
+   "line": {
+    "hubRoutes": 63,
+    "ways": 47,
+    "onWays": 62,
+    "ink": 11698.671738692383,
+    "detour": 1.614633683282622,
+    "crossings": 43,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 63,
+    "ways": 47,
+    "onWays": 62,
+    "ink": 11698.671738692383,
+    "detour": 1.614633683282622,
+    "crossings": 43,
+    "through": 0
+   }
+  },
+  {
+   "board": "parallel-edges/2",
+   "router": "sections",
+   "edges": 83,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0238459484212399,
+   "line": {
+    "hubRoutes": 54,
+    "ways": 40,
+    "onWays": 53,
+    "ink": 11276.604170037797,
+    "detour": 1.434531513481666,
+    "crossings": 66,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 57,
+    "ways": 41,
+    "onWays": 56,
+    "ink": 10811.163532892888,
+    "detour": 1.4724514475642145,
+    "crossings": 52,
+    "through": 0
+   }
+  },
+  {
+   "board": "parallel-edges/2",
+   "router": "sections-tree",
+   "edges": 83,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0238459484212399,
+   "line": {
+    "hubRoutes": 64,
+    "ways": 41,
+    "onWays": 61,
+    "ink": 9858.800574563169,
+    "detour": 1.5890635524882253,
+    "crossings": 31,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 64,
+    "ways": 41,
+    "onWays": 61,
+    "ink": 9858.800574563169,
+    "detour": 1.5890635524882253,
+    "crossings": 31,
+    "through": 0
+   }
+  },
+  {
+   "board": "channel/0",
+   "router": "sections",
+   "edges": 24,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0172599944737069,
+   "line": {
+    "hubRoutes": 18,
+    "ways": 3,
+    "onWays": 10,
+    "ink": 10764.68445292176,
+    "detour": 1.4285440504832216,
+    "crossings": 65,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 18,
+    "ways": 3,
+    "onWays": 10,
+    "ink": 10764.68445292176,
+    "detour": 1.4285440504832216,
+    "crossings": 65,
+    "through": 0
+   }
+  },
+  {
+   "board": "channel/0",
+   "router": "sections-tree",
+   "edges": 24,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0172599944737069,
+   "line": {
+    "hubRoutes": 20,
+    "ways": 4,
+    "onWays": 13,
+    "ink": 10501.929801180411,
+    "detour": 1.5425693039604462,
+    "crossings": 52,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 20,
+    "ways": 4,
+    "onWays": 13,
+    "ink": 10501.929801180411,
+    "detour": 1.5425693039604462,
+    "crossings": 52,
+    "through": 0
+   }
+  },
+  {
+   "board": "channel/1",
+   "router": "sections",
+   "edges": 23,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0181760051633981,
+   "line": {
+    "hubRoutes": 12,
+    "ways": 3,
+    "onWays": 8,
+    "ink": 9164.577008019587,
+    "detour": 1.293220439881776,
+    "crossings": 61,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 12,
+    "ways": 3,
+    "onWays": 8,
+    "ink": 9164.577008019587,
+    "detour": 1.293220439881776,
+    "crossings": 61,
+    "through": 0
+   }
+  },
+  {
+   "board": "channel/1",
+   "router": "sections-tree",
+   "edges": 23,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0181760051633981,
+   "line": {
+    "hubRoutes": 14,
+    "ways": 3,
+    "onWays": 10,
+    "ink": 8885.833117120867,
+    "detour": 1.4194179594647252,
+    "crossings": 51,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 14,
+    "ways": 3,
+    "onWays": 10,
+    "ink": 8885.833117120867,
+    "detour": 1.4194179594647252,
+    "crossings": 51,
+    "through": 0
+   }
+  },
+  {
+   "board": "channel/2",
+   "router": "sections",
+   "edges": 23,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0199825484387854,
+   "line": {
+    "hubRoutes": 18,
+    "ways": 3,
+    "onWays": 13,
+    "ink": 9593.864675806519,
+    "detour": 1.410286596507917,
+    "crossings": 60,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 19,
+    "ways": 3,
+    "onWays": 13,
+    "ink": 10016.514786017508,
+    "detour": 1.456712189194374,
+    "crossings": 62,
+    "through": 0
+   }
+  },
+  {
+   "board": "channel/2",
+   "router": "sections-tree",
+   "edges": 23,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0199825484387854,
+   "line": {
+    "hubRoutes": 20,
+    "ways": 3,
+    "onWays": 13,
+    "ink": 10495.321140296368,
+    "detour": 1.560551610811145,
+    "crossings": 64,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 20,
+    "ways": 3,
+    "onWays": 13,
+    "ink": 10495.321140296368,
+    "detour": 1.560551610811145,
+    "crossings": 64,
+    "through": 0
+   }
+  },
+  {
+   "board": "comb/0",
+   "router": "sections",
+   "edges": 15,
+   "directTooLong": 11,
+   "directBack": 2,
+   "directStretch": 2.8139578146758497,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 6697.040899287799,
+    "detour": 2.6827802270228367,
+    "crossings": 2,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 3,
+    "onWays": 6,
+    "ink": 6328.985069829019,
+    "detour": 2.937614506453007,
+    "crossings": 1,
+    "through": 0
+   }
+  },
+  {
+   "board": "comb/0",
+   "router": "sections-tree",
+   "edges": 15,
+   "directTooLong": 11,
+   "directBack": 2,
+   "directStretch": 2.8139578146758497,
+   "line": {
+    "hubRoutes": 8,
+    "ways": 3,
+    "onWays": 6,
+    "ink": 6328.985069829019,
+    "detour": 2.937614506453007,
+    "crossings": 1,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 3,
+    "onWays": 6,
+    "ink": 6328.985069829019,
+    "detour": 2.937614506453007,
+    "crossings": 1,
+    "through": 0
+   }
+  },
+  {
+   "board": "comb/1",
+   "router": "sections",
+   "edges": 13,
+   "directTooLong": 10,
+   "directBack": 4,
+   "directStretch": 2.476861707114304,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 6337.962151274227,
+    "detour": 2.4831286071843994,
+    "crossings": 5,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 7,
+    "ways": 3,
+    "onWays": 3,
+    "ink": 5764.485618343642,
+    "detour": 2.791960261851919,
+    "crossings": 0,
+    "through": 0
+   }
+  },
+  {
+   "board": "comb/1",
+   "router": "sections-tree",
+   "edges": 13,
+   "directTooLong": 10,
+   "directBack": 4,
+   "directStretch": 2.476861707114304,
+   "line": {
+    "hubRoutes": 5,
+    "ways": 2,
+    "onWays": 2,
+    "ink": 5712.378894783698,
+    "detour": 2.591958245099591,
+    "crossings": 1,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 3,
+    "onWays": 4,
+    "ink": 5944.7425582070755,
+    "detour": 3.017356347830968,
+    "crossings": 0,
+    "through": 0
+   }
+  },
+  {
+   "board": "comb/2",
+   "router": "sections",
+   "edges": 13,
+   "directTooLong": 11,
+   "directBack": 3,
+   "directStretch": 2.7478780793513917,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7181.969393087009,
+    "detour": 2.581764092481516,
+    "crossings": 4,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 11,
+    "ways": 4,
+    "onWays": 7,
+    "ink": 5573.564438000395,
+    "detour": 2.9191453573544237,
+    "crossings": 3,
+    "through": 0
+   }
+  },
+  {
+   "board": "comb/2",
+   "router": "sections-tree",
+   "edges": 13,
+   "directTooLong": 11,
+   "directBack": 3,
+   "directStretch": 2.7478780793513917,
+   "line": {
+    "hubRoutes": 10,
+    "ways": 4,
+    "onWays": 7,
+    "ink": 5547.158928695591,
+    "detour": 3.113978534815759,
+    "crossings": 2,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 12,
+    "ways": 4,
+    "onWays": 8,
+    "ink": 5581.564438000395,
+    "detour": 3.2455327540863235,
+    "crossings": 2,
+    "through": 0
+   }
+  },
+  {
+   "board": "spiral/0",
+   "router": "sections",
+   "edges": 13,
+   "directTooLong": 5,
+   "directBack": 5,
+   "directStretch": 1.4016952196716965,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 14986.43361970356,
+    "detour": 3.479084959287644,
+    "crossings": 5,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 4,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 15647.86401419346,
+    "detour": 3.853121826424628,
+    "crossings": 4,
+    "through": 0
+   }
+  },
+  {
+   "board": "spiral/0",
+   "router": "sections-tree",
+   "edges": 13,
+   "directTooLong": 5,
+   "directBack": 5,
+   "directStretch": 1.4016952196716965,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 14986.43361970356,
+    "detour": 3.479084959287644,
+    "crossings": 5,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 4,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 15647.86401419346,
+    "detour": 3.853121826424628,
+    "crossings": 4,
+    "through": 0
+   }
+  },
+  {
+   "board": "spiral/1",
+   "router": "sections",
+   "edges": 14,
+   "directTooLong": 10,
+   "directBack": 8,
+   "directStretch": 5.505897201732541,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 19501.439401542128,
+    "detour": 6.406827103445864,
+    "crossings": 6,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 7,
+    "ways": 2,
+    "onWays": 4,
+    "ink": 18442.64498660163,
+    "detour": 7.035569956445018,
+    "crossings": 6,
+    "through": 0
+   }
+  },
+  {
+   "board": "spiral/1",
+   "router": "sections-tree",
+   "edges": 14,
+   "directTooLong": 10,
+   "directBack": 8,
+   "directStretch": 5.505897201732541,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 19419.692891022518,
+    "detour": 6.461931747751053,
+    "crossings": 7,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 2,
+    "onWays": 4,
+    "ink": 18878.516314201883,
+    "detour": 7.77330042044806,
+    "crossings": 7,
+    "through": 0
+   }
+  },
+  {
+   "board": "spiral/2",
+   "router": "sections",
+   "edges": 14,
+   "directTooLong": 8,
+   "directBack": 8,
+   "directStretch": 7.286511707379516,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 16457.977424235705,
+    "detour": 8.60191572853209,
+    "crossings": 4,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 7,
+    "ways": 5,
+    "onWays": 7,
+    "ink": 16329.314521728686,
+    "detour": 8.833836072130326,
+    "crossings": 8,
+    "through": 0
+   }
+  },
+  {
+   "board": "spiral/2",
+   "router": "sections-tree",
+   "edges": 14,
+   "directTooLong": 8,
+   "directBack": 8,
+   "directStretch": 7.286511707379516,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 16967.76841333834,
+    "detour": 8.671207065023784,
+    "crossings": 6,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 5,
+    "onWays": 7,
+    "ink": 16164.79414089075,
+    "detour": 10.225773391057798,
+    "crossings": 7,
+    "through": 0
+   }
+  },
+  {
+   "board": "switchbox/0",
+   "router": "sections",
+   "edges": 16,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.017609567432147,
+   "line": {
+    "hubRoutes": 13,
+    "ways": 10,
+    "onWays": 12,
+    "ink": 4822.735829109926,
+    "detour": 1.4754679516718476,
+    "crossings": 9,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 14,
+    "ways": 10,
+    "onWays": 12,
+    "ink": 5042.340309829955,
+    "detour": 1.5440943518968566,
+    "crossings": 9,
+    "through": 0
+   }
+  },
+  {
+   "board": "switchbox/0",
+   "router": "sections-tree",
+   "edges": 16,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.017609567432147,
+   "line": {
+    "hubRoutes": 14,
+    "ways": 10,
+    "onWays": 12,
+    "ink": 5042.340309829955,
+    "detour": 1.5440943518968566,
+    "crossings": 9,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 14,
+    "ways": 10,
+    "onWays": 12,
+    "ink": 5042.340309829955,
+    "detour": 1.5440943518968566,
+    "crossings": 9,
+    "through": 0
+   }
+  },
+  {
+   "board": "switchbox/1",
+   "router": "sections",
+   "edges": 16,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0530091976774925,
+   "line": {
+    "hubRoutes": 13,
+    "ways": 6,
+    "onWays": 9,
+    "ink": 3905.5971482960977,
+    "detour": 1.474767287161862,
+    "crossings": 6,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 13,
+    "ways": 6,
+    "onWays": 9,
+    "ink": 3905.5971482960977,
+    "detour": 1.474767287161862,
+    "crossings": 6,
+    "through": 0
+   }
+  },
+  {
+   "board": "switchbox/1",
+   "router": "sections-tree",
+   "edges": 16,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0530091976774925,
+   "line": {
+    "hubRoutes": 13,
+    "ways": 6,
+    "onWays": 9,
+    "ink": 3905.5971482960977,
+    "detour": 1.474767287161862,
+    "crossings": 6,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 13,
+    "ways": 6,
+    "onWays": 9,
+    "ink": 3905.5971482960977,
+    "detour": 1.474767287161862,
+    "crossings": 6,
+    "through": 0
+   }
+  },
+  {
+   "board": "switchbox/2",
+   "router": "sections",
+   "edges": 16,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0193516595727214,
+   "line": {
+    "hubRoutes": 12,
+    "ways": 8,
+    "onWays": 11,
+    "ink": 4818.195069030387,
+    "detour": 1.4557261200450102,
+    "crossings": 11,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 13,
+    "ways": 8,
+    "onWays": 11,
+    "ink": 4967.71926042653,
+    "detour": 1.5336033030638354,
+    "crossings": 11,
+    "through": 0
+   }
+  },
+  {
+   "board": "switchbox/2",
+   "router": "sections-tree",
+   "edges": 16,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0193516595727214,
+   "line": {
+    "hubRoutes": 14,
+    "ways": 9,
+    "onWays": 12,
+    "ink": 5145.901078608347,
+    "detour": 1.6396865232140538,
+    "crossings": 9,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 14,
+    "ways": 9,
+    "onWays": 12,
+    "ink": 5145.901078608347,
+    "detour": 1.6396865232140538,
+    "crossings": 9,
+    "through": 0
+   }
+  },
+  {
+   "board": "escape/0",
+   "router": "sections",
+   "edges": 30,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0656848716838643,
+   "line": {
+    "hubRoutes": 22,
+    "ways": 17,
+    "onWays": 20,
+    "ink": 8998.940974928742,
+    "detour": 1.467716555402279,
+    "crossings": 46,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 24,
+    "ways": 21,
+    "onWays": 22,
+    "ink": 8641.277234738782,
+    "detour": 1.5389695524731335,
+    "crossings": 40,
+    "through": 0
+   }
+  },
+  {
+   "board": "escape/0",
+   "router": "sections-tree",
+   "edges": 30,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0656848716838643,
+   "line": {
+    "hubRoutes": 25,
+    "ways": 22,
+    "onWays": 23,
+    "ink": 8679.713960156028,
+    "detour": 1.5800933733379676,
+    "crossings": 34,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 25,
+    "ways": 22,
+    "onWays": 23,
+    "ink": 8679.713960156028,
+    "detour": 1.5800933733379676,
+    "crossings": 34,
+    "through": 0
+   }
+  },
+  {
+   "board": "escape/1",
+   "router": "sections",
+   "edges": 30,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0891572121776296,
+   "line": {
+    "hubRoutes": 22,
+    "ways": 19,
+    "onWays": 20,
+    "ink": 8406.938706501536,
+    "detour": 1.5417237149378482,
+    "crossings": 21,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 24,
+    "ways": 21,
+    "onWays": 22,
+    "ink": 8104.485143566679,
+    "detour": 1.6100854738863761,
+    "crossings": 18,
+    "through": 0
+   }
+  },
+  {
+   "board": "escape/1",
+   "router": "sections-tree",
+   "edges": 30,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0891572121776296,
+   "line": {
+    "hubRoutes": 25,
+    "ways": 21,
+    "onWays": 22,
+    "ink": 8331.79617736682,
+    "detour": 1.651931579337823,
+    "crossings": 17,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 25,
+    "ways": 21,
+    "onWays": 22,
+    "ink": 8331.79617736682,
+    "detour": 1.651931579337823,
+    "crossings": 17,
+    "through": 0
+   }
+  },
+  {
+   "board": "escape/2",
+   "router": "sections",
+   "edges": 30,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.052482198650456,
+   "line": {
+    "hubRoutes": 22,
+    "ways": 16,
+    "onWays": 21,
+    "ink": 8540.575430517038,
+    "detour": 1.5226792554056239,
+    "crossings": 32,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 23,
+    "ways": 18,
+    "onWays": 22,
+    "ink": 8259.420843468748,
+    "detour": 1.5552997368092807,
+    "crossings": 26,
+    "through": 0
+   }
+  },
+  {
+   "board": "escape/2",
+   "router": "sections-tree",
+   "edges": 30,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.052482198650456,
+   "line": {
+    "hubRoutes": 25,
+    "ways": 19,
+    "onWays": 24,
+    "ink": 8156.093587762374,
+    "detour": 1.6575085466330428,
+    "crossings": 20,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 25,
+    "ways": 19,
+    "onWays": 24,
+    "ink": 8156.093587762374,
+    "detour": 1.6575085466330428,
+    "crossings": 20,
+    "through": 0
+   }
+  },
+  {
+   "board": "rings/0",
+   "router": "sections",
+   "edges": 13,
+   "directTooLong": 7,
+   "directBack": 5,
+   "directStretch": 2.22996088988016,
+   "line": {
+    "hubRoutes": 2,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 9679.003968794239,
+    "detour": 2.833496844235185,
+    "crossings": 7,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 9828.365174428076,
+    "detour": 3.1563796716930486,
+    "crossings": 14,
+    "through": 0
+   }
+  },
+  {
+   "board": "rings/0",
+   "router": "sections-tree",
+   "edges": 13,
+   "directTooLong": 7,
+   "directBack": 5,
+   "directStretch": 2.22996088988016,
+   "line": {
+    "hubRoutes": 3,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 9862.783503277411,
+    "detour": 2.921394012739478,
+    "crossings": 8,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 9828.365174428076,
+    "detour": 3.1563796716930486,
+    "crossings": 14,
+    "through": 0
+   }
+  },
+  {
+   "board": "rings/1",
+   "router": "sections",
+   "edges": 15,
+   "directTooLong": 7,
+   "directBack": 5,
+   "directStretch": 1.9896218511571546,
+   "line": {
+    "hubRoutes": 2,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7072.9656796157815,
+    "detour": 3.4533488778922727,
+    "crossings": 3,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 7371.150834441668,
+    "detour": 3.560629870559765,
+    "crossings": 3,
+    "through": 0
+   }
+  },
+  {
+   "board": "rings/1",
+   "router": "sections-tree",
+   "edges": 15,
+   "directTooLong": 7,
+   "directBack": 5,
+   "directStretch": 1.9896218511571546,
+   "line": {
+    "hubRoutes": 5,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 7371.150834441668,
+    "detour": 3.560629870559765,
+    "crossings": 3,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 7371.150834441668,
+    "detour": 3.560629870559765,
+    "crossings": 3,
+    "through": 0
+   }
+  },
+  {
+   "board": "rings/2",
+   "router": "sections",
+   "edges": 14,
+   "directTooLong": 10,
+   "directBack": 10,
+   "directStretch": 3.593961890927035,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 9705.646121981206,
+    "detour": 4.153058080121577,
+    "crossings": 4,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 9,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 10515.224390081412,
+    "detour": 4.710526805057598,
+    "crossings": 17,
+    "through": 0
+   }
+  },
+  {
+   "board": "rings/2",
+   "router": "sections-tree",
+   "edges": 14,
+   "directTooLong": 10,
+   "directBack": 10,
+   "directStretch": 3.593961890927035,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 9705.646121981206,
+    "detour": 4.153058080121577,
+    "crossings": 4,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 9,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 10515.224390081412,
+    "detour": 4.710526805057598,
+    "crossings": 17,
+    "through": 0
+   }
+  },
+  {
+   "board": "walled-level/0",
+   "router": "sections",
+   "edges": 13,
+   "directTooLong": 8,
+   "directBack": 7,
+   "directStretch": 2.9341406230638176,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 6405.15492655876,
+    "detour": 4.17483168437017,
+    "crossings": 17,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 6658.279067456613,
+    "detour": 4.406070452736537,
+    "crossings": 23,
+    "through": 0
+   }
+  },
+  {
+   "board": "walled-level/0",
+   "router": "sections-tree",
+   "edges": 13,
+   "directTooLong": 8,
+   "directBack": 7,
+   "directStretch": 2.9341406230638176,
+   "line": {
+    "hubRoutes": 2,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 6744.832677702746,
+    "detour": 4.470952732735095,
+    "crossings": 25,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7347.3248751957635,
+    "detour": 5.532317419494986,
+    "crossings": 26,
+    "through": 0
+   }
+  },
+  {
+   "board": "walled-level/1",
+   "router": "sections",
+   "edges": 11,
+   "directTooLong": 9,
+   "directBack": 7,
+   "directStretch": 2.5158442676303117,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 6138.246438450098,
+    "detour": 2.877373249305662,
+    "crossings": 15,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 10,
+    "ways": 8,
+    "onWays": 8,
+    "ink": 5441.8781397569555,
+    "detour": 3.414472917353877,
+    "crossings": 10,
+    "through": 0
+   }
+  },
+  {
+   "board": "walled-level/1",
+   "router": "sections-tree",
+   "edges": 11,
+   "directTooLong": 9,
+   "directBack": 7,
+   "directStretch": 2.5158442676303117,
+   "line": {
+    "hubRoutes": 3,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7021.843993248619,
+    "detour": 3.090097089145428,
+    "crossings": 23,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 10,
+    "ways": 8,
+    "onWays": 8,
+    "ink": 5441.8781397569555,
+    "detour": 3.414472917353877,
+    "crossings": 10,
+    "through": 0
+   }
+  },
+  {
+   "board": "walled-level/2",
+   "router": "sections",
+   "edges": 15,
+   "directTooLong": 7,
+   "directBack": 4,
+   "directStretch": 1.4327567145296778,
+   "line": {
+    "hubRoutes": 2,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7810.814238176812,
+    "detour": 2.1182633706749487,
+    "crossings": 20,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 8003.735025377049,
+    "detour": 2.2456962820740416,
+    "crossings": 30,
+    "through": 0
+   }
+  },
+  {
+   "board": "walled-level/2",
+   "router": "sections-tree",
+   "edges": 15,
+   "directTooLong": 7,
+   "directBack": 4,
+   "directStretch": 1.4327567145296778,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 8127.443566547149,
+    "detour": 2.2158634813523252,
+    "crossings": 28,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 7,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 8183.594989662697,
+    "detour": 2.337338478319217,
+    "crossings": 38,
+    "through": 0
+   }
+  },
+  {
+   "board": "layered/0",
+   "router": "sections",
+   "edges": 29,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0039593116593988,
+   "line": {
+    "hubRoutes": 14,
+    "ways": 4,
+    "onWays": 6,
+    "ink": 8963.654262315971,
+    "detour": 1.1987880714897434,
+    "crossings": 38,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 14,
+    "ways": 4,
+    "onWays": 6,
+    "ink": 8963.654262315971,
+    "detour": 1.1987880714897434,
+    "crossings": 38,
+    "through": 0
+   }
+  },
+  {
+   "board": "layered/0",
+   "router": "sections-tree",
+   "edges": 29,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0039593116593988,
+   "line": {
+    "hubRoutes": 17,
+    "ways": 6,
+    "onWays": 8,
+    "ink": 9058.059754181953,
+    "detour": 1.4259557296893552,
+    "crossings": 36,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 17,
+    "ways": 6,
+    "onWays": 8,
+    "ink": 9058.059754181953,
+    "detour": 1.4259557296893552,
+    "crossings": 36,
+    "through": 0
+   }
+  },
+  {
+   "board": "layered/1",
+   "router": "sections",
+   "edges": 29,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.006185982321158,
+   "line": {
+    "hubRoutes": 14,
+    "ways": 3,
+    "onWays": 11,
+    "ink": 7456.136833573465,
+    "detour": 1.242116964327106,
+    "crossings": 40,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 14,
+    "ways": 3,
+    "onWays": 11,
+    "ink": 7456.136833573465,
+    "detour": 1.242116964327106,
+    "crossings": 40,
+    "through": 0
+   }
+  },
+  {
+   "board": "layered/1",
+   "router": "sections-tree",
+   "edges": 29,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.006185982321158,
+   "line": {
+    "hubRoutes": 16,
+    "ways": 5,
+    "onWays": 13,
+    "ink": 7283.218073648935,
+    "detour": 1.341924629169874,
+    "crossings": 33,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 16,
+    "ways": 5,
+    "onWays": 13,
+    "ink": 7283.218073648935,
+    "detour": 1.341924629169874,
+    "crossings": 33,
+    "through": 0
+   }
+  },
+  {
+   "board": "layered/2",
+   "router": "sections",
+   "edges": 23,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.009921699519132,
+   "line": {
+    "hubRoutes": 9,
+    "ways": 4,
+    "onWays": 9,
+    "ink": 5355.340599664672,
+    "detour": 1.2345111428066056,
+    "crossings": 16,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 9,
+    "ways": 4,
+    "onWays": 9,
+    "ink": 5355.340599664672,
+    "detour": 1.2345111428066056,
+    "crossings": 16,
+    "through": 0
+   }
+  },
+  {
+   "board": "layered/2",
+   "router": "sections-tree",
+   "edges": 23,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.009921699519132,
+   "line": {
+    "hubRoutes": 11,
+    "ways": 5,
+    "onWays": 11,
+    "ink": 5063.714486765004,
+    "detour": 1.3546024776869996,
+    "crossings": 9,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 11,
+    "ways": 5,
+    "onWays": 11,
+    "ink": 5063.714486765004,
+    "detour": 1.3546024776869996,
+    "crossings": 9,
+    "through": 0
+   }
+  },
+  {
+   "board": "lattice-x/0",
+   "router": "sections",
+   "edges": 33,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.024628686526138,
+   "line": {
+    "hubRoutes": 6,
+    "ways": 2,
+    "onWays": 4,
+    "ink": 5008.778460017981,
+    "detour": 1.093175981271296,
+    "crossings": 12,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 2,
+    "onWays": 4,
+    "ink": 5008.778460017981,
+    "detour": 1.093175981271296,
+    "crossings": 12,
+    "through": 0
+   }
+  },
+  {
+   "board": "lattice-x/0",
+   "router": "sections-tree",
+   "edges": 33,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.024628686526138,
+   "line": {
+    "hubRoutes": 12,
+    "ways": 3,
+    "onWays": 6,
+    "ink": 6201.725640514362,
+    "detour": 1.3861309028234445,
+    "crossings": 21,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 12,
+    "ways": 3,
+    "onWays": 6,
+    "ink": 6201.725640514362,
+    "detour": 1.3861309028234445,
+    "crossings": 21,
+    "through": 0
+   }
+  },
+  {
+   "board": "lattice-x/1",
+   "router": "sections",
+   "edges": 33,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.024628686526138,
+   "line": {
+    "hubRoutes": 5,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 5044.651012850628,
+    "detour": 1.079308340913933,
+    "crossings": 10,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 5044.651012850628,
+    "detour": 1.079308340913933,
+    "crossings": 10,
+    "through": 0
+   }
+  },
+  {
+   "board": "lattice-x/1",
+   "router": "sections-tree",
+   "edges": 33,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.024628686526138,
+   "line": {
+    "hubRoutes": 11,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 6369.125106539156,
+    "detour": 1.357064872894264,
+    "crossings": 18,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 11,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 6369.125106539156,
+    "detour": 1.357064872894264,
+    "crossings": 18,
+    "through": 0
+   }
+  },
+  {
+   "board": "lattice-x/2",
+   "router": "sections",
+   "edges": 29,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.024628686526138,
+   "line": {
+    "hubRoutes": 3,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 4328.0353050876665,
+    "detour": 1.0571678381609626,
+    "crossings": 7,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 3,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 4328.0353050876665,
+    "detour": 1.0571678381609626,
+    "crossings": 7,
+    "through": 0
+   }
+  },
+  {
+   "board": "lattice-x/2",
+   "router": "sections-tree",
+   "edges": 29,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.024628686526138,
+   "line": {
+    "hubRoutes": 6,
+    "ways": 2,
+    "onWays": 4,
+    "ink": 4815.1239416337685,
+    "detour": 1.2220867675961289,
+    "crossings": 14,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 2,
+    "onWays": 4,
+    "ink": 4815.1239416337685,
+    "detour": 1.2220867675961289,
+    "crossings": 14,
+    "through": 0
+   }
+  },
+  {
+   "board": "arc-row/0",
+   "router": "sections",
+   "edges": 23,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.084186209200359,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 5985.449191062693,
+    "detour": 1.224721012400496,
+    "crossings": 17,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 4,
+    "ways": 1,
+    "onWays": 2,
+    "ink": 5985.449191062693,
+    "detour": 1.224721012400496,
+    "crossings": 17,
+    "through": 0
+   }
+  },
+  {
+   "board": "arc-row/0",
+   "router": "sections-tree",
+   "edges": 23,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.084186209200359,
+   "line": {
+    "hubRoutes": 8,
+    "ways": 3,
+    "onWays": 5,
+    "ink": 7496.210332134449,
+    "detour": 1.4953538475638113,
+    "crossings": 22,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 8,
+    "ways": 3,
+    "onWays": 5,
+    "ink": 7496.210332134449,
+    "detour": 1.4953538475638113,
+    "crossings": 22,
+    "through": 0
+   }
+  },
+  {
+   "board": "arc-row/1",
+   "router": "sections",
+   "edges": 20,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0702702320990958,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 4,
+    "onWays": 5,
+    "ink": 4294.016037493205,
+    "detour": 1.174139765843416,
+    "crossings": 11,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 4,
+    "ways": 4,
+    "onWays": 5,
+    "ink": 4294.016037493205,
+    "detour": 1.174139765843416,
+    "crossings": 11,
+    "through": 0
+   }
+  },
+  {
+   "board": "arc-row/1",
+   "router": "sections-tree",
+   "edges": 20,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0702702320990958,
+   "line": {
+    "hubRoutes": 7,
+    "ways": 4,
+    "onWays": 5,
+    "ink": 5481.777178564959,
+    "detour": 1.408849800582687,
+    "crossings": 10,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 7,
+    "ways": 4,
+    "onWays": 5,
+    "ink": 5481.777178564959,
+    "detour": 1.408849800582687,
+    "crossings": 10,
+    "through": 0
+   }
+  },
+  {
+   "board": "arc-row/2",
+   "router": "sections",
+   "edges": 23,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0631396569002691,
+   "line": {
+    "hubRoutes": 8,
+    "ways": 3,
+    "onWays": 5,
+    "ink": 6960.493755349703,
+    "detour": 1.2357780319067153,
+    "crossings": 25,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 9,
+    "ways": 4,
+    "onWays": 7,
+    "ink": 6965.493755349704,
+    "detour": 1.2823250020585755,
+    "crossings": 26,
+    "through": 0
+   }
+  },
+  {
+   "board": "arc-row/2",
+   "router": "sections-tree",
+   "edges": 23,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0631396569002691,
+   "line": {
+    "hubRoutes": 13,
+    "ways": 7,
+    "onWays": 11,
+    "ink": 7920.538319636713,
+    "detour": 1.5482126782242651,
+    "crossings": 21,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 13,
+    "ways": 7,
+    "onWays": 11,
+    "ink": 7920.538319636713,
+    "detour": 1.5482126782242651,
+    "crossings": 21,
+    "through": 0
+   }
+  },
+  {
+   "board": "nested/0",
+   "router": "sections",
+   "edges": 19,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 2,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 2961.5529542303934,
+    "detour": 1.077022379643762,
+    "crossings": 8,
+    "through": 8
+   },
+   "direct": {
+    "hubRoutes": 2,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 2961.5529542303934,
+    "detour": 1.077022379643762,
+    "crossings": 8,
+    "through": 8
+   }
+  },
+  {
+   "board": "nested/0",
+   "router": "sections-tree",
+   "edges": 19,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 9,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5005.481678418243,
+    "detour": 1.9085129659605788,
+    "crossings": 16,
+    "through": 8
+   },
+   "direct": {
+    "hubRoutes": 9,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5005.481678418243,
+    "detour": 1.9085129659605788,
+    "crossings": 16,
+    "through": 8
+   }
+  },
+  {
+   "board": "nested/1",
+   "router": "sections",
+   "edges": 17,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 2100.2083032601304,
+    "detour": 1.0400071533332216,
+    "crossings": 5,
+    "through": 3
+   },
+   "direct": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 2100.2083032601304,
+    "detour": 1.0400071533332216,
+    "crossings": 5,
+    "through": 3
+   }
+  },
+  {
+   "board": "nested/1",
+   "router": "sections-tree",
+   "edges": 17,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 5,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 3214.2957942415665,
+    "detour": 1.4131146340232252,
+    "crossings": 6,
+    "through": 3
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 3214.2957942415665,
+    "detour": 1.4131146340232252,
+    "crossings": 6,
+    "through": 3
+   }
+  },
+  {
+   "board": "nested/2",
+   "router": "sections",
+   "edges": 21,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 3848.1773767251807,
+    "detour": 1.034452137304994,
+    "crossings": 16,
+    "through": 13
+   },
+   "direct": {
+    "hubRoutes": 1,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 3848.1773767251807,
+    "detour": 1.034452137304994,
+    "crossings": 16,
+    "through": 13
+   }
+  },
+  {
+   "board": "nested/2",
+   "router": "sections-tree",
+   "edges": 21,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 12,
+    "ways": 1,
+    "onWays": 3,
+    "ink": 6808.771042308484,
+    "detour": 1.9431313260829204,
+    "crossings": 24,
+    "through": 11
+   },
+   "direct": {
+    "hubRoutes": 12,
+    "ways": 1,
+    "onWays": 3,
+    "ink": 6808.771042308484,
+    "detour": 1.9431313260829204,
+    "crossings": 24,
+    "through": 11
+   }
+  },
+  {
+   "board": "tree/0",
+   "router": "sections",
+   "edges": 4,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 265.0011102064764,
+    "detour": 1.000000656907058,
+    "crossings": 0,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 265.0011102064764,
+    "detour": 1.000000656907058,
+    "crossings": 0,
+    "through": 0
+   }
+  },
+  {
+   "board": "tree/0",
+   "router": "sections-tree",
+   "edges": 4,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1,
+   "line": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 265.0011102064764,
+    "detour": 1.000000656907058,
+    "crossings": 0,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 0,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 265.0011102064764,
+    "detour": 1.000000656907058,
+    "crossings": 0,
+    "through": 0
+   }
+  },
+  {
+   "board": "tree/1",
+   "router": "sections",
+   "edges": 32,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0132776893284645,
+   "line": {
+    "hubRoutes": 5,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 5822.55542689278,
+    "detour": 1.0493242937182663,
+    "crossings": 16,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 2,
+    "onWays": 3,
+    "ink": 5822.55542689278,
+    "detour": 1.0493242937182663,
+    "crossings": 16,
+    "through": 0
+   }
+  },
+  {
+   "board": "tree/1",
+   "router": "sections-tree",
+   "edges": 32,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0132776893284645,
+   "line": {
+    "hubRoutes": 10,
+    "ways": 3,
+    "onWays": 4,
+    "ink": 6308.592993298897,
+    "detour": 1.3265642421976294,
+    "crossings": 16,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 10,
+    "ways": 3,
+    "onWays": 4,
+    "ink": 6308.592993298897,
+    "detour": 1.3265642421976294,
+    "crossings": 16,
+    "through": 0
+   }
+  },
+  {
+   "board": "tree/2",
+   "router": "sections",
+   "edges": 40,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.015404719414683,
+   "line": {
+    "hubRoutes": 6,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7820.43716562173,
+    "detour": 1.067365575975797,
+    "crossings": 33,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 7820.43716562173,
+    "detour": 1.067365575975797,
+    "crossings": 33,
+    "through": 0
+   }
+  },
+  {
+   "board": "tree/2",
+   "router": "sections-tree",
+   "edges": 40,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.015404719414683,
+   "line": {
+    "hubRoutes": 14,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 8842.692972100956,
+    "detour": 1.4551702371536046,
+    "crossings": 32,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 14,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 8842.692972100956,
+    "detour": 1.4551702371536046,
+    "crossings": 32,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/0",
+   "router": "sections",
+   "edges": 49,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0040194159696403,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4340.355038659187,
+    "detour": 1.0953891793736306,
+    "crossings": 0,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 6,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4506.3615563531675,
+    "detour": 1.1535870146641034,
+    "crossings": 0,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/0",
+   "router": "sections-tree",
+   "edges": 49,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0040194159696403,
+   "line": {
+    "hubRoutes": 10,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5213.8938091937935,
+    "detour": 1.3314953995668326,
+    "crossings": 9,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 10,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5213.8938091937935,
+    "detour": 1.3314953995668326,
+    "crossings": 9,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/1",
+   "router": "sections",
+   "edges": 51,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.004488453161493,
+   "line": {
+    "hubRoutes": 5,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4323.4351553581755,
+    "detour": 1.0908300059337572,
+    "crossings": 6,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4323.4351553581755,
+    "detour": 1.0908300059337572,
+    "crossings": 6,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/1",
+   "router": "sections-tree",
+   "edges": 51,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.004488453161493,
+   "line": {
+    "hubRoutes": 13,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5740.33651738808,
+    "detour": 1.4185844331410393,
+    "crossings": 19,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 13,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5740.33651738808,
+    "detour": 1.4185844331410393,
+    "crossings": 19,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/2",
+   "router": "sections",
+   "edges": 49,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0072722225619788,
+   "line": {
+    "hubRoutes": 4,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4527.189556509759,
+    "detour": 1.0874657399989323,
+    "crossings": 4,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 5,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 4604.843133505991,
+    "detour": 1.1144192337911123,
+    "crossings": 6,
+    "through": 0
+   }
+  },
+  {
+   "board": "geometric/2",
+   "router": "sections-tree",
+   "edges": 49,
+   "directTooLong": 0,
+   "directBack": 0,
+   "directStretch": 1.0072722225619788,
+   "line": {
+    "hubRoutes": 9,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5424.012359848422,
+    "detour": 1.2626437752877349,
+    "crossings": 11,
+    "through": 0
+   },
+   "direct": {
+    "hubRoutes": 9,
+    "ways": 0,
+    "onWays": 0,
+    "ink": 5424.012359848422,
+    "detour": 1.2626437752877349,
+    "crossings": 11,
+    "through": 0
+   }
+  }
+ ]
+}

@@ -5,24 +5,38 @@ import { CONTROLS, REGENERATE, SCORED, throughRecord, type Row } from "./through
 
 /** The record on disk. */
 const record = JSON.parse(readFileSync(new URL("./data/through-check/record.json", import.meta.url), "utf8")) as ReturnType<typeof throughRecord>;
-const STALE = `The record through-check/7 is stale. Write it again with: ${REGENERATE}`;
-/** The classes of the flagged routes of the site settings, at the time of LANE-ROOM. A change of a count fails until this list changes too. */
-const SITE_ROUTES = { wall: 41, corner: 1, "plug-seam": 53 };
-const SITE_LANES = { wall: 40, band: 2, corner: 1, "plug-seam": 53 };
+const STALE = `The record through-check/8 is stale. Write it again with: ${REGENERATE}`;
+/**
+ * The classes of the flagged routes of the site settings. A change of a count fails until this list changes too.
+ * The class `wall` had 41 routes. On each one, the step from a plug ended on the wall of a box exactly one margin away. That step is now shorter.
+ * The one route left has an end that sees no corner with the clearance, so its leg goes along a wall.
+ */
+const SITE_ROUTES = { corner: 1, "plug-seam": 53 };
+const SITE_LANES = { band: 1, corner: 1, "plug-seam": 53 };
 /**
  * The painted crossings of the lanes of each router, at the time of ROUTE-TIE.
  * The six counts are the crossing points and pairs of the board, the pairs added and lost, and the two counts of the bundles.
  * The counts include the families of FAMILIES-WEEKLY.
- * A change of a count fails until this list changes too. The item LANE-WIDTH-CHAIN takes these counts down, or states why it cannot.
+ * A change of a count fails until this list changes too.
+ * The gate `lane-chain.test.ts` tells which part of the rise comes from the steps of the width (`chainLanes`), and which part comes from the narrow lanes.
+ * Since `@mark1russell7/layout-contract` 0.9.5, `segmentsCross` reads the exact signs of `orient2dSign`. Lanes that are almost collinear then
+ * cross, and the points and the pairs went up by 0 to 5 for each router.
+ * Since the containment test reads the pad of a box in the next bucket, `sections` with the site settings has 2 fewer routes on a wall.
+ *
+ * Since the open sides (`wayOfEnds`), 46 routes of `packed-grid` go around the board. The pairs went down by 99 to 199 for each router with the ladder.
+ * At a join of two legs with the same lanes, the narrower leg gives the offset. So two lanes in opposite directions shift on the same leg. `shared-all` went down by 390 points and 63 pairs.
+ * `sections` with the site settings now has no route on a wall: the last one went away with the first steps off the walls.
+ * The families `nested`, `tree` and `geometric` then came to the list, so each count went up by 34 to 184 points.
+ * The tie rule of the search (ROUTE-TIE) then moved each router: by -153 to 393 points, and by -108 to 42 pairs.
  */
 const PAINTED: Record<string, readonly number[]> = {
-  "corners": [33277, 31281, 0, 0, 0, 0],
-  "trunks": [34069, 31822, 0, 0, 0, 1],
-  "shared": [35896, 32568, 271, 40, 1, 524],
-  "sections": [54068, 40525, 810, 504, 144, 2072],
-  "sections-site": [83887, 47207, 121, 68, 442, 2364],
-  "sections-site-no-ladder": [81883, 46460, 127, 119, 436, 2444],
-  "shared-all": [43980, 36284, 1467, 461, 0, 12066],
+  "corners": [33161, 31162, 0, 0, 0, 0],
+  "trunks": [33942, 31693, 0, 0, 0, 1],
+  "shared": [35752, 32435, 275, 42, 1, 500],
+  "sections": [53989, 40448, 833, 517, 149, 2050],
+  "sections-site": [83284, 47105, 121, 83, 437, 2338],
+  "sections-site-no-ladder": [82566, 46736, 128, 136, 431, 2408],
+  "shared-all": [43519, 36111, 1447, 469, 0, 11786],
 };
 const keyOf = (r: Row): string => `${r.router} | ${r.family} | ${r.view}`;
 
@@ -33,7 +47,7 @@ function changed(fresh: readonly Row[], saved: readonly Row[]): string[] {
   return [...new Set([...a.keys(), ...b.keys()])].filter((key) => a.get(key) !== b.get(key));
 }
 
-describe("the gate through-check/7", () => {
+describe("the gate through-check/8", () => {
   let fresh: ReturnType<typeof throughRecord>;
   const families = HIGHWAYS_FAMILIES.map((f) => f.name);
 
@@ -71,6 +85,7 @@ describe("the gate through-check/7", () => {
   it("names no box of an inner route that the route does not meet, and each box that it goes through", () => {
     const inner = fresh.rows.filter((r) => r.inner > 0);
     expect(inner.map((r) => [r.router, r.family])).toEqual([
+      ["corners", "nested"],
       ["corners", "frame-rows+inner"],
       ["corners", "frame-rows+inner12"],
     ]);
@@ -79,7 +94,7 @@ describe("the gate through-check/7", () => {
 
   it("has no inner route with the shape spike (INNER-SPIKE)", () => {
     const rows = fresh.rows.filter((r) => r.inner > 0);
-    expect(rows.reduce((sum, r) => sum + r.inner, 0)).toBe(1322);
+    expect(rows.reduce((sum, r) => sum + r.inner, 0)).toBe(1355);
     expect(rows.filter((r) => r.innerSpikes > 0).map(keyOf)).toEqual([]);
   });
 

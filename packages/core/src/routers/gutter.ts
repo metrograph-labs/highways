@@ -1,4 +1,4 @@
-import type { Box, Point } from "../geom.ts";
+import { dropStraightStops, type Box, type Point } from "../geom.ts";
 import type { Node, Side } from "../model.ts";
 import { SIDE_NORMAL, type Plug } from "../plugs.ts";
 
@@ -272,25 +272,12 @@ class Grid {
     const pts: Point[] = [goals[found - 4 * n]!.point];
     for (let s = prev[found]!; s >= 0; s = prev[s]!) pts.push(this.#point(s >> 2));
     pts.push(plug.point);
-    return simplify(pts.reverse());
+    return dropStraightStops(pts.reverse(), { turnsBack: "drop" });
   }
 }
 
 function dist(a: Point, b: Point): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
-}
-
-/** This function takes out each point between two collinear legs, and each repeated point. */
-function simplify(pts: readonly Point[]): Point[] {
-  const out: Point[] = [];
-  for (const p of pts) {
-    const a = out[out.length - 1];
-    if (a && a.x === p.x && a.y === p.y) continue;
-    const b = out[out.length - 2];
-    if (a && b && ((b.x === a.x && a.x === p.x) || (b.y === a.y && a.y === p.y))) out[out.length - 1] = p;
-    else out.push(p);
-  }
-  return out;
 }
 
 /** A binary min-heap of (cost, state) pairs. Equal costs come out by the state, so the order is deterministic. */

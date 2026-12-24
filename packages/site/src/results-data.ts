@@ -43,11 +43,30 @@ export interface VerifiedRead {
   readonly date: string;
 }
 
+/** The shared ways of the base of a snapshot over its boards. A verdict on a family with 0 ways compares with single routes. */
+export interface BaseWays {
+  readonly ways: number;
+  /** The count of the boards where the base has a way or more. */
+  readonly boards: number;
+  readonly of: number;
+  readonly families: Readonly<Record<string, number>>;
+}
+
+/** This function gives the statement of the page on the shared ways of a base. It gives an empty text for a snapshot with no such field. */
+export function baseWaysText(w: BaseWays | undefined): string {
+  if (w === undefined) return "";
+  const none = Object.values(w.families).filter((n) => n === 0).length;
+  const on = none === 0 ? "" : ` It has none on ${none} of ${Object.keys(w.families).length} families.`;
+  return `The base has ${w.ways} shared ways, on ${w.boards} of ${w.of} boards.${on}`;
+}
+
 /** A verdict snapshot: the header and the rows. */
 export interface Snapshot extends SnapshotHeader {
   readonly rows: readonly SnapshotRow[];
   /** The last read on a later core with the same rows. The rows stay those of the first run. */
   readonly verified?: VerifiedRead;
+  /** The shared ways of the base. */
+  readonly baseWays?: BaseWays;
 }
 
 /** The fields of a stamp with their types. */
@@ -125,7 +144,7 @@ export function compareReads(committed: Snapshot, read: Snapshot): ReadDiff[] {
  * The stamp goes after the line of the core, and it replaces an older stamp. The rows of the text stay as they are.
  * It throws an error when the text has no line of the core at the top level.
  */
-export function stampText(text: string, snapshot: Snapshot, read: Snapshot): string {
+export function stampText(text: string, snapshot: Snapshot, read: Pick<Snapshot, "core" | "run" | "commit" | "date">): string {
   const stamp = `  "verified": ${JSON.stringify({ core: read.core, run: read.run, commit: read.commit, date: read.date })},\n`;
   const kept = text.replace(/^ {2}"verified": .*\n/m, "");
   const core = `  "core": ${JSON.stringify(snapshot.core)},\n`;
@@ -159,6 +178,22 @@ export function stampSnapshots(files: readonly { readonly name: string; readonly
   });
 }
 
+/**
+ * This function tells why a stamped snapshot cannot land on the committed snapshot. It gives `undefined` when it can land.
+ * Only the stamp can differ: each other byte is the byte of the committed text. An older read than the committed stamp does not land.
+ *
+ * @param committed - The text of the snapshot on the main branch.
+ * @param stamped - The text of the same snapshot from the job `stamps`.
+ */
+export function stampFault(committed: string, stamped: string): string | undefined {
+  const old = parseSnapshot(committed);
+  const read = parseSnapshot(stamped).verified;
+  if (read === undefined) return "it has no stamp";
+  if (stampText(committed, old, read) !== stamped) return "a line that is not the stamp differs from the committed snapshot";
+  if (old.verified !== undefined && read.run < old.verified.run) return `the committed stamp is of the later run ${old.verified.run}`;
+  return undefined;
+}
+
 /** The sign of one family as one character: `+` the strategy wins, `-` it loses, `0` a tie. */
 const SIGN_CHAR = { 1: "+", 0: "0", [-1]: "-" } as const;
 
@@ -185,6 +220,8 @@ export interface VerdictTable extends SnapshotHeader {
   readonly keyless?: readonly string[];
   /** The stamp of the last read on a later core, from the snapshot. */
   readonly verified?: VerifiedRead;
+  /** The shared ways of the base, from the snapshot. */
+  readonly baseWays?: BaseWays;
 }
 
 /** This function gives the verdict grid of a snapshot. It keeps only the fields that the page shows. */
@@ -474,8 +511,18 @@ export interface MeasureRow {
   readonly name: string;
   readonly unit: string;
   readonly better: "lower" | "higher";
+  /** The range of the values of the measure as text, for example `0 to 1` or `1 or more`. `rangeText` writes it from `min` and `max` of the core. */
+  readonly range: string;
   /** The definition of the measure. The value is empty when the core has no definition for it. */
   readonly definition: string;
+}
+
+/** This function writes the range from `min` to `max` as text. An infinite end gives `or more`, `or less` or `any value`. */
+export function rangeText(min: number, max: number): string {
+  if (min === -Infinity && max === Infinity) return "any value";
+  if (max === Infinity) return `${min} or more`;
+  if (min === -Infinity) return `${max} or less`;
+  return `${min} to ${max}`;
 }
 
 /** The base that makes ways only from a key. */
@@ -526,7 +573,7 @@ export interface ResultsInput {
 /** The number of Shipped rows that the page shows. */
 export const SHIPPED_COUNT = 10;
 
-const REPO = "https://github.com/mark1russell7/highways";
+const REPO = "https://github.com/metrograph-labs/highways";
 
 /** This function changes the links of a roadmap row that are relative to `docs/` to links on GitHub. */
 export function absoluteLinks(markdown: string): string {

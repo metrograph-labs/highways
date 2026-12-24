@@ -236,6 +236,308 @@
    }
   }
  ],
+ "openings": [
+  {
+   "family": "tiny-uniform",
+   "leave": "split",
+   "boards": 10,
+   "samples": 81,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.003318
+  },
+  {
+   "family": "tiny-uniform",
+   "leave": "part",
+   "boards": 10,
+   "samples": 0,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": null
+  },
+  {
+   "family": "small-clustered",
+   "leave": "split",
+   "boards": 10,
+   "samples": 9705,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.83917
+  },
+  {
+   "family": "small-clustered",
+   "leave": "part",
+   "boards": 10,
+   "samples": 10161,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.123086
+  },
+  {
+   "family": "dense-groups",
+   "leave": "split",
+   "boards": 10,
+   "samples": 11655,
+   "open": 2,
+   "openPairs": 1,
+   "openBoards": 1,
+   "worst": 2.331527
+  },
+  {
+   "family": "dense-groups",
+   "leave": "part",
+   "boards": 10,
+   "samples": 14961,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.230184
+  },
+  {
+   "family": "hub-chain",
+   "leave": "split",
+   "boards": 10,
+   "samples": 0,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": null
+  },
+  {
+   "family": "hub-chain",
+   "leave": "part",
+   "boards": 10,
+   "samples": 8399,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.027261
+  },
+  {
+   "family": "many-groups",
+   "leave": "split",
+   "boards": 10,
+   "samples": 8240,
+   "open": 4,
+   "openPairs": 2,
+   "openBoards": 2,
+   "worst": 2.868971
+  },
+  {
+   "family": "many-groups",
+   "leave": "part",
+   "boards": 10,
+   "samples": 12980,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.485098
+  },
+  {
+   "family": "packed-grid",
+   "leave": "split",
+   "boards": 10,
+   "samples": 0,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": null
+  },
+  {
+   "family": "packed-grid",
+   "leave": "part",
+   "boards": 10,
+   "samples": 0,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": null
+  },
+  {
+   "family": "frame-rows",
+   "leave": "split",
+   "boards": 10,
+   "samples": 137,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.003863
+  },
+  {
+   "family": "frame-rows",
+   "leave": "part",
+   "boards": 10,
+   "samples": 1638,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.025935
+  },
+  {
+   "family": "pipeline",
+   "leave": "split",
+   "boards": 10,
+   "samples": 0,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": null
+  },
+  {
+   "family": "pipeline",
+   "leave": "part",
+   "boards": 10,
+   "samples": 0,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": null
+  },
+  {
+   "family": "fan-out",
+   "leave": "split",
+   "boards": 10,
+   "samples": 0,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": null
+  },
+  {
+   "family": "fan-out",
+   "leave": "part",
+   "boards": 10,
+   "samples": 1853,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.048511
+  },
+  {
+   "family": "two-hubs",
+   "leave": "split",
+   "boards": 10,
+   "samples": 13212,
+   "open": 1155,
+   "openPairs": 258,
+   "openBoards": 10,
+   "worst": 5.279094
+  },
+  {
+   "family": "two-hubs",
+   "leave": "part",
+   "boards": 10,
+   "samples": 8705,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.364873
+  },
+  {
+   "family": "uneven-sizes",
+   "leave": "split",
+   "boards": 10,
+   "samples": 31409,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.792336
+  },
+  {
+   "family": "uneven-sizes",
+   "leave": "part",
+   "boards": 10,
+   "samples": 29529,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.095601
+  },
+  {
+   "family": "thin-bars",
+   "leave": "split",
+   "boards": 10,
+   "samples": 2633,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.397611
+  },
+  {
+   "family": "thin-bars",
+   "leave": "part",
+   "boards": 10,
+   "samples": 3396,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.021527
+  },
+  {
+   "family": "sparse-long",
+   "leave": "split",
+   "boards": 10,
+   "samples": 1012,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.005592
+  },
+  {
+   "family": "sparse-long",
+   "leave": "part",
+   "boards": 10,
+   "samples": 1019,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.005592
+  },
+  {
+   "family": "local-mesh",
+   "leave": "split",
+   "boards": 10,
+   "samples": 0,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": null
+  },
+  {
+   "family": "local-mesh",
+   "leave": "part",
+   "boards": 10,
+   "samples": 9,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.00305
+  },
+  {
+   "family": "bipartite",
+   "leave": "split",
+   "boards": 10,
+   "samples": 413,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.006432
+  },
+  {
+   "family": "bipartite",
+   "leave": "part",
+   "boards": 10,
+   "samples": 782,
+   "open": 0,
+   "openPairs": 0,
+   "openBoards": 0,
+   "worst": 1.018713
+  }
+ ],
  "bisect": [
   {
    "commit": "c5ed085",

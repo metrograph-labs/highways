@@ -1,12 +1,16 @@
-import { center } from "../geom.ts";
-import { nodeIndex, resolvePorts, splitFrames, type Edge, type Graph, type Node, type Result, type Route, type Router } from "../model.ts";
+import { withBoxMargins } from "../box-margins.ts";
+import { center, dropStraightStops, type Point } from "../geom.ts";
+import { checkParents, framesOf, nodeIndex, resolvePorts, splitFrames, type Edge, type Graph, type InnerEdge, type Node, type Result, type Route, type Router, type RouterSession } from "../model.ts";
 import { placePlug, type Plug } from "../plugs.ts";
-import { spacePlugs } from "../plugs/justify.ts";
-import { sidePlugs } from "../plugs/side.ts";
+import { spacePlugs } from "../plugs/justify/index.ts";
+import { wayOfEnds } from "../plugs/open.ts";
+import { sidePlugs } from "../plugs/side/index.ts";
+import { turnHooks } from "../plugs/turn.ts";
+import { DISPOSED, plainSession, sameNodes } from "../session.ts";
 import type { PlugPair, Strategy } from "../strategies/model.ts";
-import { joinNote, markThrough } from "../through.ts";
+import { joinNote, markRoute, markThrough } from "../through.ts";
 import { WayFinder } from "../ways.ts";
-import { frameRoutes, type FrameOptions } from "./frames.ts";
+import { frameRouteList, frameRoutes, type FrameItem, type FrameOptions } from "./frames.ts";
 
 /** The ways to place a free plug of the corner router. */
 export type PlugPlace = "facing" | "side";
@@ -22,6 +26,12 @@ export interface CornersOptions extends FrameOptions {
   /** With `false`, the join does not label the free regions. `CornerGraphOptions.joinRegions` tells more. */
   readonly joinRegions?: boolean;
   /**
+   * With `true`, a way goes around the true shape of a node, not around its box. The shape is a circle, an ellipse or a polygon with its holes. The default is `false`: each node is its box.
+   * The plugs stay on the sides of the box. A way can cut a corner of the box of a shape, so the field `through` reads the shape too.
+   * A way between two nodes in a hole stays in the hole.
+   */
+  readonly trueShapes?: boolean;
+  /**
    * The place of a free plug. The default is `facing`: the plug faces the other end (`placePlug`).
    * With `side`, the search starts from the whole free side, and the plug goes where the way leaves the side (`sidePlugs`, WILD-001).
    */
@@ -31,6 +41,11 @@ export interface CornersOptions extends FrameOptions {
    * Above 0, the free plugs of each side keep their order and move the least distance (`justifyPlugs`, WILD-002).
    */
   readonly plugGap?: number;
+  /**
+   * With `true`, a route that leaves a plug and comes back tries the other sides of its free plugs (`turnHooks` of `plugs/turn.ts`).
+   * The default is `false`: each plug keeps its side. The options `plug` and `plugGap` own the places of the plugs, so this option does nothing with them.
+   */
+  readonly turnHooks?: boolean;
   /**
    * The plug rule: a strategy of the step `plugs` that places the plugs of each edge. It takes the place of the option `plugs`.
    * Without it, the router places the plugs with the option `plugs`. An edge without plugs from the strategy gets the plugs of `facing`.
@@ -45,52 +60,115 @@ export interface CornersOptions extends FrameOptions {
  * Each edge leaves its plug along the normal of the side. It goes a shortest way (A*) through a sparse visibility graph
  * of the box corners, without the needless corners. It enters the target plug along its normal.
  * An inner edge (`splitFrames`) gets an inner route in the bounds of its frame (`frameRoutes`), after the outer routes.
+ *
+ * The method `session` of the router keeps the obstacles and the corner graph of the nodes of a graph.
+ * Each `route(edges)` of that session then makes only the ways of its edges, so a few edges among many nodes take a short time.
+ * An edge with an end in a frame and no common frame gets three legs (`crossRoutes`, CROSS-FRAME-ROUTE).
  */
 export function cornersRouter(options: CornersOptions): Router {
+  const turn = options.turnHooks === true && !options.plug && !((options.plugGap ?? 0) > 0);
+  const wayOf: WayOf = (ways, e, s, t, ps, pt) => {
+    const way = wayOfEnds(ways, s, e.source, t, e.target, ps, pt);
+    return turn ? turnHooks(ways, s, e.source, t, e.target, ps, pt, way) : way;
+  };
+  // The routes of the edges of `graph`. The index `byId` and the ways `ways` are those of the nodes of `graph`.
+  const routeOn = (graph: Graph, inner: readonly InnerEdge[], byId: ReadonlyMap<string, Node>, ways: WayFinder): Result => {
+    const lifts = liftsOf(byId, graph.edges);
+    const routes: Route[] = [];
+    const routed: Edge[] = [];
+    // The inner routes come after the outer routes. An edge between frames keeps its place among the outer routes.
+    const done = (): Result => {
+      const marked = markThrough(graph, routes, ways.obstacles);
+      if (lifts.size === 0) return { routes: inner.length > 0 ? [...marked, ...frameRoutes(graph, inner, options)] : marked, ...joinNote(ways) };
+      const { cross, innerRoutes } = crossRoutes(graph, lifts, inner, ways, options, wayOf);
+      const at = new Map(routed.map((e, i) => [e, marked[i]!] as const));
+      const outer = graph.edges.flatMap((e) => at.get(e) ?? cross.get(e) ?? []);
+      return { routes: [...outer, ...innerRoutes], ...joinNote(ways) };
+    };
+    if (!options.plug && (options.plugs ?? "facing") === "facing" && !((options.plugGap ?? 0) > 0)) {
+      for (const e of graph.edges) {
+        if (lifts.has(e)) continue;
+        const s = byId.get(e.source.node);
+        const t = byId.get(e.target.node);
+        if (!s || !t) continue;
+        const ps = placePlug(s, e.source, center(t.box));
+        const pt = placePlug(t, e.target, center(s.box));
+        routes.push({ edge: e.id, points: wayOf(ways, e, s, t, ps, pt) });
+        routed.push(e);
+      }
+      return done();
+    }
+    // First the plugs of each edge, then the gaps of the plugs of each side, then the ways between the plugs.
+    const ends: [Edge, Node, Node, Plug, Plug][] = [];
+    const placed = options.plug ? plugsByEdge(options.plug.run({ graph, ways }, options.plugOptions)) : undefined;
+    for (const e of graph.edges) {
+      const s = byId.get(e.source.node);
+      const t = byId.get(e.target.node);
+      if (!s || !t) continue;
+      const own = placed?.get(e.id)?.shift();
+      if (lifts.has(e)) continue;
+      const [ps, pt]: [Plug, Plug] = own
+        ? [own.source, own.target]
+        : options.plugs === "side" && !placed
+          ? sidePlugs(ways, s, e.source, t, e.target)
+          : [placePlug(s, e.source, center(t.box)), placePlug(t, e.target, center(s.box))];
+      ends.push([e, s, t, ps, pt]);
+    }
+    if ((options.plugGap ?? 0) > 0) spacePlugs(ends, options.plugGap!);
+    for (const [e, s, t, ps, pt] of ends) {
+      routes.push({ edge: e.id, points: wayOf(ways, e, s, t, ps, pt) });
+      routed.push(e);
+    }
+    return done();
+  };
   const router: Router = {
     name: options.name,
     route(input: Graph): Result {
       const { graph, inner } = splitFrames(resolvePorts(input));
-      const byId = nodeIndex(graph);
-      const ways = new WayFinder(graph.nodes, options);
-      const routes: Route[] = [];
-      // The inner routes come after the outer routes.
-      const done = (): Result => {
-        const outer = markThrough(graph, routes, ways.obstacles);
-        return { routes: inner.length > 0 ? [...outer, ...frameRoutes(graph, inner, options)] : outer, ...joinNote(ways) };
+      return routeOn(graph, inner, nodeIndex(graph), new WayFinder(graph.nodes, options));
+    },
+    // The session keeps the parts of `route` that read only the nodes: the plugs of `resolvePorts`, the index of the nodes and the ways.
+    // The split of the inner edges, the plugs, the marks of `through` and the inner routes read the edges, so each route makes them again.
+    session(this: Router | undefined, input: Graph): RouterSession {
+      // A copy of this router with a different `route` gives other results. Its session routes with the `route` of the copy.
+      if (this !== undefined && this.route !== router.route) return plainSession(this, input);
+      const work = (graph: Graph): SessionWork => {
+        const resolved = resolvePorts(graph);
+        const byId = nodeIndex(resolved);
+        // A bad parent throws here, as it does in `route`.
+        checkParents(resolved, byId);
+        return { nodes: graph.nodes, resolved, byId, ways: new WayFinder(resolved.nodes, options) };
       };
-      if (!options.plug && (options.plugs ?? "facing") === "facing" && !((options.plugGap ?? 0) > 0)) {
-        for (const e of graph.edges) {
-          const s = byId.get(e.source.node);
-          const t = byId.get(e.target.node);
-          if (!s || !t) continue;
-          const ps = placePlug(s, e.source, center(t.box));
-          const pt = placePlug(t, e.target, center(s.box));
-          routes.push({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([s, t])) });
-        }
-        return done();
-      }
-      // First the plugs of each edge, then the gaps of the plugs of each side, then the ways between the plugs.
-      const ends: [Edge, Node, Node, Plug, Plug][] = [];
-      const placed = options.plug ? plugsByEdge(options.plug.run({ graph, ways }, options.plugOptions)) : undefined;
-      for (const e of graph.edges) {
-        const s = byId.get(e.source.node);
-        const t = byId.get(e.target.node);
-        if (!s || !t) continue;
-        const own = placed?.get(e.id)?.shift();
-        const [ps, pt]: [Plug, Plug] = own
-          ? [own.source, own.target]
-          : options.plugs === "side" && !placed
-            ? sidePlugs(ways, s, e.source, t, e.target)
-            : [placePlug(s, e.source, center(t.box)), placePlug(t, e.target, center(s.box))];
-        ends.push([e, s, t, ps, pt]);
-      }
-      if ((options.plugGap ?? 0) > 0) spacePlugs(ends, options.plugGap!);
-      for (const [e, s, t, ps, pt] of ends) routes.push({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([s, t])) });
-      return done();
+      let kept: SessionWork | undefined = work(input);
+      return {
+        route(edges: readonly Edge[]): Result {
+          if (kept === undefined) throw new Error(DISPOSED);
+          const { graph, inner } = splitFrames({ ...kept.resolved, edges });
+          // The counts of the lower steps start at 0, as in the new ways of `route`. The other state of the ways changes no result.
+          kept.ways.lowerWays.fill(0);
+          return routeOn(graph, inner, kept.byId, kept.ways);
+        },
+        update(nodes: readonly Node[]): void {
+          if (kept === undefined) throw new Error(DISPOSED);
+          if (!sameNodes(kept.nodes, nodes)) kept = work({ ...input, nodes });
+        },
+        dispose(): void {
+          kept = undefined;
+        },
+      };
     },
   };
-  return options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes };
+  return withBoxMargins(options.maxNodes === undefined ? router : { ...router, maxNodes: options.maxNodes });
+}
+
+/** The work of a session of the corner router that reads only the nodes. */
+interface SessionWork {
+  /** The nodes of the caller. */
+  readonly nodes: readonly Node[];
+  /** The graph with the place of each plug. */
+  readonly resolved: Graph;
+  readonly byId: ReadonlyMap<string, Node>;
+  readonly ways: WayFinder;
 }
 
 /** This function gives the plugs of a plug strategy by the edge id. Two edges with one id take the entries of that id in order. */
@@ -103,3 +181,78 @@ function plugsByEdge(list: readonly PlugPair[]): Map<string, PlugPair[]> {
   }
   return out;
 }
+
+/** The way of the edge `e` from the plug `ps` of `s` to the plug `pt` of `t`. The options give the rules for the plugs. */
+type WayOf = (ways: WayFinder, e: Edge, s: Node, t: Node, ps: Plug, pt: Plug) => Point[];
+
+/** The ends of an edge between frames, and the top node that holds each end. An end at the top level is its own top node. */
+interface Lift {
+  readonly s: Node;
+  readonly t: Node;
+  readonly topS: Node;
+  readonly topT: Node;
+}
+
+/**
+ * This function gives the edges between frames of an outer graph (CROSS-FRAME-ROUTE). Such an edge has an end in a frame, and no frame holds its two ends.
+ * The function gives the top node that holds each end. An edge whose two ends have the same top node is not an edge between frames.
+ */
+function liftsOf(byId: ReadonlyMap<string, Node>, edges: readonly Edge[]): Map<Edge, Lift> {
+  const out = new Map<Edge, Lift>();
+  for (const e of edges) {
+    const s = byId.get(e.source.node);
+    const t = byId.get(e.target.node);
+    if (!s || !t || (s.parent === undefined && t.parent === undefined)) continue;
+    const topS = byId.get(framesOf(byId, s.id).at(-1) ?? s.id)!;
+    const topT = byId.get(framesOf(byId, t.id).at(-1) ?? t.id)!;
+    if (topS !== topT) out.set(e, { s, t, topS, topT });
+  }
+  return out;
+}
+
+/**
+ * This function gives the routes of the edges between frames, and the inner routes of `inner`. Each edge between frames gets three legs.
+ * The first leg goes from the source to a plug of the wall of its top frame. The outer leg goes from that plug to a plug of the top frame of the target.
+ * It goes around the other top nodes. The last leg goes from that plug to the target. An end at the top level has no inner leg.
+ * The inner legs and the inner edges route together, so that they share the rooms. When a leg has no route, the edge gets the outer way between its two ends.
+ */
+function crossRoutes(
+  graph: Graph,
+  lifts: ReadonlyMap<Edge, Lift>,
+  inner: readonly FrameItem[],
+  ways: WayFinder,
+  options: CornersOptions,
+  wayOf: WayOf,
+): { readonly cross: Map<Edge, Route>; readonly innerRoutes: Route[] } {
+  const items: FrameItem[] = [...inner];
+  const leg = (e: Edge, top: Node, end: Edge["source"], wall: Plug): number =>
+    items.push({ edge: { ...e, source: { node: top.id }, target: end }, frame: top.id, plug: "source", wall }) - 1;
+  const plan: { e: Edge; lift: Lift; ps: Plug; pt: Plug; from: number | undefined; to: number | undefined }[] = [];
+  for (const [e, lift] of lifts) {
+    const { s, t, topS, topT } = lift;
+    const ps = s === topS ? placePlug(s, e.source, center(topT.box)) : placePlug(topS, { node: topS.id }, center(topT.box));
+    const pt = t === topT ? placePlug(t, e.target, center(topS.box)) : placePlug(topT, { node: topT.id }, center(topS.box));
+    plan.push({ e, lift, ps, pt, from: s === topS ? undefined : leg(e, topS, e.source, ps), to: t === topT ? undefined : leg(e, topT, e.target, pt) });
+  }
+  const list = frameRouteList(graph, items, options);
+  const cross = new Map<Edge, Route>();
+  for (const { e, lift, ps, pt, from, to } of plan) {
+    const first = from === undefined ? undefined : list[from];
+    const last = to === undefined ? undefined : list[to];
+    if ((from !== undefined && !first) || (to !== undefined && !last)) {
+      // A leg with no route: the outer way between the two ends, as before CROSS-FRAME-ROUTE.
+      const a = placePlug(lift.s, e.source, center(lift.t.box));
+      const b = placePlug(lift.t, e.target, center(lift.s.box));
+      const ends = (id: string): boolean => id === lift.s.id || id === lift.t.id;
+      cross.set(e, markRoute({ edge: e.id, points: wayOf(ways, e, lift.s, lift.t, a, b) }, ways.obstacles, ends));
+      continue;
+    }
+    const tops = (id: string): boolean => id === lift.topS.id || id === lift.topT.id;
+    const outer = markRoute({ edge: e.id, points: ways.between(ps, pt, new Set<Node>([lift.topS, lift.topT])) }, ways.obstacles, tops);
+    const points = dropStraightStops([...(first ? [...first.points].reverse() : []), ...outer.points, ...(last ? last.points : [])]);
+    const through = [...new Set([...(first?.through ?? []), ...(outer.through ?? []), ...(last?.through ?? [])])].sort();
+    cross.set(e, { edge: e.id, points, ...(through.length > 0 ? { through } : {}) });
+  }
+  return { cross, innerRoutes: list.slice(0, inner.length).filter((r): r is Route => r !== undefined) };
+}
+

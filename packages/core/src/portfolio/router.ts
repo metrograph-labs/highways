@@ -2,6 +2,7 @@
 // ink saved inside the rule and the stretch cap of the caller. The combinator is `portfolio` of `@mark1russell7/layout-contract`.
 // The router is opt-in: it is not in the registry `STRATEGIES`, so no default output changes.
 import { pickMoves, portfolio, type Member, type PortfolioTrace } from "../bench/screen/portfolio-pick.ts";
+import { shareCornerGraphs, type CornerGraphCounts } from "../corner-graphs.ts";
 import type { Graph, Result, Router } from "../model.ts";
 import { asRouter, defineStrategy, type Strategy } from "../strategies/model.ts";
 import type { OptionSchema } from "../strategies/options.ts";
@@ -50,8 +51,11 @@ export const PORTFOLIO_BASE_MEMBER = "shared";
 
 /** The result of the portfolio router: the output of the winner, the winner, the trace of the pick, the move counts and the band. */
 export interface PortfolioRoute {
+  /** The output of the winner. */
   readonly result: Result;
+  /** The name of the member that won. */
   readonly winner: string;
+  /** The facts of the pick. */
   readonly trace: PortfolioTrace;
   /** The move count of the pick (ACTIVATION): `{ "move.pick": 1 }` when the winner is not the base and has another output. */
   readonly moves: Readonly<Record<string, number>>;
@@ -59,6 +63,8 @@ export interface PortfolioRoute {
   readonly band: string;
   /** The names of the members, in their order. */
   readonly members: readonly string[];
+  /** The corner graphs of the pick: the key and the members that ran share each equal graph. The counts are deterministic when the trace is. */
+  readonly graphs: CornerGraphCounts;
 }
 
 /** This function checks the options of the portfolio router, and gives them with their defaults. It throws a `RangeError` for a bad value. */
@@ -125,9 +131,10 @@ export function routePortfolio(graph: Graph, options: PortfolioRouterOptions = {
     ...(options.maxMembers === undefined ? {} : { maxMembers: options.maxMembers }),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const pick = p.pick(graph);
+  // The key and each member need the corner graph of the same boxes. One scope gives them one graph, and the graphs end with the pick.
+  const { value: pick, counts: graphs } = shareCornerGraphs(() => p.pick(graph));
   const moves = Object.fromEntries(Object.entries(pickMoves(pick.trace)).map(([k, v]) => [`move.${k}`, v]));
-  return { result: pick.output, winner: pick.winner, trace: pick.trace, moves, band: portfolioBand(graph.nodes.length).id, members: names };
+  return { result: pick.output, winner: pick.winner, trace: pick.trace, moves, band: portfolioBand(graph.nodes.length).id, members: names, graphs };
 }
 
 /** This function gives a router that routes each graph with `routePortfolio` and the options `options`. Its name is `portfolioName(options)`. */
@@ -159,6 +166,7 @@ const PORTFOLIO_SCHEMA: OptionSchema<Omit<PortfolioRouterOptions, "now">> = {
     max: Math.max(...PORTFOLIO_KS_API),
     values: PORTFOLIO_KS_API,
     describe: "The count of members after the base. Without it, the router uses the fit of the size band.",
+    noDefault: { reason: "derived", describe: "The router uses the fit of the size band." },
   },
   budgetMs: {
     type: "integer",
@@ -166,6 +174,7 @@ const PORTFOLIO_SCHEMA: OptionSchema<Omit<PortfolioRouterOptions, "now">> = {
     max: 10_000,
     step: 10,
     describe: "The time limit of the pick in milliseconds. Without it, there is no limit. A cut by the limit makes the output depend on the machine.",
+    noDefault: { reason: "unset", describe: "The pick has no time limit." },
   },
   maxMembers: {
     type: "integer",
@@ -173,6 +182,7 @@ const PORTFOLIO_SCHEMA: OptionSchema<Omit<PortfolioRouterOptions, "now">> = {
     max: 1 + MAX_AFTER_BASE,
     step: 1,
     describe: "The largest count of members that run, with the base. Without it, each member of the pick runs.",
+    noDefault: { reason: "unset", describe: "Each member of the pick runs." },
   },
   hashes: { type: "enum", values: PORTFOLIO_HASHES, default: "pick", describe: "With `pick`, only the base and the winner get an output hash in the trace. With `all`, each member gets one." },
 };

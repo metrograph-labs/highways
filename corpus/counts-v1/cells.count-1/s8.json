@@ -1,0 +1,15 @@
+{
+  "boxes": [
+    {"h": 28, "id": "b0", "w": 68, "x": 307, "y": 77}
+  ],
+  "cell": {"containerShape": "rect", "containerSize": "freeAspect", "count": "1", "groups": "none", "itemShape": "rect", "mode": "offline", "obstacles": "none", "ports": "free", "sizes": "uniform"},
+  "edges": [],
+  "family": "cells.count-1",
+  "generator": {"name": "family.cells", "params": {"count": "1"}, "seed": 8119, "version": 1},
+  "hash": "684db0008e594739",
+  "id": "counts-v1/cells.count-1/s8",
+  "schema": "layout-input/1",
+  "seed": 8,
+  "set": "counts-v1",
+  "source": "made-up"
+}

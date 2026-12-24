@@ -1,6 +1,7 @@
 import { segmentHitsBox, type Box, type Point } from "../geom.ts";
 import { Grid } from "../grid.ts";
 import type { LevelLink } from "../model.ts";
+import { markMoved } from "../through.ts";
 import { boardGaps, type Boxed } from "./index.ts";
 
 /**
@@ -42,7 +43,9 @@ export interface GapLaneOptions {
 
 /** The lanes of one gap: the axis and the place of the gap, and the number of lanes that its pieces use. */
 export interface GapLaneCount {
+  /** The axis that the gap opens along. */
   readonly axis: "x" | "y";
+  /** The coordinate of the gap on its axis. */
   readonly at: number;
   /** The width of the gap. */
   readonly width: number;
@@ -134,7 +137,8 @@ function laneGaps(items: readonly Boxed[], links: readonly LevelLink[], options:
   }
   const boxes = new Grid<Box>(Math.max(20, meanSide(items)));
   for (const i of items) boxes.add(i.box, i.box);
-  return { links: links.map((l, i) => (hits(boxes, moved[i]!) > hits(boxes, l.points) ? l : { ...l, points: moved[i]! })), counts };
+  const lanes = links.map((l, i) => (hits(boxes, moved[i]!) > hits(boxes, l.points) ? l : { ...l, points: moved[i]! }));
+  return { links: markMoved(items, links, lanes), counts };
 }
 
 /** This function gives the lanes of the rule `stack`. A piece goes one lane past each piece before it in the order that it overlaps. */

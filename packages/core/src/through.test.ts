@@ -1,12 +1,16 @@
+import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
-import { checkProperties } from "./bench/properties.ts";
+import { checkProperties, TOLERANCE } from "./bench/properties.ts";
 import { highwaysRegistry } from "./families/index.ts";
 import { edgePlugs } from "./highways/stretches.ts";
 import { follow } from "./highways/follow.ts";
-import type { Graph, Result } from "./model.ts";
+import { inflate, segmentBoxDistance, segmentHitsBox, type Point } from "./geom.ts";
+import { NEAR_WIDTH, type Graph, type Node, type Result, type Route } from "./model.ts";
 import { byCollection, cornersRouter, sectionsRouter, sharedRouter, trunksRouter } from "./routers/index.ts";
 import { seamsRouter } from "./routers/seams/index.ts";
 import { laneRoutes } from "./segments.ts";
+import { markRoute } from "./through.ts";
+import { Obstacles } from "./visibility.ts";
 import { WayFinder } from "./ways.ts";
 
 const reg = highwaysRegistry();
@@ -119,5 +123,136 @@ describe("the field through of a route (CORNER-REACH)", () => {
     const graph = walledOff();
     const result = follow(graph, { highways: [] });
     expect(marked(result)).toEqual(breaks(graph, result));
+  });
+});
+
+describe("the field near of a route (THIN-GAP)", () => {
+  const box = (id: string, x: number, y: number): Node => ({ id, box: { x, y, w: 40, h: 20 } });
+  // A made-up board: the ends S and T, and the box A above the line from S to T.
+  const nodes = [box("S", 0, 0), box("T", 200, 0), box("A", 100, -40)];
+  const obstacles = new Obstacles(nodes, 100);
+  const ends = (id: string): boolean => id === "S" || id === "T";
+  const at = (y: number): Route => ({ edge: "e", points: [{ x: 40, y }, { x: 200, y }] });
+
+  it("names a box that the route passes nearer than NEAR_WIDTH to, and keeps a route with room the same object", () => {
+    expect(markRoute(at(-20 + 0.6), obstacles, ends).near).toEqual(["A"]);
+    const room = at(-20 + NEAR_WIDTH + 0.01);
+    expect(markRoute(room, obstacles, ends)).toBe(room);
+  });
+
+  it("names a box that the route touches or goes into by less than the band of through", () => {
+    for (const y of [-20, -20.3]) {
+      const route = markRoute(at(y), obstacles, ends);
+      expect(route.through, String(y)).toBeUndefined();
+      expect(route.near, String(y)).toEqual(["A"]);
+    }
+  });
+
+  it("gives through and not near to a route that goes through a box", () => {
+    const route = markRoute(at(-30), obstacles, ends);
+    expect(route.through).toEqual(["A"]);
+    expect(route.near).toBeUndefined();
+  });
+
+  it("reads the true shape of a node with `trueShapes`, as the field through does", () => {
+    const circle: Node = { id: "C", box: { x: 100, y: -40, w: 40, h: 40 }, shape: { kind: "circle", cx: 20, cy: 20, r: 20 } };
+    // The segment touches the corner of the box of the circle, and it is 8 units from the circle.
+    const corner: Route = { edge: "e", points: [{ x: 90, y: -30 }, { x: 110, y: -50 }] };
+    expect(markRoute(corner, new Obstacles([circle], 100), ends).near).toEqual(["C"]);
+    expect(markRoute(corner, new Obstacles([circle], 100, { trueShapes: true }), ends)).toBe(corner);
+    const wall: Route = { edge: "e", points: [{ x: 90, y: -40.5 }, { x: 150, y: -40.5 }] };
+    expect(markRoute(wall, new Obstacles([circle], 100, { trueShapes: true }), ends).near).toEqual(["C"]);
+  });
+
+  it("gives the answers of the exact distance to each box, on 4,000 seeded segments at and around the limits of the width", () => {
+    const rnd = mulberry32(20261222);
+    const pick = (list: readonly number[]): number => list[Math.floor(rnd() * list.length)]!;
+    const board = Array.from({ length: 36 }, (_, i) => box(`n${i}`, (i % 6) * 70, Math.floor(i / 6) * 50));
+    const index = new Obstacles(board, 60);
+    // An offset from a wall: on it, in the band of `through`, at the width, and one small step to each side of the width.
+    const off = [0, 0.3, -0.3, NEAR_WIDTH, NEAR_WIDTH - 1e-9, NEAR_WIDTH + 1e-9, -NEAR_WIDTH, 5, -5];
+    const at1 = (): Point => ({ x: Math.floor(rnd() * 6) * 70 + pick([0, 40]) + pick(off), y: Math.floor(rnd() * 6) * 50 + pick([0, 20]) + pick(off) });
+    let named = 0;
+    for (let k = 0; k < 4000; k++) {
+      const a = at1();
+      const q = at1();
+      const b = k % 3 === 0 ? { x: q.x, y: a.y } : k % 3 === 1 ? { x: a.x, y: q.y } : q;
+      const through: string[] = [];
+      index.across(a, b, (n) => through.push(n.id));
+      const near = board.filter((n) => segmentBoxDistance(a, b, n.box) < NEAR_WIDTH).map((n) => n.id);
+      const got = { through: [] as string[], near: [] as string[] };
+      index.meets(a, b, NEAR_WIDTH, (n, inside) => (inside ? got.through : got.near).push(n.id));
+      expect(got.through.sort(), `through ${k}`).toEqual(through.sort());
+      expect(got.near.sort(), `near ${k}`).toEqual(near.filter((id) => !through.includes(id)).sort());
+      named += got.near.length;
+    }
+    expect(named).toBeGreaterThan(1000);
+  });
+
+  it("names each box one time, as the test of each segment and each box does, on 2,000 seeded routes that bend and turn back", () => {
+    const rnd = mulberry32(20261223);
+    const board = Array.from({ length: 36 }, (_, i) => box(`n${i}`, (i % 6) * 70, Math.floor(i / 6) * 50));
+    const index = new Obstacles(board, 60);
+    // An offset from a wall: on it, at the depth of the tolerance, at the width of the field `near`, and in the box.
+    const off = [0, TOLERANCE, -TOLERANCE, TOLERANCE + 1e-6, 0.3, NEAR_WIDTH, -NEAR_WIDTH, 20];
+    const pick = (): number => off[Math.floor(rnd() * off.length)]!;
+    const at1 = (): Point => ({ x: Math.floor(rnd() * 6) * 70 + pick(), y: Math.floor(rnd() * 6) * 50 + pick() });
+    let twice = 0;
+    let near = 0;
+    for (let k = 0; k < 2000; k++) {
+      const points = [at1()];
+      while (points.length < 2 + (k % 4)) {
+        const last = points[points.length - 1]!;
+        const q = at1();
+        points.push(rnd() < 0.5 ? { x: q.x, y: last.y } : { x: last.x, y: q.y });
+      }
+      const inside: string[] = [];
+      const close = new Set<string>();
+      for (let i = 1; i < points.length; i++) {
+        for (const n of board) {
+          if (segmentHitsBox(points[i - 1]!, points[i]!, inflate(n.box, -TOLERANCE))) inside.push(n.id);
+          else if (segmentBoxDistance(points[i - 1]!, points[i]!, n.box) < NEAR_WIDTH) close.add(n.id);
+        }
+      }
+      const once = [...new Set(inside)].sort();
+      if (once.length < inside.length) twice++;
+      if (once.length === 0 && close.size > 0) near++;
+      const got = markRoute({ edge: "e", points }, index, () => false);
+      expect(got.through, `through ${k}`).toEqual(once.length > 0 ? once : undefined);
+      expect(got.near, `near ${k}`).toEqual(once.length === 0 && close.size > 0 ? [...close].sort() : undefined);
+    }
+    expect(twice).toBeGreaterThan(100);
+    expect(near).toBeGreaterThan(50);
+  });
+
+  it("does not name the boxes at the ends of the edge", () => {
+    const route: Route = { edge: "e", points: [{ x: 40, y: 10 }, { x: 200, y: 10 }] };
+    expect(markRoute(route, obstacles, ends)).toBe(route);
+  });
+
+  it("names on each route of corners on escape only the boxes nearer than NEAR_WIDTH, and each other route has room", () => {
+    const { graph } = reg.generate("escape", 0, { gap: 40, nets: 100 } as never);
+    const byId = new Map(graph.nodes.map((n) => [n.id, n] as const));
+    const routes = cornersRouter({ name: "corners" }).route(graph).routes;
+    expect(routes.filter((r) => r.near !== undefined).length).toBeGreaterThan(0);
+    for (const r of routes) {
+      if (r.through !== undefined) continue;
+      const e = graph.edges.find((x) => x.id === r.edge)!;
+      const least = new Map<string, number>();
+      for (const n of graph.nodes) {
+        if (n.id === e.source.node || n.id === e.target.node) continue;
+        for (let i = 1; i < r.points.length; i++) least.set(n.id, Math.min(least.get(n.id) ?? Infinity, segmentBoxDistance(r.points[i - 1]!, r.points[i]!, n.box)));
+      }
+      const near = [...least].filter(([, d]) => d < NEAR_WIDTH).map(([id]) => id).sort();
+      expect(r.near ?? [], r.edge).toEqual(near);
+      for (const id of r.near ?? []) expect(byId.has(id)).toBe(true);
+    }
+  });
+
+  it("stays on the route after laneRoutes", () => {
+    const { graph } = reg.generate("escape", 0, { gap: 40, nets: 100 } as never);
+    const result = cornersRouter({ name: "corners" }).route(graph);
+    const near = (routes: readonly Route[]): string[] => routes.filter((r) => r.near !== undefined).map((r) => `${r.edge}:${r.near!.join(",")}`).sort();
+    expect(near(laneRoutes(result, new Set(), 4))).toEqual(near(result.routes));
   });
 });

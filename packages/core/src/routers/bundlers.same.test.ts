@@ -13,8 +13,9 @@ import { withoutRoom } from "./without-room.ts";
 // ROUTE-TIE changed ten digests: the walk back of the corner search breaks a tie by geometry, not by the order of the search.
 // LANE-ORDER changed the lane order of the cyclic runs of five digests: `shared` and `shared-all` on `case-dense-groups` and `small-clustered`,
 // and `shared-all` on `case-many-groups`. The points of the routes did not change.
+// The containment test then read the pad of a box in the next bucket of the grid. That removed corners in a pad, and it changed the digest of `trunks` on `case-dense-groups`.
 const BEFORE: Readonly<Record<string, string>> = {
-  "case-dense-groups/trunks": "aa510ff5ebd61c528767b034839babd46a026a72ff903ab82f2ddc2af6ea88a4",
+  "case-dense-groups/trunks": "a7cc4210f2bcb95dffef2a20bb4c62b1f54b1876c98fd51aef65350785026af3",
   "case-dense-groups/trunks-all": "c604691cc6d84c7760f137013e44b62491230e65bb8bf4c1b01494d461798cc4",
   "case-dense-groups/shared": "8550d446324df32d897f7c7a74850b7231cc99ecf9807950ad0c15004152a753",
   "case-dense-groups/shared-all": "111f970bb8198d16cd30856239b4f34383ab6197addb2719e390f80fe062ed80",

@@ -1,10 +1,13 @@
 # The read of each verdict snapshot after a release of the engine (SCREEN-ON-RELEASE).
 # A new minor of packages/core makes each snapshot unread: `results-unread` of kpi.json counts it.
-# So each run of Release that changes the version of packages/core starts one Screen run of 3 sets and 5 steps.
+# So each run of Release that changes the major or the minor of packages/core starts one Screen run of 3 sets and 5 steps (`gates/read-due.ts`).
 # That run gives one artifact for each snapshot. Its job `stamps` stamps each snapshot with the same rows, in the artifact stamps-<sha> (STAMP-ON-RELEASE).
 # A row that differs, or a snapshot with no read, fails that job. The CI test of results-lag stops the next minor release until the stamps are on main.
-# A run of Release that changes no version of the core starts no read.
-# The schedule also starts the read each week. The stamps of the Results page have an age limit of 14 days, and this schedule meets it.
+# A run of Release that changes only the patch, or no version of the core, starts no read.
+# The schedule also starts the read two times each week. The stamps of the Results page have an age limit of 14 days.
+# GitHub starts a scheduled run some hours late, so a read each week goes past the limit after one missed week. Two reads each week do not.
+# The job `land` of Screen pushes the stamps to the branch verdict-data, and the site build reads them.
+# GitHub can skip a scheduled run. A run by hand (workflow_dispatch) is the scheduled read in its place: it starts the read on each core.
 name: Read on release
 
 on:
@@ -13,7 +16,7 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    - cron: "43 3 * * 1"
+    - cron: "54 3 * * 1,4"
   workflow_dispatch:
     inputs:
       sha:
@@ -21,9 +24,9 @@ on:
         required: false
         default: ""
       dry-run:
-        description: "Give the command of the read, but do not start it."
+        description: "Give the command of the read, but do not start it. The default starts the read, as the schedule does."
         type: boolean
-        default: true
+        default: false
 
 permissions: {}
 
@@ -39,7 +42,7 @@ jobs:
   read:
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
       actions: write
@@ -55,6 +58,9 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.sha || 'main' }}
           fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
       - name: The version of the core
         id: version
         run: |
@@ -62,16 +68,17 @@ jobs:
           before=$(git show HEAD^:packages/core/package.json 2>/dev/null | jq -r .version || echo "")
           echo "The core is $now at $(git rev-parse --short HEAD), and $before at its parent."
           echo "now=$now" >> "$GITHUB_OUTPUT"
-          echo "before=$before" >> "$GITHUB_OUTPUT"
+          node packages/core/scripts/gates/read-due.ts --before "$before" --now "$now" 2> reason.txt >> "$GITHUB_OUTPUT"
+          cat reason.txt
       - name: Start the read
-        if: ${{ github.event_name == 'schedule' || steps.version.outputs.now != steps.version.outputs.before }}
+        if: ${{ github.event_name != 'workflow_run' || steps.version.outputs.due == 'true' }}
         env:
           VERSION: ${{ steps.version.outputs.now }}
           EVENT: ${{ github.event_name }}
         run: |
           cmd=(gh workflow run screen.yml --repo "$GITHUB_REPOSITORY" --ref main -f "set=$SETS" -f "step=$STEPS" -f minutes=60)
           why="The core changed to $VERSION."
-          if [ "$EVENT" = schedule ]; then why="The weekly read, on core $VERSION."; fi
+          if [ "$EVENT" != workflow_run ]; then why="The scheduled read ($EVENT), on core $VERSION."; fi
           echo "$why The read: ${cmd[*]}"
           echo "$why The read of the 15 snapshots: \`${cmd[*]}\`" >> "$GITHUB_STEP_SUMMARY"
           if [ "$DRY" = "true" ]; then
@@ -80,5 +87,5 @@ jobs:
           fi
           "${cmd[@]}"
       - name: No read
-        if: ${{ github.event_name != 'schedule' && steps.version.outputs.now == steps.version.outputs.before }}
-        run: echo "The version of the core did not change, so no read starts." >> "$GITHUB_STEP_SUMMARY"
+        if: ${{ github.event_name == 'workflow_run' && steps.version.outputs.due != 'true' }}
+        run: cat reason.txt >> "$GITHUB_STEP_SUMMARY"

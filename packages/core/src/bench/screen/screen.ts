@@ -1,14 +1,16 @@
 import type { Graph, Level, Result, Route } from "../../model.ts";
+import type { SegmentGraph } from "../../segments.ts";
 import { stableOrderStrategy } from "../../order/index.ts";
 import { repairStrategy } from "../../repair/index.ts";
 import { STRATEGIES } from "../../strategies/builtins.ts";
 import { asRouter, createRegistry, getStrategy, listStrategies, register, STEPS, type AnyStrategy, type Registry, type Strategy } from "../../strategies/model.ts";
 import { compareStep, highwayRouters, isRoutedStep, stepRouters, wholeBoard, type CompareRow, type CompareStep, type RoutedStep, type StepComparison } from "../compare.ts";
-import { bundledShare, bundleStretch, mergeAngle } from "../measures/bundles.ts";
+import { bundledShare, bundlePurity, bundleStretch, mergeAngle } from "../measures/bundles.ts";
 import { highwayEdits } from "../measures/highways.ts";
-import { laneArea, laneCrossings, laneFidelity, lanesThrough, occupiedArea, openLanes, orthogonality, routeBalance, routeSeparation, runProfile } from "../measures/lanes.ts";
+import { laneArea, laneBreaks, laneCrossings, laneFidelity, lanesOnlyThrough, lanesThrough, occupiedArea, openGapsArea, openLanes, orthogonality, routeBalance, routeSeparation, runProfile } from "../measures/lanes.ts";
 import { farLevel, groupFill, itemOverlaps, silhouette } from "../measures/groups.ts";
 import { levelRatio, linkAgreement } from "../measures/levels.ts";
+import { hotSpots, inkOverFloor, legAlignment, monotoneShare, networkLoops } from "../measures/network.ts";
 import { orderFragility } from "../measures/order.ts";
 import { paretoFront, type Objective } from "../measures/pareto.ts";
 import { boardUnit, noGraphRoutes } from "../measures/routes.ts";
@@ -17,11 +19,13 @@ import { boxDisplacement, distanceDistortion, roomOrderFaults } from "../measure
 import { routeStability } from "../measures/stability.ts";
 import { routeSymmetry } from "../measures/symmetry.ts";
 import { quantile } from "../measures/stats.ts";
+import { badgeOverlaps, thinLanes, wideLinkGrowth } from "../measures/zoom.ts";
+import { tracingLoads, tracingValue } from "../../whole/tracing/index.ts";
 import { checkLevels, checkProperties, TOLERANCE } from "../properties.ts";
 import { measureQuality } from "../quality.ts";
 import { sameData, type TimingEnv } from "../run.ts";
 import { FRONT_OBJECTIVES } from "../suite.ts";
-import { inputGraph, jsonSafe, passThroughs, type LayoutInput, type LayoutPrediction, type LayoutRecord, type PredictionOp } from "./forms.ts";
+import { inputGraph, jsonSafe, passThroughs, type LayoutInput, type LayoutPrediction, type LayoutRecord, type PredictionOp, type RunEnv } from "./forms.ts";
 import { curvesHash, resultHash, type MoveCounter } from "./exercise.ts";
 import { outputHash } from "./activation.ts";
 import { RECORD_EPS } from "./hash.ts";
@@ -78,6 +82,12 @@ export interface ScreenOptions {
    * With `false`, it runs only the strategies of the call. The default is `true`.
    */
   readonly baseline?: boolean;
+  /**
+   * The names of the built-in strategies that the screen runs as the baseline, in place of each built-in strategy of the step (SCREEN-FILTER).
+   * A narrow rerun of one strategy then runs only the baselines of its verdict. A name that is not a built-in strategy of the step is an error.
+   * With `baseline: false`, the screen does not read it.
+   */
+  readonly baselines?: readonly string[];
   /** The options of each strategy, by its name. A strategy without an entry gets its defaults. */
   readonly options?: Readonly<Record<string, object>>;
   /** The router whose routes the step `curve` draws. The default is `corners`. */
@@ -102,6 +112,7 @@ export interface ScreenOptions {
   /**
    * The number of seeded edits of the step `highway` (BUILD-W2A). Each highway strategy runs again after each edit of `highwayEdits`, with its plan before the edit.
    * The records then get `Z10.edits.*`, the churn of the highways and the share of the highways that keep their id.
+   * They also get the flicker `Z13.flicker`: the mean count of the joins and the leaves of each edge.
    * The default is 0: no edits. The other steps and the base routers do not read it.
    */
   readonly edits?: number;
@@ -121,12 +132,13 @@ export interface ScreenOptions {
   readonly moves?: MoveCounter;
   /** This function gets one line of progress for each input. */
   readonly log?: (line: string) => void;
-  /** The computer and the mode of the times (MEASURE-ISOLATE). The summary keeps it. The records do not get it. */
+  /** The computer and the mode of the times (MEASURE-ISOLATE). The summary keeps it, and each record that ran gets it as `env`. */
   readonly env?: TimingEnv;
 }
 
 /** The summary of one strategy over the inputs of a screen. */
 export interface ScreenStrategySummary {
+  /** The name of the strategy. */
   readonly strategy: string;
   /** This value is `true` for a strategy of the call, and `false` for a built-in strategy of the baseline. */
   readonly candidate: boolean;
@@ -159,6 +171,7 @@ export interface ScreenStrategySummary {
 
 /** A prediction with the measured value. */
 export interface PredictionCheck extends LayoutPrediction {
+  /** The comparison of the prediction, with the default filled in. */
   readonly op: PredictionOp;
   /** The measured value: the value of the record of the input, or the median over the set. It is absent when no record has the measure. */
   readonly measured?: number;
@@ -168,7 +181,9 @@ export interface PredictionCheck extends LayoutPrediction {
 
 /** The summary of a screen. */
 export interface ScreenSummary {
+  /** The id of the screen set. */
   readonly set: string;
+  /** The step that the screen ran. */
   readonly step: ScreenStep;
   /** The number of inputs. */
   readonly inputs: number;
@@ -182,6 +197,7 @@ export interface ScreenSummary {
   readonly excluded: readonly string[];
   /** The number of strategies with no run on any input. Their `deterministic` is `null`. */
   readonly noRun: number;
+  /** Each prediction with its measured value. */
   readonly predictions: readonly PredictionCheck[];
   /** The gap closed of each strategy and rule, when the screen has optima. */
   readonly gap?: readonly GapSummary[];
@@ -191,7 +207,9 @@ export interface ScreenSummary {
 
 /** The result of `screen`: one record for each strategy and input, and the summary. */
 export interface ScreenReport {
+  /** One record for each strategy and input. */
   readonly records: readonly LayoutRecord[];
+  /** The summary over the inputs. */
   readonly summary: ScreenSummary;
 }
 
@@ -221,8 +239,18 @@ function meets(value: number, op: PredictionOp, expected: number): boolean {
 }
 
 /** This function makes the registry of a screen. It refuses a strategy of another step, and a new strategy with the name of a built-in strategy. */
-function screenRegistry(step: ScreenStep, strategies: readonly (Strategy<ScreenStep> | string)[], baseline: boolean): { registry: Registry; candidates: Set<string> } {
+function screenRegistry(
+  step: ScreenStep,
+  strategies: readonly (Strategy<ScreenStep> | string)[],
+  baseline: boolean,
+  names?: readonly string[],
+): { registry: Registry; candidates: Set<string> } {
   const builtins = listStrategies(STRATEGIES, step) as readonly Strategy<ScreenStep>[];
+  const base = (names ?? builtins.map((b) => b.name)).map((n) => {
+    const known = builtins.find((b) => b.name === n);
+    if (!known) throw new Error(`There is no ${step} "${n}" for the baseline. The registry has ${builtins.map((b) => b.name).join(", ")}.`);
+    return known;
+  });
   const chosen: Strategy<ScreenStep>[] = [];
   for (const s of strategies) {
     if (typeof s === "string") {
@@ -238,7 +266,7 @@ function screenRegistry(step: ScreenStep, strategies: readonly (Strategy<ScreenS
   }
   const candidates = new Set(chosen.map((s) => s.name));
   const others = STEPS.filter((x) => x !== step).flatMap((x) => listStrategies(STRATEGIES, x) as readonly AnyStrategy[]);
-  const own = baseline ? [...builtins, ...chosen.filter((s) => !builtins.includes(s))] : chosen.filter((s, i) => chosen.indexOf(s) === i);
+  const own = baseline ? [...base.filter((s, i) => base.indexOf(s) === i), ...chosen.filter((s, i) => !base.includes(s) && chosen.indexOf(s) === i)] : chosen.filter((s, i) => chosen.indexOf(s) === i);
   return { registry: createRegistry([...others, ...(own as readonly AnyStrategy[])]), candidates };
 }
 
@@ -260,13 +288,36 @@ function groupShapeValues(graph: Graph, levels: readonly Level[]): Record<string
     values["Z5.max"] = ratio.max;
     values["Z5.spread"] = ratio.spread;
   }
+  const thin = thinLanes(levels);
+  if (thin !== undefined) values["W7.thin"] = thin;
+  const growth = wideLinkGrowth(levels);
+  if (growth !== undefined) values["P4.growth"] = growth;
   return values;
+}
+
+/** This function gives the network measures of a result: W1, W4, W5, W6 and P1 to P3. */
+function networkValues(graph: Graph, result: Result, shared: SegmentGraph): Record<string, number> {
+  const { routes } = result;
+  const loads = [...tracingLoads(result).values()];
+  const loops = networkLoops(shared);
+  const values: Record<string, number | undefined> = {
+    "W1.ratio": inkOverFloor(routes),
+    "W4.median": tracingValue(loads, "q50"),
+    "W4.q95": tracingValue(loads, "q95"),
+    "W5.peak": hotSpots(routes, boardUnit(graph)),
+    "W6.share": monotoneShare(routes),
+    "P1.overlaps": badgeOverlaps(shared),
+    "P2.loops": loops?.loops,
+    "P2.tolerance": loops?.tolerance,
+    "P3.share": legAlignment(routes),
+  };
+  return Object.fromEntries(Object.entries(values).filter((e): e is [string, number] => e[1] !== undefined));
 }
 
 /**
  * This function gives the values of a row of `compareStep`, with the measures of `measureQuality` for a router.
  * A router also gets the bundled share (B2), the merge angle (B6) and the bundle stretch (B3) against the routes `base` of `corners`.
- * It also gets the measures of MEAS3A: R12, R14, B5, B7, B8, B9, M1 and M4, and R18 of a board with rows. The lane measures open each shared segment at `MEASURE_LANE_WIDTH`.
+ * It also gets the measures of MEAS3A (R12, R14, B5, B7, B8, B9, M1 and M4) and those of `networkValues`. A board with rows gets R18. The lane measures open each shared segment at `MEASURE_LANE_WIDTH`.
  * A result with zoom levels also gets the link agreement (Z9) and `groupShapeValues`, for a router and for a grouping rule.
  * A router also gets the symmetry of its routes (H3). A whole strategy also gets M2, M3 and M5 of the board of its output.
  */
@@ -281,6 +332,7 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     values["R10.plugAngle"] = q.plugAngle;
     values["R15.inflections"] = q.inflections;
     values["B2.share"] = bundledShare(row.result);
+    values["B13.purity"] = bundlePurity(graph, row.result.routes).value;
     const st = bundleStretch(row.result.routes, base());
     values["B3.median"] = st.median;
     values["B3.q95"] = st.q95;
@@ -292,11 +344,15 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     const balance = routeBalance(routes);
     values["R16.cv"] = balance.cv;
     values["R16.low"] = balance.low;
+    values["R16.gap"] = balance.gap;
     values["R17.noGraph"] = noGraphRoutes(graph, routes);
     values["B5.crossings"] = laneCrossings(open.graph);
+    const breaks = laneBreaks(open.graph, routes);
+    values["B5b.breaks"] = breaks.breaks;
+    values["B5b.crossings"] = breaks.crossings;
     values["B7.ratio"] = occupiedArea(routes, boardUnit(graph));
     const runs = runProfile(open.graph);
-    values["B8.runs"] = runs.runs;
+    if (runs.runs > 0) values["B8.runs"] = runs.runs;
     values["B8.median"] = runs.median;
     values["B8.max"] = runs.max;
     const lf = laneFidelity(routes, open);
@@ -306,12 +362,16 @@ function rowValues(step: ScreenStep, graph: Graph, row: CompareRow, base: () => 
     }
     values["M1.area"] = laneArea(graph, open);
     values["M4.laneThrough"] = lanesThrough(graph, open);
+    values["M4.laneOnly"] = lanesOnlyThrough(graph, open, routes);
+    values["M1.openGaps"] = openGapsArea(graph, routes);
+    Object.assign(values, networkValues(graph, row.result, open.graph));
     const h3 = routeSymmetry(graph, routes);
     if (h3 !== undefined) values["H3.share"] = h3;
     const rows = rowFit(graph, routes);
     if (rows) {
       values["R18.fit"] = rows.fit;
       if (rows.gap !== undefined) values["R18.gap"] = rows.gap;
+      values["R18.corner"] = rows.corner;
     }
   }
   if ((givesRoutes(step) || step === "group") && row.result?.levels) {
@@ -369,6 +429,12 @@ function rowHashOf(row: CompareRow): string | undefined {
   return row.result ? resultHash(row.result) : undefined;
 }
 
+/** This function gives the computer of a timing record in the form of a record. `cpus` is the count of the processors. A computer with no runner name is `local`. */
+export function recordEnv(env: TimingEnv): RunEnv {
+  const { node, os, arch, cpu, cores, runner, mode, context } = env;
+  return { node, os, arch, runner: runner ?? "local", cpu, cpus: cores, mode, ...(context === undefined ? {} : { context }) };
+}
+
 /** This function adds the router `<name>+<w>` for each router of the registry and each wrapper `w`. It gives the new registry and the new names. */
 function wrapRouters(registry: Registry, wraps: readonly ScreenWrap[]): { registry: Registry; added: string[] } {
   const routers = listStrategies(registry, "router");
@@ -403,7 +469,7 @@ function named(values: Readonly<Record<string, number>>): Record<string, number>
  */
 export function screen(step: ScreenStep, strategies: readonly (Strategy<ScreenStep> | string)[] = [], options: ScreenOptions = {}): ScreenReport {
   const set = options.set ?? SCREEN_V1;
-  const screened = screenRegistry(step, strategies, options.baseline ?? true);
+  const screened = screenRegistry(step, strategies, options.baseline ?? true, options.baselines);
   const candidates = screened.candidates;
   // The step `highway` runs as the step `router`. Each highway strategy with `follow` is a router, after the base routers.
   const base = step === "highway" ? (options.baseRouters ?? HIGHWAY_BASE_ROUTERS).map((name) => getStrategy(STRATEGIES, "router", name)) : [];
@@ -441,6 +507,8 @@ export function screen(step: ScreenStep, strategies: readonly (Strategy<ScreenSt
   const variants: { record: (typeof records)[number]; base: string; result: Result }[] = [];
   const optima = givesRoutes(step) && options.optima ? new Map(options.optima.map((o) => [optimumKey(o.input, o.rule, o.cap), o])) : undefined;
   const withOptima = new Set(options.optima?.map((o) => o.input));
+
+  const machine = options.env === undefined ? {} : { env: recordEnv(options.env) };
 
   for (const input of inputs) {
     const graph = inputGraph(input);
@@ -494,12 +562,13 @@ export function screen(step: ScreenStep, strategies: readonly (Strategy<ScreenSt
       const plan = edits > 0 && row.result ? plans.get(row.strategy) : undefined;
       if (plan) {
         const z = highwayEdits(graph, plan, own[row.strategy], edits, seed);
-        Object.assign(values, { "Z10.edits.mean": z.mean, "Z10.edits.moved": z.moved, "Z10.churn": z.churn, "Z10.ids": z.ids });
+        Object.assign(values, { "Z10.edits.mean": z.mean, "Z10.edits.moved": z.moved, "Z10.churn": z.churn, "Z10.ids": z.ids, "Z13.flicker": z.flicker });
       }
       const output = rowHash(row);
       const counts = row.result ? options.moves?.(row.strategy, graph) : undefined;
       const facts = { ...(output === undefined ? {} : { outputHash: output }), ...(counts === undefined ? {} : { trace: [{ id: head.step, measures: { ...counts } }] }) };
-      const record = { ...head, measures: named(values), hard, tolerance: { through: TOLERANCE }, deterministic, ms: row.ms, ...tail, ...facts };
+      const times = { ms: row.ms, ...(row.msRuns === undefined ? {} : { msRuns: row.msRuns }) };
+      const record = { ...head, measures: named(values), hard, tolerance: { through: TOLERANCE }, deterministic, ...times, ...tail, ...facts, ...machine };
       records.push(record);
       if (givesRoutes(step) && input.base !== undefined && row.result) variants.push({ record, base: input.base, result: row.result });
     });

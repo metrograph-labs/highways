@@ -5,12 +5,15 @@
 # - On a dispatch. The input `checks` selects `quick`, `sections` or `all`.
 # - Each week on its own minute, because a gate that proves itself only when its code changes misses a drift of the runners and the bench.
 # - On a push to main that changes gate code. The job `which` selects the jobs from the changed files:
-#   - `quick` reads `scripts/heap.ts`, `scripts/data/heap/`, `scripts/search-work.ts`, `gates/same-stops.ts`, `scripts/screen-verdict.ts` and `search-work.yml`.
-#   - `sections` reads `scripts/sections-bisect.ts`, `scripts/sections-gate-verdict.ts`, the time gates of `gates/`, `scripts/data/sections-gate/` and `sections-gate.yml`.
+#   - `quick` reads `scripts/arm-order.ts`, `scripts/arm-order-rows.ts`, `scripts/data/arm-order/`, `scripts/heap.ts`, `scripts/data/heap/`, `scripts/bench-heap.ts`, `scripts/bench-heap-rows.ts`, `scripts/data/bench-heap/`, `scripts/search-work.ts`, `gates/work-fit.ts`, `scripts/scale-screen.ts`, `gates/parity.ts`, `scripts/promotion.ts`, `gates/win-fixture.ts`, `gates/time-gate.ts`, `gates/same-stops.ts`, `scripts/screen-verdict.ts` and `search-work.yml`.
+#     The flip `parent` also reads `scripts/sections-gate-verdict.ts`, `gates/home-verdict.ts`, `gates/pair-confirm.ts`, `gates/paired.ts`, `gates/parent-flip.ts` and `scripts/data/gate-flip/`.
+#   - `sections` reads `scripts/sections-bisect.ts`, `scripts/sections-gate-verdict.ts`, `scripts/sections-noise.ts`, the time gates of `gates/`, `scripts/data/sections-gate/` and `sections-gate.yml`.
 #   - Both read `gates/flip.ts`, `gates/flip-memory.ts` and this file.
 #   - A change of the lock file does not start a job, because the release train changes it often. The weekly run reads it.
 #
-# The job `sections` runs the gate for each arm, 27 to 47 min, and a run that cannot decide takes a second run. So 2 arms take 188 min at the most.
+# The job `sections` runs the gate for each arm. A run of 10 rounds takes about 26 min, and a run of 20 rounds about 52 min (run 44204869166).
+# The clean arm takes up to 26 + 3 * 52 = 182 min, and the slower arm up to 26 + 52 = 78 min. So the job takes 260 min at the most.
+# The clean arm starts at 20 rounds on a CPU model that the noise table finds noisy, and then takes up to 156 min.
 name: Gate flip
 
 on:
@@ -23,18 +26,27 @@ on:
         description: "The timed rounds of each arm of the sections gate."
         default: "10"
   schedule:
-    - cron: "21 3 * * 0"
+    - cron: "46 3 * * 0"
   push:
     branches: [main]
     paths:
+      - "packages/core/scripts/arm-order.ts"
+      - "packages/core/scripts/arm-order-rows.ts"
+      - "packages/core/scripts/data/arm-order/**"
       - "packages/core/scripts/heap.ts"
       - "packages/core/scripts/data/heap/**"
+      - "packages/core/scripts/bench-heap.ts"
+      - "packages/core/scripts/bench-heap-rows.ts"
+      - "packages/core/scripts/data/bench-heap/**"
       - "packages/core/scripts/search-work.ts"
+      - "packages/core/scripts/scale-screen.ts"
+      - "packages/core/scripts/promotion.ts"
       - "packages/core/scripts/screen-verdict.ts"
       - "packages/core/scripts/sections-bisect.ts"
       - "packages/core/scripts/sections-gate-verdict.ts"
       - "packages/core/scripts/gates/**"
       - "packages/core/scripts/data/sections-gate/**"
+      - "packages/core/scripts/data/gate-flip/**"
       - ".github/workflows/search-work.yml"
       - ".github/workflows/sections-gate.yml"
       - ".github/workflows/gate-flip.yml"
@@ -54,7 +66,7 @@ defaults:
 jobs:
   which:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       quick: ${{ steps.which.outputs.quick }}
       sections: ${{ steps.which.outputs.sections }}
@@ -73,8 +85,8 @@ jobs:
           quick=false
           sections=false
           both='^(packages/core/scripts/gates/flip(-memory)?\.ts|\.github/workflows/gate-flip\.yml)$'
-          quickFiles='^(packages/core/scripts/heap\.ts|packages/core/scripts/data/heap/|packages/core/scripts/search-work\.ts|packages/core/scripts/screen-verdict\.ts|packages/core/scripts/gates/same-stops\.ts|\.github/workflows/search-work\.yml)'
-          sectionsFiles='^(packages/core/scripts/sections-bisect\.ts|packages/core/scripts/sections-gate-verdict\.ts|packages/core/scripts/gates/(commits|home-verdict|pair-confirm|paired|scope|time-gate)\.ts|packages/core/scripts/data/sections-gate/|\.github/workflows/sections-gate\.yml)'
+          quickFiles='^(packages/core/scripts/arm-order(-rows)?\.ts|packages/core/scripts/data/arm-order/|packages/core/scripts/heap\.ts|packages/core/scripts/data/heap/|packages/core/scripts/bench-heap(-rows)?\.ts|packages/core/scripts/data/bench-heap/|packages/core/scripts/sections-gate-verdict\.ts|packages/core/scripts/gates/(home-verdict|pair-confirm|paired|parent-flip)\.ts|packages/core/scripts/data/gate-flip/|packages/core/scripts/(search-work|scale-screen|promotion)\.ts|packages/core/scripts/gates/(work-fit|parity|win-fixture|time-gate)\.ts|packages/core/scripts/screen-verdict\.ts|packages/core/scripts/gates/same-stops\.ts|\.github/workflows/search-work\.yml)'
+          sectionsFiles='^(packages/core/scripts/sections-bisect\.ts|packages/core/scripts/sections-gate-verdict\.ts|packages/core/scripts/sections-noise\.ts|packages/core/scripts/gates/(commits|home-verdict|pair-confirm|paired|scope|time-gate)\.ts|packages/core/scripts/data/sections-gate/|\.github/workflows/sections-gate\.yml)'
           if [ "$EVENT" = push ]; then
             # A base that the checkout does not hold starts both jobs, so a push does not skip a flip.
             if changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA"); then
@@ -104,20 +116,35 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
       - name: The flip of the heap gate
         run: node packages/core/scripts/gates/flip.ts --check heap --out out/gate-flip
       - name: The flip of gate (b) of Search work
         if: ${{ !cancelled() }}
         run: node packages/core/scripts/gates/flip.ts --check work --out out/gate-flip
+      - name: The flip of gate (a) of Search work
+        if: ${{ !cancelled() }}
+        run: node packages/core/scripts/gates/flip.ts --check fit --out out/gate-flip
+      - name: The flip of the parity of Scale
+        if: ${{ !cancelled() }}
+        run: node packages/core/scripts/gates/flip.ts --check scale --out out/gate-flip
+      - name: The flip of the win test
+        if: ${{ !cancelled() }}
+        run: node packages/core/scripts/gates/flip.ts --check win --out out/gate-flip
       - name: The flip of the verdict step of Screen
         if: ${{ !cancelled() }}
         run: node packages/core/scripts/gates/flip.ts --check verdict --out out/gate-flip
+      - name: The flip of the check against the parent of the sections gate
+        if: ${{ !cancelled() }}
+        run: node packages/core/scripts/gates/flip.ts --check parent --out out/gate-flip
+      - name: The flip of the sentinel check
+        if: ${{ !cancelled() }}
+        run: node packages/core/scripts/gates/flip.ts --check sentinels --out out/gate-flip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -128,7 +155,7 @@ jobs:
     needs: which
     if: needs.which.outputs.sections == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 300
     env:
       ROUNDS: ${{ inputs.rounds || '10' }}
     steps:
@@ -137,12 +164,12 @@ jobs:
           persist-credentials: false
           # The worktrees of the board, the parent and the fixed base need the history.
           fetch-depth: 0
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
       - name: The flip of the sections gate
         run: node packages/core/scripts/gates/flip.ts --check sections --out out/gate-flip --trees "$RUNNER_TEMP/trees" --rounds "$ROUNDS"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,0 +1,1371 @@
+{
+ "schema": "through-floor-record/1",
+ "regenerate": "node packages/core/scripts/through-floor-record.ts packages/core/scripts/data/through-floor/record.json",
+ "family": "packed-grid",
+ "seen": {
+  "seeds": {
+   "from": 0,
+   "to": 3
+  },
+  "rows": [
+   {
+    "router": "straight",
+    "links": 403,
+    "hitAndApart": 292,
+    "hitAndTouch": 0,
+    "clearAndApart": 0,
+    "clearAndTouch": 111,
+    "bentThrough": 0,
+    "flagged": 292,
+    "length": 96217.775133056
+   },
+   {
+    "router": "corners",
+    "links": 403,
+    "hitAndApart": 246,
+    "hitAndTouch": 0,
+    "clearAndApart": 46,
+    "clearAndTouch": 111,
+    "bentThrough": 0,
+    "flagged": 246,
+    "length": 110090.54801102876
+   },
+   {
+    "router": "shared",
+    "links": 403,
+    "hitAndApart": 246,
+    "hitAndTouch": 0,
+    "clearAndApart": 46,
+    "clearAndTouch": 111,
+    "bentThrough": 0,
+    "flagged": 246,
+    "length": 110090.54801102876
+   },
+   {
+    "router": "shared-all",
+    "links": 403,
+    "hitAndApart": 246,
+    "hitAndTouch": 0,
+    "clearAndApart": 46,
+    "clearAndTouch": 111,
+    "bentThrough": 0,
+    "flagged": 246,
+    "length": 110090.54801102876
+   },
+   {
+    "router": "sections",
+    "links": 403,
+    "hitAndApart": 246,
+    "hitAndTouch": 0,
+    "clearAndApart": 46,
+    "clearAndTouch": 111,
+    "bentThrough": 34,
+    "flagged": 246,
+    "length": 123080.26841748254
+   },
+   {
+    "router": "sections-site",
+    "links": 403,
+    "hitAndApart": 246,
+    "hitAndTouch": 0,
+    "clearAndApart": 46,
+    "clearAndTouch": 111,
+    "bentThrough": 80,
+    "flagged": 246,
+    "length": 158930.71875144614
+   },
+   {
+    "router": "seams",
+    "links": 403,
+    "hitAndApart": 0,
+    "hitAndTouch": 0,
+    "clearAndApart": 292,
+    "clearAndTouch": 111,
+    "bentThrough": 0,
+    "flagged": 0,
+    "length": 127727.18398268399
+   },
+   {
+    "router": "border-walk",
+    "links": 403,
+    "hitAndApart": 0,
+    "hitAndTouch": 0,
+    "clearAndApart": 292,
+    "clearAndTouch": 111,
+    "bentThrough": 0,
+    "flagged": 0,
+    "length": 127727.18398268399
+   },
+   {
+    "router": "border-walk-short",
+    "links": 403,
+    "hitAndApart": 0,
+    "hitAndTouch": 0,
+    "clearAndApart": 292,
+    "clearAndTouch": 111,
+    "bentThrough": 0,
+    "flagged": 0,
+    "length": 127727.18398268399
+   }
+  ],
+  "target": {
+   "seamsThrough": 0,
+   "seamsOverShort": 1,
+   "seamsOverWalk": 1,
+   "seamsOverCorners": 1.1602011824837897,
+   "shortOverCorners": 1.1602011824837897
+  }
+ },
+ "fresh": {
+  "seeds": {
+   "from": 3,
+   "to": 24
+  },
+  "rows": [
+   {
+    "router": "straight",
+    "links": 2784,
+    "hitAndApart": 1939,
+    "hitAndTouch": 0,
+    "clearAndApart": 0,
+    "clearAndTouch": 845,
+    "bentThrough": 0,
+    "flagged": 1939,
+    "length": 659102.9073616648
+   },
+   {
+    "router": "corners",
+    "links": 2784,
+    "hitAndApart": 1622,
+    "hitAndTouch": 0,
+    "clearAndApart": 317,
+    "clearAndTouch": 845,
+    "bentThrough": 0,
+    "flagged": 1622,
+    "length": 761059.0908227582
+   },
+   {
+    "router": "shared",
+    "links": 2784,
+    "hitAndApart": 1622,
+    "hitAndTouch": 0,
+    "clearAndApart": 317,
+    "clearAndTouch": 845,
+    "bentThrough": 0,
+    "flagged": 1622,
+    "length": 761059.0908227582
+   },
+   {
+    "router": "shared-all",
+    "links": 2784,
+    "hitAndApart": 1622,
+    "hitAndTouch": 0,
+    "clearAndApart": 317,
+    "clearAndTouch": 845,
+    "bentThrough": 0,
+    "flagged": 1622,
+    "length": 761059.0908227582
+   },
+   {
+    "router": "sections",
+    "links": 2784,
+    "hitAndApart": 1622,
+    "hitAndTouch": 0,
+    "clearAndApart": 317,
+    "clearAndTouch": 845,
+    "bentThrough": 331,
+    "flagged": 1622,
+    "length": 874314.1903317928
+   },
+   {
+    "router": "sections-site",
+    "links": 2784,
+    "hitAndApart": 1622,
+    "hitAndTouch": 0,
+    "clearAndApart": 317,
+    "clearAndTouch": 845,
+    "bentThrough": 625,
+    "flagged": 1622,
+    "length": 1109404.0567742055
+   },
+   {
+    "router": "seams",
+    "links": 2784,
+    "hitAndApart": 0,
+    "hitAndTouch": 0,
+    "clearAndApart": 1939,
+    "clearAndTouch": 845,
+    "bentThrough": 0,
+    "flagged": 0,
+    "length": 859220.3257575765
+   },
+   {
+    "router": "border-walk",
+    "links": 2784,
+    "hitAndApart": 0,
+    "hitAndTouch": 0,
+    "clearAndApart": 1939,
+    "clearAndTouch": 845,
+    "bentThrough": 0,
+    "flagged": 0,
+    "length": 859220.3257575765
+   },
+   {
+    "router": "border-walk-short",
+    "links": 2784,
+    "hitAndApart": 0,
+    "hitAndTouch": 0,
+    "clearAndApart": 1939,
+    "clearAndTouch": 845,
+    "bentThrough": 0,
+    "flagged": 0,
+    "length": 859220.3257575765
+   }
+  ],
+  "target": {
+   "seamsThrough": 0,
+   "seamsOverShort": 1,
+   "seamsOverWalk": 1,
+   "seamsOverCorners": 1.128979781095183,
+   "shortOverCorners": 1.128979781095183
+  }
+ },
+ "marked": {
+  "counted": 272,
+  "onFamily": 246,
+  "onFamilyBent": 80,
+  "off": [
+   {
+    "family": "nested",
+    "seed": 0,
+    "edge": "e0",
+    "points": 6,
+    "through": [
+     "t1",
+     "t1_1",
+     "t3",
+     "t3_0",
+     "t3_0l1",
+     "t3_1"
+    ],
+    "segment": 2,
+    "segmentLength": 223.45525279124678,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 0,
+    "edge": "e1",
+    "points": 2,
+    "through": [
+     "t0",
+     "t0_1",
+     "t1",
+     "t1_0",
+     "t2",
+     "t2_0"
+    ],
+    "segment": 1,
+    "segmentLength": 298.3973860475323,
+    "atPlug": true,
+    "betweenHubs": false,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 0,
+    "edge": "e5",
+    "points": 7,
+    "through": [
+     "t2",
+     "t2_0",
+     "t2_0l1",
+     "t3",
+     "t3_1",
+     "t3_1l1"
+    ],
+    "segment": 2,
+    "segmentLength": 163.05736050396897,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 0,
+    "edge": "e6",
+    "points": 5,
+    "through": [
+     "t1",
+     "t1_0",
+     "t1_0l1",
+     "t1_1"
+    ],
+    "segment": 2,
+    "segmentLength": 194.90510511528424,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 0,
+    "edge": "e10",
+    "points": 2,
+    "through": [
+     "t0",
+     "t0_0",
+     "t0_1",
+     "t0_1l2",
+     "t3",
+     "t3_0"
+    ],
+    "segment": 1,
+    "segmentLength": 309.864486509829,
+    "atPlug": true,
+    "betweenHubs": false,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 0,
+    "edge": "e11",
+    "points": 2,
+    "through": [
+     "t3",
+     "t3_0",
+     "t3_0l1"
+    ],
+    "segment": 1,
+    "segmentLength": 87,
+    "atPlug": true,
+    "betweenHubs": false,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 0,
+    "edge": "e12",
+    "points": 2,
+    "through": [
+     "t1",
+     "t1_0",
+     "t1_1",
+     "t1_1l0",
+     "t3",
+     "t3_0"
+    ],
+    "segment": 1,
+    "segmentLength": 184.0005316190545,
+    "atPlug": true,
+    "betweenHubs": false,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 0,
+    "edge": "e13",
+    "points": 5,
+    "through": [
+     "t2",
+     "t2_1",
+     "t2_1l1"
+    ],
+    "segment": 1,
+    "segmentLength": 20,
+    "atPlug": true,
+    "betweenHubs": false,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 1,
+    "edge": "e1",
+    "points": 5,
+    "through": [
+     "t0",
+     "t0_1",
+     "t2",
+     "t2_0",
+     "t2_0l0",
+     "t2_1"
+    ],
+    "segment": 2,
+    "segmentLength": 136.51926327651395,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 1,
+    "edge": "e8",
+    "points": 7,
+    "through": [
+     "t2",
+     "t2_0",
+     "t3",
+     "t3_0",
+     "t3_0l0",
+     "t3_1",
+     "t3_1l0"
+    ],
+    "segment": 2,
+    "segmentLength": 155.3319027115808,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 1,
+    "edge": "e9",
+    "points": 6,
+    "through": [
+     "t0",
+     "t0_1",
+     "t0_1l1",
+     "t3",
+     "t3_0"
+    ],
+    "segment": 4,
+    "segmentLength": 122.65398485169571,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 1,
+    "edge": "e11",
+    "points": 6,
+    "through": [
+     "t0",
+     "t0_0",
+     "t0_0l0",
+     "t2",
+     "t2_0",
+     "t2_0l0",
+     "t2_1"
+    ],
+    "segment": 2,
+    "segmentLength": 135.8590814042256,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 1,
+    "edge": "e12",
+    "points": 5,
+    "through": [
+     "t1",
+     "t1_0",
+     "t1_1",
+     "t1_1l1"
+    ],
+    "segment": 2,
+    "segmentLength": 205.2997808084558,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e0",
+    "points": 5,
+    "through": [
+     "t0",
+     "t0_1",
+     "t0_1l1"
+    ],
+    "segment": 1,
+    "segmentLength": 20,
+    "atPlug": true,
+    "betweenHubs": false,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e5",
+    "points": 5,
+    "through": [
+     "t2",
+     "t2_0",
+     "t2_0l1",
+     "t2_1",
+     "t2_1l2",
+     "t3",
+     "t3_1"
+    ],
+    "segment": 2,
+    "segmentLength": 208.89253867883696,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e6",
+    "points": 2,
+    "through": [
+     "t0",
+     "t0_0",
+     "t0_1",
+     "t1",
+     "t3",
+     "t3_0"
+    ],
+    "segment": 1,
+    "segmentLength": 357.5150346488942,
+    "atPlug": true,
+    "betweenHubs": false,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e7",
+    "points": 5,
+    "through": [
+     "t2",
+     "t2_1",
+     "t2_1l1"
+    ],
+    "segment": 2,
+    "segmentLength": 161.9876538505327,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e8",
+    "points": 7,
+    "through": [
+     "t2",
+     "t2_0",
+     "t2_0l1",
+     "t2_1",
+     "t2_1l2",
+     "t3",
+     "t3_0"
+    ],
+    "segment": 2,
+    "segmentLength": 212.00235847744713,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e9",
+    "points": 6,
+    "through": [
+     "t2",
+     "t2_0",
+     "t2_0l2",
+     "t2_1",
+     "t3",
+     "t3_1"
+    ],
+    "segment": 1,
+    "segmentLength": 20,
+    "atPlug": true,
+    "betweenHubs": false,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e11",
+    "points": 6,
+    "through": [
+     "t1",
+     "t1_0",
+     "t1_1",
+     "t1_1l1",
+     "t3",
+     "t3_0"
+    ],
+    "segment": 2,
+    "segmentLength": 216.95321070704318,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e13",
+    "points": 5,
+    "through": [
+     "t0",
+     "t0_1",
+     "t2",
+     "t2_0",
+     "t2_0l0",
+     "t2_1"
+    ],
+    "segment": 2,
+    "segmentLength": 176.61446982182346,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e14",
+    "points": 7,
+    "through": [
+     "t0",
+     "t0_0",
+     "t1",
+     "t1_0",
+     "t1_0l1",
+     "t1_1",
+     "t1_1l0"
+    ],
+    "segment": 2,
+    "segmentLength": 198.71587757398754,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e15",
+    "points": 5,
+    "through": [
+     "t1",
+     "t1_0",
+     "t1_1",
+     "t1_1l1"
+    ],
+    "segment": 1,
+    "segmentLength": 20,
+    "atPlug": true,
+    "betweenHubs": false,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e16",
+    "points": 6,
+    "through": [
+     "t2",
+     "t2_0",
+     "t2_0l1",
+     "t2_1",
+     "t2_1l2",
+     "t3",
+     "t3_0"
+    ],
+    "segment": 2,
+    "segmentLength": 212.00235847744713,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e18",
+    "points": 6,
+    "through": [
+     "t0",
+     "t0_0",
+     "t0_1",
+     "t0_1l2",
+     "t2",
+     "t2_0",
+     "t3",
+     "t3_1"
+    ],
+    "segment": 2,
+    "segmentLength": 346.9135338956957,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   },
+   {
+    "family": "nested",
+    "seed": 2,
+    "edge": "e19",
+    "points": 6,
+    "through": [
+     "t2",
+     "t2_0",
+     "t2_0l1",
+     "t2_1",
+     "t2_1l2",
+     "t3",
+     "t3_1"
+    ],
+    "segment": 2,
+    "segmentLength": 209.48744612248143,
+    "atPlug": false,
+    "betweenHubs": true,
+    "ladder": [
+     {
+      "step": 0,
+      "margin": 20,
+      "reaches": false
+     },
+     {
+      "step": 1,
+      "margin": 10,
+      "reaches": false
+     },
+     {
+      "step": 2,
+      "margin": 5,
+      "reaches": false
+     },
+     {
+      "step": 3,
+      "margin": 1.25,
+      "reaches": false
+     }
+    ]
+   }
+  ]
+ },
+ "slice": [
+  {
+   "router": "straight",
+   "links": 131,
+   "hitAndApart": 95,
+   "hitAndTouch": 0,
+   "clearAndApart": 0,
+   "clearAndTouch": 36,
+   "bentThrough": 0,
+   "flagged": 95,
+   "length": 35651.769475008834
+  },
+  {
+   "router": "corners",
+   "links": 131,
+   "hitAndApart": 73,
+   "hitAndTouch": 0,
+   "clearAndApart": 22,
+   "clearAndTouch": 36,
+   "bentThrough": 0,
+   "flagged": 73,
+   "length": 42524.927512929695
+  },
+  {
+   "router": "shared",
+   "links": 131,
+   "hitAndApart": 73,
+   "hitAndTouch": 0,
+   "clearAndApart": 22,
+   "clearAndTouch": 36,
+   "bentThrough": 0,
+   "flagged": 73,
+   "length": 42524.927512929695
+  },
+  {
+   "router": "shared-all",
+   "links": 131,
+   "hitAndApart": 73,
+   "hitAndTouch": 0,
+   "clearAndApart": 22,
+   "clearAndTouch": 36,
+   "bentThrough": 0,
+   "flagged": 73,
+   "length": 42524.927512929695
+  },
+  {
+   "router": "sections",
+   "links": 131,
+   "hitAndApart": 73,
+   "hitAndTouch": 0,
+   "clearAndApart": 22,
+   "clearAndTouch": 36,
+   "bentThrough": 12,
+   "flagged": 73,
+   "length": 47667.732047283615
+  },
+  {
+   "router": "sections-site",
+   "links": 131,
+   "hitAndApart": 73,
+   "hitAndTouch": 0,
+   "clearAndApart": 22,
+   "clearAndTouch": 36,
+   "bentThrough": 25,
+   "flagged": 73,
+   "length": 57518.85242582854
+  },
+  {
+   "router": "seams",
+   "links": 131,
+   "hitAndApart": 0,
+   "hitAndTouch": 0,
+   "clearAndApart": 95,
+   "clearAndTouch": 36,
+   "bentThrough": 0,
+   "flagged": 0,
+   "length": 46085.92207792208
+  },
+  {
+   "router": "border-walk",
+   "links": 131,
+   "hitAndApart": 0,
+   "hitAndTouch": 0,
+   "clearAndApart": 95,
+   "clearAndTouch": 36,
+   "bentThrough": 0,
+   "flagged": 0,
+   "length": 46085.92207792208
+  },
+  {
+   "router": "border-walk-short",
+   "links": 131,
+   "hitAndApart": 0,
+   "hitAndTouch": 0,
+   "clearAndApart": 95,
+   "clearAndTouch": 36,
+   "bentThrough": 0,
+   "flagged": 0,
+   "length": 46085.92207792208
+  }
+ ]
+}

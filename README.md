@@ -4,11 +4,11 @@
 
 The core is plain TypeScript. It knows no renderer. It takes boxes and edges, and it gives polylines and zoom levels.
 
-The site [mark1russell7.github.io/highways](https://mark1russell7.github.io/highways/) shows a live map. Pick a router and a fixture, and your browser routes the graph. The site also shows the benchmark.
+The site [metrograph-labs.github.io/highways](https://metrograph-labs.github.io/highways/) shows a live map. Pick a router and a fixture, and your browser routes the graph. The site also shows the benchmark.
 
-The [results page](https://mark1russell7.github.io/highways/results.html) shows the committed verdicts of the screens, the ideas and the newest items of the roadmap. Each merge to `main` builds it again.
+The [results page](https://metrograph-labs.github.io/highways/results.html) shows the committed verdicts of the screens, the ideas and the newest items of the roadmap. Each merge to `main` builds it again.
 
-The [strategies page](https://mark1russell7.github.io/highways/strategies.html) has a card for each strategy of the registry. A card shows the ideas that the strategy builds, with their papers, math and cost. It also shows the options, the verdicts and the time in the benchmark. The map [`strategy-ideas.ts`](packages/core/scripts/strategy-ideas.ts) links each strategy and its options to their idea records. It reads the ids in the text `describe`, and a test checks each id.
+The [strategies page](https://metrograph-labs.github.io/highways/strategies.html) has a card for each strategy of the registry. A card shows the ideas that the strategy builds, with their papers, math and cost. It also shows the options, the verdicts and the time in the benchmark. The map [`strategy-ideas.ts`](packages/core/scripts/strategy-ideas.ts) links each strategy and its options to their idea records. It reads the ids in the text `describe`, and a test checks each id.
 
 ## The idea
 
@@ -32,20 +32,20 @@ The [strategies page](https://mark1russell7.github.io/highways/strategies.html) 
 
 ## The routers
 
-**A figure on one measure is no win.** Three controls that no chooser offers (`straight`, `one-trunk` and `perimeter`) win 17 of the 22 route measures. Each win loses a partner. For this reason, read `route.crossings` with `route.crossings.pairs`, and read the ink saved with the median detour.
+**A figure on one measure is no win.** Three controls that no chooser offers (`straight`, `one-trunk` and `perimeter`) win 20 of the 26 route measures of the record. Each win loses a partner. For this reason, read `route.crossings` with `route.crossings.pairs`, and read the ink saved with the median detour.
 
-The table gives the medians over 75 boards of the record `packages/core/scripts/data/control-wins/record.json`. A control has its name in italics.
+The table gives the medians over 84 boards of the record `packages/core/scripts/data/control-wins/record.json`. A control has its name in italics.
 
 | Router | `route.crossings` | `route.crossings.pairs` | Ink saved | Median detour | `route.through` |
 |---|---:|---:|---:|---:|---:|
-| *`straight`* | 93 | 99 | 0 | 1 | 18 |
-| *`one-trunk`* | 0 | 153 | 0.749 | 1.41 | 48 |
-| *`perimeter`* | 0 | 229 | 0.459 | 2.395 | 35 |
-| `corners` | 83 | 120 | 0.074 | 1.021 | 0 |
-| `shared` | 84 | 122 | 0.085 | 1.027 | 0 |
-| `shared-all` | 21 | 152 | 0.442 | 1.075 | 0 |
-| `sections` | 44 | 148 | 0.351 | 1.15 | 0 |
-| `sections-site` | 102 | 267 | 0.398 | 1.39 | 0 |
+| *`straight`* | 77 | 84.5 | 0 | 1 | 15.5 |
+| *`one-trunk`* | 0 | 120.5 | 0.741 | 1.411 | 39 |
+| *`perimeter`* | 63 | 177.5 | 0.436 | 2.319 | 31.5 |
+| `corners` | 81.5 | 103.5 | 0.066 | 1.023 | 0 |
+| `shared` | 81.5 | 103.5 | 0.074 | 1.025 | 0 |
+| `shared-all` | 25 | 113.5 | 0.424 | 1.065 | 0 |
+| `sections` | 54.5 | 131 | 0.34 | 1.119 | 0 |
+| `sections-site` | 87.5 | 241 | 0.378 | 1.376 | 0 |
 
 | Router | Method |
 |---|---|
@@ -59,7 +59,7 @@ The table gives the medians over 75 boards of the record `packages/core/scripts/
 | `sections` | A tree of sections, with a hub in each section. A long edge goes through the hubs, and a short edge goes directly. |
 | `sections-tree` | The same as `sections`, but without the limit of the stretch. |
 
-Two more routers are controls of the benchmark, and no chooser offers them. `one-trunk` puts each route on one trunk. `perimeter` goes around the frame of the boxes. [What each control buys](docs/research/MEASURES.md#what-each-control-buys) tells which measure each control wins.
+Four more routers are controls of the benchmark, and no chooser offers them. `one-trunk` puts each route on one trunk. `perimeter` goes around the frame of the boxes. `border-walk` and `border-walk-short` go over the corners of the boxes, with no clearance. [What each control buys](docs/research/MEASURES.md#what-each-control-buys) tells which measure each control wins.
 
 A free plug goes on the side that faces the other end. Thus the angle between the normal of the plug and the chord is 45° or less.
 
@@ -75,7 +75,7 @@ The fixture `mid-fanout` has nodes that link to many nodes of one collection. Th
 
 The routers `shared` and `shared-all` follow Pupyrev, Nachmanson, Bereg and Holroyd, "Edge routing with ordered bundles". The edges go one by one, the longest first. A stretch that several edges share has the same points in each of their routes. The result gives each stretch as a run, with the order of its lanes. Where two edges part, the edge that turns more to the left has the lane more to the left. Thus two lanes do not cross where they part.
 
-On the fixtures from 400 to 1 000 nodes, `shared` uses 43% to 58% less ink than `corners`. `shared-all` uses 60% to 74% less. The routes are 10% to 17% longer, with more bends. `route.crossings` reads 4 to 30 times lower, but it counts a crossing of two shared stretches one time. On the 75 boards of the table, `route.crossings.pairs` of `shared-all` is above `corners`.
+On the fixtures from 400 to 1 000 nodes, `shared` uses 43% to 58% less ink than `corners`. `shared-all` uses 60% to 74% less. The routes are 10% to 17% longer, with more bends. `route.crossings` reads 4 to 30 times lower, but it counts a crossing of two shared stretches one time. On the 84 boards of the table, `route.crossings.pairs` of `shared-all` is above `corners`.
 
 The routers `sections` and `sections-tree` divide the plane into a quadtree of sections. A section with more than 8 nodes splits in four. The hub of a section is the free corner nearest to the center of its nodes. An edge goes from its node up the hubs to the lowest common section, then down the hubs to the other node. The router finds each way between two hubs one time, so all the edges on it share its points.
 
@@ -87,9 +87,9 @@ A link between two groups starts on the box of one group and ends on the box of 
 
 On the fixtures from 400 to 1 000 nodes, `sections-tree` uses 37% to 50% less ink than `corners`. Its `route.crossings` reads 3.4 to 5.1 times lower, and no record reads its pair count. Its routes are 1.45 to 1.56 times as long as the line between their plugs.
 
-`sections` uses the hubs only when that way is at most 2 times as long as the line. Else the edge goes directly around the nodes. Then the ink goes down by 28% to 39%, and `route.crossings` by 2.2 to 3 times. The routes are 20% to 32% longer. On the 75 boards of the table, `route.crossings.pairs` of `sections` is above `corners`.
+`sections` uses the hubs only when that way is at most 2 times as long as the line. Else the edge goes directly around the nodes. Then the ink goes down by 28% to 39%, and `route.crossings` by 2.2 to 3 times. The routes are 20% to 32% longer. On the 84 boards of the table, `route.crossings.pairs` of `sections` is above `corners`.
 
-`sections-tree` is slower than in the core before `fa1dd82`. [At 10 000 nodes](docs/research/SCALE.md#the-h3-remeasure-after-the-fixes-sections-slow-step-4), it takes 1.93 to 2.31 times the old time on `main`. `sections` is not slower: 0.86 to 0.97 times. The open item SECTIONS-SLOW of the [roadmap](docs/ROADMAP.md) prices and fixes the rest.
+`sections-tree` is slower than in the core before `fa1dd82`. [At 10 000 nodes](docs/research/SCALE.md#the-h3-remeasure-after-the-fixes-sections-slow-step-4), it takes 1.93 to 2.31 times the old time on `main`. `sections` is not slower: 0.86 to 0.97 times. The rest is the [price of the links from box to box](docs/research/SCALE.md#the-price-of-the-links-from-box-to-box-sections-slow-step-5), which the old core did not draw.
 
 The metric `bends` counts each vertex of a curve, because a route is a polyline.
 
@@ -104,15 +104,15 @@ A renderer uses these segments for the three views of a bundle:
 - **Expand:** draw the route of each edge.
 - **Open some runs:** `laneRoutes(result, open, laneWidth, maxWidth)` pulls apart only the shared segments whose key is in `open`. The other segments stay as one way. `runKey(edges)` gives the key of a segment: its sorted edge ids, joined with commas.
 
-The [examples page](https://mark1russell7.github.io/highways/examples.html) shows these views on boards of made-up data.
+The [examples page](https://metrograph-labs.github.io/highways/examples.html) shows these views on boards of made-up data.
 
-The [compare page](https://mark1russell7.github.io/highways/compare.html) puts the strategies of one step side by side. Each panel shows the output of a strategy and its measures, and a mark shows the best value of each measure. The page covers each step of the pipeline and each strategy of the registry.
+The [compare page](https://metrograph-labs.github.io/highways/compare.html) puts the strategies of one step side by side. Each panel shows the output of a strategy and its measures, and a mark shows the best value of each measure. The page covers each step of the pipeline and each strategy of the registry.
 
 ## The curve types
 
 `curveOf(points, { type })` turns a polyline into a curve: `straight`, `rounded`, `spline`, `arc`, `smooth` or `clothoid`. The curve is a list of segments for any renderer. `toSvgPath` writes SVG path data, and `sampleCurve` gives points. With `curveSpace(boxes)`, a curve goes through no box that its polyline avoids. The [package README](packages/core/README.md) tells the API.
 
-The [compare page](https://mark1russell7.github.io/highways/compare.html) runs each strategy of a step on the same board. It marks the best value of each measure and the Pareto front.
+The [compare page](https://metrograph-labs.github.io/highways/compare.html) runs each strategy of a step on the same board. It marks the best value of each measure and the Pareto front.
 
 ## Room for the links
 
@@ -162,7 +162,7 @@ The benchmark also measures the quality of each result:
 | Value | Meaning |
 |---|---|
 | ink | The length of all drawn lines. A shared segment counts one time. |
-| crossings | The points where two drawn segments cross. Above 20 000 segments, this value is an estimate from a sample. |
+| crossings | The points where two drawn segments cross. Above 20,000,000 crossings, this value is an estimate from a sample, with an interval. |
 | bends | The mean number of bends of a route. |
 | inflections | The mean number of changes of the direction of the turn of a route. |
 | clearance | The mean distance from a route to the nearest node that is not one of its ends. |
@@ -201,15 +201,15 @@ The benchmark also races the routers on three case boards of made-up data. Each 
 
 The examples page has a tab `Generator`. Pick a family of `HIGHWAYS_FAMILIES`, a seed and a value for each dimension of the family. A web worker generates the board and routes it with the default pipeline. The URL keeps the board, for example `#family=hub-chain&seed=12&rows=6`. The list "Named examples" sets the controls to a known board.
 
-The generator has 28 families. The 9 families of CORPUS-FAMILIES add cards with rows, a long pipeline, a wide fan-out and two hubs. They also add uneven sizes, thin bars, a sparse board, a dense local mesh and a complete bipartite part.
+The generator has 31 families. The 9 families of CORPUS-FAMILIES add cards with rows, a long pipeline, a wide fan-out and two hubs. They also add uneven sizes, thin bars, a sparse board, a dense local mesh and a complete bipartite part.
 
-The 10 families of FAMILIES-WEEKLY add worst cases. They are one narrow door in a long wall, many edges between the same two boxes, and a closed maze. The next 3 are a channel between two rows, two combs that reach into each other, and a square spiral of wall. The last 3 are pins around a box, a grid of pads in a ring of terminals, and closed walls with one door each. The tenth is a maze with one tiny knot of nodes. Batch 5 adds layers of a directed graph, edges on the diagonals of a grid, and one long row of nodes. These 13 families are in no screen set.
+The 16 families of FAMILIES-WEEKLY add worst cases. They are one narrow door in a long wall, many edges between the same two boxes, and a closed maze. The next 3 are a channel between two rows, two combs that reach into each other, and a square spiral of wall. The last 3 are pins around a box, a grid of pads in a ring of terminals, and closed walls with one door each. The tenth is a maze with one tiny knot of nodes. Batch 5 adds layers of a directed graph, edges on the diagonals of a grid, and one long row of nodes. Batch 6 adds frames in frames, a tidy tree, and nodes joined to their nearest nodes. These 16 families are in no screen set.
 
 The compare page and the live demo have the choice "Generated", with the same controls and the same keys of the URL. The screen sets make their boards with the same families.
 
 ### The explorer page
 
-The page `explorer.html` shows the newest sweep record of `docs/research/sweeps/`. A sweep changes one number option of a strategy at a time, and the other options keep their defaults. The page states the size and the commit date of its record. Each measure also has a ratio to the defaults of its strategy on the same board. Thus the size of the board does not hide the effect of an option.
+The page `explorer.html` shows the newest sweep record of `docs/research/sweeps/` that is not larger than 1 MB. A sweep changes one number option of a strategy at a time, and the other options keep their defaults. The page states the size and the commit date of its record. Each measure also has a ratio to the defaults of its strategy on the same board. Thus the size of the board does not hide the effect of an option.
 
 - The script `packages/core/scripts/sweep.ts` writes a record of the format `response-records/1`. Start it in `packages/core`, for example `node scripts/sweep.ts --strategy corners,trunks --families tiny-uniform --out sweep.json`.
 - Locally, sweep only one or two small families. Start a large sweep in CI.

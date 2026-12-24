@@ -1,13 +1,14 @@
 import { quantile } from "@mark1russell7/rigor-statistics";
 import { dist, type Point } from "../../geom.ts";
 import { WayFinder, type WayOptions } from "../../ways.ts";
+import { groupFactor, type GroupWeightOptions } from "../group-weight.ts";
 import { compatibility } from "../hdbscan/index.ts";
 import type { HighwayInput, HighwayPlan } from "../model.ts";
 import { edgePlugs } from "../stretches.ts";
 import { boxPush, outOfBoxes, tracePlan } from "../trace.ts";
 
 /** The options of the highway strategy `fdeb` (HWY-002 with RULE-002 of the notes). */
-export interface FdebOptions extends Pick<WayOptions, "margin" | "k"> {
+export interface FdebOptions extends Pick<WayOptions, "margin" | "k">, GroupWeightOptions {
   /** Two edges attract each other when their compatibility is this value or more. The default is 0.6. */
   readonly compatibility: number;
   /** The spring constant that keeps each edge smooth. The default is 0.1. */
@@ -39,6 +40,7 @@ export const FDEB_DEFAULTS: Readonly<Required<Omit<FdebOptions, "margin" | "k">>
   pullLimit: 1.25,
   snap: 8,
   minSize: 2,
+  groupWeight: 0,
 });
 
 /** The largest number of partners of one edge. The partners with the largest compatibility stay. */
@@ -63,8 +65,9 @@ interface Partner {
 /**
  * This function gives the partners of each edge: the edges with a compatibility of `threshold` or more, at most 32, the largest first.
  * The search reads only the edges whose middles are near enough in x, so it does not test each pair of a large graph.
+ * The function `factor` scales the compatibility of a pair before the test. Its value is 1 or less.
  */
-function partnersOf(segments: readonly Segment[], threshold: number): Partner[][] {
+function partnersOf(segments: readonly Segment[], threshold: number, factor?: (i: number, j: number) => number): Partner[][] {
   const n = segments.length;
   const len = segments.map((s) => dist(s.a, s.b));
   const mid = segments.map((s) => ({ x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 }));
@@ -79,7 +82,7 @@ function partnersOf(segments: readonly Segment[], threshold: number): Partner[][
     for (let b = a + 1; b < n; b++) {
       const j = order[b]!;
       if (mid[j]!.x - mid[i]!.x > reach) break;
-      const c = compatibility(segments[i]!.a, segments[i]!.b, segments[j]!.a, segments[j]!.b);
+      const c = compatibility(segments[i]!.a, segments[i]!.b, segments[j]!.a, segments[j]!.b) * (factor ? factor(i, j) : 1);
       if (c < t) continue;
       const si = segments[i]!;
       const sj = segments[j]!;
@@ -121,7 +124,14 @@ export function fdebLines(input: HighwayInput, finder: WayFinder, o: Readonly<Fd
   const n = segments.length;
   const out = new Map<string, Point[]>();
   if (n === 0) return out;
-  const partners = partnersOf(segments, o.compatibility);
+  const partners = partnersOf(
+    segments,
+    o.compatibility,
+    groupFactor(
+      plugs.map((p) => p.edge),
+      o.groupWeight,
+    ),
+  );
   const lengths = segments.map((s) => dist(s.a, s.b));
   // This median takes the upper middle value of an even list (the method `higher`).
   const median = quantile(lengths, 0.5, "higher");

@@ -24,7 +24,7 @@ export interface RoomBends {
 }
 
 /** One leg of the route of an edge: a straight piece of the center line of one segment. */
-interface BendLeg {
+export interface BendLeg {
   readonly a: Point;
   readonly b: Point;
   readonly u: Point;
@@ -44,13 +44,13 @@ const SAME = 1e-6;
 /** A leg with a smaller share of its length on an axis does not grow on that axis. */
 const SLANT = 0.2;
 
-const turnOf = (u: Point, w: Point): number => Math.atan2(u.x * w.y - u.y * w.x, u.x * w.x + u.y * w.y);
+export const turnOf = (u: Point, w: Point): number => Math.atan2(u.x * w.y - u.y * w.x, u.x * w.x + u.y * w.y);
 
 /**
  * This function gives the length along a leg of an S of two arcs with the radius `r` that shifts a lane by `shift`.
  * It is the length of the shift of `highwayCurves` at a merge or a split.
  */
-function jogLength(r: number, shift: number): number {
+export function jogLength(r: number, shift: number): number {
   const d = Math.abs(shift);
   if (d < SAME || r <= 0) return 0;
   if (r < d / 2) return 2 * r;
@@ -58,7 +58,7 @@ function jogLength(r: number, shift: number): number {
 }
 
 /** This function gives the legs of the route of each edge, with the lanes and the offset of the lane on each leg. */
-function legsOf(graph: SegmentGraph, spacing: number, maxWidth: number): BendLeg[][] {
+export function legsOf(graph: SegmentGraph, spacing: number, maxWidth: number): BendLeg[][] {
   const byId = new Map(graph.segments.map((s) => [s.id, s]));
   return graph.paths.map((path) => {
     const legs: BendLeg[] = [];
@@ -100,7 +100,7 @@ function legsOf(graph: SegmentGraph, spacing: number, maxWidth: number): BendLeg
  * - At another corner, the lane has the radius `minRadius` at its own corner, at the offset `c` of the lane. The tangent length is `(minRadius + |c|) tan(φ/2)`.
  * - A lane that joins or leaves a bundle shifts on the leg with fewer lanes. The S of the shift adds its length on that leg.
  */
-function endLength(A: BendLeg, B: BendLeg, X: BendLeg, minRadius: number): number {
+export function endLength(A: BendLeg, B: BendLeg, X: BendLeg, minRadius: number): number {
   const phi = Math.abs(turnOf(A.u, B.u));
   if (Math.PI - phi < SPIKE) return 0;
   const k = phi < FLAT ? 0 : Math.tan(phi / 2);
@@ -132,7 +132,7 @@ function shortLegs(legs: readonly (readonly BendLeg[])[], minRadius: number): Ma
 }
 
 /** This function gives the mean of the longer side of the boxes. */
-function meanSide(items: readonly Boxed[]): number {
+export function meanSide(items: readonly Boxed[]): number {
   let s = 0;
   for (const i of items) s += Math.max(i.box.w, i.box.h);
   return items.length ? s / items.length : 1;

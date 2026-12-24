@@ -1,15 +1,23 @@
 import { arcCurve, type ArcOptions } from "../curves/arc/index.ts";
+import { BIARC_DEFAULTS, biarcCurve, type BiarcStrategyOptions } from "../curves/biarc/index.ts";
+import { BSPLINE_DEFAULTS, bsplineCurve, type BsplineStrategyOptions } from "../curves/bspline/index.ts";
 import { clothoidCurve, type ClothoidOptions } from "../curves/clothoid/index.ts";
+import { ELASTIC_DEFAULTS, elasticCurve, type ElasticStrategyOptions } from "../curves/elastic/index.ts";
 import { highwayCurve, highwayCurves, type JogStyle, type LaneCurve } from "../curves/highway/index.ts";
+import { HOBBY_DEFAULTS, hobbyCurve, type HobbyStrategyOptions } from "../curves/hobby/index.ts";
 import type { CurveSegment } from "../curves/model.ts";
 import { roundedCurve, type RoundedOptions } from "../curves/rounded/index.ts";
 import type { CurveSpace } from "../curves/space.ts";
 import { smoothCurve, type SmoothOptions } from "../curves/smooth/index.ts";
 import { splineCurve, type SplineOptions } from "../curves/spline/index.ts";
 import { straightCurve } from "../curves/straight/index.ts";
+import { SUPERELLIPSE_DEFAULTS, superellipseCurve, type SuperellipseStrategyOptions } from "../curves/superellipse/index.ts";
+import { AGGLOMERATIVE_DEFAULTS, agglomerativeGroups, type AgglomerativeOptions } from "../groups/agglomerative/index.ts";
 import { CUT_DEFAULTS, cutGroups, type CutOptions } from "../groups/cut/index.ts";
 import { KD_DEFAULTS, kdGroups, type KdOptions } from "../groups/kd/index.ts";
 import { byDataGroup, keyGroups, type KeyOptions } from "../groups/keys/index.ts";
+import { LEIDEN_DEFAULTS, leidenGroups, type LeidenOptions } from "../groups/leiden/index.ts";
+import { PACK_DEFAULTS, packGroups, type PackOptions } from "../groups/pack/index.ts";
 import { quadtreeGroups } from "../groups/quadtree/index.ts";
 import { CORRIDOR_DEFAULTS, corridorPlan, type CorridorOptions } from "../highways/corridors/index.ts";
 import { ambiguityGate, type AmbiguityGuardOptions } from "../highways/gates/ambiguity/index.ts";
@@ -17,6 +25,7 @@ import { breakEvenGate, type BreakEvenOptions } from "../highways/gates/breakeve
 import { hysteresisGate, type HysteresisOptions } from "../highways/gates/hysteresis/index.ts";
 import { stableIdGate, type StableIdOptions } from "../highways/gates/ids/index.ts";
 import { gateStrategy } from "../highways/gates/model.ts";
+import { splitHysteresisGate, type SplitHysteresisOptions } from "../highways/gates/split-hysteresis/index.ts";
 import { stretchGate, type StretchOptions } from "../highways/gates/stretch/index.ts";
 import { DIFFUSION_DEFAULTS, diffusionPlan, type DiffusionOptions } from "../highways/diffusion/index.ts";
 import { FLOW_CLUSTER_DEFAULTS, flowClusterPlan, type FlowClusterOptions } from "../highways/flow-clusters/index.ts";
@@ -80,8 +89,8 @@ import { VENATION_DEFAULTS, venationLevels, type VenationOptions } from "../leve
 import { DETAIL_DEFAULTS, detailLevels, type DetailOptions } from "../levels/detail/index.ts";
 import type { Graph, Result, Router } from "../model.ts";
 import { facingEnds } from "../plugs/facing/index.ts";
-import { justifyEnds, type JustifyOptions } from "../plugs/justify.ts";
-import { sideEnds, type SidePlugOptions } from "../plugs/side.ts";
+import { justifyEnds, type JustifyOptions } from "../plugs/justify/index.ts";
+import { sideEnds, type SidePlugOptions } from "../plugs/side/index.ts";
 import { SPREAD_DEFAULTS, spreadEnds, type SpreadOptions } from "../plugs/spread/index.ts";
 import { ASSIGN_DEFAULTS, assignEnds, type AssignOptions } from "../plugs/assign/index.ts";
 import { LEADER_DEFAULTS, leaderEnds, type LeaderOptions } from "../plugs/leaders/index.ts";
@@ -104,13 +113,24 @@ import { TRACING_DEFAULTS, tracing, type TracingOptions } from "../whole/tracing
 import { TWO_WAY_DEFAULTS, twoWayPlan, type TwoWayOptions } from "../highways/two-way/index.ts";
 import { GLOBAL_ORDER_DEFAULTS, globalOrderPlan, type GlobalOrderOptions } from "../highways/global-order/index.ts";
 import { APPROVAL_DEFAULTS, approvalPlan, type ApprovalOptions } from "../highways/approval/index.ts";
+import { CUT_STREET_DEFAULTS, cutStreetPlan, type CutStreetOptions } from "../highways/cut-streets/index.ts";
+import { CONCAVE_DEFAULTS, concavePlan, type ConcaveOptions } from "../highways/concave-convex/index.ts";
+import { CURRENT_DEFAULTS, currentPlan, type CurrentOptions } from "../highways/currents/index.ts";
+import { AUCTION_DEFAULTS, auctionEnds, type AuctionOptions } from "../plugs/auction/index.ts";
+import { TERMITE_DEFAULTS, termiteGroups, type TermiteOptions } from "../groups/termites/index.ts";
+import { CURRENT_CORRIDOR_DEFAULTS, currentCorridorPlan, type CurrentCorridorOptions } from "../highways/current-corridors/index.ts";
+import { GRASSFIRE_DEFAULTS, grassfirePlan, type GrassfireOptions } from "../highways/grassfire/index.ts";
+import { SAVINGS_DEFAULTS, savingsPlan, type SavingsOptions } from "../highways/savings/index.ts";
+import { LAYER_DEFAULTS, layers, type LayerOptions } from "../whole/layers/index.ts";
 import { ESCAPE_DEFAULTS, escapeEnds, type EscapeOptions } from "../plugs/escape/index.ts";
+import { CHARGE_DEFAULTS, chargeEnds, type ChargeOptions } from "../plugs/charges/index.ts";
 import { CROP_DEFAULTS, crops, type CropOptions } from "../whole/crops/index.ts";
 import { CHOICE_DEFAULTS, choice, type ChoiceOptions } from "../whole/choice/index.ts";
+import { MOAT_DEFAULTS, moats, type MoatOptions } from "../whole/moats/index.ts";
 import { createRegistry, defineStrategy, type AnyStrategy, type CurveInput, type LaneBoard, type Registry, type Strategy } from "./model.ts";
 import type { OptionSchema } from "./options.ts";
 import { AREA_SCHEMA, CONFLUENT_SCHEMA, CROSSBAR_SCHEMA, FRECHET_SCHEMA, MLSEB_SCHEMA, POWER_SCHEMA, SBEB_SCHEMA } from "./schemas.ts";
-import { ASSIGN_SCHEMA, DEPTHS_SCHEMA, JUSTIFY_SCHEMA, PIPELINE_SCHEMA, SIDE_PLUG_SCHEMA, SPREAD_SCHEMA, CLOTHOID_SCHEMA, CORNERS_SCHEMA, CORRIDOR_SCHEMA, CONSENSUS_SCHEMA, CUBU_SCHEMA, CUT_SCHEMA, DIFFUSION_SCHEMA, DIVIDED_SCHEMA, EDGE_PATH_SCHEMA, FDEB_SCHEMA, FLOW_CLUSTER_SCHEMA, FLOW_FIELD_SCHEMA, GROWTH_SCHEMA, HDBSCAN_SCHEMA, HIERARCHY_SCHEMA, HIGHWAY_SCHEMA, HOUGH_SCHEMA, HUB_ARC_SCHEMA, KD_SCHEMA, KDEEB_SCHEMA, KEY_SCHEMA, LANES_SCHEMA, LEVEL_HIGHWAY_SCHEMA, LEVEL_ROOM_SCHEMA, LINK_COMMUNITY_SCHEMA, MEET_SCHEMA, MESH_SCHEMA, MINGLE_SCHEMA, NESTED_SCHEMA, OD_CELL_SCHEMA, P_HUB_SCHEMA, QUICKBUNDLES_SCHEMA, RADIUS_SCHEMA, RESISTANCE_SCHEMA, RIDGE_SCHEMA, ROAD_CLASS_SCHEMA, ROOM_SCHEMA, SCALE_SPACE_SCHEMA, SECTION_SCHEMA, SELECT_SCHEMA, SECTIONS_SCHEMA, SHARED_ALL_SCHEMA, SHARED_SCHEMA, SMOOTH_SCHEMA, SOFT_KEY_SCHEMA, SPECTRAL_SCHEMA, SPIRAL_SCHEMA, STUB_SCHEMA, TENSION_SCHEMA, TERRITORY_SCHEMA, TRACLUS_SCHEMA, TRUNKS_SCHEMA, WEISZFELD_SCHEMA, WSPD_SCHEMA, ZIPPER_SCHEMA, STEINER_SCHEMA, GAP_SCHEMA, STREET_SCHEMA, SEARCH_SCHEMA, INTERCHANGE_SCHEMA, KNEE_SCHEMA, BRONCHIAL_SCHEMA, BOARD_PORTFOLIO_SCHEMA, VENATION_SCHEMA, BALANCE_SCHEMA, MANIFOLD_SCHEMA, LEADER_SCHEMA, DETAIL_SCHEMA, CURRICULUM_SCHEMA, SLOT_SCHEMA, PREFERENCE_SCHEMA, FIREFLY_SCHEMA, TRACING_SCHEMA, TWO_WAY_SCHEMA, GLOBAL_ORDER_SCHEMA, APPROVAL_SCHEMA, ESCAPE_SCHEMA, CROP_SCHEMA, CHOICE_SCHEMA } from "./schemas.ts";
+import { AGGLOMERATIVE_SCHEMA, LEIDEN_SCHEMA, ASSIGN_SCHEMA, DEPTHS_SCHEMA, JUSTIFY_SCHEMA, PIPELINE_SCHEMA, SIDE_PLUG_SCHEMA, SPREAD_SCHEMA, CLOTHOID_SCHEMA, CORNERS_SCHEMA, CORRIDOR_SCHEMA, CONSENSUS_SCHEMA, CUBU_SCHEMA, CUT_SCHEMA, DIFFUSION_SCHEMA, DIVIDED_SCHEMA, EDGE_PATH_SCHEMA, FDEB_SCHEMA, FLOW_CLUSTER_SCHEMA, FLOW_FIELD_SCHEMA, GROWTH_SCHEMA, HDBSCAN_SCHEMA, HIERARCHY_SCHEMA, HIGHWAY_SCHEMA, HOUGH_SCHEMA, HUB_ARC_SCHEMA, KD_SCHEMA, KDEEB_SCHEMA, KEY_SCHEMA, LANES_SCHEMA, LEVEL_HIGHWAY_SCHEMA, LEVEL_ROOM_SCHEMA, LINK_COMMUNITY_SCHEMA, MEET_SCHEMA, MESH_SCHEMA, MINGLE_SCHEMA, NESTED_SCHEMA, OD_CELL_SCHEMA, P_HUB_SCHEMA, PACK_SCHEMA, QUICKBUNDLES_SCHEMA, RADIUS_SCHEMA, RESISTANCE_SCHEMA, RIDGE_SCHEMA, ROAD_CLASS_SCHEMA, ROOM_SCHEMA, SCALE_SPACE_SCHEMA, SECTION_SCHEMA, SELECT_SCHEMA, SECTIONS_SCHEMA, SHARED_ALL_SCHEMA, SHARED_SCHEMA, SMOOTH_SCHEMA, SOFT_KEY_SCHEMA, SPECTRAL_SCHEMA, SPIRAL_SCHEMA, STUB_SCHEMA, TENSION_SCHEMA, TERRITORY_SCHEMA, TRACLUS_SCHEMA, TRUNKS_SCHEMA, WEISZFELD_SCHEMA, WSPD_SCHEMA, ZIPPER_SCHEMA, STEINER_SCHEMA, GAP_SCHEMA, STREET_SCHEMA, SEARCH_SCHEMA, INTERCHANGE_SCHEMA, KNEE_SCHEMA, BRONCHIAL_SCHEMA, BOARD_PORTFOLIO_SCHEMA, VENATION_SCHEMA, BALANCE_SCHEMA, MANIFOLD_SCHEMA, LEADER_SCHEMA, DETAIL_SCHEMA, CURRICULUM_SCHEMA, SLOT_SCHEMA, PREFERENCE_SCHEMA, FIREFLY_SCHEMA, TRACING_SCHEMA, TWO_WAY_SCHEMA, GLOBAL_ORDER_SCHEMA, APPROVAL_SCHEMA, CURRENT_CORRIDOR_SCHEMA, GRASSFIRE_SCHEMA, LAYER_SCHEMA, SAVINGS_SCHEMA, TERMITE_SCHEMA, ESCAPE_SCHEMA, CHARGE_SCHEMA, CROP_SCHEMA, CHOICE_SCHEMA, ELASTIC_SCHEMA, HOBBY_SCHEMA, BSPLINE_SCHEMA, BIARC_SCHEMA, SUPERELLIPSE_SCHEMA, CUT_STREET_SCHEMA, CONCAVE_SCHEMA, CURRENT_SCHEMA, AUCTION_SCHEMA, MOAT_SCHEMA } from "./schemas.ts";
 
 /** The options of a router strategy: the options of its router, without the name and the limit of the benchmark. */
 export type RouterPreset<O> = Omit<O, "name" | "maxNodes">;
@@ -291,11 +311,17 @@ export const curveStrategies: {
   readonly smooth: Strategy<"curve", SmoothStrategyOptions>;
   readonly clothoid: Strategy<"curve", ClothoidStrategyOptions>;
   readonly highway: Strategy<"curve", HighwayStrategyOptions>;
+  readonly elastic: Strategy<"curve", ElasticStrategyOptions>;
+  readonly hobby: Strategy<"curve", HobbyStrategyOptions>;
+  readonly bspline: Strategy<"curve", BsplineStrategyOptions>;
+  readonly biarc: Strategy<"curve", BiarcStrategyOptions>;
+  readonly superellipse: Strategy<"curve", SuperellipseStrategyOptions>;
 } = Object.freeze({
   straight: defineStrategy({ step: "curve", name: "straight", describe: "The polyline as it is.", defaults: {}, schema: {}, run: (input: CurveInput) => straightCurve(input.points) }),
   rounded: defineStrategy({
     step: "curve",
     name: "rounded",
+    curveRules: { g1: true },
     describe: "A quadratic Bezier curve at each corner, as `roundCorners` draws it. The first and the last legs stay.",
     defaults: { radius: 12 },
     schema: RADIUS_SCHEMA,
@@ -304,6 +330,7 @@ export const curveStrategies: {
   spline: defineStrategy({
     step: "curve",
     name: "spline",
+    curveRules: { g1: true, normals: true },
     describe: "A centripetal Catmull-Rom spline through each point. It does not overshoot or make loops in a piece.",
     defaults: { tension: 0 },
     schema: TENSION_SCHEMA,
@@ -312,6 +339,7 @@ export const curveStrategies: {
   arc: defineStrategy({
     step: "curve",
     name: "arc",
+    curveRules: { g1: true },
     describe: "A circular arc at each corner, tangent to the two legs. The first and the last legs stay.",
     defaults: { radius: 12 },
     schema: RADIUS_SCHEMA,
@@ -320,6 +348,7 @@ export const curveStrategies: {
   smooth: defineStrategy({
     step: "curve",
     name: "smooth",
+    curveRules: { g1: true },
     describe: "A cubic spiral, an arc and a second cubic spiral at each corner, as the corner smoothing of Figma. The curvature has no jump.",
     defaults: { radius: 12, smoothing: 0.6 },
     schema: SMOOTH_SCHEMA,
@@ -329,6 +358,7 @@ export const curveStrategies: {
   clothoid: defineStrategy({
     step: "curve",
     name: "clothoid",
+    curveRules: { g1: true },
     describe: "A clothoid, an arc and a second clothoid at each corner, as a transition curve of a road. Cubic pieces draw each clothoid.",
     defaults: { radius: 12, spiral: 0.5, tolerance: 0.25 },
     schema: CLOTHOID_SCHEMA,
@@ -343,11 +373,57 @@ export const curveStrategies: {
   highway: defineStrategy({
     step: "curve",
     name: "highway",
+    curveRules: { g1: true },
     describe: "The lanes of a bundle bend as one, with concentric arcs at the lane spacing. One lane alone gets the curve of `arc`.",
     defaults: { radius: 12, minRadius: 4, jog: "biarc" as JogStyle, jogPieces: 4 },
     schema: HIGHWAY_SCHEMA,
     run: (input: CurveInput, o: Readonly<HighwayStrategyOptions>) =>
       input.lane ? highwayLane({ ...input, lane: input.lane }, o) : highwayCurve(input.points, { radius: o.radius, ...(input.space ? { space: input.space } : {}) }),
+  }),
+  elastic: defineStrategy({
+    step: "curve",
+    name: "elastic",
+    curveRules: { g1: true, normals: true },
+    describe: "An elastic band (NAT-026): springs pull the route taut, and the near boxes push it away. A spline goes through the band.",
+    defaults: { ...ELASTIC_DEFAULTS },
+    schema: ELASTIC_SCHEMA,
+    run: (input: CurveInput, o: Readonly<ElasticStrategyOptions>) => elasticCurve(input.points, { ...contextOf(input), ...o }),
+  }),
+  hobby: defineStrategy({
+    step: "curve",
+    name: "hobby",
+    curveRules: { g1: true, normals: true },
+    describe: "A Hobby curve through each point, as METAFONT draws it. The tangents make the mock curvature continuous.",
+    defaults: { ...HOBBY_DEFAULTS },
+    schema: HOBBY_SCHEMA,
+    run: (input: CurveInput, o: Readonly<HobbyStrategyOptions>) => hobbyCurve(input.points, { ...contextOf(input), ...o }),
+  }),
+  bspline: defineStrategy({
+    step: "curve",
+    name: "bspline",
+    curveRules: { g1: true },
+    describe: "A clamped B-spline with the polyline as its control polygon. It cuts each corner. With the degree 3, the curvature has no jump.",
+    defaults: { ...BSPLINE_DEFAULTS },
+    schema: BSPLINE_SCHEMA,
+    run: (input: CurveInput, o: Readonly<BsplineStrategyOptions>) => bsplineCurve(input.points, { ...(input.space ? { space: input.space } : {}), ...o }),
+  }),
+  biarc: defineStrategy({
+    step: "curve",
+    name: "biarc",
+    curveRules: { g1: true },
+    describe: "Two circular arcs at each corner, with one tangent at their joint. Each leg has its own tangent length, so a short leg does not make a corner small.",
+    defaults: { ...BIARC_DEFAULTS },
+    schema: BIARC_SCHEMA,
+    run: (input: CurveInput, o: Readonly<BiarcStrategyOptions>) => biarcCurve(input.points, { ...(input.space ? { space: input.space } : {}), ...o }),
+  }),
+  superellipse: defineStrategy({
+    step: "curve",
+    name: "superellipse",
+    curveRules: { g1: true },
+    describe: "A quarter of a superellipse at each corner. The exponent 4 gives a squircle. The curvature is 0 at each end of the corner.",
+    defaults: { ...SUPERELLIPSE_DEFAULTS },
+    schema: SUPERELLIPSE_SCHEMA,
+    run: (input: CurveInput, o: Readonly<SuperellipseStrategyOptions>) => superellipseCurve(input.points, { ...(input.space ? { space: input.space } : {}), ...o }),
   }),
 });
 
@@ -388,6 +464,10 @@ export const groupStrategies: {
   readonly keys: Strategy<"group", KeyOptions>;
   readonly kd: Strategy<"group", Required<KdOptions>>;
   readonly cut: Strategy<"group", Required<CutOptions>>;
+  readonly agglomerative: Strategy<"group", Required<AgglomerativeOptions>>;
+  readonly leiden: Strategy<"group", Required<LeidenOptions>>;
+  readonly pack: Strategy<"group", Required<PackOptions>>;
+  readonly termites: Strategy<"group", Required<TermiteOptions>>;
 } = Object.freeze({
   quadtree: defineStrategy({
     step: "group",
@@ -421,6 +501,38 @@ export const groupStrategies: {
     schema: CUT_SCHEMA,
     run: (graph: Graph, o: Readonly<Required<CutOptions>>) => cutGroups(graph, o),
   }),
+  agglomerative: defineStrategy({
+    step: "group",
+    name: "agglomerative",
+    describe: "It merges the two nearest groups that touch, again and again, and cuts the merge tree at each level. The groups follow the shapes of the layout.",
+    defaults: { ...AGGLOMERATIVE_DEFAULTS },
+    schema: AGGLOMERATIVE_SCHEMA,
+    run: (graph: Graph, o: Readonly<Required<AgglomerativeOptions>>) => agglomerativeGroups(graph, o),
+  }),
+  leiden: defineStrategy({
+    step: "group",
+    name: "leiden",
+    describe: "The communities of the edges, with a weight for near nodes. The far view has few links between the items, and the groups have any shape.",
+    defaults: { ...LEIDEN_DEFAULTS },
+    schema: LEIDEN_SCHEMA,
+    run: (graph: Graph, o: Readonly<Required<LeidenOptions>>) => leidenGroups(graph, o),
+  }),
+  pack: defineStrategy({
+    step: "group",
+    name: "pack",
+    describe: "The packing of an R-tree. It sorts the nodes, fills leaves of equal size and packs them again. It reads no edge, and it is for large boards.",
+    defaults: { ...PACK_DEFAULTS },
+    schema: PACK_SCHEMA,
+    run: (graph: Graph, o: Readonly<Required<PackOptions>>) => packGroups(graph, o),
+  }),
+  termites: defineStrategy({
+    step: "group",
+    name: "termites",
+    describe: "Termite hubs (NAT-010). The straight edge lines drop material on a grid, the deposits grow and space out, and each section puts its hub on its strongest peak.",
+    defaults: { ...TERMITE_DEFAULTS },
+    schema: TERMITE_SCHEMA,
+    run: (graph: Graph, o: Readonly<Required<TermiteOptions>>) => termiteGroups(graph, o),
+  }),
 });
 
 /** The highway strategy `corridors` (HWY-031): the base of the built-in gates. */
@@ -437,7 +549,8 @@ const corridors: Strategy<"highway", CorridorOptions> = defineStrategy({
 /**
  * The built-in highway strategies: the decisions of the routers `trunks` and `shared` as plans, and corridor signatures (HWY-031).
  * The strategies `corridors+<gate>` put a gate of BUILD-W2A after `corridors`: `breakeven` (HWY-047), `stretch` (HWY-048), `ambiguity` (HWY-049),
- * `hysteresis` (HWY-046) and `ids` (HWY-054). `gateStrategy` puts a gate after any other plan.
+ * `hysteresis` (HWY-046) and `ids` (HWY-054). The strategy `corridors+split-hysteresis` puts the gate `split-hysteresis` (HWY-061) after `corridors`.
+ * `gateStrategy` puts a gate after any other plan.
  * `follow` routes the edges along a plan, and `highwayRouter` gives a router that does both.
  */
 export const highwayStrategies: {
@@ -502,11 +615,18 @@ export const highwayStrategies: {
   readonly "two-way": Strategy<"highway", TwoWayOptions>;
   readonly "global-order": Strategy<"highway", GlobalOrderOptions>;
   readonly approval: Strategy<"highway", ApprovalOptions>;
+  readonly "cut-streets": Strategy<"highway", CutStreetOptions>;
+  readonly "concave-convex": Strategy<"highway", ConcaveOptions>;
+  readonly currents: Strategy<"highway", CurrentOptions>;
+  readonly savings: Strategy<"highway", SavingsOptions>;
+  readonly "current-corridors": Strategy<"highway", CurrentCorridorOptions>;
+  readonly grassfire: Strategy<"highway", GrassfireOptions>;
   readonly "corridors+breakeven": Strategy<"highway", CorridorOptions & BreakEvenOptions>;
   readonly "corridors+stretch": Strategy<"highway", CorridorOptions & StretchOptions>;
   readonly "corridors+ambiguity": Strategy<"highway", CorridorOptions & AmbiguityGuardOptions>;
   readonly "corridors+hysteresis": Strategy<"highway", CorridorOptions & HysteresisOptions>;
   readonly "corridors+ids": Strategy<"highway", CorridorOptions & StableIdOptions>;
+  readonly "corridors+split-hysteresis": Strategy<"highway", CorridorOptions & SplitHysteresisOptions>;
 } = Object.freeze({
   keys: defineStrategy({
     step: "highway",
@@ -1049,11 +1169,66 @@ export const highwayStrategies: {
     maxNodes: 10_000,
     run: (input: HighwayInput, o: Readonly<ApprovalOptions>) => approvalPlan(input, o),
   }),
+  "cut-streets": defineStrategy({
+    step: "highway",
+    name: "cut-streets",
+    describe: "Streets along the cuts (WILD-035). The free pieces of the cut lines of a guillotine grouping become streets, and the edges between groups ride them.",
+    defaults: { ...CUT_STREET_DEFAULTS } as CutStreetOptions,
+    schema: CUT_STREET_SCHEMA,
+    maxNodes: 10_000,
+    run: (input: HighwayInput, o: Readonly<CutStreetOptions>) => cutStreetPlan(input, o),
+  }),
+  "concave-convex": defineStrategy({
+    step: "highway",
+    name: "concave-convex",
+    describe: "A concave then convex link cost (EDA-032). Below its capacity each more edge on a link costs less, and above it each more edge costs much more.",
+    defaults: { ...CONCAVE_DEFAULTS } as ConcaveOptions,
+    schema: CONCAVE_SCHEMA,
+    maxNodes: 10_000,
+    run: (input: HighwayInput, o: Readonly<ConcaveOptions>) => concavePlan(input, o),
+  }),
+  currents: defineStrategy({
+    step: "highway",
+    name: "currents",
+    describe: "The streamlines of a summed current (RULE-051). The edges of one direction drive a current through the free space, and their ways follow it.",
+    defaults: { ...CURRENT_DEFAULTS } as CurrentOptions,
+    schema: CURRENT_SCHEMA,
+    maxNodes: 10_000,
+    run: (input: HighwayInput, o: Readonly<CurrentOptions>) => currentPlan(input, o),
+  }),
+  savings: defineStrategy({
+    step: "highway",
+    name: "savings",
+    describe: "A savings merge with a fair share (WILD-033). The merge that saves the most ink goes first, and it holds when each edge pays no more than its way alone.",
+    defaults: { ...SAVINGS_DEFAULTS } as SavingsOptions,
+    schema: SAVINGS_SCHEMA,
+    maxNodes: 10_000,
+    run: (input: HighwayInput, o: Readonly<SavingsOptions>) => savingsPlan(input, o),
+  }),
+  "current-corridors": defineStrategy({
+    step: "highway",
+    name: "current-corridors",
+    describe: "Current corridors (NAT-037). Each edge sends one unit of current through the corner graph, and the links with the most current become corridors.",
+    defaults: { ...CURRENT_CORRIDOR_DEFAULTS } as CurrentCorridorOptions,
+    schema: CURRENT_CORRIDOR_SCHEMA,
+    maxNodes: 10_000,
+    run: (input: HighwayInput, o: Readonly<CurrentCorridorOptions>) => currentCorridorPlan(input, o),
+  }),
+  grassfire: defineStrategy({
+    step: "highway",
+    name: "grassfire",
+    describe: "Grassfire corridors (NAT-034). The fronts of a fire from the boxes meet on the medial axis, and the highways run on that axis in the middle of the gaps.",
+    defaults: { ...GRASSFIRE_DEFAULTS } as GrassfireOptions,
+    schema: GRASSFIRE_SCHEMA,
+    maxNodes: 10_000,
+    run: (input: HighwayInput, o: Readonly<GrassfireOptions>) => grassfirePlan(input, o),
+  }),
   "corridors+breakeven": gateStrategy(corridors, breakEvenGate),
   "corridors+stretch": gateStrategy(corridors, stretchGate),
   "corridors+ambiguity": gateStrategy(corridors, ambiguityGate),
   "corridors+hysteresis": gateStrategy(corridors, hysteresisGate),
   "corridors+ids": gateStrategy(corridors, stableIdGate),
+  "corridors+split-hysteresis": gateStrategy(corridors, splitHysteresisGate),
 });
 
 /** The built-in plug rules: the strategies of the step `plugs`. The router `corners` routes between their plugs with its option `plug`. */
@@ -1065,6 +1240,8 @@ export const plugStrategies: {
   readonly leaders: Strategy<"plugs", LeaderOptions>;
   readonly assign: Strategy<"plugs", AssignOptions>;
   readonly escape: Strategy<"plugs", EscapeOptions>;
+  readonly charges: Strategy<"plugs", ChargeOptions>;
+  readonly auction: Strategy<"plugs", AuctionOptions>;
 } = Object.freeze({
   facing: defineStrategy({
     step: "plugs",
@@ -1121,6 +1298,22 @@ export const plugStrategies: {
     defaults: { ...ESCAPE_DEFAULTS },
     schema: ESCAPE_SCHEMA,
     run: (input, o) => escapeEnds(input, o),
+  }),
+  charges: defineStrategy<"plugs", ChargeOptions>({
+    step: "plugs",
+    name: "charges",
+    describe: "Charges on a side (RULE-054). The free plugs of a side push apart as equal charges, and a spring pulls each plug to the place that faces its far end.",
+    defaults: { ...CHARGE_DEFAULTS },
+    schema: CHARGE_SCHEMA,
+    run: (input, o) => chargeEnds(input, o),
+  }),
+  auction: defineStrategy<"plugs", AuctionOptions>({
+    step: "plugs",
+    name: "auction",
+    describe: "A plug auction (WILD-003). Each side of a box has even slots, and the plugs of the box bid for them by angle, detour and crossings.",
+    defaults: { ...AUCTION_DEFAULTS },
+    schema: AUCTION_SCHEMA,
+    run: (input, o) => auctionEnds(input, o),
   }),
 });
 
@@ -1185,12 +1378,14 @@ export const CURRICULUM_POOL: readonly PortfolioSetting[] = Object.freeze(
 export const wholeStrategies: {
   readonly pipeline: Strategy<"whole", PipelineOptions>;
   readonly "board-portfolio": Strategy<"whole", BoardPortfolioOptions>;
+  readonly layers: Strategy<"whole", LayerOptions>;
   readonly curriculum: Strategy<"whole", CurriculumOptions>;
   readonly preferences: Strategy<"whole", PreferenceOptions>;
   readonly fireflies: Strategy<"whole", FireflyOptions>;
   readonly tracing: Strategy<"whole", TracingOptions>;
   readonly crops: Strategy<"whole", CropOptions>;
   readonly choice: Strategy<"whole", ChoiceOptions>;
+  readonly moats: Strategy<"whole", MoatOptions>;
 } = Object.freeze({
   pipeline: defineStrategy<"whole", PipelineOptions>({
     step: "whole",
@@ -1207,6 +1402,14 @@ export const wholeStrategies: {
     defaults: { ...BOARD_PORTFOLIO_DEFAULTS },
     schema: BOARD_PORTFOLIO_SCHEMA,
     run: (graph, o) => boardPortfolio(graph, BOARD_PORTFOLIO_SETTINGS, o).output,
+  }),
+  layers: defineStrategy<"whole", LayerOptions>({
+    step: "whole",
+    name: "layers",
+    describe: "Layers of rules (RULE-017). The hard rules go first, then each rule in the given order holds its value within a slack while the next rule picks.",
+    defaults: { ...LAYER_DEFAULTS },
+    schema: LAYER_SCHEMA,
+    run: (graph, o) => layers(graph, BOARD_PORTFOLIO_SETTINGS, o),
   }),
   curriculum: defineStrategy<"whole", CurriculumOptions>({
     step: "whole",
@@ -1255,6 +1458,14 @@ export const wholeStrategies: {
     defaults: { ...CHOICE_DEFAULTS },
     schema: CHOICE_SCHEMA,
     run: (graph, o) => choice(graph, BOARD_PORTFOLIO_SETTINGS, o).output,
+  }),
+  moats: defineStrategy<"whole", MoatOptions>({
+    step: "whole",
+    name: "moats",
+    describe: "An ink floor from moats (WILD-054). The pipeline tries a fixed list of settings, and the largest share of the most ink to save wins.",
+    defaults: { ...MOAT_DEFAULTS },
+    schema: MOAT_SCHEMA,
+    run: (graph, o) => moats(graph, BOARD_PORTFOLIO_SETTINGS, o).output,
   }),
 });
 

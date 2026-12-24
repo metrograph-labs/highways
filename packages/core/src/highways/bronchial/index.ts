@@ -1,9 +1,6 @@
-import { dist, polylineLength, type Point } from "../../geom.ts";
-import { WayFinder } from "../../ways.ts";
-import { firstRoutes } from "../base.ts";
+import { dist, type Point } from "../../geom.ts";
+import { fanPlan, type FanOptions } from "../fan-plan.ts";
 import type { HighwayInput, HighwayPlan } from "../model.ts";
-import { edgePlugs, sharedStretches, type KeyedWay } from "../stretches.ts";
-import { rootOf } from "../knee/root.ts";
 
 /** The rule that splits the targets of a tip in two: by count, by weight, or at the widest gap of the angles. */
 export type BronchialSplit = "count" | "weight" | "gap";
@@ -12,7 +9,7 @@ export type BronchialSplit = "count" | "weight" | "gap";
 export const BRONCHIAL_SPLITS: readonly BronchialSplit[] = Object.freeze(["count", "weight", "gap"]);
 
 /** The options of the highway strategy `bronchial` (NAT-019 of the nature notes). */
-export interface BronchialOptions {
+export interface BronchialOptions extends FanOptions {
   /**
    * The rule of the split. With `count`, each half gets half of the targets. With `weight`, the two halves get near-equal sums of the distances from the tip.
    * With `gap`, the cut goes at the widest gap between the angles of the targets. The default is `count`.
@@ -22,10 +19,6 @@ export interface BronchialOptions {
   readonly share: number;
   /** A set with this number of targets or fewer stops the splits, from 1 to 3. Each of its targets gets its own way from the tip. The default is 1. */
   readonly smallest: number;
-  /** An edge rides the tree only when its path in the tree is this many times its first route or less. The default is 1.5. */
-  readonly detour: number;
-  /** A stretch of a tree with fewer edges than this number is not a highway. The default is 2. */
-  readonly minSize: number;
 }
 
 /** The default options of the strategy `bronchial`. */
@@ -85,28 +78,11 @@ export function splitTargets(tip: Point, targets: readonly Point[], ids: readonl
  * Each edge takes its path in the tree when that path is short enough, and the stretches that two edges or more share become highways.
  */
 export function bronchialPlan(input: HighwayInput, o: Readonly<BronchialOptions>): HighwayPlan {
-  const finder = new WayFinder(input.graph.nodes);
-  const pad = finder.margin / 2;
-  const first = firstRoutes(input);
-  const groups = new Map<string, { edge: string; key: string; s: Point; t: Point; base: number }[]>();
-  for (const p of edgePlugs(input.graph)) {
-    const s = finder.out(p.ps);
-    const t = finder.out(p.pt);
-    const route = first.get(p.edge.id);
-    const group = p.edge.source.node;
-    const list = groups.get(group) ?? [];
-    list.push({ edge: p.edge.id, key: p.edge.source.node, s, t, base: route ? polylineLength(route) : dist(s, t) });
-    groups.set(group, list);
-  }
   const share = Math.min(0.7, Math.max(0.3, o.share));
   const smallest = Math.min(3, Math.max(1, Math.floor(o.smallest)));
-  const ways: KeyedWay[] = [];
-  for (const group of [...groups.keys()].sort()) {
-    const list = groups.get(group)!;
-    if (list.length < 2) continue;
-    const goals = list.map((e) => e.t);
-    const { root, leads } = rootOf(finder, list.map((e) => e.s), goals);
-    const paths: (Point[] | undefined)[] = list.map(() => undefined);
+  return fanPlan(input, o, ({ finder, root, goals }) => {
+    const pad = finder.margin / 2;
+    const paths: (Point[] | undefined)[] = goals.map(() => undefined);
     const grow = (trunk: readonly Point[], ids: readonly number[]): void => {
       const tip = trunk[trunk.length - 1]!;
       if (ids.length <= smallest) {
@@ -130,15 +106,7 @@ export function bronchialPlan(input: HighwayInput, o: Readonly<BronchialOptions>
       grow(next, a);
       grow(next, b);
     };
-    grow([root], list.map((_, i) => i));
-    list.forEach((e, i) => {
-      const tail = paths[i];
-      const lead = leads[i];
-      if (!tail || !lead) return;
-      const points = [...lead, ...tail.slice(1)];
-      if (points.length < 2 || polylineLength(points) > o.detour * e.base) return;
-      ways.push({ edge: e.edge, key: e.key, points });
-    });
-  }
-  return sharedStretches(ways, { minSize: Math.max(2, Math.floor(o.minSize)) });
+    grow([root], goals.map((_, i) => i));
+    return paths;
+  });
 }

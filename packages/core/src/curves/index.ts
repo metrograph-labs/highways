@@ -10,6 +10,7 @@ import { straightCurve } from "./straight/index.ts";
 
 export * from "./model.ts";
 export { cubicAt, sampleCurve, toSvgPath } from "./sample.ts";
+export { pointAtFraction, type PointAlong } from "./along.ts";
 export { curveSpace, type CurveSpace } from "./space.ts";
 export { straightCurve } from "./straight/index.ts";
 export { roundedCurve, type RoundedOptions } from "./rounded/index.ts";
@@ -18,6 +19,15 @@ export { arcCurve, type ArcOptions } from "./arc/index.ts";
 export { smoothCurve, type SmoothOptions } from "./smooth/index.ts";
 export { clothoidCurve, type ClothoidOptions } from "./clothoid/index.ts";
 export { highwayCurve, highwayCurves, type HighwayOptions, type JogStyle, type LaneCurve } from "./highway/index.ts";
+export { HOBBY_DEFAULTS, hobbyCurve, hobbyVelocity, type HobbyOptions, type HobbyStrategyOptions } from "./hobby/index.ts";
+export { BSPLINE_DEFAULTS, bsplineCurve, type BsplineOptions, type BsplineStrategyOptions } from "./bspline/index.ts";
+export { BIARC_DEFAULTS, biarc, biarcCurve, type BiarcJoint, type BiarcOptions, type BiarcStrategyOptions } from "./biarc/index.ts";
+export { SUPERELLIPSE_DEFAULTS, superellipseCorner, superellipseCurve, type SuperellipseOptions, type SuperellipseStrategyOptions } from "./superellipse/index.ts";
+export { SCHEMATIC_DEFAULTS, SCHEMATIC_DIRECTIONS, schematicCurve, schematicPath, type SchematicDirections, type SchematicOptions, type SchematicStrategyOptions } from "./schematic/index.ts";
+export { bandAround, PEGS_DEFAULTS, pegsCurve, type Peg, type PegsOptions, type PegsStrategyOptions } from "./pegs/index.ts";
+export { bendRod, ROD_DEFAULTS, rodCurve, type RodOptions, type RodStrategyOptions } from "./rod/index.ts";
+export { PICK_DEFAULTS, PICK_TYPES, pickCurve, pickCurveType, type CurvePickOptions, type PickStrategyOptions, type PickType } from "./pick/index.ts";
+export { ELASTIC_DEFAULTS, elasticCurve, relaxBand, type ElasticOptions, type ElasticStrategyOptions } from "./elastic/index.ts";
 
 /** The options of `curveOf`. Each type reads only the options that it uses. */
 export interface CurveOptions {

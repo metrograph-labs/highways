@@ -8,11 +8,13 @@
 // The queue also scores the enablers: each one removes a block of ideas. The header has the back test with its bootstrap interval.
 // The test `src/bench/screen/queue.test.ts` uses the same functions.
 import { mulberry32 } from "@mark1russell7/rigor-generators";
+import { spearman } from "@mark1russell7/rigor-statistics";
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { STEPS } from "../src/strategies/model.ts";
 import { FAMILIES, knownMeasures, loadIdeas, loadMeas3, measureIdsIn, type Idea } from "./ideas.ts";
+import { UNSCREENED_STRATEGIES } from "../src/strategies/opt-in.ts";
 import { builders, strategyIdeas, type StrategyIdeas } from "./strategy-ideas.ts";
 
 /** The version of the formula. A change of the formula changes this text. */
@@ -224,7 +226,7 @@ export function gainOf(wins: readonly string[], targets: readonly Target[]): num
 
 /**
  * This function gives the measured gain of a built strategy on the scale of the gain.
- * The value is 1, plus for each named win: 0.5 when a guard of the win is `better`, and the count of the open targets that the strategy closes.
+ * The value is 1, plus a part for each named win. The part is 0.5 when a guard of the win is `better`, and the count of the open targets that the strategy closes.
  * The strategy closes a target of another strategy when, on the guard of the target, it wins on each family against the target.
  * The rows of the strategy come from `snapshots` and from `optIn`, the snapshots of the opt-in strategies. The open targets come only from `snapshots`.
  * It gives `undefined` when the newest set has no row of the strategy.
@@ -426,7 +428,8 @@ export function readQueue(date: string, commit: string): Queue {
     snapshots: snaps.map((s) => s.snapshot),
     optIn: optIn.map((s) => s.snapshot),
     taken: loadTaken(),
-    strategies: strategyIdeas(),
+    // An idea with an operator that waits for its screen is built too, so no worker builds it a second time.
+    strategies: [...strategyIdeas(), ...strategyIdeas(UNSCREENED_STRATEGIES)],
     measures: knownMeasures(loadMeas3()).screen,
     steps: STEPS,
     enablers: ENABLERS,
@@ -446,36 +449,7 @@ export function committedQueue(): { readonly text: string; readonly queue: Queue
   }
 }
 
-/** This function gives the Spearman rank correlation of two lists of the same length, with the mean rank for ties. */
-export function spearman(a: readonly number[], b: readonly number[]): number {
-  const ranks = (xs: readonly number[]): number[] => {
-    const idx = xs.map((x, i) => [x, i] as const).sort((p, q) => p[0] - q[0]);
-    const out = new Array<number>(xs.length);
-    for (let i = 0; i < idx.length; ) {
-      let j = i;
-      while (j + 1 < idx.length && idx[j + 1]![0] === idx[i]![0]) j++;
-      for (let k = i; k <= j; k++) out[idx[k]![1]] = (i + j) / 2 + 1;
-      i = j + 1;
-    }
-    return out;
-  };
-  const ra = ranks(a);
-  const rb = ranks(b);
-  const mean = (xs: readonly number[]): number => xs.reduce((s, x) => s + x, 0) / xs.length;
-  const ma = mean(ra);
-  const mb = mean(rb);
-  let num = 0;
-  let da = 0;
-  let db = 0;
-  for (let i = 0; i < ra.length; i++) {
-    num += (ra[i]! - ma) * (rb[i]! - mb);
-    da += (ra[i]! - ma) ** 2;
-    db += (rb[i]! - mb) ** 2;
-  }
-  return da === 0 || db === 0 ? 0 : num / Math.sqrt(da * db);
-}
-
-/** This function gives the calibration table as Markdown: each built row with its predicted and measured gain, and the rank correlation for 5 rows or more. */
+/** This function gives the calibration table as Markdown. It has each built row with its predicted and measured gain, and the rank correlation for 5 rows or more. */
 export function calibrationText(q: Queue): string {
   const built = q.rows.filter((r) => r.status === "built" && r.canonical === r.id);
   const lines = ["| Idea | Taken | Predicted gain | Predicted score | Measured gain |", "|---|---|---:|---:|---:|"];
@@ -514,6 +488,7 @@ export function backtest(ideas: readonly Idea[], snapshots: readonly QueueSnapsh
 /**
  * This function gives the rank correlation of the back test and its percentile bootstrap interval of 95 %.
  * Each resample takes as many pairs as the back test has, with replacement.
+ * This copy stays. The home interpolates between two ranks, and the header of `queue.json` holds the nearest rank.
  */
 export function bootstrap(pairs: readonly BacktestPair[], resamples: number, seed: number): Backtest {
   const rho = (xs: readonly BacktestPair[]): number => spearman(xs.map((p) => p.predicted), xs.map((p) => p.measured));
@@ -538,7 +513,7 @@ const head = (): string => {
     return "";
   }
 };
-/** This function counts the ideas that a build can take now: not built, not blocked and not a duplicate. */
+/** This function counts the ideas that are free for a build: not built, not blocked and not a duplicate. */
 export function openIdeas(rows: readonly Pick<QueueRow, "id" | "canonical" | "blockedBy" | "status">[]): number {
   return rows.filter((r) => r.status === "queued" && r.canonical === r.id && r.blockedBy.length === 0).length;
 }

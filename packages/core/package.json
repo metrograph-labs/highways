@@ -5,17 +5,18 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mark1russell7/highways.git",
+    "url": "git+https://github.com/metrograph-labs/highways.git",
     "directory": "packages/core"
   },
-  "homepage": "https://mark1russell7.github.io/highways/",
-  "version": "0.17.0",
+  "homepage": "https://metrograph-labs.github.io/highways/",
+  "version": "0.22.0",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
     "./strategy-ideas": "./scripts/strategy-ideas.ts",
+    "./tune": "./scripts/tune-rows.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -32,6 +33,7 @@
         "types": "./build/index.d.ts",
         "default": "./build/index.js"
       },
+      "./strategy-catalog.json": "./build/strategy-catalog.json",
       "./package.json": "./package.json"
     }
   },
@@ -45,6 +47,7 @@
     "profile": "node scripts/profile.ts",
     "levels": "node scripts/levels.ts",
     "screen": "node scripts/screen.ts",
+    "fingerprints": "node scripts/fingerprints.ts",
     "promotion": "node scripts/promotion.ts",
     "exact": "node scripts/exact.ts",
     "oracle": "node scripts/oracle.ts",
@@ -60,15 +63,18 @@
     "gate:pool": "node scripts/sections-gate-pool.ts"
   },
   "dependencies": {
-    "@mark1russell7/layout-contract": "^0.5.1",
+    "@mark1russell7/layout-contract": "^0.12.0",
     "@mark1russell7/predicates": "^0.1.0",
-    "@mark1russell7/rigor-generators": "^0.1.1",
-    "@mark1russell7/rigor-statistics": "^0.1.18"
+    "@mark1russell7/rigor-generators": "^0.2.0",
+    "@mark1russell7/rigor-statistics": "^0.2.45"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "github:mark1russell7/cue#9005ddbd0aac6d10992f638506b14e16b1eb2de8",
-    "@mark1russell7/rigor-bench": "^0.2.29",
+    "@mark1russell7/cue": "^2.1.5",
+    "@mark1russell7/packing": "^0.20.0",
+    "@mark1russell7/rigor-bench": "^0.3.1",
+    "@mark1russell7/strategy-space": "^0.1.0",
     "@types/node": "^26.6.4",
+    "@vitest/coverage-v8": "^5.0.3",
     "highs": "^1.15.4",
     "highways-0-5-1": "npm:@mark1russell7/highways@0.5.1",
     "highways-0-8-0": "npm:@mark1russell7/highways@0.8.0",

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES, makeFixture } from "../fixtures.ts";
 import type { Router } from "../model.ts";
 import { STRATEGIES } from "../strategies/builtins.ts";
-import { createRegistry, listStrategies, routersOf, STEPS, type AnyStrategy } from "../strategies/model.ts";
+import { createRegistry, listStrategies, routersOf, STEPS, type AnyStrategy, type Step } from "../strategies/model.ts";
 import { benchOne, benchRun } from "./run.ts";
 import { familySeed, formatCapped, formatFronts, formatMeasureTime, formatPaired, formatRules, formatSummaries, joinReports, PROPOSED_RULES, runSuite } from "./suite.ts";
 
@@ -37,11 +37,28 @@ describe("runSuite (MEAS1)", () => {
     for (const r of PROPOSED_RULES) expect(rules.has(r), r).toBe(true);
   });
 
-  it("gives the same report for the same options", () => {
-    const again = runSuite({ max: 20, seeds: 2, repeat: 2, fixtures: [tiny], roomFamilies: [{ name: "packed-small", cols: 4, rows: 3, long: 3 }] }).report;
+  // One run of all the steps is a long test, so each part of the run is a test of its own. A part puts its fresh rows in the place of its rows in the report.
+  const parts: readonly { readonly name: string; readonly steps: readonly Step[]; readonly shard?: { readonly index: number; readonly count: number } }[] = [
+    { name: "the steps router and curve", steps: ["router", "curve"] },
+    { name: "the step group", steps: ["group"] },
+    { name: "the step room", steps: ["room"] },
+    ...[0, 1, 2].map((index) => ({ name: `the shard ${index} of 3 of the step highway`, steps: ["highway"] as const, shard: { index, count: 3 } })),
+  ];
+  const highways = listStrategies(STRATEGIES, "highway").map((s) => s.name);
+
+  it("has rows only of the steps that the parts of the next test run again", () => {
+    expect(new Set(report.rows.map((r) => r.step))).toEqual(new Set(parts.flatMap((p) => p.steps)));
+  });
+
+  it.each(parts)("gives the same report for the same options: $name", ({ steps, shard }) => {
+    const boards = { fixtures: [tiny], roomFamilies: [{ name: "packed-small", cols: 4, rows: 3, long: 3 }] };
+    const again = runSuite({ max: 20, seeds: 2, repeat: 2, ...boards, steps, ...(shard ? { shard } : {}) }).report;
+    const inPart = (r: (typeof report.rows)[number]): boolean => steps.includes(r.step) && (shard === undefined || (highways.indexOf(r.strategy) + r.seed) % shard.count === shard.index);
+    const joined = joinReports([{ ...report, rows: report.rows.filter((r) => !inPart(r)) }, again], boards);
     const values = (r: typeof report) => r.rows.map((x) => [x.step, x.fixture, x.seed, x.strategy, x.values]);
-    expect(values(again)).toEqual(values(report));
-    expect(again.fronts).toEqual(report.fronts);
+    expect(again.rows.length).toBeGreaterThan(0);
+    expect(values(joined)).toEqual(values(report));
+    expect(joined.fronts).toEqual(report.fronts);
   });
 
   it("gives a Pareto front for each step, without the strategies that break a hard rule", () => {
@@ -50,6 +67,17 @@ describe("runSuite (MEAS1)", () => {
     expect(router.front.length).toBeGreaterThan(0);
     for (const s of router.excluded) expect(router.front).not.toContain(s);
     expect(router.excluded).toContain("straight");
+  });
+
+  it("names the router and the part of a large cell before the part starts", () => {
+    const lines = (seedsMaxNodes: number): string[] => {
+      const log: string[] = [];
+      runSuite({ max: 20, seeds: 1, repeat: 1, fixtures: [tiny], routers: ["straight", "plugs"], steps: ["router"], seedsMaxNodes, log: (line) => log.push(line) });
+      return log;
+    };
+    const large = lines(1);
+    expect(large.slice(1, -1)).toEqual(["straight", "plugs"].flatMap((r) => ["routes, hard rules and quality", "the other measures"].map((part) => `tiny-uniform seed 0: router/${r}: ${part}`)));
+    expect(lines(1000)).toHaveLength(2);
   });
 
   it("writes the tables", () => {

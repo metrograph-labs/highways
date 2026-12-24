@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { rng } from "./fixtures.ts";
 import { dist, type Point } from "./geom.ts";
 import type { Node } from "./model.ts";
+import { STAMP_END, STAMPS } from "./stamps.ts";
 import { CornerGraph, Obstacles, SoftGraph, type CornerGraphOptions, type Terminal } from "./visibility.ts";
 import { WORK } from "./work.ts";
 
@@ -173,6 +174,52 @@ const BOARDS: readonly [number, number, number, number, CornerGraphOptions][] = 
   [4, 24, 400, 2_000_000, { margin: 8, k: 6, lattice: 0 }],
 ];
 
+describe("the containment test of the obstacles", () => {
+  it("counts the pad of a box in the next bucket of the grid", () => {
+    // The cell size is 80. The box ends at x = 80, so its buckets do not hold a point at x = 82.
+    const box = { id: "a", box: { x: 0, y: 0, w: 80, h: 80 } };
+    const obstacles = new Obstacles([box], 80);
+    for (const x of [-3, 82, 159, 161]) expect([x, obstacles.inside({ x, y: 40 }, 4)]).toEqual([x, x > -4 && x < 84]);
+    for (const y of [-3, 82, 159, 161]) expect([y, obstacles.inside({ x: 40, y }, 4)]).toEqual([y, y > -4 && y < 84]);
+    expect(obstacles.inside({ x: 82, y: 40 }, 4, box)).toBe(false);
+  });
+
+  it.each([-2, 0, 1, 7, 60])("gives the answer of a test of each box, with the pad %s", (pad) => {
+    const nodes = board(11, 60, 900);
+    const obstacles = new Obstacles(nodes, 100);
+    const random = rng(12);
+    let hits = 0;
+    for (let i = 0; i < 4000; i++) {
+      const p = { x: random() * 1000 - 20, y: random() * 1000 - 20 };
+      const slow = nodes.some(({ box: b }) => p.x > b.x - pad && p.x < b.x + b.w + pad && p.y > b.y - pad && p.y < b.y + b.h + pad);
+      if (slow) hits++;
+      expect(obstacles.inside(p, pad)).toBe(slow);
+    }
+    expect(hits).toBeGreaterThan(100);
+  });
+});
+
+describe("the test for a box that a path does not know", () => {
+  it("gives the answer of `through` with the known boxes left out", () => {
+    const nodes = board(21, 60, 900);
+    const obstacles = new Obstacles(nodes, 100);
+    const random = rng(22);
+    const count = { yes: 0, no: 0 };
+    for (let i = 0; i < 2000; i++) {
+      const a = pointOf(random, nodes);
+      const b = pointOf(random, nodes);
+      const hits: Node[] = [];
+      obstacles.through(a, b, (n) => hits.push(n));
+      // In half of the cases, each box of the segment is known. In the others, a random part is known.
+      const known = new Set(hits.filter(() => i % 2 === 0 || random() < 0.5));
+      const want = hits.some((n) => !known.has(n));
+      expect(obstacles.throughOther(a, b, (n) => known.has(n))).toBe(want);
+      count[want ? "yes" : "no"]++;
+    }
+    expect(Math.min(count.yes, count.no)).toBeGreaterThan(200);
+  });
+});
+
 describe("the search of the corner graph (SEARCH-SPEED)", () => {
   for (const [seed, count, side, far, options] of BOARDS) {
     const nodes = board(seed, count, side, far);
@@ -237,6 +284,53 @@ describe("the search of the corner graph (SEARCH-SPEED)", () => {
       }
     });
   }
+});
+
+describe("the stamps of the search of the corner graph", () => {
+  it("gives the paths and the work of the reference search when the stamps start again (limits 1, 2, 3 and 7)", () => {
+    // Each graph has the default limit when the test makes it. Thus the lower limits come to a graph that has a stamp above them.
+    const made = BOARDS.map(([seed, count, side, far, options]) => {
+      const nodes = board(seed, count, side, far);
+      const obstacles = new Obstacles(nodes, 180);
+      const graph = new CornerGraph(nodes, obstacles, options);
+      return { seed, nodes, obstacles, graph, part: partsOf(graph), options };
+    });
+    const starts = STAMPS.searchStarts;
+    const gridStarts = STAMPS.gridStarts;
+    let compared = 0;
+    try {
+      for (const limit of [STAMP_END, 1, 2, 3, 7]) {
+        STAMPS.limit = limit;
+        for (const { seed, nodes, obstacles, graph, part, options } of made) {
+          const random = rng(400 + seed);
+          const cost = (i: number, j: number, d: number): number => d * (1 + ((i * 7 + j * 13) % 5) / 4);
+          for (let q = 0; q < 40; q++) {
+            const a = pointOf(random, nodes);
+            const b = pointOf(random, nodes);
+            if (obstacles.clear(a, b, options.margin / 2)) continue;
+            const withCost = q % 2 === 1;
+            // The reference search has its own marks, so the limit does not change its search.
+            const ref = withCost
+              ? referenceSearch(graph, part, [{ point: a, cost: 0 }], [{ point: b, cost: 0 }], 2 * options.k, cost, 1)
+              : referenceSearch(graph, part, [{ point: a, cost: 0 }], [{ point: b, cost: 0 }], 2 * options.k);
+            if (ref === "skip") continue;
+            const before = WORK.corner;
+            const got = withCost ? graph.path(a, b, cost, 1) : graph.path(a, b);
+            expect(got, `limit ${limit}, board ${seed}, pair ${q}`).toEqual(ref?.points);
+            expect(WORK.corner - before, `limit ${limit}, board ${seed}, pair ${q} (work)`).toBe(ref?.settled ?? 0);
+            if (limit !== STAMP_END) compared++;
+          }
+        }
+      }
+    } finally {
+      STAMPS.limit = STAMP_END;
+    }
+    expect(compared).toBeGreaterThan(4 * 4 * 5);
+    // With the limit 7, a graph starts its stamps again at each seventh search. With the limit 1, it starts them again at each search.
+    expect(STAMPS.searchStarts - starts).toBeGreaterThan(compared / 4);
+    // The grid of the boxes and the grid of the corners have the same limit.
+    expect(STAMPS.gridStarts - gridStarts).toBeGreaterThan(compared);
+  });
 });
 
 /** This function gives at most `k` points of `points` nearest to `p`, nearest first, and equal distances by index. The point `self` does not count. */
@@ -356,4 +450,44 @@ describe("the search of the soft graph (SECTIONS-SLOW)", () => {
       expect(through).toBeGreaterThan(10);
     });
   }
+
+  it("gives the paths of the reference search when the stamps start again (limits 1, 2, 3 and 7)", () => {
+    const [seed, count, side, k] = BOARDS_SOFT[0]!;
+    const nodes = board(seed, count, side);
+    const obstacles = new Obstacles(nodes, 180);
+    // The graph has the default limit when the test makes it. Thus the lower limits come to a graph that has a stamp above them.
+    const graph = new SoftGraph(nodes, obstacles, { margin: 5, k });
+    const random = rng(500 + seed);
+    const starts = STAMPS.searchStarts;
+    let through = 0;
+    let searches = 0;
+    try {
+      for (const limit of [STAMP_END, 1, 2, 3, 7]) {
+        STAMPS.limit = limit;
+        for (let q = 0; q < 24; q++) {
+          const s = nodes[Math.floor(random() * nodes.length)]!;
+          const t = nodes[Math.floor(random() * nodes.length)]!;
+          const a = { x: s.box.x + s.box.w / 2, y: s.box.y + s.box.h / 2 };
+          const b = { x: t.box.x + t.box.w / 2, y: t.box.y + t.box.h / 2 };
+          // Each search gives the boxes other costs, so a cost that a search before the new start kept does not count.
+          const far = 50 + random() * 400;
+          const near = new Set(nodes.filter(() => random() < 0.2));
+          const cost = (n: Node): number => (n === s || n === t ? 0 : near.has(n) ? far / 7 : far);
+          // The reference search makes new arrays for each search, so the limit does not change its search.
+          const want = referenceSoftPath(graph, nodes, obstacles, k, a, b, cost);
+          expect(graph.path(a, b, cost), `limit ${limit}, pair ${q}`).toEqual(want);
+          if (limit !== STAMP_END) {
+            searches++;
+            if (want.length > 2) through++;
+          }
+        }
+      }
+    } finally {
+      STAMPS.limit = STAMP_END;
+    }
+    expect(through).toBeGreaterThan(20);
+    // The graph starts its stamps again at each search with the limit 1, and at each second, third and seventh search with the other limits.
+    expect(STAMPS.searchStarts - starts).toBe(24 + 12 + 8 + 3);
+    expect(searches).toBe(4 * 24);
+  });
 });

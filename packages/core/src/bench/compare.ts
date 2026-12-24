@@ -12,6 +12,7 @@ import { STRATEGIES } from "../strategies/builtins.ts";
 import { asRouter, createRegistry, defineStrategy, getStrategy, listStrategies, STEPS, type AnyStrategy, type LaneBoard, type Registry, type Step, type Strategy } from "../strategies/model.ts";
 import { peakCurvature } from "./curves.ts";
 import { measureLevelFaults, sumFaults } from "./links.ts";
+import { highwayEdits } from "./measures/highways.ts";
 import { paretoFront, type Objective } from "./measures/pareto.ts";
 import { roomOrderFaults } from "./measures/room.ts";
 import { boardUnit } from "./measures/routes.ts";
@@ -85,16 +86,25 @@ export interface CompareOptions {
   readonly stabilityMax?: number;
   /** The name of the graph in the rows. The default is `board`. */
   readonly name?: string;
+  /**
+   * The number of seeded edits for the stability of the highways (Z10 over edits and the flicker Z13). Only the step `highway` of `compareAnyStep` reads it.
+   * Each highway strategy runs again after each edit of `highwayEdits`, with its plan before the edit. The default is 0: no edits.
+   */
+  readonly edits?: number;
 }
 
 /** One strategy of one step on one graph: its measures and its output. */
 export interface CompareRow {
+  /** The step that the strategy implements. */
   readonly step: CompareStep;
+  /** The name of the strategy. */
   readonly strategy: string;
   /** The violations of the hard rules, as `runSuite` counts them. A strategy with a violation does not enter the front. */
   readonly violations: number;
-  /** The time of the step, in milliseconds. For the step `router`, it is the median of two routes. */
+  /** The time of the step, in milliseconds. For the step `router`, it is the larger time of two routes. */
   readonly ms: number;
+  /** The time of each timed route, in milliseconds, in the order of the routes. A step with one timed run has no such list. */
+  readonly msRuns?: readonly number[];
   /**
    * The measures, by the keys of `runSuite`, and `ms`. The step `router` adds `ink`, and the step `curve` adds `C5.peak`.
    * A router with zoom levels also gets `Z3.through` and `Z3.length`, the measures of its level links.
@@ -114,6 +124,7 @@ export interface CompareRow {
 
 /** The comparison of the strategies of one step on one graph. */
 export interface StepComparison {
+  /** The step that the strategies implement. */
   readonly step: CompareStep;
   /** One row for each strategy of the step, in the order of the registry. */
   readonly rows: readonly CompareRow[];
@@ -146,7 +157,7 @@ export function compareStep(step: CompareStep, graph: Graph, options: CompareOpt
     rows = listStrategies(registry, "router").map((strategy): CompareRow => {
       if (graph.nodes.length > (strategy.maxNodes ?? Infinity)) return { step, strategy: strategy.name, violations: 0, ms: 0, values: {}, skipped: `over ${strategy.maxNodes} nodes` };
       const router = asRouter(strategy, own[strategy.name]);
-      const { row, result } = benchRun(router, name, graph, 2);
+      const { row, result, msRuns } = benchRun(router, name, graph, 2);
       const values: Record<string, number> = { ...routeMeasures(graph, result, row), ...levelLinkMeasures(result), ink: row.quality.ink, ms: row.ms };
       if (change) {
         const s = routeStability(graph, result, router.route(change.graph), { seed });
@@ -154,12 +165,14 @@ export function compareStep(step: CompareStep, graph: Graph, options: CompareOpt
         values["Z10.max"] = s.max;
         values["Z10.moved"] = s.moved;
       }
-      // Z11: the routes after a change that only moves one node by one unit.
+      // Z11 and Z11b: the routes after a change that only moves one node by one unit.
       if (move) {
         const z = moveResponse(graph, move, result, router.route(move.graph), { seed });
         if (z) {
           values["Z11.gain"] = z.gain;
           values["Z11.spill"] = z.spill;
+          values["Z11b.others"] = z.others;
+          if (z.own !== undefined) values["Z11b.own"] = z.own;
         }
       }
       // Z12: the routes with the next seed, for a strategy with the option `seed`. A strategy without a seed gives the same routes, so its values are 0.
@@ -176,7 +189,7 @@ export function compareStep(step: CompareStep, graph: Graph, options: CompareOpt
           values["Z12.moved"] = 0;
         }
       }
-      return { step, strategy: strategy.name, violations: row.violations + (row.deterministic ? 0 : 1), ms: row.ms, values, result };
+      return { step, strategy: strategy.name, violations: row.violations + (row.deterministic === false ? 1 : 0), ms: row.ms, msRuns, values, result };
     });
   } else if (step === "curve") {
     const router = asRouter(getStrategy(registry, "router", options.curveRouter ?? "corners"));
@@ -185,8 +198,9 @@ export function compareStep(step: CompareStep, graph: Graph, options: CompareOpt
     const lanes = options.lanes && laneBoard(result, options.lanes);
     const runs = curveRuns(graph, result, listStrategies(registry, "curve"), {
       ...at,
-      smooth: new Set(["rounded", "arc", "spline", "smooth", "clothoid", "highway"]),
-      normals: new Set(["spline"]),
+      // Each built-in curve declares its rules in `curveRules`, and so does a curve of a screen module.
+      smooth: new Set<string>(),
+      normals: new Set<string>(),
       curveOptions: own,
       ...(lanes ? { lanes } : {}),
     });
@@ -276,6 +290,7 @@ export function stepRouters(registry: Registry, step: RoutedStep): Strategy<"rou
 
 /** One strategy of any step on one graph: a row of `compareStep`, or a row of the steps `highway` and `room`. */
 export interface AnyCompareRow extends Omit<CompareRow, "step"> {
+  /** The step that the strategy implements. */
   readonly step: Step;
   /** The boxes of the board that the room strategy opens, in the order of the nodes, for the step `room`. */
   readonly boxes?: readonly Box[];
@@ -285,6 +300,7 @@ export interface AnyCompareRow extends Omit<CompareRow, "step"> {
 
 /** The comparison of the strategies of any step on one graph. */
 export interface AnyStepComparison extends Omit<StepComparison, "step" | "rows"> {
+  /** The step that the strategies implement. */
   readonly step: Step;
   /** One row for each strategy of the step, in the order of the registry. */
   readonly rows: readonly AnyCompareRow[];
@@ -341,7 +357,13 @@ function compareOne(step: Step, strategy: AnyStrategy, graph: Graph, registry: R
   if (step === "room") return roomRow(strategy as Strategy<"room">, graph, options.options?.[strategy.name]);
   if (isRoutedStep(step)) {
     const one = createRegistry([stepRouterStrategy(strategy as Strategy<RoutedStep>) as AnyStrategy]);
-    return { ...compareStep("router", graph, { ...options, registry: one }).rows[0]!, step };
+    const row = compareStep("router", graph, { ...options, registry: one }).rows[0]!;
+    const edits = step === "highway" && row.skipped === undefined ? Math.max(0, Math.floor(options.edits ?? 0)) : 0;
+    if (edits === 0) return { ...row, step };
+    // Z10 over edits and Z13: the strategy runs again after each seeded edit, with its plan before the edit, as the screen option `edits` does.
+    const z = highwayEdits(graph, strategy as Strategy<"highway", object>, options.options?.[strategy.name], edits, options.seed ?? 1);
+    const values = { ...row.values, "Z10.edits.mean": z.mean, "Z10.edits.moved": z.moved, "Z10.churn": z.churn, "Z10.ids": z.ids, "Z13.flicker": z.flicker };
+    return { ...row, step, values };
   }
   const curveRouter = step === "curve" ? [getStrategy(registry, "router", options.curveRouter ?? "corners") as AnyStrategy] : [];
   return compareStep(step, graph, { ...options, registry: createRegistry([...curveRouter, strategy]) }).rows[0]!;
@@ -351,6 +373,7 @@ function compareOne(step: Step, strategy: AnyStrategy, graph: Graph, registry: R
  * This function runs each strategy of any step of `STEPS` on one graph and measures it. Then it gives the Pareto front of `FRONT_OBJECTIVES`.
  * The steps `group`, `router` and `curve` give the rows of `compareStep`.
  * The step `highway` makes the plan of each strategy and routes it with `follow`, as the screen does. It measures the routes as the step `router`.
+ * With the option `edits`, the step `highway` also gives the measures over seeded edits: Z10 over edits and the flicker Z13.
  * The steps `plugs`, `levels` and `whole` also run each strategy as a router (`stepRouterStrategy`), and measure the routes as the step `router`.
  * The step `room` opens the gaps of the board with each strategy (`openGaps`). It measures the open board as the step `room` of `runSuite`.
  * The step `room` expects a packed board, for example `packedGridBoard`. On a board with wide gaps, a gap opens only when its links need more room.

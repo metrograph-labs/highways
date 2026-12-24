@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { measureLinks } from "./bench/links.ts";
+import { levelCrossings } from "./bench/measures/level-crossings.ts";
 import { sameData } from "./bench/run.ts";
 import { CASES } from "./cases.ts";
+import { highwaysRegistry } from "./families/index.ts";
 import { makeFixture, rng } from "./fixtures.ts";
 import { inflate, pointBoxDistance, segmentHitsBox, type Box, type Point } from "./geom.ts";
-import { facingPlugs, levelLinks, type ItemPair } from "./levels.ts";
+import { CLEAR_WAY_ITEMS, facingPlugs, levelLinks, type ItemPair } from "./levels.ts";
 import type { Edge, Graph, Level, LevelItem, Node } from "./model.ts";
 import { sectionsRouter } from "./routers/sections.ts";
 
@@ -191,5 +193,67 @@ describe("the soft way on a walled-in level (ER3d)", () => {
       const g = c.make();
       expect(sameData(sectionsRouter({ name: "s", throughCost: 0 }).route(g).levels, sectionsRouter({ name: "s" }).route(g).levels), c.name).toBe(true);
     }
+  });
+});
+
+describe("a level link through a box takes a clear way (LEVEL-CROSSINGS)", () => {
+  /** This function counts the level links that go through a box while the free space of the level has a clear way. The last level has the routes of the edges, so it does not count. */
+  const avoidable = (family: string, throughCost: number): number => {
+    let count = 0;
+    for (let seed = 0; seed < 4; seed++) {
+      const levels = sectionsRouter({ name: "sections-tree", stretch: Infinity, throughCost }).route(highwaysRegistry().generate(family, seed).graph).levels ?? [];
+      for (const level of levels.slice(0, -1)) count += levelCrossings(level).crossed.filter((c) => c.way === "clear").length;
+    }
+    return count;
+  };
+
+  it.each(["maze", "comb", "spiral", "rings", "walled-level", "nested"])("leaves no such link on %s", (family) => {
+    // With no cost, the levels keep the first way, so the board has the fault that the clear way removes.
+    expect(avoidable(family, 0)).toBeGreaterThan(0);
+    expect(avoidable(family, 8)).toBe(0);
+  });
+
+  /** A wall with a door far from the straight line between `a` and `b`. The room is closed on the other sides. */
+  const room = (door: boolean): LevelItem[] =>
+    [
+      { id: "a", box: { x: 200, y: 200, w: 40, h: 40 } },
+      { id: "b", box: { x: 1000, y: 200, w: 40, h: 40 } },
+      { id: "top", box: { x: 0, y: 0, w: 600, h: 20 } },
+      { id: "bottom", box: { x: 0, y: 900, w: 600, h: 20 } },
+      { id: "left", box: { x: 0, y: 20, w: 20, h: door ? 700 : 880 } },
+      { id: "right", box: { x: 580, y: 20, w: 20, h: 880 } },
+    ].map((i) => ({ ...i, nodes: [i.id] }));
+  const pair: ItemPair[] = [{ source: "a", target: "b", count: 3 }];
+
+  it("goes out of a room by its door, with its ends on the items and square legs", () => {
+    const items = room(true);
+    const links = levelLinks(items, pair);
+    expect(faults({ depth: 0, items, links }, true)).toEqual([]);
+    expect(links[0]!.count).toBe(3);
+  });
+
+  it("keeps the way through a wall of a closed room, because no clear way exists", () => {
+    const items = room(false);
+    const links = levelLinks(items, pair);
+    expect(links).toHaveLength(1);
+    expect(levelCrossings({ depth: 0, items, links }).crossed.map((c) => c.way)).toEqual(["none"]);
+  });
+
+  /** The two items in one frame, with a wall between them. */
+  const framed: readonly LevelItem[] = [
+    ...room(true).filter((i) => i.id === "a" || i.id === "b"),
+    { id: "frame", box: { x: 100, y: 100, w: 700, h: 400 }, nodes: ["frame"] },
+    { id: "wall", box: { x: 500, y: 90, w: 20, h: 300 }, nodes: ["wall"] },
+  ];
+  const crossedBy = (items: readonly LevelItem[]): readonly string[] => levelCrossings({ depth: 0, items, links: levelLinks(items, pair) }).crossed.flatMap((c) => c.items);
+
+  it("goes through the frame of an end, and around the other items of the frame", () => {
+    expect(crossedBy(framed)).toEqual([]);
+  });
+
+  it("keeps the first way on a level with more items than the limit", () => {
+    const far = Array.from({ length: CLEAR_WAY_ITEMS }, (_, i): LevelItem => ({ id: `far${i}`, box: { x: 5000 + 500 * (i % 25), y: 500 * Math.floor(i / 25), w: 300, h: 20 }, nodes: [`far${i}`] }));
+    expect(crossedBy([...framed, ...far.slice(0, 10)])).toEqual([]);
+    expect(crossedBy([...framed, ...far])).toEqual(["wall"]);
   });
 });

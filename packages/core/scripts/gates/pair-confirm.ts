@@ -32,12 +32,14 @@ export interface PairOptions {
   readonly env?: PairedEnv;
   /** The context of the run. The default is the context of this process. */
   readonly context?: string;
+  /** The order of the arm ids in each round. The default turns the arms by the round. The report keeps the order of each round. */
+  readonly order?: (arms: readonly string[], round: number) => readonly string[];
 }
 
 /**
  * This function times a commit against its parent in fresh processes, and gives the report of schema `paired-time/1`.
  *
- * - The arms are `parent`, `commit`, the arms of `others` and the A/A arm `parent~aa`. In each round, the order of the arms rotates.
+ * - The arms are `parent`, `commit`, the arms of `others` and the A/A arm `parent~aa`. In each round, the arms take the order of the bench home.
  * - Each route has its own fresh process, and the children run one at a time.
  * - A bad option makes the promise reject with a `RangeError`.
  */
@@ -55,6 +57,7 @@ export function confirmPair(o: PairOptions): Promise<PairedReport> {
     ...(o.startChild === undefined ? {} : { startChild: o.startChild }),
     ...(o.env === undefined ? {} : { env: o.env }),
     ...(o.context === undefined ? {} : { context: o.context }),
+    ...(o.order === undefined ? {} : { order: o.order }),
   });
 }
 

@@ -9,17 +9,26 @@ const now = (): number => (globalThis as { performance?: { now(): number } }).pe
 
 /** One row of the benchmark: one router on one fixture. */
 export interface BenchRow {
+  /** The name of the router. */
   readonly router: string;
+  /** The name of the fixture. */
   readonly fixture: string;
+  /** The number of nodes of the fixture. */
   readonly nodes: number;
+  /** The number of edges of the fixture. */
   readonly edges: number;
   /** The median time of one run, in milliseconds. */
   readonly ms: number;
-  /** This value is false when two runs on the same input gave different results. */
-  readonly deterministic: boolean;
+  /**
+   * This value is false when the first two runs on the same input gave different results, and true when they gave the same result.
+   * It is null when the cell limit stopped the cell after one run. Then no second result exists, and the row makes no claim (BENCH-ONE-RUN).
+   */
+  readonly deterministic: boolean | null;
+  /** The number of violations of the hard rules. */
   readonly violations: number;
   /** The first violations, for the report. */
   readonly sample: readonly Violation[];
+  /** The quality measures of the result. */
   readonly quality: Quality;
   /** The faults of the routes of the edges (`measureRouteFaults`). */
   readonly faults: LinkFaults;
@@ -46,6 +55,8 @@ export interface TimingEnv {
   readonly node: string;
   readonly mode: string;
   readonly context?: string;
+  /** The name of the runner, for example `ubuntu-latest`. */
+  readonly runner?: string;
 }
 
 /**
@@ -125,10 +136,12 @@ export function benchOne(router: Router, fixture: string, graph: Graph, repeat =
   return benchRun(router, fixture, graph, repeat, cellLimit).row;
 }
 
-/** One run of `benchRun`: the row of the benchmark and the result that the row measures. */
+/** One run of `benchRun`: the row of the benchmark, the result that the row measures and the time of each timed route. */
 export interface BenchRun {
   readonly row: BenchRow;
   readonly result: Result;
+  /** The time of each timed route, in milliseconds, in the order of the routes. The `ms` of the row is their median, or the larger middle time of an even count. */
+  readonly msRuns: readonly number[];
 }
 
 /**
@@ -168,6 +181,9 @@ export function benchRun(router: Router, fixture: string, graph: Graph, repeat =
     if (spent > cellLimit) break;
   }
   const runs = times.length;
+  const msRuns = [...times];
+  // One run gives no second result to compare, so the row makes no claim.
+  const same = runs >= 2 ? deterministic : null;
   times.sort((a, b) => a - b);
   baseTimes.sort((a, b) => a - b);
   const result = first!;
@@ -180,7 +196,7 @@ export function benchRun(router: Router, fixture: string, graph: Graph, repeat =
     nodes: graph.nodes.length,
     edges: graph.edges.length,
     ms,
-    deterministic,
+    deterministic: same,
     violations: all.length,
     sample: all.slice(0, 5),
     quality: measureQuality(graph, result),
@@ -189,7 +205,7 @@ export function benchRun(router: Router, fixture: string, graph: Graph, repeat =
     ...(spent > cellLimit ? { overLimit: { limit: cellLimit, runs } } : {}),
     ...(pair && baseMs !== undefined ? { paired: { base: pair.name, ms, baseMs, ratio: baseMs > 0 ? ms / baseMs : 0 } } : {}),
   };
-  return { row, result };
+  return { row, result, msRuns };
 }
 
 /**
@@ -217,7 +233,7 @@ export function formatTable(rows: readonly BenchRow[]): string {
     const q = r.quality;
     const over = r.overLimit;
     const ms = over ? `${f(r.ms, 1)} over the limit` : f(r.ms, 1);
-    const same = over && over.runs < 2 ? "-" : r.deterministic ? "yes" : "NO";
+    const same = r.deterministic === null ? "-" : r.deterministic ? "yes" : "NO";
     return `| ${r.router} | ${r.fixture} | ${r.nodes} | ${r.edges} | ${ms} | ${same} | ${r.violations} | ${Math.round(q.ink)} | ${q.crossingsEstimated ? "≈" : ""}${q.crossings} | ${f(q.bends)} | ${f(q.inflections)} | ${f(q.clearance, 1)} | ${f(q.tight)} | ${f(q.detour)} | ${f(q.plugAngle, 1)} |`;
   });
   return [head, line, ...body].join("\n");
@@ -246,8 +262,11 @@ export function formatFaults(rows: readonly BenchRow[]): string {
 
 /** A row with the faults of each zoom level, as `formatLevels` reads it: a router or a setting on one fixture. */
 export interface LevelRow {
+  /** The name of the router. */
   readonly router: string;
+  /** The name of the fixture. */
   readonly fixture: string;
+  /** The faults of the links of each zoom level. */
   readonly levelFaults: readonly LevelFaults[];
 }
 

@@ -1,20 +1,26 @@
 import { center, type Box, type Point } from "../geom.ts";
-import { levelLinks } from "../levels.ts";
-import type { Edge, Graph, Router } from "../model.ts";
+import type { Graph, Router } from "../model.ts";
 import { bendGrowth, type RoomBends } from "./bends.ts";
+import { alongSpans, joinSpans, probeWays, type Axis } from "./ways.ts";
 
 export type { RoomBends } from "./bends.ts";
+export { longStubs, type LongStubOptions } from "./stubs.ts";
 
 /** An item with a box: a node of a graph, an item of a level or a box of a host layout. */
 export interface Boxed {
+  /** The id of the item. */
   readonly id: string;
+  /** The box of the item. */
   readonly box: Box;
 }
 
 /** A link between two boxes. For a bundled link, `count` is the number of its edges. The default count is 1. */
 export interface RoomLink {
+  /** The id of the box where the link starts. */
   readonly source: string;
+  /** The id of the box where the link stops. */
   readonly target: string;
+  /** The number of edges of the link. */
   readonly count?: number;
 }
 
@@ -23,6 +29,7 @@ export interface RoomLink {
  * On the axis `x`, the gap is a vertical channel between two columns. On the axis `y`, it is a horizontal channel between two rows.
  */
 export interface Gap {
+  /** The axis that the gap opens along. */
   readonly axis: "x" | "y";
   /** The place of the gap in the order of the gaps on its axis, from 0. */
   readonly index: number;
@@ -83,7 +90,9 @@ export interface RoomOptions {
 
 /** The demand of a board and the board with its gaps open. */
 export interface Room<T extends Boxed> {
+  /** The gaps of the board with their demands. */
   readonly gaps: readonly Gap[];
+  /** The items with their boxes on the open board. */
   readonly items: T[];
 }
 
@@ -91,11 +100,8 @@ const DEFAULT_GUTTER = 8;
 const DEFAULT_SPACING = 4;
 const DEFAULT_SNAP = 0.5;
 
-type Axis = "x" | "y";
-
 const lo = (b: Box, a: Axis): number => (a === "x" ? b.x : b.y);
 const len = (b: Box, a: Axis): number => (a === "x" ? b.w : b.h);
-const other = (a: Axis): Axis => (a === "x" ? "y" : "x");
 
 /**
  * This function gives the gaps of a board. A sweep over each axis sorts the left (or top) edges of the boxes.
@@ -262,74 +268,30 @@ function routeLanes(
     let grow = 0;
     for (const h of probeGaps) if (h.axis === g.axis && h.at <= g.at + snap) grow += h.need - h.width;
     const hi = g.at + grow;
-    const lo = hi - g.need;
-    const spans: { from: number; to: number; w: number }[] = [];
-    ways.forEach((points, i) => {
-      const along = alongSpans(points, g.axis, lo, hi);
-      for (const [from, to] of merge(along)) spans.push({ from, to, w: weight(links[i]!) });
-    });
-    return density(spans);
+    return lanesAlong(ways, g.axis, hi - g.need, hi, (i) => weight(links[i]!));
   });
 }
 
-/** This function gives the points of the way of each link on the probe board, in the order of the links. */
-function probeWays(items: readonly Boxed[], links: readonly RoomLink[], gutter: number, router: Router | undefined): (readonly Point[])[] {
-  if (router) {
-    const edges: Edge[] = links.map((l, i) => ({ id: `l${i}`, source: { node: l.source }, target: { node: l.target } }));
-    const routes = new Map(router.route({ nodes: items, edges }).routes.map((r) => [r.edge, r.points]));
-    return edges.map((e) => routes.get(e.id) ?? []);
-  }
-  const level = items.map((i) => ({ id: i.id, box: i.box, nodes: [i.id] }));
-  const pairs = links.map((l) => ({ source: l.source, target: l.target, count: l.count ?? 1 }));
-  // The margin puts the corners of the two sides of a gap on its middle line.
-  const out = levelLinks(level, pairs, { margin: Math.max(1, gutter / 2) });
-  const byPair = new Map(out.map((l) => [`${l.source}\u0000${l.target}`, l.points]));
-  return links.map((l) => byPair.get(`${l.source}\u0000${l.target}`) ?? []);
-}
-
 /**
- * This function gives the spans along the axis of a gap where the polyline goes along the channel from `lo` to `hi`.
- * The axis `x` gap is a vertical channel, so its spans are on the y axis.
+ * This function gives the need of each gap of a board for routes that are already there. It routes nothing and moves nothing.
+ * A gap with a route that goes along it needs `gutter + lanes × spacing`, and not less than its width. Another gap needs its width.
  */
-function alongSpans(p: readonly Point[], axis: Axis, lo: number, hi: number): [number, number][] {
-  const across = axis;
-  const along = other(axis);
-  const out: [number, number][] = [];
-  for (let i = 1; i < p.length; i++) {
-    const a = p[i - 1]!;
-    const b = p[i]!;
-    const da = b[across] - a[across];
-    // The part of the segment inside the channel, as the parameters t0 and t1 of the segment.
-    let t0 = 0;
-    let t1 = 1;
-    if (Math.abs(da) < 1e-9) {
-      if (a[across] < lo - 1e-6 || a[across] > hi + 1e-6) continue;
-    } else {
-      const u = (lo - a[across]) / da;
-      const v = (hi - a[across]) / da;
-      t0 = Math.max(0, Math.min(u, v));
-      t1 = Math.min(1, Math.max(u, v));
-      if (t1 <= t0) continue;
-    }
-    const s = a[along] + (b[along] - a[along]) * t0;
-    const e = a[along] + (b[along] - a[along]) * t1;
-    const run = Math.abs(e - s);
-    const cross = Math.abs(da) * (t1 - t0);
-    if (run > cross && run > 1e-6) out.push([Math.min(s, e), Math.max(s, e)]);
-  }
-  return out;
+export function routeGaps(items: readonly Boxed[], ways: readonly (readonly Point[])[], options: Pick<RoomOptions, "gutter" | "spacing" | "snap"> = {}): Gap[] {
+  const gutter = options.gutter ?? DEFAULT_GUTTER;
+  const spacing = options.spacing ?? DEFAULT_SPACING;
+  return boardGaps(items, options.snap ?? DEFAULT_SNAP).map((g) => {
+    const lanes = lanesAlong(ways, g.axis, g.at - g.width, g.at, () => 1);
+    return { ...g, lanes, need: lanes > 0 ? Math.max(g.width, gutter + lanes * spacing) : g.width };
+  });
 }
 
-/** This function joins the spans that overlap, so that one link counts one time at each place. */
-function merge(spans: [number, number][]): [number, number][] {
-  spans.sort((u, v) => u[0] - v[0]);
-  const out: [number, number][] = [];
-  for (const s of spans) {
-    const last = out[out.length - 1];
-    if (last && s[0] <= last[1]) last[1] = Math.max(last[1], s[1]);
-    else out.push([s[0], s[1]]);
-  }
-  return out;
+/** This function gives the largest sum of the weights of the ways that go along the channel from `lo` to `hi` at one place. */
+function lanesAlong(ways: readonly (readonly Point[])[], axis: Axis, lo: number, hi: number, weight: (i: number) => number): number {
+  const spans: { from: number; to: number; w: number }[] = [];
+  ways.forEach((points, i) => {
+    for (const [from, to] of joinSpans(alongSpans(points, axis, lo, hi))) spans.push({ from, to, w: weight(i) });
+  });
+  return density(spans);
 }
 
 /** This function gives the largest sum of the weights of the spans that overlap at one place. Spans that only touch do not overlap. */
@@ -347,6 +309,17 @@ function density(spans: readonly { from: number; to: number; w: number }[]): num
   return best;
 }
 
+/** This function gives the size of the board on an axis: from the first box edge to the last one. A board without boxes gives 0. */
+export function boardSpan(items: readonly Boxed[], axis: "x" | "y"): number {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  for (const i of items) {
+    x0 = Math.min(x0, lo(i.box, axis));
+    x1 = Math.max(x1, lo(i.box, axis) + len(i.box, axis));
+  }
+  return Math.max(0, x1 - x0);
+}
+
 /**
  * This function keeps the growth of the board on each axis at most `maxGrowth` times its size.
  * Each gap keeps its gutter. The lanes of all gaps of the axis share the rest of the growth in proportion.
@@ -355,13 +328,7 @@ function capGrowth(items: readonly Boxed[], gaps: Gap[], gutter: number, maxGrow
   if (!Number.isFinite(maxGrowth)) return gaps;
   const out = [...gaps];
   for (const axis of ["x", "y"] as const) {
-    let x0 = Infinity;
-    let x1 = -Infinity;
-    for (const i of items) {
-      x0 = Math.min(x0, lo(i.box, axis));
-      x1 = Math.max(x1, lo(i.box, axis) + len(i.box, axis));
-    }
-    const budget = Math.max(0, maxGrowth) * Math.max(0, x1 - x0);
+    const budget = Math.max(0, maxGrowth) * boardSpan(items, axis);
     let base = 0;
     let spare = 0;
     for (const g of gaps) {

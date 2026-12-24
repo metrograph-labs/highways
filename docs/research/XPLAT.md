@@ -8,10 +8,10 @@ The joint bench of layout-contract routes 24 inputs on linux with node 26 and on
 
 - The trace `packages/core/scripts/xplat.ts` routes each input. It writes the route hash by the rule of the joint runner, and the exact routes with all the digits of each number.
 - With `XPLAT_CALLS=1`, the trace also logs each call of `Math.hypot`, `atan2`, `sin`, `cos`, `tan`, `acos`, `asin`, `atan`, `exp`, `log` and `pow`. It keeps a hash of each chunk of 1000 calls.
-- The workflow `Xplat` runs the trace on ubuntu and windows, with node 24 and node 26. Then it logs in full each chunk that differs, with the stack of each call.
-- Each pull request starts `Xplat`. Its job `changes` skips the cells when the pull request does not change the core or the trace. The check `Xplat OK` of the ruleset needs each job (CI-OK). It fails on a route that differs, on `corners`, `shared`, `shared-stretch` and `sections` only ([`CI.md`](../../CI.md)). A claim below is a read of the run that it names.
-- `packages/core/scripts/xplat-summary.ts` compares the cells. The inputs are the 24 inputs of the layout-contract run 40688908137. The folder `packages/core/scripts/data/xplat` keeps 3 of them.
-- The data comes from the CI run [40691194197](https://github.com/mark1russell7/highways/actions/runs/40691194197) of the workflow `Xplat`, at `highways` 0.7.0.
+- The workflow `Xplat` runs the trace on ubuntu and windows, with node 24 and node 26. Only when a chunk differs, it then logs that chunk in full, with the stack of each call.
+- The workflow `Gates` starts `Xplat` for a ready pull request that changes an input of the trace. The check `Xplat OK` of the ruleset needs each job (CI-OK). It fails on a route that differs, on `corners`, `shared`, `shared-stretch` and `sections` only ([`CI.md`](../../CI.md)). A claim below is a read of the run that it names.
+- `packages/core/scripts/xplat-summary.ts` compares the cells. The inputs are the 24 inputs of the layout-contract run 40688908137. The folder `packages/core/scripts/data/xplat` keeps all 24.
+- The data comes from the CI run [40691194197](https://github.com/metrograph-labs/highways/actions/runs/40691194197) of the workflow `Xplat`, at `highways` 0.7.0.
 
 ### The cells
 
@@ -56,7 +56,7 @@ The call logs of node 24 and node 26 differ in 54 of 153 routes. In each of the 
 - Thus three lanes can make a cycle: P before Q, Q before R and R before P.
 - The JavaScript specification does not define the result of a sort when the compare function is not consistent. Two engines can give two orders, and each is correct by the specification.
 
-The sort probe of the trace shows the change of the engine. The CI run [40693515449](https://github.com/mark1russell7/highways/actions/runs/40693515449) gives its data.
+The sort probe of the trace shows the change of the engine. The CI run [40693515449](https://github.com/metrograph-labs/highways/actions/runs/40693515449) gives its data.
 
 - The probe sorts a fixed shuffle of n numbers, and records the pairs that the engine gives to the compare function.
 - For 3 to 7 numbers, V8 13.6 and V8 14.6 give the pairs in a different sequence. For 2 numbers, and for 8 to 100 numbers, the sequence is the same.
@@ -257,7 +257,7 @@ The promotion rule on the records of the screen gives these results against `sha
 - `B5` of `shared-all`: `periphery` and `sifting` are better on 6 inputs and worse on 0 (p = 0.016). The median ratio is also 1.000.
 - Time: the median time ratio is 0.90 to 0.98 for `shared` and 1.07 to 1.09 for `shared-all`. The q95 is 1.32 or less. Each passes the limits 1.5 and 2.0.
 - The gain test needs a median ratio of 0.95 or less. No variant passes it, because most inputs tie at the floor 0.
-- The audit has the broken pairs only as totals over the inputs. Thus the rule cannot run on the total for each input. [The gap of the rule](#the-gap-of-the-rule) tells the measure that it needs.
+- The audit has the broken pairs only as totals over the inputs. Thus the rule did not run on the total for each input. [The gap of the rule](#the-gap-of-the-rule) gives the measure for each input.
 
 ### The time on the dense board
 
@@ -277,14 +277,15 @@ The jobs of two runs can use different machines. Thus the ratio has the noise of
 - The second cache keeps the sides of a run in a typed array of one byte for each pair. The key of a pair in a stretch is a number.
 - With the second cache, the route of `sifting` takes 538.82 s. The profile gives 60% to `partBefore` and 16% to `partAfter`.
 - The cost is the relation of each pair of each run: `n²/2` calls of `byBundle` for a run of `n` lanes. The merge sort of `shared` needs approximately `n log n` calls.
-- Thus `shared-stretch` is not for dense boards. A cheaper side of each pair is open work, together with LANE-WALK.
+- Thus `shared-stretch` is not for dense boards.
+- Each side comes from the table of [SCALE](SCALE.md#the-lane-order-with-no-walk-for-each-compare), with no walk. The number of the pairs stays `n²/2`.
 
 ### The verdict
 
 `sifting` is the best variant. Its total falls on both routers: by 24% on `shared` and by 27% on `shared-all`.
 
 - The verdict is `kept`, opt-in. `shared-stretch` and the option `stretchOrder` stay. No default changes.
-- The variant does not pass the promotion rule. The gain test fails on `B5`, and the rule has no measure for the broken pairs.
+- The variant does not pass the promotion rule. The gain test fails on `B5`. At that time, the rule had no measure for the broken pairs. [The gap of the rule](#the-gap-of-the-rule) gives the measure.
 - The default of `shared-stretch` is `sifting`. The audit ran with each variant as an option, so the numbers do not change.
 - `consensus` makes the total of `shared-all` rise by 94%. Thus it is not the default.
 - `periphery` makes the total of `shared` rise by 5%.
@@ -292,11 +293,36 @@ The jobs of two runs can use different machines. Thus the ratio has the noise of
 
 ### The gap of the rule
 
-The promotion rule cannot decide on the broken pairs.
+The promotion rule did not see the broken pairs. `B5` does not count a crossing at the end of a run, so a lane order can make `B5` fall and the true crossings rise.
 
-- `B5` does not count a crossing at the end of a run. Thus a lane order can make `B5` fall and the true crossings rise.
-- The audit gives the broken pairs only as a total over the inputs. The sign test and the median test need one value for each input.
-- The rule needs a measure of the broken pairs for each input, in the records of the screen. Then the total of `B5` and the broken pairs can be a win measure.
+The measure `B5b` closes this gap. The screen gives two values for each input ([`measures/lanes.ts`](../../packages/core/src/bench/measures/lanes.ts)):
+
+- `B5b.breaks` is the count of the distinct broken pairs of this section.
+- `B5b.crossings` is the count of the crossings of the lanes along the common ways of the routes, with the two ends of each way.
+
+The verdict uses `B5b.crossings`, not the sum of `B5` and the broken pairs. The sum has two faults:
+
+- A pair that flips between two runs is most often also a broken pair on one of them. On `screen-v1`, 9 of the 11 flips of `shared` are broken pairs, so the sum counts them two times.
+- Two routes that change sides cross one time in each lane order. The relation `bundle` selects the end of that crossing. An order with the crossing at the other end has a broken pair, but not one more crossing.
+
+The table gives the sums over the inputs of a local screen of 2026-12-22 on 2 sets. The verdict is the one of the family test on `screen-v3`, with the Holm correction over all measures.
+
+| Router | `B5b.crossings`, `screen-v1` (14 inputs) | `B5b.crossings`, `screen-v3` (150 inputs) | `B5` on `screen-v3` | Verdict on `B5b.crossings` |
+|---|---:|---:|---:|---|
+| `shared` | 799 | 3016 | 60 | |
+| `shared`, `consensus` | 793 | 3037 | 5 | no verdict |
+| `shared`, `periphery` | 806 | 3036 | 6 | no verdict |
+| `shared`, `sifting` | 795 | 3016 | 4 | no verdict |
+| `shared-all` | 5806 | 43666 | 1456 | |
+| `shared-all`, `consensus` | 6033 | 44809 | 780 | no verdict (Holm) |
+| `shared-all`, `periphery` | 5775 | 42862 | 518 | `better` (p = 0.046) |
+| `shared-all`, `sifting` | 5742 | 42406 | 460 | `better` (p = 0.006) |
+
+- The stretch orders do not remove crossings of `shared`. They move them from the middle of a way to its ends. The fall of 24% in the section above is an effect of the sum.
+- `sifting` removes 2.9% of the lane crossings of `shared-all` on `screen-v3`. The families `dense-groups`, `uneven-sizes` and `small-clustered` give the gain.
+- The gain test of the rule still fails for `sifting`. It needs a median ratio of 0.95 or less, and most lane crossings are ones that no lane order removes.
+- `consensus` makes `B5` of `shared-all` `better`, but its lane crossings rise by 2.6%. A verdict on `B5` alone is wrong there.
+- The verdict of the section above stays: `kept`, opt-in, with `sifting` as the default of `shared-stretch`.
 
 ### The predictions of LANE-STRETCH
 
@@ -315,3 +341,80 @@ The promotion rule cannot decide on the broken pairs.
 4. Not met. The gain test fails on `B5`, because the median ratio is 1.000. Length and bends tie.
 5. Met. The median time ratio of `sifting` against `shared` is 0.90 on `screen-v1`.
 6. Not met. On the board of 1000 boxes, `sifting` takes 538.82 s against 21.19 s for `shared`: 25.4 times. The two runs used different machines.
+
+## Which routers can join the check (the plan of the routers)
+
+The check `Xplat` holds 4 of the 20 routers. This section finds which of the other 16 can join, and at what job time.
+
+- The script `packages/core/scripts/xplat-plan.ts` examines each router on one engine. It has 4 probes: two other stable sorts, a moved last bit of each Math function, a clock that jumps and a second route.
+- An equal result on one engine is not a proof for another engine. The probe selects the routers, and the workflow gives the proof.
+
+### The predictions of the plan
+
+These predictions were written on 2026-12-22, before the first run of the probe.
+
+1. No router reads a clock with its default options, and `search` does not read one (0.9).
+2. Each router of the registry gives the same exact result with the two other sorts (0.6, risky).
+3. One or more of the 11 opt-in routers fail the probe of the sort (0.5, risky).
+4. One unit in the last place changes a decision of 5 or more of the 20 routers (0.5, risky).
+5. The routers that can join add 10 minutes or less to each cell for the 24 inputs (0.6, risky).
+
+### The result of the probes
+
+The probes ran on 2026-12-22 with Node.js 26.15.0. "Time" is the sum of one route of each input. "Last bit" counts the inputs where one unit in the last place changes the hash of the routes.
+
+| Router | Inputs | Time, s | Sort | Second route | Clock | Last bit | Plan |
+|---|---:|---:|---|---|---|---:|---|
+| `straight` | 24 | 0.4 | equal | equal | no read | 0 | joins on 24 inputs |
+| `plugs` | 24 | 1.8 | equal | equal | no read | 22 | joins on 24 inputs |
+| `corners` | 24 | 25.5 | equal | equal | no read | 0 | in the check |
+| `corners-smooth` | 24 | 38.5 | equal | equal | no read | 0 | joins on 24 inputs |
+| `trunks` | 24 | 32.0 | equal | equal | no read | 11 | joins on 24 inputs |
+| `shared` | 24 | 43.6 | equal | equal | no read | 24 | in the check |
+| `shared-all` | 24 | 44.8 | equal | equal | no read | 24 | joins on 24 inputs |
+| `sections` | 24 | 50.1 | equal | equal | no read | 16 | in the check on 3 inputs, joins on the other 21 |
+| `sections-tree` | 24 | 40.4 | equal | equal | no read | 24 | joins on 24 inputs |
+| `shared-stretch` | 3 | 7.9 | equal | equal | no read | 3 | in the check |
+| `portfolio` | 24 | 43.8 | equal | equal | 4 reads, no effect | 24 | joins on 3 inputs |
+| `nudge` | 3 | 6.5 | equal | equal | no read | 0 | joins on 3 inputs |
+| `tight` | 3 | 8.0 | equal | equal | no read | 3 | joins on 3 inputs |
+| `canals` | 3 | 11.3 | equal | equal | no read | 3 | joins on 3 inputs |
+| `reroute` | 3 | 13.5 | equal | equal | no read | 3 | joins on 3 inputs |
+| `springs` | 3 | 19.1 | equal | equal | no read | 0 | joins on 3 inputs |
+| `attraction` | 3 | 22.3 | equal | equal | no read | 3 | joins on 3 inputs |
+| `adam` | 1 | 14.8 | equal | equal | no read | 1 | joins on 3 inputs, after the others |
+| `repel` | small boards | 91.1 for one input | equal | equal | no read | 0 of 3 | cannot join on the 24 inputs |
+| `annealing` | small boards | 118.8 for one input | equal | equal | no read | 0 of 3 | cannot join on the 24 inputs |
+
+- The probes of `repel` and `annealing` used 3 boards of 15 edges. The time is one route of `01-rows-freeAspect-polygon-s3`, with 1500 edges.
+- No router has a compare function that depends on the sort of the engine. No router gives another result on a second route.
+- The last bit is a risk and not a fault. `shared` has it on each of the 24 inputs, and its routes are equal in the 4 cells of the workflow. A new line of V8 with other Math results can change these routers first.
+
+### The routers that cannot join
+
+- `repel` and `annealing` cannot join on the 24 inputs, because of the time. Three inputs add approximately 22 minutes and 28 minutes to each cell. They can join on boards of 15 edges, where a route takes less than 0.1 s.
+- `portfolio` with the option `budgetMs` cannot join. The clock then selects the members that run, so two machines can give different routes. The default has no budget. Its 4 reads give only the times of the members, and a clock that jumps one hour at each read changes nothing.
+- `search` is a highway and not a router, so the check has no row for it. It can give equal bytes, because its option `work` counts steps and reads no clock. The test `xplat-plan.test.ts` holds this for a cut search.
+
+### The job time and the sequence
+
+One second of a local route is at most 4.8 seconds of the step `trace`. A runner takes at most 1.4 times the local time, and the step takes 3.4 times the time of one route. The two factors come from run 50967801859.
+
+| Step | Routers | Added rows | Added time for each cell |
+|---|---|---:|---:|
+| 1 | The 6 other routers of the registry on 24 inputs, and `sections` on the other 21 | 165 | 16 min |
+| 2 | `portfolio`, `nudge`, `tight`, `canals`, `reroute`, `springs` and `attraction` on 3 inputs | 21 | 7 min |
+| 3 | `adam` on 3 inputs | 3 | 4 min |
+| 4 | `repel` and `annealing` on 3 boards of 15 edges | 6 | less than 1 min |
+
+- The step `trace` takes at most 11 minutes today, and the limit of a cell is 90 minutes. With the 4 steps, it takes approximately 39 minutes.
+- Each step changes the list of routers in `xplat.yml` and the count of rows of the verdict, which is 75. The job `near` starts the same list, and this estimate does not include it.
+- Step 1 goes first. Its routers are the registry, so a user gets them without an option.
+
+### The score of the plan
+
+1. Not met. `portfolio` reads a clock 4 times for each route, and the reads decide nothing. `search` reads no clock.
+2. Met. Each of the 9 routers of the registry gives the same exact result with the two other sorts, on 24 inputs.
+3. Not met. No opt-in router fails the probe of the sort.
+4. Met. One unit in the last place changes the hash of 13 of the 20 routers. A coordinate at the edge of a grid step also changes a hash, so the count of the decisions is 13 at most.
+5. Not met. The routers that can join on the 24 inputs add 16 minutes to each cell.

@@ -19,6 +19,30 @@ export function roomOf(box: Box, side: Side, inset: number): [number, number] {
   return [start + m, start + len - m];
 }
 
+/** The room of a wall and its least gap, with the rows of the wall. */
+export interface RowedWall {
+  /** The first and the last place of a plug, on the axis along the wall. */
+  readonly room: readonly [number, number];
+  /** The least gap between two plugs. */
+  readonly gap: number;
+}
+
+/**
+ * This function gives the room and the gap of a wall for a rule with one gap for the whole wall. `row` is the height of the tallest row of the wall, or 0.
+ * The gap is the greater of `gap` and `row`, so no two rows overlap. The room keeps half a row free at each corner, so each row stays on the wall.
+ * The room keeps only the inset when the `count` plugs need more room, or when a range of `ranges` has no place left.
+ */
+export function rowedWall(box: Box, side: Side, inset: number, gap: number, row: number, count: number, ranges: readonly (readonly [number, number])[]): RowedWall {
+  const room = roomOf(box, side, inset);
+  if (row <= 0) return { room, gap };
+  const most = Math.max(gap, row);
+  const [start, end] = roomOf(box, side, 0);
+  const lo = Math.max(room[0], start + row / 2);
+  const hi = Math.min(room[1], end - row / 2);
+  const fits = hi - lo >= (count - 1) * most && ranges.every((r) => Math.max(lo, r[0]) <= Math.min(hi, r[1]));
+  return { room: fits ? [lo, hi] : room, gap: most };
+}
+
 /** This function gives the point of a side at `v` on the axis along the side. */
 export function pointAt(box: Box, side: Side, v: number): Point {
   if (side === "east") return { x: box.x + box.w, y: v };

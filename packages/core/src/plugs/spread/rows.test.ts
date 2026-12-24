@@ -53,7 +53,7 @@ describe("the row height of a port in the plug strategy spread (PLUG-ROW-GAP)", 
     const graph = tallRows(55);
     const before = rowFit(graph, routesOf(spreadEnds({ graph: withoutRows(graph) })));
     const after = rowFit(graph, routesOf(spreadEnds({ graph })));
-    expect(before).toEqual({ fit: 0, gap: 8 / 55 });
+    expect(before).toEqual({ fit: 0, gap: 8 / 55, corner: 0 });
     expect(after?.fit).toBe(1);
     expect(after?.gap).toBeCloseTo(1, 9);
   });

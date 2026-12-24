@@ -87,13 +87,11 @@ holds<Fits<ReturnType<typeof C.applyPack>, Parameters<typeof inputGraph>[0]>>();
 holds<Fits<C.LayoutRecord["ms"], LayoutRecord["ms"]>>();
 
 // The fields that only one side has. An assignment keeps them, but the other side does not read them.
-// @ts-expect-error G7: highways has no `margin` on a box.
-holds<Has<LayoutBox, "margin">>();
-// @ts-expect-error G7: highways has no `turnable` on a box.
+// G7 is closed: a box has `margin` and `turnable`, and a container has `inset` and `aspectWeight`, with the types of the contract.
+holds<Fits<C.LayoutBox["margin"], LayoutBox["margin"]>>();
+holds<Fits<LayoutBox["margin"], C.LayoutBox["margin"]>>();
 holds<Has<LayoutBox, "turnable">>();
-// @ts-expect-error G7: highways has no `inset` on a container.
 holds<Has<LayoutContainer, "inset">>();
-// @ts-expect-error G7: highways has no `aspectWeight` on a container.
 holds<Has<LayoutContainer, "aspectWeight">>();
 // G10 is closed: the core imports `compareMeasure` and `minEffectOf` from the contract (PORTFOLIO-FIT). The local types are names of the contract types.
 holds<Fits<MeasureCompare, C.Verdict>>();
@@ -109,6 +107,11 @@ holds<Has<C.LayoutRecord, "skipped">>();
 // The two records have `outputHash` (ACTIVATION).
 holds<Has<C.LayoutRecord, "outputHash">>();
 holds<Has<LayoutRecord, "outputHash">>();
+// The two records have the time of each repeat and the computer of the run.
+holds<Has<LayoutRecord, "msRuns">>();
+holds<Has<LayoutRecord, "env">>();
+holds<Fits<LayoutRecord["env"], C.LayoutRecord["env"]>>();
+holds<Fits<C.LayoutRecord["env"], LayoutRecord["env"]>>();
 holds<Fits<RecordTrace, C.StageTrace>>();
 holds<Fits<C.StageTrace, RecordTrace>>();
 // @ts-expect-error G11: the contract record has no `trace` with the move counts. The contract has `StageTrace` only on the output of a packer.

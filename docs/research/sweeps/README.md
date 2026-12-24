@@ -7,7 +7,19 @@ A sweep record holds the response curves of the strategy cards. Part 2 of the st
 Each file is one JSON record of the format `response-records/1` of `@mark1russell7/rigor-statistics`. `fitResponse` writes the record, and `parseResponseRecord` reads it. This folder adds two rules:
 
 - The record has the categorical dimensions `step` and `strategy`. Each pair of a step and a strategy is one card.
+- The categorical dimension `family` gives the family of the input of each point. A record from before SPACE-INPUTS does not have it.
+- A dimension with its `when` on `family` is an input dimension, for example `input:tiny-uniform.nodes`. Only a drawn input has its values.
 - Each other dimension is an option of the strategy, for example `gap`.
+
+## The drawn inputs
+
+A screen set has one value of each dimension of a family. Thus a fit cannot tell the effect of the size or the density of an input (SPACE-INPUTS).
+
+- With `--draw <n>`, the sweep draws `n` inputs of each family. The workflow `Sweep` has the input `draw` for it.
+- Each number dimension of a family gets a uniform fraction of its range, on the scale of the dimension. A dimension with a `when` keeps its default.
+- The id of an input dimension is the id of the space, so `space-fits.ts` maps it with no table.
+- A fit holds out whole inputs. With 10 inputs or more, it gets 10 folds.
+- An input dimension gives no curve to a card. Only an option gives a curve.
 
 ## The count
 
@@ -35,18 +47,40 @@ The format `response-records/1` refuses a field that it does not have. Thus a re
 
 | File | The workflow `Sweep` | Commit | Inputs |
 |---|---|---|---|
-| `router-screen-v1-sample.json` | [42424232256](https://github.com/mark1russell7/highways/actions/runs/42424232256) | `1db7ef7` | `corners`, `trunks` and `shared` on `tiny-uniform` and `small-clustered` |
-| `highway-screen-v1-part-1.json` | [42429126987](https://github.com/mark1russell7/highways/actions/runs/42429126987) | `4c57061` | The first 22 highway strategies with a number option, from `keys` to `growth`, on `tiny-uniform` and `small-clustered`. It gives 22 cards. |
-| `highway-screen-v1-part-2.json` | [42430144949](https://github.com/mark1russell7/highways/actions/runs/42430144949) | `06cb538` | The next 22 highway strategies with a number option, from `edge-paths` to `link-communities`, on `tiny-uniform` and `small-clustered`. It gives 22 cards. |
-| `highway-screen-v1-part-3.json` | [42432019520](https://github.com/mark1russell7/highways/actions/runs/42432019520) | `06cb538` | The last 22 highway strategies with a number option, from `territories` to `corridors+ids`, on `tiny-uniform` and `small-clustered`. It gives 22 cards. |
-| `room-screen-v1.json` | [42431741520](https://github.com/mark1russell7/highways/actions/runs/42431741520) | `3c8cd4b` | The room strategies `routes`, `lines` and `levels` in the pipeline of the step `whole`, on `tiny-uniform` and `small-clustered`. It gives 3 cards. |
-| `group-screen-v1.json` | [42439519618](https://github.com/mark1russell7/highways/actions/runs/42439519618) | `4fd6941` | The group strategies `quadtree`, `kd` and `cut`, on `tiny-uniform` and `small-clustered`. The strategy `keys` has no number option. It gives 3 cards. |
-| `router-screen-v1.json` | [42439529593](https://github.com/mark1russell7/highways/actions/runs/42439529593) | `4fd6941` | The 7 router strategies with a number option, from `corners` to `sections-tree`, on `tiny-uniform` and `small-clustered`. It gives 7 cards. |
-| `curve-screen-v1.json` | [42440536324](https://github.com/mark1russell7/highways/actions/runs/42440536324) | `4fd6941` | The 6 curve strategies with a number option, from `rounded` to `highway`, on `tiny-uniform` and `small-clustered`. It gives 6 cards. |
-| `plugs-screen-v1.json` | [42441295262](https://github.com/mark1russell7/highways/actions/runs/42441295262) | `143ce64` | The 6 plug strategies with a number option, from `side` to `escape`, on `tiny-uniform` and `small-clustered`. It gives 6 cards. |
-| `levels-screen-v1.json` | [42442125207](https://github.com/mark1russell7/highways/actions/runs/42442125207) | `143ce64` | The level strategies `depths`, `venation` and `detail`, on `tiny-uniform` and `small-clustered`. It gives 3 cards. |
-| `whole-screen-v1.json` | [42442134947](https://github.com/mark1russell7/highways/actions/runs/42442134947) | `143ce64` | The 7 whole strategies with a number option, from `board-portfolio` to `choice`, on `tiny-uniform` and `small-clustered`. The strategy `pipeline` has no number option. It gives 7 cards. |
+| `router-screen-v1-sample.json` | [42424232256](https://github.com/metrograph-labs/highways/actions/runs/42424232256) | `1db7ef7` | `corners`, `trunks` and `shared` on `tiny-uniform` and `small-clustered` |
+| `highway-screen-v1-part-1.json` | [42429126987](https://github.com/metrograph-labs/highways/actions/runs/42429126987) | `4c57061` | The first 22 highway strategies with a number option, from `keys` to `growth`, on `tiny-uniform` and `small-clustered`. It gives 22 cards. |
+| `highway-screen-v1-part-2.json` | [42430144949](https://github.com/metrograph-labs/highways/actions/runs/42430144949) | `06cb538` | The next 22 highway strategies with a number option, from `edge-paths` to `link-communities`, on `tiny-uniform` and `small-clustered`. It gives 22 cards. |
+| `highway-screen-v1-part-3.json` | [42432019520](https://github.com/metrograph-labs/highways/actions/runs/42432019520) | `06cb538` | The last 22 highway strategies with a number option, from `territories` to `corridors+ids`, on `tiny-uniform` and `small-clustered`. It gives 22 cards. |
+| `room-screen-v1.json` | [42431741520](https://github.com/metrograph-labs/highways/actions/runs/42431741520) | `3c8cd4b` | The room strategies `routes`, `lines` and `levels` in the pipeline of the step `whole`, on `tiny-uniform` and `small-clustered`. It gives 3 cards. |
+| `group-screen-v1.json` | [42439519618](https://github.com/metrograph-labs/highways/actions/runs/42439519618) | `4fd6941` | The group strategies `quadtree`, `kd` and `cut`, on `tiny-uniform` and `small-clustered`. The strategy `keys` has no number option. It gives 3 cards. |
+| `router-screen-v1.json` | [42439529593](https://github.com/metrograph-labs/highways/actions/runs/42439529593) | `4fd6941` | The 7 router strategies with a number option, from `corners` to `sections-tree`, on `tiny-uniform` and `small-clustered`. It gives 7 cards. |
+| `curve-screen-v1.json` | [42440536324](https://github.com/metrograph-labs/highways/actions/runs/42440536324) | `4fd6941` | The 6 curve strategies with a number option, from `rounded` to `highway`, on `tiny-uniform` and `small-clustered`. It gives 6 cards. |
+| `plugs-screen-v1.json` | [42441295262](https://github.com/metrograph-labs/highways/actions/runs/42441295262) | `143ce64` | The 6 plug strategies with a number option, from `side` to `escape`, on `tiny-uniform` and `small-clustered`. It gives 6 cards. |
+| `levels-screen-v1.json` | [42442125207](https://github.com/metrograph-labs/highways/actions/runs/42442125207) | `143ce64` | The level strategies `depths`, `venation` and `detail`, on `tiny-uniform` and `small-clustered`. It gives 3 cards. |
+| `whole-screen-v1.json` | [42442134947](https://github.com/metrograph-labs/highways/actions/runs/42442134947) | `143ce64` | The 7 whole strategies with a number option, from `board-portfolio` to `choice`, on `tiny-uniform` and `small-clustered`. The strategy `pipeline` has no number option. It gives 7 cards. |
 
 - The first copy of this file came from a local machine. The record of the run has the same route measures on each of the 588 points. Only `ms` and `ms.ratio` differ, because they are times.
 - To add a record, start `Sweep` and download its artifact `sweep` into a new empty folder. Copy `sweep.json` here with its bytes, and add its row to this table.
 - An empty input `families` gives the default families of the workflow, not each family. To sweep each family, give their names.
+
+## The records with drawn inputs
+
+These records have 10 drawn inputs of each of the 2 families `tiny-uniform` and `small-clustered`, so 20 inputs and 10 folds. They have the same strategies and settings as the record `-screen-v1` of their step.
+
+The column `Source` gives the run of the workflow `Sweep`. A local machine made the records with the source `local`: `whole-drawn.json` at the commit `374399c`, and the others at `bcb5af2`. The route measures are deterministic. The times `ms` and `ms.ratio` come from a shared machine, so do not compare them with a record of a run.
+
+| File | Settings | Points | Input dimensions | Source |
+|---|---|---|---|---|
+| `group-drawn.json` | 43 | 860 | 8 | local |
+| `router-drawn.json` | 268 | 5360 | 8 | local |
+| `curve-drawn.json` | 54 | 1080 | 8 | local |
+| `plugs-drawn.json` | 67 | 1340 | 8 | local |
+| `levels-drawn.json` | 101 | 2020 | 8 | local |
+| `whole-drawn.json` | 74 | 1480 | 8 | local |
+
+- The step `highway` (3 parts) and the step `room` have no drawn record. Their sweeps take hours, so they are for CI.
+- Start the workflow `Sweep` with the input `plan`. It runs one job for each record that this folder does not have, and each job gives one artifact.
+- `node scripts/sweep-plan.ts` prints the plan. It reads the strategies of each record `-screen-v1`, so a new record gets its drawn twin with no list to change.
+- `node scripts/sweep-plan.ts --land <folder> --run <id>` examines the records of a folder against the plan, copies them here and prints their rows. One bad record stops the landing.
+- After the landing, run `node scripts/space-fits.ts` and `node scripts/space-coverage.ts --point`.
+- In `whole-drawn.json`, the fit of the crossings beats the mean on each of the 10 folds, so it counts. The fits of the ratios do not beat the mean.

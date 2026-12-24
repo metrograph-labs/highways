@@ -467,6 +467,43 @@ input[type="range"] {
   border-top: 1px solid var(--rule);
 }
 
+/* The measures of the old routes, until the new routes come. */
+.stats[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.demo-link {
+  margin: 0;
+}
+
+/* The map stays in view next to a long list of options. */
+.map-stay {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+}
+
+/* The measures stay in view above the sliders. */
+.live-line {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  min-height: 1.5em;
+  margin: 8px -14px 0;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--panel);
+  border-bottom: 1px solid var(--rule);
+}
+
+.live-line .good {
+  color: var(--good);
+}
+
 .stats div {
   display: grid;
   grid-template-columns: 6.25rem 1fr;
@@ -790,6 +827,12 @@ td.best {
 @media (max-width: 860px) {
   .stage {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* On a phone the map is above the options. A map that stays would cover them. */
+  .map-stay {
+    position: relative;
+    top: 0;
   }
 
   .map-wrap {
@@ -1121,6 +1164,15 @@ pre code {
   background: var(--map);
   border: 1px solid var(--rule);
   border-radius: 6px;
+}
+
+/* A number option with a slider: the slider takes the full width under the name and the field. */
+.cmp-option.slider input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--sign);
 }
 
 .cmp-option input[type="checkbox"] {
@@ -1951,6 +2003,21 @@ pre code {
   display: block;
   height: 100%;
   background: var(--lab);
+}
+
+.atl-order td {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.atl-order td:nth-child(3) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 10rem;
+}
+
+.atl-order :is(td, thead th):nth-child(n + 4) {
+  text-align: right;
 }
 
 .atl-facts {

@@ -1,12 +1,14 @@
 // The command line of the screen: `pnpm screen [--step router] [--strategy <name,...>] [--module <file,...>] [--export <name,...>]
-// [--options <file.json>] [--families <a,b>] [--members <from-to>] [--no-baseline] [--predictions <file.jsonl>] [--inputs <dir>] [--commit <sha>]
-// [--wrap <stable,repair>] [--shuffles <n>] [--edits <n>] [--moves] [--activation <families>] [--paired <file> --paired-base <name> [--paired-arms <name,...>] [--paired-repeats <n>]]
+// [--options <file.json>] [--families <a,b>] [--members <from-to>] [--no-baseline] [--baselines <name,...>] [--predictions <file.jsonl>] [--inputs <dir>] [--commit <sha>]
+// [--wrap <stable,repair>] [--shuffles <n>] [--edits <n>] [--moves] [--activation <families>] [--paired <file> --paired-base <name> [--paired-arms <name,...>] [--paired-repeats <n>] [--paired-job <n>]]
 // [--out screen.jsonl] [--summary screen.md]`.
 // `--paired` times the arms of a comparison with `measureIsolated` (MEASURE-ISOLATE), after the screen, and writes the report `paired-time/1` to the file.
 // The base is `--paired-base`. The other arms are `--paired-arms`, else the strategies of the call. Each arm routes each input where no arm skipped it.
 // The mode is `fresh` (BENCH-FRESH-CASES): a fresh process for each arm, each input and each round, one at a time. The rounds interleave the arms.
 // Each process routes the input 1 time untimed as its warm-up, then 1 timed time. The A/A arm is a second copy of the base.
 // `--paired-repeats` gives the timed rounds, and the default is 3. Only a step that gives routes has paired times.
+// `--paired-job <n>` names the CI job from 1, and the default is the variable `JOB` of the workflow. The report then has the field `job` and the round offset `(n - 1) * repeats`.
+// Thus the rounds of the jobs merge, and each pair of the base turns its order over the merged rounds of all jobs (WIN-TEST-HOME).
 // The cost: each child starts Node.js and imports the core before its untimed warm-up. The estimate is 0.3 to 1 s for each child on a CI runner.
 // The children are inputs x arms x rounds. On `screen-v3` with 1 candidate, that is 150 x 3 x 3 = 1350 children, thus 7 to 23 minutes.
 // This fits in the 60 minutes that the workflow `Screen` gives a paired job. So the paired time keeps 3 rounds and each input, with no stride.
@@ -19,6 +21,7 @@
 // `--wrap` adds the router `<name>+<w>` for each router and each wrapper. `--shuffles` measures the order fragility (W3) over this number of random orders.
 // `--strategy` names strategies of the registry. `--module` loads a prototype file and screens each export that is a strategy of the step,
 // or only the exports of `--export`. An export can also be a list of strategies. The registry does not change. Without `--strategy` and `--module`, the screen runs the built-in strategies.
+// The screen also runs each built-in strategy of the step as the baseline. `--baselines` names the built-in strategies of the baseline in place of all (SCREEN-FILTER).
 // `--set exact-v1` screens the small boards with a known optimum (MEAS2). With that set, the screen reads the optima of `src/bench/exact/optima-exact-v1.json`,
 // or of `--optima <file>`, and gives the gap closed of each strategy. `--optima none` gives no optima.
 // `--members 10-23` screens the members 10 to 23 of each family of the set, in place of its members (PROMO-CANALS). These fresh seeds are in no screen set.
@@ -37,7 +40,6 @@ import {
   parseLines,
   recordLines,
   screen,
-  SCREEN_SETS,
   SCREEN_STEPS,
   SCREEN_WRAPS,
   type ExactOptimaFile,
@@ -50,12 +52,12 @@ import {
 } from "../src/bench/screen/index.ts";
 import { isRoutedStep, stepRouterStrategy, type RoutedStep } from "../src/bench/compare.ts";
 import { graphInput, HIGHWAY_BASE_ROUTERS, inputGraph, inputId, screenInputs } from "../src/bench/screen/index.ts";
-import { corpusInputs } from "./corpus-files.ts";
+import { corpusInputs, screenSet } from "./corpus-files.ts";
 import type { Graph, Router } from "../src/model.ts";
 import { highwayStrategies, STRATEGIES } from "../src/strategies/builtins.ts";
 import { asRouter, getStrategy, type Strategy } from "../src/strategies/model.ts";
 import { requireGrid } from "./gates/inputs.ts";
-import { envOf, measureIsolated, runChild, type Arm, type Mode } from "./gates/paired.ts";
+import { envOf, measureIsolated, pairedEnv, runChild, type Arm, type Mode } from "./gates/paired.ts";
 import { pairedTable } from "./gates/time-gate.ts";
 
 const SCRIPT = fileURLToPath(import.meta.url);
@@ -111,8 +113,7 @@ const files = (dir: string): string[] =>
 const inputs = inputsDir ? files(inputsDir).map((f) => JSON.parse(readFileSync(f, "utf8")) as LayoutInput) : undefined;
 
 const setId = opt("--set") ?? "screen-v1";
-const named = SCREEN_SETS[setId];
-if (!named) throw new Error(`There is no screen set "${setId}". The sets are ${Object.keys(SCREEN_SETS).join(", ")}.`);
+const named = await screenSet(setId);
 const members = opt("--members");
 const set: ScreenSet = (() => {
   if (members === undefined) return named;
@@ -197,12 +198,14 @@ function pairedChild(arm: string): void {
 async function runScreen(): Promise<void> {
   const start = performance.now();
   const commit = commitOf();
+  const { runner } = pairedEnv();
   const report = screen(step, strategies, {
     set,
     ...(optima ? { optima } : {}),
     ...(boards ? { inputs: boards } : {}),
     ...(list("--families") ? { families: list("--families")! } : {}),
     baseline: !args.includes("--no-baseline"),
+    ...(list("--baselines") ? { baselines: list("--baselines")! } : {}),
     ...(options ? { options } : {}),
     ...(predictions ? { predictions } : {}),
     ...(commit ? { commit } : {}),
@@ -211,8 +214,8 @@ async function runScreen(): Promise<void> {
     ...(edits > 0 ? { edits } : {}),
     ...(moves ? { moves } : {}),
     log: (line) => process.stderr.write(line + "\n"),
-    // The screen times each run in this process (MEASURE-ISOLATE). The summary names the computer and the mode.
-    env: envOf("process"),
+    // The screen times each run in this process (MEASURE-ISOLATE). The summary and each record name the computer and the mode.
+    env: { ...envOf("process"), ...(runner === undefined ? {} : { runner }) },
   });
   const seconds = (performance.now() - start) / 1000;
   const out = opt("--out") ?? "screen.jsonl";
@@ -255,7 +258,11 @@ async function runScreen(): Promise<void> {
       if (mode === "fresh") return { id, command: [process.execPath, ...process.execArgv, SCRIPT, ...args, "--paired-child", id] };
       return { id, run: (graph: Graph) => router.route(graph) };
     });
-    const paired = await measureIsolated({ arms, inputs: pairedInputs, repeats, warmup: 1, mode });
+    const jobText = opt("--paired-job") ?? (process.env["JOB"] || undefined);
+    const job = jobText === undefined ? undefined : Number(jobText);
+    if (job !== undefined && !(Number.isInteger(job) && job >= 1)) throw new Error(`The option --paired-job needs a whole number of 1 or more, not ${jobText}.`);
+    const run = mode === "fresh" && job !== undefined ? { job: String(job), roundOffset: (job - 1) * repeats } : {};
+    const paired = await measureIsolated({ arms, inputs: pairedInputs, repeats, warmup: 1, mode, ...run });
     writeFileSync(pairedOut, JSON.stringify(paired) + "\n");
     pairedText = `\n## The paired time\n\n${pairedTable(paired).join("\n")}\n`;
   }

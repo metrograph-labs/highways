@@ -50,7 +50,12 @@ function metricDistance(a: Point, b: Point, metric: SteinerMetric): number {
 }
 
 /** This function gives the links of the spanning tree of the points (Prim), as pairs of indices, and the sum of their lengths. */
-export function spanningTree(points: readonly Point[], metric: SteinerMetric): { links: [number, number][]; cost: number } {
+export function spanningTree(points: readonly Point[], metric: SteinerMetric): {
+  /** The links of the tree, as pairs of indices of the points. */
+  links: [number, number][];
+  /** The sum of the lengths of the links. */
+  cost: number;
+} {
   const n = points.length;
   if (n < 2) return { links: [], cost: 0 };
   const inTree = new Uint8Array(n);
@@ -84,7 +89,12 @@ export function spanningTree(points: readonly Point[], metric: SteinerMetric): {
  * Each round adds the candidate that makes the spanning tree shortest, and drops each added point with two links or fewer.
  * The test `free` removes the candidates in the boxes. The result has the terminals first, then the added points.
  */
-export function oneSteiner(terminals: readonly Point[], metric: SteinerMetric, free: (p: Point) => boolean): { points: Point[]; links: [number, number][] } {
+export function oneSteiner(terminals: readonly Point[], metric: SteinerMetric, free: (p: Point) => boolean): {
+  /** The terminals, then the added points. */
+  points: Point[];
+  /** The links of the tree, as pairs of indices of `points`. */
+  links: [number, number][];
+} {
   const points = [...terminals];
   const xs = [...new Set(terminals.map((p) => p.x))].sort((a, b) => a - b);
   const ys = [...new Set(terminals.map((p) => p.y))].sort((a, b) => a - b);

@@ -7,7 +7,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync, realpathSync } from
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { quantile } from "../src/bench/measures/stats.ts";
-import { GAP_BOOTSTRAP, type BootstrapMedian } from "../src/bench/screen/gap.ts";
+import { GAP_BOOTSTRAP, passesQ95, type BootstrapMedian } from "../src/bench/screen/gap.ts";
 import { mulberry32, RECORD_EPS } from "../src/bench/screen/hash.ts";
 import { MEASURES } from "../src/bench/screen/measures.ts";
 import { SCREEN_SETS } from "../src/bench/screen/set.ts";
@@ -170,7 +170,7 @@ export function pairedBootstrap(a: readonly number[], b: readonly number[], o: {
   return { a: box(ma, a50), b: box(mb, b50), diff: box(md, a50 - b50) };
 }
 
-/** The guarded B1 of a screen: the ratio of B1 to the B1 of the baseline, and the strategies that pass the guard on each input. */
+/** The guarded B1 of a screen. It has the ratio of B1 to the B1 of the baseline, and the strategies that pass the guard on each input. */
 export interface GuardedB1 {
   /** The ratio of B1 to the B1 of the baseline when the run passes the guard, or 1 (the baseline) when it does not. */
   readonly ratio: Map<string, Map<string, number>>;
@@ -179,11 +179,11 @@ export interface GuardedB1 {
 }
 
 /**
- * This function gives the guarded B1 of records. A run passes the guard when its B3 q95 is at most the B3 q95 of the baseline on the same input.
+ * This function gives the guarded B1 of records. A run passes the guard when its B3 q95 is at most that of the baseline on the same input, or at most `floor`.
  * A difference of `RECORD_EPS` or less is a tie, so it passes. With `hard`, each hard count of the run must also be at most the count of the baseline.
  * A run that does not pass falls back to the baseline: its ratio is 1. An input where the baseline has a B1 of 0 has no ratio.
  */
-export function guardedB1(records: readonly OracleRecord[], o: { readonly base?: string; readonly hard?: boolean } = {}): GuardedB1 {
+export function guardedB1(records: readonly OracleRecord[], o: { readonly base?: string; readonly hard?: boolean; readonly floor?: number } = {}): GuardedB1 {
   const base = o.base ?? "shared";
   const bases = new Map(records.filter((r) => r.strategy === base && r.skipped === undefined).map((r) => [r.input, r]));
   const ratio = new Map<string, Map<string, number>>();
@@ -196,7 +196,7 @@ export function guardedB1(records: readonly OracleRecord[], o: { readonly base?:
     const q = r.measures[B3_Q95];
     const bq = b.measures[B3_Q95];
     if (b1 === undefined || base1 === undefined || !(base1 > 0) || q === undefined || bq === undefined) continue;
-    let ok = q <= bq + RECORD_EPS;
+    let ok = passesQ95(q, bq, o.floor);
     if (ok && o.hard) for (const [rule, n] of Object.entries(r.hard ?? {})) if (n > (b.hard?.[rule] ?? 0)) ok = false;
     if (!ratio.has(r.input)) ratio.set(r.input, new Map());
     if (!pass.has(r.input)) pass.set(r.input, new Set());
@@ -369,7 +369,7 @@ export function inputFeatures(setId: string): InputFeatures[] {
   );
 }
 
-/** This function gives the folds of a selector that chooses for each family: the first half of the seeds and the second half, in both directions. */
+/** This function gives the folds of a selector that chooses for each family. They are the first half of the seeds and the second half, in both directions. */
 export function halfFolds(inputs: readonly string[], seedOf: (input: string) => number): Fold[] {
   const families = [...new Set(inputs.map(familyOf))];
   const halves = families.map((family) => {

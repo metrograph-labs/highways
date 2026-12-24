@@ -43,7 +43,7 @@ describe("the screen set screen-v6 (SCREEN-INNER)", () => {
     }
   });
 
-  it("matches the files in corpus/screen-v6 and its split file, and keeps the hashes of the other sets", () => {
+  it("matches the files in corpus/screen-v6 and its split file", () => {
     for (const input of v6) {
       const file = readJson(`screen-v6/${input.family}/s${input.seed}.json`) as LayoutInput;
       expect(file, input.id).toEqual(input);
@@ -57,14 +57,14 @@ describe("the screen set screen-v6 (SCREEN-INNER)", () => {
     expect(readJson(splitPath(split))).toEqual(split);
     expect(checkSplit(split, manifest, "default")).toEqual([]);
     expect(checkSplit(split, manifest, "by-member")).toEqual([]);
-    for (const id of ["screen-v1", "screen-v2", "screen-v3", "screen-v4", "screen-v5"]) {
-      const set = SCREEN_SETS[id]!;
-      const files = readJson(`${id}/corpus.json`) as LayoutCorpus;
-      // The generator of screen-v4 routes the level links (makeRoom), so a change of a router changes its boards.
-      // Its files keep the set (SCREEN-V4-FILES). So the manifest of screen-v4 comes from its files, not from its generator.
-      const inputs = ROUTED_SETS.has(id) ? files.inputs.map((entry) => readJson(`${entry.id}.json`) as LayoutInput) : undefined;
-      expect(manifestHash(setManifest(set, inputs)), id).toBe(manifestHash(files));
-    }
+  });
+
+  it.each(["screen-v1", "screen-v2", "screen-v3", "screen-v4", "screen-v5"])("keeps the hash of the set %s", (id) => {
+    const files = readJson(`${id}/corpus.json`) as LayoutCorpus;
+    // The generator of screen-v4 routes the level links (makeRoom), so a change of a router changes its boards.
+    // Its files keep the set (SCREEN-V4-FILES). So the manifest of screen-v4 comes from its files, not from its generator.
+    const inputs = ROUTED_SETS.has(id) ? files.inputs.map((entry) => readJson(`${entry.id}.json`) as LayoutInput) : undefined;
+    expect(manifestHash(setManifest(SCREEN_SETS[id]!, inputs))).toBe(manifestHash(files));
   });
 
   it("passes the claim declared of its manifest, and gives each input the key of its family", () => {

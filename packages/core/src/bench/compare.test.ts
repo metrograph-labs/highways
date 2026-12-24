@@ -33,6 +33,14 @@ describe("compareAnyStep (COMPARE-ALL)", () => {
     expect(all.front.length).toBeGreaterThan(0);
   });
 
+  it("gives the flicker Z13 and Z10 over edits to the step highway only with the option edits", () => {
+    const registry = createRegistry([getStrategy(STRATEGIES, "highway", "corridors+split-hysteresis")]);
+    expect(compareAnyStep("highway", tiny, { registry, stabilityMax: 0 }).rows[0]!.values["Z13.flicker"]).toBeUndefined();
+    const row = compareAnyStep("highway", tiny, { registry, stabilityMax: 0, edits: 2 }).rows[0]!;
+    expect(row.values["Z13.flicker"]).toBeGreaterThanOrEqual(0);
+    expect(row.values["Z10.churn"]).toBeTypeOf("number");
+  });
+
   it("opens the gaps of a packed board with each room strategy, and measures the open board", () => {
     const board = packedGridBoard();
     const all = compareAnyStep("room", board);
@@ -52,6 +60,8 @@ describe("compareStep: the move response (Z11) and the seed stability (Z12)", ()
     const row = compareStep("router", graph, { registry: createRegistry([getStrategy(STRATEGIES, "router", "straight")]) }).rows[0]!;
     expect(row.values["Z11.spill"]).toBe(0);
     expect(row.values["Z11.gain"]).toBeGreaterThan(0);
+    expect(row.values["Z11b.others"]).toBe(0);
+    expect(row.values["Z11b.own"]).toBeLessThanOrEqual(1 + 1e-9);
     expect(row.values["Z12.mean"]).toBe(0);
     expect(row.values["Z12.moved"]).toBe(0);
   });

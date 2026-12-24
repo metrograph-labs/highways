@@ -21,8 +21,8 @@ import { WORK } from "../src/work.ts";
 export const REGENERATE = "node packages/core/scripts/route-tie.ts packages/core/scripts/data/route-tie/record.json";
 /** The version of the record. */
 export const SCHEMA = "route-tie/1";
-/** The commit of the search before the tie rule. */
-export const BEFORE = "0896104fb0ebceab108d069218c56f72b7917f84";
+/** The commit of the search before the tie rule: the commit of main that the branch joins. */
+export const BEFORE = "f174995fb29461a8db7f3b4686f0f9644988ed9a";
 /** The distance of a tie that the source holds. */
 export const CHOSEN = 1e-9;
 /** The distances of the table. They read each side of the chosen distance. */

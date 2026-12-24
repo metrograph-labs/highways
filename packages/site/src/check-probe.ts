@@ -79,6 +79,22 @@ if (next !== undefined) {
 check("another board has another size", await until(() => stat("Size") !== "" && stat("Size") !== size, ROUTE_MS), stat("Size"));
 check("the board routes with no failure", await until(() => stat("Time") !== "" && !text("#status").includes("failed"), ROUTE_MS), text("#status"));
 
+// A move of a slider routes again, and the link keeps the value. Another link of the page sets the controls.
+click('[data-router="shared"]');
+await until(() => stat("Time") !== "" && $("#stats")?.getAttribute("aria-busy") === "false", ROUTE_MS);
+const slider = $('#demo-option-body .slider input[type="range"][aria-label^="discount"]') as HTMLInputElement | null;
+check("a number option has a slider", slider !== null, $$("#demo-option-body .slider").length);
+if (slider !== null) {
+  slider.value = slider.max;
+  slider.dispatchEvent(new Event("input", { bubbles: true }));
+  check("the link keeps the value of the slider", location.hash.includes("router.shared.discount="), location.hash);
+  check("the measures compare with the default options", await until(() => stat("Ink").includes("defaults"), ROUTE_MS), stat("Ink"));
+  check("the slider stays the same control after the route", slider.isConnected, slider.id);
+}
+location.hash = "#router=corners&room=levels";
+check("a link sets the router", await until(() => $('[data-router="corners"]')?.getAttribute("aria-checked") === "true" && stat("Time") !== "", ROUTE_MS), location.hash);
+check("a link sets the pick of a step", ($("#pick-room") as HTMLSelectElement).value === "levels", ($("#pick-room") as HTMLSelectElement).value);
+
 // The site publishes its measures, with the time of the data.
 const kpi = (await fetch("kpi.json")
   .then((response) => (response.ok ? response.json() : undefined))

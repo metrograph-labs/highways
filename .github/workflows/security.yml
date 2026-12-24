@@ -9,7 +9,7 @@ on:
     branches: [main]
   # A weekly scan finds the new advisories for the dependencies that do not change
   schedule:
-    - cron: "6 5 * * 1"
+    - cron: "12 5 * * 1"
   workflow_dispatch:
 
 permissions: {}
@@ -32,6 +32,6 @@ jobs:
       security-events: write
       actions: read
     steps:
-      - uses: mark1russell7/template/.github/actions/security-scan@8a01259f04dce1d6a2fa351b758c6d283e9f7fc9 # main
+      - uses: mark1russell7/template/.github/actions/security-scan@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
 
   # The check of the ruleset (CI.md, "The check of the ruleset"): the scans of this file passed.

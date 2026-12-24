@@ -2,6 +2,7 @@
 // This module has no access to the file system and to the network, so the page and the tests use the same rules.
 import { STEP_DEFAULTS, type Step } from "@mark1russell7/highways";
 import { median } from "@mark1russell7/rigor-statistics";
+import type { TuneView } from "./objective.ts";
 import type { Snapshot, VerdictLabel } from "./results-data.ts";
 
 /** This pattern finds the id of an idea record in a text, for example `HWY-031`. */
@@ -26,6 +27,15 @@ export interface IdeaSource {
   readonly url: string;
 }
 
+/** The guarantee of an idea record: a ratio to the optimum, a different proven limit, or none. */
+export interface IdeaGuarantee {
+  readonly kind: "ratio" | "bound" | "none";
+  /** The largest ratio to the optimum. Only the kind `ratio` has it. */
+  readonly value?: number;
+  readonly text?: string;
+  readonly source?: string;
+}
+
 /** The fields of an idea record that a card shows. `docs/research/ideas/schema.json` has all the fields. */
 export interface CardRecord {
   readonly id: string;
@@ -36,14 +46,13 @@ export interface CardRecord {
   readonly mechanism: string;
   readonly math: string;
   readonly cost: string;
+  readonly guarantee?: IdeaGuarantee;
   readonly canonical?: string;
   readonly result?: { readonly date?: string; readonly run?: string; readonly verdict?: string; readonly note?: string };
 }
 
-/** One idea of a card, with the sentences of the record that state a guarantee. */
+/** One idea of a card. */
 export interface CardIdea extends Omit<CardRecord, "result"> {
-  /** The sentences of `math` and `cost` that state a guarantee. The list is empty when the record states none. */
-  readonly guarantee: readonly string[];
   /** The verdict of the screen of the record, or an empty text. */
   readonly verdict: string;
 }
@@ -136,6 +145,8 @@ export interface StrategiesData {
   readonly ideas: Readonly<Record<string, CardIdea>>;
   /** The run and the date of the benchmark snapshot. */
   readonly bench: { readonly run?: number; readonly date?: string };
+  /** The best settings of each strategy, for the rank under an objective. */
+  readonly tune: TuneView;
 }
 
 /** The inputs of `strategiesData`. */
@@ -147,14 +158,15 @@ export interface StrategiesInput {
   readonly snapshots: readonly Snapshot[];
   readonly bench: readonly { readonly router: string; readonly fixture: string; readonly ms?: number }[];
   readonly benchMeta: { readonly run?: number; readonly date?: string };
+  readonly tune: TuneView;
 }
 
-/** A sentence that states a guarantee has one of these words: a bound to the optimum, a proof or a convergence. */
-const GUARANTEE = /\b(guarantees?|guaranteed|approximation|to the optimum|optimum|NP-hard|converges?|proves?|exact solution)\b/i;
-
-/** This function gives the sentences of `math` and `cost` of a record that state a guarantee. */
-export function guaranteeOf(r: Pick<CardRecord, "math" | "cost">): string[] {
-  return [r.math, r.cost].flatMap((t) => t.split(/(?<=\.)\s+/)).filter((s) => GUARANTEE.test(s));
+/** This function gives the short text of a guarantee: `optimal`, `at most 2 times the optimum`, `a bound` or `none`. A record with no field gives `not read`. */
+export function guaranteeText(g: IdeaGuarantee | undefined): string {
+  if (g === undefined) return "not read";
+  if (g.kind === "none") return "none";
+  if (g.kind === "bound") return "a bound";
+  return g.value === 1 ? "optimal" : `at most ${g.value ?? "?"} times the optimum`;
 }
 
 /** This function gives a value of an option as text. */
@@ -297,11 +309,11 @@ export function strategiesData(input: StrategiesInput): StrategiesData {
       math: rest.math,
       cost: rest.cost,
       ...(rest.canonical === undefined ? {} : { canonical: rest.canonical }),
-      guarantee: guaranteeOf(rest),
+      ...(rest.guarantee === undefined ? {} : { guarantee: rest.guarantee }),
       verdict: result?.verdict ?? "",
     };
   }
-  return { steps: input.steps, cards, ideas, bench: input.benchMeta };
+  return { steps: input.steps, cards, ideas, bench: input.benchMeta, tune: input.tune };
 }
 
 /** This function counts the cards of each status, in the sequence of `STATUSES`. */

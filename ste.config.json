@@ -11,6 +11,8 @@
     "packages/*/README.md",
     "packages/site/content/**/*.md",
     "packages/*/src/**/*.{ts,tsx}",
+    "packages/*/scripts/**/*.ts",
+    "scripts/**/*.ts",
     "packages/*/*.config.{ts,mts}"
   ],
   "ignore": [
@@ -25,7 +27,6 @@
   "technicalNouns": [],
   "technicalVerbs": [],
   "properNouns": [
-    "ASD",
     "ASD-STE100",
     "Claude",
     "GitHub",

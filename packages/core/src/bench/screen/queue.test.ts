@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { loadIdeas, type Idea } from "../../../scripts/ideas.ts";
 import { builders, strategyIdeas } from "../../../scripts/strategy-ideas.ts";
 import { STEPS, STRATEGIES, listStrategies } from "../../strategies/index.ts";
-import { type QueueRow, bootstrap, buildQueue, committedQueue, ENABLERS, gainOf, loadSnapshots, loadTaken, measuredGain, OPEN_STAGES, openIdeas, openTargets, queueText, readQueue, refillText, spearman, unblocked, type QueueSnapshot, WEEK_SLOTS } from "../../../scripts/queue.ts";
+import { spearman } from "@mark1russell7/rigor-statistics";
+import { UNSCREENED_STRATEGIES } from "../../strategies/opt-in.ts";
+import { type QueueRow, bootstrap, buildQueue, committedQueue, ENABLERS, gainOf, loadSnapshots, loadTaken, measuredGain, OPEN_STAGES, openIdeas, openTargets, queueText, readQueue, refillText, unblocked, type QueueSnapshot, WEEK_SLOTS } from "../../../scripts/queue.ts";
 
 const ideas = loadIdeas();
 const old = committedQueue();
@@ -92,6 +94,19 @@ describe("the idea queue (IDEA-QUEUE)", () => {
     expect(bootstrap(same, 100, 1)).toMatchObject({ rho: 1, high: 1 });
   });
 
+  /**
+   * The built ideas whose strategies wait for their first screen in CI. A row leaves this list when a verdict snapshot has its strategy, and the test fails until it leaves.
+   */
+  const WAIT_FOR_SCREEN: readonly string[] = ["EDA-010", "NAT-010", "WILD-025"];
+
+  it("lists only built ideas with no verdict row as waiting for a screen", () => {
+    for (const id of WAIT_FOR_SCREEN) {
+      const row = queue.rows.find((r) => r.id === id);
+      expect(row?.status, id).toBe("built");
+      expect(row?.measured, `${id} has a verdict row. Remove it from WAIT_FOR_SCREEN.`).toBeUndefined();
+    }
+  });
+
   it("keeps the frozen numbers of each taken idea, and a measured gain for each built row", () => {
     const taken = loadTaken();
     for (const t of taken) {
@@ -104,6 +119,7 @@ describe("the idea queue (IDEA-QUEUE)", () => {
       expect(r.strategy, `${r.id} is built but has no strategy`).toBeDefined();
       if (taken.some((t) => t.id === r.canonical)) {
         expect(r.predicted, `${r.id} is built but has no predicted gain`).toBeDefined();
+        if (WAIT_FOR_SCREEN.includes(r.canonical)) continue;
         expect(r.measured, `${r.id} is built but has no measured gain. Set its strategy with \`pnpm queue --take ${r.id} --by <item> --strategy <name>\`.`).toBeDefined();
       }
     }
@@ -117,6 +133,12 @@ describe("the idea queue (IDEA-QUEUE)", () => {
       expect(r.status, r.id).toBe("built");
       expect(r.strategy, r.id).toBe(built.get(r.canonical));
     }
+  });
+
+  it("never ranks an idea that an unscreened strategy builds", () => {
+    const built = builders(strategyIdeas(UNSCREENED_STRATEGIES));
+    expect(built.get("NAT-006")).toBe("desire");
+    expect(queue.rows.filter((r) => built.has(r.canonical) && r.status !== "built").map((r) => r.id)).toEqual([]);
   });
 
   it("maps only registered strategies to ideas that exist", () => {

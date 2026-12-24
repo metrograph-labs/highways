@@ -1,49 +1,48 @@
 {
   "counts": {
-    "records": 273,
-    "distinct": 250,
+    "records": 276,
+    "distinct": 253,
     "duplicateGroups": 26,
     "byFamily": {
       "fields": 51,
-      "highway": 60,
+      "highway": 61,
       "nature": 49,
-      "rules": 53,
+      "rules": 55,
       "wild": 60
     },
     "byKind": {
       "hybrid": 76,
       "literature": 90,
-      "ours": 84
+      "ours": 87
     },
     "byStep": {
       "curve": 8,
       "group": 9,
-      "highway": 95,
+      "highway": 96,
       "levels": 20,
-      "plugs": 8,
-      "room": 17,
+      "plugs": 9,
+      "room": 18,
       "router": 64,
       "whole": 29
     },
     "byStage": {
-      "cataloged": 160,
-      "screened": 86,
-      "prototyped": 0,
+      "cataloged": 127,
+      "screened": 121,
+      "prototyped": 1,
       "built": 0,
       "kept": 12,
       "dropped": 15
     },
     "byWave": {
-      "1": 13,
+      "1": 14,
       "2": 17,
       "3": 43,
       "4": 50,
       "5": 41,
       "6": 43,
-      "7": 43
+      "7": 45
     },
     "meas3": {
-      "C11": 1,
       "H1": 1
     }
   },
@@ -821,6 +820,12 @@
       "mechanism": "For a fan-out from one plug to k targets, replace the split point of `trunks` with a rectilinear Steiner tree of the plug and the targets. FLUTE looks up the optimal tree in a table for up to 9 points and splits larger nets. The trunk then uses the least ink for an orthogonal style.",
       "math": "RSMT on the Hanan grid. Hwang: RMST <= 1.5 RSMT. FLUTE is optimal up to degree 9. A euclidean form uses GeoSteiner on small sets.",
       "cost": "O(k log k) per net. Negligible against the router.",
+      "guarantee": {
+        "kind": "ratio",
+        "value": 1.5,
+        "text": "The rectilinear spanning tree is at most 1.5 times the Steiner tree. FLUTE is optimal up to 9 points. The boxes are not in the proof.",
+        "source": "https://doi.org/10.1137/0130013"
+      },
       "params": [
         "degreeLimit: 2 to 9",
         "accuracy: 1 to 8",
@@ -915,6 +920,9 @@
       "mechanism": "Board routers make the wires of a bus equal in length. Here the goal is the inverse: choose where each lane leaves a bundle so that the stretch of the members stays even, and no member pays a large detour for the bundle. Prices on the members with too much stretch move their exits earlier.",
       "math": "min sum len with st(e) <= tau for each member. Lagrange: exit cost += lambda_e (st(e) - tau), and lambda_e grows with the excess.",
       "cost": "O(k x iterations) per bundle.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "tau: 1.1 to 2",
         "iterations: 5 to 30"
@@ -1051,14 +1059,49 @@
       "placementDependent": true,
       "screen": "The Spearman correlation of the RUDY demand and the demand of roomDemand with the method routes, on 5 boards. Keep if rho >= 0.8 at 10x less time.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-051",
         "EDA-008",
         "EDA-039",
         "NAT-006"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/room-routes@28250a81",
+          "screen-v1/*/room-rudy@28250a81"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 17.774
+            },
+            "new": {
+              "all": 45.429
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1222
+            },
+            "new": {
+              "all": 658
+            }
+          },
+          "R5, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 24.237
+            },
+            "new": {
+              "all": 21.624
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `rudy` of the step `room`. It takes 2.6 times the area of `routes` and leaves 46% fewer lanes in a box. The areas are not equal, so the two sums do not rank the operators. The prediction of an area at most 10% above `routes` is not met. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "EDA-019",
@@ -1230,6 +1273,10 @@
       "mechanism": "When many links leave one side of a box, order their plugs so that the stubs leave the box with no crossing and enter their bundles in lane order. A sort by the direction of the next leg gives the order. A min-cost flow gives each stub a free slot when slots are few.",
       "math": "Sort the plugs of one side by the angle of the first leg of each way. The stubs are then planar. Unordered escape: min-cost max-flow (optimal). Ordered escape: SAT (exact).",
       "cost": "O(k log k) per side. Flow O(k^2) on small sides.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "The sort by the angle gives stubs that do not cross. The min-cost flow is optimal for the unordered escape."
+      },
       "params": [
         "method: sort | flow",
         "slotSpacing: 2 to 8 units",
@@ -1430,13 +1477,48 @@
       "placementDependent": true,
       "screen": "Against the curve arc on corners. Keep if the min R8 >= clearance on each route and C7 = 0 at a length rise <= 1%.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-020",
         "EDA-043",
         "RULE-001"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/arc@28250a81",
+          "screen-v1/*/pegs@28250a81"
+        ],
+        "measures": {
+          "C3, sum over screen-v1, against arc": {
+            "base": {
+              "all": 206.461
+            },
+            "new": {
+              "all": 206.975
+            }
+          },
+          "C6, sum over screen-v1, against arc": {
+            "base": {
+              "all": 13.946
+            },
+            "new": {
+              "all": 13.934
+            }
+          },
+          "C8, sum over screen-v1, against arc": {
+            "base": {
+              "all": 2.172
+            },
+            "new": {
+              "all": 2.582
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `pegs` of the step `curve`. The sum of the lengths does not rise, and no curve goes through a box. The predictions are met. The read has no value for the least clearance (R8) of each route. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "EDA-025",
@@ -1584,12 +1666,47 @@
       "placementDependent": true,
       "screen": "On the routes of corners. Keep if R3 falls >= 30% with R9 = 0 and C8 max <= 2 u.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-025",
         "EDA-037"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/arc@28250a81",
+          "screen-v1/*/schematic@28250a81"
+        ],
+        "measures": {
+          "C3, sum over screen-v1, against arc": {
+            "base": {
+              "all": 206.461
+            },
+            "new": {
+              "all": 1071.618
+            }
+          },
+          "C6, sum over screen-v1, against arc": {
+            "base": {
+              "all": 13.946
+            },
+            "new": {
+              "all": 14.352
+            }
+          },
+          "C8, sum over screen-v1, against arc": {
+            "base": {
+              "all": 2.172
+            },
+            "new": {
+              "all": 7.678
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `schematic` of the step `curve`. No curve goes through a box. The step `curve` has no value for the bends (R3), so the keep rule has no answer. The legs with sharp corners raise the bending. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "EDA-028",
@@ -1667,6 +1784,10 @@
       "mechanism": "Give each shared link the cost len * f^alpha, with f the number of edges on it and 0 < alpha < 1. Edges together cost less than apart, so ways merge where the saving pays for the detour. alpha = 1 gives no bundles. The discount of shared is a fixed form of it.",
       "math": "E = sum_links len(a) f(a)^alpha. The marginal cost of one more edge on a link with f edges is len ((f + 1)^alpha - f^alpha). Route in order with that cost, then reroute each edge with the others fixed.",
       "cost": "As shared x 1 to 5 passes.",
+      "guarantee": {
+        "kind": "none",
+        "text": "Gilbert gives the angles of an optimal network. The passes stop at a local optimum."
+      },
       "params": [
         "alpha: 0.3 to 1",
         "passes: 1 to 5"
@@ -1936,6 +2057,11 @@
       "mechanism": "The router `trunks` puts its split at a fixed share (0.5) of the way to the center of the targets. Put the split where the flow cost len * f^alpha of the trunk and its branches is least. There, the branches meet the trunk at Gilbert's angles, which depend on their counts.",
       "math": "min over s: len(p, s) k^alpha + sum_j len(s, t_j) f_j^alpha, by weighted Weiszfeld steps. Angle of two branches m1, m2: cos(theta) = ((m1 + m2)^(2 alpha) - m1^(2 alpha) - m2^(2 alpha)) / (2 m1^alpha m2^alpha). Equal flows: alpha 0.5 gives 90 degrees, alpha 0 gives 120 degrees.",
       "cost": "O(k x iterations) per trunk. Negligible.",
+      "guarantee": {
+        "kind": "ratio",
+        "value": 1,
+        "text": "The weighted Weiszfeld steps go to the optimal split point of one fan. The boxes are not in the proof."
+      },
       "params": [
         "alpha: 0.3 to 0.9",
         "clamp: 0.2 to 0.8 of the way"
@@ -2162,6 +2288,9 @@
       "mechanism": "One cost for two wishes. Below the capacity of a corridor, each more edge costs less, so bundles form (EDA-029). Above it, each more edge costs much more (EDA-031). Edges bundle until a corridor is full, then the next bundle takes the next corridor.",
       "math": "c(f) = len f^alpha for f <= cap. Above: len (cap^alpha + (f - cap) mu (1 + beta ((f - cap) / cap)^p)). The marginal costs drive a negotiated loop with the history term of EDA-009.",
       "cost": "As EDA-009.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "alpha: 0.3 to 1",
         "beta: 0.15 to 1",
@@ -2211,6 +2340,9 @@
       "mechanism": "Carriers merge the loads that go from one region to another into one truck between two terminals, with short trips at the ends. Group the edges by the pair (section of the source, section of the target) at one level. Each group with enough edges gets one trunk between two terminals, with short legs to its plugs.",
       "math": "Key = (cell_d(source), cell_d(target)). Terminal = the Weber point of the plugs of the group in each cell. Trunk through the corner graph, legs from the plugs to the terminals.",
       "cost": "O(m) to group, one route per group, and the legs. Faster than shared.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "level: 1 to 4",
         "minGroup: 2 to 8",
@@ -2500,6 +2632,12 @@
       "mechanism": "For one source with many targets, build a tree whose branches are logarithmic spirals with an angle limit. A branch never turns back toward the source, branches merge smoothly, and the tree goes around obstacles. Flow maps of migration use it.",
       "math": "Angle-restricted Steiner arborescence: the angle between the tangent and the direction to the root is <= alpha. A greedy method gives a 2-approximation of the shortest spiral tree. The exact problem is NP-hard.",
       "cost": "O(k log k) per fan.",
+      "guarantee": {
+        "kind": "ratio",
+        "value": 2,
+        "text": "The greedy sweep gives a tree of at most 2 times the shortest spiral tree. The boxes are not in the proof.",
+        "source": "https://doi.org/10.1007/s00453-013-9867-z"
+      },
       "params": [
         "alpha: 10 to 35 degrees",
         "smoothing: 0 to 1",
@@ -2792,12 +2930,39 @@
       "placementDependent": true,
       "screen": "The levels of small-clustered. Keep if the points fall >= 40% with no rise of the Z3 faults.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-027",
         "EDA-038"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/depths@28250a81",
+          "screen-v1/*/simplify@28250a81"
+        ],
+        "measures": {
+          "Z3, sum over screen-v1, against depths": {
+            "base": {
+              "all": 14
+            },
+            "new": {
+              "all": 14
+            }
+          },
+          "Z9, sum over screen-v1, against depths": {
+            "base": {
+              "all": 87.402
+            },
+            "new": {
+              "all": 88.088
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `simplify` of the step `levels`. The level links through a box do not rise, as predicted. The record has no count of the points, so the keep rule has no answer. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "EDA-038",
@@ -2816,6 +2981,9 @@
       "mechanism": "At far zooms, draw each bundle as one line with a width by its count, not as k lanes. At near zooms, open the lanes. The switch comes at the first level where the lane spacing falls under the smallest visible distance of the host. Each segment already has its count.",
       "math": "Show lanes iff s x zoom >= pxMin. width = f(count) with f linear, sqrt or log. Merge parallel lanes within eps.",
       "cost": "O(segments).",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "pxMin: 1 to 4",
         "widthScale: linear | sqrt | log",
@@ -3030,6 +3198,12 @@
       "mechanism": "Boundary labeling joins points to labels on the border of a map with leaders that do not cross. Here the plugs on one side of a box are the labels, and the lanes in the next gap are the points. Leaders of the type po (across, then along) give stubs with no crossing and the least total length.",
       "math": "One-sided po leaders: least total length with no crossing, by a sweep in O(n log n) or a dynamic program in O(n^2).",
       "cost": "O(k log k) per side.",
+      "guarantee": {
+        "kind": "ratio",
+        "value": 1,
+        "text": "The sweep gives the least total length of the leaders of one side, with no crossing.",
+        "source": "https://doi.org/10.1016/j.comgeo.2006.05.003"
+      },
       "params": [
         "leader: s | po | opo",
         "slotSpacing: 2 to 8 units"
@@ -3326,6 +3500,10 @@
       "mechanism": "For a target with many incoming edges, compute one distance field from that target (one Dijkstra on the corner graph). Each edge into it follows the field down. The ways form a shortest-path tree, so they merge like streams and never cross each other. One field serves all edges of the target.",
       "math": "D(v) = distance to the target. The way of an edge follows the parent pointers of the tree. With one tie rule, the union of the ways is a tree: 0 crossings among them and the most sharing that shortest ways permit.",
       "cost": "One Dijkstra for each target with fan-in >= minFanIn, not one search per edge. d times faster for a fan-in of d.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "Each way is a shortest way of the corner graph. The ways to one target make a tree, so they have 0 crossings among them."
+      },
       "params": [
         "minFanIn: 2 to 10",
         "graph: corners | grid",
@@ -3660,6 +3838,10 @@
       "mechanism": "Road planners rank roads: a link is a highway when many long shortest ways use it. Compute that rank for each link of the corner graph from the ways of the edges. The top links become the highways, and each zoom shows the links above its rank. Few access points join each section to them.",
       "math": "(u, v) is a highway link when it is on a shortest s-t way with v outside the H nearest of s and u outside the H nearest of t. Option: a load rank b(a) = sum_e [a in way_e]. Transit nodes: the access points of each cell.",
       "cost": "One pass over the ways of the edges, as shared. Near the cost of shared.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The source proves exact queries. The rank of a road is a definition, not a bound."
+      },
       "params": [
         "H: 4 to 64",
         "levels: 1 to 4",
@@ -3971,7 +4153,7 @@
       "placementDependent": true,
       "screen": "packedGridBoard: the area at M4 = 0 against roomDemand with passes. Keep if M1 falls >= 10% at M4 = 0.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-012",
         "EDA-009",
@@ -3979,7 +4161,42 @@
         "EDA-039",
         "NAT-042"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/room-fill@28250a81",
+          "screen-v1/*/room-prices@28250a81"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-fill": {
+            "base": {
+              "all": 16.318
+            },
+            "new": {
+              "all": 16.373
+            }
+          },
+          "M4, sum over screen-v1, against room-fill": {
+            "base": {
+              "all": 1318
+            },
+            "new": {
+              "all": 1332
+            }
+          },
+          "R5, sum over screen-v1, against room-fill": {
+            "base": {
+              "all": 25.217
+            },
+            "new": {
+              "all": 24.048
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `prices` of the step `room`. At nearly the same area, it leaves 1% more lanes in a box than `fill`. The prediction is not met. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "HWY-001",
@@ -3998,6 +4215,9 @@
       "mechanism": "Each edge follows the path of hub points from its source section up to the lowest common section and down to its target section. A straightness value beta pulls the path toward the straight line. Edges with the same section path share the spine between the hubs.",
       "math": "Control points P = hubs on path(s, lca, t). Bundled point p_i' = beta p_i + (1 - beta)(s + (i/(k-1))(t - s)). Highway = maximal run of hubs shared by >= minSize edges.",
       "cost": "O(m depth) after the group step. 100 nodes: < 5 ms. 1000 nodes: < 30 ms, plus the ramps through the corner graph.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "beta 0..1 (default 0.85)",
         "minSize 2..16",
@@ -4203,6 +4423,9 @@
       "mechanism": "Each edge gets subdivision points. Springs keep each edge smooth. Compatible edges attract their matching points. Boxes repel the points. After the cycles, points of different edges that come within the lane width snap together, and each snapped run with enough edges is a highway.",
       "math": "F_i = k_p(|p_{i-1}-p_i| + |p_{i+1}-p_i|) + sum_{q compatible} C(P,Q)/|p_i - q_i| - sum_{boxes} repel. C = Ca Cs Cp Cv (angle, scale, position, visibility), keep pairs with C >= 0.6.",
       "cost": "O(c P I) for c compatible pairs, P points per edge, I steps (6 cycles, P doubles). 100 nodes: 50 to 150 ms. 1000 nodes: 2 to 10 s with a grid for the pairs.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "compatibility threshold 0.3..0.9",
         "k spring 0.05..0.5",
@@ -4387,6 +4610,9 @@
       "mechanism": "Each edge is a point in 4D (its two ends). A k-nearest-neighbour graph of these points gives merge candidates. Two neighbours merge into one bundle when the ink of the bundle with its two meeting points is less than the sum of their inks. The merges repeat on the coarser graph, level by level.",
       "math": "Gain(A,B) = ink(A) + ink(B) - ink(A u B). ink(G) = sum |s_i - M1| + |M1 - M2| + sum |M2 - t_i| with M1, M2 the optimal meeting points (Weiszfeld). Merge while gain > 0 and the turn at M1, M2 <= 40 deg.",
       "cost": "O(m log m) per level with a k-d tree, 4 to 8 levels. 100 nodes: < 10 ms. 1000 nodes: 30 to 100 ms, plus routes of the ramps and trunks.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "k neighbours 4..16",
         "max turn 20..60 deg",
@@ -4639,6 +4865,9 @@
       "mechanism": "A mesh covers the free space. Its edges follow the main local direction of the straight lines. Where many lines cross one mesh edge, their crossing points cluster to a few control points. Each edge goes through the control points of its clusters, so edges of one cluster share a way.",
       "math": "Grid of cells, dominant direction per cell from the angle histogram of the lines. Constrained Delaunay mesh along those directions. On each mesh edge, k-means of the crossing points, k = ceil(count / capacity).",
       "cost": "O(m cells_crossed + mesh) . 100 nodes: 10 to 30 ms. 1000 nodes: 100 to 300 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "cell size 2..8 u",
         "capacity of a control point 2..32",
@@ -4808,6 +5037,9 @@
       "mechanism": "A quadtree or Voronoi grid covers the board. Each edge takes a shortest path in the grid. After each pass, the weight of each grid edge drops with its use, so the next pass attracts more edges to the busy grid edges. Shared grid edges become highways.",
       "math": "w_k(e) = len(e) / (1 + lambda use_{k-1}(e))^gamma. Repeat shortest paths for K passes. Highway = grid edge chain with use >= minSize.",
       "cost": "O(K m (V log V)) for the grid with V nodes. 100 nodes: 50 ms for K = 3. 1000 nodes: 1 to 3 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "passes K 1..6",
         "lambda 0..2",
@@ -5088,6 +5320,9 @@
       "mechanism": "The straight lines or first routes draw a density image. Each sample point of each edge moves up the gradient of the density. The bandwidth shrinks each step, so the edges gather into ridges. Boxes are a mask with zero density and a push out. The final ridges are the highway spines.",
       "math": "rho(x) = sum_e sum_samples K_h(x - p). p <- p + eps grad rho(p) / |grad rho(p)|. h_{k+1} = 0.7 h_k. Then Laplacian smoothing of each polyline.",
       "cost": "O(I (S + W H)) for S samples and an image of W x H pixels. 100 nodes: 30 to 80 ms at 256^2. 1000 nodes: 0.3 to 1 s at 512^2.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "start bandwidth 2..16 u",
         "decay 0.5..0.9",
@@ -5285,6 +5520,9 @@
       "mechanism": "The same advection as KDEEB, but the density comes from a separable kernel (CUBu) or from a product in the frequency domain (FFTEB). Resampling keeps the sample spacing even. This makes a density step cheap enough to run at each zoom.",
       "math": "rho = splat * K_h. CUBu: two 1D convolutions, O(W H h). FFTEB: rho = IFFT(FFT(splat) . FFT(K_h)), O(W H log(W H)), with no dependence on h.",
       "cost": "O(I W H log(W H)). 100 nodes: 10 to 30 ms. 1000 nodes: 80 to 250 ms on the CPU at 512^2.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "as KDEEB",
         "kernel: separable or FFT",
@@ -5436,6 +5674,9 @@
       "mechanism": "Each sample point moves to a local least squares fit of the samples of the other edges near it. The weight falls with the distance and the angle. The moves repeat with a shrinking radius. The edges converge onto shared local lines, which become the highway spines.",
       "math": "For a point p, fit a line or a parabola f to the samples q within r, weights w = exp(-|q-p|^2 / r^2) cos(angle). p <- projection of p on f. r_{k+1} = 0.8 r_k.",
       "cost": "O(I S k) for k neighbours per sample with a grid. 100 nodes: 20 to 60 ms. 1000 nodes: 0.3 to 1 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "start radius 2..12 u",
         "decay 0.6..0.9",
@@ -5646,6 +5887,9 @@
       "mechanism": "A clusterer gives groups of edges. Each group draws a thick shape, the union of its edges with a radius. The medial axis (skeleton) of the shape is the highway spine. Each edge moves toward the skeleton, and the skeleton points where edges join or leave give the ramps.",
       "math": "Shape = union of disks of radius r along the edges, minus the boxes. Skeleton by the distance transform and its ridge. Attraction p <- p + a (closest skeleton point - p), a falls with the distance.",
       "cost": "O(groups x W H) for the distance transforms. 100 nodes: 20 to 60 ms. 1000 nodes: 0.2 to 0.8 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "shape radius 1..6 u",
         "attraction 0..1",
@@ -5858,6 +6102,9 @@
       "mechanism": "Each cluster of edges is drawn as one smooth area with a shade that is darker at its spine. The single edges disappear at a far zoom. The highway thus has a shape and a width, not only a line. A closer zoom opens the area into lanes.",
       "math": "Area = offset of the cluster skeleton by the local spread of its edges. Shade = distance to the skeleton / local half width.",
       "cost": "O(groups x W H). 100 nodes: 20 to 50 ms. 1000 nodes: 0.2 to 0.5 s. A renderer can do it on the GPU.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "width rule: spread or count",
         "shade curve",
@@ -6035,6 +6282,9 @@
       "mechanism": "Edges of opposite directions in one corridor go on two sides of the spine, as traffic on a road. Edges of one direction attract each other. Edges of opposite direction attract a point at a fixed offset. The highway thus has two carriageways, and a reader sees the direction.",
       "math": "Target of p_i for an opposite edge q: q_i + o n(q_i), with n the left normal and o the half width. Compatibility as FDEB. Lane order by direction first, then by the lane order of today.",
       "cost": "The cost of the base method plus O(m). In the lane order only: O(m log m).",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "side offset 1..4 lanes",
         "rule: left-hand or right-hand traffic"
@@ -6240,6 +6490,11 @@
       "mechanism": "For each long edge, find a shortest path between its ends through other edges of the graph. Its length is at most k times the length of the edge. If such a path exists, the edge rides next to the routes of that path. Bundles then always follow real paths, so they show no false link.",
       "math": "Weight w(e) = len(e)^d. Process edges by decreasing length. Bundle e = (s,t) along P if len(P) <= k len(e) and no edge of P is bundled. Each middle node is passed at the clearance, never through.",
       "cost": "O(m (m + n log n)) with Dijkstra per edge, less with a spanner. 100 nodes: 20 to 50 ms. 1000 nodes: 1 to 4 s, 0.2 to 0.6 s with the spanner.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "The way of a bundled edge is at most `k` times the straight length of the edge.",
+        "source": "https://arxiv.org/abs/2108.05467"
+      },
       "params": [
         "k max distortion 1.5..4",
         "d edge weight power 1..3",
@@ -6433,6 +6688,10 @@
       "mechanism": "Edges merge smoothly at junctions, as train tracks. A biclique of edges between node sets A and B becomes one track. The track has a merge junction near the first set and a split junction near the second set. A path from u to v that turns smoothly at each junction is an edge, so the drawing is exact.",
       "math": "Find bicliques K(A,B) with |A| |B| >= q. Replace |A| |B| edges by |A| + |B| + 1 curves. Junction angles below the smooth limit. Recognition is NP-hard in general, so use a greedy biclique search.",
       "cost": "Greedy bicliques O(m deg). 100 nodes: < 10 ms. 1000 nodes: 20 to 80 ms, plus the routes.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The recognition of a confluent drawing is NP-hard in general. The greedy biclique search has no ratio."
+      },
       "params": [
         "min biclique size q 4..16",
         "junction distance from the boxes 1..6 u"
@@ -6642,6 +6901,9 @@
       "mechanism": "Nodes with the same neighbours form a module. All edges between two modules become one power edge, drawn as one highway from module to module. Nested modules give nested highways. The compression is lossless, so the highway is exact.",
       "math": "Modular decomposition in O(n + m). Power graph: greedy merge of node sets by the count of edges saved, |A||B| - 1 for each new power edge.",
       "cost": "O(n + m) for modules. Power graph greedy O(m^1.5). 100 nodes: < 10 ms. 1000 nodes: 20 to 200 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "min edges saved 2..16",
         "nesting depth 1..4",
@@ -6847,6 +7109,9 @@
       "mechanism": "Edges bundle only near their ends. At a node, the edges that leave within an angle window share a short stub. The middle of each edge stays its own. The stubs show the fan of each node with no ambiguity in the middle. The router trunks does this at the source today, and this idea adds the target side.",
       "math": "At node v, sort the edges by angle. Group runs with an angle spread <= omega. Stub length = min(sigma span, half the distance to the nearest target). Each edge has at most one turn point between its two stubs.",
       "cost": "O(m log m). 100 nodes: < 5 ms. 1000 nodes: < 20 ms, plus the routes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "angle window omega 10..60 deg",
         "stub share sigma 0.1..0.4",
@@ -7075,6 +7340,9 @@
       "mechanism": "Routes go through a sparse graph of the free space with a discount on shared links, as the router shared does. A channel between two boxes has a capacity from its width. A link whose lanes do not fit costs more, so a highway does not enter a gap that is too narrow. Lanes get a metro-line order.",
       "math": "cost(e) = len(e) (1 - discount [shared]) + mu max(0, lanes(e) w - width(e)). Lane order by the metro-line crossing minimization of the common subpaths.",
       "cost": "As shared plus O(1) per link. 100 nodes: as shared + 5%. 1000 nodes: as shared + 10%.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "discount 0.05..1",
         "lane width w 2..8",
@@ -7373,6 +7641,11 @@
       "mechanism": "One source node with many targets gets a branching tree. Each branch is a spiral arc with a fixed angle to the source, so each target path goes away from the source all the time. The tree avoids the boxes. Its trunk and its branches are the highway, with the flow as the width.",
       "math": "Spiral tree: approximate Steiner arborescence where each path makes angle <= alpha with the line to the root. Merge the two targets with the largest join point first. Width of a branch = k^(1/2) times the lane width, or the count of lanes.",
       "cost": "O(k log k) per source with k targets, plus the box test. 100 nodes: < 10 ms. 1000 nodes: 20 to 80 ms.",
+      "guarantee": {
+        "kind": "ratio",
+        "value": 2,
+        "text": "The greedy sweep gives a tree of at most 2 times the shortest spiral tree. The boxes are not in the proof."
+      },
       "params": [
         "spiral angle alpha 10..40 deg",
         "min targets 3..20",
@@ -7595,6 +7868,11 @@
       "mechanism": "A well-separated pair decomposition splits all node pairs into pairs of compact sets (A,B), far apart compared with their size. All edges from A to B form one cluster, and each cluster gets one highway from A to B on a sparse visibility graph. The clusters are compatible by proof.",
       "math": "Pairs (A,B) with dist(A,B) >= s max(diam A, diam B). O(s^2 n) pairs. Each edge is in exactly one pair. Highway of (A,B) if it has >= minSize edges.",
       "cost": "O(n log n + s^2 n) for the WSPD, O(m) to assign. 100 nodes: < 10 ms. 1000 nodes: 20 to 60 ms, plus the routes.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "Each pair of points is in exactly one of `O(s^2 n)` separated pairs.",
+        "source": "https://doi.org/10.1145/200836.200853"
+      },
       "params": [
         "separation s 1..8",
         "minSize 2..16",
@@ -7857,6 +8135,9 @@
       "mechanism": "Today a key splits the edges into hard groups. Here the key is one more term of the distance between two edges. Other data, for example a weight or a time, add more terms. Edges with other keys can still share a highway when they are very near. Edges with one key do not bundle when they are far.",
       "math": "d(e,f) = d_geom(e,f) + lambda [key(e) != key(f)] + sum_a w_a |a(e) - a(f)|. Any clusterer of this note takes d.",
       "cost": "The cost of the clusterer. O(1) more per pair.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "key weight lambda 0..inf (inf = today)",
         "attribute weights 0..4"
@@ -8048,6 +8329,9 @@
       "mechanism": "The density of the edges is spread on the links of the corner graph, not on pixels. A diffusion along the graph smooths it. Then each edge takes a shortest path where a dense link costs less. Highways appear on the dense links, and they always stay in the free space.",
       "math": "rho_0(l) = number of first routes on link l. rho_{k+1} = (1 - a) rho_k + a mean_{l' adjacent} rho_k(l'). cost(l) = len(l) / (1 + lambda rho(l))^gamma.",
       "cost": "O(K L + m L log L) for L links. 100 nodes: 30 to 60 ms. 1000 nodes: 0.5 to 1.5 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "diffusion a 0..0.5",
         "diffusion steps K 0..10",
@@ -8250,6 +8534,10 @@
       "mechanism": "The effective resistance of an edge in the graph tells if other paths join its ends. An edge with a low resistance lies in a dense part, so a bundle with its neighbours hides little. An edge with a high resistance is a bridge and stays alone. The resistance thus scales the compatibility of each pair.",
       "math": "R(u,v) = (e_u - e_v)^T L^+ (e_u - e_v). Approximate with a few random projections and a Laplacian solver. C'(e,f) = C(e,f) (1 - R_e R_f).",
       "cost": "O(m log n / eps^2) with random projections. 100 nodes: 10 to 30 ms. 1000 nodes: 100 to 400 ms with a simple conjugate gradient.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The source bounds the error of the sparse graph by `eps`. The clusters after it have no bound."
+      },
       "params": [
         "projections 8..64",
         "resistance weight 0..1",
@@ -8425,6 +8713,10 @@
       "mechanism": "Where a group of parallel edges crosses another group, all the crossings happen in one block. The model is two roads that cross at one bridge. The rule moves the crossings of two highways to one place. The reader thus sees one bundled crossing and not many single ones.",
       "math": "Partition the crossings into bundled crossings (two bundles crossing as a complete crossbar). Minimum is NP-hard, an O(1) approximation exists for fixed embeddings. Greedy: grow a crossbar while the lanes stay parallel.",
       "cost": "O(X log X) for X crossings, greedy. 100 nodes: < 10 ms. 1000 nodes: 20 to 100 ms.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The smallest set is NP-hard. An `O(1)` approximation exists for a fixed embedding, but the greedy search of this record is not that method."
+      },
       "params": [
         "parallel tolerance 5..20 deg",
         "min crossbar 2x2..4x4"
@@ -8653,6 +8945,9 @@
       "mechanism": "Each edge is a 4D point: its source and its target. Two edges are near when both their sources and their targets are near, relative to their length. A hierarchical clustering with this distance gives groups of edges that go from one area to another area. Each group with enough edges is a highway.",
       "math": "d(e,f) = max(|s_e - s_f|, |t_e - t_f|) / min(len e, len f), and min with the swapped ends for undirected edges. Average linkage, cut at d <= tau.",
       "cost": "O(m log m) with a k-d tree in 4D and a sparse linkage. 100 nodes: < 10 ms. 1000 nodes: 20 to 80 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "tau 0.1..0.6",
         "linkage: average, complete, single",
@@ -8851,6 +9146,9 @@
       "mechanism": "Each straight line of an edge votes for its line parameters (angle, offset) in an accumulator, with a weight of its length. Each peak of the votes is a corridor that many edges follow. The edges near a peak join its highway, and the highway runs over the common span of their projections.",
       "math": "theta = atan2(dy,dx) mod pi, rho = x cos theta + y sin theta. Vote with a Gaussian of widths (d theta, d rho). Peaks by non-maximum suppression. An edge joins a peak if |theta - theta_p| <= d theta and |rho - rho_p| <= d rho.",
       "cost": "O(m B) for B bins of the vote kernel. 100 nodes: < 5 ms. 1000 nodes: 10 to 30 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "d theta 3..20 deg",
         "d rho 1..8 u",
@@ -9059,6 +9357,9 @@
       "mechanism": "Each first route breaks into a few long segments by a minimum description length rule. Segments that are near in distance and angle cluster by density. Each dense cluster of segments from enough edges is a highway section, and its representative line is the spine. One edge can join several highways along its way.",
       "math": "Distance of segments: d = w_perp d_perp + w_par d_par + w_theta d_theta. DBSCAN with eps and minLns. Representative: sweep along the mean direction, average the segments that cover each point.",
       "cost": "O(S log S) with a grid for S segments. 100 nodes: 10 to 30 ms. 1000 nodes: 80 to 250 ms, plus one run of corners.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "eps 1..6 u",
         "minLns 2..16",
@@ -9325,6 +9626,9 @@
       "mechanism": "Each edge (straight line or first route) resamples to K points. In one pass, an edge joins the nearest cluster whose centroid is within a threshold, else it starts a new cluster. The centroid line of each cluster is the highway spine. The pass is online, so an added edge does not change the old clusters.",
       "math": "MDF(e,f) = min(mean_i |e_i - f_i|, mean_i |e_i - f_{K-1-i}|). Join if MDF <= theta, update the centroid as a running mean.",
       "cost": "O(m c K) for c clusters. 100 nodes: < 5 ms. 1000 nodes: 10 to 50 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "theta 1..10 u",
         "K points 6..24",
@@ -9541,6 +9845,9 @@
       "mechanism": "Find each subpath that at least k first routes follow within a Fréchet distance eps. Such a subpath is a highway with k lanes, and its length is as long as possible. The method finds shared parts of routes that start and end in different places.",
       "math": "Find the longest subpath P of a route with >= k other subroutes within Fréchet distance eps of P. Exact is O(n^3 k) in the worst case. Use the free space diagram with a grid of candidate starts.",
       "cost": "O(m^2 p^2) for p points per route in the worst case. 100 nodes: 0.1 to 0.5 s. 1000 nodes: 10 s or more, so only below 300 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "eps 1..6 u",
         "k min lanes 2..8",
@@ -9755,6 +10062,9 @@
       "mechanism": "The distance between two edges is 1 minus their FDEB compatibility, or the 4D end point distance. HDBSCAN builds the tree of all density levels and keeps the clusters that live over a long range. Noise edges stay alone. The kept clusters are the highways, with no fixed count.",
       "math": "d(e,f) = 1 - Ca Cs Cp Cv. Mutual reachability d_m = max(core_k(e), core_k(f), d). Minimum spanning tree, condensed tree, stability = sum (lambda_leave - lambda_birth).",
       "cost": "O(m log m) with a k-d tree on 4D, O(m^2) with the compatibility. 100 nodes: 10 to 40 ms. 1000 nodes: 0.1 to 2 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "min cluster size 2..16",
         "min samples k 1..8",
@@ -9999,6 +10309,9 @@
       "mechanism": "A graph has one vertex for each edge of the board, and a weight for each compatible pair. A spectral cut splits this graph into groups with many strong pairs inside them. The eigengap gives the count of highways, so the count is not a guess.",
       "math": "W_ef = C(e,f) if C >= c0. L_sym = I - D^-1/2 W D^-1/2. k = argmax eigengap. k-means on the first k eigenvectors.",
       "cost": "O(nnz(W) k t) with Lanczos. 100 nodes: 20 to 50 ms. 1000 nodes: 0.3 to 1.5 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "c0 0.2..0.8",
         "k: eigengap or fixed 2..64"
@@ -10172,6 +10485,9 @@
       "mechanism": "Two edges that share a node are similar when their other ends have similar neighbours. A clustering of the edges with this similarity gives link communities, which can overlap in the nodes. A link community is a set of edges that belong together in the graph, so its highway shows no false link.",
       "math": "S(e_ik, e_jk) = |N+(i) n N+(j)| / |N+(i) u N+(j)|. Single linkage, cut at the best partition density D = 2/m sum m_c (m_c - n_c + 1) / ((n_c - 2)(n_c - 1)).",
       "cost": "O(n k_max^2) for the pairs. 100 nodes: < 10 ms. 1000 nodes: 20 to 100 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "cut: best density or a fixed share",
         "min community 2..16",
@@ -10339,6 +10655,9 @@
       "mechanism": "Route each edge alone first (corners). The signature of a route is its list of corner graph links. Two edges overlap by the length of their common links. Edges whose overlap is long make a cluster, and the common run of their links is the highway. MinHash finds the pairs fast.",
       "math": "ov(e,f) = sum len(l) over l in links(e) n links(f). Join if ov >= max(L*, rho min(len e, len f)). MinHash with h hashes and b bands finds candidates with Jaccard >= j0. Union-find for the clusters, then the longest common run in order.",
       "cost": "O(m h + candidates p). 100 nodes: < 10 ms after corners. 1000 nodes: 20 to 60 ms after corners.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "rho share 0.1..0.8",
         "minSize 2..16",
@@ -10629,6 +10948,9 @@
       "mechanism": "Draw the density of the straight lines or of the first routes once, with no advection. Find its ridges with the Hessian. A ridge with a high density and a length above a limit is a highway spine. Edges near a ridge snap to it between their nearest entry and exit points.",
       "math": "Ridge where the larger eigenvalue of the Hessian of rho is negative and the gradient along its eigenvector is zero. Strength = rho times |lambda|. Keep ridges with strength >= s0 and length >= l0.",
       "cost": "O(W H) for one blur and one Hessian. 100 nodes: 5 to 20 ms. 1000 nodes: 30 to 100 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "bandwidth 1..8 u",
         "s0 strength",
@@ -10835,6 +11157,9 @@
       "mechanism": "Characteristic points (the plugs, the bends of the first routes) cluster by distance. The cluster centres make Voronoi cells. Each route becomes a list of cell crossings, and the counts give a flow between neighbour cells. Strong flows between cells are the highways, and the cell centres are the interchanges.",
       "math": "Points -> groups of radius r -> centroids -> Voronoi. flow(c, c') = count of routes that cross from c to c'. Highway segment where flow >= minSize. The radius r sets the scale.",
       "cost": "O(P log P) for P points. 100 nodes: 10 to 20 ms. 1000 nodes: 50 to 150 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "radius r 2..20 u",
         "minSize 2..16",
@@ -10999,6 +11324,9 @@
       "mechanism": "Count how many first routes use each link of the corner graph. Links with a high count form the highway network, as the main roads of a road map. A second routing pass gives these links a discount, so more edges join them. Road classes come from quantiles of the count.",
       "math": "use(l) = |{e : l in route(e)}|. Highway links H = {l : use(l) >= max(minSize, q_p(use))}. Second pass cost(l) = len(l) (1 - delta [l in H]).",
       "cost": "Two runs of corners plus O(sum route links). 100 nodes: 2 x corners. 1000 nodes: 2 x corners + 10 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "quantile p 0.8..0.99",
         "minSize 2..16",
@@ -11293,6 +11621,9 @@
       "mechanism": "Several clusterers (or one clusterer with several seeds and thresholds) each give highways. A pair of edges gets one vote for each clustering that puts them in one highway. A final clustering of the vote matrix keeps only the pairs that most runs agree on. The result is stable after small edits.",
       "math": "Co-association A_ef = (1/R) sum_r [c_r(e) = c_r(f)]. Single or average linkage on 1 - A, cut at 0.5.",
       "cost": "R times the base cost plus O(pairs). 100 nodes: R x base. 1000 nodes: R x base + 20 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "runs R 3..20",
         "members: which clusterers",
@@ -11492,6 +11823,11 @@
       "mechanism": "The plugs of a group of edges (one source and its targets, or a key group) are the terminals. A rectilinear Steiner tree joins them with the least length around the boxes. The tree is the highway network of the group, with the Steiner points as junctions. Diagram editors route hyperedges this way.",
       "math": "Candidate Steiner points on the Hanan grid of the terminals and the box corners. Iterated 1-Steiner or FLUTE tables for small groups, then a repair around the boxes.",
       "cost": "O(k^2 log k) per group of k terminals with iterated 1-Steiner. 100 nodes: < 20 ms. 1000 nodes: 50 to 200 ms.",
+      "guarantee": {
+        "kind": "ratio",
+        "value": 1.5,
+        "text": "The iterated 1-Steiner method starts at the spanning tree and only makes it shorter. That tree is at most 1.5 times the rectilinear Steiner tree. The boxes are not in the proof."
+      },
       "params": [
         "max group 3..32",
         "Steiner method: 1-Steiner or FLUTE-like",
@@ -11631,6 +11967,12 @@
       "mechanism": "For one source and many targets, build a tree where each target path is a shortest path from the source. The tree shares as much as it can without a detour. Each target thus keeps its direct length, and the shared trunk saves ink. It is the monotone form of the trunk of today.",
       "math": "Rectilinear Steiner arborescence: greedy merge of the two points p, q whose meet point (min x, min y in the quadrant frame) is farthest from the root. Ratio 2 to the optimum.",
       "cost": "O(k log k) per source. 100 nodes: < 5 ms. 1000 nodes: 10 to 30 ms.",
+      "guarantee": {
+        "kind": "ratio",
+        "value": 2,
+        "text": "The greedy merge gives an arborescence of at most 2 times the shortest one. The boxes are not in the proof.",
+        "source": "https://doi.org/10.1007/BF01758754"
+      },
       "params": [
         "min targets 2..20",
         "quadrant split: 4 or by angle",
@@ -11836,6 +12178,10 @@
       "mechanism": "A link that carries f edges costs f^alpha times its length, with alpha between 0 and 1. A smaller alpha rewards sharing more. The best network has closed-form merge angles and a closed-form rule for when two edges merge. One number, alpha, thus sets when highways form, where they merge and how wide they are.",
       "math": "Cost = sum_l f_l^alpha len_l. Two equal flows merge at a half angle theta with cos theta = 2^(alpha-1) (alpha 0: 60 deg, 0.5: 45 deg). Two parallel edges at gap d merge if their overlap L > d sqrt((2+t)/(2-t)), t = 2^alpha.",
       "cost": "Local search over the merge points: O(m log m) per pass, 3 to 10 passes. 100 nodes: 10 to 40 ms. 1000 nodes: 0.1 to 0.5 s.",
+      "guarantee": {
+        "kind": "none",
+        "text": "Gilbert gives the angles of an optimal network. The passes stop at a local optimum."
+      },
       "params": [
         "alpha 0..1 (default 0.6)",
         "passes 1..10",
@@ -12073,6 +12419,10 @@
       "mechanism": "Each edge routes on the marginal cost of a concave function of the load of each link. The order of the edges changes the result. Thus a second phase rips up each edge and routes it again on the loads of all the others. The router shared is the first pass with one fixed discount.",
       "math": "Marginal cost of link l for one more edge: len_l (g(f_l + 1) - g(f_l)), g concave (f^alpha, log(1+f), or 1 + delta (f - 1)). Rip-up passes until no change or P passes.",
       "cost": "O(P m L log L). 100 nodes: 3 x shared. 1000 nodes: 3 to 5 x shared.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The rip-up passes stop at a local optimum."
+      },
       "params": [
         "g: power, log, fixed charge",
         "alpha 0.2..0.9",
@@ -12489,6 +12839,9 @@
       "mechanism": "Choose p hubs among candidate points of the free space. Each edge goes from its source to a hub, maybe to a second hub, and to its target. A link between two hubs costs alpha times its length, so many edges share it. The hub links are the highways.",
       "math": "min sum_e min_{h,k} (d(s,h) + alpha d(h,k) + d(k,t)). Single allocation: each node to one hub. Heuristic: p-median of the plugs for the hubs, then assignment, then swap hubs.",
       "cost": "O(m p^2) for the assignment, times the swaps. 100 nodes: 10 to 50 ms. 1000 nodes: 0.2 to 1 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "p hubs 2..sqrt(n)",
         "alpha 0.2..0.8",
@@ -12681,6 +13034,9 @@
       "mechanism": "Instead of hubs, choose q discounted arcs directly. An edge can use at most one arc (or a path of arcs) with the discount alpha, and the rest of its way at full cost. The q chosen arcs are the highways. The model answers the exact question of this note: which few shared ways serve the most edges.",
       "math": "min sum_e min(d(s,t), min_{arc (h,k) in Q} d(s,h) + alpha d(h,k) + d(k,t)), |Q| = q. Greedy: add the arc with the largest saving, then swap arcs.",
       "cost": "O(q A m) for A candidate arcs. 100 nodes: 20 to 80 ms. 1000 nodes: 0.5 to 2 s with candidate arcs from the corridor signatures.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "q arcs 1..64, or until the saving < s0",
         "alpha 0.2..0.8",
@@ -12924,6 +13280,11 @@
       "mechanism": "Find the merge point M1 near the sources of a group and the split point M2 near its targets. Together they give the least weighted ink. The trunk M1 to M2 has the weight of its load. Weiszfeld iterations solve it fast. Any clusterer of this note can use it to place the ends of a highway.",
       "math": "min_{M1,M2} sum_i |s_i - M1| + w |M1 - M2| + sum_i |M2 - t_i|, w = k^alpha. Alternate Weiszfeld steps: M1 = (sum s_i/|s_i - M1| + w M2/|M1 - M2|) / (sum 1/|s_i - M1| + w/|M1 - M2|).",
       "cost": "O(k I) per group, I = 10 to 30. 100 nodes: < 2 ms. 1000 nodes: < 10 ms.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "The sum of the lengths is convex, and no Weiszfeld step makes it larger. The boxes are not in the proof.",
+        "source": "https://doi.org/10.1007/s10957-014-0586-7"
+      },
       "params": [
         "alpha 0..1",
         "steps 10..50",
@@ -13136,6 +13497,9 @@
       "mechanism": "PathFinder in chip routing raises the cost of busy links until the routes spread. Here the history term lowers the cost of links that many edges used in earlier passes. A capacity term stops a highway from growing past its width. The passes converge to a few strong highways that fit their gaps.",
       "math": "cost_k(l) = len(l) (1 - a h_k(l)) (1 + b max(0, use_k(l) - cap(l))). h_{k+1}(l) = h_k(l) + use_k(l)/m, capped at 0.9/a.",
       "cost": "O(K m L log L). 100 nodes: 3 to 5 x shared. 1000 nodes: 3 to 6 x shared.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "passes K 2..10",
         "attraction a 0..1",
@@ -13298,6 +13662,10 @@
       "mechanism": "Several generators (clusterers, Steiner trees, hub arcs) each propose candidate highways. Each candidate has a gain (ink saved) and a cost (stretch, ambiguity, width). A selection picks the set of candidates with the largest net gain, where each edge rides at most one highway at each place. This splits where a highway runs from the choice to make it.",
       "math": "max sum_h x_h (gain_h - lambda_3 stretch_h - lambda_4 amb_h), x_h in {0,1}, conflicts: x_h + x_h' <= 1 when they claim one edge on one stretch. Greedy by net gain per edge, then 1-swap local search.",
       "cost": "O(H log H + conflicts) for H candidates. 100 nodes: < 10 ms. 1000 nodes: 20 to 100 ms, plus the generators.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The greedy choice with swaps stops at a local optimum."
+      },
       "params": [
         "generators: list",
         "weights lambda_3, lambda_4 0..4",
@@ -13498,6 +13866,10 @@
       "mechanism": "A highway forms when k_on edges share a corridor and dissolves only when fewer than k_off remain, with k_off < k_on. An edit that adds or removes one edge near the threshold thus does not make a highway flicker. Today the rule is one number, minSize 2.",
       "math": "state(h) = on if n_h >= k_on, off if n_h < k_off, else the state of the previous result.",
       "cost": "O(H). No measurable time.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "A highway does not change its state while its count stays from `k_off` to `k_on`."
+      },
       "params": [
         "k_on 2..16",
         "k_off 1..k_on"
@@ -13834,6 +14206,10 @@
       "mechanism": "Two edges at gap d merge only if their common stretch is longer than d sqrt((2+t)/(2-t)). Here t is the drawn cost of a shared stretch. With t = 1 (B1 ink, one line) the limit is sqrt(3) d. A short or wide overlap thus does not make a highway that adds ink.",
       "math": "Ink of the merged pair = t L + d sqrt(4 - t^2) with the optimal merge legs. Merge if 2L > that, so L* = d sqrt((2+t)/(2-t)). Merge leg half angle theta: cos theta = t/2.",
       "cost": "O(1) per candidate pair.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "A merge happens only when the ink of the merged pair is less than the ink of the two routes."
+      },
       "params": [
         "t 1..1.9 (or alpha 0..0.93)",
         "d: lane gap or the gap of the straight lines"
@@ -14000,6 +14376,10 @@
       "mechanism": "An edge joins a highway only if its route on the highway is at most s times its own first route, plus a pad. An edge that fails stays alone, and the highway does not bend for it. The router sections has this limit for hubs today, and this rule makes it general.",
       "math": "join(e,h) iff len(ramp_in) + len(spine part) + len(ramp_out) <= s len(first(e)) + pad.",
       "cost": "O(1) per test with the spine length table.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "An edge joins only when its new way is at most `s` times its first route plus `pad`."
+      },
       "params": [
         "s 1.0..2.0",
         "pad 0..4 margins"
@@ -14187,6 +14567,10 @@
       "mechanism": "A merge of two groups adds false neighbours: pairs of nodes whose routes share a way with no edge between them. The guard counts them before the merge and refuses a merge that adds more than a share of false pairs. Highways then join edges that belong together.",
       "math": "amb(A u B) = false pairs / all pairs of the ends of A u B. Refuse if amb(A u B) - max(amb A, amb B) > a0, or if the ends of A and B share no node and no group.",
       "cost": "O(|A| |B|) per merge test, sampled above 64 x 64.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "One merge raises the ambiguity by `a0` at most."
+      },
       "params": [
         "a0 0..0.5",
         "group test: same section pair on or off"
@@ -14340,6 +14724,9 @@
       "mechanism": "For each edge of a highway, the on-ramp is the first point where its first route comes within one lane of the spine. The off-ramp is the last such point. Merges thus happen late and splits early, where the routes really meet. The option leave: part of the router trunks does the same for one trunk.",
       "math": "on(e) = min{s : dist(first(e)(s), spine) <= w}, off(e) = max{s : ...}. Clamp so that on < off and the ramp turn <= theta_max.",
       "cost": "O(p log p) per edge with a grid on the spine. 100 nodes: < 5 ms. 1000 nodes: < 30 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "w 0.5..2 lanes",
         "theta_max 20..60 deg",
@@ -14562,6 +14949,9 @@
       "mechanism": "The width of a highway is its lanes times the lane gap, capped by maxWidth. Where a gap between boxes is narrower than the width, the highway splits into two parallel highways in two gaps. Or it asks the room step for space. A width rule f^beta gives a calmer far view, with beta near 1/3 as in Murray's law.",
       "math": "W = min(maxWidth, n w) for lanes, or W = w0 n^beta for one fat line. If W > gap(l) on a link l: split the lanes into two sets by lane order, or add demand W - gap(l) to the room step.",
       "cost": "O(links of the spine) per highway.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "lane gap w 2..8",
         "maxWidth 8..64",
@@ -14820,6 +15210,10 @@
       "mechanism": "Each zoom level gets its own set of highways from the same rule with a coarser scale. A highway of a fine level must lie inside one highway of the coarser level. Thus zooming in only splits highways and does not move them. Far levels show few wide highways. Close levels show many narrow ones.",
       "math": "Scale sigma_d = sigma_0 r^d. H_d = rule(edges, sigma_d) restricted to the edges of each h in H_{d-1}. Nesting check: each h in H_d has its edges inside one h' in H_{d-1}.",
       "cost": "Depth times the rule cost, with the edges split. 100 nodes: 2 to 3 x the rule. 1000 nodes: 2 to 4 x the rule.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "Each highway of a level has its edges inside one highway of the level above."
+      },
       "params": [
         "levels 2..6",
         "scale ratio r 1.5..4",
@@ -15016,6 +15410,9 @@
       "mechanism": "Run a density or clustering rule at many scales. Track each highway from the scale where it is born to the scale where it merges into a larger one. Long-lived highways are real, short-lived ones are noise. The zoom levels take the highways that live at their scale, so a zoom shows only stable structure.",
       "math": "persistence(h) = log(sigma_death / sigma_birth). Keep h at level d if sigma_d in [sigma_birth, sigma_death) and persistence(h) >= p0.",
       "cost": "S scales times the rule. 100 nodes: 50 to 200 ms. 1000 nodes: 0.5 to 2 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "scales S 4..16",
         "p0 0.3..2",
@@ -15210,6 +15607,10 @@
       "mechanism": "After an edit, the rule starts from the previous highways (warm start). Each new highway gets the id of the old highway with the most common edges. A renderer can then animate a highway as one object. Unmatched highways are new, and their old ones end.",
       "math": "Match by max sum J(h, h') with the Hungarian method, J = Jaccard of the edge sets, keep matches with J >= 0.5. Warm start: seed the clusterer with the old centroids.",
       "cost": "O(H^3) Hungarian, or greedy O(H log H). 1000 nodes: < 10 ms greedy.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The Hungarian method gives the best match of the ids. The greedy match has no such proof here."
+      },
       "params": [
         "min Jaccard 0.3..0.8",
         "warm start on or off"
@@ -15355,6 +15756,9 @@
       "mechanism": "Start with the longest edge as a seed highway. Each next edge, from long to short, joins the highway that gives it the largest saving, if the saving beats its own route. A highway extends at an end while enough lanes go on together. The growth is local, fast and online.",
       "math": "save(e,h) = len(first e) - (ramp_in + t spine part + ramp_out). Join argmax_h save if > 0, else e is a new seed. Extend an end while >= k lanes stay within w of each other.",
       "cost": "O(m H) with a grid on the spines. 100 nodes: < 10 ms. 1000 nodes: 30 to 100 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "order: length or input",
         "t shared cost 1..1.9",
@@ -15544,6 +15948,9 @@
       "mechanism": "At the far view, a level link stands for the edges between two items. At the close view, those same edges ride one highway along the path of that level link. The highway set is thus the level links, and a zoom shows the same lines that open into lanes.",
       "math": "For each level link (A, B, count) with count >= minSize: highway spine = link points outside A and B, edges = the edges from A to B. Ramps through the corner graph inside A and B.",
       "cost": "O(m) after the levels. 100 nodes: < 5 ms. 1000 nodes: < 20 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "depth of the level 1..3",
         "minSize 2..16",
@@ -15809,6 +16216,9 @@
       "mechanism": "The room step knows the gaps between boxes and the demand of each gap. A gap with demand of k or more lanes holds one highway along its middle line. The highways of neighbour gaps join at the crossings of the gaps. The highway network is thus the street plan of the board.",
       "math": "Gap graph: nodes = gap crossings, links = gap middle lines. Demand from the first routes. Highway link if demand >= k. Edges route on the gap graph with the highway discount.",
       "cost": "O(gaps + m log gaps). 100 nodes: < 10 ms. 1000 nodes: 30 to 80 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "k 2..16",
         "discount 0.1..0.8",
@@ -15951,6 +16361,10 @@
       "mechanism": "For an orthogonal style, candidate streets are horizontal and vertical lines in the gaps. Each street covers the edges whose legs can run on it with a small detour. A greedy set cover picks the few streets that cover the most edges. Edges then route with legs on the streets.",
       "math": "Candidates: gap lines y = c, x = c. cover(street) = {e : detour of e via street <= s}. Greedy: pick the street with the largest new cover per unit length, until the gain < g0.",
       "cost": "O(C m) for C candidates. 100 nodes: < 20 ms. 1000 nodes: 0.1 to 0.3 s.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The source proves a ratio for a full greedy cover. The rule stops at the gain `g0`, so the ratio does not hold."
+      },
       "params": [
         "detour limit s 1.0..1.5",
         "g0 min gain",
@@ -16085,6 +16499,10 @@
       "mechanism": "Start from any highway set. Moves add a candidate, drop a highway, move one edge to another highway, or move a merge point. Each move is kept if a weighted sum of the measures improves, or by an annealing rule. The search tunes the result on the measures of MEAS0 directly.",
       "math": "Score = w1 B1 - w3 B3_q95 - w4 B4 - w6 B6. Accept if delta > 0 or with probability exp(delta / T). T falls by 0.95 per sweep.",
       "cost": "Sweeps times moves times the delta cost. 100 nodes: 0.1 to 0.5 s. 1000 nodes: 2 to 10 s, so CI only.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The annealing has a limit in time, so the source gives no bound for it."
+      },
       "params": [
         "weights w 0..4",
         "sweeps 5..50",
@@ -16222,6 +16640,9 @@
       "mechanism": "Highways do not stay alone: they meet at interchanges, where edges change from one highway to another. An edge can ride two or three highways in a row. The interchanges sit where several highways come near, and a budget limits their count. The highways thus make a small road graph of the board.",
       "math": "Interchange candidates: points where >= 2 spines come within w. Each edge takes the cheapest path over the highway graph with a change cost c. Keep interchanges with >= k changes.",
       "cost": "O(H^2 + m H log H). 100 nodes: < 20 ms. 1000 nodes: 0.1 to 0.4 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "change cost c 0..8 u",
         "interchange budget 1..32",
@@ -16321,6 +16742,43 @@
         "verdict": "screened",
         "note": "The records are the screen-v2 run 40761862381 and the screen-v1 run 40764832307, at a32522f. On both sets, interchanges is better on B1 with 0 families against. The median B1 ratio is 1.450, and the B3 q95 ratio is 1.019. B8 runs is worse on both sets, but B8 runs is 0 for shared on hub-chain and many-groups (MEAS-FLAT). Z9 has no value for a highway plan. The time is 3.03 times shared. It adds 0 hard-rule breaks. Rescreen after MEAS-FLAT fixes B8 runs."
       }
+    },
+    {
+      "id": "HWY-061",
+      "family": "highway",
+      "name": "Split and merge with hysteresis for each edge",
+      "kind": "ours",
+      "sources": [],
+      "step": "highway",
+      "mechanism": "An edge leaves its highway when the gap of the spine is too narrow for the lanes. It also leaves when the highway is a long detour for it. The condition must hold for some runs in a row. The edge joins again only after more calm runs and a drop of the lane demand. So an edge does not leave and join in a loop over small edits.",
+      "math": "Each run reads one link for each member edge: ends hw and gap, pressure p = lanes w / gap g, closure = (b - 1) a + pad - (route - alone). Split after k_s runs with g < m w and p > 1, or a negative closure. Merge after k_m > k_s runs with g >= 0.9 rest, p < 0.7 and a lower demand.",
+      "cost": "O(H m) for each run, with the routes of edgeLengths. 1000 nodes: < 5 ms over the plan.",
+      "guarantee": {
+        "kind": "none"
+      },
+      "params": [
+        "press runs 1..8",
+        "merge runs 2..12",
+        "lane width 1..20",
+        "detour budget 1..3"
+      ],
+      "wins": [
+        "Z13",
+        "Z10"
+      ],
+      "risks": [
+        "B1"
+      ],
+      "placementDependent": true,
+      "screen": "The seeded edits of the screen option edits (5 edits) on screen-v1. Keep if Z13 drops by 20% against corridors, with B1 within 5%.",
+      "prototype": "S",
+      "stage": "cataloged",
+      "related": [
+        "HWY-046",
+        "HWY-054",
+        "HWY-048"
+      ],
+      "wave": 1
     },
     {
       "id": "NAT-001",
@@ -16522,6 +16980,9 @@
       "mechanism": "In a leaf, every cell makes auxin and the stalk drains it. Channels that carry flux get more conductive, so the flow gathers into veins. In each section, make each member node a source and the hub the sink. The routes to the hub merge into one feeder tree.",
       "math": "phi_ij = D_ij (c_i - c_j) / L_ij; sum_j phi_ij = s_i with s_i = 1 for each member and -(members) at the hub; dD_ij/dt = |phi_ij|^mu - r D_ij, mu > 1 gives a tree. One solve per step, as NAT-001 with many sources and one sink.",
       "cost": "One small solve per step per section. 100 nodes: about 50 ms. 1000 nodes: 0.5 to 1 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "mu 1 to 3, default 2",
         "steps 30 to 150, default 60",
@@ -16650,6 +17111,9 @@
       "mechanism": "Route all edges in passes. Each route leaves footprints that make the ground more comfortable, and comfort fades back. In the next pass a link costs less near comfortable ground. Routes gather on shared trails, between a direct way system and a minimal way system.",
       "math": "dG/dt = (G0 - G) / T + I (1 - G / Gmax) sum_a delta(r - r_a); V_tr(r) = integral exp(-|r - r'| / sigma) G(r') d2r'; heading e_a = (d_a - r_a + grad V_tr) / norm. kappa = I T / sigma^2: small kappa gives direct ways, large kappa a minimal way system.",
       "cost": "P passes times the time of the router shared, plus a blur of the comfort grid per pass. P = 4: about 4 times shared. 100 nodes: about 0.4 s. 1000 nodes: a few seconds, CI only.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "kappa 0.1 to 10, default 1",
         "sigma 0.5u to 4u, default 1u",
@@ -16879,13 +17343,48 @@
       "placementDependent": true,
       "screen": "packedGridBoard and nestedGridBoard. Against roomDemand at the same M1: keep if R5 q95 is 5% lower or better.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-042",
         "NAT-005",
         "EDA-018"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/room-routes@28250a81",
+          "screen-v1/*/room-desire@28250a81"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 17.774
+            },
+            "new": {
+              "all": 16.342
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1222
+            },
+            "new": {
+              "all": 1320
+            }
+          },
+          "R5, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 24.237
+            },
+            "new": {
+              "all": 25.056
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `desire` of the step `room`. The detour is higher on 12 of 14 boards, so the prediction of a 5% lower detour is not met. It takes 8% less area. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "NAT-007",
@@ -17018,6 +17517,9 @@
       "mechanism": "On army-ant trails, outbound ants take the outer lanes and returning ants the middle lane. Walkers in a counterflow form lanes by direction. In each run, sort the lanes by direction first (keep right), then by the bundle order, so edges that go one way stay side by side.",
       "math": "Lane key = (direction class relative to the run, then the bundle order). Keep right: lanes along the run direction on its right side. Variant outer: two outer lanes for one direction, the middle for the other.",
       "cost": "O(sum over runs of k log k). Negligible at 100 and 1000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "side: right | left | outer",
         "weight against the bundle order 0 to 1, default 1"
@@ -17125,6 +17627,9 @@
       "mechanism": "Termites drop material where the scent of fresh material is strong, so deposits grow into evenly spaced pillars. Let each straight edge line drop material on a grid. The scent spreads and fades, the peaks grow and space out. Put the hubs of the sections at the peaks.",
       "math": "dP/dt = Phi - k1 P + D_P lap(P) - g div(P grad H); dC/dt = k1 P - k2 C; dH/dt = k2 C - k4 H + D_H lap(H). Simplified: C <- C + k C blur(C) - decay C, then local maxima with suppression radius r.",
       "cost": "O(T G) plus O(m len) to drop the material. A 128 x 128 grid and 50 steps: under 50 ms at 100 and 1000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "suppression radius r 2u to 10u",
         "steps 10 to 100",
@@ -17144,14 +17649,49 @@
       "placementDependent": true,
       "screen": "sections with hubs at the peaks against today's hubs on mid-hubs and case-hub-chain. Keep if R5 q95 drops by 5% with R7 not worse.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-040",
         "NAT-004",
         "NAT-020",
         "EDA-028"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/sections@28250a81",
+          "screen-v1/*/sections-termites@28250a81"
+        ],
+        "measures": {
+          "R1, sum over screen-v1, against sections": {
+            "base": {
+              "all": 7961
+            },
+            "new": {
+              "all": 6673
+            }
+          },
+          "B1, sum over screen-v1, against sections": {
+            "base": {
+              "all": 3.494
+            },
+            "new": {
+              "all": 3.806
+            }
+          },
+          "R5, sum over screen-v1, against sections": {
+            "base": {
+              "all": 25.662
+            },
+            "new": {
+              "all": 25.799
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The hubs of the operator `termites` of the step `group`, in the router `sections`. The two trees are equal, so only the hubs differ. The crossings are lower on 11 of 14 boards. The detour q0.95 rises by 1%, and the keep rule asks for a fall of 5%. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "NAT-011",
@@ -17201,7 +17741,7 @@
       "placementDependent": true,
       "screen": "trunks against this tree on mid-fanout and small-clustered. Keep if its (B1, B3 q95) point is on the front against the trunks rule at each split.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-012",
         "NAT-014",
@@ -17209,7 +17749,50 @@
         "NAT-004",
         "EDA-029"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v2/*/trunks@09ca573",
+          "screen-v2/*/drainage@09ca573"
+        ],
+        "measures": {
+          "R1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 502
+            },
+            "new": {
+              "all": 456
+            }
+          },
+          "B1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 0.064
+            },
+            "new": {
+              "all": 0.154
+            }
+          },
+          "B3 q95, median over screen-v2, against trunks": {
+            "base": {
+              "all": 1
+            },
+            "new": {
+              "all": 1.232
+            }
+          },
+          "B6 max, median over screen-v2, against trunks": {
+            "base": {
+              "all": 90
+            },
+            "new": {
+              "all": 128.7
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The strategy `drainage` of the step `highway`. It saves more ink than `trunks` and has a longer stretch, so it is on the front. It has more crossings than `shared`. No gain test ran."
+      }
     },
     {
       "id": "NAT-012",
@@ -17259,7 +17842,7 @@
       "placementDependent": true,
       "screen": "trunks with these junctions against split on mid-fanout and small-clustered. Keep if B6 max <= 60 degrees and B1 >= trunks, with 0 rule violations after the repair.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-013",
         "NAT-014",
@@ -17270,7 +17853,50 @@
         "HWY-043",
         "EDA-029"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v2/*/trunks@09ca573",
+          "screen-v2/*/branched@09ca573"
+        ],
+        "measures": {
+          "R1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 502
+            },
+            "new": {
+              "all": 466.5
+            }
+          },
+          "B1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 0.064
+            },
+            "new": {
+              "all": 0.172
+            }
+          },
+          "B3 q95, median over screen-v2, against trunks": {
+            "base": {
+              "all": 1
+            },
+            "new": {
+              "all": 1.104
+            }
+          },
+          "B6 max, median over screen-v2, against trunks": {
+            "base": {
+              "all": 90
+            },
+            "new": {
+              "all": 130.7
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The strategy `branched` of the step `highway`. It saves the most ink of the four new trees. The largest merge angle is far above the 60 degrees of the test. No gain test ran."
+      }
     },
     {
       "id": "NAT-013",
@@ -17368,13 +17994,56 @@
       "placementDependent": true,
       "screen": "Same boards as NAT-012. Keep if B1 is higher than NAT-012 at an equal B3 q95. Otherwise merge it into NAT-012 as its construction order.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-012",
         "NAT-013",
         "NAT-017"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v2/*/trunks@09ca573",
+          "screen-v2/*/vascular@09ca573"
+        ],
+        "measures": {
+          "R1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 502
+            },
+            "new": {
+              "all": 453
+            }
+          },
+          "B1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 0.064
+            },
+            "new": {
+              "all": 0.164
+            }
+          },
+          "B3 q95, median over screen-v2, against trunks": {
+            "base": {
+              "all": 1
+            },
+            "new": {
+              "all": 1.068
+            }
+          },
+          "B6 max, median over screen-v2, against trunks": {
+            "base": {
+              "all": 90
+            },
+            "new": {
+              "all": 124.1
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The strategy `vascular` of the step `highway`. It saves less ink than NAT-012 and has a lower stretch, so its own test does not pass. No gain test ran."
+      }
     },
     {
       "id": "NAT-015",
@@ -17418,7 +18087,7 @@
       "placementDependent": true,
       "screen": "mid-fanout and small-clustered against trunks. Keep if B1 rises by 0.05 with B3 q95 within +0.10 and 0 rule violations.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-017",
         "NAT-019",
@@ -17426,7 +18095,50 @@
         "NAT-016",
         "HWY-017"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v2/*/trunks@09ca573",
+          "screen-v2/*/colonies@09ca573"
+        ],
+        "measures": {
+          "R1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 502
+            },
+            "new": {
+              "all": 474
+            }
+          },
+          "B1, median over screen-v2, against trunks": {
+            "base": {
+              "all": 0.064
+            },
+            "new": {
+              "all": 0.153
+            }
+          },
+          "B3 q95, median over screen-v2, against trunks": {
+            "base": {
+              "all": 1
+            },
+            "new": {
+              "all": 1.121
+            }
+          },
+          "B6 max, median over screen-v2, against trunks": {
+            "base": {
+              "all": 90
+            },
+            "new": {
+              "all": 144.5
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The strategy `colonies` of the step `highway`. B1 passes its own test, and B3 rises by 0.121 against `trunks`, above the limit of 0.10. No gain test ran."
+      }
     },
     {
       "id": "NAT-016",
@@ -17451,6 +18163,11 @@
       "mechanism": "In closed venation, a vein grows to a source from each node in its relative neighbourhood, which makes loops. At a zoom level, link the items by their relative neighbourhood graph and route each level link along it, so the far view shows a calm network with a few loops.",
       "math": "Relative neighbourhood graph: p-q is a link if no r has max(d(p, r), d(q, r)) < d(p, q). Each level link takes the cheapest way on that graph with cost L (1 - discount if shared).",
       "cost": "O(k log k) through the Delaunay graph, or O(k^2) for k items. Under 10 ms for up to 1000 items.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "The relative neighbourhood graph connects all the items, and its links do not cross.",
+        "source": "https://doi.org/10.1016/0031-3203(80)90066-7"
+      },
       "params": [
         "backbone: rng | gabriel | delaunay",
         "discount 0 to 0.8, default 0.4"
@@ -17583,6 +18300,9 @@
       "mechanism": "Dendrites follow one rule: grow a minimum spanning tree where each new point joins the tree at the place that makes its wire length plus bf times its path length to the root least. bf 0 gives the least wire, a large bf gives direct paths. One knob trades ink against detour.",
       "math": "Greedy (Prim with a changed cost): add t* = argmin over t not in T, v in T of d(t, v) + bf PL(v), with PL(v) the path length from the root to v. Joining at segments (not only nodes) adds Steiner points.",
       "cost": "O(k^2) per fan, or O(k) A* searches with corner-graph distances. Under 10 ms at 100 nodes, under 100 ms at 1000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "bf 0 to 1, default 0.4",
         "join at: nodes | segments"
@@ -17764,6 +18484,9 @@
       "mechanism": "Plant shoots sit on the Pareto front of total length against the path length to the root, at a place that depends on their conditions. Compute the front of each fan by a sweep of the weight, and give each fan its own knee point, not one global knob.",
       "math": "cost_a(T) = a L(T) + (1 - a) sum_t PL(t); front by a in {0, 0.1, ..., 1} with the greedy tree of NAT-017; knee = the point farthest from the chord of the normalized front.",
       "cost": "11 times NAT-017. Under 0.1 s at 100 nodes, under 1 s at 1000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "sweep points 5 to 21, default 11",
         "knee rule: chord | host weights"
@@ -17884,6 +18607,9 @@
       "mechanism": "The airway tree splits its region in two, gives each child the flow of its half, and points each child toward the center of its half. For a trunk, split the targets in two by a line through the tip, branch toward the center of each half, and repeat until one target is left.",
       "math": "Flow ratio r = Q1 / Q0. Child direction: toward the centroid of its subset. Angles from r with Murray's exponent: cos(theta1) = (1 + r^(4/3) - (1 - r)^(4/3)) / (2 r^(2/3)). Branch length: a share of the distance to the centroid.",
       "cost": "O(k log^2 k) per fan. Under 10 ms at 100 and 1000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "split: count | weight | widest angle gap",
         "branch length share 0.3 to 0.7, default 0.5",
@@ -18143,6 +18869,9 @@
       "mechanism": "Axons that touch at a small angle zip together: adhesion pulls them into one bundle and tension resists. After any router, find pairs of legs that run near and almost parallel. Zip them onto one shared line when the shared length gain beats the cost of extra length and turn.",
       "math": "Zip if a overlap - tension dL > 0, with angle <= theta_max and distance <= d_max. Zipped line: length-weighted mean of the two legs. Our reading of the zipper vertex balance: cos(theta/2) = 1 - Gamma / (2 T), adhesion Gamma, tension T.",
       "cost": "O(S log S) for the pairs with the bucket grid, a few passes. About 5 ms at 100 nodes, 50 to 100 ms at 1000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "d_max 0.5u to 3u, default 1u",
         "theta_max 5 to 30 degrees, default 15",
@@ -18522,6 +19251,9 @@
       "mechanism": "Pioneer axons grow first and later axons follow them. In the routers with shared ways, the order of the edges decides which ways become shared. Route the pioneers first: the edges with the longest span, or with the most edges between their two sections. The followers then get the discount.",
       "math": "Order key = -span(e), or -load(e) with load the number of edges between the same two sections, ties by edge id. Then the router shared runs as today.",
       "cost": "O(m log m) on top of shared. No change in time class.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "order: input | span-desc | span-asc | load",
         "pioneer share 0 to 1, default 1"
@@ -18741,6 +19473,9 @@
       "mechanism": "A soap film in two dimensions is a shortest line, and a rubber band tightens until it touches its pegs. Treat each route as an elastic band. Tension shortens and smooths it, and a soft push from the boxes keeps clearance. Run a fixed number of steps.",
       "math": "x_i <- x_i + k_c (x_(i-1) + x_(i+1) - 2 x_i) + k_r sum_b grad(rho_b(x_i)), rho_b = max(0, d0 - dist(x, b)). Curve-shortening flow: dx/dt = kappa N.",
       "cost": "O(P iterations) with the bucket grid. About 10 ms at 100 nodes, about 100 ms at 1000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "tension k_c 0.1 to 0.5, default 0.25",
         "clearance d0 0.5u to 3u, default 1u",
@@ -18761,7 +19496,7 @@
       "placementDependent": true,
       "screen": "The curve step on corners routes, case-many-groups and small-clustered. Keep if C3 median drops by 20% against smooth, with the counts curve-clear and curve-ends at 0.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-021",
         "NAT-038",
@@ -18770,7 +19505,111 @@
       "same": [
         "RULE-001"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-11-08",
+        "run": "https://github.com/mark1russell7/highways/actions/runs/42525962115",
+        "records": [
+          "screen-v1/*/smooth@ca10edc",
+          "screen-v1/*/spline@ca10edc",
+          "screen-v1/*/elastic@ca10edc",
+          "screen-v1/*/elastic-springs@ca10edc",
+          "screen-v1/*/elastic-step4@ca10edc",
+          "screen-v1/*/elastic-r100@ca10edc"
+        ],
+        "measures": {
+          "C3 curve.c3.median": {
+            "base": {
+              "smooth": 29.8941
+            },
+            "new": {
+              "elastic": 27.417,
+              "elastic-springs": 29.724,
+              "elastic-step4": 25.0774,
+              "elastic-r100": 27.2102
+            },
+            "byFamily": {
+              "many-groups": {
+                "smooth": 35.6229,
+                "spline": 39.4594,
+                "elastic": 45.6779,
+                "elastic-springs": 51.5472,
+                "elastic-step4": 47.2889,
+                "elastic-r100": 45.6779
+              },
+              "small-clustered": {
+                "smooth": 43.4432,
+                "spline": 34.6421,
+                "elastic": 44.169,
+                "elastic-springs": 41.6213,
+                "elastic-step4": 40.6902,
+                "elastic-r100": 42.6718
+              }
+            }
+          },
+          "C6 curve.c6.length": {
+            "base": {
+              "smooth": 0.9976
+            },
+            "new": {
+              "elastic": 1.0105,
+              "elastic-springs": 0.9922,
+              "elastic-step4": 1.0154,
+              "elastic-r100": 1.0103
+            },
+            "byFamily": {
+              "many-groups": {
+                "smooth": 0.9914,
+                "spline": 1.0068,
+                "elastic": 1,
+                "elastic-springs": 0.9821,
+                "elastic-step4": 1.0117,
+                "elastic-r100": 0.9973
+              },
+              "small-clustered": {
+                "smooth": 0.9966,
+                "spline": 1.0039,
+                "elastic": 1.011,
+                "elastic-springs": 0.9908,
+                "elastic-step4": 1.0193,
+                "elastic-r100": 1.0104
+              }
+            }
+          },
+          "C10 curve.rule.ends": {
+            "base": {
+              "smooth": 0
+            },
+            "new": {
+              "elastic": 0,
+              "elastic-springs": 0,
+              "elastic-step4": 0,
+              "elastic-r100": 0
+            },
+            "byFamily": {
+              "many-groups": {
+                "smooth": 0,
+                "spline": 0,
+                "elastic": 0,
+                "elastic-springs": 0,
+                "elastic-step4": 0,
+                "elastic-r100": 0
+              },
+              "small-clustered": {
+                "smooth": 0,
+                "spline": 0,
+                "elastic": 0,
+                "elastic-springs": 0,
+                "elastic-step4": 0,
+                "elastic-r100": 0
+              }
+            }
+          }
+        },
+        "verdict": "dropped",
+        "summary": "No setting of elastic lowers the C3 median by 20% against smooth on many-groups and small-clustered. The rule of the idea fails.",
+        "note": "Medians over the 14 inputs of screen-v1, after the fix of the fallback (c6cbdde). C10 and G1 give 0 breaks for each setting. On many-groups each setting has a higher C3 than smooth (45.7 to 51.5 against 35.6). On small-clustered the best is elastic-step4, 6% below smooth. elastic-springs (clearance 0) is on the Pareto front of 11 inputs, with the shortest curves (C6 0.992) and 12 ms against 121 ms for the default. The first run (42517217375) does not count: its default broke C10 on packed-grid."
+      }
     },
     {
       "id": "NAT-027",
@@ -18917,13 +19756,56 @@
       "placementDependent": true,
       "screen": "Against cut on the 10 boards of GRP-R at the same k. Keep if G2 at the far view is lower on 6 of 10 and G5 is not worse.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-033",
         "NAT-039",
         "NAT-034"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/cut@d559a3a4",
+          "screen-v1/*/cracks@d559a3a4"
+        ],
+        "measures": {
+          "G2, sum over screen-v1, against cut": {
+            "base": {
+              "all": 5.896
+            },
+            "new": {
+              "all": 5.558
+            }
+          },
+          "G5, sum over screen-v1, against cut": {
+            "base": {
+              "all": 190
+            },
+            "new": {
+              "all": 154
+            }
+          },
+          "Z3, sum over screen-v1, against cut": {
+            "base": {
+              "all": 179
+            },
+            "new": {
+              "all": 107
+            }
+          },
+          "Z9, sum over screen-v1, against cut": {
+            "base": {
+              "all": 87.114
+            },
+            "new": {
+              "all": 62.13
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `cracks` of the step `group`. The share of the cut edges is lower on 10 of 14 boards, as predicted. The sum of the overlaps falls, and the prediction was a rise. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "NAT-030",
@@ -19002,6 +19884,11 @@
       "mechanism": "Sand ripples settle at an even spacing through a short-range push. On each side of a box, treat the plugs as beads: each is pulled toward the place that faces its other end and pushed from its neighbours. Keep the order of the targets. The exact answer is an isotonic fit with a gap.",
       "math": "Minimize sum_i (x_i - t_i)^2 subject to x_(i+1) - x_i >= s and the side limits, with the plugs in the order of their target angles. Substitute y_i = x_i - i s and run pool-adjacent-violators: exact, O(k).",
       "cost": "O(k log k) per side for the sort. Negligible at 100 and 1000 nodes.",
+      "guarantee": {
+        "kind": "ratio",
+        "value": 1,
+        "text": "The pool of adjacent violators gives the exact least squares optimum of one side."
+      },
       "params": [
         "gap s 4 to 16 units, default 8",
         "inset 2 to 12 units, default 6"
@@ -19152,12 +20039,47 @@
       "placementDependent": false,
       "screen": "small-clustered and case-hub-chain, one seeded added edge. Keep if the moved share of Z10 drops by 30% with R11 q05 >= 0.35.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-031",
         "WILD-002"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v1/*/facing@909723c",
+          "screen-v1/*/golden@909723c"
+        ],
+        "measures": {
+          "R1, sum over screen-v1, against facing": {
+            "base": {
+              "all": 11484
+            },
+            "new": {
+              "all": 12725
+            }
+          },
+          "R11 q05, sum over screen-v1, against facing": {
+            "base": {
+              "all": 2.338
+            },
+            "new": {
+              "all": 7.267
+            }
+          },
+          "R10, sum over screen-v1, against facing": {
+            "base": {
+              "all": 83.508
+            },
+            "new": {
+              "all": 111.583
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `golden` of the step `plugs`. The spacing of the plugs rises on each board, and the crossings rise on each board too. No gain test ran."
+      }
     },
     {
       "id": "NAT-033",
@@ -19206,13 +20128,48 @@
       "placementDependent": true,
       "screen": "Against kd on the 10 boards of GRP-R at the same k. Keep if G4 rises by 0.05 and G5 is not worse.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-029",
         "NAT-039",
         "NAT-040"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v1/*/kd@909723c",
+          "screen-v1/*/foam@909723c"
+        ],
+        "measures": {
+          "G4, sum over screen-v1, against kd": {
+            "base": {
+              "all": 4.45
+            },
+            "new": {
+              "all": 4.412
+            }
+          },
+          "G2, sum over screen-v1, against kd": {
+            "base": {
+              "all": 6.828
+            },
+            "new": {
+              "all": 7.05
+            }
+          },
+          "G5, sum over screen-v1, against kd": {
+            "base": {
+              "all": 143
+            },
+            "new": {
+              "all": 236
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `foam` of the step `group`. The silhouette is not better than `kd`, and the groups overlap more. No gain test ran."
+      }
     },
     {
       "id": "NAT-034",
@@ -19237,6 +20194,9 @@
       "mechanism": "A grass fire lit at all box edges burns inward. The fronts meet on the medial axis, the line farthest from all boxes. Use the medial axis of the free space as the road graph. Highways then run down the middle of the gaps with the most clearance, and short spurs join the plugs.",
       "math": "Medial axis = the Voronoi diagram of the box sides (or a grid distance transform and its ridges). Link cost L (1 + lambda / clearance). Spurs: the shortest clear segment from a plug to the axis.",
       "cost": "O(n log n) for the segment Voronoi diagram, or O(G) on a grid. About 50 ms at 1000 nodes, then routing as shared.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "lambda 0 to 4, default 1",
         "spur max length 1u to 5u",
@@ -19286,6 +20246,11 @@
       "mechanism": "Light bends where it enters a faster medium. If a highway costs d < 1 per unit, the cheapest way to join it arrives at the angle acos(d) to the highway, not at a right angle. Put each merge and exit point where the route meets the highway at that angle.",
       "math": "Minimize sqrt(h^2 + x^2) + d (X - x): the optimum has cos(theta) = d. The merge point lies h d / sqrt(1 - d^2) before the foot of the perpendicular. Scratch check: d 0.25, 0.5, 0.75 give 75.5, 60.0, 41.4 degrees.",
       "cost": "O(1) per merge and exit. Negligible.",
+      "guarantee": {
+        "kind": "ratio",
+        "value": 1,
+        "text": "The merge angle is the exact optimum of the length cost of one merge. The boxes are not in the proof."
+      },
       "params": [
         "discount d 0.3 to 0.9 (the discount of shared)",
         "smallest angle 20 to 60 degrees",
@@ -19535,6 +20500,9 @@
       "mechanism": "Put one unit of current in at each source and take it out at its target. The current spreads over all ways, more on the short ones. Add the absolute currents of all edges on each link of the corner graph. Links with a high total are the corridors for highways. The other edges route alone.",
       "math": "L p = b_e for each edge (or each source group); I_link = sum_e |c_ij (p_i - p_j)|; a corridor is a link with I >= the q quantile. Then shared with the discount on corridor links. Faster: a seeded sketch with O(log m) random +1/-1 right sides.",
       "cost": "One Laplacian solve per source group. 100 nodes: about 0.1 s. 1000 nodes: 1 to 3 s, or under 0.5 s with a sketch of 16 solves.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "quantile q 0.5 to 0.95, default 0.8",
         "discount 0.3 to 0.8, default 0.5",
@@ -19659,12 +20627,47 @@
       "placementDependent": true,
       "screen": "Against cut on the 10 boards of GRP-R at the same k. Keep if G2 at the far view is lower on 6 of 10 with G5 not worse.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-033",
         "NAT-029"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v1/*/cut@909723c",
+          "screen-v1/*/sorting@909723c"
+        ],
+        "measures": {
+          "G2, sum over screen-v1, against cut": {
+            "base": {
+              "all": 5.896
+            },
+            "new": {
+              "all": 5.688
+            }
+          },
+          "G1, sum over screen-v1, against cut": {
+            "base": {
+              "all": 4.203
+            },
+            "new": {
+              "all": 4.185
+            }
+          },
+          "G5, sum over screen-v1, against cut": {
+            "base": {
+              "all": 190
+            },
+            "new": {
+              "all": 363
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `sorting` of the step `group`, at the temperature 0. G2 is lower than `cut` on 7 of 14 boards, and the groups overlap more. No gain test ran."
+      }
     },
     {
       "id": "NAT-040",
@@ -19708,14 +20711,68 @@
       "placementDependent": true,
       "screen": "Hubs from the spots against the hubs of the quadtree in sections. Keep if the spread of log(Z5) drops by 30% with G2 worse by 0.03 at most.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-010",
         "NAT-033",
         "NAT-041",
         "EDA-028"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/cut@90dda26b",
+          "screen-v1/*/spots@90dda26b"
+        ],
+        "measures": {
+          "G2, sum over screen-v1, against cut": {
+            "base": {
+              "all": 5.896
+            },
+            "new": {
+              "all": 7.3
+            }
+          },
+          "G5, sum over screen-v1, against cut": {
+            "base": {
+              "all": 190
+            },
+            "new": {
+              "all": 212
+            }
+          },
+          "Z5 spread, sum over screen-v1, against cut": {
+            "base": {
+              "all": 6.211
+            },
+            "new": {
+              "all": 9.134
+            }
+          },
+          "Z3, sum over screen-v1, against cut": {
+            "base": {
+              "all": 179
+            },
+            "new": {
+              "all": 266
+            }
+          },
+          "Z9, sum over screen-v1, against cut": {
+            "base": {
+              "all": 87.114
+            },
+            "new": {
+              "all": 61.934
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `spots` of the step `group`. The share of the cut edges is higher on 12 of 14 boards, as predicted. The overlaps rise, and the prediction was a fall. The spread of the level ratio rises on 13 boards, and the keep rule asks for a fall of 30%. This is a local read on one set of 14 boards. No gain test ran."
+      },
+      "guarantee": {
+        "kind": "none"
+      }
     },
     {
       "id": "NAT-041",
@@ -19793,14 +20850,49 @@
       "placementDependent": true,
       "screen": "packedGridBoard: M4 at M1 1.25 against roomDemand with maxGrowth 0.25 (ROOM-A: 2 lane routes through a box at 1.46). Keep if M4 is 0 at M1 1.35 or less.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-006",
         "NAT-013",
         "WILD-049",
         "EDA-051"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v1/*/room-routes@909723c",
+          "screen-v1/*/room-remodel@909723c"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 17.774
+            },
+            "new": {
+              "all": 16.525
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1222
+            },
+            "new": {
+              "all": 1392
+            }
+          },
+          "M3, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 77.642
+            },
+            "new": {
+              "all": 52.325
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `remodel` of the step `room`, in the pipeline with `corners`. It takes less area than `routes` and has more lanes through a box. It has fewer crossings on 9 of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "NAT-043",
@@ -20026,6 +21118,9 @@
       "mechanism": "Fireflies move toward brighter ones with an attraction that fades with distance, so the swarm splits over several peaks. A bee colony sends more bees to rich sites and scouts to new ones. Both find several distinct good settings. They are close cousins of particle swarms.",
       "math": "Firefly: x_i <- x_i + beta0 exp(-gamma r_ij^2) (x_j - x_i) + alpha (rand - 0.5). ABC: v_ij = x_ij + phi (x_ij - x_kj), phi in [-1, 1]; onlookers pick i with p_i = fit_i / sum fit; a scout replaces a site after limit failures.",
       "cost": "As NAT-046.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "gamma 0.01 to 10",
         "beta0 1",
@@ -20224,6 +21319,9 @@
       "mechanism": "The base router gives a route. The route becomes a chain of points with a spring between each pair of neighbors. Each point gets a push away from the boxes from the distance field. The chain relaxes for a fixed number of steps. The ends stay on their plugs.",
       "math": "F_i = k_s (x_{i-1} + x_{i+1} - 2 x_i) + k_r max(0, d0 - φ(x_i)) ∇φ(x_i)",
       "cost": "O(I·V) for I steps and V route points. 100 nodes: 5 ms. 1000 nodes: 60 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "k_s spring stiffness 0.1 to 1",
         "k_r push strength 0.5 to 5",
@@ -20246,7 +21344,7 @@
       "placementDependent": true,
       "screen": "On `case-dense-groups` and `mid-clustered`, after `corner`: keep it if the median R8 rises by 30% with R9 = 0 and R1 up by 5% or less.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-005",
         "RULE-022",
@@ -20287,6 +21385,9 @@
       "mechanism": "Force-directed edge bundling pulls the points of compatible edges together. This variant adds the box distance field as a second force and a hard projection. A stretch budget limits the pull on each edge. So bundles form only in free space, not through a box.",
       "math": "F_i = k_s Δx_i + Σ_{q ∈ C(e)} c(e,q) (x_{q,i} - x_i) / ‖x_{q,i} - x_i‖ + k_b ∇φ(x_i), stop the pull when length(e) > s_max · length0(e)",
       "cost": "O(C·m·P·I) for C candidate partners, P points per edge and I steps. 100 nodes: 40 ms. 1000 nodes: 1.5 s with a grid of neighbors.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "compatibility threshold 0.4 to 0.8",
         "cycles 4 to 6",
@@ -20712,7 +21813,7 @@
       "placementDependent": true,
       "screen": "On `shared-all` and `case-hub-chain`, after the curve `smooth`: keep it if C3 falls by 20% with 0 faults of C7.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-001",
         "RULE-022",
@@ -20721,7 +21822,42 @@
       "wave": 7,
       "rules": "Smallest radius, small curvature change, no tangent break.",
       "hardRules": "project with φ ≥ clearance. The end tangents stay on SIDE_NORMAL.",
-      "zoom": "anchor. The rod of the parent level is the start."
+      "zoom": "anchor. The rod of the parent level is the start.",
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/smooth@28250a81",
+          "screen-v1/*/rod@28250a81"
+        ],
+        "measures": {
+          "C3, sum over screen-v1, against smooth": {
+            "base": {
+              "all": 335.816
+            },
+            "new": {
+              "all": 385.13
+            }
+          },
+          "C6, sum over screen-v1, against smooth": {
+            "base": {
+              "all": 13.955
+            },
+            "new": {
+              "all": 13.988
+            }
+          },
+          "C8, sum over screen-v1, against smooth": {
+            "base": {
+              "all": 1.884
+            },
+            "new": {
+              "all": 2.971
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `rod` of the step `curve`. The bending is higher on 11 of 14 boards, so the prediction of a 20% fall is not met. No curve goes through a box. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "RULE-008",
@@ -20765,7 +21901,7 @@
       "placementDependent": true,
       "screen": "On `mid-clustered`, after `corner`: keep it if R6 and R4 fall by 10% and R1 does not rise.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "prototyped",
       "related": [
         "RULE-009",
         "RULE-011",
@@ -21198,6 +22334,10 @@
       "mechanism": "The rules sit in layers: the hard rules first, then each group of soft rules in priority order. Each layer optimizes its terms, then holds its value within a slack while the next layers run. The user orders the rules and gives no weights.",
       "math": "For k = 1..L: f_k* = min f_k(x) subject to f_j(x) ≤ (1 + ε_j) f_j* for each j < k, with the hard rules as layer 0",
       "cost": "L times the inner solver.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The pick is the best one of a fixed list of settings. It is not the optimum of the board."
+      },
       "params": [
         "the order of the layers",
         "slack ε 0 to 0.2"
@@ -21359,6 +22499,9 @@
       "mechanism": "Pair terms of route against route cost O(V²). Adam with a seeded sample of pairs makes each step O(V). The step size falls on a schedule, as in the SGD layouts of stress. A fixed seed and a fixed order keep the result the same each time.",
       "math": "m ← β1 m + (1 - β1) g, v ← β2 v + (1 - β2) g², x ← x - η_t m̂ / (√v̂ + ε), η_t = η0 e^{-λt}, g from a seeded sample of pairs",
       "cost": "O(I·V·s) for s samples of each point. 100 nodes: 30 ms. 1000 nodes: 400 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "η0 0.01 to 1",
         "β1 0.9, β2 0.999",
@@ -21486,6 +22629,10 @@
       "mechanism": "Each edge gets k candidate routes from the base router: the shortest, a detour on each side and a route along each near highway. Annealing changes the choice of one edge at a time. It accepts a worse total with a probability that falls with the temperature.",
       "math": "P(accept) = exp(-ΔE / T), T_k = T0 α^k. ΔE is local: the crossings of one edge come from a grid of segments",
       "cost": "O(S·k_n) for S changes and k_n segments near an edge. 100 nodes: 100 ms. 1000 nodes: 2 s.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The annealing has a limit in time, so the source gives no bound for it."
+      },
       "params": [
         "k candidates 3 to 8",
         "T0",
@@ -21949,6 +23096,9 @@
       "mechanism": "KDEEB moves each route point up the gradient of the density of all routes. Routes gather into ridges, and the ridges become highways. The rule version multiplies the density by a mask of the free space, so no ridge forms over a box.",
       "math": "ρ = K_h * Σ δ(x_i) by splat and blur, x_i ← x_i + η ∇ρ / ‖∇ρ‖, mask ρ · [φ > d0], then smooth along the route",
       "cost": "O(I·(R² + V)). 100 nodes: 40 ms. 1000 nodes: 150 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "h 8 to 64 px",
         "steps 5 to 20",
@@ -22197,6 +23347,10 @@
       "mechanism": "The medial axis of the free space holds the points at equal distance from two boxes. It is the line of the most clearance. This rule pulls the trunks of the highways onto the axis and prunes its short branches. Skeleton bundling does the same with the density of the routes.",
       "math": "Skeleton from the ridges of the distance transform, pruned by branch length. Pull k ∇dist(x, axis) on the trunk points",
       "cost": "O(G) for the transform and the skeleton. 100 nodes: 20 ms. 1000 nodes: 100 ms.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The axis has the most clearance. The sources give no bound for the length or the crossings of the routes on it."
+      },
       "params": [
         "prune length 1 to 4 u",
         "cell 2 to 8 px",
@@ -22357,7 +23511,7 @@
       "placementDependent": true,
       "screen": "On the gaps of `case-dense-groups`: keep it if each cell holds its capacity or less and R12 rises by 20%.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-025",
         "RULE-009",
@@ -22366,7 +23520,42 @@
       "wave": 7,
       "rules": "Capacity of a gap, an even spread of crowded lanes.",
       "hardRules": "Box cells are walls, so no lane goes into a box. The routes then follow the cells that they get.",
-      "zoom": "Each level has its own capacity. The state of the parent level adds as grains."
+      "zoom": "Each level has its own capacity. The state of the parent level adds as grains.",
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/room-routes@28250a81",
+          "screen-v1/*/room-sandpile@28250a81"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 17.774
+            },
+            "new": {
+              "all": 23.954
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1222
+            },
+            "new": {
+              "all": 968
+            }
+          },
+          "R5, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 24.237
+            },
+            "new": {
+              "all": 24.58
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `sandpile` of the step `room`. It leaves 21% fewer lanes in a box, as predicted, and it takes 35% more area. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "RULE-034",
@@ -22488,6 +23677,10 @@
       "mechanism": "A user writes rules as data: a selector of routes, segments or boxes, and a term, for example a minimum gap or an equal angle. A compiler turns each rule into an energy term or a constraint. Penrose does this for diagrams. One solver then solves all rules.",
       "math": "Rule = {select, term, weight or hard}. E = Σ_r w_r Σ_{t ∈ sel_r} f_r(t). Hard rules go to the constraint solver (RULE-022 or RULE-023)",
       "cost": "The cost of the solver, plus O(t) to evaluate t terms.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The solver goes down from its start and stops at a local minimum. The sources give no bound for it."
+      },
       "params": [
         "the rule file",
         "the solver"
@@ -22582,6 +23775,10 @@
       "mechanism": "People pick the better drawing of each pair. A Bradley-Terry model fits the weights of the rule terms so that the energy ranks the drawings in the same order. The weights then drive the solver. The fit is offline, so the routes stay the same for each run.",
       "math": "P(a ≻ b) = σ(w · (m_b - m_a)), maximize the log likelihood with an L2 term. m = the vector of MEAS0 values",
       "cost": "A logistic fit, under 1 s. No cost at run time.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The fit is convex and has one optimum. The choice that it makes has no bound."
+      },
       "params": [
         "L2 weight",
         "the set of pairs"
@@ -22945,6 +24142,9 @@
       "mechanism": "The corner graph of today prices each arc by its length. This router adds rule prices: a turn, an arc near a box, an arc on a used lane and an arc along a highway. A* routes each edge. Then the worst edges route again with the prices of the others.",
       "math": "c(a) = ℓ(a) (1 + α [near box] + β use(a) - γ [on highway]) + τ turn(a). Rounds: route all, rank by E_e, remove the top q%, route them again",
       "cost": "O(R·q·m·A) for R rounds. 100 nodes: 50 ms. 1000 nodes: 1.5 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "α, β, γ, τ 0 to 2",
         "rounds 1 to 5",
@@ -23107,7 +24307,7 @@
       "placementDependent": true,
       "screen": "On `nestedGridBoard` and `mid-clustered`: keep it if Z10 falls by 40% with the energy of each level up by 5% or less.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-024",
         "RULE-031",
@@ -23118,7 +24318,34 @@
       "wave": 7,
       "rules": "Stability between levels.",
       "hardRules": "The same as the base solver.",
-      "zoom": "Native."
+      "zoom": "Native.",
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/depths@d559a3a4",
+          "screen-v1/*/anchor@d559a3a4"
+        ],
+        "measures": {
+          "Z3, sum over screen-v1, against depths": {
+            "base": {
+              "all": 14
+            },
+            "new": {
+              "all": 14
+            }
+          },
+          "Z9, sum over screen-v1, against depths": {
+            "base": {
+              "all": 87.402
+            },
+            "new": {
+              "all": 87.183
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `anchor` of the step `levels`. The two predictions are met. The keep rule asks for the stability (Z10) between the levels, and the screen has no value for it. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "RULE-046",
@@ -23299,6 +24526,9 @@
       "mechanism": "The highway step gives a skeleton of trunks. Each route point near a trunk gets a pull toward its nearest lane slot. The pull is one rule term, so the solver trades it against detour and clearance. An edge that does not fit stays off the trunk.",
       "math": "E_h = k Σ_i w(d_i) ‖x_i - slot_i‖², w(d) = max(0, 1 - d / r), slot = trunk point + lane offset",
       "cost": "O(V log T) for T trunk segments. 100 nodes: 3 ms. 1000 nodes: 30 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "k",
         "reach r 8 to 64 px",
@@ -23418,6 +24648,9 @@
       "mechanism": "The solver starts with only the coarse rules: length and clearance from the boxes. It adds the fine rules one at a time: lane gaps, crossing angles and curvature. Each new rule starts from the last answer. This order avoids the poor local minima of the full energy from a raw start.",
       "math": "E_t = Σ_r s_r(t) w_r E_r, with s_r(t) going from 0 to 1 in stage r",
       "cost": "The same as the solver.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "the order of the rules",
         "the length of each stage"
@@ -23647,6 +24880,9 @@
       "mechanism": "Each edge drives one unit of current from its source plug to its target plug through a sheet that conducts. The boxes insulate. The currents of the edges of one direction class add. Each route follows a streamline of its own current plus the total, so routes of one direction share channels.",
       "math": "∇·(σ ∇u_e) = δ_s - δ_t for each edge, J = Σ σ ∇u_e for each direction class, the route traces J_e + β J by RK4",
       "cost": "One Poisson solve for each class, O(G) by multigrid. 100 nodes: 0.3 s. 1000 nodes: 3 s.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "β 0 to 2",
         "cell 2 to 8 px",
@@ -23769,6 +25005,279 @@
       "zoom": "Native."
     },
     {
+      "id": "RULE-054",
+      "family": "rules",
+      "name": "Charged plugs on a side, with a spring to the facing place",
+      "kind": "ours",
+      "sources": [
+        {
+          "title": "Graph drawing by force-directed placement",
+          "authors": "T. M. J. Fruchterman, E. M. Reingold",
+          "year": 1991,
+          "url": "https://doi.org/10.1002/spe.4380211102"
+        }
+      ],
+      "step": "plugs",
+      "mechanism": "The free plugs of one side push apart as equal charges. A spring pulls each plug to the place where it faces its far end. The plugs move along the side by damped steps and keep their order. A crowded side gets a soft spread, not a hard gap.",
+      "math": "E = sum_i (x_i - ideal_i)^2 / 2 + sum_{i<j} q / |x_i - x_j|, with q = s^3 / 2, so two plugs at one place rest s apart. A Jacobi step divides the force by the curvature 1 + sum 2q / d^3.",
+      "cost": "O(I k^2) for I steps and k plugs on a side.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The Jacobi steps go to a local balance of the forces."
+      },
+      "params": [
+        "spacing s 4 to 16, default 8",
+        "steps 0 to 200, default 60",
+        "inset 0 to 12, default 6"
+      ],
+      "wins": [
+        "R11",
+        "R1",
+        "R10"
+      ],
+      "risks": [
+        "R5",
+        "R3"
+      ],
+      "placementDependent": true,
+      "screen": "On the plug screen against `facing` and `justify`: keep it if R11.min rises by 20% with R1 up by 5% or less.",
+      "prototype": "S",
+      "stage": "screened",
+      "related": [
+        "WILD-002",
+        "NAT-031",
+        "EDA-022",
+        "WILD-001",
+        "RULE-001"
+      ],
+      "wave": 7,
+      "rules": "Even spacing of the plugs of a side, near their facing places.",
+      "hardRules": "A fixed plug does not move. A plug of a port with a range stays in its range, and each plug stays inside the inset of its side.",
+      "zoom": "Native. Each level places its plugs again from its own far ends.",
+      "result": {
+        "date": "2026-11-08",
+        "run": "https://github.com/mark1russell7/highways/actions/runs/42517205237",
+        "records": [
+          "screen-v1/*/facing@2cbe843",
+          "screen-v1/*/justify@2cbe843",
+          "screen-v1/*/charges@2cbe843",
+          "screen-v1/*/charges-r10@2cbe843",
+          "screen-v1/*/charges-s12@2cbe843",
+          "screen-v1/*/charges-s4@2cbe843"
+        ],
+        "measures": {
+          "R11 plug-spacing.min": {
+            "base": {
+              "facing": 0.0717,
+              "justify": 0.4068
+            },
+            "new": {
+              "charges": 0.4613,
+              "charges-r10": 0.3438,
+              "charges-s12": 0.658,
+              "charges-s4": 0.2403
+            },
+            "byFamily": {
+              "dense-groups": {
+                "facing": 0.0314,
+                "justify": 0.4068,
+                "charges": 0.4534,
+                "charges-r10": 0.4279,
+                "charges-s12": 0.639,
+                "charges-s4": 0.227
+              },
+              "hub-chain": {
+                "facing": 0.0841,
+                "justify": 0.6667,
+                "charges": 0.7097,
+                "charges-r10": 0.7097,
+                "charges-s12": 1,
+                "charges-s4": 0.3792
+              },
+              "many-groups": {
+                "facing": 0.0938,
+                "justify": 0.4,
+                "charges": 0.5145,
+                "charges-r10": 0.0512,
+                "charges-s12": 0.706,
+                "charges-s4": 0.3175
+              },
+              "packed-grid": {
+                "facing": 0.05,
+                "justify": 0.1714,
+                "charges": 0.1714,
+                "charges-r10": 0.011,
+                "charges-s12": 0.2571,
+                "charges-s4": 0.0857
+              },
+              "small-clustered": {
+                "facing": 0.0592,
+                "justify": 0.2596,
+                "charges": 0.2596,
+                "charges-r10": 0.2596,
+                "charges-s12": 0.2596,
+                "charges-s4": 0.1573
+              },
+              "tiny-uniform": {
+                "facing": 0.1314,
+                "justify": 0.48,
+                "charges": 0.5498,
+                "charges-r10": 0.5498,
+                "charges-s12": 0.7782,
+                "charges-s4": 0.3194
+              }
+            }
+          },
+          "R1 crossings.per-edge": {
+            "base": {
+              "facing": 3.3369,
+              "justify": 3.4726
+            },
+            "new": {
+              "charges": 3.4891,
+              "charges-r10": 3.4651,
+              "charges-s12": 3.5049,
+              "charges-s4": 3.4927
+            },
+            "byFamily": {
+              "dense-groups": {
+                "facing": 7.3533,
+                "justify": 7.5833,
+                "charges": 7.5833,
+                "charges-r10": 7.4433,
+                "charges-s12": 7.5667,
+                "charges-s4": 7.6067
+              },
+              "hub-chain": {
+                "facing": 0.5714,
+                "justify": 0.5798,
+                "charges": 0.4538,
+                "charges-r10": 0.5546,
+                "charges-s12": 0.6555,
+                "charges-s4": 0.5378
+              },
+              "many-groups": {
+                "facing": 4.2353,
+                "justify": 4.4759,
+                "charges": 4.4706,
+                "charges-r10": 4.4225,
+                "charges-s12": 4.4866,
+                "charges-s4": 4.4545
+              },
+              "packed-grid": {
+                "facing": 2.1288,
+                "justify": 2.1439,
+                "charges": 2.1742,
+                "charges-r10": 2.1742,
+                "charges-s12": 2.1818,
+                "charges-s4": 2.1818
+              },
+              "small-clustered": {
+                "facing": 5.45,
+                "justify": 5.71,
+                "charges": 5.67,
+                "charges-r10": 5.6,
+                "charges-s12": 5.6,
+                "charges-s4": 5.67
+              },
+              "tiny-uniform": {
+                "facing": 0.5333,
+                "justify": 0.6,
+                "charges": 0.6,
+                "charges-r10": 0.6,
+                "charges-s12": 0.6,
+                "charges-s4": 0.6
+              }
+            }
+          }
+        },
+        "verdict": "screened",
+        "summary": "No variant passes the rule against both facing and justify. charges passes against facing, and charges-s12 passes against justify.",
+        "note": "Medians over the 14 inputs of screen-v1. Against facing, charges raises R11 from 0.0717 to 0.4613 with R1 up 4.6%. Against justify, it raises R11 by 13% only. charges-s12 raises R11 by 62% over justify with R1 up 0.9%, but R1 is up 5.03% over facing, above the limit of 5%. No variant is on the Pareto front of the medians. A screen of charges-s12 and a spacing of 16 on screen-v2 and screen-v3 is the next test."
+      }
+    },
+    {
+      "id": "RULE-055",
+      "family": "rules",
+      "name": "Springs on the gaps of the lanes, against one spring of the board",
+      "kind": "ours",
+      "sources": [
+        {
+          "title": "Graph drawing by force-directed placement",
+          "authors": "T. M. J. Fruchterman, E. M. Reingold",
+          "year": 1991,
+          "url": "https://doi.org/10.1002/spe.4380211102"
+        }
+      ],
+      "step": "room",
+      "mechanism": "Each gap between two columns or rows is a spring that pushes for the room of its lanes, and its stiffness is its number of lanes. One spring on each axis pulls the board together. The gaps rest where the push of each gap equals the pull of the board. A gap with many lanes gets almost all of its need, and no option limits the growth.",
+      "math": "min sum_g s_g (d_g - x_g)^2 / 2 + (T / n) (sum_g x_g)^2 / 2 with x_g >= 0. At the balance, s_g (d_g - x_g) = (T / n) sum x for each gap with x_g > 0.",
+      "cost": "O(G log G) for G gaps, after the demand of the lanes.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The balance is the exact least energy of the springs. It says nothing on the routes."
+      },
+      "params": [
+        "tension T 0 to 16 lanes, default 1"
+      ],
+      "wins": [
+        "M4",
+        "M1"
+      ],
+      "risks": [
+        "M1",
+        "M3"
+      ],
+      "placementDependent": true,
+      "screen": "On the whole strategy with the room of `routes`: keep it if M4 falls by 10% at the same area M1.",
+      "prototype": "S",
+      "stage": "screened",
+      "related": [
+        "WILD-017",
+        "NAT-042",
+        "RULE-054"
+      ],
+      "wave": 7,
+      "rules": "Room for each lane, at a price of the area.",
+      "hardRules": "No gap becomes smaller than its width, so no two boxes overlap.",
+      "zoom": "Native. Each level has its own gaps and lanes.",
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/room-routes@28250a81",
+          "screen-v1/*/room-springs@28250a81"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 17.774
+            },
+            "new": {
+              "all": 21.637
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1222
+            },
+            "new": {
+              "all": 1037
+            }
+          },
+          "R5, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 24.237
+            },
+            "new": {
+              "all": 24.272
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `springs` of the step `room`. It buys fewer lanes in a box with more area. The keep rule asks for the same area. This is a local read on one set of 14 boards. No gain test ran."
+      }
+    },
+    {
       "id": "WILD-001",
       "family": "wild",
       "name": "Free plugs on a side",
@@ -23779,6 +25288,9 @@
       "mechanism": "The router does not fix a free plug before the search. The search starts from the whole free side at once, so the first leg goes straight to the first corner. The plug is the foot of that leg.",
       "math": "Multi-source A*. For each corner c in the strip in front of the free side S, a start link has the cost dist(c, S) + λ · angle(c - foot(c), normal), with foot(c) the projection of c on S, clamped to the inset.",
       "cost": "O(k) more start links for each end, with k corners in the strip. Near T_c: 30 ms at 100 nodes, 1 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "inset: 2 to 20, default 6",
         "λ (angle weight): 0 to 4, default 1",
@@ -23939,6 +25451,12 @@
       "mechanism": "Each plug of a side has an ideal place, where its route wants to leave. The plugs keep their order and a gap of at least s_min. The plugs move the least distance from their ideal places.",
       "math": "Minimize Σ (x_i - a_i)^2 with x_(i+1) - x_i ≥ s_min and lo ≤ x_i ≤ hi. Put y_i = x_i - i · s_min: the problem is isotonic regression of a_i - i · s_min. Pool adjacent violators solves it in O(k), then clamp to the side.",
       "cost": "O(k log k) for each side with the sort, O(m log m) in total. Less than 1 ms at 100 nodes and 5 ms at 1 000 nodes.",
+      "guarantee": {
+        "kind": "ratio",
+        "value": 1,
+        "text": "The pool of adjacent violators gives the exact least squares optimum of one side.",
+        "source": "https://doi.org/10.1214/aoms/1177728423"
+      },
       "params": [
         "s_min: 2 to 16, default 6",
         "ideal place: the straight line to the other end, or the first leg of the route",
@@ -24086,6 +25604,10 @@
       "mechanism": "Each side has slots at an even spacing. Each end of an edge bids for the slots of its box. The auction gives each end one slot at the lowest total cost, and no two ends share a slot.",
       "math": "Assignment problem with c(end, slot) = w_a · angle(slot → other end, normal) + w_d · detour estimate + w_x · crossings of the straight stubs. The auction of Bertsekas with ε-scaling: a bidder raises the price of its best slot by best - second + ε.",
       "cost": "O(s · k · log(C / ε)) for each box with k ends and s slots. Less than 2 ms at 100 nodes and 20 ms at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The auction gives a slot to each plug. A side can have more slots than plugs, so the gap to the least cost has no proof here."
+      },
       "params": [
         "slots on each side: 2 to 16, or side / s_min",
         "w_a, w_d, w_x: 0 to 4",
@@ -24104,14 +25626,49 @@
       "placementDependent": true,
       "screen": "On case-dense-groups and small-clustered, keep it when R1 drops by 5% or more and the minimum of R11 is 1.0, with the q95 of R5 up by less than 3%.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-002",
         "WILD-004",
         "WILD-024",
         "EDA-022"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/facing@28250a81",
+          "screen-v1/*/auction@28250a81"
+        ],
+        "measures": {
+          "R1, sum over screen-v1, against facing": {
+            "base": {
+              "all": 11650
+            },
+            "new": {
+              "all": 11964
+            }
+          },
+          "R11, sum over screen-v1, against facing": {
+            "base": {
+              "all": 2.298
+            },
+            "new": {
+              "all": 5.571
+            }
+          },
+          "R9, sum over screen-v1, against facing": {
+            "base": {
+              "all": 239
+            },
+            "new": {
+              "all": 258
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `auction` of the step `plugs`. The spacing rises on each board. The crossings rise by 3%, and 19 breaks of `no-pass-through` are added on 3 boards. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-004",
@@ -24147,13 +25704,48 @@
       "placementDependent": true,
       "screen": "On mid-fanout (in CI) and a case board with a fan of 20 edges, count the sides with R11 below 1. Keep it when that count drops to 0 and the mean of R10 rises by less than 10°.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-002",
         "WILD-003",
         "EDA-022"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v1/*/facing@909723c",
+          "screen-v1/*/spill@909723c"
+        ],
+        "measures": {
+          "R1, sum over screen-v1, against facing": {
+            "base": {
+              "all": 11484
+            },
+            "new": {
+              "all": 11588
+            }
+          },
+          "R11 q05, sum over screen-v1, against facing": {
+            "base": {
+              "all": 2.338
+            },
+            "new": {
+              "all": 2.475
+            }
+          },
+          "R10, sum over screen-v1, against facing": {
+            "base": {
+              "all": 83.508
+            },
+            "new": {
+              "all": 83.508
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `spill` of the step `plugs`. Few sides are full, so 8 of 14 boards keep the crossings of `facing`. R11 rises a little and R10 does not change. No gain test ran."
+      }
     },
     {
       "id": "WILD-005",
@@ -24173,6 +25765,12 @@
       "mechanism": "The ends of a box are sorted by the angle toward their other ends. Breaks in the angle split them into cohorts. Each cohort shares one plug and one short stub, then fans out.",
       "math": "Optimal 1D clustering of the angles by dynamic programming: minimize Σ variance within each cohort + β · cohorts. A cohort has 2 or more ends and a spread of θ_max or less.",
       "cost": "O(k^2) for each box with k ends. Less than 2 ms at 100 nodes and 20 ms at 1 000 nodes.",
+      "guarantee": {
+        "kind": "ratio",
+        "value": 1,
+        "text": "The dynamic program gives the optimal clusters of the angles of one box.",
+        "source": "https://journal.r-project.org/archive/2011-2/RJournal_2011-2_Wang+Song.pdf"
+      },
       "params": [
         "θ_max: 5° to 45°, default 20°",
         "β: 0 to 10",
@@ -24449,11 +26047,54 @@
       "placementDependent": true,
       "screen": "On grid-400 and small-clustered, keep it when the mean of R4 drops by 10% or more and the tight share of R8 does not rise.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-001"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/facing@28250a81",
+          "screen-v1/*/diagonal@28250a81"
+        ],
+        "measures": {
+          "R1, sum over screen-v1, against facing": {
+            "base": {
+              "all": 11650
+            },
+            "new": {
+              "all": 11385
+            }
+          },
+          "R4, sum over screen-v1, against facing": {
+            "base": {
+              "all": 6.354
+            },
+            "new": {
+              "all": 5.191
+            }
+          },
+          "R8, sum over screen-v1, against facing": {
+            "base": {
+              "all": 2.846
+            },
+            "new": {
+              "all": 2.921
+            }
+          },
+          "R9, sum over screen-v1, against facing": {
+            "base": {
+              "all": 239
+            },
+            "new": {
+              "all": 203
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `diagonal` of the step `plugs`. The mean turn falls by 18%, and the breaks of `no-pass-through` do not rise on a board. The tight share rises by 3%, and the keep rule asks for no rise. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-007",
@@ -24484,13 +26125,48 @@
       "placementDependent": true,
       "screen": "Against cut on the 10 boards of GRP-R, at the same k: keep it when G2 at the far view is lower on 6 boards or more and Z9 drops.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-012",
         "WILD-034",
         "HWY-031"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/cut@28250a81",
+          "screen-v1/*/corridors@28250a81"
+        ],
+        "measures": {
+          "G2, sum over screen-v1, against cut": {
+            "base": {
+              "all": 5.896
+            },
+            "new": {
+              "all": 3.261
+            }
+          },
+          "G4, sum over screen-v1, against cut": {
+            "base": {
+              "all": 3.139
+            },
+            "new": {
+              "all": 5.004
+            }
+          },
+          "Z9, sum over screen-v1, against cut": {
+            "base": {
+              "all": 87.114
+            },
+            "new": {
+              "all": 95.146
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `corridors` of the step `group`. The share of the cut edges is lower on 13 of 14 boards, as predicted. The link agreement is worse on 10 boards, and the keep rule asks for a drop. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-008",
@@ -24529,12 +26205,47 @@
       "placementDependent": true,
       "screen": "Against kd and cut at the same k on the 10 boards of GRP-R: keep it when G2 at the far view is not worse on 8 boards and G6 is above 0.9.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-009",
         "WILD-011"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v1/*/quadtree@909723c",
+          "screen-v1/*/lines@909723c"
+        ],
+        "measures": {
+          "G1, sum over screen-v1, against quadtree": {
+            "base": {
+              "all": 3.519
+            },
+            "new": {
+              "all": 2.694
+            }
+          },
+          "G2, sum over screen-v1, against quadtree": {
+            "base": {
+              "all": 6.579
+            },
+            "new": {
+              "all": 6.903
+            }
+          },
+          "G5, sum over screen-v1, against quadtree": {
+            "base": {
+              "all": 142
+            },
+            "new": {
+              "all": 122
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `lines` of the step `group`. It groups from the leaves up, with one line-breaking pass for each level. G2 is worse than the quadtree on 8 of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-009",
@@ -24570,13 +26281,48 @@
       "placementDependent": true,
       "screen": "Under the seeded moves of MEAS0: keep it when the ARI of G9 is 0.05 or more above the best single rule, with G2 not worse than the median rule.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-008",
         "WILD-010",
         "HWY-035"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/cut@28250a81",
+          "screen-v1/*/vote@28250a81"
+        ],
+        "measures": {
+          "G2, sum over screen-v1, against cut": {
+            "base": {
+              "all": 5.896
+            },
+            "new": {
+              "all": 4.17
+            }
+          },
+          "G4, sum over screen-v1, against cut": {
+            "base": {
+              "all": 3.139
+            },
+            "new": {
+              "all": 5.2
+            }
+          },
+          "G5, sum over screen-v1, against cut": {
+            "base": {
+              "all": 190
+            },
+            "new": {
+              "all": 137
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `vote` of the step `group`. The share of the cut edges is lower on 13 of 14 boards. This read has no seeded moves, so the keep rule on G9 has no answer. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-010",
@@ -24662,12 +26408,47 @@
       "placementDependent": true,
       "screen": "On nestedGridBoard, case-many-groups and mid-clustered: keep it when the spread of log(lr) of Z5 drops by 30% or more and Z4 is 1 or less at the far view.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-008",
         "WILD-013"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v1/*/depths@909723c",
+          "screen-v1/*/ladder@909723c"
+        ],
+        "measures": {
+          "Z5 spread, sum over screen-v1, against depths": {
+            "base": {
+              "all": 4.338
+            },
+            "new": {
+              "all": 2.578
+            }
+          },
+          "Z4, sum over screen-v1, against depths": {
+            "base": {
+              "all": 56
+            },
+            "new": {
+              "all": 56
+            }
+          },
+          "Z3 through, sum over screen-v1, against depths": {
+            "base": {
+              "all": 14
+            },
+            "new": {
+              "all": 14
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `ladder` of the step `levels`. The spread of the level ratio falls by 41% over the 14 boards, and the far items stay the same. No gain test ran."
+      }
     },
     {
       "id": "WILD-012",
@@ -24703,7 +26484,7 @@
       "placementDependent": true,
       "screen": "On mid-clustered and case-dense-groups: keep it when Z9 drops by 50% or more and the avoidable level through of Z3 does not rise.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-027",
         "WILD-034",
@@ -24712,7 +26493,34 @@
         "NAT-049",
         "HWY-056"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/depths@28250a81",
+          "screen-v1/*/medoid@28250a81"
+        ],
+        "measures": {
+          "Z3, sum over screen-v1, against depths": {
+            "base": {
+              "all": 14
+            },
+            "new": {
+              "all": 14
+            }
+          },
+          "Z9, sum over screen-v1, against depths": {
+            "base": {
+              "all": 87.402
+            },
+            "new": {
+              "all": 72.552
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `medoid` of the step `levels`. The link agreement is better on each board. It falls by 17%, and the prediction and the keep rule ask for 50%. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-013",
@@ -24743,13 +26551,56 @@
       "placementDependent": true,
       "screen": "On mid-clustered and nestedGridBoard: keep it when each level has Z4 of 1 or less and G2 is lower than a fixed depth with the same number of items.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-011",
         "WILD-016",
         "EDA-040"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v1/*/depths@909723c",
+          "screen-v1/*/frontier@909723c"
+        ],
+        "measures": {
+          "Z5 spread, sum over screen-v1, against depths": {
+            "base": {
+              "all": 4.338
+            },
+            "new": {
+              "all": 5.036
+            }
+          },
+          "Z4, sum over screen-v1, against depths": {
+            "base": {
+              "all": 56
+            },
+            "new": {
+              "all": 65
+            }
+          },
+          "G2, sum over screen-v1, against depths": {
+            "base": {
+              "all": 6.579
+            },
+            "new": {
+              "all": 6.929
+            }
+          },
+          "Z3 through, sum over screen-v1, against depths": {
+            "base": {
+              "all": 14
+            },
+            "new": {
+              "all": 79
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `frontier` of the step `levels`. The spread of the level ratio, the far items and the links through a box are worse than `depths`. No gain test ran."
+      }
     },
     {
       "id": "WILD-014",
@@ -24844,6 +26695,9 @@
       "mechanism": "When the lanes of a bundle are less than one pixel apart on the screen, the host draws one stroke. Its width grows with the log of the count. Lanes far enough apart get their own lines.",
       "math": "Screen spacing σ = spacing · scale. When σ < σ_min, draw one stroke of width w_0 · (1 + log2(count)). When σ ≥ 2 σ_min, draw the lanes. Blend between the two.",
       "cost": "O(bundles) for each frame.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "σ_min: 0.5 to 3 px, default 1",
         "w_0: 1 to 4 px"
@@ -25024,14 +26878,49 @@
       "placementDependent": true,
       "screen": "On packedGridBoard, against the maxGrowth curve of ROOM-A: keep it when M4 is lower at the areas 1.25 and 1.40.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-019",
         "WILD-018",
         "WILD-049",
         "EDA-039"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-22",
+        "records": [
+          "screen-v1/*/room-routes@909723c",
+          "screen-v1/*/room-fill@909723c"
+        ],
+        "measures": {
+          "M1, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 17.774
+            },
+            "new": {
+              "all": 16.268
+            }
+          },
+          "M4, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 1222
+            },
+            "new": {
+              "all": 1320
+            }
+          },
+          "M3, sum over screen-v1, against room-routes": {
+            "base": {
+              "all": 77.642
+            },
+            "new": {
+              "all": 47.004
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `fill` of the step `room`, in the pipeline with `corners`. At the same limit of the growth it takes less area and moves the boxes less than `routes`, with more lanes through a box. No gain test ran."
+      }
     },
     {
       "id": "WILD-018",
@@ -25202,6 +27091,9 @@
       "mechanism": "The router shared routes the longest edges first, so the short edges join them. The inverse routes the shortest first: short edges stay direct, and long edges join them. An axis of the box tests five orders.",
       "math": "Order axis: the longest first (today), the shortest first, by the area of the bounding box, by slack (WILD-023), and 8 random orders with the best one kept. The search is the same discounted A*.",
       "cost": "T_c for each order. 8 random orders cost 8 T_c.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "order: longest, shortest, area, slack, random",
         "restarts: 1 to 16"
@@ -25366,6 +27258,9 @@
       "mechanism": "A list scheduler issues first the instructions with the least slack. In the same way, the router routes first the edges with few good ways, and last the edges with many ways of near-equal cost.",
       "math": "slack(e) = L2(e) / L1(e) - 1, with L1 the shortest way and L2 the shortest way after a penalty of 3 times on the links of L1. Route in the order of rising slack.",
       "cost": "Two more A* searches for each edge: 3 T_c. 90 ms at 100 nodes, 3 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "penalty: 2 to 10, default 3",
         "ties: by id or by length"
@@ -25539,6 +27434,9 @@
       "mechanism": "A crossing costs less when it is near a right angle. The router then puts each crossing that it cannot avoid at a steep angle.",
       "math": "Link cost len + Σ_x (α_0 + α · (1 - sin θ_x)^p), with θ_x the angle between the link and the leg that it crosses.",
       "cost": "One round with crossing tests: 2 T_c. 60 ms at 100 nodes, 2 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "α_0: 0 to 50",
         "α: 0 to 100",
@@ -25673,6 +27571,9 @@
       "mechanism": "Each edge gets k candidate routes that pass the boxes on different sides. A local search picks one candidate for each edge, to lower the crossings and the length together.",
       "math": "Candidates: the k shortest loopless ways of Yen on the corner graph, one for each class of the boxes passed on the left. A table X[e, i][f, j] of crossings, pruned by bounding boxes. Minimize Σ L + α Σ X with simulated annealing or tabu search.",
       "cost": "k T_c for the candidates and O(k^2 m^2) for the table before the pruning. 1 s at 100 nodes. Too slow above 1 000 nodes without more pruning.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "k: 2 to 8",
         "α: 0 to 100",
@@ -25850,6 +27751,9 @@
       "mechanism": "Each edge routes alone. Then the step finds the stretches where several routes run near each other, and makes each stretch a highway with its lanes. The trigger is the overlap, not a key.",
       "math": "Sample each route each u / 2, and put the samples in cells of side w. A stretch is a longest sequence of cells that the same set S of routes crosses in order, with abs(S) ≥ 2 and a length of L_min or more. The spine is the mean of the samples of S. The lanes snap to it.",
       "cost": "O(samples · log) after T_c. 40 ms at 100 nodes, 1.3 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "w: 2 to 20, default 2 · spacing",
         "L_min: 2 to 20 u",
@@ -25906,6 +27810,10 @@
       "mechanism": "Each edge approves each link that lies on a way within 1 + ε of its shortest. A greedy cover picks few links that serve the most edges. The edges then route on the picked links at a discount.",
       "math": "Approve (i, j) when d_s(i) + w_ij + d_t(j) ≤ (1 + ε) · d*_e, from one forward and one backward search for each edge. Score of a link = its approvals. Pick the top links until each edge has an approved way in the set. Then discounted A*, as in shared.",
       "cost": "Two full searches for each edge: 2 T_c to 3 T_c. 100 ms at 100 nodes, 3 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none",
+        "text": "The source proves a ratio for a full greedy cover. The rule of the top links has none."
+      },
       "params": [
         "ε: 0.05 to 0.5",
         "discount: 0.3 to 0.9",
@@ -26029,6 +27937,9 @@
       "mechanism": "The step counts the edges between each pair of groups at a level, as a survey of trips. A pair with demand over a warrant gets a highway between the hubs of its groups. Light pairs go direct.",
       "math": "OD_d(A, B) = the edges between the items A and B of level d. A highway when OD ≥ τ and span(A, B) ≥ L_min. An edge of the pair goes plug, hub of A, spine, hub of B, plug. d is the coarsest level that splits the pair.",
       "cost": "O(m) for the matrix, and T_c for the spines and the legs. Near the cost of sections.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "τ: 2 to 20",
         "level: coarsest, or by span",
@@ -26268,6 +28179,9 @@
       "mechanism": "Each edge starts alone. The two bundles whose merge saves the most ink merge first. A merge holds only when each edge pays less than alone: its share of the shared ink plus its own detour.",
       "math": "s(A, B) = ink(A) + ink(B) - ink(A ∪ B), with the ink of a trunk to the split point. Accept when for each e: shared / abs(A ∪ B) + own(e) + detour(e) ≤ alone(e). A priority queue of the savings over pairs of near bundles.",
       "cost": "O(p log p) merges for p candidate pairs, each with a trunk test. 50 ms at 100 nodes, 2 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "pairs: the 4 to 16 nearest bundles",
         "detour cap: 1.1 to 2",
@@ -26305,6 +28219,9 @@
       "mechanism": "The router routes the links of the far view first. Each edge between two far items follows the link of its items as its highway, and its lanes stack along the link.",
       "math": "For e = (u, v): d* = the coarsest level where u and v are in different items A and B. The way: plug of u, the start of link_d*(A, B) through A, the link, the end of the link, plug of v. Inside an item, the same rule repeats on the finer level.",
       "cost": "The level links of today and two short A* searches for each edge: near 0.5 T_c. 20 ms at 100 nodes, 0.6 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "level: coarsest, or by span",
         "repeat inside the items: on or off",
@@ -26574,6 +28491,9 @@
       "mechanism": "A guillotine grouping cuts the board with lines. The free parts of those lines become streets. Each edge between groups goes to the nearest street and travels along the streets.",
       "math": "The street graph: the cut lines of cut or kd, cut to their free parts, with nodes at their crossings. Each edge: A* to the nearest street point on the border of its group, A* on the street graph, then A* down. Lanes on each street in bundle order.",
       "cost": "O(n) street segments. T_c on a smaller graph. 30 ms at 100 nodes, 1 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "grouping rule: cut or kd",
         "street levels: 1 to 3",
@@ -26613,6 +28533,9 @@
       "mechanism": "When one node links to many boxes in a row, one header line goes along the row, in the gap before it. A short tap leaves the header at a right angle to each box.",
       "math": "Find the targets of u whose centers lie in one band on an axis, with 1D clustering, k_min or more. The header lies on the free line in the gap before the row, from the first tap to the last. The feed goes from u to the start of the header by A*.",
       "cost": "O(m log m) and T_c of the feeds. 5 ms at 100 nodes, 100 ms at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "k_min: 3 to 8",
         "band: 0.5 to 2 box heights",
@@ -26762,6 +28685,10 @@
       "mechanism": "Two routes that go parallel and close become one corridor, as a compiler merges two copies of one value. The merge is conservative: it adds no crossing and no route through a box.",
       "math": "A candidate pair: legs within 5° and a distance d or less, with an overlap of L or more. The merge moves both legs to their mean line. Accept when crossings(after) ≤ crossings(before), through = 0 and the detour is under its cap. Repeat to a fixed point, cheapest first.",
       "cost": "O(m log m) with a grid of segments. 5 ms at 100 nodes, 100 ms at 1 000 nodes.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "A merge is not accepted when it adds a crossing, goes through a box or passes the cap of the detour."
+      },
       "params": [
         "d: 2 to 20",
         "angle: 2° to 10°",
@@ -27110,6 +29037,9 @@
       "mechanism": "Today each run, or each stretch of a bundle, orders its lanes. The inverse fixes one order of all the edges, and every run uses it. Two edges then keep one side of each other everywhere.",
       "math": "Key of e: the rank of its source along a Hilbert curve, then the rank of its target. Or sifting: move one edge at a time to its best place in π, with incremental counts of the crossings of the runs.",
       "cost": "O(m log m) for the key. O(m^2) for sifting, with a cap at 2 000 edges.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "key: Hilbert, angle, or spectral",
         "sifting passes: 0 to 3"
@@ -27374,11 +29304,46 @@
       "placementDependent": true,
       "screen": "On case-dense-groups and small-clustered: keep it when the median score beats the best single type by 5%, with less than 30% of the routes in a second style.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-045"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-23",
+        "records": [
+          "screen-v1/*/arc@28250a81",
+          "screen-v1/*/pick@28250a81"
+        ],
+        "measures": {
+          "C3, sum over screen-v1, against arc": {
+            "base": {
+              "all": 206.461
+            },
+            "new": {
+              "all": 204.623
+            }
+          },
+          "C6, sum over screen-v1, against arc": {
+            "base": {
+              "all": 13.946
+            },
+            "new": {
+              "all": 13.947
+            }
+          },
+          "C8, sum over screen-v1, against arc": {
+            "base": {
+              "all": 2.172
+            },
+            "new": {
+              "all": 3.739
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `pick` of the step `curve`. The bending is 1% lower than with `arc`, and the largest distance from the route is higher on 7 boards. The keep rule asks for a gain of 5%. This is a local read on one set of 14 boards. No gain test ran."
+      }
     },
     {
       "id": "WILD-045",
@@ -27404,6 +29369,9 @@
       "mechanism": "For one board, the pipeline tries a short list of complete settings: group, router, curve and room. The suite measures each, and the pipeline keeps the best weighted score within a time budget.",
       "math": "score(s) = Σ_i w_i · rank-normalized measure_i(s). Keep the setting with the lowest score, and the Pareto set to show. Stop a setting when its time passes the budget.",
       "cost": "The sum of the times of the settings. CI for the full list.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "settings: 3 to 20",
         "weights of the measures",
@@ -27532,6 +29500,9 @@
       "mechanism": "Features of the board predict the best setting, so only one setting routes. A model trained on the records of SCREEN maps the features to the winner of WILD-045.",
       "math": "Features: n, m, m / n, degree skew, the coefficient of variation of the box sizes, the nearest-neighbour ratio of the centers, the share of edges with keys, the largest fan-out and the mean span over u. Model: k nearest neighbours or gradient-boosted trees.",
       "cost": "Features in O(n log n). The training is offline.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "model: kNN or trees",
         "k: 1 to 10",
@@ -27695,6 +29666,9 @@
       "mechanism": "A large board is costly to tune. The tuner cuts a few windows of 100 to 200 nodes from it and tunes on the windows. The whole board then uses the best setting.",
       "math": "k random squares that hold n_w nodes each. An edge cut by the border goes to a fixed point on the border. Rank the settings on the windows. The Kendall tau between the window ranks and the full ranks checks the proxy.",
       "cost": "k windows times the settings times T_c(n_w).",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "k: 3 to 10",
         "n_w: 50 to 300"
@@ -28093,6 +30067,10 @@
       "mechanism": "Bundles save ink, but the largest possible saving is not known. A primal-dual bound of the Steiner forest gives a floor for the ink of each drawing that joins the same plug pairs. B1 then has a ceiling.",
       "math": "Grow moats around the plugs of the pairs that are not yet joined, at one rate. The sum of the growth of the active moats is a dual value LB ≤ OPT. Then inkSaved ≤ 1 - LB / Σ L(r_e). Boxes make OPT larger, so the bound holds.",
       "cost": "O(p^2 log p) for p plugs. Up to 2 000 plugs in less than 1 s.",
+      "guarantee": {
+        "kind": "bound",
+        "text": "The floor of the moats is not more than the ink of each drawing, with boxes or without them."
+      },
       "params": [
         "none"
       ],
@@ -28261,6 +30239,9 @@
       "mechanism": "A reader traces one edge from end to end. Each crossing, merge and split on the way is a place to choose. The measure counts these places for each edge, with a weight for how hard each one is.",
       "math": "T(e) = crossings + 2 · (merges and splits where e is not the outer lane) + 0.5 · bends. Report q_0.5 and q_0.95.",
       "cost": "O(n log n) with the pass of R1.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "weights: 0 to 4"
       ],

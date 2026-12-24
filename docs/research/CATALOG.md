@@ -29,6 +29,7 @@ This note joins the ideas of the five research notes into one catalog (IDEA0). B
 - Each record has the fields of the five notes: `id`, `family`, `name`, `kind`, `sources`, `step`, `mechanism`, `math` and `cost`.
 - It also has `params`, `wins`, `risks`, `placementDependent`, `screen`, `prototype`, `stage` and `related`.
 - A WILD record also has `method`. A RULE record also has `rules`, `hardRules` and `zoom`.
+- `guarantee` holds the proven quality of the method: `ratio` (to the optimum, 1 is the optimum), `bound` or `none`. Each idea that a strategy builds has it.
 - `related` holds the near ideas of all families. `same` holds the other members of a duplicate group.
 - `canonical` names the member of a group that BUILD-W builds. Only the other members have this field. They take the stage and the wave of the canonical.
 - `dependsOn` holds the ideas that BUILD-W must build first. `wave` is the wave of the build order.
@@ -95,7 +96,7 @@ The other counts are for the 248 distinct ideas.
 | `prototyped` | 2 |
 | `screened`, `built`, `kept` and `dropped` | 0 |
 
-HWY-STEP ([#67](https://github.com/mark1russell7/highways/pull/67)) added the strategy `corridors`, which is the build of `HWY-031`. BUILD-Q1 screened it. Refer to [Queue builds](#queue-builds).
+HWY-STEP ([#67](https://github.com/metrograph-labs/highways/pull/67)) added the strategy `corridors`, which is the build of `HWY-031`. BUILD-Q1 screened it. Refer to [Queue builds](#queue-builds).
 
 ## The duplicate groups
 
@@ -238,7 +239,7 @@ A strategy that does not do its own move on any board was not tested. Its verdic
 
 #### The silent strategies of waves 1 to 3
 
-The screen of 2026-10-28 ([run 40628435755](https://github.com/mark1russell7/highways/actions/runs/40628435755)) examined 289 strategies on 8 decision inputs. 17 strategies are silent. 15 of them go to a rebuild wave. The reasons come from the move counts and the code. A diagnostic run has not yet confirmed each reason.
+The screen of 2026-10-28 ([run 40628435755](https://github.com/metrograph-labs/highways/actions/runs/40628435755)) examined 289 strategies on 8 decision inputs. 17 strategies are silent. 15 of them go to a rebuild wave. The reasons come from the move counts and the code. A diagnostic run has not yet confirmed each reason.
 
 | Strategies | Reason |
 |---|---|
@@ -277,6 +278,32 @@ For each of the 15 strategies, a small board shows the cause. The boards are in 
 - 3 of 8 decision inputs have an overflow of `hw:corridors`. The option `measure: "all"` of `lanes` compares the old spine at the width of all its lanes. The input `screen-v1/dense-groups/s0` splits with this option, and its overflow goes from 1 to 0. On the other 2 inputs, the search finds no new spine.
 - `w3b:lanes-corridors` is the only variant with this option. `hw:lanes`, `w3b:lanes-shared-ways` and `w3b:lanes-w16` keep the old rule, and the default output does not change.
 - No strategy of the 15 is in the default set. This item changes no gate, limit or floor, and it does not change the rule that counts a firing.
+
+#### The second screen of the silent strategies
+
+The module `scripts/screens/silent.ts` screens the 15 strategies again, on the 8 boards of `moves-v1`. Each strategy is exercised on its own board, and no route breaks a hard rule. A test runs this screen, so a strategy cannot become silent again without a red test.
+
+The table compares each strategy with its base on its own board. `B1` is the ink saved, `R5` is the median detour, and `R1` is the pair crossings.
+
+| Strategy | Base | `B1` | `R5` | `R1` pairs | The move does |
+|---|---|---|---|---|---|
+| `hw:power` | `hw:none` | 0 to 0.868 | 1.000 to 1.038 | 9 to 9 | A trunk joins the equal neighbours. |
+| `w3e:power-near` | `hw:none` | 0 to 0.932 | 1.000 to 1.102 | 100 to 100 | A trunk joins the near neighbours. |
+| `w3e:power-saved1` | `hw:none` | 0 to 0.483 | 1.000 to 1.026 | 0 to 0 | A trunk joins two leaves. |
+| `w3e:power+stretch` | `hw:power` | 0.831 to 0.004 | 1.171 to 1.001 | 9 to 9 | The gate removes the whole trunk. |
+| `hw:corridors+stretch`, `w2a:corridors+stretch-1.1`, `w2a:corridors+stretch-1.5` | `hw:corridors` | 0.087 to 0.116 | 1.994 to 1.270 | 0 to 0 | The gate removes a detour that costs ink. |
+| `w3f:consensus+stretch`, `w3f:link-communities+stretch`, `w3f:scale-space+stretch` | The finder | 0.090 to 0.116 | 1.956 to 1.270 | 0 to 0 | The gate removes a detour that costs ink. |
+| `w2c:flow-field+stretch` | `hw:flow-field` | 0.551 to 0.667 | 1.174 to 1.138 | 2 to 0 | The gate removes the field line. |
+| `hw:corridors+breakeven`, `w2a:corridors+breakeven-a0` | `hw:corridors` | 0.198 to 0.205 | 2.057 to 1.477 | 0 to 0 | The gate removes a highway that does not pay. |
+| `w2a:corridors+stretch+breakeven` | `hw:corridors+stretch` | 0.198 to 0.205 | 2.057 to 1.477 | 0 to 0 | The gate removes a highway that does not pay. |
+| `w3b:lanes-corridors` | `hw:corridors` | 0.324 to 0.257 | 1.068 to 1.068 | 4 to 10 | The split adds crossings and ink. |
+
+- 10 gates remove a detour that also costs ink, so they are better than their base on `B1` and `R5` on their board.
+- The gate of `w3e:power+stretch` is all or nothing. It removes a trunk that saves 83% of the ink to lower a median detour of 1.171.
+- The split of `w3b:lanes-corridors` removes the overflow, but it adds 6 pair crossings on its board.
+- `hw:power` and its variants lower only the painted crossings. The pair crossings stay equal, because each pair of routes still crosses.
+- The 8 boards make 4 output groups. `w2c:flow-field+stretch` gives the routes of `corners` on each board, because its gate removes the only highway that its base makes.
+- One board for each move shows that a move fires and what it does. It is not a verdict on the idea: that needs a set with many boards of this kind.
 
 ### Wave 4: the other new ideas (WILD)
 
@@ -617,7 +644,9 @@ The `MEASURES` table of the screen (`packages/core/src/bench/screen/measures.ts`
 
 MEAS3A added `R12`, `M4`, `B7`, `M1`, `R14`, `B5`, `Z2`, `B8`, `Z9` and `B9`, ten ids of waves 1 to 3. `G5` of wave 3 and the ids of waves 4 to 7 are left.
 
-The notes also propose new measures that MEAS0 does not have. `meas3.json` gives them the ids below.
+The screen has `C11`, a second form of `M1` and `M4`, and each measure of the table below except `W2`. The exact forms are in [`MEASURES.md`](MEASURES.md).
+
+The notes also propose new measures that MEAS0 does not have. The table gives their ids. `meas3.json` holds the ids that the screen does not have.
 
 | Id | Measure | From |
 |---|---|---|
@@ -631,7 +660,7 @@ The notes also propose new measures that MEAS0 does not have. `meas3.json` gives
 | `P1` | Badge overlaps | `EDA-042` |
 | `P2` | Loops and fault tolerance | `NAT-003`, `NAT-020` |
 | `P3` | Alignment: the count of distinct leg coordinates | `RULE-004`, `RULE-052` |
-| `P4` | Highways that change between two levels | `HWY-052`, `HWY-053` |
+| `P4` | Highways that change between two levels: the growth of the wide links | `HWY-052`, `HWY-053` |
 
 ## The corpus `screen-v2` (CORPUS-SEEDS)
 
@@ -673,7 +702,7 @@ The members 0 to 2 are the boards of `screen-v1`. The past verdicts and the port
 
 ### The numbers
 
-The runs are the screen of `screen-v1` of the pull request ([40738632085](https://github.com/mark1russell7/highways/actions/runs/40738632085)) and the screens of `screen-v2`. The step `router` started in [40738231081](https://github.com/mark1russell7/highways/actions/runs/40738231081), and the step `highway` in [40738642229](https://github.com/mark1russell7/highways/actions/runs/40738642229). Each run started one time on `ubuntu-latest`.
+The runs are the screen of `screen-v1` of the pull request ([40738632085](https://github.com/metrograph-labs/highways/actions/runs/40738632085)) and the screens of `screen-v2`. The step `router` started in [40738231081](https://github.com/metrograph-labs/highways/actions/runs/40738231081), and the step `highway` in [40738642229](https://github.com/metrograph-labs/highways/actions/runs/40738642229). Each run started one time on `ubuntu-latest`.
 
 | Step | Records `screen-v1` | Time `screen-v1` | Records `screen-v2` | Time `screen-v2` | Time ratio |
 |---|---:|---:|---:|---:|---:|
@@ -735,7 +764,7 @@ This change sets no verdict and no portfolio set. SELECT can use the split `defa
 
 ## The pass-throughs of `packed-grid` (PASS-GRID)
 
-The step `highway` had no front on `screen-v2` and on `screen-v3`. This section gives the cause, on the records of run [41499056825](https://github.com/mark1russell7/highways/actions/runs/41499056825) (`screen-v2`, commit `557e3ac`). The test `pass-grid.test.ts` gives the same counts on the seeds 6 and 8.
+The step `highway` had no front on `screen-v2` and on `screen-v3`. This section gives the cause, on the records of run [41499056825](https://github.com/metrograph-labs/highways/actions/runs/41499056825) (`screen-v2`, commit `557e3ac`). The test `pass-grid.test.ts` gives the same counts on the seeds 6 and 8.
 
 ### The counts
 
@@ -781,9 +810,9 @@ The table is a replay on the records of the last screens, with a script. It make
 
 | Run | Set | Commit | Front of the floor of today | Front of the replay | Strategies at the floor in the replay | Out of the front in the replay |
 |---|---|---|---:|---:|---:|---|
-| [41505308236](https://github.com/mark1russell7/highways/actions/runs/41505308236) | `screen-v1` | `1c6fa5a` | 1 | 34 | 75 | `level-links`, `edge-paths`, `steiner` |
-| [41499056825](https://github.com/mark1russell7/highways/actions/runs/41499056825) | `screen-v2` | `557e3ac` | 0 | 28 | 74 | `level-links`, `edge-paths`, `steiner`, `territories` |
-| [41508652642](https://github.com/mark1russell7/highways/actions/runs/41508652642) | `screen-v3` | `1c6fa5a` | 0 | 34 | 74 | `level-links`, `edge-paths`, `steiner`, `territories` |
+| [41505308236](https://github.com/metrograph-labs/highways/actions/runs/41505308236) | `screen-v1` | `1c6fa5a` | 1 | 34 | 75 | `level-links`, `edge-paths`, `steiner` |
+| [41499056825](https://github.com/metrograph-labs/highways/actions/runs/41499056825) | `screen-v2` | `557e3ac` | 0 | 28 | 74 | `level-links`, `edge-paths`, `steiner`, `territories` |
+| [41508652642](https://github.com/metrograph-labs/highways/actions/runs/41508652642) | `screen-v3` | `1c6fa5a` | 0 | 34 | 74 | `level-links`, `edge-paths`, `steiner`, `territories` |
 
 In the replay, `territories` is out of the front on `screen-v2` and `screen-v3`. It adds one pass-through, the edge `e34` of `s6`, although it has the lowest total.
 
@@ -818,6 +847,41 @@ The record is [`seam-share.jsonl`](bench/seam-share.jsonl), from `scripts/seam-s
 - An absolute limit does not work. On `hub-chain`, `corners` has a share of 60% and a peak of 10. On that board `seams` gives the same routes.
 - The limits apply only to a router with no lanes. The verdicts of the other strategies and the measure B1 do not change.
 
+The quality screen of 2026-12-22 has each board of `screen-v2` and `screen-v3`, on version 0.20.0. A quality measure does not depend on the machine. The command is `pnpm screen --set screen-v3 --step router --strategy corners,shared --module scripts/screens/seams.ts`.
+
+- `seams` differs from `corners` on one family, `packed-grid`. On the other 14 families, each measure is equal.
+- So a verdict over families reads one family, and each label comes from 10 boards. `screen-v2` and `screen-v3` have the same 10 boards.
+
+| Guard of `screen-v3` | Against `corners` | Against `shared` |
+|---|---|---|
+| Crossings (R1) | `better`, 14 ties | `worse`, 4 of 15 families better, 7 ties |
+| Mean turn (R4) | `worse`, 14 ties | `no verdict`, 11 ties |
+| Detour spread (R5 q95) | `worse`, 14 ties | `worse`, 3 of 15 families better, 11 ties |
+| Plug spacing (R11) | `no verdict`, 15 ties | `no verdict`, 15 ties |
+| Ink saved (B1) | `better`, 14 ties | `worse`, 2 of 15 families better, 9 ties |
+
+The labels against `shared` are the labels of `corners` against `shared`, except on `packed-grid`. The next table has the 10 boards of that family, where `shared` gives the numbers of `corners`.
+
+| Measure on `packed-grid` | `corners` | `seams` | Boards where `seams` is lower |
+|---|---:|---:|---:|
+| Pass-throughs, sum | 924 | 0 | 10 of 10 |
+| Crossings (R1), sum | 2694 | 825 | 10 of 10 |
+| Crossings between pairs of routes (R1.pairs), sum | 2693 | 2202 | 10 of 10 |
+| Routes with no way in the plain graph, sum | 1323 | 399 | 10 of 10 |
+| Median detour (R5), median | 1.000 | 1.312 | 0 of 10 |
+| Detour spread (R5 q95), median | 1.000 | 2.556 | 0 of 10 |
+| Mean turn (R4), median | 0 | 0.862 | 0 of 10 |
+| Ink, sum | 315401 | 365975 | 0 of 10 |
+| Ambiguity of the bundles, median | 0 | 0.458 | 0 of 10 |
+| Shared length (B11), median | 0.039 | 0.887 | 0 of 10 |
+
+- The partner `route.crossings.pairs` also falls in this screen, by 18%.
+- The screen is older than the rule of the shared runs. The old count missed most of the crossings that lie in a seam.
+- With that rule and the routes of today, the ten boards have 1830 crossings for `seams` and 2189 for `corners`. The gain is 16%, and the pairs are 2202 and 2206.
+- Both limits of B11 break on 10 of 10 boards. The largest rise is 0.884 of the share and 7 routes of the peak.
+- So `seams` stays opt-in, for a board with boxes that touch. No default uses it.
+- The screen has no time that counts. A time needs a run of the workflow `Screen` in CI. The router stays on `UNSCREENED_STRATEGIES` until its note can give that time.
+
 ## The verdict over families of the screens (SCREEN-WEIGHT)
 
 Step 1 (VERDICT, #139) made the family the unit of a verdict. This step gives the families to the manifests and scores the records of both screens again with `verdict` of `layout-contract` 0.2.11.
@@ -839,7 +903,7 @@ Step 1 (VERDICT, #139) made the family the unit of a verdict. This step gives th
 - The script also gives the old verdict: the sign of the mean of the inputs, with the same tie.
 - It gives the breadth from `families`, so it works with the contract 0.2.11. With 0.2.12, it reads the field `breadth`.
 
-The records of `screen-v1` are the runs of `main` at `9870eac`: [40716114094](https://github.com/mark1russell7/highways/actions/runs/40716114094) (`router`) and [40716118524](https://github.com/mark1russell7/highways/actions/runs/40716118524) (`highway`). `main` has no run of `screen-v2`. Thus its records are the runs of CORPUS-SEEDS: [40738231081](https://github.com/mark1russell7/highways/actions/runs/40738231081) (`router`) and [40738642229](https://github.com/mark1russell7/highways/actions/runs/40738642229) (`highway`).
+The records of `screen-v1` are the runs of `main` at `9870eac`: [40716114094](https://github.com/metrograph-labs/highways/actions/runs/40716114094) (`router`) and [40716118524](https://github.com/metrograph-labs/highways/actions/runs/40716118524) (`highway`). `main` has no run of `screen-v2`. Thus its records are the runs of CORPUS-SEEDS: [40738231081](https://github.com/metrograph-labs/highways/actions/runs/40738231081) (`router`) and [40738642229](https://github.com/metrograph-labs/highways/actions/runs/40738642229) (`highway`).
 
 ### The labels
 
@@ -983,7 +1047,7 @@ The top 10:
 | 9 | `RULE-020` Adam with a seeded sample of pairs | `router` | 11.73 | `idea:RULE-019` |
 | 10 | `RULE-047` Pull toward the lane slots of the highway skeleton | `highway` | 11.5 | |
 
-The [results page](https://mark1russell7.github.io/highways/results.html) shows the top 20 and the count of each status.
+The [results page](https://metrograph-labs.github.io/highways/results.html) shows the top 20 and the count of each status.
 
 ### Queue calibration
 
@@ -1094,8 +1158,8 @@ BUILD-QUEUE takes the ideas from the top of the queue (direction 10). Each build
 
 ### BUILD-Q1: the corridor signatures (`HWY-031`)
 
-- HWY-STEP ([#67](https://github.com/mark1russell7/highways/pull/67)) built this idea as the strategy `corridors`. The strategy has its folder, its tests, a schema for each param of the record and a row in the benchmark. BUILD-Q1 adds no strategy. It adds the screen module `packages/core/scripts/screens/build-q1.ts` with the params of the record.
-- The runs: [40764071893](https://github.com/mark1russell7/highways/actions/runs/40764071893) (`screen-v1`) and [40764744994](https://github.com/mark1russell7/highways/actions/runs/40764744994) (`screen-v2`).
+- HWY-STEP ([#67](https://github.com/metrograph-labs/highways/pull/67)) built this idea as the strategy `corridors`. The strategy has its folder, its tests, a schema for each param of the record and a row in the benchmark. BUILD-Q1 adds no strategy. It adds the screen module `packages/core/scripts/screens/build-q1.ts` with the params of the record.
+- The runs: [40764071893](https://github.com/metrograph-labs/highways/actions/runs/40764071893) (`screen-v1`) and [40764744994](https://github.com/metrograph-labs/highways/actions/runs/40764744994) (`screen-v2`).
 - `corridors` saves more ink than `shared` on hub-chain and many-groups, where `shared` bundles almost nothing. It saves less on dense-groups and small-clustered (B1 0.118 against 0.323 on dense-groups of `screen-v2`). Thus B1 has no side.
 - B3 q0.95 is `better` on both sets. Only many-groups is against it (1.017 against 1.000 on `screen-v2`).
 - The gate `stretch` removes no member, so `corridors+stretch` has the same labels.
@@ -1109,8 +1173,8 @@ Each strategy is screened alone, with the gate `stretch`, and with one or two ch
 
 The records are the runs at `a32522f`:
 
-- The step `highway`: [40764832307](https://github.com/mark1russell7/highways/actions/runs/40764832307) on `screen-v1` and [40761862381](https://github.com/mark1russell7/highways/actions/runs/40761862381) on `screen-v2`.
-- The step `router`: [40766283584](https://github.com/mark1russell7/highways/actions/runs/40766283584) on `screen-v1` and [40767715430](https://github.com/mark1russell7/highways/actions/runs/40767715430) on `screen-v2`.
+- The step `highway`: [40764832307](https://github.com/metrograph-labs/highways/actions/runs/40764832307) on `screen-v1` and [40761862381](https://github.com/metrograph-labs/highways/actions/runs/40761862381) on `screen-v2`.
+- The step `router`: [40766283584](https://github.com/metrograph-labs/highways/actions/runs/40766283584) on `screen-v1` and [40767715430](https://github.com/metrograph-labs/highways/actions/runs/40767715430) on `screen-v2`.
 
 ### The rule of the stage
 
@@ -1139,7 +1203,7 @@ A cell gives the label and the breadth: the families against, of 6, and the ties
 - `search` reads only the graph and the routes of its input. Its score does not read the records of a screen. The option `evaluations` (0 to 400, default 16) sets its budget.
 - On both sets, `interchanges` gets B1 `better` with 0 families against. Its only loss is B8 runs. It gets a new screen after MEAS-FLAT corrects B8 runs.
 - On both sets, `attraction` gets B1 and R1 `better` with 0 families against. The B1 gain is 0.003 on the mean of the families. B8 runs is `worse`, and R4, R5 and the B3 q95 are a little worse on `screen-v2`.
-- The time of `attraction` is 2.63 times `shared` on `screen-v1`. Thus the workflow `Scale` timed it on the dense board of 1000 boxes and 4000 edges ([40769406706](https://github.com/mark1russell7/highways/actions/runs/40769406706)). The warm median is 39.6 s on a Xeon 8573C. `shared` takes 20.9 s in [ROUTE-SCALE](SCALE.md), on an EPYC 9V74. The ratio is thus approximately 1.9.
+- The time of `attraction` is 2.63 times `shared` on `screen-v1`. Thus the workflow `Scale` timed it on the dense board of 1000 boxes and 4000 edges ([40769406706](https://github.com/metrograph-labs/highways/actions/runs/40769406706)). The warm median is 39.6 s on a Xeon 8573C. `shared` takes 20.9 s in [ROUTE-SCALE](SCALE.md), on an EPYC 9V74. The ratio is thus approximately 1.9.
 
 ### The prediction of wave 3G
 
@@ -1213,10 +1277,10 @@ The verdict is the verdict over families of `scripts/screen-verdict.ts` against 
 
 The records are these runs:
 
-- The step `highway`: [40793754164](https://github.com/mark1russell7/highways/actions/runs/40793754164) on `screen-v2` at `18906cd`, and [40795595664](https://github.com/mark1russell7/highways/actions/runs/40795595664) on `screen-v1` at `3a99fa5`.
-- The step `router`: [40795910435](https://github.com/mark1russell7/highways/actions/runs/40795910435) on `screen-v2` and [40795913236](https://github.com/mark1russell7/highways/actions/runs/40795913236) on `screen-v1`, at `3a99fa5`.
-- The step `whole`: [40796356615](https://github.com/mark1russell7/highways/actions/runs/40796356615) on `screen-v2` and [40796359270](https://github.com/mark1russell7/highways/actions/runs/40796359270) on `screen-v1`, at `3a99fa5`.
-- The step `levels`: [40797159867](https://github.com/mark1russell7/highways/actions/runs/40797159867) on `screen-v2` and [40797162693](https://github.com/mark1russell7/highways/actions/runs/40797162693) on `screen-v1`, at `577bb94`.
+- The step `highway`: [40793754164](https://github.com/metrograph-labs/highways/actions/runs/40793754164) on `screen-v2` at `18906cd`, and [40795595664](https://github.com/metrograph-labs/highways/actions/runs/40795595664) on `screen-v1` at `3a99fa5`.
+- The step `router`: [40795910435](https://github.com/metrograph-labs/highways/actions/runs/40795910435) on `screen-v2` and [40795913236](https://github.com/metrograph-labs/highways/actions/runs/40795913236) on `screen-v1`, at `3a99fa5`.
+- The step `whole`: [40796356615](https://github.com/metrograph-labs/highways/actions/runs/40796356615) on `screen-v2` and [40796359270](https://github.com/metrograph-labs/highways/actions/runs/40796359270) on `screen-v1`, at `3a99fa5`.
+- The step `levels`: [40797159867](https://github.com/metrograph-labs/highways/actions/runs/40797159867) on `screen-v2` and [40797162693](https://github.com/metrograph-labs/highways/actions/runs/40797162693) on `screen-v1`, at `577bb94`.
 
 The rule of the stage is the rule of wave 3G. A cell gives the label and the breadth: the families against, of 6, and the ties.
 The ratios are the paired ratios of the candidate over the baseline on `screen-v2`, as the median and the maximum. The time ratio is the median time over the median time of the baseline on `screen-v2`.
@@ -1323,11 +1387,11 @@ The screen examines each step on `screen-v1`, `screen-v2` and `screen-v3`. The s
 
 The records are these runs, at `2a5caed`:
 
-- The step `highway`: [40802879108](https://github.com/mark1russell7/highways/actions/runs/40802879108) on `screen-v2` and [40802881978](https://github.com/mark1russell7/highways/actions/runs/40802881978) on `screen-v3`. The run [40802798104](https://github.com/mark1russell7/highways/actions/runs/40802798104) on `screen-v1` is at `96ca96d`, the merge commit of the PR.
-- The step `router`: [40804550492](https://github.com/mark1russell7/highways/actions/runs/40804550492) on `screen-v2`, [40804553123](https://github.com/mark1russell7/highways/actions/runs/40804553123) on `screen-v3` and [40805756190](https://github.com/mark1russell7/highways/actions/runs/40805756190) on `screen-v1`.
-- The step `whole`: [40804555768](https://github.com/mark1russell7/highways/actions/runs/40804555768) on `screen-v2`, [40804558369](https://github.com/mark1russell7/highways/actions/runs/40804558369) on `screen-v3` and [40805753373](https://github.com/mark1russell7/highways/actions/runs/40805753373) on `screen-v1`.
-- The step `levels`: [40804949288](https://github.com/mark1russell7/highways/actions/runs/40804949288) on `screen-v2`, [40804951767](https://github.com/mark1russell7/highways/actions/runs/40804951767) on `screen-v3` and [40805759096](https://github.com/mark1russell7/highways/actions/runs/40805759096) on `screen-v1`.
-- The step `plugs`: [40804954171](https://github.com/mark1russell7/highways/actions/runs/40804954171) on `screen-v2`, [40804956723](https://github.com/mark1russell7/highways/actions/runs/40804956723) on `screen-v3` and [40805761696](https://github.com/mark1russell7/highways/actions/runs/40805761696) on `screen-v1`.
+- The step `highway`: [40802879108](https://github.com/metrograph-labs/highways/actions/runs/40802879108) on `screen-v2` and [40802881978](https://github.com/metrograph-labs/highways/actions/runs/40802881978) on `screen-v3`. The run [40802798104](https://github.com/metrograph-labs/highways/actions/runs/40802798104) on `screen-v1` is at `96ca96d`, the merge commit of the PR.
+- The step `router`: [40804550492](https://github.com/metrograph-labs/highways/actions/runs/40804550492) on `screen-v2`, [40804553123](https://github.com/metrograph-labs/highways/actions/runs/40804553123) on `screen-v3` and [40805756190](https://github.com/metrograph-labs/highways/actions/runs/40805756190) on `screen-v1`.
+- The step `whole`: [40804555768](https://github.com/metrograph-labs/highways/actions/runs/40804555768) on `screen-v2`, [40804558369](https://github.com/metrograph-labs/highways/actions/runs/40804558369) on `screen-v3` and [40805753373](https://github.com/metrograph-labs/highways/actions/runs/40805753373) on `screen-v1`.
+- The step `levels`: [40804949288](https://github.com/metrograph-labs/highways/actions/runs/40804949288) on `screen-v2`, [40804951767](https://github.com/metrograph-labs/highways/actions/runs/40804951767) on `screen-v3` and [40805759096](https://github.com/metrograph-labs/highways/actions/runs/40805759096) on `screen-v1`.
+- The step `plugs`: [40804954171](https://github.com/metrograph-labs/highways/actions/runs/40804954171) on `screen-v2`, [40804956723](https://github.com/metrograph-labs/highways/actions/runs/40804956723) on `screen-v3` and [40805761696](https://github.com/metrograph-labs/highways/actions/runs/40805761696) on `screen-v1`.
 
 The rule of the stage is the rule of wave 3G. A cell gives the label and the breadth: the families against, of 6 or of 15, and the ties.
 The ratios are the paired ratios of the candidate over the baseline on `screen-v2`, as the median and the maximum. The time ratio is the median time over the median time of the baseline on `screen-v2`.
@@ -1382,7 +1446,7 @@ The six ideas of the wave are built, so they leave the queue. The newest set of 
 
 The snapshots hold the screens of this wave, with the registered strategies only. The variants are only in this section and in the idea records.
 The rows of the opt-in router `reroute` are in [`verdicts/opt-in/`](verdicts/README.md#the-opt-in-strategies), in a file for each set.
-The run [40806222637](https://github.com/mark1russell7/highways/actions/runs/40806222637) gives the rows of `annealing` and `tight` on `screen-v3`, for the measured gain of the queue.
+The run [40806222637](https://github.com/metrograph-labs/highways/actions/runs/40806222637) gives the rows of `annealing` and `tight` on `screen-v3`, for the measured gain of the queue.
 The step `plugs` gets its first snapshots, and `screen-v3` gets its first snapshots for each step. For the other strategies, each row is the same as before.
 
 - Over all the `better` verdicts of `screen-v2`, 46 of 118 have 1 or more families against them. Over all the `better` and `worse` verdicts, 106 of 255 have.
@@ -1436,9 +1500,9 @@ The screen examines each step on `screen-v1`, `screen-v2` and `screen-v3`.
 
 The records are these runs, at `6605f5d`:
 
-- The step `highway`: [40814231102](https://github.com/mark1russell7/highways/actions/runs/40814231102) on `screen-v2` and [40814233479](https://github.com/mark1russell7/highways/actions/runs/40814233479) on `screen-v3`. The run [40812954341](https://github.com/mark1russell7/highways/actions/runs/40812954341) on `screen-v1` is at `02cf22c`, the merge commit of the PR. It has no variants of `slots`.
-- The step `router`: [40812972853](https://github.com/mark1russell7/highways/actions/runs/40812972853) on `screen-v2`, [40812979037](https://github.com/mark1russell7/highways/actions/runs/40812979037) on `screen-v3` and [40814235847](https://github.com/mark1russell7/highways/actions/runs/40814235847) on `screen-v1`.
-- The step `whole`: [40812975829](https://github.com/mark1russell7/highways/actions/runs/40812975829) on `screen-v2`, [40812981446](https://github.com/mark1russell7/highways/actions/runs/40812981446) on `screen-v3` and [40814238249](https://github.com/mark1russell7/highways/actions/runs/40814238249) on `screen-v1`.
+- The step `highway`: [40814231102](https://github.com/metrograph-labs/highways/actions/runs/40814231102) on `screen-v2` and [40814233479](https://github.com/metrograph-labs/highways/actions/runs/40814233479) on `screen-v3`. The run [40812954341](https://github.com/metrograph-labs/highways/actions/runs/40812954341) on `screen-v1` is at `02cf22c`, the merge commit of the PR. It has no variants of `slots`.
+- The step `router`: [40812972853](https://github.com/metrograph-labs/highways/actions/runs/40812972853) on `screen-v2`, [40812979037](https://github.com/metrograph-labs/highways/actions/runs/40812979037) on `screen-v3` and [40814235847](https://github.com/metrograph-labs/highways/actions/runs/40814235847) on `screen-v1`.
+- The step `whole`: [40812975829](https://github.com/metrograph-labs/highways/actions/runs/40812975829) on `screen-v2`, [40812981446](https://github.com/metrograph-labs/highways/actions/runs/40812981446) on `screen-v3` and [40814238249](https://github.com/metrograph-labs/highways/actions/runs/40814238249) on `screen-v1`.
 
 The rule of the stage is the rule of wave 3G. A cell gives the label and the breadth: the families against, of 6 or of 15, and the ties.
 The ratios are the paired ratios of the candidate over the baseline on `screen-v2`, as the median and the maximum. The time ratio is the median time over the median time of the baseline on `screen-v2`.
@@ -1522,7 +1586,7 @@ PROMO-CANALS applies [the promotion rule](../PROMOTION.md) to the two candidates
 - The gain test takes each measure. The sign tests get the Holm correction over the measures. The verdict over families also gets the Holm correction.
 - The literal reading takes all the inputs. The exercised reading takes only the inputs where the output of the candidate is different.
 
-The runs are [router on `screen-v3`](https://github.com/mark1russell7/highways/actions/runs/40882200381), [router on the fresh set](https://github.com/mark1russell7/highways/actions/runs/40882204699), [`whole` on `screen-v3`](https://github.com/mark1russell7/highways/actions/runs/40882209077) and [`whole` on the fresh set](https://github.com/mark1russell7/highways/actions/runs/40882213011).
+The runs are [router on `screen-v3`](https://github.com/metrograph-labs/highways/actions/runs/40882200381), [router on the fresh set](https://github.com/metrograph-labs/highways/actions/runs/40882204699), [`whole` on `screen-v3`](https://github.com/metrograph-labs/highways/actions/runs/40882209077) and [`whole` on the fresh set](https://github.com/metrograph-labs/highways/actions/runs/40882213011).
 
 ### The results
 
@@ -1583,10 +1647,10 @@ The module is `scripts/screens/physical.ts`. The highway strategies `fdeb` and `
 Each round screens the step `router` on `screen-v3` with 5 sets of 10 members. The sets go from the members 0 to 9 to the members 40 to 49.
 Each value is the mean ± SD over the 5 sets of the median of the set.
 
-- Round 1 ([0–9](https://github.com/mark1russell7/highways/actions/runs/40920910957), [10–19](https://github.com/mark1russell7/highways/actions/runs/40920915842), [20–29](https://github.com/mark1russell7/highways/actions/runs/40920920277), [30–39](https://github.com/mark1russell7/highways/actions/runs/40920925176), [40–49](https://github.com/mark1russell7/highways/actions/runs/40920929706)) had the first `repel` and the first `nudge`.
+- Round 1 ([0–9](https://github.com/metrograph-labs/highways/actions/runs/40920910957), [10–19](https://github.com/metrograph-labs/highways/actions/runs/40920915842), [20–29](https://github.com/metrograph-labs/highways/actions/runs/40920920277), [30–39](https://github.com/metrograph-labs/highways/actions/runs/40920925176), [40–49](https://github.com/metrograph-labs/highways/actions/runs/40920929706)) had the first `repel` and the first `nudge`.
   - The first `repel` had 16 legs for each route, and a projection only after the last step. On the members 0 of the 15 families, 836 of 1759 straight lines go through a box. The forces cleared only 230 of them. So 606 edges took the route of `corners`, and a change of the router is a jump.
   - The first `nudge` moved only the legs parallel to an axis. Most of the legs of `shared` are not parallel to an axis, so it changed no measure.
-- Round 2 ([0–9](https://github.com/mark1russell7/highways/actions/runs/40923661182), [10–19](https://github.com/mark1russell7/highways/actions/runs/40923665787), [20–29](https://github.com/mark1russell7/highways/actions/runs/40923669648), [30–39](https://github.com/mark1russell7/highways/actions/runs/40923673609), [40–49](https://github.com/mark1russell7/highways/actions/runs/40923678426)) has the routers of this PR.
+- Round 2 ([0–9](https://github.com/metrograph-labs/highways/actions/runs/40923661182), [10–19](https://github.com/metrograph-labs/highways/actions/runs/40923665787), [20–29](https://github.com/metrograph-labs/highways/actions/runs/40923669648), [30–39](https://github.com/metrograph-labs/highways/actions/runs/40923673609), [40–49](https://github.com/metrograph-labs/highways/actions/runs/40923678426)) has the routers of this PR.
   - The rubber band and the legs of 6 units or less bring the routes of `corners` from 606 to 175 on the members 0.
   - All the 94 edges of `packed-grid` keep the route of `corners`. Its boxes touch, so no point fits between them.
 
@@ -1639,6 +1703,72 @@ This prediction was written before the runs, on 2026-10-29. The results are of r
 | 8. `repel`: the time ratio against `shared` is 3 or less. | 0.4 | Not met: 52.1. |
 | 9. No default output changes. | 0.97 | Met: the routers are opt-in, and the hashes of `ROUTERS` stay. |
 
+### Do the other routes stay when one box moves?
+
+Z11 adds the moves of all the routes. It cannot tell a route that follows its box from a route that jumps for no reason. Z11b gives two values. Z11 and the results above stay as they are.
+
+- `route.stability.move.others` is the mean move of the routes with no end on the moved box. 0 is a board where they all stay.
+- `route.stability.move.own` is the mean move of the routes of the moved box, for each unit that the box moves. 1 or less is a route that follows its box.
+
+The record is `packages/core/scripts/data/move-others/record.json`, from `scripts/move-others.ts`. It reads the 9 built-in routers and the 3 physical routers on the same 5 sets of 10 members of each family of `screen-v3`.
+
+#### The prediction of the read
+
+This prediction was written before the run of the 50 boards of each family, on 2026-12-22. The author saw a trial of 3 boards first.
+
+| Claim | Confidence | Result |
+|---|---|---|
+| 1. `straight` and `plugs`: each other route stays on each board, and `own` is 1 or less. | 0.97 | Met. `straight` and `plugs` stay on 600 of 600 boards. `own` is 0.962 and 0.996. |
+| 2. `corners`: on the clustered families, `others` is below `shared`. | 0.8 | Met: 0.111 against 0.140. The gap is near one SD of the sets. |
+| 3. `sections-tree` has the largest `others` of the built-in routers on the clustered families. | 0.7 | Met: 0.243. |
+| 4. `nudge` has the largest `others` of the physical routers on the clustered families. | 0.65 | Not met. `springs` has 0.170, `nudge` 0.157 and `repel` 0.123. |
+| 5. `springs`: `others` on the clustered families is within 25% of `shared`. | 0.7 | Met: 0.170 against 0.140 is 21% more. |
+| 6. `repel`: `own` is above 1.2. | 0.6 | Met: 1.388. |
+| 7. `springs` adds painted crossings mostly by repeated crossings of a pair: they are more than half of its added pair crossings. | 0.7 | Met: 99% of the added pair crossings. |
+| 8. `repel` has fewer pair crossings than `shared`, so its loss on R1 is the ink that it does not share. | 0.7 | Met: 435,588 against 467,832, which is 6.9% fewer. |
+| 9. `nudge` changes the pair crossings by less than 10%, so its loss on R1 is split trunks. | 0.7 | Met: 5.5% more pair crossings. |
+
+#### The other routes do not stay
+
+The read has 600 boards. The boxes of `packed-grid`, `frame-rows` and `local-mesh` have no free place, so a move has no read on their 150 boards.
+Each value is the mean and the SD over the 5 sets of the median of a set. The last column is the share of the boards where each other route stays.
+
+| Router | Others | Others, clustered | Own | `spill`, clustered | `gain` | Boards with no move |
+|---|---:|---:|---:|---:|---:|---:|
+| `straight` | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.962 ± 0.002 | 0.000 ± 0.000 | 0.960 ± 0.001 | 100% |
+| `plugs` | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.996 ± 0.009 | 0.000 ± 0.000 | 0.995 ± 0.009 | 100% |
+| `corners` | 0.048 ± 0.003 | 0.111 ± 0.024 | 1.000 ± 0.000 | 0.031 ± 0.009 | 3.962 ± 0.248 | 22% |
+| `corners-smooth` | 0.047 ± 0.003 | 0.109 ± 0.025 | 1.023 ± 0.032 | 0.031 ± 0.009 | 3.869 ± 0.242 | 26% |
+| `trunks` | 0.048 ± 0.004 | 0.100 ± 0.017 | 1.000 ± 0.000 | 0.033 ± 0.008 | 3.956 ± 0.252 | 20% |
+| `shared` | 0.052 ± 0.008 | 0.140 ± 0.028 | 1.000 ± 0.000 | 0.045 ± 0.007 | 3.973 ± 0.257 | 21% |
+| `shared-all` | 0.069 ± 0.007 | 0.130 ± 0.043 | 1.052 ± 0.093 | 0.074 ± 0.039 | 4.992 ± 0.627 | 21% |
+| `sections` | 0.077 ± 0.017 | 0.175 ± 0.050 | 1.028 ± 0.036 | 0.057 ± 0.010 | 5.480 ± 0.467 | 25% |
+| `sections-tree` | 0.095 ± 0.029 | 0.243 ± 0.078 | 1.080 ± 0.094 | 0.075 ± 0.010 | 6.047 ± 1.037 | 25% |
+| `repel` | 0.107 ± 0.012 | 0.123 ± 0.004 | 1.388 ± 0.108 | 0.152 ± 0.012 | 6.880 ± 0.699 | 13% |
+| `springs` | 0.055 ± 0.011 | 0.170 ± 0.026 | 1.063 ± 0.087 | 0.059 ± 0.007 | 4.198 ± 0.426 | 19% |
+| `nudge` | 0.065 ± 0.013 | 0.157 ± 0.032 | 1.032 ± 0.058 | 0.120 ± 0.025 | 4.458 ± 0.581 | 16% |
+
+- **Only `straight` and `plugs` keep each other route.** They read no other route and no box between the ends. Each router that goes around boxes or shares ink moves some other route on 74% of the boards or more.
+- **The move is small at the median.** The mean move of the other routes is 0.05 to 0.11 units for a box that moves by one unit. On the clustered families it is 0.10 to 0.24.
+- **The routes of the box follow it.** `own` is 1.08 or less for each router except `repel`. Thus a high Z11 of a built-in router comes from the other routes and from the number of edges. The own routes do not jump.
+- **`corners` moves other routes too.** It shares no ink on purpose, but its routes turn at the corners of the boxes. A moved box moves the corner.
+
+#### Which part of R1 the physical routers break
+
+`route.crossings` counts drawn ink. The table splits the sum over the 600 boards. The last column has the pair crossings with a route that equals a route of the backup router. The backup is `corners` for `repel`, and `shared` for the two others.
+
+| Router | Drawn crossings | Pair crossings | Repeated crossings of a pair | With a route of the backup |
+|---|---:|---:|---:|---:|
+| `shared` | 243,934 | 467,832 | 13,828 | 0 |
+| `repel` | 425,717 | 435,588 | 19,969 | 113,766 |
+| `springs` | 756,509 | 765,643 | 310,101 | 689 |
+| `nudge` | 307,786 | 493,652 | 28,553 | 333,057 |
+
+- **`repel` breaks the shared ink.** It has 7% fewer pair crossings than `shared`, but 75% more drawn crossings. Its loss on R1 is the ink that its routes do not share.
+- **`springs` breaks the one crossing of a pair.** 99% of its added pair crossings are repeated crossings of a pair that crossed before. Its routes wave across each other. A pass that removes a double crossing is the repair for it.
+- **`nudge` breaks the shared ink.** It has 5.5% more pair crossings and 26% more drawn crossings. It moves routes of one trunk apart, and each crossing of the trunk counts again.
+- The backup column of `nudge` also has the routes of `shared` that `nudge` leaves as they are. It is no count of failed routes.
+
 ## The work budget of search (SEARCH-BUDGET)
 
 The option `work` of `search` stops the search after a counted work, not after a time. Thus a budget gives the same plan on each machine.
@@ -1660,13 +1790,13 @@ The option `work` of `search` stops the search after a counted work, not after a
 | 40960950349 | Fitted, 5 counters | 0.9999 | -5.4% | Pass | Pass |
 | 40964639537 | Fixed, on new times | 0.9889 | +14.2% | Pass | Pass |
 
-- Gate (a) needs R² of 0.95 or more, and the slope of each window within 20% of the global slope.
+- Gate (a) needs R² of 0.95 or more, and the slope of each window within 20% of the global slope. Since 2026-12-22, the check fails at 40%, and 20% writes a warning (`CI.md`).
 - Gate (b) needs a byte-equal stop for each budget on Linux and on Windows.
 - One million units take 1.5 ms to 2.7 ms on a CI runner. The speed of the runner changes this value, but not the stop.
 
 ### The size of the pair loop
 
-These counts of one evaluation are the baseline of INCREMENTAL-SEARCH.
+These counts of one evaluation are the baseline of the search with kept routes.
 
 | Boxes | Edges | `lane` | `score` | `route` |
 |---:|---:|---:|---:|---:|
@@ -1677,6 +1807,36 @@ These counts of one evaluation are the baseline of INCREMENTAL-SEARCH.
 | 1000 | 4000 | 3094883932 | 535904365 | 5000 |
 
 The screen of the first unit found that `search` with 0 evaluations is nearly as good as the default. SEARCH-OBJECTIVE examines this result.
+
+### The search with kept routes
+
+A move changes a few highways, but each plan routed and scored all the edges. The search keeps the parts that a move does not change:
+
+- One corner graph serves all plans. An edge keeps its route when the points of its spine pieces stay the same.
+- A run keeps its lane order when its points and the routes on it stay the same. `searchPlan` with no work budget orders no lanes, because the score does not read them.
+- A route keeps its length, its turns and its drawn segments. A drawn segment keeps the set of its edges.
+- The ambiguity counts again only the nodes at a segment with a change. The crossings lose the pairs of the old segments and get the pairs of the new segments.
+- Each sum adds the same numbers in the same order as the full measures. Thus the scores have equal bits.
+
+A kept part adds the counts of its first calculation to the work counters. Thus each work budget stops at the same plan as before. The time for one million units is lower than the fit gives, so the budget stays a bound of the worst case.
+
+Gate (c) of `scripts/search-work.ts` runs each input with kept routes and with `full`. It compares the score bits, the routes, the runs, the work and the plan. The opt-in terms have their own run.
+
+| Inputs | Searches | Equal |
+|---|---:|---:|
+| `screen-v1` | 28 | 28 |
+| `screen-v2` to `screen-v6` | 1480 | 1480 |
+
+The gate finds a fault: a compare of only half of the numbers of a spine piece leaves 11 of 28 searches equal.
+
+These times are from one shared computer (2026-12-22), so they only show the size. The workflow `Search work` gives the times on a runner.
+
+| Boxes | Edges | `searchPlan` before | With kept routes | Only the start plan |
+|---:|---:|---:|---:|---:|
+| 250 | 620 | 3.4 s | 1.0 s | |
+| 500 | 1588 | 27.3 s | 9.1 s | 7.0 s |
+
+On 1588 edges, the 15 plans after the start plan take 2.0 s of the 9.1 s. Before, they took approximately 20 s. The start plan and the pool of highways are the largest cost at this time.
 
 ### The prediction of SEARCH-BUDGET
 
@@ -1757,7 +1917,7 @@ SEARCH-OBJECTIVE found no variant of the score that follows the three measures. 
 
 ### Step 1: the cause
 
-The records come from the run [41446536480](https://github.com/mark1russell7/highways/actions/runs/41446536480) of the workflow `Search objective`, at `98f4613`.
+The records come from the run [41446536480](https://github.com/metrograph-labs/highways/actions/runs/41446536480) of the workflow `Search objective`, at `98f4613`.
 The run has 9064 moves of the default on 153 inputs. The script `scripts/search-objective.ts` gives each number of this section.
 
 B1 is `1 - drawn / length`. The value `drawn` is the drawn ink, and `length` is the total length of the routes of the plan.
@@ -1806,7 +1966,407 @@ When an opt-in term is on, `searchRun` also gives `terms`. Each term has `calls`
 ### The measure of a pass
 
 A candidate passes step 1 when its median ρ is 0.5 or more for ink, R1 and R4, on `screen-v3` and the dense windows.
-Step 3 then gates the default on the seeds 6 to 10. The result of the screen comes in a later commit.
+Step 3 then gates the default on the seeds 6 to 10.
+
+### Step 1: the result of the screen
+
+The screen of 2026-12-22 has the seeds 1 to 5 on `screen-v3` and the dense windows of 60, 125 and 250 boxes: 153 inputs. The runs were in 16 shards on version 0.20.0.
+A ρ and a measure do not depend on the machine. The default and `cross-0.3-half` give the numbers of the run 41446536480 again. The screen has no time.
+
+A drop of R4 is an input where the mean over the seeds rises by more than 2 sd against the default.
+
+| Variant | ρ of ink, R1 and R4 | Pass | Ink, gains : drops | R1, gains : drops | R4, gains : drops |
+|---|---|---|---:|---:|---:|
+| default | 0.182, 0.084, 0.526 | no | | | |
+| `cross-0.3-half` | 0.763, 0.763, 0.114 | no | 14 : 0 | 20 : 0 | 0 : 6 |
+| `turn-1` | 0.593, 0.540, 0.473 | no | 11 : 0 | 18 : 0 | 0 : 7 |
+| `ink-first` | 0.747, 0.701, 0.240 | no | 14 : 0 | 18 : 0 | 1 : 8 |
+| `ink-first-turn-1` | 0.569, 0.500, 0.502 | yes | 10 : 0 | 15 : 0 | 1 : 6 |
+| `turn-1.5-cross-0.6` | 0.521, 0.533, 0.475 | no | 15 : 0 | 13 : 0 | 1 : 7 |
+
+A second round on the same seeds has five more weights, each with `inkBase` `first`:
+
+| Options | ρ of ink, R1 and R4 | Pass | R1, gains : drops | R4, gains : drops |
+|---|---|---|---:|---:|
+| `crossingWeight` 0.3, half penalties, `turnWeight` 1.5 | 0.516, 0.496, 0.565 | no | 11 : 0 | 1 : 7 |
+| `crossingWeight` 0.3, half penalties, `turnWeight` 2 | 0.424, 0.428, 0.606 | no | 7 : 0 | 2 : 3 |
+| `crossingWeight` 0.5, half penalties, `turnWeight` 2 | 0.556, 0.516, 0.538 | yes | 17 : 0 | 1 : 7 |
+| `crossingWeight` 0.3, full penalties, `turnWeight` 1 | 0.435, 0.402, 0.573 | no | 8 : 0 | 1 : 4 |
+| `crossingWeight` 0.6, full penalties, `turnWeight` 1.5 | 0.504, 0.510, 0.486 | no | 12 : 0 | 2 : 5 |
+
+- The fixed length is the correction of the cause. With it, no move raises B1 with more drawn ink: 0 of 2431 moves, against 1794 of 3904.
+- More weight on R4 takes the gains of R1 away before it takes the drops of R4 away.
+
+### Step 3: the gate of the default
+
+The two candidates that pass step 1 went to the gate. It reads the seeds 6 to 10 on `screen-v3` and on the dense window of 500 boxes, thus 151 inputs.
+The prediction before the run: the gains on ink and R1 hold, and R4 drops on 5 to 8 inputs, so the gate fails. The prediction held.
+
+| Candidate | Measure | ρ | Gains : drops | Effect, median | p10 | Holm p |
+|---|---|---:|---:|---:|---:|---:|
+| `ink-first-turn-1` | ink | 0.526 | 17 : 0 | 0.993 | 0.951 | 0.0001 |
+| | R1 | 0.510 | 18 : 0 | 0.978 | 0.885 | 0.0001 |
+| | R4 | 0.577 | 4 : 5 | 0.999 | 0.940 | 1 |
+| The same with `crossingWeight` 0.5 and `turnWeight` 2 | ink | 0.514 | 18 : 0 | 0.995 | 0.953 | 0.0001 |
+| | R1 | 0.463 | 18 : 1 | 0.976 | 0.885 | 0.0005 |
+| | R4 | 0.631 | 4 : 6 | 0.999 | 0.934 | 1 |
+
+- **The verdict: no change of the default.** R4 drops on 5 of 151 inputs (3.3%), and the limit is 2%, thus 3 inputs.
+- `ink-first-turn-1` holds each other part of the gate on fresh seeds. The routes move on 111 of 151 inputs (74%).
+- The 5 drops are all in the family `sparse-long`, which has long edges and routes with few turns. There R4 goes up on 10 of 10 boards. One board goes from 0.342 to 0.460 half turns.
+- On the same 10 boards, the drawn ink goes down by 0.2% to 12%, and the crossings go down by 3% to 26%. So this is a trade between the measures, not noise.
+- The start plan with no search also has 7 drops of R4 on these seeds. Thus the limit of 2% is stricter than the difference between search and no search.
+- On the dense window of 500 boxes, the default makes few moves, and the ink of the three scores is the same to 0.001%.
+
+A user can set the options of `ink-first-turn-1`: `crossingWeight` 0.3, `turnWeight` 1, `inkBase` `first`, `stretchWeight` 0.25, `ambiguityWeight` 0.25 and `angleWeight` 0.125.
+The gate leaves one question: a default that gets less ink and fewer crossings for more turns on boards with long edges. That is a choice between measures, and no run can answer it.
+
+To repeat the gate, start each shard, then make the report:
+
+```sh
+cd packages/core
+node scripts/search-objective.ts --variants "$V" --first-seed 6 --dense 500 --time-repeats 0 --shard 1/16 --out s1.jsonl
+node scripts/search-objective.ts --variants "$V" --first-seed 6 --dense 500 --time-repeats 0 --records s1.jsonl,s2.jsonl
+```
+
+## What the choosers optimize
+
+Some strategies make more than one output and keep the best one. This section reads the goal of each one from its code, and it tests one part of that goal: the count of the crossings.
+
+| Strategy | What it chooses | Its goal | How it counts a crossing |
+|---|---|---|---|
+| `board-portfolio` | one of the settings of its list | the rank of the crossings, of the median detour (R5) and of the ink saved (B1), each with the weight 1 | drawn, or pairs with `crossingCount` |
+| `crops` | one of the settings of its list, on windows of the board | the score of `board-portfolio` | drawn, or pairs with `crossingCount` |
+| `fireflies` | two options of `shared` | crossings per edge, plus the median detour minus 1, minus the ink saved | drawn, or pairs with `crossingCount` |
+| `search` | the plan of the highways | ink saved, bundle stretch, ambiguity and merge angle. Crossings and turns have a weight of 0 by default | drawn, or pairs with `crossingCount` |
+| `adam` | its own output or the output of `shared` | no more breaks of a hard rule, and no more crossings than `shared` | drawn, or pairs with `crossingCount` |
+| `tracing` | one of the settings of its list | the 0.95 quantile of the load of an edge: crossings, merges, splits and bends | pairs |
+| `curriculum`, `preferences` | one route of a pool for each edge | the crossings, the lanes, the angles and the detour of the pairs of routes | pairs |
+| `choice` | one of the settings of its list, with no trial | the winner of `board-portfolio` on the nearest made-up boards. Its table is empty, so it has no data to choose with yet | as `board-portfolio` |
+
+### One shared line counts two times
+
+A drawn crossing is one place where two lines cross. When five routes share a line and cross a line of four routes, the drawn count is 1. The count of the pairs is 20.
+Thus a shared line lowers the drawn count, and it also raises the ink saved. A goal with both of them rewards the same shared line two times.
+
+The option `crossingCount` picks the count. The value `drawn` is the default and keeps each output. The value `pairs` does not change when two routes share a line.
+
+### The result on screen-v1
+
+The module `scripts/screens/chooser-count.ts` runs each chooser with the two counts on the 14 boards of `screen-v1`. Each value is the sum over the boards. The strategy `search` has a `crossingWeight` of 0.3 here.
+
+| Strategy | Boards that differ | Drawn crossings | Pairs that cross | Ink saved (B1) | Detour q0.95 (R5) | Bundle stretch q0.95 (B3) |
+|---|---:|---|---|---|---|---|
+| `board-portfolio` | 8 | 6439 → 11480 | 16273 → 14033 | 2.464 → 0.554 | 17.480 → 15.568 | 16.456 → 14.167 |
+| `crops` | 8 | 6482 → 11480 | 17219 → 14033 | 2.592 → 0.554 | 18.134 → 15.568 | 17.177 → 14.167 |
+| `fireflies` | 7 | 6325 → 9438 | 16791 → 14063 | 2.186 → 1.141 | 17.209 → 15.198 | 16.198 → 14.264 |
+| `search` | 5 | 10009 → 10145 | 13999 → 13979 | 1.341 → 1.277 | 15.483 → 15.482 | 14.060 → 14.047 |
+| `adam` | 6 | 6936 → 6947 | 16065 → 16061 | 1.821 → 1.819 | 16.517 → 16.639 | 15.310 → 15.484 |
+
+- With `pairs`, `board-portfolio` has fewer pairs that cross on each of the 8 boards that differ. Its routes are also shorter. It loses most of the shared ink.
+- The two counts do not disagree on a small detail. They pick different kinds of drawings: many shared lines, or many short single lines.
+- `search` and `adam` change little. Their other terms and checks decide first.
+
+### The decision
+
+- The default stays `drawn` for each chooser. This library draws highways, and a reader sees the drawn lines. The drawn count agrees with R1, the measure of the screens.
+- A caller whose readers follow single edges sets `crossingCount` to `pairs`.
+- The score with `drawn` holds a hidden weight for shared lines. A caller that wants the drawn count with a smaller reward sets the option `ink` of `board-portfolio` below 1.
+- These sums come from one set of 14 boards. They tell what the choosers do. They are not a gain test, so no verdict changes.
+
+## Nine operators from the catalog
+
+These nine ideas had no code. Each one has an operator of its step, by its key. `UNSCREENED_STRATEGIES` holds them, so no default race, chooser or page offers them.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| WILD-004 | `plugs/spill` | A side holds a limited number of plugs. The plugs with the lowest cost move to the next side | None |
+| NAT-032 | `plugs/golden` | The plugs of a side take the places of the golden ratio, in the order of their arrival | The default is the order of the arrival, so a new edge moves no old plug. The option `order: "angle"` sorts by the angle |
+| WILD-008 | `group/lines` | The nodes go along a Hilbert curve, and the best line breaks make the groups | It makes the tree from the leaves up, with one pass of line breaks for each level |
+| NAT-033 | `group/foam` | The cells of equal size relax to their centers, as the cells of a foam do | The capacity has no tolerance, and the cost has no term for the edges |
+| NAT-039 | `group/sorting` | A node takes the label of its neighbours when that lowers the adhesion energy | It accepts only moves that lower the energy (the temperature 0) |
+| WILD-011 | `levels/ladder` | The line breaks pick the depths whose sizes make an even ladder of scales | The number of levels is free, and the budget is a cost of each level |
+| WILD-013 | `levels/frontier` | Each level opens the most useful groups until its budget is empty | The budgets grow by a fixed ratio |
+| WILD-017 | `room/fill` | The free growth fills the lowest gaps first, as water does | None |
+| NAT-042 | `room/remodel` | A gap with a high load grows, and a gap with a low load shrinks | It uses the whole budget of the area |
+
+### The result on screen-v1
+
+The module `scripts/screens/catalog-operators.ts` starts the screen. Each value is the sum over the 14 boards. The columns `higher` and `lower` count the boards against the baseline.
+
+| Operator | Baseline | Measure | Baseline → operator | Higher | Lower |
+|---|---|---|---|---:|---:|
+| `spill` | `facing` | crossings (R1) | 11484 → 11588 | 5 | 1 |
+| | | plug spacing q0.05 (R11) | 2.338 → 2.475 | 9 | 0 |
+| `golden` | `facing` | crossings (R1) | 11484 → 12725 | 14 | 0 |
+| | | plug spacing q0.05 (R11) | 2.338 → 7.267 | 14 | 0 |
+| | | plug angle (R10) | 83.508 → 111.583 | 3 | 0 |
+| `lines` | `quadtree` | share of the cut edges (G2) | 6.579 → 6.903 | 8 | 6 |
+| | | overlaps of the groups | 142 → 122 | 5 | 8 |
+| `foam` | `kd` | silhouette (G4) | 4.450 → 4.412 | 6 | 6 |
+| | | overlaps of the groups | 143 → 236 | 7 | 4 |
+| `sorting` | `cut` | share of the cut edges (G2) | 5.896 → 5.688 | 6 | 7 |
+| | | overlaps of the groups | 190 → 363 | 11 | 1 |
+| `ladder` | `depths` | spread of the level ratio (Z5) | 4.338 → 2.578 | 1 | 8 |
+| | | link agreement (Z9) | 89.219 → 112.301 | 6 | 3 |
+| `frontier` | `depths` | spread of the level ratio (Z5) | 4.338 → 5.036 | 9 | 5 |
+| | | level links through a box (Z3) | 14 → 79 | 3 | 1 |
+| `fill` | `routes` (room) | area (M1) | 17.774 → 16.268 | 0 | 8 |
+| | | lanes through a box (M4) | 1222 → 1320 | 7 | 2 |
+| `remodel` | `routes` (room) | area (M1) | 17.774 → 16.525 | 4 | 7 |
+| | | lanes through a box (M4) | 1222 → 1392 | 5 | 3 |
+
+- `ladder` has the clearest gain: the steps between the zoom levels are more even on 8 boards. Its level links agree less with the routes.
+- `golden` does what it promises for the spacing. The plugs then sit in an order that does not follow the edges, so more routes cross on each board.
+- `spill` changes few sides, because few sides of these boards are full. A board with large fans is the correct test for it.
+- `foam` and `sorting` overlap more than their baselines. `sorting` cuts fewer edges than `cut` on 7 boards and more on 6.
+- `frontier` opens the groups at different depths, so its ladder is less even and more level links go through a box.
+- `fill` and `remodel` take less area than `routes` at the same limit. They then leave more lanes in a box.
+- The three room arms move the boxes. The rule `ends-at-plugs` compares the routes with the input board, so it reports a break for each moved plug. The arms compare with each other only.
+
+No operator gets a verdict here. The sums come from one set of 14 boards, and no gain test ran. The idea records hold the stage `screened`.
+
+## Thirteen more operators from the catalog
+
+These ideas had a full rule in their records, and no code. The steps with the largest gaps came first: `room`, `curve`, `group`, `plugs` and `levels`.
+Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule. Its idea has the stage `screened` from the first read below. The screen in CI on the larger sets gives the verdict.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| EDA-018 | `room/rudy` | The wire of each link spreads evenly over the box of the link, and a gap needs the lanes of its peak or its mean | The demand of a gap is the peak or the mean along the gap, not an integral on a grid |
+| NAT-006 | `room/desire` | The straight lines of the edges with a long detour open the gaps that they cross, inside an area budget | None |
+| RULE-033 | `room/sandpile` | A place with more lanes than its limit topples, and its lanes go to the two places next to it | A place has two neighbours, the gaps next to it on its axis, not four |
+| EDA-051 | `room/prices` | The price of a gap is the share of its lanes that do not fit. The highest prices open first | The prices come from a new count of the lanes in each round, not from the router |
+| EDA-027 | `curve/schematic` | A dynamic program gives a path with few legs in 4, 6 or 8 directions | It sees one route at a time, so it does not keep the sides of the other routes |
+| EDA-024 | `curve/pegs` | A band goes tight around round pegs at the box corners, with arcs and tangents | The curve sees one route, so the lanes of a bundle have no concentric arcs |
+| RULE-007 | `curve/rod` | The bending energy of an elastic rod goes down, and a projection keeps the clearance | The energy is the sum of the squared second differences, with no term for the stretch |
+| WILD-044 | `curve/pick` | Each route tries four curves, and a score of three measures picks one | The score has C3, the variation of the curvature and C8. Each curve type keeps out of the boxes itself (C7) |
+| WILD-009 | `group/vote` | Four grouping rules vote on each pair of neighbours, and the pairs with the most votes merge first | The voters are four fixed rules, and each one has a weight |
+| WILD-007 | `group/corridors` | Two nodes are similar when their edges use the same cells of the board | The ways come from `levelLinks`, not from a full routing |
+| WILD-006 | `plugs/diagonal` | The edges near 45 degrees leave from a corner of the box | The plug sits on the corner, with no inset |
+| EDA-037 | `levels/simplify` | The links of the far levels lose the points below a tolerance that doubles with each level | Only the links of the levels lose points. The routes do not change |
+| WILD-012 | `levels/medoid` | A link takes the route with the least sum of the Fréchet distances to the other routes of its edges | It has no option for the route with the most shared length |
+
+The module `scripts/screens/catalog-operators.ts` holds the 13 predictions. They are from before the first run. The workflow `Screen` runs it for each step.
+
+### The first numbers of the thirteen
+
+The table comes from a short run on 6 boards of the families `tiny-uniform` and `small-clustered`. Each value is a median over the boards. It shows the direction only, and the screen in CI decides.
+
+| Operator | Measure | Baseline | Operator |
+|---|---|---:|---:|
+| `diagonal` | mean turn | 0.548 | 0.469 |
+| | crossings for each edge | 3.140 | 3.175 |
+| `vote` | share of the cut edges (G2) | 0.512 (`cut`) | 0.383 |
+| `corridors` | share of the cut edges (G2) | 0.512 (`cut`) | 0.379 |
+| `pegs` | bending (C3, median) | 20.8 (`arc`) | 22.3 |
+| `rod` | bending (C3, median) | 32.9 (`smooth`) | 39.1 |
+| `schematic` | bending (C3, median) | 20.8 (`arc`) | 90.0 |
+| `pick` | bending (C3, median) | 20.8 (`arc`) | 20.8 |
+
+- `rod` bends more than `smooth` here, against its prediction.
+- `rudy` does not hold the keep rule of its idea on 7 boards. Its ranks agree with the lanes of the routes at 0.17 to 0.70, and the rule asks 0.8.
+
+### The first read of the catalog operators
+
+This read has the 14 small boards of `screen-v1`, on one shared computer. It is deterministic and it has no times. Each value is the sum over the boards.
+The columns `higher` and `lower` count the boards against the baseline. The modules are `catalog-operators.ts` and, for the hubs, `build-w6-hubs.ts`.
+The table also has `springs` of the next section, and `auction` and the hubs of `termites` from the two waves of twelve.
+
+| Operator | Baseline | Measure | Baseline → operator | Higher | Lower |
+|---|---|---|---|---:|---:|
+| `rudy` | `routes` (room) | area (M1) | 17.774 → 45.429 | 13 | 0 |
+| | | lanes through a box (M4) | 1222 → 658 | 3 | 10 |
+| | | detour q0.95 (R5) | 24.237 → 21.624 | 0 | 13 |
+| `desire` | `routes` (room) | area (M1) | 17.774 → 16.342 | 4 | 7 |
+| | | lanes through a box (M4) | 1222 → 1320 | 8 | 5 |
+| | | detour q0.95 (R5) | 24.237 → 25.056 | 12 | 1 |
+| `sandpile` | `routes` (room) | area (M1) | 17.774 → 23.954 | 11 | 2 |
+| | | lanes through a box (M4) | 1222 → 968 | 3 | 8 |
+| | | detour q0.95 (R5) | 24.237 → 24.580 | 5 | 8 |
+| `prices` | `fill` (room) | area (M1) | 16.318 → 16.373 | 8 | 4 |
+| | | lanes through a box (M4) | 1318 → 1332 | 6 | 6 |
+| | | detour q0.95 (R5) | 25.217 → 24.048 | 7 | 6 |
+| `springs` | `routes` (room) | area (M1) | 17.774 → 21.637 | 10 | 2 |
+| | | lanes through a box (M4) | 1222 → 1037 | 4 | 9 |
+| | | detour q0.95 (R5) | 24.237 → 24.272 | 5 | 8 |
+| `schematic` | `arc` | bending (C3, median) | 206.461 → 1071.618 | 11 | 0 |
+| | | length (C6) | 13.946 → 14.352 | 14 | 0 |
+| | | largest distance from the route (C8) | 2.172 → 7.678 | 14 | 0 |
+| `pegs` | `arc` | bending (C3, median) | 206.461 → 206.975 | 3 | 5 |
+| | | length (C6) | 13.946 → 13.934 | 3 | 11 |
+| | | largest distance from the route (C8) | 2.172 → 2.582 | 8 | 6 |
+| `rod` | `smooth` | bending (C3, median) | 335.816 → 385.130 | 11 | 2 |
+| | | length (C6) | 13.955 → 13.988 | 7 | 7 |
+| | | largest distance from the route (C8) | 1.884 → 2.971 | 11 | 3 |
+| `pick` | `arc` | bending (C3, median) | 206.461 → 204.623 | 0 | 4 |
+| | | length (C6) | 13.946 → 13.947 | 8 | 0 |
+| | | largest distance from the route (C8) | 2.172 → 3.739 | 7 | 1 |
+| `vote` | `cut` | share of the cut edges (G2) | 5.896 → 4.170 | 1 | 13 |
+| | | silhouette (G4) | 3.139 → 5.200 | 12 | 2 |
+| | | overlaps of the groups | 190 → 137 | 3 | 7 |
+| `corridors` | `cut` | share of the cut edges (G2) | 5.896 → 3.261 | 1 | 13 |
+| | | silhouette (G4) | 3.139 → 5.004 | 11 | 3 |
+| | | link agreement (Z9) | 87.114 → 95.146 | 10 | 4 |
+| `sections-termites` | `sections` | crossings (R1) | 7961 → 6673 | 1 | 11 |
+| | | ink saved (B1) | 3.494 → 3.806 | 12 | 2 |
+| | | detour q0.95 (R5) | 25.662 → 25.799 | 9 | 2 |
+| `diagonal` | `facing` | crossings (R1) | 11650 → 11385 | 3 | 8 |
+| | | mean turn (R4) | 6.354 → 5.191 | 0 | 11 |
+| | | tight share (R8) | 2.846 → 2.921 | 4 | 3 |
+| | | breaks of `no-pass-through` | 239 → 203 | 0 | 3 |
+| `auction` | `facing` | crossings (R1) | 11650 → 11964 | 8 | 5 |
+| | | plug spacing q0.05 (R11) | 2.298 → 5.571 | 14 | 0 |
+| | | breaks of `no-pass-through` | 239 → 258 | 3 | 0 |
+| `simplify` | `depths` | level links through a box (Z3) | 14 → 14 | 0 | 0 |
+| | | link agreement (Z9) | 87.402 → 88.088 | 4 | 8 |
+| `medoid` | `depths` | level links through a box (Z3) | 14 → 14 | 0 | 0 |
+| | | link agreement (Z9) | 87.402 → 72.552 | 0 | 14 |
+
+- `diagonal`, `vote`, `corridors` and `medoid` have the clearest gains. Each one is better on 11 boards or more in the measure of its prediction.
+- The predictions of `rudy`, `desire`, `prices`, `rod` and `medoid` are not met. `medoid` lowers the link agreement by 17%, and its prediction is 50%.
+- `rudy`, `sandpile` and `springs` buy fewer lanes in a box with more area. These sums do not rank them against `routes`, because the areas are not equal.
+- `prices` and `fill` have the same limit of the area, and `prices` gives no fewer lanes in a box.
+- The hubs of `termites` give 16% fewer crossings and 9% more saved ink in the router `sections`. The detour does not fall.
+- The keep rules of the ideas name larger boards, so no idea is kept or dropped here. The records hold the stage `screened`.
+
+### The ideas with no operator yet
+
+26 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
+
+| What the idea needs | Ideas | Why |
+|---|---|---|
+| The lane rules of `gapLanes` (`LaneTracks`) | `EDA-005`, `EDA-006`, `EDA-007`, `EDA-013` | A piece has one lane in its gap today. These rules change the lane inside a gap or at a junction of two gaps. |
+| A field of `Gap` for the lane spacing | `WILD-019` | The other part of the idea is the room strategy `routes` with a spacing at the floor. |
+| A move of each box | `EDA-039`, `WILD-020`, `WILD-021` | The step `room` gives the widths of whole gaps only. |
+| Routes and room in one loop | `WILD-018` | The step `room` reads the links one time. The market needs new routes after each change of a price. |
+| The places of the badges of the host | `EDA-042` | The step `room` does not know the size of a badge. The idea also needs a new measure. |
+| The ribbons of `highwayCurves` | `EDA-016`, `NAT-013`, `WILD-041`, `WILD-043` | A curve strategy gets one route. These ideas read or change all lanes of a highway. |
+| The curves of the other routes | `WILD-042` | A curve strategy gets one route. `RULE-049` is the same move in the step `router`. |
+| The groups of the drawing before the edit | `WILD-010` | The step `group` gets the board only. |
+| The scale of the reader over time | `EDA-040`, `WILD-014`, `WILD-015` | The step `levels` gives a list of levels. The host picks the level and draws the change. |
+| A level that can hide links | `EDA-014`, `EDA-036` | Each level shows each link between two of its items today, and a hard rule checks that. |
+| The router in the step `levels` | `EDA-049`, `NAT-049`, `RULE-024`, `RULE-031`, `RULE-053` | The step `levels` starts after the routes. These ideas give the state of one level to the search of the next one. |
+
+## Three more operators: cracks, anchor and spots
+
+These three ideas had no code. Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule and a prediction in `catalog-operators.ts`.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| NAT-029 | `group/cracks` | Each split follows the cheapest crack through the gaps between the boxes | The crack takes one place in each band of the section, on a grid of 24 bands and 64 places. A dynamic program gives the least cost on this grid |
+| RULE-045 | `levels/anchor` | Each link of a level moves toward the link of its parents in the level before it | The own way of the link stands for the energy of the rules. Thus the least value has a closed form |
+| NAT-040 | `group/spots` | The spots of a reaction-diffusion pattern are the hubs, and each node goes to the nearest spot | Each section runs the reaction on its own grid of 32 cells. So a deeper level gets a smaller spacing with no ladder of ranges. A section has 8 spots or fewer |
+
+### The first read of the three
+
+This read has the 14 boards of `screen-v1`, on one shared computer. It has no times. Each value is the sum over the boards.
+
+| Operator | Baseline | Measure | Baseline → operator | Higher | Lower |
+|---|---|---|---|---:|---:|
+| `cracks` | `cut` | share of the cut edges (G2) | 5.896 → 5.558 | 3 | 10 |
+| | | overlaps of the groups | 190 → 154 | 5 | 7 |
+| | | level links through a box (Z3) | 179 → 107 | 0 | 6 |
+| | | link agreement (Z9) | 87.114 → 62.130 | 6 | 8 |
+| `anchor` | `depths` | level links through a box (Z3) | 14 → 14 | 0 | 0 |
+| | | link agreement (Z9) | 87.402 → 87.183 | 5 | 6 |
+| `spots` | `cut` | share of the cut edges (G2) | 5.896 → 7.300 | 12 | 2 |
+| | | overlaps of the groups | 190 → 212 | 9 | 5 |
+| | | spread of the level ratio (Z5) | 6.211 → 9.134 | 13 | 1 |
+| | | level links through a box (Z3) | 179 → 266 | 6 | 1 |
+| | | link agreement (Z9) | 87.114 → 61.934 | 2 | 12 |
+
+- `cracks` cuts fewer edges than `cut` on 10 boards. Its level links go through 40% fewer boxes, and no board has more of them.
+- The option `turns: 0` gives straight cracks. On a board with two groups that fit into each other, the straight crack cuts edges and the bent one cuts none.
+- `anchor` changes the two measures of the screen by less than 1%. No measure of the screen reads the distance between two levels in sequence, so the gain of its idea has no value here.
+- The boxes stop many moves of `anchor`. On `small-clustered`, the distance of the links from their parents falls by 11%.
+- `spots` is worse than `cut` on each measure of its idea. It cuts more edges on 12 boards, and the spread of the level ratio rises on 13.
+- The two rises of the overlaps and of the spread are against the prediction. The keep rule of NAT-040 fails on this set, and a larger set decides.
+
+## Two physical operators
+
+The steps `router` and `room` had no operator for two physical ideas: stress on the bends and springs on the gaps. They are in `UNSCREENED_STRATEGIES`, as the nine operators above.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| RULE-008 | `router/stress` | The bends of `shared` move by stress majorization. Each route pulls toward its straight line, and two near bends push apart | It moves one bend at a time, with no sparse solve. A pair has no target to a box corner. The router refuses a move that brings a leg too near to a box |
+| RULE-055 | `room/springs` | Each gap pushes for the room of its lanes, and one spring on each axis pulls the board together | None |
+
+- No pass of `stress` raises the stress, because the router refuses each move that does. The bends of many routes at one point move as one bend, so a shared way stays shared.
+- The target distances are 0.75 of the distances on the straight line. With the full distances, the stress of a nearly straight route is almost flat. The bends then stop far from the line.
+- `springs` has no limit of the growth. The option `tension` is the price of the area: the stiffness of the board against that of one lane. `fill` and `remodel` take a limit of the area in its place.
+
+### The result on two families
+
+The module `scripts/screens/catalog-operators.ts` starts the screen. Each value is the sum over the 6 boards of `tiny-uniform` and `small-clustered` in `screen-v1`. The other 8 boards wait for a run in CI.
+
+| Operator | Measure | Baseline → operator |
+|---|---|---|
+| `stress` against `shared` | crossings (R1) | 2072 → 2071 |
+| | total turn (R4) | 3.802 → 2.357 |
+| | worst detour (R6) | 8.491 → 7.690 |
+| | median detour (R5) | 6.175 → 6.068 |
+| | tight share (R8) | 0.210 → 2.535 |
+| | ink saved (B1) | 0.744 → 0.720 |
+| `springs` against `routes` at the area 1.25 | area (M1) | 7.218 → 8.451 |
+| | lanes through a box (M4) | 339 → 290 |
+| `springs` with the tension 4 | area (M1) | 7.218 → 7.334 |
+| | lanes through a box (M4) | 339 → 323 |
+
+- `stress` has 38% less turn and a 9% smaller worst detour, with the crossings of `shared`. It breaks no hard rule, and it is on the front of each of the 6 boards.
+- Its cost is the clearance. The legs go to the distance `clearance` of a box, so more of the length is near a box.
+- The rule of RULE-008 asks for the family `mid-clustered`, so it has no verdict yet.
+- `springs` buys fewer lanes in a box with more area. With the tension 4, it has 5% fewer of them for 2% more area.
+
+## Variants through the distinctness gate
+
+A variant is a strategy with one change. The module `src/variants` makes the variants, and `variantsOf(strategy)` gives them. A variant is not an operator of its own.
+It counts only when its output differs from the output of each operator of its step on at least one board. Two variants with the same output count one time.
+
+| Kind | Suffix | What changes | Steps |
+|---|---|---|---|
+| `metric` | `diamond`, `rank` | The rule sees the nodes in other coordinates: the plane turned by 45 degrees, or the place of each center on each axis | `group` |
+| `neighbors` | `gabriel` | A grouping rule also reads the links of the Gabriel graph. The backbone of `venation` is that graph | `group`, `levels` |
+| `neighbors` | `k4`, `k16` | Each corner links to 4 or 16 near corners, not to 8 | `router`, `highway` |
+| `edge-order` | `stable`, `short`, `long` | The edges go in the order of a hash, or by their length | All steps of the gate |
+| `repair` | `repair` | One repair step (RULE-046) runs after the routes | `router`, `whole` |
+| `cost-term` | `links` | Each link between two corners costs 20 more (`linkCost`) | `router`, `highway` |
+
+A strategy gets no variant when its schema refuses the value.
+
+### The counts on screen-v1
+
+The script `scripts/variants.ts` writes the record `scripts/data/variants/record.json`. The gate reads the hashes of the 14 boards of `screen-v1` for the 152 strategies with a key in these steps.
+
+| Step | Operators | Variants | Distinct | Duplicates | Same as an operator |
+|---|---:|---:|---:|---:|---:|
+| `group` | 15 | 90 | 36 | 2 | 52 |
+| `plugs` | 12 | 36 | 25 | 1 | 10 |
+| `router` | 29 | 144 | 58 | 4 | 82 |
+| `highway` | 78 | 316 | 133 | 6 | 177 |
+| `levels` | 8 | 25 | 4 | 0 | 21 |
+| `whole` | 10 | 40 | 12 | 1 | 27 |
+| All | 152 | 651 | 268 | 14 | 369 |
+
+| Kind | Variants | Distinct | Duplicates | Same as an operator |
+|---|---:|---:|---:|---:|
+| `metric` | 30 | 26 | 2 | 2 |
+| `neighbors` | 116 | 100 | 8 | 8 |
+| `edge-order` | 456 | 98 | 1 | 357 |
+| `repair` | 39 | 35 | 2 | 2 |
+| `cost-term` | 10 | 9 | 1 | 0 |
+
+- Most strategies do not read the order of the edges, so 357 of 456 variants of that kind change nothing. Only `leiden` reads it in the step `group`, and only `medoid` in the step `levels`.
+- The plug rules read it most: 25 of their 36 variants are distinct.
+- A repair step changes something on 3 boards of 14 for the typical strategy. On the other boards it finds no break to correct, or no correction.
+- The count of near corners changes the output of each router and highway plan that has the option. The variants `k4` and `k16` give 92 of the 268 distinct ones.
+
+### The limits of the count
+
+- Distinct means different. It does not mean better, and no screen or gain test of the variants ran.
+- One board of 14 is enough. Twelve distinct variants differ from their own operator on one board only.
+- The gate compares a hash of rounded values. A small move of one route is a new output.
+- The steps `curve` and `room` have no transform.
 
 ## Wave 4D (BUILD-W4D)
 
@@ -1848,10 +2408,10 @@ The verdict is the verdict over families of `scripts/screen-verdict.ts` against 
 
 The records are these runs. The runs on `screen-v2` are at `557e3ac`, and the others are at `1c6fa5a`. The two commits differ only in one line of the roadmap.
 
-- The step `highway`: [41499056825](https://github.com/mark1russell7/highways/actions/runs/41499056825) on `screen-v2`, [41508652642](https://github.com/mark1russell7/highways/actions/runs/41508652642) on `screen-v3` and [41505308236](https://github.com/mark1russell7/highways/actions/runs/41505308236) on `screen-v1`.
+- The step `highway`: [41499056825](https://github.com/metrograph-labs/highways/actions/runs/41499056825) on `screen-v2`, [41508652642](https://github.com/metrograph-labs/highways/actions/runs/41508652642) on `screen-v3` and [41505308236](https://github.com/metrograph-labs/highways/actions/runs/41505308236) on `screen-v1`.
   - The first run on `screen-v3`, 41505228802, stopped at the limit of 15 minutes. The run 41508652642 has the limit of 45 minutes.
-- The step `plugs`: [41499105575](https://github.com/mark1russell7/highways/actions/runs/41499105575) on `screen-v2`, [41505273341](https://github.com/mark1russell7/highways/actions/runs/41505273341) on `screen-v3` and [41505325487](https://github.com/mark1russell7/highways/actions/runs/41505325487) on `screen-v1`.
-- The step `whole`: [41499124847](https://github.com/mark1russell7/highways/actions/runs/41499124847) on `screen-v2`, [41505291190](https://github.com/mark1russell7/highways/actions/runs/41505291190) on `screen-v3` and [41505342707](https://github.com/mark1russell7/highways/actions/runs/41505342707) on `screen-v1`.
+- The step `plugs`: [41499105575](https://github.com/metrograph-labs/highways/actions/runs/41499105575) on `screen-v2`, [41505273341](https://github.com/metrograph-labs/highways/actions/runs/41505273341) on `screen-v3` and [41505325487](https://github.com/metrograph-labs/highways/actions/runs/41505325487) on `screen-v1`.
+- The step `whole`: [41499124847](https://github.com/metrograph-labs/highways/actions/runs/41499124847) on `screen-v2`, [41505291190](https://github.com/metrograph-labs/highways/actions/runs/41505291190) on `screen-v3` and [41505342707](https://github.com/metrograph-labs/highways/actions/runs/41505342707) on `screen-v1`.
 
 The rule of the stage is the rule of wave 3G. A cell gives the label and the breadth: the families against, of 6 or of 15, and the ties.
 The ratios are the paired ratios of the candidate over the baseline on `screen-v2`, as the median and the maximum. An input with a B1 of 0 for the baseline has no ratio.
@@ -1918,10 +2478,240 @@ For the other strategies, each row is the same as before. The snapshots of the s
 - Over all the `better` verdicts of `screen-v2`, 48 of 141 have 1 or more families against them. Over all the `better` and `worse` verdicts, 115 of 295 have.
 - Over all the `better` verdicts of `screen-v3`, 87 of 141 have 1 or more families against them. Over all the `better` and `worse` verdicts, 163 of 290 have.
 
+### The read of the 9 highway variants
+
+The module `build-w4d.ts` has 9 variants of `two-way`, `global-order` and `approval`. The rows of `docs/research/verdicts/all` hold them, and the page does not.
+Against `shared`, the variants read `better` on 69 of 108 rows (64 %). The other built-in strategies read `better` on 263 of 756 rows (35 %).
+
+**What the stored rows say.** The gap is not a gain of the options:
+
+- The 3 built-in strategies of the variants read `better` on 24 of 36 rows (67 %), with no option changed.
+- Of the 69 `better` rows of the variants, 67 are also `better` for the built-in strategy of the same family.
+- Each of the 72 rows of the `two-way` and `global-order` variants has the label of `shared-ways`, the plan that they start from.
+
+**The method.** The read compares each variant with its own built-in strategy, on the same board. A second read compares it with `shared`.
+The boards are the members 30 to 43 of each family of `screen-v3`: 210 boards that no screen used before. The verdict is the verdict over families, at the level 0.05.
+
+- The named wins are B5 and R1 for `two-way` and `global-order`, and B1, B2 and B3 q95 for `approval`.
+- The guards are R1, B1, B3 q95 and B6 max. The partners are the crossing pairs, `through`, the turn R4, the detour R5 q95, the ambiguity B4, the peak of B11 and the ink.
+- A variant holds when one named win is `better` than its built-in strategy, and no guard and no partner is `worse`.
+
+**The prediction, written before the run:**
+
+1. No variant of `two-way` or `global-order` changes R1, B1, B3, B6 or a partner against its built-in strategy. Only B5 moves.
+2. `global-order-p0` reads B5 `worse` than `global-order`, and `global-order-p3` is a tie.
+3. `approval-eps0.05` reads B1 `worse` than `approval`, and the turn and the detour `better`.
+4. `approval-budget0.5` reads B1 `better` than `approval`, and the turn `worse`.
+5. `approval-cover` reads B1 `worse` than `approval`.
+6. No variant holds, so no default changes.
+
+**The result.** The read ran on 2026-12-22 on the 210 boards. The table compares each variant with its own built-in strategy. A measure that is not in the table is `no verdict`. Each strategy has 1,313 routes through a box in total.
+
+| Variant | Boards with other routes or lanes | `better` | `worse` | Answer |
+|---|---:|---|---|---|
+| `two-way-left` | 30 | none | none | Keep out. It is the mirror of `right`, and B5 is equal on each board. |
+| `two-way-outer` | 30 | none | B5 | Keep out. B5 goes from 72 to 993. |
+| `two-way-w0.5` | 29 | none | B5 | Keep out. B5 goes from 72 to 494. |
+| `global-order-angle` | 27 | none | none | Keep out. B5 is equal on each board. |
+| `global-order-p0` | 32 | none | none | Keep out. B5 is equal on each board. |
+| `global-order-p3` | 12 | none | none | Keep out. B5 is equal on each board. |
+| `approval-eps0.05` | 178 | R1, B1, B2, pairs, B11 peak, ink | B6, R4, B4, B5 | Keep out. It is a stronger bundle, with more turns and more ambiguity. |
+| `approval-cover` | 178 | B3, B6, R4, R5, B4, B5, pairs, B11 peak | R1, B1, B2, ink | Keep out. It is a weaker bundle: the median B1 is 0.469 times that of `approval`. |
+| `approval-budget0.5` | 169 | B2, B3, pairs, B4, B11 peak | R1 | Keep out. It is the closest one, and the guard R1 stops it. |
+
+- **`approval-budget0.5`.** The crossing pairs go from 137,558 to 129,389 (6 % fewer), with 1 family against. R1 goes from 40,995 to 43,128 (5 % more), with 4 families against.
+  - R1 counts a crossing of two shared stretches one time, and the pairs count each route. So the two measures disagree on a bundle.
+  - A new default of `budget` needs a ruling on which of the two measures is the guard. This read does not make that ruling.
+- **`global-order`.** B5 is equal for each key and each number of passes. A pair of edges has one sequence in the global order, so a flip comes only from the direction of a run.
+  - The options `key` and `passes` can thus not move the named win. A test holds this on one dense board.
+  - B5 of `global-order` is 1,128, against 119 of `shared-ways`.
+- **`two-way`.** The built-in strategy keeps its win over `shared-ways`: B5 goes from 119 to 72, with 0 families against and 13 ties. Each other measure is equal.
+- **Against `shared`.** The `two-way` and `global-order` variants have the labels of `shared-ways` on each measure but B5. `approval-eps0.05` and `approval-budget0.5` read B3 and B6 `worse`.
+  - `approval-cover` breaks no guard there, and B1 and the pairs are `better`. The turn, the ambiguity and the peak of B11 are `worse`, so its partners stop it.
+
+**The prediction against the result:**
+
+| Claim | Result |
+|---|---|
+| 1. Only B5 moves for `two-way` and `global-order` | Met |
+| 2. `global-order-p0` reads B5 `worse`, and `p3` is a tie | Not met for `p0`: it is a tie on each board. Met for `p3`. |
+| 3. `approval-eps0.05` reads B1 `worse`, and the turn and the detour `better` | Not met: B1 is `better`, the turn is `worse` and the detour has no verdict |
+| 4. `approval-budget0.5` reads B1 `better` and the turn `worse` | Not met: the two have no verdict |
+| 5. `approval-cover` reads B1 `worse` | Met |
+| 6. No variant holds | Met |
+
+The 9 answers are "keep out", so no default changes and the page keeps its rows. The 64 % of the stored rows comes from the choice of the 3 strategies, not from the tuning.
+
+To make the read again, start these commands in `packages/core`. Each family gives the same output each time. The read holds no times, because the run was not in CI.
+
+```sh
+node scripts/screen.ts --set screen-v3 --members 30-43 --step highway --strategy shared-ways,two-way,global-order,approval --module scripts/screens/build-w4d.ts --no-baseline --out read.jsonl
+node scripts/screen-verdict.ts read.jsonl --default approval --measures route.crossings,route.crossings.pairs,route.bundle.ink-saved
+```
+
 ### The measures with no value
 
 - The table of `choice` is empty, so the screen has no value for the learned choice of WILD-046.
 - B5 is 0 at the median for `shared`, `two-way` and `global-order`, and for `facing` and `escape`. Half of the inputs or more have no lane crossing.
+
+## Two waves of twelve ideas, before their screen
+
+These twelve ideas have code, tests and a key. The six rows from WILD-035 to EDA-010 are the first wave, and the other six rows are the second wave.
+The screens in CI did not run yet, so no verdict snapshot has these strategies. The queue shows them as `built` or `building`.
+
+| Idea | Key | What it does |
+|---|---|---|
+| WILD-035 | `highway/cut-streets` | A grouping cuts the board with lines. The free pieces of the lines become streets, and the edges between groups ride them |
+| EDA-032 | `highway/concave-convex` | A link gets cheaper as it fills, up to its lane capacity. After that, it gets more expensive |
+| RULE-051 | `highway/currents` | The edges of one direction drive a current through the free space, and their ways follow it |
+| WILD-003 | `plugs/auction` | The edges of a box bid for the slots of its sides, and no two edges share a slot |
+| WILD-054 | `whole/moats` | The pipeline tries a fixed list of settings, and the setting with the largest share of the most ink to save wins |
+| EDA-010 | `router/rip-up` | Each round removes the worst routes and finds a new way for them |
+| WILD-033 | `highway/savings` | The two bundles that save the most ink merge first, and each edge gets a fair share of the gain |
+| NAT-037 | `highway/current-corridors` | A current flows from each source to its target over all ways, and the links with a high total are the corridors |
+| NAT-034 | `highway/grassfire` | The free space burns from its walls, and the ridges where two fires meet are the corridors |
+| NAT-010 | `group/termites` | The straight lines drop material on a grid, and the hub of a section goes to the strongest peak in it |
+| WILD-025 | `router/angle-cross` | A crossing at a small angle costs more than a crossing at a right angle |
+| RULE-017 | `whole/layers` | The hard rules go first. Then each rule holds its value within a slack while the next rule picks |
+
+### The first read on screen-v1
+
+This read has the 14 small boards of `screen-v1` from 6 families, on one shared computer. It has no times. A verdict needs the larger sets, so these labels are only a first look.
+A positive number is a gain. `Families` counts the families with a gain and the families with a loss.
+
+| Idea | Strategy | Baseline | Added breaks | R1 | Families | B1 | Families |
+|---|---|---|---:|---|---:|---|---:|
+| WILD-035 | `cut-streets` | `shared` | 0 | no verdict, -167.4 | 2 / 2 | no verdict, -0.003 | 2 / 2 |
+| EDA-032 | `concave-convex` | `shared` | 0 | better, +333.4 | 4 / 0 | better, +0.312 | 5 / 0 |
+| RULE-051 | `currents` | `shared` | 0 | depends on the mix, +40.7 | 2 / 2 | no verdict, +0.110 | 2 / 2 |
+| WILD-003 | `auction` | `facing` | 19 | no verdict, -17.2 | 2 / 4 | worse, -0.015 | 0 / 5 |
+| WILD-054 | `moats` | `pipeline` | 0 | better, +260.4 | 4 / 1 | better, +0.217 | 5 / 0 |
+| EDA-010 | `rip-up` | `shared` | 0 | worse, -61.7 | 0 / 4 | worse, -0.038 | 0 / 4 |
+| WILD-033 | `savings` | `shared` | 0 | depends on the mix, +0.5 | 2 / 2 | no verdict, +0.113 | 3 / 2 |
+| NAT-037 | `current-corridors` | `shared` | 0 | better, +298.3 | 5 / 0 | better, +0.235 | 5 / 0 |
+| NAT-034 | `grassfire` | `shared` | 0 | worse, -240.8 | 1 / 2 | worse, -0.074 | 0 / 3 |
+| NAT-010 | `sections-termites` | `sections` | 0 | better, +78.1 | 6 / 0 | better, +0.023 | 6 / 0 |
+| WILD-025 | `angle-cross` | `shared` | 0 | no verdict, +107.5 | 4 / 0 | depends on the mix, +0.055 | 2 / 2 |
+| RULE-017 | `layers` | `pipeline` | 0 | better, +330.7 | 5 / 0 | better, +0.175 | 5 / 0 |
+
+- `concave-convex` and `current-corridors` have fewer crossings and save more ink. The bundle stretch q0.95 (B3) of `concave-convex` is worse by 0.276.
+- `auction` adds 19 breaks of `no-pass-through`, all on the three boards of `packed-grid`. A hard rule is a guard, so the default options do not pass. With `slots` 10, 7 added breaks stay.
+- `rip-up` has more crossings and saves less ink than `shared` on 4 of the 6 families, and it gains on none.
+- `moats` and `layers` gain ink and lose detour. The median detour (R4) is worse by 0.534 for `moats` and by 0.240 for `layers`.
+- `termites` keeps the tree of `quadtree` and moves only the hubs. In the step `group`, only the link agreement (Z9) thus reads a difference, and that screen cannot give a verdict on the hubs.
+  The module `scripts/screens/build-w6-hubs.ts` puts the same hubs into the router `sections`. There, the crossings and the ink are better in each of the 6 families.
+
+### The screens that wait
+
+| Step | Strategies | Modules |
+|---|---|---|
+| `highway` | `cut-streets`, `concave-convex`, `currents`, `savings`, `current-corridors`, `grassfire` | `build-w5.ts`, `build-w6.ts` |
+| `plugs` | `auction` | `build-w5-plugs.ts` |
+| `whole` | `moats`, `layers` | `build-w5-whole.ts`, `build-w6-whole.ts` |
+| `router` | `rip-up`, `angle-cross`, the hubs of `termites` | `build-w5-router.ts`, `build-w6-router.ts`, `build-w6-hubs.ts` |
+
+## Four trees of a fan
+
+A fan is the set of the edges from one node. These four ideas from the notes on nature make one tree for each fan, as `knee` and `bronchial` do.
+The six strategies share one shell (`fan-plan.ts`): the root, the test of the detour, and the stretches that become highways. The four new trees also share the way around the boxes (`fan-tree.ts`), and `branched` and `vascular` share the best place of a junction.
+The four strategies have a key and no place in `STRATEGIES`, so no default race, chooser or page offers them.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| NAT-011 | `highway/drainage` | The edges flow along the corner graph. A channel with the flow `Q` costs `Q^gamma` for each unit of length, so the flows merge | It accepts only moves that lower the energy. There is no annealing |
+| NAT-012 | `highway/branched` | Two neighbours around the root merge at the point where the pulls of the three links balance | It merges only neighbours in the order of the angle. There is no order by distance |
+| NAT-014 | `highway/vascular` | Each new target joins the segment where the split adds the least volume | The order of the targets does not change while the tree grows |
+| NAT-015 | `highway/colonies` | Each target pulls the nearest point of the tree, and the pulled points grow one step | There is no limit on the reach of a target, and no rule for a box. The corner graph repairs the links that hit a box |
+
+### The result on screen-v2
+
+The module `scripts/screens/build-w7.ts` starts the screen. This read has the 60 boards of `screen-v2` from 6 families, on one shared computer. It has no times.
+Each value is the median over the boards. The text in parentheses is the label of the verdict against `shared`.
+
+| Strategy | R1 | B1 | B3 q0.95 | B6 max |
+|---|---:|---:|---:|---:|
+| `shared` | 380.5 | 0.059 | 1.000 | 90.0 |
+| `trunks` | 502.0 | 0.064 | 1.000 | 90.0 |
+| `knee` | 460.0 (worse) | 0.121 (no verdict) | 1.012 (no verdict) | 90.0 (worse) |
+| `bronchial` | 495.5 (worse) | 0.102 (no verdict) | 1.076 (worse) | 117.8 (worse) |
+| `drainage` | 456.0 (worse) | 0.154 (no verdict) | 1.232 (worse) | 128.7 (worse) |
+| `branched` | 466.5 (worse) | 0.172 (better) | 1.104 (worse) | 130.7 (worse) |
+| `vascular` | 453.0 (worse) | 0.164 (better) | 1.068 (no verdict) | 124.1 (worse) |
+| `colonies` | 474.0 (worse) | 0.153 (better) | 1.121 (worse) | 144.5 (worse) |
+
+- Each new tree saves more ink than `knee` and `bronchial`. The median of B1 goes from 0.121 for `knee` to 0.172 for `branched`.
+- Each tree has more crossings than `shared` and larger merge angles. A tree sees only its own fan, so two trees can cross many times.
+- `vascular` pays the least for its ink: its median B3 is 1.068, and `branched` has 1.104.
+- With `sweeps` 0, `drainage` keeps the shortest ways. The sweeps then raise its median B1 from 0.100 to 0.154.
+- With `alpha` 0, `branched` makes the shortest tree. Its median B1 is 0.202, the highest of this read, and its median B3 is 1.196.
+
+### The test of each idea record
+
+Each idea record has its own test. The tests name other boards, so this read on `screen-v2` is only a first answer.
+
+| Idea | The test | This read |
+|---|---|---|
+| NAT-011 | The point (B1, B3) is on the front against `trunks` | Yes: more ink saved and a longer stretch |
+| NAT-012 | The largest merge angle is 60 degrees or less, and B1 is not below `trunks` | No for the angle (130.7), yes for B1 |
+| NAT-014 | B1 is higher than NAT-012 at an equal stretch | No: B1 is lower, and the stretch is lower too |
+| NAT-015 | B1 rises by 0.05 and B3 by 0.10 or less against `trunks`, with no break of a hard rule | No: B1 rises by 0.089, and B3 rises by 0.121. No break is added |
+
+### The predictions
+
+The predictions are in the module of the screen. They are older than the first run.
+
+| Claim | Result |
+|---|---|
+| 1. No strategy adds a break of a hard rule. | Met: 0 added breaks on the 74 boards of the two sets. |
+| 2. Each strategy reads B1 `better` than `shared` on `screen-v2`. | Not met: 3 of 4. `drainage` has no verdict. |
+| 3. Each strategy reads R1 `worse` than `shared` on `screen-v2`. | Met. |
+| 4. `vascular` has a lower median B1 than `branched` on `screen-v2`. | Met: 0.164 against 0.172. |
+| 5. `branched` has a lower median B6 max than `drainage` on `screen-v2`. | Not met: 130.7 against 128.7. |
+
+The snapshots of the verdicts have no row for these strategies, because the screen in CI did not run. The idea records hold the stage `screened`, as the nine operators of the catalog do.
+
+## The snapshots of the step `plugs` on core 0.16.1
+
+Version 0.16.1 added the plug rule `charges`. The snapshots of the step `plugs` had no rows for it. Run 42582811615 is the read on release of 0.16.1. It gave 5 new rows on each set, so the job `stamps` did not stamp these snapshots. A snapshot with new rows needs a new snapshot.
+
+The 3 snapshots of the step `plugs` hold the 35 rows of that run. Each old row keeps its label and its count of families against it.
+
+| Set | `R1` | `R4` | `R5` q0.95 | `R11` | `B1` |
+|---|---|---|---|---|---|
+| `screen-v1` | `worse` | `no verdict` | `better` | `better` | `worse` |
+| `screen-v2` | `worse` | `worse` | `no verdict` | `better` | `worse` |
+| `screen-v3` | `worse` | `worse` | `better` | `better` | `worse` |
+
+- Over all the `better` verdicts of `screen-v1`, 33 of 114 have 1 or more families against them. Over all the `better` and `worse` verdicts, 61 of 226 have.
+- Over all the `better` verdicts of `screen-v2`, 48 of 142 have 1 or more families against them. Over all the `better` and `worse` verdicts, 116 of 299 have.
+- Over all the `better` verdicts of `screen-v3`, 89 of 143 have 1 or more families against them. Over all the `better` and `worse` verdicts, 166 of 295 have.
+- The line of `screen-v1` in [wave 4D](#wave-4d-build-w4d) gives 34 of 112 and 61 of 222. The snapshots of that wave give 33 of 112 and 60 of 222.
+- The open targets of the newest set go from 87 to 89.
+
+## The snapshots on core 0.21.0
+
+Run 51251303323 read the 15 snapshots on core 0.21.0. The 3 snapshots of the step `levels` have the same rows, so they have its stamp. The other 12 are new. The 3 snapshots of `router` are from later runs, which have the repair of `corners-smooth`. Run 51253417171 gives `screen-v1`, and run 51263720131 gives `screen-v2` and `screen-v3`.
+
+Two changes of core 0.21.0 move the rows:
+
+- **The crossing count reads a shared run from its two sides.** The routes are the same, and only `R1` moves. Each moved label of the step `highway` is a label of `R1`, except `hough` on `B6`.
+- **A free plug moves to an open side when its facing side is closed.** This changes the routes on `packed-grid`. Before, such a route went through the boxes.
+
+This table has the sums over the 10 boards of `packed-grid` in `screen-v3`. The new crossing count reads both sides of each arrow. `trunks`, `shared` and `shared-all` have the numbers of `corners` there.
+
+| Router | Pass-throughs | Crossings | Length | Bends | Overlap share | Detour q0.95 |
+|---|---:|---:|---:|---:|---:|---:|
+| `corners` | 924 → 783 | 2,691 → 2,189 | 315,449 → 361,838 | 0.0 → 2.7 | 0.39 → 2.43 | 10.00 → 12.15 |
+| `sections` | 924 → 783 | 2,451 → 2,073 | 375,544 → 415,087 | 5.5 → 7.2 | 1.69 → 3.75 | 18.42 → 18.10 |
+| `sections-tree` | 924 → 783 | 2,520 → 2,264 | 530,889 → 543,883 | 12.2 → 12.5 | 3.30 → 4.55 | 31.15 → 28.96 |
+
+- The new routes are better on the hard rule `no-pass-through` and on the crossings. They are longer, with more bends and more overlap, because they go around the boxes.
+- `corners-smooth` was worse. Its curve between two outer sides went up to 780 units out of the board, and its detour q0.95 went from 10.00 to 23.63. With the repair, the shorter of the curve and the way around wins, and the detour q0.95 is 12.07.
+- The repair moves only the 10 boards of `packed-grid`, and only for `corners-smooth`. Their crossings go from 2,329 to 2,190, and the pass-throughs stay at 783. The mean turn of a board goes from 0.127 to 0.136, the value of `corners`.
+- With the repair, `R5` of `corners-smooth` reads `better` on `screen-v2` and `no verdict` on `screen-v3`, as before core 0.21.0.
+- Over all the `better` verdicts of `screen-v1`, 33 of 127 have 1 or more families against them. Over all the `better` and `worse` verdicts, 57 of 245 have.
+- Over all the `better` verdicts of `screen-v2`, 59 of 162 have 1 or more families against them. Over all the `better` and `worse` verdicts, 134 of 336 have.
+- Over all the `better` verdicts of `screen-v3`, 96 of 157 have 1 or more families against them. Over all the `better` and `worse` verdicts, 182 of 328 have.
 
 ## Gaps
 

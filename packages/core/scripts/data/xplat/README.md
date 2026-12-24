@@ -1,8 +1,10 @@
 # The inputs of XPLAT-HASH
 
-These 3 files are inputs of the trace `scripts/xplat.ts`. The workflow `Xplat` routes them on each cell of its matrix.
+These 24 files are inputs of the trace `scripts/xplat.ts`. The workflow `Xplat` routes them on each cell of its matrix.
 
-- The files come from the joint bench of layout-contract, CI run 40688908137, artifact `xplat-graphs`. The full artifact has 24 inputs. The workflow also downloads it when it can.
+- The files come from the joint bench of layout-contract, CI run 40688908137, artifact `xplat-graphs`.
+- This folder holds 3 of the files, for a short run. The folder `all/` holds the other 21.
+- GitHub keeps an artifact for 90 days. So the repository holds each input, and the test `scripts/xplat-inputs.test.ts` holds their hash.
 - The data is synthetic. The bench made it from seeds.
 - Each file has `{ manifestId, pack, env, routes, graph }`. `graph` is the packed input that the routers route.
 
