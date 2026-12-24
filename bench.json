@@ -4,7 +4,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 0.16595599999999422,
+    "ms": 0.17290700000000925,
     "deterministic": true,
     "violations": 6,
     "sample": [
@@ -57,12 +57,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 0.16595599999999422,
-      "baseMs": 2.948515000000043,
-      "ratio": 0.05628460428384858
+      "ms": 0.17290700000000925,
+      "baseMs": 2.967614000000026,
+      "ratio": 0.058264653017544646
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -76,7 +76,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 0.21380299999998442,
+    "ms": 0.3078970000000254,
     "deterministic": true,
     "violations": 6,
     "sample": [
@@ -129,12 +129,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 0.21380299999998442,
-      "baseMs": 1.7974629999999934,
-      "ratio": 0.11894709376492602
+      "ms": 0.3078970000000254,
+      "baseMs": 1.9512659999999755,
+      "ratio": 0.15779345307099557
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -148,7 +148,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 0.8948220000000333,
+    "ms": 0.9631390000000692,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -175,12 +175,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 0.8948220000000333,
-      "baseMs": 1.3166330000000244,
-      "ratio": 0.679629023425675
+      "ms": 0.9631390000000692,
+      "baseMs": 1.4210689999999886,
+      "ratio": 0.6777566747287267
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -194,7 +194,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 0.9912550000000238,
+    "ms": 0.9805069999999887,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -221,12 +221,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 0.9912550000000238,
-      "baseMs": 1.030159000000026,
-      "ratio": 0.9622349559631074
+      "ms": 0.9805069999999887,
+      "baseMs": 1.0515470000000278,
+      "ratio": 0.932442392018581
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -240,7 +240,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 0.906902999999943,
+    "ms": 0.9391679999999951,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -267,12 +267,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 0.906902999999943,
-      "baseMs": 1.0108020000000124,
-      "ratio": 0.8972113232857987
+      "ms": 0.9391679999999951,
+      "baseMs": 1.0114810000000034,
+      "ratio": 0.9285078019260786
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -286,7 +286,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 0.9407929999999851,
+    "ms": 0.9484019999999873,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -313,12 +313,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 0.9407929999999851,
-      "baseMs": 0.9835390000000643,
-      "ratio": 0.9565385815915013
+      "ms": 0.9484019999999873,
+      "baseMs": 0.9997640000000274,
+      "ratio": 0.948625875706628
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -332,7 +332,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 0.9811019999999644,
+    "ms": 1.0597289999999475,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -359,12 +359,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 0.9811019999999644,
-      "baseMs": 0.9929419999999709,
-      "ratio": 0.9880758392735861
+      "ms": 1.0597289999999475,
+      "baseMs": 1.0410930000000462,
+      "ratio": 1.0179004181181706
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -378,7 +378,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 2.4825069999999414,
+    "ms": 1.8655489999999872,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -432,12 +432,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 2.4825069999999414,
-      "baseMs": 1.6033319999999094,
-      "ratio": 1.5483424518440858
+      "ms": 1.8655489999999872,
+      "baseMs": 1.3736330000000407,
+      "ratio": 1.3581131204622574
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -451,7 +451,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 1.5669379999999364,
+    "ms": 1.7478530000000774,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -505,12 +505,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 1.5669379999999364,
-      "baseMs": 0.9588260000000446,
-      "ratio": 1.6342256050627157
+      "ms": 1.7478530000000774,
+      "baseMs": 0.965526000000068,
+      "ratio": 1.8102598997851473
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -524,7 +524,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 13.135147999999958,
+    "ms": 27.84287100000006,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -551,12 +551,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 13.135147999999958,
-      "baseMs": 1.544367999999963,
-      "ratio": 8.5051930627935
+      "ms": 27.84287100000006,
+      "baseMs": 3.5593149999999696,
+      "ratio": 7.822536358821935
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -570,7 +570,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 1.2499770000000012,
+    "ms": 2.3308549999999286,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -597,12 +597,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 1.2499770000000012,
-      "baseMs": 0.7385179999999991,
-      "ratio": 1.6925477781178018
+      "ms": 2.3308549999999286,
+      "baseMs": 1.491186999999968,
+      "ratio": 1.5630869904310984
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -616,7 +616,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 2.501696000000038,
+    "ms": 5.222547000000077,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -643,12 +643,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 2.501696000000038,
-      "baseMs": 0.7150839999999903,
-      "ratio": 3.4984645160569556
+      "ms": 5.222547000000077,
+      "baseMs": 1.2748880000000327,
+      "ratio": 4.096475141345705
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -662,7 +662,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 0.9231050000000209,
+    "ms": 1.8419480000000021,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -689,12 +689,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 0.9231050000000209,
-      "baseMs": 0.7135210000000143,
-      "ratio": 1.2937320695536676
+      "ms": 1.8419480000000021,
+      "baseMs": 1.3275189999999384,
+      "ratio": 1.3875115911712659
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -708,7 +708,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 1.8491660000000252,
+    "ms": 3.707820999999967,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -735,12 +735,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 1.8491660000000252,
-      "baseMs": 2.1147040000000175,
-      "ratio": 0.8744325446965674
+      "ms": 3.707820999999967,
+      "baseMs": 2.792683000000011,
+      "ratio": 1.3276913276587257
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -754,7 +754,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 11.066421999999989,
+    "ms": 20.98557100000005,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -781,12 +781,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 11.066421999999989,
-      "baseMs": 0.7861199999999826,
-      "ratio": 14.0772681015624
+      "ms": 20.98557100000005,
+      "baseMs": 1.444217999999978,
+      "ratio": 14.530750205301672
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -800,7 +800,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 10.138939999999934,
+    "ms": 16.750091999999995,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -827,12 +827,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 10.138939999999934,
-      "baseMs": 0.9573170000001028,
-      "ratio": 10.59099545918316
+      "ms": 16.750091999999995,
+      "baseMs": 1.7114610000000994,
+      "ratio": 9.787013551579044
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -846,7 +846,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 1.1676030000000992,
+    "ms": 2.3510550000000876,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -873,12 +873,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 1.1676030000000992,
-      "baseMs": 0.748403000000053,
-      "ratio": 1.5601260283564022
+      "ms": 2.3510550000000876,
+      "baseMs": 1.5996100000002116,
+      "ratio": 1.4697676308598824
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -892,7 +892,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 3.431451999999922,
+    "ms": 6.449006999999938,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -919,12 +919,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 3.431451999999922,
-      "baseMs": 0.8177769999999782,
-      "ratio": 4.196073012569458
+      "ms": 6.449006999999938,
+      "baseMs": 1.382804999999962,
+      "ratio": 4.663713972686036
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -938,7 +938,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 0.9168459999999641,
+    "ms": 2.0445179999999255,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -965,12 +965,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 0.9168459999999641,
-      "baseMs": 0.9100270000000137,
-      "ratio": 1.0074931842681045
+      "ms": 2.0445179999999255,
+      "baseMs": 2.015863999999965,
+      "ratio": 1.0142142525487636
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -984,7 +984,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 2.637860000000046,
+    "ms": 3.5839809999999943,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1011,12 +1011,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 2.637860000000046,
-      "baseMs": 1.019631000000004,
-      "ratio": 2.5870731666652307
+      "ms": 3.5839809999999943,
+      "baseMs": 1.3158920000000762,
+      "ratio": 2.723613336048693
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1030,7 +1030,7 @@
     "fixture": "tiny-uniform",
     "nodes": 10,
     "edges": 15,
-    "ms": 0.7159449999999197,
+    "ms": 1.4823609999998553,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1057,12 +1057,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 0.7159449999999197,
-      "baseMs": 0.592899999999986,
-      "ratio": 1.2075307809072973
+      "ms": 1.4823609999998553,
+      "baseMs": 1.2578750000000127,
+      "ratio": 1.1784644738148387
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1076,7 +1076,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 1.1259209999999484,
+    "ms": 1.2017399999999725,
     "deterministic": true,
     "violations": 104,
     "sample": [
@@ -1129,12 +1129,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 1.1259209999999484,
-      "baseMs": 18.90207399999997,
-      "ratio": 0.059566003180389106
+      "ms": 1.2017399999999725,
+      "baseMs": 22.32167800000002,
+      "ratio": 0.05383735039991041
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1148,7 +1148,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 2.114988999999923,
+    "ms": 1.8265440000000126,
     "deterministic": true,
     "violations": 100,
     "sample": [
@@ -1201,12 +1201,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 2.114988999999923,
-      "baseMs": 19.92439800000011,
-      "ratio": 0.1061507103000006
+      "ms": 1.8265440000000126,
+      "baseMs": 19.39533799999981,
+      "ratio": 0.09417438355547247
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1220,7 +1220,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 11.117301999999881,
+    "ms": 11.016153999999915,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1247,12 +1247,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 11.117301999999881,
-      "baseMs": 17.476809999999887,
-      "ratio": 0.6361173463578281
+      "ms": 11.016153999999915,
+      "baseMs": 18.47215200000005,
+      "ratio": 0.5963654911458007
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1266,7 +1266,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 12.045022999999901,
+    "ms": 12.507454999999936,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1293,12 +1293,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 12.045022999999901,
-      "baseMs": 16.705883000000085,
-      "ratio": 0.7210048699610694
+      "ms": 12.507454999999936,
+      "baseMs": 17.112771000000066,
+      "ratio": 0.7308842618182577
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1312,7 +1312,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 11.396657000000005,
+    "ms": 11.518826999999874,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1339,12 +1339,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 11.396657000000005,
-      "baseMs": 16.963361000000077,
-      "ratio": 0.6718395605682125
+      "ms": 11.518826999999874,
+      "baseMs": 16.81846399999995,
+      "ratio": 0.6848917356543326
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1358,7 +1358,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 17.185232000000042,
+    "ms": 18.122439999999642,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1385,12 +1385,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 17.185232000000042,
-      "baseMs": 16.84030400000006,
-      "ratio": 1.0204822905809765
+      "ms": 18.122439999999642,
+      "baseMs": 17.5668340000002,
+      "ratio": 1.0316281237700224
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1404,7 +1404,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 19.193991000000096,
+    "ms": 17.960038000000168,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1431,12 +1431,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 19.193991000000096,
-      "baseMs": 16.652787999999873,
-      "ratio": 1.1525992524495143
+      "ms": 17.960038000000168,
+      "baseMs": 16.55039600000009,
+      "ratio": 1.08517270523316
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1450,7 +1450,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 25.090931000000182,
+    "ms": 25.890128999999888,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1530,12 +1530,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 25.090931000000182,
-      "baseMs": 16.619778999999653,
-      "ratio": 1.5097030471945931
+      "ms": 25.890128999999888,
+      "baseMs": 16.242318999999952,
+      "ratio": 1.5939921509976478
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1549,7 +1549,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 24.206808999999794,
+    "ms": 24.38212999999996,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1629,12 +1629,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 24.206808999999794,
-      "baseMs": 16.233475,
-      "ratio": 1.491166185921363
+      "ms": 24.38212999999996,
+      "baseMs": 17.889292999999725,
+      "ratio": 1.3629454221584014
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1648,7 +1648,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 94.99672699999996,
+    "ms": 176.872658,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1675,12 +1675,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 94.99672699999996,
-      "baseMs": 14.627198000000021,
-      "ratio": 6.494526634561167
+      "ms": 176.872658,
+      "baseMs": 28.001592000000073,
+      "ratio": 6.316521503491642
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1694,7 +1694,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 50.29569300000003,
+    "ms": 76.8730230000001,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1721,12 +1721,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 50.29569300000003,
-      "baseMs": 13.341978000000154,
-      "ratio": 3.7697328686945406
+      "ms": 76.8730230000001,
+      "baseMs": 22.81545099999994,
+      "ratio": 3.369340496490747
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1740,7 +1740,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 30.410922000000028,
+    "ms": 54.83832100000018,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1767,12 +1767,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 30.410922000000028,
-      "baseMs": 12.98337000000015,
-      "ratio": 2.3422980320209374
+      "ms": 54.83832100000018,
+      "baseMs": 22.806372999999894,
+      "ratio": 2.4045174127425013
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1786,7 +1786,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 22.31565999999998,
+    "ms": 37.871306000000004,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1813,12 +1813,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 22.31565999999998,
-      "baseMs": 12.648668000000043,
-      "ratio": 1.764269565775614
+      "ms": 37.871306000000004,
+      "baseMs": 23.326594000000114,
+      "ratio": 1.6235248918037422
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1832,7 +1832,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 15.41875600000003,
+    "ms": 27.03760199999988,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1859,12 +1859,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 15.41875600000003,
-      "baseMs": 13.10696599999983,
-      "ratio": 1.1763787286852068
+      "ms": 27.03760199999988,
+      "baseMs": 22.309122000000116,
+      "ratio": 1.2119527608482188
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1878,7 +1878,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 12.945473999999649,
+    "ms": 23.577737999999954,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1905,12 +1905,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 12.945473999999649,
-      "baseMs": 12.897612000000208,
-      "ratio": 1.0037109195097076
+      "ms": 23.577737999999954,
+      "baseMs": 23.28796199999988,
+      "ratio": 1.0124431669890253
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1924,7 +1924,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 418.49137999999994,
+    "ms": 840.2530539999998,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1951,12 +1951,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 418.49137999999994,
-      "baseMs": 16.202052999999978,
-      "ratio": 25.82952789995197
+      "ms": 840.2530539999998,
+      "baseMs": 23.84701700000005,
+      "ratio": 35.235142995033634
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -1970,7 +1970,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 23.106072000000495,
+    "ms": 40.84644500000104,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -1997,12 +1997,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 23.106072000000495,
-      "baseMs": 14.106243000000177,
-      "ratio": 1.6380032585572364
+      "ms": 40.84644500000104,
+      "baseMs": 24.911767999999938,
+      "ratio": 1.6396445647695956
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2016,7 +2016,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 48.025454999999965,
+    "ms": 98.83907200000067,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2043,12 +2043,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 48.025454999999965,
-      "baseMs": 13.523188000000118,
-      "ratio": 3.551341222202897
+      "ms": 98.83907200000067,
+      "baseMs": 23.856598000000304,
+      "ratio": 4.143049734081926
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2062,7 +2062,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 13.404438999999911,
+    "ms": 27.085223000000042,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2089,12 +2089,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 13.404438999999911,
-      "baseMs": 13.061704999999165,
-      "ratio": 1.0262396065445336
+      "ms": 27.085223000000042,
+      "baseMs": 24.886803999999756,
+      "ratio": 1.0883367346004054
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2108,7 +2108,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 57.97121299999981,
+    "ms": 109.60133200000018,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2135,12 +2135,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 57.97121299999981,
-      "baseMs": 12.725279999999657,
-      "ratio": 4.555594297335805
+      "ms": 109.60133200000018,
+      "baseMs": 23.559626000000208,
+      "ratio": 4.65208284715552
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2154,7 +2154,7 @@
     "fixture": "small-clustered",
     "nodes": 100,
     "edges": 200,
-    "ms": 15.888758999999482,
+    "ms": 27.150431000000026,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2181,12 +2181,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 15.888758999999482,
-      "baseMs": 12.630818000000545,
-      "ratio": 1.2579358676531318
+      "ms": 27.150431000000026,
+      "baseMs": 21.96816200000103,
+      "ratio": 1.2358990706641162
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2200,7 +2200,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 2.9170320000002903,
+    "ms": 3.5249919999996564,
     "deterministic": true,
     "violations": 389,
     "sample": [
@@ -2253,12 +2253,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 2.9170320000002903,
-      "baseMs": 78.98919900000055,
-      "ratio": 0.03692950475419139
+      "ms": 3.5249919999996564,
+      "baseMs": 80.9961029999995,
+      "ratio": 0.04352051357334659
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2272,7 +2272,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 5.410510000000613,
+    "ms": 6.062318000000232,
     "deterministic": true,
     "violations": 400,
     "sample": [
@@ -2325,12 +2325,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 5.410510000000613,
-      "baseMs": 77.79453300000023,
-      "ratio": 0.06954871751721418
+      "ms": 6.062318000000232,
+      "baseMs": 82.1480589999992,
+      "ratio": 0.07379745880545141
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2344,7 +2344,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 40.63652499999989,
+    "ms": 38.900792999998885,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2371,12 +2371,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 40.63652499999989,
-      "baseMs": 82.5887359999997,
-      "ratio": 0.49203471282088684
+      "ms": 38.900792999998885,
+      "baseMs": 80.27179400000023,
+      "ratio": 0.4846134745661568
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2390,7 +2390,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 47.74921600000016,
+    "ms": 49.60268400000132,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2417,12 +2417,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 47.74921600000016,
-      "baseMs": 80.57445000000007,
-      "ratio": 0.5926098906042812
+      "ms": 49.60268400000132,
+      "baseMs": 80.54238199999963,
+      "ratio": 0.6158581701743256
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2436,7 +2436,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 42.63642499999878,
+    "ms": 52.117206000000806,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2463,12 +2463,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 42.63642499999878,
-      "baseMs": 75.1929199999995,
-      "ratio": 0.5670271217024031
+      "ms": 52.117206000000806,
+      "baseMs": 93.04188900000008,
+      "ratio": 0.5601477631220574
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2482,7 +2482,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 78.49205099999926,
+    "ms": 77.30421000000024,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2509,12 +2509,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 78.49205099999926,
-      "baseMs": 76.83020899999974,
-      "ratio": 1.021630059603242
+      "ms": 77.30421000000024,
+      "baseMs": 77.0621110000011,
+      "ratio": 1.0031416087212968
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2528,7 +2528,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 84.6215859999993,
+    "ms": 74.748877,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2555,12 +2555,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 84.6215859999993,
-      "baseMs": 79.20620400000007,
-      "ratio": 1.0683706796502863
+      "ms": 74.748877,
+      "baseMs": 75.61909899999955,
+      "ratio": 0.9884920342676978
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2574,7 +2574,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 105.03462199999922,
+    "ms": 105.02917100000013,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2667,12 +2667,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 105.03462199999922,
-      "baseMs": 76.08258699999897,
-      "ratio": 1.380534313324554
+      "ms": 105.02917100000013,
+      "baseMs": 76.27185800000007,
+      "ratio": 1.3770370062310537
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2686,7 +2686,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 103.26663499999995,
+    "ms": 102.89283100000102,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2779,12 +2779,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 103.26663499999995,
-      "baseMs": 74.98299399999996,
-      "ratio": 1.3772007423443242
+      "ms": 102.89283100000102,
+      "baseMs": 78.02178300000014,
+      "ratio": 1.3187705669325813
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2798,7 +2798,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 722.09634,
+    "ms": 1325.8949919999995,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2825,12 +2825,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 722.09634,
-      "baseMs": 57.33125200000086,
-      "ratio": 12.595160838280476
+      "ms": 1325.8949919999995,
+      "baseMs": 110.52325599999858,
+      "ratio": 11.996524894272175
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2844,7 +2844,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 859.1073940000006,
+    "ms": 1496.429640000002,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2871,12 +2871,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 859.1073940000006,
-      "baseMs": 57.74598700000024,
-      "ratio": 14.877352325798794
+      "ms": 1496.429640000002,
+      "baseMs": 102.50462299999708,
+      "ratio": 14.598655126023386
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2890,7 +2890,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 206.2014360000012,
+    "ms": 356.04507100000046,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2917,12 +2917,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 206.2014360000012,
-      "baseMs": 64.81713000000127,
-      "ratio": 3.181279948680189
+      "ms": 356.04507100000046,
+      "baseMs": 100.7748840000022,
+      "ratio": 3.5330734888267665
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2936,7 +2936,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 125.89634999999907,
+    "ms": 228.20274600000266,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -2963,12 +2963,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 125.89634999999907,
-      "baseMs": 57.20634699999937,
-      "ratio": 2.2007409422594395
+      "ms": 228.20274600000266,
+      "baseMs": 97.95786099999896,
+      "ratio": 2.329601153704296
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -2982,7 +2982,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 71.84659099999772,
+    "ms": 122.8399360000003,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3009,12 +3009,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 71.84659099999772,
-      "baseMs": 57.14825500000006,
-      "ratio": 1.257196584567589
+      "ms": 122.8399360000003,
+      "baseMs": 98.67583500000183,
+      "ratio": 1.2448836739004847
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3028,7 +3028,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 64.5374899999988,
+    "ms": 102.65356600000086,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3055,12 +3055,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 64.5374899999988,
-      "baseMs": 57.88979299999846,
-      "ratio": 1.1148336633368254
+      "ms": 102.65356600000086,
+      "baseMs": 98.00134099999559,
+      "ratio": 1.0474710340953954
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3074,7 +3074,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 3507.285763,
+    "ms": 6727.867150999999,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3101,12 +3101,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 3507.285763,
-      "baseMs": 75.02018899999894,
-      "ratio": 46.75122536681492
+      "ms": 6727.867150999999,
+      "baseMs": 130.14368500000273,
+      "ratio": 51.695686586712654
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3120,7 +3120,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 109.7998329999973,
+    "ms": 200.2800200000056,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3147,12 +3147,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 109.7998329999973,
-      "baseMs": 60.400911999997334,
-      "ratio": 1.8178505814614547
+      "ms": 200.2800200000056,
+      "baseMs": 105.99086599999282,
+      "ratio": 1.8895969771585712
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3166,7 +3166,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 549.4201910000047,
+    "ms": 1009.2169140000042,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3193,12 +3193,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 549.4201910000047,
-      "baseMs": 58.36168300000281,
-      "ratio": 9.41405666796789
+      "ms": 1009.2169140000042,
+      "baseMs": 99.28769199999806,
+      "ratio": 10.164572200953407
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3212,7 +3212,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 63.69722799999727,
+    "ms": 118.55211099999724,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3239,12 +3239,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 63.69722799999727,
-      "baseMs": 56.29698400000052,
-      "ratio": 1.1314500968648102
+      "ms": 118.55211099999724,
+      "baseMs": 98.8210059999983,
+      "ratio": 1.199665089424401
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3258,7 +3258,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 455.3258999999962,
+    "ms": 749.8859200000006,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3285,12 +3285,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 455.3258999999962,
-      "baseMs": 67.77474500000244,
-      "ratio": 6.718223727731912
+      "ms": 749.8859200000006,
+      "baseMs": 127.95773600001121,
+      "ratio": 5.860418787027734
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3304,7 +3304,7 @@
     "fixture": "grid-400",
     "nodes": 400,
     "edges": 800,
-    "ms": 80.76383300000452,
+    "ms": 136.8045320000092,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3331,12 +3331,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 80.76383300000452,
-      "baseMs": 60.056806000000506,
-      "ratio": 1.344790680343604
+      "ms": 136.8045320000092,
+      "baseMs": 103.99477299999853,
+      "ratio": 1.3154943085457875
     },
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3350,7 +3350,7 @@
     "fixture": "mid-uniform",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 11.423947000002954,
+    "ms": 13.46010699999897,
     "deterministic": true,
     "violations": 1198,
     "sample": [
@@ -3403,12 +3403,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 11.423947000002954,
-      "baseMs": 379.36312899999757,
-      "ratio": 0.030113487913589587
+      "ms": 13.46010699999897,
+      "baseMs": 401.70507499999803,
+      "ratio": 0.03350743577237364
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3422,7 +3422,7 @@
     "fixture": "mid-uniform",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 20.37725599999976,
+    "ms": 20.549826000002213,
     "deterministic": true,
     "violations": 1216,
     "sample": [
@@ -3475,12 +3475,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 20.37725599999976,
-      "baseMs": 369.98468400000274,
-      "ratio": 0.05507594471126705
+      "ms": 20.549826000002213,
+      "baseMs": 391.26323400000547,
+      "ratio": 0.05252174038923863
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3494,7 +3494,7 @@
     "fixture": "mid-uniform",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 199.59353199999896,
+    "ms": 206.6525810000021,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3521,12 +3521,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 199.59353199999896,
-      "baseMs": 374.5671749999965,
-      "ratio": 0.5328644508158005
+      "ms": 206.6525810000021,
+      "baseMs": 388.6239770000029,
+      "ratio": 0.5317545834285993
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3540,7 +3540,7 @@
     "fixture": "mid-uniform",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 247.4570489999969,
+    "ms": 257.53229499999725,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3567,12 +3567,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 247.4570489999969,
-      "baseMs": 381.60255699999834,
-      "ratio": 0.6484680054174742
+      "ms": 257.53229499999725,
+      "baseMs": 389.4767320000101,
+      "ratio": 0.6612263938786221
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3586,7 +3586,7 @@
     "fixture": "mid-uniform",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 220.7293800000043,
+    "ms": 222.62654500000644,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3613,12 +3613,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 220.7293800000043,
-      "baseMs": 376.194147000002,
-      "ratio": 0.5867432594585347
+      "ms": 222.62654500000644,
+      "baseMs": 378.6554150000011,
+      "ratio": 0.5879396838944078
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3632,7 +3632,7 @@
     "fixture": "mid-uniform",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 375.67785600000934,
+    "ms": 393.5631349999894,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3659,12 +3659,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 375.67785600000934,
-      "baseMs": 373.5106620000006,
-      "ratio": 1.0058022279428498
+      "ms": 393.5631349999894,
+      "baseMs": 387.0100300000049,
+      "ratio": 1.0169326490064985
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3678,7 +3678,7 @@
     "fixture": "mid-uniform",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 373.44847999999183,
+    "ms": 380.6108300000051,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3705,12 +3705,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 373.44847999999183,
-      "baseMs": 371.2398409999878,
-      "ratio": 1.005949358759703
+      "ms": 380.6108300000051,
+      "baseMs": 378.6736590000073,
+      "ratio": 1.0051156740215663
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3724,7 +3724,7 @@
     "fixture": "mid-uniform",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 429.7142160000076,
+    "ms": 434.4794669999974,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3817,12 +3817,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 429.7142160000076,
-      "baseMs": 374.5525190000044,
-      "ratio": 1.1472735976980641
+      "ms": 434.4794669999974,
+      "baseMs": 378.3914139999979,
+      "ratio": 1.1482276048684334
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3836,7 +3836,7 @@
     "fixture": "mid-uniform",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 432.39578799999435,
+    "ms": 419.48782799999753,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -3929,12 +3929,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 432.39578799999435,
-      "baseMs": 387.20261200000823,
-      "ratio": 1.1167171258648048
+      "ms": 419.48782799999753,
+      "baseMs": 378.53695300000254,
+      "ratio": 1.108181974508562
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -3948,7 +3948,7 @@
     "fixture": "mid-clustered",
     "nodes": 1000,
     "edges": 3000,
-    "ms": 19.787710000004154,
+    "ms": 20.761297000019113,
     "deterministic": true,
     "violations": 1961,
     "sample": [
@@ -4001,12 +4001,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 19.787710000004154,
-      "baseMs": 612.5947009999945,
-      "ratio": 0.03230147105043981
+      "ms": 20.761297000019113,
+      "baseMs": 608.3360759999778,
+      "ratio": 0.03412800558620803
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4020,7 +4020,7 @@
     "fixture": "mid-clustered",
     "nodes": 1000,
     "edges": 3000,
-    "ms": 34.386662000004435,
+    "ms": 34.791568999993615,
     "deterministic": true,
     "violations": 2051,
     "sample": [
@@ -4073,12 +4073,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 34.386662000004435,
-      "baseMs": 606.3930999999866,
-      "ratio": 0.056706882053910564
+      "ms": 34.791568999993615,
+      "baseMs": 620.026869000023,
+      "ratio": 0.05611300209635322
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4092,7 +4092,7 @@
     "fixture": "mid-clustered",
     "nodes": 1000,
     "edges": 3000,
-    "ms": 326.63657100001,
+    "ms": 324.89875200000824,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4119,12 +4119,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 326.63657100001,
-      "baseMs": 607.7486290000088,
-      "ratio": 0.5374534065793923
+      "ms": 324.89875200000824,
+      "baseMs": 619.7508279999893,
+      "ratio": 0.5242409325187927
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4138,7 +4138,7 @@
     "fixture": "mid-clustered",
     "nodes": 1000,
     "edges": 3000,
-    "ms": 400.10281099998974,
+    "ms": 413.5814840000239,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4165,12 +4165,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 400.10281099998974,
-      "baseMs": 615.1318109999993,
-      "ratio": 0.6504342709078172
+      "ms": 413.5814840000239,
+      "baseMs": 621.6815730000089,
+      "ratio": 0.6652625748648625
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4184,7 +4184,7 @@
     "fixture": "mid-clustered",
     "nodes": 1000,
     "edges": 3000,
-    "ms": 345.4615610000037,
+    "ms": 355.6057060000021,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4211,12 +4211,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 345.4615610000037,
-      "baseMs": 600.0998120000004,
-      "ratio": 0.5756735031271822
+      "ms": 355.6057060000021,
+      "baseMs": 600.4002690000052,
+      "ratio": 0.5922810570892649
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4230,7 +4230,7 @@
     "fixture": "mid-clustered",
     "nodes": 1000,
     "edges": 3000,
-    "ms": 606.9586129999952,
+    "ms": 597.0989840000111,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4257,12 +4257,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 606.9586129999952,
-      "baseMs": 606.1727200000023,
-      "ratio": 1.0012964836160771
+      "ms": 597.0989840000111,
+      "baseMs": 598.2509640000062,
+      "ratio": 0.9980744201525514
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4276,7 +4276,7 @@
     "fixture": "mid-clustered",
     "nodes": 1000,
     "edges": 3000,
-    "ms": 579.3621439999843,
+    "ms": 594.108407999971,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4303,12 +4303,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 579.3621439999843,
-      "baseMs": 590.5573810000205,
-      "ratio": 0.9810429310339347
+      "ms": 594.108407999971,
+      "baseMs": 612.9574260000372,
+      "ratio": 0.9692490584165545
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4322,7 +4322,7 @@
     "fixture": "mid-clustered",
     "nodes": 1000,
     "edges": 3000,
-    "ms": 848.5838009999716,
+    "ms": 857.1526599999634,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4428,12 +4428,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 848.5838009999716,
-      "baseMs": 600.2955540000112,
-      "ratio": 1.4136100048476383
+      "ms": 857.1526599999634,
+      "baseMs": 628.7322259999928,
+      "ratio": 1.3633032069203546
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4447,7 +4447,7 @@
     "fixture": "mid-clustered",
     "nodes": 1000,
     "edges": 3000,
-    "ms": 852.1041010000044,
+    "ms": 828.1273299999884,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4553,12 +4553,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 852.1041010000044,
-      "baseMs": 598.0451410000096,
-      "ratio": 1.4248156912957692
+      "ms": 828.1273299999884,
+      "baseMs": 611.539311999979,
+      "ratio": 1.3541685934983962
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4572,7 +4572,7 @@
     "fixture": "mid-hubs",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 11.59547100000782,
+    "ms": 13.058378999994602,
     "deterministic": true,
     "violations": 1172,
     "sample": [
@@ -4625,12 +4625,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 11.59547100000782,
-      "baseMs": 372.2212389999768,
-      "ratio": 0.031152093929837633
+      "ms": 13.058378999994602,
+      "baseMs": 387.57456400000956,
+      "ratio": 0.03369255934967466
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4644,7 +4644,7 @@
     "fixture": "mid-hubs",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 18.50904100004118,
+    "ms": 16.702564999985043,
     "deterministic": true,
     "violations": 1202,
     "sample": [
@@ -4697,12 +4697,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 18.50904100004118,
-      "baseMs": 365.2385910000303,
-      "ratio": 0.050676575411604426
+      "ms": 16.702564999985043,
+      "baseMs": 383.47638100001495,
+      "ratio": 0.043555655126474115
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4716,7 +4716,7 @@
     "fixture": "mid-hubs",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 195.9599070000113,
+    "ms": 205.46751800004859,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4743,12 +4743,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 195.9599070000113,
-      "baseMs": 366.1001829999732,
-      "ratio": 0.5352630675959691
+      "ms": 205.46751800004859,
+      "baseMs": 406.08864000003086,
+      "ratio": 0.5059671651983
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4762,7 +4762,7 @@
     "fixture": "mid-hubs",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 247.5366829999839,
+    "ms": 252.72858499997528,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4789,12 +4789,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 247.5366829999839,
-      "baseMs": 380.5281759999925,
-      "ratio": 0.6505081584286908
+      "ms": 252.72858499997528,
+      "baseMs": 407.69311499997275,
+      "ratio": 0.6198990753130382
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4808,7 +4808,7 @@
     "fixture": "mid-hubs",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 215.46847200003685,
+    "ms": 219.51059800002258,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4835,12 +4835,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 215.46847200003685,
-      "baseMs": 369.75063399999635,
-      "ratio": 0.5827399663093992
+      "ms": 219.51059800002258,
+      "baseMs": 388.61632500000997,
+      "ratio": 0.5648517158923186
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4854,7 +4854,7 @@
     "fixture": "mid-hubs",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 372.72925700002816,
+    "ms": 387.91961899999296,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4881,12 +4881,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 372.72925700002816,
-      "baseMs": 379.5446900000097,
-      "ratio": 0.9820431343671772
+      "ms": 387.91961899999296,
+      "baseMs": 388.86547299998347,
+      "ratio": 0.9975676575431254
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4900,7 +4900,7 @@
     "fixture": "mid-hubs",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 354.93086300004506,
+    "ms": 369.89663199998904,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -4927,12 +4927,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 354.93086300004506,
-      "baseMs": 367.77902899996843,
-      "ratio": 0.9650655285189617
+      "ms": 369.89663199998904,
+      "baseMs": 402.98025099997176,
+      "ratio": 0.917902629426907
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -4946,7 +4946,7 @@
     "fixture": "mid-hubs",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 408.47546200000215,
+    "ms": 418.5139180000406,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -5039,12 +5039,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 408.47546200000215,
-      "baseMs": 364.9309689999791,
-      "ratio": 1.1193225478214361
+      "ms": 418.5139180000406,
+      "baseMs": 384.91592699999455,
+      "ratio": 1.0872865699840124
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -5058,7 +5058,7 @@
     "fixture": "mid-hubs",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 403.71200900000986,
+    "ms": 407.4978350000456,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -5151,12 +5151,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 403.71200900000986,
-      "baseMs": 370.3590700000059,
-      "ratio": 1.090055682988953
+      "ms": 407.4978350000456,
+      "baseMs": 384.38646999991033,
+      "ratio": 1.0601253342765697
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -5170,7 +5170,7 @@
     "fixture": "mid-fanout",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 20.324644000036642,
+    "ms": 23.515715000103228,
     "deterministic": true,
     "violations": 1675,
     "sample": [
@@ -5223,12 +5223,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 20.324644000036642,
-      "baseMs": 516.1528340000659,
-      "ratio": 0.03937718183687052
+      "ms": 23.515715000103228,
+      "baseMs": 557.2901749999728,
+      "ratio": 0.04219653612250454
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -5242,7 +5242,7 @@
     "fixture": "mid-fanout",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 23.13522399996873,
+    "ms": 23.53453000006266,
     "deterministic": true,
     "violations": 1675,
     "sample": [
@@ -5295,12 +5295,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 23.13522399996873,
-      "baseMs": 505.4588830000721,
-      "ratio": 0.04577073383823671
+      "ms": 23.53453000006266,
+      "baseMs": 543.6584370000055,
+      "ratio": 0.043289183793283836
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -5314,7 +5314,7 @@
     "fixture": "mid-fanout",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 293.05270399991423,
+    "ms": 320.424469999969,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -5341,12 +5341,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 293.05270399991423,
-      "baseMs": 506.3378560000565,
-      "ratio": 0.5787690976040344
+      "ms": 320.424469999969,
+      "baseMs": 549.6491849999875,
+      "ratio": 0.582961784979225
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -5360,7 +5360,7 @@
     "fixture": "mid-fanout",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 356.7722310000099,
+    "ms": 381.3677140000509,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -5387,12 +5387,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 356.7722310000099,
-      "baseMs": 521.4623249999713,
-      "ratio": 0.6841764282779769
+      "ms": 381.3677140000509,
+      "baseMs": 549.2076210000087,
+      "ratio": 0.6943962527425396
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -5406,7 +5406,7 @@
     "fixture": "mid-fanout",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 241.4091170000611,
+    "ms": 253.5949219999602,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -5433,12 +5433,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 241.4091170000611,
-      "baseMs": 503.6026290000882,
-      "ratio": 0.47936429061020414
+      "ms": 253.5949219999602,
+      "baseMs": 540.2016189999413,
+      "ratio": 0.4694449499604106
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -5452,7 +5452,7 @@
     "fixture": "mid-fanout",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 509.68395299999975,
+    "ms": 525.5686810000334,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -5479,12 +5479,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 509.68395299999975,
-      "baseMs": 505.3754019999178,
-      "ratio": 1.008525446594812
+      "ms": 525.5686810000334,
+      "baseMs": 528.7169170000125,
+      "ratio": 0.9940455167997225
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -5498,7 +5498,7 @@
     "fixture": "mid-fanout",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 575.6762400000589,
+    "ms": 613.3030459999572,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -5525,12 +5525,12 @@
     "levelFaults": [],
     "paired": {
       "base": "shared",
-      "ms": 575.6762400000589,
-      "baseMs": 498.35287800000515,
-      "ratio": 1.1551578518225252
+      "ms": 613.3030459999572,
+      "baseMs": 539.0260779999662,
+      "ratio": 1.1377984684444074
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -5544,7 +5544,7 @@
     "fixture": "mid-fanout",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 764.6220650000032,
+    "ms": 797.0255340000149,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -5650,12 +5650,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 764.6220650000032,
-      "baseMs": 507.1597560000373,
-      "ratio": 1.5076552426607503
+      "ms": 797.0255340000149,
+      "baseMs": 530.2338239999954,
+      "ratio": 1.5031586027224506
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -5669,7 +5669,7 @@
     "fixture": "mid-fanout",
     "nodes": 1000,
     "edges": 2000,
-    "ms": 748.8310409999685,
+    "ms": 789.3191169999773,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -5775,12 +5775,12 @@
     ],
     "paired": {
       "base": "shared",
-      "ms": 748.8310409999685,
-      "baseMs": 514.3388849999756,
-      "ratio": 1.455909834621981
+      "ms": 789.3191169999773,
+      "baseMs": 535.5073169999523,
+      "ratio": 1.4739651391169462
     },
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -5794,7 +5794,7 @@
     "fixture": "large-clustered",
     "nodes": 10000,
     "edges": 30000,
-    "ms": 824.252148,
+    "ms": 860.977077,
     "deterministic": true,
     "violations": 19443,
     "sample": [
@@ -5860,7 +5860,7 @@
     "fixture": "large-clustered",
     "nodes": 10000,
     "edges": 30000,
-    "ms": 585.093286000003,
+    "ms": 611.9012139999977,
     "deterministic": true,
     "violations": 19733,
     "sample": [
@@ -5926,7 +5926,7 @@
     "fixture": "large-clustered",
     "nodes": 10000,
     "edges": 30000,
-    "ms": 13798.017179999995,
+    "ms": 15854.656527999992,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -5966,7 +5966,7 @@
     "fixture": "large-clustered",
     "nodes": 10000,
     "edges": 30000,
-    "ms": 16027.475168000004,
+    "ms": 18614.41608199998,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6006,7 +6006,7 @@
     "fixture": "large-clustered",
     "nodes": 10000,
     "edges": 30000,
-    "ms": 15460.06969199999,
+    "ms": 17483.374442,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6046,7 +6046,7 @@
     "fixture": "large-clustered",
     "nodes": 10000,
     "edges": 30000,
-    "ms": 23306.867949,
+    "ms": 28077.082433,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6072,7 +6072,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6086,7 +6086,7 @@
     "fixture": "large-clustered",
     "nodes": 10000,
     "edges": 30000,
-    "ms": 35349.476087999996,
+    "ms": 32577.332408999995,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6112,7 +6112,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6126,7 +6126,7 @@
     "fixture": "large-clustered",
     "nodes": 10000,
     "edges": 30000,
-    "ms": 25099.88889300001,
+    "ms": 28579.329297000004,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6257,7 +6257,7 @@
       }
     ],
     "env": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6271,7 +6271,7 @@
     "fixture": "large-clustered",
     "nodes": 10000,
     "edges": 30000,
-    "ms": 37705.01702599996,
+    "ms": 38928.776636000024,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6413,10 +6413,462 @@
   },
   {
     "router": "straight",
+    "fixture": "huge-clustered",
+    "nodes": 100000,
+    "edges": 200000,
+    "ms": 27782.435740999998,
+    "deterministic": true,
+    "violations": 136389,
+    "sample": [
+      {
+        "rule": "no-pass-through",
+        "edge": "e0",
+        "detail": "segment 1 goes through n47734"
+      },
+      {
+        "rule": "no-pass-through",
+        "edge": "e1",
+        "detail": "segment 1 goes through n8150"
+      },
+      {
+        "rule": "no-pass-through",
+        "edge": "e4",
+        "detail": "segment 1 goes through n38521"
+      },
+      {
+        "rule": "no-pass-through",
+        "edge": "e5",
+        "detail": "segment 1 goes through n19633"
+      },
+      {
+        "rule": "no-pass-through",
+        "edge": "e6",
+        "detail": "segment 1 goes through n40193"
+      }
+    ],
+    "quality": {
+      "ink": 953821392.891177,
+      "crossings": 590297200,
+      "crossingsEstimated": true,
+      "crossingsLow": 549811083,
+      "crossingsHigh": 633003689,
+      "bends": 0,
+      "inflections": 0,
+      "clearance": 6.755438479284329,
+      "tight": 0.72978,
+      "detour": 1,
+      "plugAngle": 27.39207933137471
+    },
+    "faults": {
+      "links": 200000,
+      "through": 136033,
+      "unavoidable": 0,
+      "avoidable": 136033,
+      "backtrack": 0,
+      "worstDetour": 1,
+      "outside": 0
+    },
+    "levelFaults": [],
+    "env": {
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cores": 4,
+      "os": "linux",
+      "arch": "x64",
+      "node": "v26.15.0",
+      "mode": "process",
+      "context": "ci"
+    }
+  },
+  {
+    "router": "plugs",
+    "fixture": "huge-clustered",
+    "nodes": 100000,
+    "edges": 200000,
+    "ms": 14721.068451000028,
+    "deterministic": true,
+    "violations": 137804,
+    "sample": [
+      {
+        "rule": "no-pass-through",
+        "edge": "e0",
+        "detail": "segment 1 goes through n57569"
+      },
+      {
+        "rule": "no-pass-through",
+        "edge": "e1",
+        "detail": "segment 1 goes through n41709"
+      },
+      {
+        "rule": "no-pass-through",
+        "edge": "e4",
+        "detail": "segment 12 goes through n38521"
+      },
+      {
+        "rule": "no-pass-through",
+        "edge": "e5",
+        "detail": "segment 4 goes through n19633"
+      },
+      {
+        "rule": "no-pass-through",
+        "edge": "e6",
+        "detail": "segment 1 goes through n8737"
+      }
+    ],
+    "quality": {
+      "ink": 973426358.0447402,
+      "crossings": 642815732,
+      "crossingsEstimated": true,
+      "crossingsLow": 600072919,
+      "crossingsHigh": 691025623,
+      "bends": 7.96073,
+      "inflections": 1.508565,
+      "clearance": 6.606027996093583,
+      "tight": 0.735535,
+      "detour": 1.029699977695987,
+      "plugAngle": 17.224106524245048
+    },
+    "faults": {
+      "links": 200000,
+      "through": 137440,
+      "unavoidable": 0,
+      "avoidable": 137440,
+      "backtrack": 0,
+      "worstDetour": 2.528632453361614,
+      "outside": 0
+    },
+    "levelFaults": [],
+    "env": {
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cores": 4,
+      "os": "linux",
+      "arch": "x64",
+      "node": "v26.15.0",
+      "mode": "process",
+      "context": "ci"
+    }
+  },
+  {
+    "router": "sections",
+    "fixture": "huge-clustered",
+    "nodes": 100000,
+    "edges": 200000,
+    "ms": 1467772.8676999998,
+    "deterministic": true,
+    "violations": 0,
+    "sample": [],
+    "quality": {
+      "ink": 88367159.92448018,
+      "crossings": 3581222,
+      "crossingsEstimated": false,
+      "bends": 57.161625,
+      "inflections": 39.99541,
+      "clearance": 9.463164688940495,
+      "tight": 0.403995,
+      "detour": 1.216444246527203,
+      "plugAngle": 0
+    },
+    "faults": {
+      "links": 200000,
+      "through": 0,
+      "unavoidable": 0,
+      "avoidable": 0,
+      "backtrack": 0,
+      "worstDetour": 3.1398494851988277,
+      "outside": 0
+    },
+    "levelFaults": [
+      {
+        "depth": 0,
+        "items": 1,
+        "groups": 1,
+        "overlaps": 0,
+        "links": 0,
+        "through": 0,
+        "unavoidable": 0,
+        "avoidable": 0,
+        "backtrack": 0,
+        "worstDetour": 0,
+        "outside": 0
+      },
+      {
+        "depth": 1,
+        "items": 4,
+        "groups": 4,
+        "overlaps": 6,
+        "links": 12,
+        "through": 0,
+        "unavoidable": 0,
+        "avoidable": 0,
+        "backtrack": 0,
+        "worstDetour": 1.8451127543382855,
+        "outside": 0
+      },
+      {
+        "depth": 2,
+        "items": 16,
+        "groups": 16,
+        "overlaps": 42,
+        "links": 240,
+        "through": 84,
+        "unavoidable": 84,
+        "avoidable": 0,
+        "backtrack": 0,
+        "worstDetour": 1.9984038228214502,
+        "outside": 0
+      },
+      {
+        "depth": 3,
+        "items": 64,
+        "groups": 64,
+        "overlaps": 188,
+        "links": 3414,
+        "through": 2297,
+        "unavoidable": 1795,
+        "avoidable": 502,
+        "backtrack": 9,
+        "worstDetour": 2.8842412996708626,
+        "outside": 0
+      },
+      {
+        "depth": 4,
+        "items": 252,
+        "groups": 231,
+        "overlaps": 663,
+        "links": 28111,
+        "through": 25042,
+        "unavoidable": 7366,
+        "avoidable": 17676,
+        "backtrack": 72,
+        "worstDetour": 3.831652503769079,
+        "outside": 0
+      },
+      {
+        "depth": 5,
+        "items": 908,
+        "groups": 831,
+        "overlaps": 2309,
+        "links": 69984,
+        "through": 65098,
+        "unavoidable": 7116,
+        "avoidable": 57982,
+        "backtrack": 96,
+        "worstDetour": 4.923936591507891,
+        "outside": 1
+      },
+      {
+        "depth": 6,
+        "items": 3410,
+        "groups": 3022,
+        "overlaps": 6267,
+        "links": 88026,
+        "through": 72000,
+        "unavoidable": 4526,
+        "avoidable": 67474,
+        "backtrack": 429,
+        "worstDetour": 10.792315636037772,
+        "outside": 0
+      },
+      {
+        "depth": 7,
+        "items": 12670,
+        "groups": 10729,
+        "overlaps": 11130,
+        "links": 124819,
+        "through": 53537,
+        "unavoidable": 2823,
+        "avoidable": 50714,
+        "backtrack": 6647,
+        "worstDetour": 137.56695372596957,
+        "outside": 0
+      },
+      {
+        "depth": 8,
+        "items": 52096,
+        "groups": 24164,
+        "overlaps": 9945,
+        "links": 183819,
+        "through": 26,
+        "unavoidable": 21,
+        "avoidable": 5,
+        "backtrack": 9312,
+        "worstDetour": 96.14530557750503,
+        "outside": 0
+      }
+    ],
+    "env": {
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": 4,
+      "os": "linux",
+      "arch": "x64",
+      "node": "v26.15.0",
+      "mode": "process",
+      "context": "ci"
+    }
+  },
+  {
+    "router": "sections-tree",
+    "fixture": "huge-clustered",
+    "nodes": 100000,
+    "edges": 200000,
+    "ms": 1334431.791432,
+    "deterministic": true,
+    "violations": 0,
+    "sample": [],
+    "quality": {
+      "ink": 75813103.34774588,
+      "crossings": 2451162,
+      "crossingsEstimated": false,
+      "bends": 61.8052,
+      "inflections": 42.92587,
+      "clearance": 8.835648914223803,
+      "tight": 0.4146,
+      "detour": 1.467327945921667,
+      "plugAngle": 0
+    },
+    "faults": {
+      "links": 200000,
+      "through": 0,
+      "unavoidable": 0,
+      "avoidable": 0,
+      "backtrack": 0,
+      "worstDetour": 16.24315995503737,
+      "outside": 0
+    },
+    "levelFaults": [
+      {
+        "depth": 0,
+        "items": 1,
+        "groups": 1,
+        "overlaps": 0,
+        "links": 0,
+        "through": 0,
+        "unavoidable": 0,
+        "avoidable": 0,
+        "backtrack": 0,
+        "worstDetour": 0,
+        "outside": 0
+      },
+      {
+        "depth": 1,
+        "items": 4,
+        "groups": 4,
+        "overlaps": 6,
+        "links": 12,
+        "through": 0,
+        "unavoidable": 0,
+        "avoidable": 0,
+        "backtrack": 0,
+        "worstDetour": 1.8451127543382855,
+        "outside": 0
+      },
+      {
+        "depth": 2,
+        "items": 16,
+        "groups": 16,
+        "overlaps": 42,
+        "links": 240,
+        "through": 84,
+        "unavoidable": 84,
+        "avoidable": 0,
+        "backtrack": 0,
+        "worstDetour": 1.9984038228214502,
+        "outside": 0
+      },
+      {
+        "depth": 3,
+        "items": 64,
+        "groups": 64,
+        "overlaps": 188,
+        "links": 3414,
+        "through": 2297,
+        "unavoidable": 1795,
+        "avoidable": 502,
+        "backtrack": 9,
+        "worstDetour": 2.8842412996708626,
+        "outside": 0
+      },
+      {
+        "depth": 4,
+        "items": 252,
+        "groups": 231,
+        "overlaps": 663,
+        "links": 28111,
+        "through": 25042,
+        "unavoidable": 7366,
+        "avoidable": 17676,
+        "backtrack": 72,
+        "worstDetour": 3.831652503769079,
+        "outside": 0
+      },
+      {
+        "depth": 5,
+        "items": 908,
+        "groups": 831,
+        "overlaps": 2309,
+        "links": 69984,
+        "through": 65098,
+        "unavoidable": 7116,
+        "avoidable": 57982,
+        "backtrack": 96,
+        "worstDetour": 4.923936591507891,
+        "outside": 1
+      },
+      {
+        "depth": 6,
+        "items": 3410,
+        "groups": 3022,
+        "overlaps": 6267,
+        "links": 88026,
+        "through": 72000,
+        "unavoidable": 4526,
+        "avoidable": 67474,
+        "backtrack": 429,
+        "worstDetour": 10.792315636037772,
+        "outside": 0
+      },
+      {
+        "depth": 7,
+        "items": 12670,
+        "groups": 10729,
+        "overlaps": 11130,
+        "links": 124819,
+        "through": 53537,
+        "unavoidable": 2823,
+        "avoidable": 50714,
+        "backtrack": 6647,
+        "worstDetour": 137.56695372596957,
+        "outside": 0
+      },
+      {
+        "depth": 8,
+        "items": 52096,
+        "groups": 24164,
+        "overlaps": 9945,
+        "links": 183819,
+        "through": 26,
+        "unavoidable": 21,
+        "avoidable": 5,
+        "backtrack": 9312,
+        "worstDetour": 96.14530557750503,
+        "outside": 0
+      }
+    ],
+    "env": {
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "cores": 4,
+      "os": "linux",
+      "arch": "x64",
+      "node": "v26.15.0",
+      "mode": "process",
+      "context": "ci"
+    }
+  },
+  {
+    "router": "straight",
     "fixture": "case-dense-groups",
     "nodes": 150,
     "edges": 300,
-    "ms": 0.9882929999148473,
+    "ms": 1.311887999996543,
     "deterministic": true,
     "violations": 167,
     "sample": [
@@ -6468,7 +6920,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6482,7 +6934,7 @@
     "fixture": "case-dense-groups",
     "nodes": 150,
     "edges": 300,
-    "ms": 2.5725749999983236,
+    "ms": 2.547584000043571,
     "deterministic": true,
     "violations": 171,
     "sample": [
@@ -6534,7 +6986,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6548,7 +7000,7 @@
     "fixture": "case-dense-groups",
     "nodes": 150,
     "edges": 300,
-    "ms": 18.583196999970824,
+    "ms": 19.58267200004775,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6574,7 +7026,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6588,7 +7040,7 @@
     "fixture": "case-dense-groups",
     "nodes": 150,
     "edges": 300,
-    "ms": 23.24621000001207,
+    "ms": 23.96946300007403,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6614,7 +7066,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6628,7 +7080,7 @@
     "fixture": "case-dense-groups",
     "nodes": 150,
     "edges": 300,
-    "ms": 19.869007000001147,
+    "ms": 21.613292000023648,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6654,7 +7106,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6668,7 +7120,7 @@
     "fixture": "case-dense-groups",
     "nodes": 150,
     "edges": 300,
-    "ms": 31.61094799998682,
+    "ms": 33.193609999958426,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6694,7 +7146,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6708,7 +7160,7 @@
     "fixture": "case-dense-groups",
     "nodes": 150,
     "edges": 300,
-    "ms": 31.42968900001142,
+    "ms": 33.36854900000617,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6734,7 +7186,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6748,7 +7200,7 @@
     "fixture": "case-dense-groups",
     "nodes": 150,
     "edges": 300,
-    "ms": 46.347664000000805,
+    "ms": 47.307903000037186,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6827,7 +7279,7 @@
       }
     ],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6841,7 +7293,7 @@
     "fixture": "case-dense-groups",
     "nodes": 150,
     "edges": 300,
-    "ms": 45.761901999940164,
+    "ms": 47.7055709999986,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -6920,7 +7372,7 @@
       }
     ],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -6934,7 +7386,7 @@
     "fixture": "case-hub-chain",
     "nodes": 96,
     "edges": 119,
-    "ms": 0.34937900002114475,
+    "ms": 0.302146999980323,
     "deterministic": true,
     "violations": 26,
     "sample": [
@@ -6986,7 +7438,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7000,7 +7452,7 @@
     "fixture": "case-hub-chain",
     "nodes": 96,
     "edges": 119,
-    "ms": 0.5839319999795407,
+    "ms": 0.6614070000359789,
     "deterministic": true,
     "violations": 26,
     "sample": [
@@ -7052,7 +7504,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7066,7 +7518,7 @@
     "fixture": "case-hub-chain",
     "nodes": 96,
     "edges": 119,
-    "ms": 4.202378999907523,
+    "ms": 4.45940800011158,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7092,7 +7544,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7106,7 +7558,7 @@
     "fixture": "case-hub-chain",
     "nodes": 96,
     "edges": 119,
-    "ms": 5.48514200001955,
+    "ms": 5.86831000004895,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7132,7 +7584,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7146,7 +7598,7 @@
     "fixture": "case-hub-chain",
     "nodes": 96,
     "edges": 119,
-    "ms": 4.250892000040039,
+    "ms": 4.479928000015207,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7172,7 +7624,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7186,7 +7638,7 @@
     "fixture": "case-hub-chain",
     "nodes": 96,
     "edges": 119,
-    "ms": 8.412173999939114,
+    "ms": 9.154704999993555,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7212,7 +7664,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7226,7 +7678,7 @@
     "fixture": "case-hub-chain",
     "nodes": 96,
     "edges": 119,
-    "ms": 9.292649999959394,
+    "ms": 10.30446400004439,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7252,7 +7704,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7266,7 +7718,7 @@
     "fixture": "case-hub-chain",
     "nodes": 96,
     "edges": 119,
-    "ms": 6.2142499999608845,
+    "ms": 6.590125999995507,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7332,7 +7784,7 @@
       }
     ],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7346,7 +7798,7 @@
     "fixture": "case-hub-chain",
     "nodes": 96,
     "edges": 119,
-    "ms": 6.108648999943398,
+    "ms": 6.702112000086345,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7412,7 +7864,7 @@
       }
     ],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7426,7 +7878,7 @@
     "fixture": "case-many-groups",
     "nodes": 128,
     "edges": 187,
-    "ms": 0.7306030000327155,
+    "ms": 0.6147679999703541,
     "deterministic": true,
     "violations": 84,
     "sample": [
@@ -7478,7 +7930,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7492,7 +7944,7 @@
     "fixture": "case-many-groups",
     "nodes": 128,
     "edges": 187,
-    "ms": 1.413245000061579,
+    "ms": 1.4429809999419376,
     "deterministic": true,
     "violations": 87,
     "sample": [
@@ -7544,7 +7996,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7558,7 +8010,7 @@
     "fixture": "case-many-groups",
     "nodes": 128,
     "edges": 187,
-    "ms": 8.213466999935918,
+    "ms": 8.954479000065476,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7584,7 +8036,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7598,7 +8050,7 @@
     "fixture": "case-many-groups",
     "nodes": 128,
     "edges": 187,
-    "ms": 11.902689000009559,
+    "ms": 13.021507999976166,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7624,7 +8076,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7638,7 +8090,7 @@
     "fixture": "case-many-groups",
     "nodes": 128,
     "edges": 187,
-    "ms": 8.704401999944821,
+    "ms": 8.81233899993822,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7664,7 +8116,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7678,7 +8130,7 @@
     "fixture": "case-many-groups",
     "nodes": 128,
     "edges": 187,
-    "ms": 11.562902999925427,
+    "ms": 13.0570899999002,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7704,7 +8156,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7718,7 +8170,7 @@
     "fixture": "case-many-groups",
     "nodes": 128,
     "edges": 187,
-    "ms": 14.928455000044778,
+    "ms": 15.181738999905065,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7744,7 +8196,7 @@
     },
     "levelFaults": [],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7758,7 +8210,7 @@
     "fixture": "case-many-groups",
     "nodes": 128,
     "edges": 187,
-    "ms": 12.10655000002589,
+    "ms": 11.91451200004667,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7824,7 +8276,7 @@
       }
     ],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
@@ -7838,7 +8290,7 @@
     "fixture": "case-many-groups",
     "nodes": 128,
     "edges": 187,
-    "ms": 11.73951899993699,
+    "ms": 12.764567999984138,
     "deterministic": true,
     "violations": 0,
     "sample": [],
@@ -7904,7 +8356,7 @@
       }
     ],
     "env": {
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "cores": 4,
       "os": "linux",
       "arch": "x64",
