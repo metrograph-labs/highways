@@ -1,7 +1,7 @@
 import { center, type Box, type Point } from "../geom.ts";
 import type { Graph, Router } from "../model.ts";
 import { bendGrowth, type RoomBends } from "./bends.ts";
-import { alongSpans, joinSpans, probeWays, type Axis } from "./ways.ts";
+import { alongSpans, density, joinSpans, probeWays, type Axis } from "./ways.ts";
 
 export type { RoomBends } from "./bends.ts";
 export { longStubs, type LongStubOptions } from "./stubs.ts";
@@ -45,6 +45,11 @@ export interface Gap {
   readonly lanes: number;
   /** The width that the gap needs: at least the current width, and at least `gutter + lanes × spacing`. */
   readonly need: number;
+  /**
+   * The move of each box along the axis for this gap, by the id of the box. A box that is not in the record does not move for this gap.
+   * Without the record, each box after the gap moves by the growth of the gap: `need - width`.
+   */
+  readonly moves?: Readonly<Record<string, number>>;
 }
 
 /** The ways that `roomDemand` finds the lanes of each gap. */
@@ -148,19 +153,26 @@ function lastAtOrBefore(v: readonly number[], x: number): number {
  * This function moves the boxes apart, so that each gap gets the width `need`. The boxes keep their size, their order and their alignment.
  * A box moves by the sum of the growth of each gap at or before its left (or top) edge. Thus a grid stays a grid.
  * The function moves no box nearer to another box, so it makes no overlap.
+ *
+ * A gap with `moves` moves only the boxes of its record, by the distances of the record. The strategy of that gap makes sure that no overlap comes.
  */
 export function openGaps<T extends Boxed>(items: readonly T[], gaps: readonly Gap[], snap: number = DEFAULT_SNAP): T[] {
-  const shift = (axis: Axis): ((v: number) => number) => {
-    const list = gaps.filter((g) => g.axis === axis).sort((u, v) => u.at - v.at);
+  const shift = (axis: Axis): ((i: Boxed) => number) => {
+    const list = gaps.filter((g) => g.axis === axis && !g.moves).sort((u, v) => u.at - v.at);
+    const own = gaps.flatMap((g) => (g.axis === axis && g.moves ? [g.moves] : []));
     const at = list.map((g) => g.at);
     const sum: number[] = [];
     let s = 0;
     for (const g of list) sum.push((s += Math.max(0, g.need - g.width)));
-    return (v) => (list.length === 0 || at[0]! > v + snap ? 0 : sum[lastAtOrBefore(at, v + snap)]!);
+    return ({ id, box }) => {
+      const v = lo(box, axis);
+      const lines = list.length === 0 || at[0]! > v + snap ? 0 : sum[lastAtOrBefore(at, v + snap)]!;
+      return own.reduce((t, moves) => t + (Object.hasOwn(moves, id) ? moves[id]! : 0), lines);
+    };
   };
   const sx = shift("x");
   const sy = shift("y");
-  return items.map((i) => ({ ...i, box: { ...i.box, x: i.box.x + sx(i.box.x), y: i.box.y + sy(i.box.y) } }));
+  return items.map((i) => ({ ...i, box: { ...i.box, x: i.box.x + sx(i), y: i.box.y + sy(i) } }));
 }
 
 /**
@@ -292,21 +304,6 @@ function lanesAlong(ways: readonly (readonly Point[])[], axis: Axis, lo: number,
     for (const [from, to] of joinSpans(alongSpans(points, axis, lo, hi))) spans.push({ from, to, w: weight(i) });
   });
   return density(spans);
-}
-
-/** This function gives the largest sum of the weights of the spans that overlap at one place. Spans that only touch do not overlap. */
-function density(spans: readonly { from: number; to: number; w: number }[]): number {
-  const events: [number, number][] = [];
-  for (const s of spans) events.push([s.from, s.w], [s.to, -s.w]);
-  // At one coordinate, the ends come before the starts.
-  events.sort((u, v) => u[0] - v[0] || u[1] - v[1]);
-  let n = 0;
-  let best = 0;
-  for (const [, w] of events) {
-    n += w;
-    best = Math.max(best, n);
-  }
-  return best;
 }
 
 /** This function gives the size of the board on an axis: from the first box edge to the last one. A board without boxes gives 0. */

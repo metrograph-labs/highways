@@ -71,3 +71,18 @@ export function joinSpans(spans: [number, number][]): [number, number][] {
   }
   return out;
 }
+
+/** This function gives the largest sum of the weights of the spans that overlap at one place. Spans that only touch do not overlap. */
+export function density(spans: readonly { from: number; to: number; w: number }[]): number {
+  const events: [number, number][] = [];
+  for (const s of spans) events.push([s.from, s.w], [s.to, -s.w]);
+  // At one coordinate, the ends come before the starts.
+  events.sort((u, v) => u[0] - v[0] || u[1] - v[1]);
+  let n = 0;
+  let best = 0;
+  for (const [, w] of events) {
+    n += w;
+    best = Math.max(best, n);
+  }
+  return best;
+}

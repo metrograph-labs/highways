@@ -32,11 +32,15 @@ import { REMODEL_DEFAULTS, REMODEL_OWN_SCHEMA, remodelRoom, type RemodelOptions 
 import { RUDY_DEFAULTS, RUDY_OWN_SCHEMA, rudyRoom, type RudyOptions } from "../room/rudy/index.ts";
 import { SANDPILE_DEFAULTS, SANDPILE_OWN_SCHEMA, sandpileRoom, type SandpileOptions } from "../room/sandpile/index.ts";
 import { ROOM_SPRING_DEFAULTS, ROOM_SPRING_OWN_SCHEMA, springRoom, type RoomSpringOptions } from "../room/springs/index.ts";
+import { SQUEEZE_DEFAULTS, SQUEEZE_OWN_SCHEMA, squeezeRoom, type SqueezeOptions } from "../room/squeeze/index.ts";
+import { DISPLACE_DEFAULTS, DISPLACE_OWN_SCHEMA, displaceRoom, type DisplaceOptions } from "../room/displace/index.ts";
+import { SEAM_DEFAULTS, SEAM_OWN_SCHEMA, seamRoom, type SeamOptions } from "../room/seams/index.ts";
+import { GUSSET_DEFAULTS, GUSSET_OWN_SCHEMA, gussetRoom, type GussetOptions } from "../room/gusset/index.ts";
 import { stressStrategy, type StressOptions } from "../routers/stress/index.ts";
 import { defineStrategy, type AnyStrategy, type CurveInput, type Strategy } from "./model.ts";
 import { ROOM_SCHEMA } from "./schemas.ts";
 
-const { gutter, spacing, router, lanes, snap, passes, bends } = ROOM_SCHEMA;
+const { gutter, spacing, router, lanes, snap, passes, bends, maxGrowth } = ROOM_SCHEMA;
 
 /** This function gives the context of a route: the normals of its plugs and the free space of the board. A field that is not there stays out. */
 function curveContext({ startNormal, endNormal, space }: CurveInput): Pick<CurveInput, "startNormal" | "endNormal" | "space"> {
@@ -73,6 +77,10 @@ export const catalogOperators: {
   readonly simplify: Strategy<"levels", SimplifyOptions>;
   readonly medoid: Strategy<"levels", MedoidOptions>;
   readonly springs: Strategy<"room", RoomSpringOptions>;
+  readonly squeeze: Strategy<"room", SqueezeOptions>;
+  readonly displace: Strategy<"room", DisplaceOptions>;
+  readonly seams: Strategy<"room", SeamOptions>;
+  readonly gusset: Strategy<"room", GussetOptions>;
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
   readonly spots: Strategy<"group", SpotOptions>;
@@ -302,6 +310,42 @@ export const catalogOperators: {
     defaults: { ...ROOM_SPRING_DEFAULTS },
     schema: { gutter, spacing, router, lanes, snap, passes, bends, ...ROOM_SPRING_OWN_SCHEMA } as Strategy<"room", RoomSpringOptions>["schema"] & object,
     run: (input, o) => springRoom(input.items, input.links, o),
+  }),
+  squeeze: defineStrategy<"room", SqueezeOptions>({
+    step: "room",
+    name: "squeeze",
+    describe: "The lanes of a gap move closer before the gap opens (WILD-019). A gap opens only for the lanes that do not fit at the least spacing.",
+    defaults: { ...SQUEEZE_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, maxGrowth, ...SQUEEZE_OWN_SCHEMA } as Strategy<"room", SqueezeOptions>["schema"] & object,
+    maxNodes: 2000,
+    run: (input, o) => squeezeRoom(input.items, input.links, o),
+  }),
+  displace: defineStrategy<"room", DisplaceOptions>({
+    step: "room",
+    name: "displace",
+    describe: "No gap opens as a whole (EDA-039). Each box moves by the least distance that gives the lanes their room.",
+    defaults: { ...DISPLACE_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, ...DISPLACE_OWN_SCHEMA } as Strategy<"room", DisplaceOptions>["schema"] & object,
+    maxNodes: 2000,
+    run: (input, o) => displaceRoom(input.items, input.links, o),
+  }),
+  seams: defineStrategy<"room", SeamOptions>({
+    step: "room",
+    name: "seams",
+    describe: "Width goes in along a path across the board (WILD-020). The path goes through the most crowded channels and through no box.",
+    defaults: { ...SEAM_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, ...SEAM_OWN_SCHEMA } as Strategy<"room", SeamOptions>["schema"] & object,
+    maxNodes: 1000,
+    run: (input, o) => seamRoom(input.items, input.links, o),
+  }),
+  gusset: defineStrategy<"room", GussetOptions>({
+    step: "room",
+    name: "gusset",
+    describe: "A gap opens only near the place that needs the width (WILD-021). The shift of the other boxes fades along the gap.",
+    defaults: { ...GUSSET_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, ...GUSSET_OWN_SCHEMA } as Strategy<"room", GussetOptions>["schema"] & object,
+    maxNodes: 2000,
+    run: (input, o) => gussetRoom(input.items, input.links, o),
   }),
   cracks: defineStrategy<"group", CrackOptions>({
     step: "group",
