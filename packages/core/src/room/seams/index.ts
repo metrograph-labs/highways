@@ -7,7 +7,7 @@ import { growthOf, highOf, lowOf, moveRoom, type AxisRoom, type MoveOptions } fr
 import { other } from "../ways.ts";
 
 /** The options of the room strategy `seams`. */
-export interface SeamOptions extends MoveOptions {
+export interface SeamRoomOptions extends MoveOptions {
   /** The width that goes in along one seam. The default is 4. */
   readonly insert?: number;
   /** The most seams of each axis. The default is 50. */
@@ -17,10 +17,10 @@ export interface SeamOptions extends MoveOptions {
 }
 
 /** The default options of the room strategy `seams`. */
-export const SEAM_DEFAULTS: Readonly<Required<Pick<SeamOptions, "area" | "insert" | "seams" | "bend">>> = Object.freeze({ area: 1.25, insert: 4, seams: 50, bend: 0.5 });
+export const SEAM_ROOM_DEFAULTS: Readonly<Required<Pick<SeamRoomOptions, "area" | "insert" | "seams" | "bend">>> = Object.freeze({ area: 1.25, insert: 4, seams: 50, bend: 0.5 });
 
 /** The declarations of the own options of the room strategy `seams` (WILD-020). The other options are the options of `routes`. */
-export const SEAM_OWN_SCHEMA: OptionSchema<Required<Pick<SeamOptions, "area" | "insert" | "seams" | "bend">>> = {
+export const SEAM_OWN_SCHEMA: OptionSchema<Required<Pick<SeamRoomOptions, "area" | "insert" | "seams" | "bend">>> = {
   area: { type: "number", min: 1, max: 2, step: 0.05, marks: [1.1, 1.25, 1.5], default: 1.25, describe: "The largest area of the board after the strategy, as a share of its area before." },
   insert: { type: "number", min: 1, max: 16, step: 1, marks: [2, 4, 8], default: 4, describe: "The width that goes in along one seam." },
   seams: { type: "integer", min: 0, max: 200, step: 1, marks: [5, 20, 50], default: 50, describe: "The most seams of each axis." },
@@ -115,7 +115,7 @@ function bestSeam(board: SeamBoard, gain: Float64Array, bend: number): number[] 
  * The gain of a seam is the missing width that it gives to the pairs on its two sides. The seams stop when no pair misses width, or at the limits.
  * No seam goes through a box, so each box is on one side. A box that faces a moved box from behind also moves, so no two boxes go nearer.
  */
-export function seamMoves(room: AxisRoom, o: Pick<Required<SeamOptions>, "insert" | "seams" | "bend">): number[] {
+export function seamMoves(room: AxisRoom, o: Pick<Required<SeamRoomOptions>, "insert" | "seams" | "bend">): number[] {
   let moves = room.boxes.map(() => 0);
   const board = seamBoard(room);
   const { lines, line, first, last, heights } = board;
@@ -147,7 +147,7 @@ export function seamMoves(room: AxisRoom, o: Pick<Required<SeamOptions>, "insert
  * This function gives the gaps of the room strategy `seams`. Each axis has its own seams, and each gap has the moves of its own boxes (`Gap.moves`).
  * A seam can end beside the board, so a part of a column can open alone.
  */
-export function seamRoom(items: readonly Boxed[], links: readonly RoomLink[], options: SeamOptions = {}): Gap[] {
-  const { insert = SEAM_DEFAULTS.insert, seams = SEAM_DEFAULTS.seams, bend = SEAM_DEFAULTS.bend, ...move } = options;
+export function seamRoom(items: readonly Boxed[], links: readonly RoomLink[], options: SeamRoomOptions = {}): Gap[] {
+  const { insert = SEAM_ROOM_DEFAULTS.insert, seams = SEAM_ROOM_DEFAULTS.seams, bend = SEAM_ROOM_DEFAULTS.bend, ...move } = options;
   return moveRoom(items, links, move, (room) => seamMoves(room, { insert, seams, bend }));
 }

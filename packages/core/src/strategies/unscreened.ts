@@ -37,7 +37,7 @@ import { SANDPILE_DEFAULTS, SANDPILE_OWN_SCHEMA, sandpileRoom, type SandpileOpti
 import { ROOM_SPRING_DEFAULTS, ROOM_SPRING_OWN_SCHEMA, springRoom, type RoomSpringOptions } from "../room/springs/index.ts";
 import { SQUEEZE_DEFAULTS, SQUEEZE_OWN_SCHEMA, squeezeRoom, type SqueezeOptions } from "../room/squeeze/index.ts";
 import { DISPLACE_DEFAULTS, DISPLACE_OWN_SCHEMA, displaceRoom, type DisplaceOptions } from "../room/displace/index.ts";
-import { SEAM_DEFAULTS, SEAM_OWN_SCHEMA, seamRoom, type SeamOptions } from "../room/seams/index.ts";
+import { SEAM_ROOM_DEFAULTS, SEAM_OWN_SCHEMA, seamRoom, type SeamRoomOptions } from "../room/seams/index.ts";
 import { GUSSET_DEFAULTS, GUSSET_OWN_SCHEMA, gussetRoom, type GussetOptions } from "../room/gusset/index.ts";
 import { stressStrategy, type StressOptions } from "../routers/stress/index.ts";
 import { defineStrategy, type AnyStrategy, type CurveInput, type Strategy } from "./model.ts";
@@ -82,7 +82,7 @@ export const catalogOperators: {
   readonly springs: Strategy<"room", RoomSpringOptions>;
   readonly squeeze: Strategy<"room", SqueezeOptions>;
   readonly displace: Strategy<"room", DisplaceOptions>;
-  readonly seams: Strategy<"room", SeamOptions>;
+  readonly seams: Strategy<"room", SeamRoomOptions>;
   readonly gusset: Strategy<"room", GussetOptions>;
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
@@ -335,12 +335,12 @@ export const catalogOperators: {
     maxNodes: 2000,
     run: (input, o) => displaceRoom(input.items, input.links, o),
   }),
-  seams: defineStrategy<"room", SeamOptions>({
+  seams: defineStrategy<"room", SeamRoomOptions>({
     step: "room",
     name: "seams",
     describe: "Width goes in along a path across the board (WILD-020). The path goes through the most crowded channels and through no box.",
-    defaults: { ...SEAM_DEFAULTS },
-    schema: { gutter, spacing, router, lanes, snap, ...SEAM_OWN_SCHEMA } as Strategy<"room", SeamOptions>["schema"] & object,
+    defaults: { ...SEAM_ROOM_DEFAULTS },
+    schema: { gutter, spacing, router, lanes, snap, ...SEAM_OWN_SCHEMA } as Strategy<"room", SeamRoomOptions>["schema"] & object,
     maxNodes: 1000,
     run: (input, o) => seamRoom(input.items, input.links, o),
   }),
