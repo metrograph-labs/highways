@@ -32,7 +32,6 @@ This list is from before the first measure.
 ## The read
 
 The script `packages/core/scripts/hub-test.ts` writes the record [`hub-test/record.json`](hub-test/record.json). It has 6 seeds of `maze` at two sizes, and 3 seeds of each other family of highways.
-The table and the predictions below are the read of the item. The record follows the routes of today, so its counts differ a little.
 Each arrow goes from `line` to `direct`. A shared way has two edges or more. The detour is the mean over the boards.
 
 | Router | Boards | Edges | Direct ways over the hub limit | Direct ways out and back | Edges through hubs | Shared ways | Edges on them | Ink ratio | Detour | Crossings |

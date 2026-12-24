@@ -35,16 +35,16 @@ The script `packages/core/scripts/true-shape.ts` writes the record [`true-shape/
 
 | Pack | Seed | Routes that move | Ink ratio | Detour, boxes | Detour, discs | Crossings, boxes | Crossings, discs | `through`, boxes | `through`, discs | Corner work ratio |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| loose | 1 | 149 | 1.004 | 1.124 | 1.071 | 467 | 548 | 0 | 0 | 1.28 |
-| loose | 2 | 165 | 1.019 | 1.129 | 1.066 | 548 | 676 | 0 | 0 | 1.22 |
-| loose | 3 | 161 | 0.979 | 1.135 | 1.074 | 510 | 586 | 0 | 0 | 1.22 |
+| loose | 1 | 149 | 1.004 | 1.124 | 1.071 | 467 | 548 | 0 | 0 | 1.29 |
+| loose | 2 | 165 | 1.019 | 1.129 | 1.066 | 548 | 677 | 0 | 0 | 1.22 |
+| loose | 3 | 161 | 0.979 | 1.135 | 1.074 | 510 | 586 | 0 | 0 | 1.23 |
 | loose | 4 | 159 | 1.010 | 1.141 | 1.077 | 483 | 554 | 0 | 0 | 1.17 |
-| loose | 5 | 159 | 1.009 | 1.119 | 1.062 | 529 | 629 | 0 | 0 | 1.24 |
-| tight | 1 | 178 | 0.746 | 2.514 | 1.524 | 676 | 613 | 15 | 0 | 0.63 |
-| tight | 2 | 178 | 0.749 | 2.180 | 1.594 | 732 | 659 | 13 | 0 | 0.94 |
-| tight | 3 | 173 | 0.694 | 2.582 | 1.469 | 741 | 538 | 21 | 0 | 0.76 |
+| loose | 5 | 159 | 1.009 | 1.119 | 1.062 | 529 | 631 | 0 | 0 | 1.25 |
+| tight | 1 | 178 | 0.746 | 2.514 | 1.524 | 676 | 612 | 15 | 0 | 0.59 |
+| tight | 2 | 178 | 0.749 | 2.180 | 1.594 | 732 | 659 | 13 | 0 | 0.93 |
+| tight | 3 | 173 | 0.694 | 2.582 | 1.469 | 741 | 537 | 21 | 0 | 0.72 |
 | tight | 4 | 175 | 0.698 | 2.296 | 1.503 | 797 | 627 | 29 | 0 | 1.02 |
-| tight | 5 | 178 | 0.732 | 2.010 | 1.541 | 704 | 637 | 13 | 0 | 0.77 |
+| tight | 5 | 178 | 0.732 | 2.010 | 1.541 | 704 | 637 | 13 | 0 | 0.76 |
 
 | Prediction | Result |
 |---|---|
@@ -52,10 +52,10 @@ The script `packages/core/scripts/true-shape.ts` writes the record [`true-shape/
 | 2. The detour on the loose pack | Hit. The mean detour goes from 1.119 to 1.141 down to 1.062 to 1.077, on each seed. |
 | 3. `through` on the loose pack | Hit. The two arms have 0. |
 | 4. `through` on the tight pack | Hit. The box routes go through a circle on 13 to 29 routes. The disc routes do so on 0. |
-| 5. The work of the corner graph | Missed. It is 1.17 to 1.28 times on the loose pack, and 0.63 to 1.02 times on the tight pack. |
+| 5. The work of the corner graph | Missed. It is 1.17 to 1.29 times on the loose pack, and 0.59 to 1.02 times on the tight pack. |
 
 - Each route is shorter, but the ink does not fall. The ink counts a segment that several routes share one time. A disc has 8 corners and a box has 4, so fewer routes share a segment.
-- For the same reason, the crossings on the loose pack go up by 15 % to 23 %. The count reads two routes on one line as one crossing or as none.
+- For the same reason, the crossings on the loose pack go up by 15 % to 24 %. The count reads two routes on one line as one crossing or as none.
 - On the tight pack, the boxes close the gaps between the rows. The box routes go around the whole pack or through a box. The disc routes use the gaps, so the ink falls by 25 % to 31 %.
 - An earlier read had 5 disc routes through a circle. Each started at a plug on the side of a box. In this read, no disc route goes through a circle.
 

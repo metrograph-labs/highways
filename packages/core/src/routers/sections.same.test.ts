@@ -22,16 +22,14 @@ import { withoutRoom } from "./without-room.ts";
  *
  * The containment test then read the pad of a box in the next bucket of the grid. That changed the 4 digests of the options `site` on `case-dense-groups` and `small-clustered`.
  * SITE-HUB-THROUGH changed 4 routes of the options `site` on the boards of the families, and no digest of this file.
- * ROUTE-TIE changed the four digests of `case-hub-chain` and `case-many-groups`, and the digest of `case-many-groups` in `LADDER_DIGESTS`.
- * The walk back of the corner search breaks a tie by geometry.
  */
 const DIGESTS: Readonly<Record<string, string>> = {
   "case-dense-groups/site": "a1a4fd2c9acd9d56f8da6675d9ff95c487acec6a42c423026912beb0ba196536",
   "case-dense-groups/sections": "a638f60af7058efa5987786dab7801ffeeab99025de4798a41320e6305e607e9",
-  "case-hub-chain/site": "865ad107a81344683a6bd57793c7154e23dd6860c286163f03652d12c3f75f2e",
-  "case-hub-chain/sections": "a835718eed2fc3f68f76b0efa0a61fcc91514ebe45367fb382471ae2c9cc64c8",
-  "case-many-groups/site": "11a3ddae261c96011c7d5f9f7ed169a541c2fb8086c5057edf54ac182964084a",
-  "case-many-groups/sections": "9b28030972c3d867504b706f4e7c797276bd832c55fb235c401cff396c4a0a17",
+  "case-hub-chain/site": "92941d1b3c12943b6594e57b4dca3702a16feb6bdf3a61176ba4d0e2e957fbd1",
+  "case-hub-chain/sections": "3e2d3a656488a21d0aadc0edd5a932e2fcdfdd29be9d891794b005306f0ca696",
+  "case-many-groups/site": "da54d7c45c647ac070c24692f1d82e372dae17efcc044ee378f0a5278197f418",
+  "case-many-groups/sections": "ea75b3af84bf1bf7aff23040a79660b423c5ac47d7cf3ee5c6940dba4576cb02",
   "small-clustered/site": "86b29c178a6d926fcb6fa4882ef8cae90ae7f5331e4c866834ac621a5be9231a",
   "small-clustered/sections": "e9a0ee8fb9ba1785b0fb1aa5f60d3cc3af989f9b096be81e35c44e7febf654ba",
 };
@@ -43,7 +41,7 @@ const DIGESTS: Readonly<Record<string, string>> = {
  */
 const LADDER_DIGESTS: Readonly<Record<string, string>> = {
   "case-dense-groups/site": "de73748ff75ab5ed194d0e75415a85b6d8d9afd437b6f383198ce63a2b655eaf",
-  "case-many-groups/site": "0c6dfbabbb99aee2e62966dab7813de785d511b0c9c9c41881d084079c832ff4",
+  "case-many-groups/site": "ad3cc6391a9d0f9bbee939f6fed83677742138403b9e2aa1c6fb9b23273e7963",
   "small-clustered/site": "e401ccbe32944924ab7aa78a67530dad33de71d69ea2df167b89a9a4629dd805",
 };
 

@@ -200,11 +200,11 @@
    "router": "trunks-all",
    "board": "case-many-groups",
    "leave": "part",
-   "samples": 2055,
+   "samples": 2071,
    "pairGap": {
     "method": "pair-gap",
     "worst": 0.475513,
-    "mean": 0.001516,
+    "mean": 0.001528,
     "overWide": 4,
     "overWidePairs": 1,
     "overDouble": 0
@@ -212,7 +212,7 @@
    "fixed": {
     "method": "fixed-spacing",
     "worst": 0.475513,
-    "mean": 0.001516,
+    "mean": 0.001528,
     "overWide": 4,
     "overWidePairs": 1,
     "overDouble": 0
@@ -311,11 +311,11 @@
    "family": "hub-chain",
    "leave": "part",
    "boards": 10,
-   "samples": 8399,
+   "samples": 194,
    "open": 0,
    "openPairs": 0,
    "openBoards": 0,
-   "worst": 1.027261
+   "worst": 1.017318
   },
   {
    "family": "many-groups",
@@ -331,7 +331,7 @@
    "family": "many-groups",
    "leave": "part",
    "boards": 10,
-   "samples": 12980,
+   "samples": 13764,
    "open": 0,
    "openPairs": 0,
    "openBoards": 0,
@@ -431,7 +431,7 @@
    "family": "two-hubs",
    "leave": "part",
    "boards": 10,
-   "samples": 8705,
+   "samples": 7095,
    "open": 0,
    "openPairs": 0,
    "openBoards": 0,

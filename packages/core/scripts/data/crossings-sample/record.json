@@ -6,25 +6,25 @@
    "router": "corners-smooth",
    "nodes": 400,
    "edges": 800,
-   "segments": 20794,
+   "segments": 20789,
    "full": 12614,
-   "estimate": 11364,
-   "error": 0.099096,
+   "estimate": 12364,
+   "error": 0.019819,
    "draws": [
-    12508,
-    14577,
-    12055,
-    11894,
-    12892
+    10997,
+    12068,
+    12551,
+    11808,
+    12473
    ],
-   "low": 11894,
-   "high": 14577,
-   "worstDraw": 0.155621,
+   "low": 10997,
+   "high": 12551,
+   "worstDraw": 0.128191,
    "interval": [
-    9518,
-    13553
+    10211,
+    14679
    ],
-   "held": 37
+   "held": 40
   },
   {
    "board": "mid-uniform",
@@ -56,25 +56,25 @@
    "router": "corners-smooth",
    "nodes": 1000,
    "edges": 2000,
-   "segments": 56057,
-   "full": 43925,
-   "estimate": 45925,
-   "error": 0.045532,
+   "segments": 56182,
+   "full": 44087,
+   "estimate": 42431,
+   "error": 0.037562,
    "draws": [
-    45238,
-    37670,
-    45182,
-    35778,
-    43276
+    43808,
+    50451,
+    46757,
+    45339,
+    41181
    ],
-   "low": 35778,
-   "high": 45238,
-   "worstDraw": 0.185475,
+   "low": 41181,
+   "high": 50451,
+   "worstDraw": 0.144351,
    "interval": [
-    39980,
-    52362
+    36374,
+    49246
    ],
-   "held": 37
+   "held": 39
   },
   {
    "board": "mid-clustered",
@@ -106,25 +106,25 @@
    "router": "corners-smooth",
    "nodes": 1000,
    "edges": 3000,
-   "segments": 79755,
-   "full": 79790,
-   "estimate": 78798,
-   "error": 0.012433,
+   "segments": 79750,
+   "full": 79789,
+   "estimate": 75962,
+   "error": 0.047964,
    "draws": [
-    75408,
-    73594,
-    89385,
-    88388,
-    73375
+    69442,
+    71077,
+    83239,
+    89041,
+    79890
    ],
-   "low": 73375,
-   "high": 89385,
-   "worstDraw": 0.120253,
+   "low": 69442,
+   "high": 89041,
+   "worstDraw": 0.12968,
    "interval": [
-    68186,
-    89785
+    65830,
+    85892
    ],
-   "held": 37
+   "held": 38
   },
   {
    "board": "mid-hubs",
@@ -206,25 +206,25 @@
    "router": "corners-smooth",
    "nodes": 1000,
    "edges": 2000,
-   "segments": 56374,
-   "full": 72014,
-   "estimate": 66465,
-   "error": 0.077054,
+   "segments": 56396,
+   "full": 72057,
+   "estimate": 83607,
+   "error": 0.16029,
    "draws": [
-    75626,
-    73145,
-    67902,
-    76936,
-    75513
+    72441,
+    69156,
+    69663,
+    67436,
+    71101
    ],
-   "low": 67902,
-   "high": 76936,
-   "worstDraw": 0.068348,
+   "low": 67436,
+   "high": 72441,
+   "worstDraw": 0.06413,
    "interval": [
-    57755,
-    75533
+    72834,
+    94933
    ],
-   "held": 38
+   "held": 37
   },
   {
    "board": "large-clustered",

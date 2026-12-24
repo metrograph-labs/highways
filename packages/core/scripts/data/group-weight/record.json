@@ -27,20 +27,20 @@
   {
    "strategy": "fdeb",
    "weight": 0.5,
-   "purity": 0.7371,
-   "ink": 1.0394
+   "purity": 0.7356,
+   "ink": 1.04
   },
   {
    "strategy": "fdeb",
    "weight": 0.75,
-   "purity": 0.7371,
-   "ink": 1.0394
+   "purity": 0.7356,
+   "ink": 1.04
   },
   {
    "strategy": "fdeb",
    "weight": 1,
-   "purity": 0.7371,
-   "ink": 1.0394
+   "purity": 0.7356,
+   "ink": 1.04
   },
   {
    "strategy": "hdbscan",
@@ -51,14 +51,14 @@
   {
    "strategy": "hdbscan",
    "weight": 0.25,
-   "purity": 0.7385,
-   "ink": 1.0162
+   "purity": 0.7388,
+   "ink": 1.0164
   },
   {
    "strategy": "hdbscan",
    "weight": 0.5,
-   "purity": 0.7467,
-   "ink": 1.0027
+   "purity": 0.7469,
+   "ink": 1.0032
   },
   {
    "strategy": "hdbscan",
@@ -70,7 +70,7 @@
    "strategy": "hdbscan",
    "weight": 1,
    "purity": 0.9457,
-   "ink": 1.2043
+   "ink": 1.2041
   },
   {
    "strategy": "spectral",
