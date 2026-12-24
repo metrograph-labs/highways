@@ -187,7 +187,7 @@ function movedGaps(items: readonly Boxed[], gaps: readonly Gap[], pairs: readonl
   return gaps.map((g, k) => ({ ...g, lanes: lanes[k]!, need: need[k]!, moves: Object.fromEntries(own[k]!) }));
 }
 
-/** This function gives a reader of the lanes in a part of a channel: the most ways that go along the axis of the channel at one place of the part. */
+/** This function gives a reader of the lanes in a part of a channel. The value is the largest number of ways that go along the axis of the channel at one place of the part. */
 function laneReader(ways: ReturnType<typeof probeWays>, weight: (way: number) => number): (axis: Axis, lo: number, hi: number, from: number, to: number) => number {
   let [size, count] = [0, 0];
   for (const w of ways)

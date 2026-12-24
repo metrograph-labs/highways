@@ -28,7 +28,7 @@ const CLOSE = 1e-3;
 
 /**
  * This function gives the moves with the least sum of `weight × move²` that keep each rule. It uses the row action of Hildreth (1957).
- * Each rule has a push that is never negative. A pass changes each push so that its rule holds, and the two sides share the move by their weights.
+ * Each rule has a push of 0 or more. A pass changes each push so that its rule holds, and the two sides share the move by their weights.
  * The last step is `pushApart`, so each rule holds exactly, also when the passes stop early. The rules have the order of `facingPairs`.
  */
 export function leastMoves(weight: readonly number[], rules: readonly MoveRule[], passes: number): number[] {

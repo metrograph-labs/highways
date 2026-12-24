@@ -2111,18 +2111,20 @@ The module `scripts/screens/catalog-operators.ts` starts the screen. Each value 
 | | | link agreement (Z9) | 89.219 → 112.301 | 6 | 3 |
 | `frontier` | `depths` | spread of the level ratio (Z5) | 4.338 → 5.036 | 9 | 5 |
 | | | level links through a box (Z3) | 14 → 79 | 3 | 1 |
-| `fill` | `routes` (room) | area (M1) | 17.774 → 16.268 | 0 | 8 |
-| | | lanes through a box (M4) | 1222 → 1320 | 7 | 2 |
-| `remodel` | `routes` (room) | area (M1) | 17.774 → 16.525 | 4 | 7 |
-| | | lanes through a box (M4) | 1222 → 1392 | 5 | 3 |
+| `fill` | `routes` (room) | area (M1) | 18.633 → 17.124 | 1 | 7 |
+| | | lanes through a box (M4) | 0 → 0 | 0 | 0 |
+| | | mean move of the boxes (M3) | 77.642 → 47.004 | 4 | 8 |
+| `remodel` | `routes` (room) | area (M1) | 18.633 → 17.564 | 5 | 6 |
+| | | lanes through a box (M4) | 0 → 0 | 0 | 0 |
+| | | mean move of the boxes (M3) | 77.642 → 52.325 | 7 | 7 |
 
 - `ladder` has the clearest gain: the steps between the zoom levels are more even on 8 boards. Its level links agree less with the routes.
 - `golden` does what it promises for the spacing. The plugs then sit in an order that does not follow the edges, so more routes cross on each board.
 - `spill` changes few sides, because few sides of these boards are full. A board with large fans is the correct test for it.
 - `foam` and `sorting` overlap more than their baselines. `sorting` cuts fewer edges than `cut` on 7 boards and more on 6.
 - `frontier` opens the groups at different depths, so its ladder is less even and more level links go through a box.
-- `fill` and `remodel` take less area than `routes` at the same limit. They then leave more lanes in a box.
-- The three room arms move the boxes. The rule `ends-at-plugs` compares the routes with the input board, so it reports a break for each moved plug. The arms compare with each other only.
+- `fill` and `remodel` take less area than `routes` at the same limit. They also move the boxes less, and no lane goes through a box with any of the three.
+- The room rows are from the read of 2026-12-24. The section "A correction of the room numbers" gives the reason.
 
 No operator gets a verdict here. The sums come from one set of 14 boards, and no gain test ran. The idea records hold the stage `screened`.
 
@@ -2175,20 +2177,20 @@ The table also has `springs` of the next section, and `auction` and the hubs of 
 
 | Operator | Baseline | Measure | Baseline → operator | Higher | Lower |
 |---|---|---|---|---:|---:|
-| `rudy` | `routes` (room) | area (M1) | 17.774 → 45.429 | 13 | 0 |
-| | | lanes through a box (M4) | 1222 → 658 | 3 | 10 |
+| `rudy` | `routes` (room) | area (M1) | 18.633 → 46.798 | 13 | 0 |
+| | | lanes through a box (M4) | 0 → 0 | 0 | 0 |
 | | | detour q0.95 (R5) | 24.237 → 21.624 | 0 | 13 |
-| `desire` | `routes` (room) | area (M1) | 17.774 → 16.342 | 4 | 7 |
-| | | lanes through a box (M4) | 1222 → 1320 | 8 | 5 |
+| `desire` | `routes` (room) | area (M1) | 18.633 → 16.949 | 3 | 8 |
+| | | lanes through a box (M4) | 0 → 0 | 0 | 0 |
 | | | detour q0.95 (R5) | 24.237 → 25.056 | 12 | 1 |
-| `sandpile` | `routes` (room) | area (M1) | 17.774 → 23.954 | 11 | 2 |
-| | | lanes through a box (M4) | 1222 → 968 | 3 | 8 |
+| `sandpile` | `routes` (room) | area (M1) | 18.633 → 25.011 | 11 | 2 |
+| | | lanes through a box (M4) | 0 → 0 | 0 | 0 |
 | | | detour q0.95 (R5) | 24.237 → 24.580 | 5 | 8 |
-| `prices` | `fill` (room) | area (M1) | 16.318 → 16.373 | 8 | 4 |
-| | | lanes through a box (M4) | 1318 → 1332 | 6 | 6 |
+| `prices` | `fill` (room) | area (M1) | 17.124 → 17.035 | 4 | 4 |
+| | | lanes through a box (M4) | 0 → 0 | 0 | 0 |
 | | | detour q0.95 (R5) | 25.217 → 24.048 | 7 | 6 |
-| `springs` | `routes` (room) | area (M1) | 17.774 → 21.637 | 10 | 2 |
-| | | lanes through a box (M4) | 1222 → 1037 | 4 | 9 |
+| `springs` | `routes` (room) | area (M1) | 18.633 → 22.516 | 10 | 3 |
+| | | lanes through a box (M4) | 0 → 0 | 0 | 0 |
 | | | detour q0.95 (R5) | 24.237 → 24.272 | 5 | 8 |
 | `schematic` | `arc` | bending (C3, median) | 206.461 → 1071.618 | 11 | 0 |
 | | | length (C6) | 13.946 → 14.352 | 14 | 0 |
@@ -2225,20 +2227,30 @@ The table also has `springs` of the next section, and `auction` and the hubs of 
 
 - `diagonal`, `vote`, `corridors` and `medoid` have the clearest gains. Each one is better on 11 boards or more in the measure of its prediction.
 - The predictions of `rudy`, `desire`, `prices`, `rod` and `medoid` are not met. `medoid` lowers the link agreement by 17%, and its prediction is 50%.
-- `rudy`, `sandpile` and `springs` buy fewer lanes in a box with more area. These sums do not rank them against `routes`, because the areas are not equal.
-- `prices` and `fill` have the same limit of the area, and `prices` gives no fewer lanes in a box.
+- `rudy`, `sandpile` and `springs` take more area than `routes`. No lane goes through a box with `routes` on this set, so more area buys nothing here. `rudy` also has a lower detour.
+- `prices` and `fill` have the same limit of the area, and their areas are within 1%.
+- The room rows are from the read of 2026-12-24, as the next section tells.
 - The hubs of `termites` give 16% fewer crossings and 9% more saved ink in the router `sections`. The detour does not fall.
 - The keep rules of the ideas name larger boards, so no idea is kept or dropped here. The records hold the stage `screened`.
 
+### A correction of the room numbers
+
+The first reads of the room operators had a fault in the screen, and this file held its numbers until 2026-12-24.
+
+- A whole strategy with a room step returns new boxes with its routes. The screen compared those routes with the boxes of the input.
+- So a lane through the old place of a box was a fault (M4), and each moved plug broke the rule `ends-at-plugs`. The area (M1) also came from the old boxes.
+- On the packed grid board, the old read gave 106 lanes through a box and 129 ends away from their nodes. The correct count is 0 for the two.
+- The measures of the routes and the hard rules read the board of the output. M2, M3 and M5 compare that board with the input. The test `moved-board.test.ts` holds this.
+- The change has an effect only on a strategy that moves the boxes. No built-in whole strategy moves them, and the records of `pipeline` are the same before and after.
+- The claim "fewer lanes in a box for more area" of `rudy`, `sandpile` and `springs` came from the fault. The detours (R5) and the moves (M3) of the old read were correct.
+
 ### The ideas with no operator yet
 
-26 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
+22 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
 
 | What the idea needs | Ideas | Why |
 |---|---|---|
 | The lane rules of `gapLanes` (`LaneTracks`) | `EDA-005`, `EDA-006`, `EDA-007`, `EDA-013` | A piece has one lane in its gap today. These rules change the lane inside a gap or at a junction of two gaps. |
-| A field of `Gap` for the lane spacing | `WILD-019` | The other part of the idea is the room strategy `routes` with a spacing at the floor. |
-| A move of each box | `EDA-039`, `WILD-020`, `WILD-021` | The step `room` gives the widths of whole gaps only. |
 | Routes and room in one loop | `WILD-018` | The step `room` reads the links one time. The market needs new routes after each change of a price. |
 | The places of the badges of the host | `EDA-042` | The step `room` does not know the size of a badge. The idea also needs a new measure. |
 | The ribbons of `highwayCurves` | `EDA-016`, `NAT-013`, `WILD-041`, `WILD-043` | A curve strategy gets one route. These ideas read or change all lanes of a highway. |
@@ -2283,6 +2295,60 @@ This read has the 14 boards of `screen-v1`, on one shared computer. It has no ti
 - `spots` is worse than `cut` on each measure of its idea. It cuts more edges on 12 boards, and the spread of the level ratio rises on 13.
 - The two rises of the overlaps and of the spread are against the prediction. The keep rule of NAT-040 fails on this set, and a larger set decides.
 
+## Four room operators that move single boxes
+
+A room strategy gave the widths of whole gaps only. A gap also has the optional field `moves`, with one shift for each box. A strategy with `moves` leaves the far boxes in their places.
+The four ideas are in `UNSCREENED_STRATEGIES`, with tests of their rules and a prediction in `catalog-operators.ts`.
+
+| Idea | Key | What it does | How it differs from the idea |
+|---|---|---|---|
+| WILD-019 | `room/squeeze` | The lanes of a gap move closer, down to a floor. The gap opens only for the lanes that do not fit at the floor | It has one floor for the board |
+| EDA-039 | `room/displace` | Each box moves by the least amount that gives each pair of facing boxes the room of its lanes | A projection on the constraints solves the least squares, one axis at a time |
+| WILD-020 | `room/seams` | Width goes in along a path that crosses the crowded gaps and no box | The path goes over the lines where the boxes start, not over cells |
+| WILD-021 | `room/gusset` | A gap opens near the place of its need, and the shift fades along the gap | A pass after the shift pushes apart each pair that is too near, so no full line opens |
+
+### The first read of the four
+
+The packed grid board is the board of the keep rules. The limit of the area is off here, and `moves.test.ts` holds these values.
+
+| Operator | Area (M1) | Mean move of the boxes (M3) | Lanes through a box (M4) | Route separation (R12) |
+|---|---:|---:|---:|---:|
+| `routes` | 1.504 | 196.7 | 0 | 0.450 |
+| `squeeze` | 1.313 | | 0 | 0.744 |
+| `displace` | 1.413 | 70.6 | 0 | |
+| `seams` | 1.397 | 160.9 | 0 | |
+| `gusset` | 1.438 | 160.4 | 0 | |
+
+The next table has the 14 boards of `screen-v1`, on one shared computer, with the area limit 1.25. It has no times. Each value is the sum over the boards.
+
+| Operator | Baseline | Measure | Baseline → operator | Higher | Lower |
+|---|---|---|---|---:|---:|
+| `squeeze` | `routes` (room) | area (M1) | 18.633 → 18.505 | 0 | 8 |
+| | | mean move of the boxes (M3) | 77.642 → 76.222 | 1 | 7 |
+| | | route separation (R12) | 5.098 → 5.069 | 5 | 3 |
+| | | detour q0.95 (R5) | 24.237 → 24.368 | 8 | 0 |
+| `displace` | `routes` (room) | area (M1) | 18.633 → 14.905 | 0 | 13 |
+| | | order faults (M2) | 1768 → 4298 | 4 | 9 |
+| | | mean move of the boxes (M3) | 77.642 → 2.163 | 0 | 13 |
+| | | detour q0.95 (R5) | 24.237 → 19.087 | 10 | 3 |
+| `seams` | `routes` (room) | area (M1) | 18.633 → 15.260 | 0 | 13 |
+| | | order faults (M2) | 1768 → 1658 | 4 | 9 |
+| | | mean move of the boxes (M3) | 77.642 → 12.977 | 3 | 10 |
+| | | detour q0.95 (R5) | 24.237 → 19.663 | 10 | 3 |
+| `gusset` | `routes` (room) | area (M1) | 18.633 → 15.084 | 0 | 13 |
+| | | order faults (M2) | 1768 → 5327 | 6 | 6 |
+| | | mean move of the boxes (M3) | 77.642 → 6.796 | 0 | 13 |
+| | | detour q0.95 (R5) | 24.237 → 19.607 | 10 | 3 |
+
+- No lane goes through a box with any of the four, or with `routes`. No arm breaks a hard rule.
+- The large falls of M3 are not all a gain of the rules. Most boards of this set are loose, and `routes` opens whole gaps there between boxes that do not face each other.
+- The detour rises on 10 boards with each of the three rules that move single boxes. The falls on the 3 other boards are larger, so the sum falls.
+- `displace` holds the keep rule of EDA-039 on the packed grid board: the boxes move 64% less, and the area is smaller. Without the move of the board as a whole, they move 31% less.
+- `squeeze` takes 13% less area there. Its keep rule also asks a route separation below 0.05. `squeeze` has 0.744 and `routes` has 0.450, so the rule fails.
+- `seams` reaches no lane in a box below the area 1.50, but it has order faults. `gusset` moves the boxes 18% less, and its rule asks 30%.
+- The prediction of more order faults for `seams` is not met on the sum. The other predictions are met.
+- With an area limit, `displace` and `seams` leave 5 routes on the set with no way in the graph. `routes` leaves none.
+
 ## Two physical operators
 
 The steps `router` and `room` had no operator for two physical ideas: stress on the bends and springs on the gaps. They are in `UNSCREENED_STRATEGIES`, as the nine operators above.
@@ -2308,15 +2374,16 @@ The module `scripts/screens/catalog-operators.ts` starts the screen. Each value 
 | | median detour (R5) | 6.175 → 6.068 |
 | | tight share (R8) | 0.210 → 2.535 |
 | | ink saved (B1) | 0.744 → 0.720 |
-| `springs` against `routes` at the area 1.25 | area (M1) | 7.218 → 8.451 |
-| | lanes through a box (M4) | 339 → 290 |
-| `springs` with the tension 4 | area (M1) | 7.218 → 7.334 |
-| | lanes through a box (M4) | 339 → 323 |
+| `springs` against `routes` at the area 1.25 | area (M1) | 7.796 → 9.017 |
+| | lanes through a box (M4) | 0 → 0 |
+| `springs` with the tension 4 | area (M1) | 7.796 → 7.734 |
+| | lanes through a box (M4) | 0 → 0 |
 
 - `stress` has 38% less turn and a 9% smaller worst detour, with the crossings of `shared`. It breaks no hard rule, and it is on the front of each of the 6 boards.
 - Its cost is the clearance. The legs go to the distance `clearance` of a box, so more of the length is near a box.
 - The rule of RULE-008 asks for the family `mid-clustered`, so it has no verdict yet.
-- `springs` buys fewer lanes in a box with more area. With the tension 4, it has 5% fewer of them for 2% more area.
+- `springs` takes 16% more area than `routes`. With the tension 4, it takes 1% less. No lane goes through a box with any of them, so these boards do not show a gain.
+- The rows of `springs` are from the read of 2026-12-24, as the section "A correction of the room numbers" tells.
 
 ## Variants through the distinctness gate
 

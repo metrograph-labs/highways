@@ -1609,26 +1609,26 @@
     ],
     "wave": 4,
     "result": {
-      "date": "2026-12-22",
+      "date": "2026-12-24",
       "records": [
-        "screen-v1/*/room-routes@909723c",
-        "screen-v1/*/room-fill@909723c"
+        "screen-v1/*/room-routes@52242a8",
+        "screen-v1/*/room-fill@52242a8"
       ],
       "measures": {
         "M1, sum over screen-v1, against room-routes": {
           "base": {
-            "all": 17.774
+            "all": 18.633
           },
           "new": {
-            "all": 16.268
+            "all": 17.124
           }
         },
         "M4, sum over screen-v1, against room-routes": {
           "base": {
-            "all": 1222
+            "all": 0
           },
           "new": {
-            "all": 1320
+            "all": 0
           }
         },
         "M3, sum over screen-v1, against room-routes": {
@@ -1641,7 +1641,10 @@
         }
       },
       "verdict": "screened",
-      "note": "The operator `fill` of the step `room`, in the pipeline with `corners`. At the same limit of the growth it takes less area and moves the boxes less than `routes`, with more lanes through a box. No gain test ran."
+      "note": "The operator `fill` of the step `room`. At the same limit of the growth it takes 8% less area and moves the boxes 39% less. No lane goes through a box with either operator. This is a local read on one set of 14 boards. No gain test ran."
+    },
+    "guarantee": {
+      "kind": "none"
     }
   },
   {
@@ -1715,14 +1718,52 @@
     "placementDependent": true,
     "screen": "On packedGridBoard at maxGrowth 0.3: keep it when M1 drops by 10% or more, M4 does not rise, and R12 stays below 0.05.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-017",
       "WILD-043",
       "WILD-060",
       "EDA-004"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-24",
+      "records": [
+        "screen-v1/*/room-routes@52242a8",
+        "screen-v1/*/room-squeeze@52242a8"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 18.633
+          },
+          "new": {
+            "all": 18.505
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 0
+          },
+          "new": {
+            "all": 0
+          }
+        },
+        "R12, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 5.098
+          },
+          "new": {
+            "all": 5.069
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `squeeze` of the step `room`. The area is at most that of `routes` on each board, and the sum falls by 0.7%. No lane goes through a box with either operator. On the packed grid board the area falls by 13%. The route separation there rises from 0.45 to 0.74, and the keep rule asks 0.05. So the keep rule fails. This is a local read on one set of 14 boards. No gain test ran."
+    },
+    "guarantee": {
+      "kind": "none"
+    }
   },
   {
     "id": "WILD-020",
@@ -1759,13 +1800,59 @@
     "placementDependent": true,
     "screen": "On packedGridBoard: keep it when M4 reaches 0 at an area below 1.50 and the count of M2 stays 0.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-021",
       "WILD-017",
       "EDA-039"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-24",
+      "records": [
+        "screen-v1/*/room-routes@52242a8",
+        "screen-v1/*/room-seams@52242a8"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 18.633
+          },
+          "new": {
+            "all": 15.26
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 0
+          },
+          "new": {
+            "all": 0
+          }
+        },
+        "M2, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 1768
+          },
+          "new": {
+            "all": 1658
+          }
+        },
+        "M3, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 77.642
+          },
+          "new": {
+            "all": 12.977
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `seams` of the step `room`. No lane goes through a box, and the boxes move 83% less. The order faults rise on 4 boards and fall on 9. On the packed grid board the area is 1.40, but the order faults are not 0. So the keep rule fails there. This is a local read on one set of 14 boards. No gain test ran."
+    },
+    "guarantee": {
+      "kind": "none"
+    }
   },
   {
     "id": "WILD-021",
@@ -1794,13 +1881,59 @@
     "placementDependent": true,
     "screen": "On packedGridBoard and nestedGridBoard: keep it when M3 drops by 30% or more at the same M4, and the count of M2 stays 0.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-020",
       "WILD-017",
       "EDA-039"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-24",
+      "records": [
+        "screen-v1/*/room-routes@52242a8",
+        "screen-v1/*/room-gusset@52242a8"
+      ],
+      "measures": {
+        "M1, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 18.633
+          },
+          "new": {
+            "all": 15.084
+          }
+        },
+        "M4, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 0
+          },
+          "new": {
+            "all": 0
+          }
+        },
+        "M2, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 1768
+          },
+          "new": {
+            "all": 5327
+          }
+        },
+        "M3, sum over screen-v1, against room-routes": {
+          "base": {
+            "all": 77.642
+          },
+          "new": {
+            "all": 6.796
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `gusset` of the step `room`. The boxes move 91% less, and the order faults rise to 3 times the sum. On the packed grid board the boxes move 18% less, and the keep rule asks 30%. So the keep rule fails there. This is a local read on one set of 14 boards. No gain test ran."
+    },
+    "guarantee": {
+      "kind": "none"
+    }
   },
   {
     "id": "WILD-022",
