@@ -100,7 +100,7 @@ describe("the scripts of the gates", () => {
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
   const run = (records: string, script: string, ...args: string[]): number | null =>
     spawnSync(process.execPath, [here(`../${script}`), ...args], { env: { ...process.env, GATE_RECORD_DIR: records, GITHUB_STEP_SUMMARY: "", GITHUB_ACTIONS: "" }, stdio: "ignore" }).status;
-  const recordOf = (records: string, gate: string) => readGateRecord(JSON.parse(readFileSync(join(records, `${gate}.json`), "utf8")));
+  const keptRecord = (records: string, gate: string) => readGateRecord(JSON.parse(readFileSync(join(records, `${gate}.json`), "utf8")));
 
   it("keep a record of a pass and of a break, and none without a folder", { timeout: 60_000 }, () => {
     const file = (name: string, rows: readonly unknown[]): string => {
@@ -112,14 +112,14 @@ describe("the scripts of the gates", () => {
     const head = file("head.jsonl", rows.map((r, i) => (i === 5 ? { ...r, measures: { "route.crossings": 100 } } : r)));
     const [passed, broken] = [join(dir, "passed"), join(dir, "broken")];
     expect(run(passed, "scale-screen.ts", base, "--", base, "--", base)).toBe(0);
-    expect(recordOf(passed, "scale-parity")).toMatchObject({ outcome: "pass", enforced: true });
+    expect(keptRecord(passed, "scale-parity")).toMatchObject({ outcome: "pass", enforced: true });
     expect(run(broken, "scale-screen.ts", base, "--", head, "--", base)).toBe(1);
-    expect(recordOf(broken, "scale-parity")).toMatchObject({ outcome: "block", enforced: true });
+    expect(keptRecord(broken, "scale-parity")).toMatchObject({ outcome: "block", enforced: true });
     writeFileSync(join(dir, "slow.jsonl"), slowWindow(FIT, 250, 2.5));
     expect(run(passed, "search-work.ts", "--points", here(`../${FIT_FILE}`))).toBe(0);
-    expect(recordOf(passed, "search-work").outcome).toBe("pass");
+    expect(keptRecord(passed, "search-work").outcome).toBe("pass");
     expect(run(broken, "search-work.ts", "--points", join(dir, "slow.jsonl"))).toBe(1);
-    expect(recordOf(broken, "search-work").outcome).toBe("block");
+    expect(keptRecord(broken, "search-work").outcome).toBe("block");
     expect(run("", "scale-screen.ts", base, "--", base, "--", base)).toBe(0);
     expect(existsSync("scale-parity.json")).toBe(false);
   });
