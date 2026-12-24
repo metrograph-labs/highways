@@ -14,13 +14,15 @@ describe("the record route-tie/1", () => {
 
   it("names the distance of the source, and holds its read on each side", () => {
     expect(source).toContain(`const TIE = ${CHOSEN};`);
-    expect(source).toContain("const STRAIGHT = true;");
+    expect(source).toContain("const SIDE = true;");
     expect(record.chosen).toBe(CHOSEN);
     expect(record.tolerances.map((row) => row.tie)).toEqual([...TOLERANCES]);
     const row = record.tolerances.find((r) => r.tie === CHOSEN)!;
     expect(row.movedFromChosen).toBe(0);
     expect(row.law).toBe(0);
     for (const near of record.tolerances.filter((r) => r.tie >= 1e-12 && r.tie <= 1e-5)) expect(near.law, String(near.tie)).toBe(0);
+    // Without the distance, the floor moves routes of the router of the table. So the table reads the rule.
+    expect(record.tolerances.find((r) => r.tie === 0)!.law).toBeGreaterThan(0);
   });
 
   it("reads the law after the rule on each router, and a break before it on `corners`", () => {
@@ -30,12 +32,20 @@ describe("the record route-tie/1", () => {
     expect(corners.lawBefore.every((moved) => moved > 0)).toBe(true);
   });
 
+  it("adds no crossing pair to a router", () => {
+    for (const row of record.routers) expect(row.pairsAfter, row.router).toBeLessThanOrEqual(row.pairsBefore);
+  });
+
+  it("keeps the routes of each router with no cost function", () => {
+    for (const router of ["corners", "trunks", "sections", "sections-site"]) expect(record.routers.find((r) => r.router === router)!.moved, router).toBe(0);
+  });
+
   it("reads the law with each key of the walk on each router", () => {
-    for (const key of ["index", "straight"] as const) {
+    for (const key of ["index", "side"] as const) {
       expect(record.keys[key].map((r) => r.router), key).toEqual([...NAMES]);
       for (const row of record.keys[key]) expect(row.law, `${key} ${row.router}`).toEqual([0, 0]);
     }
-    expect(record.keys.straight.map((r) => r.pairs)).toEqual(record.routers.map((r) => r.pairsAfter));
+    expect(record.keys.side.map((r) => r.pairs)).toEqual(record.routers.map((r) => r.pairsAfter));
   });
 
   it("gives each moved route under a shift one kind", () => {
@@ -46,14 +56,14 @@ describe("the record route-tie/1", () => {
 });
 
 describe("the text of an arm of the record", () => {
-  const text = "const TIE = 1e-9;\nconst STRAIGHT = true;\n  count: number,\n  ): Among | undefined {\n";
+  const text = "const TIE = 1e-9;\nconst SIDE = true;\n  count: number,\n  ): Among | undefined {\n";
 
   it("changes only what the arm asks", () => {
     expect(patchVisibility(text, {})).toBe(text);
     expect(patchVisibility(text, { tie: "1e-5" })).toContain("const TIE = 1e-5;");
     expect(patchVisibility(text, { floor: "0.5" })).toContain("floor *= 0.5;");
-    expect(patchVisibility(text, { key: "index" })).toContain("const STRAIGHT = false;");
-    expect(patchVisibility(text, { key: "straight" })).toBe(text);
+    expect(patchVisibility(text, { key: "index" })).toContain("const SIDE = false;");
+    expect(patchVisibility(text, { key: "side" })).toBe(text);
   });
 
   it("refuses a search with no text to change, so an arm does not read the wrong code", () => {

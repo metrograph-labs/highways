@@ -12,114 +12,114 @@
   "shift-e"
  ],
  "boards": 93,
- "choice": "The distance 1e-9 is a choice from the table. It stands far above the rounding of a sum of lengths, and each row of the table on each side of it reads the law.",
- "predictionNote": "The outcome routes-moved-under-8pct-of-routes named no router, so it reads against the widest row and misses on shared-all. It should have named a router. The rows of this record give the moves of each router.",
+ "choice": "The distance 1e-9 is a choice from the table. It stands far above the rounding of a sum of lengths. Each distance of the table from 1e-12 to 1e-3 gives the same routes and holds the law. The distance 0 breaks the law.",
+ "predictionNote": "The outcome routes-moved-under-8pct-of-routes named no router, so it reads against the widest row. That row is shared-all with 5.1 % of its routes, so the outcome holds on each router.",
  "tolerances": [
   {
    "tie": 0,
-   "movedFromChosen": 47,
-   "law": 11,
-   "work": 870403,
-   "length": 2352679.0431259987,
-   "pairs": 32348,
-   "shiftMoves": 381
+   "movedFromChosen": 61,
+   "law": 16,
+   "work": 2041057,
+   "length": 2546393.3538238937,
+   "pairs": 35789,
+   "shiftMoves": 1251
   },
   {
    "tie": 1e-13,
-   "movedFromChosen": 19,
+   "movedFromChosen": 5,
    "law": 0,
-   "work": 867382,
-   "length": 2352685.2640502066,
-   "pairs": 32329,
-   "shiftMoves": 252
+   "work": 2036839,
+   "length": 2546397.155440894,
+   "pairs": 35790,
+   "shiftMoves": 927
   },
   {
    "tie": 1e-12,
    "movedFromChosen": 0,
    "law": 0,
-   "work": 866846,
-   "length": 2352685.2640502066,
-   "pairs": 32315,
-   "shiftMoves": 178
+   "work": 2036379,
+   "length": 2546393.2976004058,
+   "pairs": 35790,
+   "shiftMoves": 868
   },
   {
    "tie": 1e-11,
    "movedFromChosen": 0,
    "law": 0,
-   "work": 866846,
-   "length": 2352685.2640502066,
-   "pairs": 32315,
-   "shiftMoves": 178
+   "work": 2036379,
+   "length": 2546393.2976004058,
+   "pairs": 35790,
+   "shiftMoves": 868
   },
   {
    "tie": 1e-10,
    "movedFromChosen": 0,
    "law": 0,
-   "work": 866846,
-   "length": 2352685.2640502066,
-   "pairs": 32315,
-   "shiftMoves": 178
+   "work": 2036379,
+   "length": 2546393.2976004058,
+   "pairs": 35790,
+   "shiftMoves": 868
   },
   {
    "tie": 1e-9,
    "movedFromChosen": 0,
    "law": 0,
-   "work": 866846,
-   "length": 2352685.2640502066,
-   "pairs": 32315,
-   "shiftMoves": 178
+   "work": 2036379,
+   "length": 2546393.2976004058,
+   "pairs": 35790,
+   "shiftMoves": 868
   },
   {
    "tie": 1e-8,
    "movedFromChosen": 0,
    "law": 0,
-   "work": 866846,
-   "length": 2352685.2640502066,
-   "pairs": 32315,
-   "shiftMoves": 178
+   "work": 2036379,
+   "length": 2546393.2976004058,
+   "pairs": 35790,
+   "shiftMoves": 868
   },
   {
    "tie": 1e-7,
    "movedFromChosen": 0,
    "law": 0,
-   "work": 866846,
-   "length": 2352685.2640502066,
-   "pairs": 32315,
-   "shiftMoves": 178
+   "work": 2036379,
+   "length": 2546393.2976004058,
+   "pairs": 35790,
+   "shiftMoves": 868
   },
   {
    "tie": 0.000001,
    "movedFromChosen": 0,
    "law": 0,
-   "work": 866846,
-   "length": 2352685.2640502066,
-   "pairs": 32315,
-   "shiftMoves": 178
+   "work": 2036379,
+   "length": 2546393.2976004058,
+   "pairs": 35790,
+   "shiftMoves": 868
   },
   {
    "tie": 0.00001,
    "movedFromChosen": 0,
    "law": 0,
-   "work": 866846,
-   "length": 2352685.2640502066,
-   "pairs": 32315,
-   "shiftMoves": 178
+   "work": 2036379,
+   "length": 2546393.2976004058,
+   "pairs": 35790,
+   "shiftMoves": 868
   },
   {
    "tie": 0.001,
-   "movedFromChosen": 1,
+   "movedFromChosen": 0,
    "law": 0,
-   "work": 867132,
-   "length": 2352679.5785088334,
-   "pairs": 32315,
-   "shiftMoves": 178
+   "work": 2036389,
+   "length": 2546393.2976004058,
+   "pairs": 35790,
+   "shiftMoves": 868
   }
  ],
  "routers": [
   {
    "router": "corners",
    "routes": 6589,
-   "moved": 101,
+   "moved": 0,
    "lawBefore": [
     37,
     48
@@ -129,11 +129,11 @@
     0
    ],
    "workBefore": 711166,
-   "workAfter": 866846,
+   "workAfter": 711166,
    "lengthBefore": 2352788.5150992563,
-   "lengthAfter": 2352685.2640502066,
+   "lengthAfter": 2352788.5150992563,
    "pairsBefore": 32365,
-   "pairsAfter": 32315,
+   "pairsAfter": 32365,
    "shiftBefore": [
     59,
     48,
@@ -142,17 +142,17 @@
     65
    ],
    "shiftAfter": [
-    15,
-    23,
-    43,
-    64,
-    33
+    59,
+    48,
+    77,
+    85,
+    65
    ]
   },
   {
    "router": "shared",
    "routes": 6589,
-   "moved": 101,
+   "moved": 46,
    "lawBefore": [
     16,
     19
@@ -162,11 +162,11 @@
     0
    ],
    "workBefore": 2683590,
-   "workAfter": 2845525,
+   "workAfter": 1216478,
    "lengthBefore": 2382073.2539630416,
-   "lengthAfter": 2381917.39156241,
+   "lengthAfter": 2382059.0154117164,
    "pairsBefore": 34341,
-   "pairsAfter": 34274,
+   "pairsAfter": 34318,
    "shiftBefore": [
     75,
     75,
@@ -175,17 +175,17 @@
     86
    ],
    "shiftAfter": [
-    30,
-    53,
-    73,
-    79,
-    53
+    74,
+    78,
+    107,
+    99,
+    84
    ]
   },
   {
    "router": "shared-all",
    "routes": 6589,
-   "moved": 528,
+   "moved": 337,
    "lawBefore": [
     108,
     117
@@ -195,11 +195,11 @@
     0
    ],
    "workBefore": 1939252,
-   "workAfter": 2146702,
+   "workAfter": 2036379,
    "lengthBefore": 2546554.2395963063,
-   "lengthAfter": 2547346.403805778,
+   "lengthAfter": 2546393.2976004058,
    "pairsBefore": 35790,
-   "pairsAfter": 35808,
+   "pairsAfter": 35790,
    "shiftBefore": [
     193,
     224,
@@ -208,17 +208,17 @@
     252
    ],
    "shiftAfter": [
-    59,
+    106,
     149,
-    165,
-    158,
-    190
+    191,
+    198,
+    224
    ]
   },
   {
    "router": "sections",
    "routes": 6589,
-   "moved": 82,
+   "moved": 0,
    "lawBefore": [
     54,
     55
@@ -228,11 +228,11 @@
     0
    ],
    "workBefore": 1091523,
-   "workAfter": 1393893,
+   "workAfter": 1091523,
    "lengthBefore": 2860393.9936737404,
-   "lengthAfter": 2856970.1431325977,
+   "lengthAfter": 2860393.9936737404,
    "pairsBefore": 44318,
-   "pairsAfter": 44279,
+   "pairsAfter": 44318,
    "shiftBefore": [
     549,
     468,
@@ -241,17 +241,17 @@
     341
    ],
    "shiftAfter": [
-    530,
-    452,
-    570,
-    455,
-    316
+    549,
+    468,
+    583,
+    470,
+    341
    ]
   },
   {
    "router": "trunks",
    "routes": 6589,
-   "moved": 101,
+   "moved": 0,
    "lawBefore": [
     37,
     48
@@ -261,11 +261,11 @@
     0
    ],
    "workBefore": 709266,
-   "workAfter": 865745,
+   "workAfter": 709266,
    "lengthBefore": 2362169.1412355406,
-   "lengthAfter": 2362065.890186491,
+   "lengthAfter": 2362169.1412355406,
    "pairsBefore": 33073,
-   "pairsAfter": 33023,
+   "pairsAfter": 33073,
    "shiftBefore": [
     59,
     48,
@@ -274,17 +274,17 @@
     64
    ],
    "shiftAfter": [
-    15,
-    23,
-    43,
-    64,
-    33
+    59,
+    48,
+    77,
+    84,
+    64
    ]
   },
   {
    "router": "sections-site",
    "routes": 6589,
-   "moved": 53,
+   "moved": 0,
    "lawBefore": [
     71,
     75
@@ -294,11 +294,11 @@
     0
    ],
    "workBefore": 1880889,
-   "workAfter": 2256222,
+   "workAfter": 1880889,
    "lengthBefore": 3670994.339064277,
-   "lengthAfter": 3666945.911762912,
+   "lengthAfter": 3670994.339064277,
    "pairsBefore": 69409,
-   "pairsAfter": 69276,
+   "pairsAfter": 69409,
    "shiftBefore": [
     616,
     580,
@@ -307,11 +307,11 @@
     463
    ],
    "shiftAfter": [
-    615,
-    581,
-    647,
-    493,
-    452
+    616,
+    580,
+    649,
+    497,
+    463
    ]
   }
  ],
@@ -643,206 +643,206 @@
   "index": [
    {
     "router": "corners",
-    "moved": 103,
+    "moved": 0,
     "law": [
      0,
      0
     ],
     "shift": [
-     15,
-     23,
-     43,
-     64,
-     35
+     59,
+     48,
+     77,
+     85,
+     65
     ],
-    "work": 866620,
-    "length": 2352660.032462007,
-    "pairs": 32320,
+    "work": 711166,
+    "length": 2352788.5150992563,
+    "pairs": 32365,
     "measures": {
-     "R1.crossings": 21611,
-     "R1.perEdge": 213.18274471648257,
+     "R1.crossings": 21653,
+     "R1.perEdge": 213.97125623685199,
      "R1.estimated": 0,
-     "R1.low": 21611,
-     "R1.high": 21611,
-     "R1.pairs": 32320,
+     "R1.low": 21653,
+     "R1.high": 21653,
+     "R1.pairs": 32365,
      "R1.pairsEstimated": 0,
-     "R1.pairsLow": 32320,
-     "R1.pairsHigh": 32320,
+     "R1.pairsLow": 32365,
+     "R1.pairsHigh": 32365,
      "R1.pairsContactSampled": 0,
-     "R2.angle": 54.18833694978131,
-     "R2.min": 1697.359095168286,
-     "B1.inkSaved": 13.44592630677109,
-     "B11.share": 12.268137348736749,
-     "B11.peak": 406,
-     "R4.turn": 91.95914340732207,
-     "R4.max": 7536.644295857228,
-     "R5.median": 124.82713409696935,
-     "R5.q95": 228.42221307133323,
-     "R5.mean": 139.5901572164365,
-     "R5.length": 2352660.0324620074,
-     "R6.worstDetour": 270.4456657049214,
+     "R2.angle": 54.19276692992327,
+     "R2.min": 1694.0370075104104,
+     "B1.inkSaved": 13.43383254415908,
+     "B11.share": 12.189104004707138,
+     "B11.peak": 410,
+     "R4.turn": 92.01548070079063,
+     "R4.max": 7536.981005052079,
+     "R5.median": 124.82803675361252,
+     "R5.q95": 228.4213790060345,
+     "R5.mean": 139.5989701886961,
+     "R5.length": 2352788.515099256,
+     "R6.worstDetour": 270.44480558055295,
      "R7.backtrack": 7.037167895286669,
      "R9.through": 246,
-     "R8.clearance": 1468.2730582760685,
-     "R8.tight": 10.155996918561291,
+     "R8.clearance": 1468.1251090643257,
+     "R8.tight": 10.226830251894624,
      "R13.outside": 2,
      "R11.min": 30.602637710896055,
      "R11.q05": 34.68168344921103,
-     "B4.ambiguity": 28.882003863187098,
-     "B4.reach": 2.4916500853855723
+     "B4.ambiguity": 28.645314240429943,
+     "B4.reach": 2.4865502679226448
     }
    },
    {
     "router": "shared",
-    "moved": 96,
+    "moved": 40,
     "law": [
      0,
      0
     ],
     "shift": [
-     30,
-     53,
-     73,
-     79,
-     55
+     74,
+     78,
+     107,
+     99,
+     84
     ],
-    "work": 2845634,
-    "length": 2381937.2564454293,
-    "pairs": 34273,
+    "work": 1216486,
+    "length": 2382065.739082678,
+    "pairs": 34318,
     "measures": {
-     "R1.crossings": 17903,
-     "R1.perEdge": 198.82315530176936,
+     "R1.crossings": 17945,
+     "R1.perEdge": 199.61166682213874,
      "R1.estimated": 0,
-     "R1.low": 17903,
-     "R1.high": 17903,
-     "R1.pairs": 34273,
+     "R1.low": 17945,
+     "R1.high": 17945,
+     "R1.pairs": 34318,
      "R1.pairsEstimated": 0,
-     "R1.pairsLow": 34273,
-     "R1.pairsHigh": 34273,
+     "R1.pairsLow": 34318,
+     "R1.pairsHigh": 34318,
      "R1.pairsContactSampled": 0,
-     "R2.angle": 54.436324420603704,
-     "R2.min": 1711.382804012731,
-     "B1.inkSaved": 14.219797790002856,
-     "B11.share": 12.327089276376185,
-     "B11.peak": 428,
-     "R4.turn": 90.92990086792506,
-     "R4.max": 7549.723920712439,
-     "R5.median": 124.78545844090698,
-     "R5.q95": 227.0445370374897,
-     "R5.mean": 139.36388029820682,
-     "R5.length": 2381937.2564454298,
-     "R6.worstDetour": 268.18343711208604,
+     "R2.angle": 54.44075440074568,
+     "R2.min": 1708.0607163548552,
+     "B1.inkSaved": 14.207704027390845,
+     "B11.share": 12.248055932346574,
+     "B11.peak": 432,
+     "R4.turn": 90.98623816139362,
+     "R4.max": 7550.060629907291,
+     "R5.median": 124.78636109755017,
+     "R5.q95": 227.04370297219097,
+     "R5.mean": 139.37269327046644,
+     "R5.length": 2382065.739082678,
+     "R6.worstDetour": 268.18257698771754,
      "R7.backtrack": 7.037167895286669,
      "R9.through": 271,
-     "R8.clearance": 1467.7809053587055,
-     "R8.tight": 10.057663585227957,
+     "R8.clearance": 1467.6329561469627,
+     "R8.tight": 10.128496918561291,
      "R13.outside": 2,
      "R11.min": 30.359264998004296,
      "R11.q05": 34.31309938950615,
-     "B4.ambiguity": 30.495092594603957,
-     "B4.reach": 2.9305834187189053
+     "B4.ambiguity": 30.258402971846802,
+     "B4.reach": 2.9254836012559777
     }
    },
    {
     "router": "shared-all",
-    "moved": 549,
+    "moved": 324,
     "law": [
      0,
      0
     ],
     "shift": [
-     49,
+     106,
      149,
-     165,
-     158,
-     192
+     191,
+     198,
+     226
     ],
-    "work": 2142876,
-    "length": 2547501.7969173337,
-    "pairs": 35808,
+    "work": 2036643,
+    "length": 2546408.7514392696,
+    "pairs": 35791,
     "measures": {
-     "R1.crossings": 7672,
-     "R1.perEdge": 103.42341488586868,
+     "R1.crossings": 7706,
+     "R1.perEdge": 104.40695996729882,
      "R1.estimated": 0,
-     "R1.low": 7672,
-     "R1.high": 7672,
-     "R1.pairs": 35808,
+     "R1.low": 7706,
+     "R1.high": 7706,
+     "R1.pairs": 35791,
      "R1.pairsEstimated": 0,
-     "R1.pairsLow": 35808,
-     "R1.pairsHigh": 35808,
+     "R1.pairsLow": 35791,
+     "R1.pairsHigh": 35791,
      "R1.pairsContactSampled": 0,
-     "R2.angle": 63.58827577511644,
-     "R2.min": 2492.7199746658566,
-     "B1.inkSaved": 32.42907374555765,
-     "B11.share": 19.80559584051793,
-     "B11.peak": 940,
-     "R4.turn": 117.3460477731119,
-     "R4.max": 10548.438700585448,
-     "R5.median": 128.47301749439316,
-     "R5.q95": 240.4607984653244,
-     "R5.mean": 144.38921665123965,
-     "R5.length": 2547501.7969173337,
-     "R6.worstDetour": 286.5591433441474,
+     "R2.angle": 63.21970486735555,
+     "R2.min": 2373.1856556049843,
+     "B1.inkSaved": 32.30414322570544,
+     "B11.share": 19.63359793346602,
+     "B11.peak": 935,
+     "R4.turn": 117.12902850092662,
+     "R4.max": 10537.810466243258,
+     "R5.median": 128.84252449908672,
+     "R5.q95": 240.2627811899841,
+     "R5.mean": 144.41733584626303,
+     "R5.length": 2546408.7514392706,
+     "R6.worstDetour": 286.50089781833856,
      "R7.backtrack": 7.276858498351213,
      "R9.through": 271,
-     "R8.clearance": 1458.7325039549805,
-     "R8.tight": 8.818640047283381,
+     "R8.clearance": 1458.6762459694366,
+     "R8.tight": 8.827568618711952,
      "R13.outside": 0,
      "R11.min": 30.359264998004296,
      "R11.q05": 34.31309938950615,
-     "B4.ambiguity": 49.10096885926271,
-     "B4.reach": 9.874186088915689
+     "B4.ambiguity": 48.9195205298869,
+     "B4.reach": 9.84002900206555
     }
    },
    {
     "router": "sections",
-    "moved": 60,
+    "moved": 0,
     "law": [
      0,
      0
     ],
     "shift": [
-     534,
-     453,
-     573,
-     456,
-     318
+     549,
+     468,
+     583,
+     470,
+     341
     ],
-    "work": 1389756,
-    "length": 2860301.4224965684,
-    "pairs": 44346,
+    "work": 1091523,
+    "length": 2860393.9936737404,
+    "pairs": 44318,
     "measures": {
-     "R1.crossings": 14619,
-     "R1.perEdge": 140.55105889474981,
+     "R1.crossings": 14608,
+     "R1.perEdge": 140.7967674521694,
      "R1.estimated": 0,
-     "R1.low": 14619,
-     "R1.high": 14619,
-     "R1.pairs": 44346,
+     "R1.low": 14608,
+     "R1.high": 14608,
+     "R1.pairs": 44318,
      "R1.pairsEstimated": 0,
-     "R1.pairsLow": 44346,
-     "R1.pairsHigh": 44346,
+     "R1.pairsLow": 44318,
+     "R1.pairsHigh": 44318,
      "R1.pairsContactSampled": 0,
-     "R2.angle": 56.755036470229314,
-     "R2.min": 1506.3146995425175,
-     "B1.inkSaved": 27.726814817091203,
-     "B11.share": 17.969152120311,
-     "B11.peak": 623,
-     "R4.turn": 148.21591455361883,
+     "R2.angle": 56.72373606758825,
+     "R2.min": 1511.3981549157386,
+     "B1.inkSaved": 27.80737591568934,
+     "B11.share": 18.073097634880888,
+     "B11.peak": 624,
+     "R4.turn": 148.25751825810215,
      "R4.max": 15072.706356263658,
-     "R5.median": 133.74496194632616,
-     "R5.q95": 268.8907144955498,
-     "R5.mean": 152.80110964823274,
-     "R5.length": 2860301.4224965684,
-     "R6.worstDetour": 319.32397491005145,
+     "R5.median": 133.73637693651386,
+     "R5.q95": 268.8902827485117,
+     "R5.mean": 152.80912882352573,
+     "R5.length": 2860393.9936737395,
+     "R6.worstDetour": 319.32311478568295,
      "R7.backtrack": 7.037167895286669,
      "R9.through": 270,
-     "R8.clearance": 1349.563957764898,
-     "R8.tight": 12.780754914496175,
+     "R8.clearance": 1349.4013255190189,
+     "R8.tight": 12.88604591978718,
      "R13.outside": 2,
      "R11.min": 30.359264998004296,
      "R11.q05": 34.31309938950615,
-     "B4.ambiguity": 47.895487345046746,
-     "B4.reach": 6.501631446289219,
+     "B4.ambiguity": 47.92114270267366,
+     "B4.reach": 6.522727998137794,
      "level-nesting": 0,
      "Z4.farItems": 366,
      "Z7.position": 26.081710989974535,
@@ -855,104 +855,104 @@
    },
    {
     "router": "trunks",
-    "moved": 103,
+    "moved": 0,
     "law": [
      0,
      0
     ],
     "shift": [
-     15,
-     23,
-     43,
-     64,
-     35
+     59,
+     48,
+     77,
+     84,
+     64
     ],
-    "work": 865519,
-    "length": 2362040.658598291,
-    "pairs": 33028,
+    "work": 709266,
+    "length": 2362169.1412355406,
+    "pairs": 33073,
     "measures": {
-     "R1.crossings": 21715,
-     "R1.perEdge": 213.52982196843604,
+     "R1.crossings": 21757,
+     "R1.perEdge": 214.31833348880542,
      "R1.estimated": 0,
-     "R1.low": 21715,
-     "R1.high": 21715,
-     "R1.pairs": 33028,
+     "R1.low": 21757,
+     "R1.high": 21757,
+     "R1.pairs": 33073,
      "R1.pairsEstimated": 0,
-     "R1.pairsLow": 33028,
-     "R1.pairsHigh": 33028,
+     "R1.pairsLow": 33073,
+     "R1.pairsHigh": 33073,
      "R1.pairsContactSampled": 0,
-     "R2.angle": 54.262424116655616,
-     "R2.min": 1699.2302255391742,
-     "B1.inkSaved": 13.321839571226613,
-     "B11.share": 12.15964012426689,
-     "B11.peak": 404,
-     "R4.turn": 89.98786924671323,
-     "R4.max": 7333.953493634952,
-     "R5.median": 124.81284951923313,
-     "R5.q95": 227.63162873775156,
-     "R5.mean": 139.4273297908293,
-     "R5.length": 2362040.6585982917,
-     "R6.worstDetour": 269.88383811441804,
+     "R2.angle": 54.266854096797594,
+     "R2.min": 1695.908137881299,
+     "B1.inkSaved": 13.309745808614602,
+     "B11.share": 12.08060678023728,
+     "B11.peak": 408,
+     "R4.turn": 90.04420654018179,
+     "R4.max": 7334.290202829803,
+     "R5.median": 124.81375217587632,
+     "R5.q95": 227.63079467245282,
+     "R5.mean": 139.43614276308892,
+     "R5.length": 2362169.1412355406,
+     "R6.worstDetour": 269.8829779900496,
      "R7.backtrack": 7.045501228620002,
      "R9.through": 271,
-     "R8.clearance": 1464.4504101851583,
-     "R8.tight": 10.102663585227956,
+     "R8.clearance": 1464.3024609734152,
+     "R8.tight": 10.173496918561291,
      "R13.outside": 2,
      "R11.min": 30.41491840390986,
      "R11.q05": 34.33375731488141,
-     "B4.ambiguity": 28.480748268311988,
-     "B4.reach": 2.5187167520522378
+     "B4.ambiguity": 28.244058645554833,
+     "B4.reach": 2.5136169345893107
     }
    },
    {
     "router": "sections-site",
-    "moved": 45,
+    "moved": 0,
     "law": [
      0,
      0
     ],
     "shift": [
-     615,
-     581,
-     647,
-     493,
-     452
+     616,
+     580,
+     649,
+     497,
+     463
     ],
-    "work": 2256008,
-    "length": 3667026.828173021,
-    "pairs": 69274,
+    "work": 1880889,
+    "length": 3670994.339064277,
+    "pairs": 69409,
     "measures": {
-     "R1.crossings": 22270,
-     "R1.perEdge": 249.79094886585818,
+     "R1.crossings": 22351,
+     "R1.perEdge": 250.54628298765513,
      "R1.estimated": 0,
-     "R1.low": 22270,
-     "R1.high": 22270,
-     "R1.pairs": 69274,
+     "R1.low": 22351,
+     "R1.high": 22351,
+     "R1.pairs": 69409,
      "R1.pairsEstimated": 0,
-     "R1.pairsLow": 69274,
-     "R1.pairsHigh": 69274,
+     "R1.pairsLow": 69409,
+     "R1.pairsHigh": 69409,
      "R1.pairsContactSampled": 0,
-     "R2.angle": 63.965168808083334,
-     "R2.min": 961.0340827497328,
-     "B1.inkSaved": 28.076179066849715,
-     "B11.share": 19.058055273471727,
-     "B11.peak": 764,
-     "R4.turn": 193.40572769705776,
+     "R2.angle": 63.978838539875326,
+     "R2.min": 960.2233757737561,
+     "B1.inkSaved": 27.967684272820353,
+     "B11.share": 19.111884098531203,
+     "B11.peak": 769,
+     "R4.turn": 193.47435282951636,
      "R4.max": 15955.68218567163,
-     "R5.median": 158.26564852454274,
-     "R5.q95": 420.54366419596147,
-     "R5.mean": 200.77502501388284,
-     "R5.length": 3667026.8281730213,
-     "R6.worstDetour": 677.4972959993455,
-     "R7.backtrack": 10.883434734365942,
+     "R5.median": 158.36192511940564,
+     "R5.q95": 420.5850046598907,
+     "R5.mean": 200.85231892063672,
+     "R5.length": 3670994.339064277,
+     "R6.worstDetour": 677.8309792337724,
+     "R7.backtrack": 10.899963659985776,
      "R9.through": 272,
-     "R8.clearance": 1699.7061811055428,
+     "R8.clearance": 1699.7370756044938,
      "R8.tight": 11.434659804143703,
      "R13.outside": 6,
      "R11.min": 30.359264998004296,
      "R11.q05": 34.31309938950615,
-     "B4.ambiguity": 47.473210939271645,
-     "B4.reach": 7.7014898069254585,
+     "B4.ambiguity": 47.318348423141856,
+     "B4.reach": 7.699584260723397,
      "level-nesting": 0,
      "Z4.farItems": 366,
      "Z7.position": 26.09044055385303,
@@ -964,209 +964,209 @@
     }
    }
   ],
-  "straight": [
+  "side": [
    {
     "router": "corners",
-    "moved": 101,
-    "law": [
-     0,
-     0
-    ],
-    "shift": [
-     15,
-     23,
-     43,
-     64,
-     33
-    ],
-    "work": 866846,
-    "length": 2352685.2640502066,
-    "pairs": 32315,
-    "measures": {
-     "R1.crossings": 21626,
-     "R1.perEdge": 213.48852874445518,
-     "R1.estimated": 0,
-     "R1.low": 21626,
-     "R1.high": 21626,
-     "R1.pairs": 32315,
-     "R1.pairsEstimated": 0,
-     "R1.pairsLow": 32315,
-     "R1.pairsHigh": 32315,
-     "R1.pairsContactSampled": 0,
-     "R2.angle": 54.18643492190385,
-     "R2.min": 1693.016041043584,
-     "B1.inkSaved": 13.430360604999565,
-     "B11.share": 12.165164257284202,
-     "B11.peak": 405,
-     "R4.turn": 91.9517976893267,
-     "R4.max": 7536.644295857228,
-     "R5.median": 124.827686081499,
-     "R5.q95": 228.42255195415296,
-     "R5.mean": 139.59399743761054,
-     "R5.length": 2352685.2640502066,
-     "R6.worstDetour": 270.4456657049214,
-     "R7.backtrack": 7.037167895286669,
-     "R9.through": 246,
-     "R8.clearance": 1468.4496633504095,
-     "R8.tight": 10.050705913270285,
-     "R13.outside": 2,
-     "R11.min": 30.602637710896055,
-     "R11.q05": 34.68168344921103,
-     "B4.ambiguity": 28.968112064275967,
-     "B4.reach": 2.486034196074097
-    }
-   },
-   {
-    "router": "shared",
-    "moved": 101,
-    "law": [
-     0,
-     0
-    ],
-    "shift": [
-     30,
-     53,
-     73,
-     79,
-     53
-    ],
-    "work": 2845525,
-    "length": 2381917.39156241,
-    "pairs": 34274,
-    "measures": {
-     "R1.crossings": 17907,
-     "R1.perEdge": 199.08727266307528,
-     "R1.estimated": 0,
-     "R1.low": 17907,
-     "R1.high": 17907,
-     "R1.pairs": 34274,
-     "R1.pairsEstimated": 0,
-     "R1.pairsLow": 34274,
-     "R1.pairsHigh": 34274,
-     "R1.pairsContactSampled": 0,
-     "R2.angle": 54.43214904955529,
-     "R2.min": 1707.0397498880284,
-     "B1.inkSaved": 14.206603952429488,
-     "B11.share": 12.223857810410248,
-     "B11.peak": 427,
-     "R4.turn": 90.91744389330398,
-     "R4.max": 7549.723920712439,
-     "R5.median": 124.78601042543663,
-     "R5.q95": 227.04487592030944,
-     "R5.mean": 139.36751472620466,
-     "R5.length": 2381917.3915624106,
-     "R6.worstDetour": 268.18343711208604,
-     "R7.backtrack": 7.037167895286669,
-     "R9.through": 271,
-     "R8.clearance": 1467.9746480701137,
-     "R8.tight": 9.939039246603619,
-     "R13.outside": 2,
-     "R11.min": 30.359264998004296,
-     "R11.q05": 34.31309938950615,
-     "B4.ambiguity": 30.582527003816327,
-     "B4.reach": 2.9247008627407634
-    }
-   },
-   {
-    "router": "shared-all",
-    "moved": 528,
+    "moved": 0,
     "law": [
      0,
      0
     ],
     "shift": [
      59,
-     149,
-     165,
-     158,
-     190
+     48,
+     77,
+     85,
+     65
     ],
-    "work": 2146702,
-    "length": 2547346.403805778,
-    "pairs": 35808,
+    "work": 711166,
+    "length": 2352788.5150992563,
+    "pairs": 32365,
     "measures": {
-     "R1.crossings": 7665,
-     "R1.perEdge": 103.3603127681628,
+     "R1.crossings": 21653,
+     "R1.perEdge": 213.97125623685199,
      "R1.estimated": 0,
-     "R1.low": 7665,
-     "R1.high": 7665,
-     "R1.pairs": 35808,
+     "R1.low": 21653,
+     "R1.high": 21653,
+     "R1.pairs": 32365,
      "R1.pairsEstimated": 0,
-     "R1.pairsLow": 35808,
-     "R1.pairsHigh": 35808,
+     "R1.pairsLow": 32365,
+     "R1.pairsHigh": 32365,
      "R1.pairsContactSampled": 0,
-     "R2.angle": 63.50079157606008,
-     "R2.min": 2495.3810196272816,
-     "B1.inkSaved": 32.45166810983454,
-     "B11.share": 19.8896600597015,
-     "B11.peak": 941,
-     "R4.turn": 117.27196365242283,
-     "R4.max": 10537.994953117635,
-     "R5.median": 128.46849997175482,
-     "R5.q95": 240.50035796629683,
-     "R5.mean": 144.39641390612385,
-     "R5.length": 2547346.403805778,
-     "R6.worstDetour": 286.336816877035,
-     "R7.backtrack": 7.276858498351213,
-     "R9.through": 271,
-     "R8.clearance": 1458.540713419431,
-     "R8.tight": 8.751973380616715,
-     "R13.outside": 0,
-     "R11.min": 30.359264998004296,
-     "R11.q05": 34.31309938950615,
-     "B4.ambiguity": 49.1226068613256,
-     "B4.reach": 9.886944098274746
+     "R2.angle": 54.19276692992327,
+     "R2.min": 1694.0370075104104,
+     "B1.inkSaved": 13.43383254415908,
+     "B11.share": 12.189104004707138,
+     "B11.peak": 410,
+     "R4.turn": 92.01548070079063,
+     "R4.max": 7536.981005052079,
+     "R5.median": 124.82803675361252,
+     "R5.q95": 228.4213790060345,
+     "R5.mean": 139.5989701886961,
+     "R5.length": 2352788.515099256,
+     "R6.worstDetour": 270.44480558055295,
+     "R7.backtrack": 7.037167895286669,
+     "R9.through": 246,
+     "R8.clearance": 1468.1251090643257,
+     "R8.tight": 10.226830251894624,
+     "R13.outside": 2,
+     "R11.min": 30.602637710896055,
+     "R11.q05": 34.68168344921103,
+     "B4.ambiguity": 28.645314240429943,
+     "B4.reach": 2.4865502679226448
     }
    },
    {
-    "router": "sections",
-    "moved": 82,
+    "router": "shared",
+    "moved": 46,
     "law": [
      0,
      0
     ],
     "shift": [
-     530,
-     452,
-     570,
-     455,
-     316
+     74,
+     78,
+     107,
+     99,
+     84
     ],
-    "work": 1393893,
-    "length": 2856970.1431325977,
-    "pairs": 44279,
+    "work": 1216478,
+    "length": 2382059.0154117164,
+    "pairs": 34318,
     "measures": {
-     "R1.crossings": 14642,
-     "R1.perEdge": 140.6797299639463,
+     "R1.crossings": 17944,
+     "R1.perEdge": 199.6083334888054,
      "R1.estimated": 0,
-     "R1.low": 14642,
-     "R1.high": 14642,
-     "R1.pairs": 44279,
+     "R1.low": 17944,
+     "R1.high": 17944,
+     "R1.pairs": 34318,
      "R1.pairsEstimated": 0,
-     "R1.pairsLow": 44279,
-     "R1.pairsHigh": 44279,
+     "R1.pairsLow": 34318,
+     "R1.pairsHigh": 34318,
      "R1.pairsContactSampled": 0,
-     "R2.angle": 56.751784604846875,
-     "R2.min": 1499.700152510395,
-     "B1.inkSaved": 27.603716599971523,
-     "B11.share": 17.896386746136276,
-     "B11.peak": 622,
-     "R4.turn": 148.17637932505917,
-     "R4.max": 15072.706356263658,
-     "R5.median": 133.73125786402392,
-     "R5.q95": 268.7810754650168,
-     "R5.mean": 152.7832493741205,
-     "R5.length": 2856970.1431325967,
-     "R6.worstDetour": 319.249917457047,
+     "R2.angle": 54.439613620336324,
+     "R2.min": 1708.0607163548552,
+     "B1.inkSaved": 14.207868783390976,
+     "B11.share": 12.246929552851393,
+     "B11.peak": 432,
+     "R4.turn": 90.98336236536139,
+     "R4.max": 7550.060629907291,
+     "R5.median": 124.78636109755017,
+     "R5.q95": 227.04370297219097,
+     "R5.mean": 139.3727323879504,
+     "R5.length": 2382059.0154117164,
+     "R6.worstDetour": 268.18257698771754,
      "R7.backtrack": 7.037167895286669,
-     "R9.through": 270,
-     "R8.clearance": 1349.612510838401,
-     "R8.tight": 12.747421581162842,
+     "R9.through": 271,
+     "R8.clearance": 1467.6329561469627,
+     "R8.tight": 10.128496918561291,
      "R13.outside": 2,
      "R11.min": 30.359264998004296,
      "R11.q05": 34.31309938950615,
-     "B4.ambiguity": 47.78075598116997,
-     "B4.reach": 6.4901873998807265,
+     "B4.ambiguity": 30.256921470105468,
+     "B4.reach": 2.924328045700422
+    }
+   },
+   {
+    "router": "shared-all",
+    "moved": 337,
+    "law": [
+     0,
+     0
+    ],
+    "shift": [
+     106,
+     149,
+     191,
+     198,
+     224
+    ],
+    "work": 2036379,
+    "length": 2546393.2976004058,
+    "pairs": 35790,
+    "measures": {
+     "R1.crossings": 7701,
+     "R1.perEdge": 104.35635825641002,
+     "R1.estimated": 0,
+     "R1.low": 7701,
+     "R1.high": 7701,
+     "R1.pairs": 35790,
+     "R1.pairsEstimated": 0,
+     "R1.pairsLow": 35790,
+     "R1.pairsHigh": 35790,
+     "R1.pairsContactSampled": 0,
+     "R2.angle": 63.22562311491106,
+     "R2.min": 2373.1856556049843,
+     "B1.inkSaved": 32.293458161146674,
+     "B11.share": 19.610947158288475,
+     "B11.peak": 935,
+     "R4.turn": 117.16192908676902,
+     "R4.max": 10515.895108050254,
+     "R5.median": 128.85357505728263,
+     "R5.q95": 240.24910776556226,
+     "R5.mean": 144.4158817481855,
+     "R5.length": 2546393.297600406,
+     "R6.worstDetour": 286.39856101601185,
+     "R7.backtrack": 7.276858498351213,
+     "R9.through": 271,
+     "R8.clearance": 1458.5857985120106,
+     "R8.tight": 8.827568618711952,
+     "R13.outside": 0,
+     "R11.min": 30.359264998004296,
+     "R11.q05": 34.31309938950615,
+     "B4.ambiguity": 48.91943528580067,
+     "B4.reach": 9.838943316036906
+    }
+   },
+   {
+    "router": "sections",
+    "moved": 0,
+    "law": [
+     0,
+     0
+    ],
+    "shift": [
+     549,
+     468,
+     583,
+     470,
+     341
+    ],
+    "work": 1091523,
+    "length": 2860393.9936737404,
+    "pairs": 44318,
+    "measures": {
+     "R1.crossings": 14608,
+     "R1.perEdge": 140.7967674521694,
+     "R1.estimated": 0,
+     "R1.low": 14608,
+     "R1.high": 14608,
+     "R1.pairs": 44318,
+     "R1.pairsEstimated": 0,
+     "R1.pairsLow": 44318,
+     "R1.pairsHigh": 44318,
+     "R1.pairsContactSampled": 0,
+     "R2.angle": 56.72373606758825,
+     "R2.min": 1511.3981549157386,
+     "B1.inkSaved": 27.80737591568934,
+     "B11.share": 18.073097634880888,
+     "B11.peak": 624,
+     "R4.turn": 148.25751825810215,
+     "R4.max": 15072.706356263658,
+     "R5.median": 133.73637693651386,
+     "R5.q95": 268.8902827485117,
+     "R5.mean": 152.80912882352573,
+     "R5.length": 2860393.9936737395,
+     "R6.worstDetour": 319.32311478568295,
+     "R7.backtrack": 7.037167895286669,
+     "R9.through": 270,
+     "R8.clearance": 1349.4013255190189,
+     "R8.tight": 12.88604591978718,
+     "R13.outside": 2,
+     "R11.min": 30.359264998004296,
+     "R11.q05": 34.31309938950615,
+     "B4.ambiguity": 47.92114270267366,
+     "B4.reach": 6.522727998137794,
      "level-nesting": 0,
      "Z4.farItems": 366,
      "Z7.position": 26.081710989974535,
@@ -1179,104 +1179,104 @@
    },
    {
     "router": "trunks",
-    "moved": 101,
+    "moved": 0,
     "law": [
      0,
      0
     ],
     "shift": [
-     15,
-     23,
-     43,
-     64,
-     33
+     59,
+     48,
+     77,
+     84,
+     64
     ],
-    "work": 865745,
-    "length": 2362065.890186491,
-    "pairs": 33023,
+    "work": 709266,
+    "length": 2362169.1412355406,
+    "pairs": 33073,
     "measures": {
-     "R1.crossings": 21730,
-     "R1.perEdge": 213.83560599640862,
+     "R1.crossings": 21757,
+     "R1.perEdge": 214.31833348880542,
      "R1.estimated": 0,
-     "R1.low": 21730,
-     "R1.high": 21730,
-     "R1.pairs": 33023,
+     "R1.low": 21757,
+     "R1.high": 21757,
+     "R1.pairs": 33073,
      "R1.pairsEstimated": 0,
-     "R1.pairsLow": 33023,
-     "R1.pairsHigh": 33023,
+     "R1.pairsLow": 33073,
+     "R1.pairsHigh": 33073,
      "R1.pairsContactSampled": 0,
-     "R2.angle": 54.260522088778174,
-     "R2.min": 1694.887171414472,
-     "B1.inkSaved": 13.306273869455088,
-     "B11.share": 12.056667032814342,
-     "B11.peak": 403,
-     "R4.turn": 89.98052352871787,
-     "R4.max": 7333.953493634952,
-     "R5.median": 124.81340150376278,
-     "R5.q95": 227.6319676205713,
-     "R5.mean": 139.43117001200338,
-     "R5.length": 2362065.890186491,
-     "R6.worstDetour": 269.88383811441804,
+     "R2.angle": 54.266854096797594,
+     "R2.min": 1695.908137881299,
+     "B1.inkSaved": 13.309745808614602,
+     "B11.share": 12.08060678023728,
+     "B11.peak": 408,
+     "R4.turn": 90.04420654018179,
+     "R4.max": 7334.290202829803,
+     "R5.median": 124.81375217587632,
+     "R5.q95": 227.63079467245282,
+     "R5.mean": 139.43614276308892,
+     "R5.length": 2362169.1412355406,
+     "R6.worstDetour": 269.8829779900496,
      "R7.backtrack": 7.045501228620002,
      "R9.through": 271,
-     "R8.clearance": 1464.6270152594993,
-     "R8.tight": 9.997372579936952,
+     "R8.clearance": 1464.3024609734152,
+     "R8.tight": 10.173496918561291,
      "R13.outside": 2,
      "R11.min": 30.41491840390986,
      "R11.q05": 34.33375731488141,
-     "B4.ambiguity": 28.566856469400857,
-     "B4.reach": 2.513100862740763
+     "B4.ambiguity": 28.244058645554833,
+     "B4.reach": 2.5136169345893107
     }
    },
    {
     "router": "sections-site",
-    "moved": 53,
+    "moved": 0,
     "law": [
      0,
      0
     ],
     "shift": [
-     615,
-     581,
-     647,
-     493,
-     452
+     616,
+     580,
+     649,
+     497,
+     463
     ],
-    "work": 2256222,
-    "length": 3666945.911762912,
-    "pairs": 69276,
+    "work": 1880889,
+    "length": 3670994.339064277,
+    "pairs": 69409,
     "measures": {
-     "R1.crossings": 22281,
-     "R1.perEdge": 249.87121211706227,
+     "R1.crossings": 22351,
+     "R1.perEdge": 250.54628298765513,
      "R1.estimated": 0,
-     "R1.low": 22281,
-     "R1.high": 22281,
-     "R1.pairs": 69276,
+     "R1.low": 22351,
+     "R1.high": 22351,
+     "R1.pairs": 69409,
      "R1.pairsEstimated": 0,
-     "R1.pairsLow": 69276,
-     "R1.pairsHigh": 69276,
+     "R1.pairsLow": 69409,
+     "R1.pairsHigh": 69409,
      "R1.pairsContactSampled": 0,
-     "R2.angle": 63.968754902641535,
-     "R2.min": 964.6065703462987,
-     "B1.inkSaved": 28.06581248910553,
-     "B11.share": 19.034713519999382,
-     "B11.peak": 764,
-     "R4.turn": 193.37471342573977,
-     "R4.max": 15957.401617673802,
-     "R5.median": 158.26564852454274,
-     "R5.q95": 420.5262120015349,
-     "R5.mean": 200.77350477060847,
-     "R5.length": 3666945.911762912,
-     "R6.worstDetour": 677.4972959993455,
-     "R7.backtrack": 10.883434734365942,
+     "R2.angle": 63.978838539875326,
+     "R2.min": 960.2233757737561,
+     "B1.inkSaved": 27.967684272820353,
+     "B11.share": 19.111884098531203,
+     "B11.peak": 769,
+     "R4.turn": 193.47435282951636,
+     "R4.max": 15955.68218567163,
+     "R5.median": 158.36192511940564,
+     "R5.q95": 420.5850046598907,
+     "R5.mean": 200.85231892063672,
+     "R5.length": 3670994.339064277,
+     "R6.worstDetour": 677.8309792337724,
+     "R7.backtrack": 10.899963659985776,
      "R9.through": 272,
-     "R8.clearance": 1699.7061811055428,
+     "R8.clearance": 1699.7370756044938,
      "R8.tight": 11.434659804143703,
      "R13.outside": 6,
      "R11.min": 30.359264998004296,
      "R11.q05": 34.31309938950615,
-     "B4.ambiguity": 47.45839468264063,
-     "B4.reach": 7.6949038951057,
+     "B4.ambiguity": 47.318348423141856,
+     "B4.reach": 7.699584260723397,
      "level-nesting": 0,
      "Z4.farItems": 366,
      "Z7.position": 26.09044055385303,
@@ -1290,9 +1290,9 @@
   ]
  },
  "shiftKinds": {
-  "graph": 171,
-  "search": 7,
-  "other": 0
+  "graph": 286,
+  "search": 46,
+  "other": 2
  },
  "floors": [
   {
@@ -1301,10 +1301,10 @@
    "floor": 0,
    "interval": [
     0,
-    0
+    1.1102230246251565e-16
    ],
-   "largest": 0.01691742114918182,
-   "boardsMoved": 33
+   "largest": 0.0321430121565256,
+   "boardsMoved": 39
   },
   {
    "router": "corners",
@@ -1315,7 +1315,7 @@
     0
    ],
    "largest": 2,
-   "boardsMoved": 1
+   "boardsMoved": 3
   },
   {
    "router": "corners",
@@ -1323,10 +1323,10 @@
    "floor": 0,
    "interval": [
     0,
-    0
+    1.734723475976807e-18
    ],
    "largest": 0.18719066919027405,
-   "boardsMoved": 34
+   "boardsMoved": 39
   },
   {
    "router": "corners",
@@ -1336,8 +1336,8 @@
     0,
     0
    ],
-   "largest": 0.00919318325461671,
-   "boardsMoved": 1
+   "largest": 0.04578163771712159,
+   "boardsMoved": 6
   },
   {
    "router": "corners",
@@ -1347,8 +1347,8 @@
     0,
     0
    ],
-   "largest": 0.0007999999999999986,
-   "boardsMoved": 1
+   "largest": 0.0018310546875,
+   "boardsMoved": 6
   },
   {
    "router": "corners",
@@ -1358,8 +1358,8 @@
     0,
     0
    ],
-   "largest": 30,
-   "boardsMoved": 5
+   "largest": 34,
+   "boardsMoved": 16
   },
   {
    "router": "corners",
@@ -1380,8 +1380,8 @@
     0,
     0
    ],
-   "largest": 30,
-   "boardsMoved": 5
+   "largest": 34,
+   "boardsMoved": 16
   },
   {
    "router": "corners",
@@ -1391,8 +1391,8 @@
     0,
     0
    ],
-   "largest": 30,
-   "boardsMoved": 5
+   "largest": 34,
+   "boardsMoved": 16
   },
   {
    "router": "corners",
@@ -1403,7 +1403,7 @@
     0
    ],
    "largest": 16,
-   "boardsMoved": 5
+   "boardsMoved": 15
   },
   {
    "router": "corners",
@@ -1436,7 +1436,7 @@
     0
    ],
    "largest": 16,
-   "boardsMoved": 5
+   "boardsMoved": 15
   },
   {
    "router": "corners",
@@ -1447,7 +1447,7 @@
     0
    ],
    "largest": 16,
-   "boardsMoved": 5
+   "boardsMoved": 15
   },
   {
    "router": "corners",
@@ -1457,8 +1457,8 @@
     0,
     0
    ],
-   "largest": 0.15000000000000036,
-   "boardsMoved": 5
+   "largest": 0.178010471204189,
+   "boardsMoved": 16
   },
   {
    "router": "corners",
@@ -1501,8 +1501,8 @@
     0,
     1.1102230246251565e-16
    ],
-   "largest": 0.02450684107188794,
-   "boardsMoved": 41
+   "largest": 0.026229958341680515,
+   "boardsMoved": 45
   },
   {
    "router": "corners",
@@ -1512,7 +1512,7 @@
     0,
     0
    ],
-   "largest": 1.986327768932483e-12,
+   "largest": 0.1338125670877317,
    "boardsMoved": 19
   },
   {
@@ -1524,7 +1524,7 @@
     0
    ],
    "largest": 18.39505572403754,
-   "boardsMoved": 16
+   "boardsMoved": 13
   },
   {
    "router": "corners",
@@ -1532,10 +1532,10 @@
    "floor": 0,
    "interval": [
     0,
-    5.551115123125783e-17
+    1.1102230246251565e-16
    ],
    "largest": 0.008505779795998036,
-   "boardsMoved": 40
+   "boardsMoved": 46
   },
   {
    "router": "corners",
@@ -1546,7 +1546,7 @@
     0
    ],
    "largest": 105.64114560153394,
-   "boardsMoved": 30
+   "boardsMoved": 34
   },
   {
    "router": "corners",
@@ -1557,7 +1557,7 @@
     0
    ],
    "largest": 0.006709370734595765,
-   "boardsMoved": 17
+   "boardsMoved": 24
   },
   {
    "router": "corners",
@@ -1568,7 +1568,7 @@
     0
    ],
    "largest": 0.00022680100098249056,
-   "boardsMoved": 18
+   "boardsMoved": 16
   },
   {
    "router": "corners",
@@ -1611,8 +1611,8 @@
     0,
     1.7763568394002505e-15
    ],
-   "largest": 0.5450073665163231,
-   "boardsMoved": 43
+   "largest": 0.420140506972686,
+   "boardsMoved": 44
   },
   {
    "router": "corners",
@@ -1642,10 +1642,10 @@
    "floor": 0,
    "interval": [
     0,
-    0
+    1.1102230246251565e-16
    ],
-   "largest": 0.01691742114918182,
-   "boardsMoved": 32
+   "largest": 0.0321430121565256,
+   "boardsMoved": 38
   },
   {
    "router": "shared",
@@ -1656,7 +1656,7 @@
     0
    ],
    "largest": 3,
-   "boardsMoved": 3
+   "boardsMoved": 5
   },
   {
    "router": "shared",
@@ -1664,10 +1664,10 @@
    "floor": 0,
    "interval": [
     0,
-    0
+    3.469446951953614e-18
    ],
    "largest": 0.18719066919027405,
-   "boardsMoved": 35
+   "boardsMoved": 40
   },
   {
    "router": "shared",
@@ -1677,8 +1677,8 @@
     0,
     0
    ],
-   "largest": 0.002722060599874121,
-   "boardsMoved": 2
+   "largest": 0.04578163771712159,
+   "boardsMoved": 7
   },
   {
    "router": "shared",
@@ -1688,8 +1688,8 @@
     0,
     0
    ],
-   "largest": 0.0023999999999999855,
-   "boardsMoved": 2
+   "largest": 0.0018310546875,
+   "boardsMoved": 7
   },
   {
    "router": "shared",
@@ -1699,8 +1699,8 @@
     0,
     0
    ],
-   "largest": 16,
-   "boardsMoved": 5
+   "largest": 34,
+   "boardsMoved": 16
   },
   {
    "router": "shared",
@@ -1721,8 +1721,8 @@
     0,
     0
    ],
-   "largest": 16,
-   "boardsMoved": 5
+   "largest": 34,
+   "boardsMoved": 16
   },
   {
    "router": "shared",
@@ -1732,8 +1732,8 @@
     0,
     0
    ],
-   "largest": 16,
-   "boardsMoved": 5
+   "largest": 34,
+   "boardsMoved": 16
   },
   {
    "router": "shared",
@@ -1744,7 +1744,7 @@
     0
    ],
    "largest": 46,
-   "boardsMoved": 5
+   "boardsMoved": 15
   },
   {
    "router": "shared",
@@ -1777,7 +1777,7 @@
     0
    ],
    "largest": 46,
-   "boardsMoved": 5
+   "boardsMoved": 15
   },
   {
    "router": "shared",
@@ -1788,7 +1788,7 @@
     0
    ],
    "largest": 46,
-   "boardsMoved": 5
+   "boardsMoved": 15
   },
   {
    "router": "shared",
@@ -1798,8 +1798,8 @@
     0,
     0
    ],
-   "largest": 0.14285714285714235,
-   "boardsMoved": 5
+   "largest": 0.178010471204189,
+   "boardsMoved": 16
   },
   {
    "router": "shared",
@@ -1842,8 +1842,8 @@
     0,
     1.1102230246251565e-16
    ],
-   "largest": 0.02450684107188794,
-   "boardsMoved": 42
+   "largest": 0.026229958341680515,
+   "boardsMoved": 45
   },
   {
    "router": "shared",
@@ -1853,7 +1853,7 @@
     0,
     0
    ],
-   "largest": 1.986327768932483e-12,
+   "largest": 0.1338125670877317,
    "boardsMoved": 17
   },
   {
@@ -1865,7 +1865,7 @@
     0
    ],
    "largest": 18.39505572403754,
-   "boardsMoved": 15
+   "boardsMoved": 12
   },
   {
    "router": "shared",
@@ -1873,10 +1873,10 @@
    "floor": 0,
    "interval": [
     0,
-    5.551115123125783e-17
+    1.1102230246251565e-16
    ],
-   "largest": 0.013151591287649644,
-   "boardsMoved": 40
+   "largest": 0.01577396319551727,
+   "boardsMoved": 45
   },
   {
    "router": "shared",
@@ -1887,7 +1887,7 @@
     0
    ],
    "largest": 105.64114560153394,
-   "boardsMoved": 28
+   "boardsMoved": 32
   },
   {
    "router": "shared",
@@ -1898,7 +1898,7 @@
     0
    ],
    "largest": 0.006709370734595765,
-   "boardsMoved": 17
+   "boardsMoved": 23
   },
   {
    "router": "shared",
@@ -1909,7 +1909,7 @@
     0
    ],
    "largest": 0.002507952489858578,
-   "boardsMoved": 19
+   "boardsMoved": 17
   },
   {
    "router": "shared",
@@ -1952,7 +1952,7 @@
     0,
     1.7763568394002505e-15
    ],
-   "largest": 0.5450073665163231,
+   "largest": 0.420140506972686,
    "boardsMoved": 42
   },
   {
@@ -2007,8 +2007,8 @@
     0,
     1.3877787807814457e-17
    ],
-   "largest": 0.1842062471689504,
-   "boardsMoved": 40
+   "largest": 0.18420647130752027,
+   "boardsMoved": 43
   },
   {
    "router": "shared-all",
@@ -2019,7 +2019,7 @@
     0
    ],
    "largest": 0.01449275362318836,
-   "boardsMoved": 4
+   "boardsMoved": 5
   },
   {
    "router": "shared-all",
@@ -2030,7 +2030,7 @@
     0
    ],
    "largest": 0.0262,
-   "boardsMoved": 4
+   "boardsMoved": 5
   },
   {
    "router": "shared-all",
@@ -2184,7 +2184,7 @@
     0
    ],
    "largest": 0.16347727600462425,
-   "boardsMoved": 33
+   "boardsMoved": 35
   },
   {
    "router": "shared-all",
@@ -2195,7 +2195,7 @@
     0
    ],
    "largest": 16.244661624410405,
-   "boardsMoved": 16
+   "boardsMoved": 15
   },
   {
    "router": "shared-all",
@@ -2205,8 +2205,8 @@
     0,
     0
    ],
-   "largest": 32.59982017524813,
-   "boardsMoved": 14
+   "largest": 50.44033203100551,
+   "boardsMoved": 15
   },
   {
    "router": "shared-all",
@@ -2214,10 +2214,10 @@
    "floor": 0,
    "interval": [
     0,
-    1.1102230246251565e-16
+    5.551115123125783e-17
    ],
    "largest": 0.07343698559068113,
-   "boardsMoved": 45
+   "boardsMoved": 41
   },
   {
    "router": "shared-all",
@@ -2228,7 +2228,7 @@
     0
    ],
    "largest": 1905.6996905490814,
-   "boardsMoved": 29
+   "boardsMoved": 34
   },
   {
    "router": "shared-all",
@@ -2239,7 +2239,7 @@
     0
    ],
    "largest": 0.016348929168666926,
-   "boardsMoved": 19
+   "boardsMoved": 24
   },
   {
    "router": "shared-all",
@@ -2250,7 +2250,7 @@
     0
    ],
    "largest": 0.018296292675402226,
-   "boardsMoved": 23
+   "boardsMoved": 22
   },
   {
    "router": "shared-all",
@@ -2261,7 +2261,7 @@
     0
    ],
    "largest": 0.016727819664097643,
-   "boardsMoved": 28
+   "boardsMoved": 30
   },
   {
    "router": "shared-all",
@@ -2272,7 +2272,7 @@
     0
    ],
    "largest": 0.299209049864666,
-   "boardsMoved": 31
+   "boardsMoved": 29
   },
   {
    "router": "shared-all",
@@ -2324,10 +2324,10 @@
    "floor": 1.1102230246251565e-16,
    "interval": [
     1.1102230246251565e-16,
-    2.220446049250313e-16
+    0.000051947115627615226
    ],
-   "largest": 0.06212068356536038,
-   "boardsMoved": 60
+   "largest": 0.03556675507668605,
+   "boardsMoved": 63
   },
   {
    "router": "sections",
@@ -2338,7 +2338,7 @@
     0
    ],
    "largest": 2,
-   "boardsMoved": 12
+   "boardsMoved": 11
   },
   {
    "router": "sections",
@@ -2346,10 +2346,10 @@
    "floor": 5.551115123125783e-17,
    "interval": [
     1.3877787807814457e-17,
-    0.00005976170920490853
+    0.00020414920951564164
    ],
    "largest": 0.18719066919027405,
-   "boardsMoved": 61
+   "boardsMoved": 62
   },
   {
    "router": "sections",
@@ -2359,7 +2359,7 @@
     0,
     0
    ],
-   "largest": 0.03848684210526315,
+   "largest": 0.054958183990442055,
    "boardsMoved": 17
   },
   {
@@ -2370,7 +2370,7 @@
     0,
     0
    ],
-   "largest": 0.0125732421875,
+   "largest": 0.0159912109375,
    "boardsMoved": 17
   },
   {
@@ -2425,8 +2425,8 @@
     0,
     0
    ],
-   "largest": 58,
-   "boardsMoved": 24
+   "largest": 65,
+   "boardsMoved": 26
   },
   {
    "router": "sections",
@@ -2447,8 +2447,8 @@
     0,
     0
    ],
-   "largest": 58,
-   "boardsMoved": 24
+   "largest": 65,
+   "boardsMoved": 26
   },
   {
    "router": "sections",
@@ -2458,8 +2458,8 @@
     0,
     0
    ],
-   "largest": 58,
-   "boardsMoved": 24
+   "largest": 65,
+   "boardsMoved": 26
   },
   {
    "router": "sections",
@@ -2469,8 +2469,8 @@
     0,
     0
    ],
-   "largest": 94,
-   "boardsMoved": 24
+   "largest": 128,
+   "boardsMoved": 26
   },
   {
    "router": "sections",
@@ -2502,8 +2502,8 @@
     0,
     0
    ],
-   "largest": 94,
-   "boardsMoved": 24
+   "largest": 128,
+   "boardsMoved": 26
   },
   {
    "router": "sections",
@@ -2513,8 +2513,8 @@
     0,
     0
    ],
-   "largest": 94,
-   "boardsMoved": 24
+   "largest": 128,
+   "boardsMoved": 26
   },
   {
    "router": "sections",
@@ -2524,8 +2524,8 @@
     0,
     0
    ],
-   "largest": 0.4793388429752068,
-   "boardsMoved": 24
+   "largest": 0.5371900826446283,
+   "boardsMoved": 26
   },
   {
    "router": "sections",
@@ -2569,7 +2569,7 @@
     1.1102230246251565e-16
    ],
    "largest": 0.11836635014108271,
-   "boardsMoved": 45
+   "boardsMoved": 46
   },
   {
    "router": "sections",
@@ -2610,10 +2610,10 @@
    "floor": 1.8189894035458565e-12,
    "interval": [
     0,
-    2.9103830456733704e-11
+    2.8408623729137616
    ],
    "largest": 1669.0233567383402,
-   "boardsMoved": 55
+   "boardsMoved": 56
   },
   {
    "router": "sections",
@@ -2621,9 +2621,9 @@
    "floor": 0,
    "interval": [
     0,
-    8.881784197001252e-16
+    0.00008152129170624356
    ],
-   "largest": 0.03920354519395586,
+   "largest": 0.04268427947668063,
    "boardsMoved": 44
   },
   {
@@ -2635,7 +2635,7 @@
     0
    ],
    "largest": 0.2701561317290424,
-   "boardsMoved": 31
+   "boardsMoved": 32
   },
   {
    "router": "sections",
@@ -2645,7 +2645,7 @@
     2.220446049250313e-16,
     4.440892098500626e-16
    ],
-   "largest": 0.1146454100864982,
+   "largest": 0.13906110782621228,
    "boardsMoved": 57
   },
   {
@@ -2657,7 +2657,7 @@
     2.220446049250313e-16
    ],
    "largest": 0.2871521814079021,
-   "boardsMoved": 45
+   "boardsMoved": 46
   },
   {
    "router": "sections",
@@ -2679,7 +2679,7 @@
     3.552713678800501e-15
    ],
    "largest": 0.39294813389869176,
-   "boardsMoved": 56
+   "boardsMoved": 55
   },
   {
    "router": "sections",
@@ -2690,7 +2690,7 @@
     0
    ],
    "largest": 0.08695652173913049,
-   "boardsMoved": 9
+   "boardsMoved": 11
   },
   {
    "router": "sections",
@@ -2753,10 +2753,10 @@
    "floor": 0,
    "interval": [
     0,
-    0
+    1.1102230246251565e-16
    ],
-   "largest": 0.01691742114918182,
-   "boardsMoved": 34
+   "largest": 0.0321430121565256,
+   "boardsMoved": 40
   },
   {
    "router": "trunks",
@@ -2767,7 +2767,7 @@
     0
    ],
    "largest": 2,
-   "boardsMoved": 1
+   "boardsMoved": 3
   },
   {
    "router": "trunks",
@@ -2775,10 +2775,10 @@
    "floor": 0,
    "interval": [
     0,
-    0
+    3.469446951953614e-18
    ],
    "largest": 0.18719066919027405,
-   "boardsMoved": 34
+   "boardsMoved": 39
   },
   {
    "router": "trunks",
@@ -2788,8 +2788,8 @@
     0,
     0
    ],
-   "largest": 0.007086418878219869,
-   "boardsMoved": 1
+   "largest": 0.04578163771712159,
+   "boardsMoved": 6
   },
   {
    "router": "trunks",
@@ -2799,8 +2799,8 @@
     0,
     0
    ],
-   "largest": 0.0007999999999999986,
-   "boardsMoved": 1
+   "largest": 0.0018310546875,
+   "boardsMoved": 6
   },
   {
    "router": "trunks",
@@ -2810,8 +2810,8 @@
     0,
     0
    ],
-   "largest": 32,
-   "boardsMoved": 5
+   "largest": 34,
+   "boardsMoved": 16
   },
   {
    "router": "trunks",
@@ -2832,8 +2832,8 @@
     0,
     0
    ],
-   "largest": 32,
-   "boardsMoved": 5
+   "largest": 34,
+   "boardsMoved": 16
   },
   {
    "router": "trunks",
@@ -2843,8 +2843,8 @@
     0,
     0
    ],
-   "largest": 32,
-   "boardsMoved": 5
+   "largest": 34,
+   "boardsMoved": 16
   },
   {
    "router": "trunks",
@@ -2855,7 +2855,7 @@
     0
    ],
    "largest": 20,
-   "boardsMoved": 5
+   "boardsMoved": 15
   },
   {
    "router": "trunks",
@@ -2888,7 +2888,7 @@
     0
    ],
    "largest": 20,
-   "boardsMoved": 5
+   "boardsMoved": 15
   },
   {
    "router": "trunks",
@@ -2899,7 +2899,7 @@
     0
    ],
    "largest": 20,
-   "boardsMoved": 5
+   "boardsMoved": 15
   },
   {
    "router": "trunks",
@@ -2909,8 +2909,8 @@
     0,
     0
    ],
-   "largest": 0.16000000000000014,
-   "boardsMoved": 5
+   "largest": 0.178010471204189,
+   "boardsMoved": 16
   },
   {
    "router": "trunks",
@@ -2953,8 +2953,8 @@
     0,
     1.1102230246251565e-16
    ],
-   "largest": 0.02450684107188794,
-   "boardsMoved": 41
+   "largest": 0.026229958341680515,
+   "boardsMoved": 45
   },
   {
    "router": "trunks",
@@ -2964,7 +2964,7 @@
     0,
     0
    ],
-   "largest": 1.986327768932483e-12,
+   "largest": 0.1338125670877317,
    "boardsMoved": 18
   },
   {
@@ -2976,7 +2976,7 @@
     0
    ],
    "largest": 18.39505572403754,
-   "boardsMoved": 16
+   "boardsMoved": 13
   },
   {
    "router": "trunks",
@@ -2984,10 +2984,10 @@
    "floor": 0,
    "interval": [
     0,
-    5.551115123125783e-17
+    1.1102230246251565e-16
    ],
    "largest": 0.008505779795998036,
-   "boardsMoved": 40
+   "boardsMoved": 46
   },
   {
    "router": "trunks",
@@ -2998,7 +2998,7 @@
     0
    ],
    "largest": 105.64114560153394,
-   "boardsMoved": 29
+   "boardsMoved": 33
   },
   {
    "router": "trunks",
@@ -3009,7 +3009,7 @@
     0
    ],
    "largest": 0.006709370734595765,
-   "boardsMoved": 17
+   "boardsMoved": 24
   },
   {
    "router": "trunks",
@@ -3020,7 +3020,7 @@
     0
    ],
    "largest": 0.00014325538592752096,
-   "boardsMoved": 18
+   "boardsMoved": 16
   },
   {
    "router": "trunks",
@@ -3063,8 +3063,8 @@
     0,
     1.7763568394002505e-15
    ],
-   "largest": 0.5450073665163231,
-   "boardsMoved": 42
+   "largest": 0.420140506972686,
+   "boardsMoved": 43
   },
   {
    "router": "trunks",
@@ -3091,7 +3091,7 @@
   {
    "router": "sections-site",
    "measure": "B1.inkSaved",
-   "floor": 2.220446049250313e-16,
+   "floor": 1.1102230246251565e-16,
    "interval": [
     0,
     0.00003779944524961998
@@ -3116,7 +3116,7 @@
    "floor": 0.0003073822369796253,
    "interval": [
     1.3877787807814457e-17,
-    0.000989843465723672
+    0.001084148937108509
    ],
    "largest": 0.17063273805763213,
    "boardsMoved": 61
@@ -3140,7 +3140,7 @@
     0,
     0
    ],
-   "largest": 0.01241782322863405,
+   "largest": 0.0169753086419753,
    "boardsMoved": 20
   },
   {
@@ -3195,7 +3195,7 @@
     0,
     0
    ],
-   "largest": 103,
+   "largest": 107,
    "boardsMoved": 32
   },
   {
@@ -3217,7 +3217,7 @@
     0,
     0
    ],
-   "largest": 103,
+   "largest": 107,
    "boardsMoved": 32
   },
   {
@@ -3228,7 +3228,7 @@
     0,
     0
    ],
-   "largest": 103,
+   "largest": 107,
    "boardsMoved": 32
   },
   {
@@ -3239,7 +3239,7 @@
     0,
     0
    ],
-   "largest": 208,
+   "largest": 87,
    "boardsMoved": 32
   },
   {
@@ -3272,7 +3272,7 @@
     0,
     0
    ],
-   "largest": 208,
+   "largest": 87,
    "boardsMoved": 32
   },
   {
@@ -3283,7 +3283,7 @@
     0,
     0
    ],
-   "largest": 208,
+   "largest": 87,
    "boardsMoved": 32
   },
   {
@@ -3294,7 +3294,7 @@
     0,
     0
    ],
-   "largest": 0.8512396694214868,
+   "largest": 0.884297520661157,
    "boardsMoved": 32
   },
   {
@@ -3339,7 +3339,7 @@
     0.00044846877778614846
    ],
    "largest": 0.06545541113145137,
-   "boardsMoved": 55
+   "boardsMoved": 54
   },
   {
    "router": "sections-site",
@@ -3350,7 +3350,7 @@
     0
    ],
    "largest": 11.309932474020226,
-   "boardsMoved": 32
+   "boardsMoved": 34
   },
   {
    "router": "sections-site",
@@ -3372,18 +3372,18 @@
     0.00027665847953883826
    ],
    "largest": 0.25984400962603615,
-   "boardsMoved": 53
+   "boardsMoved": 52
   },
   {
    "router": "sections-site",
    "measure": "R5.length",
    "floor": 3.637978807091713e-12,
    "interval": [
-    0,
+    4.547473508864641e-13,
     26.817162582534365
    ],
-   "largest": 2700.3003298722833,
-   "boardsMoved": 56
+   "largest": 2695.8220066439026,
+   "boardsMoved": 57
   },
   {
    "router": "sections-site",
@@ -3391,10 +3391,10 @@
    "floor": 4.440892098500626e-16,
    "interval": [
     2.220446049250313e-16,
-    0.0011804014631464632
+    0.0015125968182485572
    ],
    "largest": 0.39235651133778227,
-   "boardsMoved": 59
+   "boardsMoved": 61
   },
   {
    "router": "sections-site",
@@ -3405,7 +3405,7 @@
     0
    ],
    "largest": 0.13593621262517463,
-   "boardsMoved": 29
+   "boardsMoved": 30
   },
   {
    "router": "sections-site",
@@ -3438,7 +3438,7 @@
     0
    ],
    "largest": 0.01704545454545453,
-   "boardsMoved": 2
+   "boardsMoved": 3
   },
   {
    "router": "sections-site",
@@ -3523,19 +3523,19 @@
    "family": "hub-chain",
    "seed": 0,
    "router": "corners",
-   "digest": 212048615
+   "digest": 210052918
   },
   {
    "family": "hub-chain",
    "seed": 0,
    "router": "shared",
-   "digest": 212048615
+   "digest": 210052918
   },
   {
    "family": "hub-chain",
    "seed": 0,
    "router": "sections",
-   "digest": 3431543602
+   "digest": 3223330182
   },
   {
    "family": "maze",

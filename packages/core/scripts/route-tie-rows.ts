@@ -39,6 +39,8 @@ export const SEEDS = 3;
 export const MOVE = 1e-6;
 /** The routers of the record. The library has no default router: its first example calls `corners`, and the host names the router. */
 export const NAMES = ["corners", "shared", "shared-all", "sections", "trunks", "sections-site"] as const;
+/** The router of the table of the tolerances. It shares each link that it can, so it asks the most of the rule. The router `corners` has no cost function, so it does not use the rule. */
+export const TABLE_ROUTER = "shared-all";
 /** The boards and the routers of the part of the record that a test compares with fresh rows. */
 export const SLICE = { families: ["hub-chain", "maze"], seeds: 1, routers: ["corners", "shared", "sections"] } as const;
 
@@ -152,7 +154,7 @@ export function movedRoutes(a: readonly ArmRow[], b: readonly ArmRow[], toleranc
 const pick = (rows: readonly ArmRow[], router: string): ArmRow[] => rows.filter((r) => r.router === router);
 const sum = (rows: readonly ArmRow[], read: (r: ArmRow) => number): number => rows.reduce((total, r) => total + read(r), 0);
 
-/** One row of the table of the tolerances, on the router `corners`. */
+/** One row of the table of the tolerances, on the router `TABLE_ROUTER`. */
 export interface ToleranceRow {
   readonly tie: number;
   readonly movedFromChosen: number;
@@ -238,11 +240,11 @@ export interface KeyRow {
   readonly measures: Readonly<Record<string, number>>;
 }
 
-/** The keys of the walk: the search before the rule, the key `index` and the key `straight`. */
+/** The keys of the walk: the search before the rule, the key `index` and the key `side`. */
 export interface KeyTable {
   readonly before: readonly KeyRow[];
   readonly index: readonly KeyRow[];
-  readonly straight: readonly KeyRow[];
+  readonly side: readonly KeyRow[];
 }
 
 /** This function gives the row of one router on one side, against the search before the rule. */
