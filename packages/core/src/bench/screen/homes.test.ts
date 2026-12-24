@@ -1,5 +1,6 @@
 // HOME-COPIES: the functions of the home packages give the same bits as the copies that they replace.
 // The old copies stay in this test only, so that a change of a home shows here first.
+import { readdirSync, readFileSync } from "node:fs";
 import { fnv1a32 as homeFnv1a32, mulberry32 as homeMulberry32 } from "@mark1russell7/rigor-generators";
 import { countOverlaps as homeCountOverlaps, crossingPoint as homeCrossingPoint, grow, polylineLength as homePolylineLength, type Region } from "@mark1russell7/layout-contract";
 import { holm as homeHolm, median as homeMedian, quantile, sd, signTest, spearman as homeSpearman } from "@mark1russell7/rigor-statistics";
@@ -434,5 +435,16 @@ describe("the copies that stay differ from the function of the same name in a ho
   it("keeps the 3 bytes of a lone surrogate, and TextEncoder replaces it", () => {
     expect([...utf8("\uD800")]).toEqual([0xed, 0xa0, 0x80]);
     expect([...new TextEncoder().encode("\uD800")]).toEqual([0xef, 0xbf, 0xbd]);
+  });
+});
+
+describe("the random numbers of the sources (CORPUS)", () => {
+  it("come from the home package only: no source file has a generator of its own", () => {
+    const root = new URL("../../", import.meta.url);
+    const files = readdirSync(root, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts") && !f.endsWith("homes.test.ts"));
+    expect(files.length).toBeGreaterThan(100);
+    // The number is the step of mulberry32, in its two forms.
+    const own = files.filter((f) => /0x6d2b79f5|1831565813|Math\.random/i.test(readFileSync(new URL(f, root), "utf8")));
+    expect(own).toEqual([]);
   });
 });
