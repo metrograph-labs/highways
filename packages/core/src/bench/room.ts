@@ -1,8 +1,8 @@
 import type { Box } from "../geom.ts";
 import { levelLinks } from "../levels.ts";
 import type { Graph, LevelLink, Node, Result, Router } from "../model.ts";
-import { longStubs, makeRoom, openGaps, roomLinks, type RoomOptions } from "../room/index.ts";
-import { gapLaneCounts, gapLanes, LANE_ORDERS, LANE_TRACKS, type LaneOrder, type LaneTracks } from "../room/lanes.ts";
+import { boardGaps, longStubs, makeRoom, openGaps, roomLinks, type Gap, type RoomOptions } from "../room/index.ts";
+import { gapLaneCounts, gapLanes, LANE_ORDERS, LANE_TRACKS, type GapLaneOptions, type LaneOrder, type LaneTracks } from "../room/lanes.ts";
 import { levelPairs, levelRoom, type LevelRoomOptions } from "../room/levels/index.ts";
 import { buildSections, levelCut, treeDepth, type SectionOptions } from "../sections.ts";
 import { sectionsRouter } from "../routers/sections.ts";
@@ -11,7 +11,7 @@ import { roomStrategies } from "../strategies/builtins.ts";
 import type { Strategy } from "../strategies/model.ts";
 import { benchHighways, type HighwayMeasures } from "./curves.ts";
 import { measureLinks, measureRouteFaults, type LinkFaults } from "./links.ts";
-import { measureQuality } from "./quality.ts";
+import { measureQuality, routePairCrossings } from "./quality.ts";
 
 // The core runs in any host, so it reads the clock without the types of Node or the browser.
 const now = (): number => (globalThis as { performance?: { now(): number } }).performance?.now() ?? Date.now();
@@ -419,6 +419,8 @@ export interface TrackBenchRow {
   /** The board: `given` (the board as it is) or `open` (the board that `makeRoom` opens at gutter 8 and spacing 4). */
   readonly board: string;
   readonly tracks: LaneTracks;
+  /** The option of the rule that is not the default, for example `passes 8`. With the defaults, it is empty. */
+  readonly option: string;
   /** The number of gaps with at least one piece. */
   readonly gaps: number;
   /** The sum of the lanes of the gaps. */
@@ -429,12 +431,67 @@ export interface TrackBenchRow {
   readonly squeezed: number;
   /** The crossings of the links of the far view (`measureQuality`). */
   readonly crossings: number;
+  /** The crossings between two different links (`routePairCrossings`). Two links in one line count here, and `crossings` counts the line one time. */
+  readonly pairs: number;
   /** The ink of the links of the far view. */
   readonly ink: number;
   /** R12: the length of parallel legs of two links nearer than `spacing`, as a share of the ink. */
   readonly separation: number;
   /** The number of links of the far view that go through a box. */
   readonly through: number;
+  /** R3: the mean number of bends of a link. */
+  readonly bends: number;
+  /** The crossings inside the junctions of two gaps (`junctionCrossings`). */
+  readonly junctions: number;
+  /** The crossings inside a junction that a switchbox can remove with fixed lane ends (`junctionCrossings`). */
+  readonly spare: number;
+}
+
+/** One lane rule of `benchTracks`: a rule of `gapLanes` with its defaults, or a rule with one option. */
+export type TrackArm = LaneTracks | ({ readonly tracks: LaneTracks } & Pick<GapLaneOptions, "passes" | "maxJogs" | "jogCost">);
+
+/** The arms of `benchTracks`: each lane rule with its defaults, and the left-edge rule with up to 8 passes (EDA-013). */
+export const TRACK_ARMS: readonly TrackArm[] = [...LANE_TRACKS, { tracks: "left-edge", passes: 8 }];
+
+/**
+ * This function counts the crossings of the links inside the junctions. A junction is the place where a gap of the axis x meets a gap of the axis y.
+ *
+ * The lanes of a junction have fixed ends on its four sides. Two lanes must cross when their ends alternate around the junction. Two such lanes cross one time here.
+ * Two lanes whose ends do not alternate cross two times or not at all. A switchbox router (EDA-007) can remove only these two crossings.
+ * `spare` is the number of the crossings of such pairs.
+ */
+export function junctionCrossings(items: readonly Node[], links: readonly LevelLink[]): { readonly crossings: number; readonly spare: number } {
+  const gaps = boardGaps(items).filter((g) => g.width > 1e-6);
+  const xs = gaps.filter((g) => g.axis === "x");
+  const ys = gaps.filter((g) => g.axis === "y");
+  const gapOf = (list: readonly Gap[], v: number): number => list.findIndex((g) => v > g.at - g.width && v < g.at);
+  const down: { link: number; x: number; gap: number; lo: number; hi: number }[] = [];
+  const side: { link: number; y: number; gap: number; lo: number; hi: number }[] = [];
+  links.forEach((l, link) => {
+    for (let i = 1; i < l.points.length; i++) {
+      const a = l.points[i - 1]!;
+      const b = l.points[i]!;
+      if (Math.abs(a.x - b.x) <= 1e-6) down.push({ link, x: a.x, gap: gapOf(xs, a.x), lo: Math.min(a.y, b.y), hi: Math.max(a.y, b.y) });
+      else if (Math.abs(a.y - b.y) <= 1e-6) side.push({ link, y: a.y, gap: gapOf(ys, a.y), lo: Math.min(a.x, b.x), hi: Math.max(a.x, b.x) });
+    }
+  });
+  const pairs = new Map<string, number>();
+  const inGap = side.filter((s) => s.gap >= 0);
+  for (const d of down) {
+    if (d.gap < 0) continue;
+    for (const s of inGap) {
+      if (s.link === d.link || d.x <= s.lo || d.x >= s.hi || s.y <= d.lo || s.y >= d.hi) continue;
+      const key = `${d.gap},${s.gap},${Math.min(d.link, s.link)},${Math.max(d.link, s.link)}`;
+      pairs.set(key, (pairs.get(key) ?? 0) + 1);
+    }
+  }
+  let crossings = 0;
+  let spare = 0;
+  for (const n of pairs.values()) {
+    crossings += n;
+    spare += n - (n % 2);
+  }
+  return { crossings, spare };
 }
 
 /**
@@ -470,10 +527,10 @@ export function laneSeparation(links: readonly LevelLink[], near: number): numbe
 }
 
 /**
- * This function measures each lane rule of `gapLanes` (EDA-004) on the board as it is, and on the board that `makeRoom` opens.
+ * This function measures each lane rule of `gapLanes` (EDA-004, EDA-005, EDA-006 and EDA-013) on the board as it is, and on the board that `makeRoom` opens.
  * The lane order is `crossings` for each rule. The lanes are `spacing` apart where the gap has room.
  */
-export function benchTracks(fixture: string, graph: Graph, spacing: number = 4, rules: readonly LaneTracks[] = LANE_TRACKS): TrackBenchRow[] {
+export function benchTracks(fixture: string, graph: Graph, spacing: number = 4, rules: readonly TrackArm[] = TRACK_ARMS): TrackBenchRow[] {
   const open = makeRoom(graph.nodes, roomLinks(graph), { gutter: 8, spacing, method: "routes" }).items;
   const rows: TrackBenchRow[] = [];
   for (const [board, nodes] of [
@@ -483,23 +540,30 @@ export function benchTracks(fixture: string, graph: Graph, spacing: number = 4, 
     const g: Graph = { nodes, edges: graph.edges };
     const level = farLinks(g);
     const boxes = new Map(nodes.map((n) => [n.id, n.box]));
-    for (const tracks of rules) {
-      const options = { spacing, order: "crossings" as const, tracks };
+    for (const rule of rules) {
+      const { tracks, ...own } = typeof rule === "string" ? { tracks: rule } : rule;
+      const options = { spacing, order: "crossings" as const, tracks, ...own };
       const counts = gapLaneCounts(nodes, level, options);
       const drawn = gapLanes(nodes, level, options);
       const q = farQuality(g, drawn);
+      const inJunctions = junctionCrossings(nodes, drawn);
       rows.push({
         fixture,
         board,
         tracks,
+        option: Object.entries(own).map(([key, value]) => `${key} ${value}`).join(", "),
         gaps: counts.length,
         lanes: counts.reduce((s, c) => s + c.lanes, 0),
         density: counts.reduce((s, c) => s + c.density, 0),
         squeezed: counts.filter((c) => c.width / (c.lanes + 1) < spacing - 1e-9).length,
         crossings: q.crossings,
+        pairs: routePairCrossings(drawn).pairs,
         ink: q.ink,
         separation: laneSeparation(drawn, spacing),
         through: measureLinks(boxes, drawn).through,
+        bends: drawn.reduce((s, l) => s + Math.max(0, l.points.length - 2), 0) / Math.max(1, drawn.length),
+        junctions: inJunctions.crossings,
+        spare: inJunctions.spare,
       });
     }
   }
@@ -508,11 +572,11 @@ export function benchTracks(fixture: string, graph: Graph, spacing: number = 4, 
 
 /** This function writes the rows of `benchTracks` as a Markdown table. */
 export function formatTracks(rows: readonly TrackBenchRow[]): string {
-  const head = "| fixture | board | tracks | gaps | lanes | density | squeezed | crossings | ink | R12 | through |";
-  const line = "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|";
+  const head = "| fixture | board | tracks | option | gaps | lanes | density | squeezed | crossings | pairs | in junctions | spare | bends | ink | R12 | through |";
+  const line = "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|";
   const body = rows.map(
     (r) =>
-      `| ${r.fixture} | ${r.board} | ${r.tracks} | ${r.gaps} | ${r.lanes} | ${r.density} | ${r.squeezed} | ${r.crossings} | ${Math.round(r.ink)} | ${r.separation.toFixed(4)} | ${r.through} |`,
+      `| ${r.fixture} | ${r.board} | ${r.tracks} | ${r.option} | ${r.gaps} | ${r.lanes} | ${r.density} | ${r.squeezed} | ${r.crossings} | ${r.pairs} | ${r.junctions} | ${r.spare} | ${r.bends.toFixed(2)} | ${Math.round(r.ink)} | ${r.separation.toFixed(4)} | ${r.through} |`,
   );
   return [head, line, ...body].join("\n");
 }

@@ -13,6 +13,8 @@ describe("the record true-shape/1", () => {
     for (const row of [record.rows[0]!, record.rows[5]!]) {
       const now = shapeRow(row.pack, row.seed);
       expect([now.moved, now.box.through, now.disc.through, now.box.crossings, now.disc.crossings]).toEqual([row.moved, row.box.through, row.disc.through, row.box.crossings, row.disc.crossings]);
+      // The work of the search is a count, so it is exact too.
+      expect([now.box.corners, now.disc.corners, now.box.sight, now.disc.sight], "The record is stale. Write it again with: node packages/core/scripts/true-shape.ts docs/research/true-shape/record.json").toEqual([row.box.corners, row.disc.corners, row.box.sight, row.disc.sight]);
       expect(now.disc.ink / row.disc.ink).toBeCloseTo(1, 9);
       expect(now.disc.detour).toBeCloseTo(row.disc.detour, 9);
     }

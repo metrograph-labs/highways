@@ -191,6 +191,52 @@ The times are medians of 4 routes. The A/A ratios are 0.93 to 1.03, except `houg
 - The packed board costs 7 to 480 times the uniform board of the same size. `growth` stops at the limit. `search` and `ridges` are over the budget.
 - So the cost comes from the packed layout, not from the count of nodes or edges. The packed board has one route for each router and no A/A arm. Step 2 profiles each router on it.
 
+## The profile of the packed board, and the waste that it shows (ROUTER-BUDGET steps 2 and 3)
+
+[Scale 42172538370](https://github.com/metrograph-labs/highways/actions/runs/42172538370) profiled five of the six routers on the packed board. The rows are on the branch `measure/probes-2026-11-06`.
+`growth` stopped at the limit of that run. Its profile is a local read on a window of 500 boxes of the same board.
+
+| Router | Where the time goes | Label |
+|---|---|---|
+| `growth` | 70% in the compare of two lanes | waste |
+| `ridges` | 80% in the compare of two lanes and in the search for a run in a route | waste |
+| `search` | 60% in the compare of two lanes | waste |
+| `hub-arcs` | 57% in the compare of two lanes | waste |
+| `hough` | 64% in the span of a peak, which was cubic in the lines of the peak | waste |
+| `mlseb` | 74% in the pairs of samples inside the radius | real growth |
+
+- Each compare of two lanes walked their common points past the run. The table of the section on the lane order removed that walk, but only for `shared` and the lane order `stretch`. The highway routers did not use it.
+- A peak of `hough` gave up one line at a time. After each line, it measured the span of all lines again.
+- `mlseb` reads each pair of near samples, and a dense board has many of them. Only the constant can fall. A lower order needs a new method, for example a coarser grid of samples.
+
+### The change
+
+- The table of the common points serves each highway plan and each set of shared stretches. One plan has one table for all its runs.
+- The search for a run in a route compares the two axes first. Only a near pair needs the distance.
+- A peak of `hough` gives up its lines in one pass, and it reads each sine and cosine one time.
+- `mlseb` keeps its samples in one flat list, cell after cell. It finds the near cells one time for each cell, and it calculates each distance in place.
+
+Each route keeps its bytes. The hash of the routes and each count of work are equal before and after, for the six routers on windows of the packed board. The 107 fingerprints of the core also stay the same.
+
+### The local reads
+
+The table gives seconds of one route on one shared computer. They are an indication only. The claim needs a new run of the workflow `Scale`.
+
+| Router | 500 boxes, before | 500 boxes, after | The full packed board, after | The full packed board in step 1 (CI) |
+|---|---:|---:|---:|---:|
+| `growth` | 23.6 | 7.5 | 152 | over 600 |
+| `hough` | 3.4 | 0.4 | 1.7 | 72 |
+| `hub-arcs` | 9.2 | 8.4 | 74 | 214 |
+| `mlseb` | 19.1 (250 boxes) | 5.3 (250 boxes) | 56 | 260 |
+| `ridges` | 36.4 | 11.5 | 86 | 385 |
+| `search` | 8.0 | 8.0 | 58 | 594 |
+
+- The last column comes from a different computer. Compare it with the other columns only for the order of size.
+- `search` does not change on the window of 500 boxes, because the runs of that window are too small for the table.
+- The target of each router on the packed board is less than 5 minutes, the budget of step 1. The next run of `Scale` reads it.
+
+The gates count calls, not time. `follow.test.ts` and `stretches.test.ts` fail when a dense plan does not use the table. `hough/index.test.ts` fails when a peak calculates its cosines again. `mlseb/index.test.ts` fails when a sample reads the map of the cells again, and it compares each fit with the plain rule, bit for bit.
+
 ## Why `search` is slow on some placements
 
 On placements of the packer `maxrects-cp`, `search` took a median of 10.1 times the time of the median other packer. That read had 25 inputs, which were picked because they were slow. The record `search-placement/1` reads the cause on the packed board of the section above.
@@ -199,29 +245,30 @@ The packed board is one column. 977 of its 1000 boxes stand at the left wall, be
 
 | Arm | Units of work (millions) | Most routes on one segment of the start plan | Points of the routes of the start plan |
 |---|---:|---:|---:|
-| The placement of the packer | 2086 | 172 | 45,336 |
-| One column, pitch 33 | 2389 | 260 | 59,162 |
-| One column, each box moved by up to 1 unit | 2072 | 277 | 59,462 |
-| One column, pitch 66 | 2714 | 341 | 59,378 |
-| 2 columns | 2218 | 277 | 45,736 |
-| 4 columns | 957 | 161 | 21,631 |
-| 16 columns (a square) | 523 | 35 | 8,284 |
-| The square, each box moved by up to 1 unit | 528 | 32 | 8,486 |
-| One column, edges between near boxes | 413 | 8 | 3,739 |
+| The placement of the packer | 1253 | 172 | 45,336 |
+| One column, pitch 33 | 1404 | 260 | 59,162 |
+| One column, each box moved by up to 1 unit | 1297 | 277 | 59,462 |
+| One column, pitch 66 | 1461 | 341 | 59,378 |
+| 2 columns | 1234 | 277 | 45,736 |
+| 4 columns | 728 | 161 | 21,631 |
+| 16 columns (a square) | 504 | 35 | 8,284 |
+| The square, each box moved by up to 1 unit | 508 | 32 | 8,486 |
+| One column, edges between near boxes | 409 | 8 | 3,739 |
 
-The predictions were written before the first run:
+The predictions were written before the first run. The column `First read` has the values with the unit of work of that time. The unit changed on 2026-12-24, when the lane order became faster ([the second fit](CATALOG.md#the-second-fit-of-the-weights)). The other columns have the unit of today.
 
-| Prediction | Limit | Read | Answer |
-|---|---|---:|---|
-| The one column drives the work. | square ÷ column < 0.333 | 0.219 | met |
-| Ties do not drive the work. | moved ÷ column in 0.75 to 1.25 | 0.867 | met |
-| The gap does not drive the work. | wide ÷ column in 0.75 to 1.25 | 1.136 | met |
-| The length of the edges carries the column. | near ÷ column < 0.333 | 0.173 | met |
-| The squares of the counts on the segments of `corners` follow the work. | rank correlation ≥ 0.9 | 0.65 | not met |
+| Prediction | Limit | First read | Read | Answer |
+|---|---|---:|---:|---|
+| The one column drives the work. | square ÷ column < 0.333 | 0.219 | 0.359 | not met |
+| Ties do not drive the work. | moved ÷ column in 0.75 to 1.25 | 0.867 | 0.924 | met |
+| The gap does not drive the work. | wide ÷ column in 0.75 to 1.25 | 1.136 | 1.041 | met |
+| The length of the edges carries the column. | near ÷ column < 0.333 | 0.173 | 0.292 | met |
+| The squares of the counts on the segments of `corners` follow the work. | rank correlation ≥ 0.9 | 0.65 | 0.75 | not met |
 
+- With the new unit, the square needs 36% of the work of the column. So the column is still the largest cause, but its cost is smaller than before.
 - The cause is a column of boxes with long edges. Such edges have only one corridor, so the start plan puts 28 % to 55 % of the routes on one segment. Each of them passes each box between its ends.
 - The lane order and the measures of the score read each point of each route, and the pairs of routes on a segment. So their work grows with both.
-- The same sum over the start plan has a rank correlation of 0.883 with the work. This read was chosen after the first run, so it is not a prediction.
+- The same sum over the start plan has a rank correlation of 0.917 with the work (0.883 with the first unit). This read was chosen after the first run, so it is not a prediction.
 - Near-equal costs, ties and a dense grid are not the cause. The packed board covers 1 % of its area with boxes.
 
 **A real input can reach it.** A list or a file tree is one column of boxes, and its cross links are long edges. The option `work` of `search` limits the cost of such a board. A host that can place the boxes in 4 columns or more also removes most of the cost.

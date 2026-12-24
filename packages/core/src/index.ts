@@ -6,6 +6,7 @@ export { edgesToReroute, routerSession, type RerouteInput } from "./session.ts";
 export * from "./fixtures.ts";
 export * from "./cases.ts";
 export * from "./plugs.ts";
+export { BOARD_GRID, boardOnGrid, withBoardGrid } from "./board-grid.ts";
 export { ringBreaks, withBoxMargins } from "./box-margins.ts";
 export * from "./curves.ts";
 export * from "./curves/index.ts";

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CONTROLS } from "./control-wins-rows.ts";
-import { ARMS, CLAIM_SEEDS, FAMILIES, hasWin, JOINT_SET, jointReads, jointSummary, pairsResolution, readJoint, SCHEMA, SEEN_SEEDS, SLICE, type JointBoard, type jointRecord } from "./joint-win-rows.ts";
+import { ARMS, CLAIM_SEEDS, FAMILIES, FIRST_READ_DATE, FORECAST_DATE, forecastAnswers, FORECASTS, hasWin, JOINT_SET, jointReads, jointSummary, pairsResolution, readJoint, SCHEMA, SEEN_SEEDS, SLICE, type JointBoard, type jointRecord } from "./joint-win-rows.ts";
 
 const saved = JSON.parse(readFileSync(new URL("./data/joint-win/record.json", import.meta.url), "utf8")) as ReturnType<typeof jointRecord>;
 const verdictOf = (boards: readonly JointBoard[], router: string) => jointReads(boards, false, pairsResolution(boards))().with.rows.find((r) => r.router === router)!;
@@ -23,6 +23,19 @@ describe("the record joint-win/1", () => {
 
   it("has the verdicts that its values give", () => {
     expect(JSON.parse(JSON.stringify(jointSummary(saved.claim, saved.seen)))).toEqual(saved.summary);
+  });
+
+  it("has each forecast with a date before the read, and the answer that its values give", () => {
+    expect(FORECAST_DATE < FIRST_READ_DATE).toBe(true);
+    expect(saved.forecasts).toEqual(forecastAnswers(saved.summary));
+    // A forecast that no read can break tells nothing, so the answers are not all the same.
+    expect(new Set(saved.forecasts.answers.map((a) => a.holds)).size).toBe(2);
+    expect(saved.forecasts.answers).toHaveLength(FORECASTS.length);
+  });
+
+  it("has a read of the 75 boards that helped to choose the set", () => {
+    expect(saved.seen).toHaveLength(75);
+    expect(saved.summary.seen.with.rows.map((r) => r.router)).toEqual([...ARMS]);
   });
 });
 

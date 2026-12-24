@@ -5,7 +5,7 @@ This note joins the ideas of the five research notes into one catalog (IDEA0). B
 ## Summary
 
 - The catalog has 273 records in five family files. 24 groups hold the same idea in two or three families, so the catalog has 248 distinct ideas.
-- Each record has a stage. 271 records are at the stage `cataloged`. `HWY-031` and its rider are at `prototyped`.
+- Each record has a stage. 267 records are at the stage `cataloged`. `HWY-031` and its rider are at `prototyped`.
 - No idea leaves the catalog without a screen result.
 - The three forms of the merge-angle law agree. The router `shared` follows a different model: a greedy Snell merge with a fixed charge.
 - The build order has seven waves. Wave 1 holds 11 cheap ideas that need no new step. Wave 2 holds 17 ideas of the step `highway`.
@@ -92,7 +92,7 @@ The other counts are for the 248 distinct ideas.
 
 | Stage | Records |
 |---|---|
-| `cataloged` | 271 |
+| `cataloged` | 267 |
 | `prototyped` | 2 |
 | `screened`, `built`, `kept` and `dropped` | 0 |
 
@@ -1780,7 +1780,8 @@ The option `work` of `search` stops the search after a counted work, not after a
 - The lane order of `follow` is a pair loop. On 1000 boxes, `partAfter` and `partBefore` walk 3.1 billion steps over 9.3 million pairs.
 - The new unit is the weighted sum of 5 counters in `src/work.ts`: `lane`, `corner`, `sight`, `score` and `route`.
 - Each hot loop adds its count when it ends. The counts are deterministic.
-- A fit of the relative error gives the weights: `lane` 1, `corner` 11, `sight` 0, `score` 13 and `route` 24000.
+- A fit of the relative error gave the first weights: `lane` 1, `corner` 11, `sight` 0, `score` 13 and `route` 24000.
+- Since 2026-12-24, the weights are `lane` 0, `corner` 11, `sight` 0, `score` 7 and `route` 24000. [The second fit](#the-second-fit-of-the-weights) gives the cause.
 
 ### The gates
 
@@ -1792,7 +1793,30 @@ The option `work` of `search` stops the search after a counted work, not after a
 
 - Gate (a) needs R² of 0.95 or more, and the slope of each window within 20% of the global slope. Since 2026-12-22, the check fails at 40%, and 20% writes a warning (`CI.md`).
 - Gate (b) needs a byte-equal stop for each budget on Linux and on Windows.
-- One million units take 1.5 ms to 2.7 ms on a CI runner. The speed of the runner changes this value, but not the stop.
+- One million units take 1.9 ms to 3.2 ms on a CI runner. The speed of the runner changes this value, but not the stop.
+
+### The second fit of the weights
+
+The lane order of a highway plan got a table of common points. It walks almost no lane step on a dense board, but the counter `lane` keeps the count of the full walk.
+Thus gate (a) failed on run 51556899593. The windows of 60, 125 and 250 boxes were 65% to 115% off the slope.
+
+- The search on 1000 boxes takes 0.41 of its old time on the same CPU model. On 60 and 125 boxes, the time does not change.
+- No price of a lane step alone repairs the fit. With `score` 13, the worst window is 60% off at the lane price 0.
+- The old fit had a part of the lane price in `score`, because the two counters grow together. On the old times, `lane` 2 and `score` 8 fit 4 of 5 runs better than 1 and 13.
+- The new weights change `lane` and `score` only. On run 51556899593, R² is 0.9988 and the worst window is 24% off.
+- The 38 runs of `work-fit-2026-12-22.json` give the spread of the CPU models. With that spread, the worst window of a new run is 31% off. This value is an estimate.
+- On the same CPU model, one million units take 2.44 ms. Before, they took 2.26 ms and 2.43 ms in two runs.
+
+On some boards, a budget stops at another plan than before. These are the stops that changed, of 16 stops of gate (b). The final plan of each search is the same.
+
+| Boxes | Budget, millions of units | Evaluations with the old weights | Evaluations with the new weights |
+|---:|---:|---:|---:|
+| 125 | 100 | 7 | 9 |
+| 250 | 100 | 1 | 2 |
+| 250 | 1000 | 9 | 16 |
+| 500 | 1000 | 2 | 3 |
+
+The claims 2 and 3 of the prediction below used the old unit.
 
 ### The size of the pair loop
 
@@ -2246,18 +2270,20 @@ The first reads of the room operators had a fault in the screen, and this file h
 
 ### The ideas with no operator yet
 
-19 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
+15 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
 
 | What the idea needs | Ideas | Why |
 |---|---|---|
-| The lane rules of `gapLanes` (`LaneTracks`) | `EDA-005`, `EDA-006`, `EDA-007`, `EDA-013` | A piece has one lane in its gap today. These rules change the lane inside a gap or at a junction of two gaps. |
 | Routes and room in one loop | `WILD-018` | The step `room` reads the links one time. The market needs new routes after each change of a price. |
 | The places of the badges of the host | `EDA-042` | The step `room` does not know the size of a badge. The idea also needs a new measure. |
 | The ribbons of `highwayCurves` | `EDA-016`, `NAT-013` | A curve strategy gets one lane. These ideas change the places of all lanes of a highway. |
-| The curves of the other routes | `WILD-042` | A curve strategy gets one route. `RULE-049` is the same move in the step `router`. |
+| The curves of the other routes | `WILD-042` | A curve strategy gets one route. `RULE-049` is the same move in the step `router`, and it has a rule file and tests. It waits for a screen of `screens/rules.ts`. |
 | The scale of the reader over time | `EDA-040`, `WILD-014`, `WILD-015` | The step `levels` gives a list of levels. The host picks the level and draws the change. |
 | A level that can hide links | `EDA-014`, `EDA-036` | Each level shows each link between two of its items today, and a hard rule checks that. |
 | The router in the step `levels` | `EDA-049`, `NAT-049`, `RULE-024`, `RULE-031`, `RULE-053` | The step `levels` starts after the routes. These ideas give the state of one level to the search of the next one. |
+
+The four ideas on the lanes of a gap (`EDA-005`, `EDA-006`, `EDA-007` and `EDA-013`) left this table. They are not operators of a step, but options of `gapLanes`.
+[Their first read](FIELDS.md#the-lane-rules-that-follow-the-left-edge) is in the note of the other fields.
 
 ## Three more operators: cracks, anchor and spots
 

@@ -1,7 +1,8 @@
 import { center, dist, type Point } from "../geom.ts";
-import { nodeIndex, type Edge, type Graph } from "../model.ts";
+import { orderRoutes } from "../lane-order.ts";
+import { RouteTails } from "../lane-tails.ts";
+import { nodeIndex, type Edge, type Graph, type Route } from "../model.ts";
 import { placePlug, type Plug } from "../plugs.ts";
-import { orderLanes } from "../segments.ts";
 import { tidyPlan } from "./base.ts";
 import { memberAt, type Highway, type HighwayMember, type HighwayPlan } from "./model.ts";
 
@@ -81,7 +82,7 @@ export function sharedStretches(ways: readonly KeyedWay[], o: Readonly<SharedStr
     readonly seen: Set<string>;
   }
   const stretches = new Map<string, Stretch>();
-  const wayOf = new Map<string, readonly Point[]>();
+  const wayOf = new Map<string, Route>();
   // The signature of each link (ROUTE-SCALE): 0 for a link with fewer than `min` ways, else the number of the sorted list of its ways.
   // Each link gets its signature one time. Two links get the same number only when they have the same sorted list, so the stretches do not change.
   const texts = new Map<string, number>();
@@ -100,7 +101,7 @@ export function sharedStretches(ways: readonly KeyedWay[], o: Readonly<SharedStr
     return n;
   };
   for (const w of clean) {
-    wayOf.set(w.edge, w.points);
+    wayOf.set(w.edge, { edge: w.edge, points: w.points });
     const sig = (i: number): number => {
       const a = w.points[i]!;
       const b = w.points[i + 1]!;
@@ -142,14 +143,12 @@ export function sharedStretches(ways: readonly KeyedWay[], o: Readonly<SharedStr
     list.sort((p, q) => p.at - q.at || p.s - q.s);
     list.forEach((x, k) => seq.set(`${x.s}\u0000${edge}`, k));
   }
+  // A way is on many stretches, so all stretches share one table of the common points (ROUTER-BUDGET).
+  const tails = new RouteTails([...wayOf.values()]);
   const highways: Highway[] = kept.map((s, si) => {
     const spine = o.pull ? o.pull(s.points) : [...s.points];
     const last = spine.length - 1;
-    const lanes = orderLanes(
-      s.points,
-      s.members.map((m) => ({ edge: m.edge, points: wayOf.get(m.edge)! })),
-      "bundle",
-    );
+    const lanes = orderRoutes(s.points, s.members.map((m) => wayOf.get(m.edge)!), "bundle", tails);
     const byEdge = new Map(s.members.map((m) => [m.edge, m]));
     const members: HighwayMember[] = lanes.map((edge) => {
       const m = byEdge.get(edge)!;

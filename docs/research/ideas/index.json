@@ -26,8 +26,8 @@
       "whole": 29
     },
     "byStage": {
-      "cataloged": 120,
-      "screened": 128,
+      "cataloged": 116,
+      "screened": 132,
       "prototyped": 1,
       "built": 0,
       "kept": 12,
@@ -355,7 +355,7 @@
       "placementDependent": true,
       "screen": "grid-400 and case-many-groups against EDA-004. Keep if the lanes fall >= 5% more and R3 rises <= 0.2 for each route.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-004",
         "EDA-006"
@@ -363,7 +363,71 @@
       "dependsOn": [
         "EDA-004"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "packages/core/scripts/data/gap-lanes/record.json"
+        ],
+        "measures": {
+          "lanes, against left-edge": {
+            "base": {
+              "case-many-groups given": 145,
+              "case-many-groups open": 151,
+              "grid-400 given": 3850,
+              "grid-400 open": 2255,
+              "packed-grid open": 105,
+              "nested-grid open": 171
+            },
+            "new": {
+              "case-many-groups given": 139,
+              "case-many-groups open": 141,
+              "grid-400 given": 3494,
+              "grid-400 open": 2118,
+              "packed-grid open": 100,
+              "nested-grid open": 159
+            }
+          },
+          "crossing pairs, against left-edge": {
+            "base": {
+              "case-many-groups given": 1246,
+              "case-many-groups open": 1270,
+              "grid-400 given": 17997,
+              "grid-400 open": 18382,
+              "packed-grid open": 489,
+              "nested-grid open": 1347
+            },
+            "new": {
+              "case-many-groups given": 1258,
+              "case-many-groups open": 1280,
+              "grid-400 given": 18137,
+              "grid-400 open": 18514,
+              "packed-grid open": 495,
+              "nested-grid open": 1349
+            }
+          },
+          "R3, against left-edge": {
+            "base": {
+              "case-many-groups given": 2.209,
+              "case-many-groups open": 2.203,
+              "grid-400 given": 3.045,
+              "grid-400 open": 2.848,
+              "packed-grid open": 3.015,
+              "nested-grid open": 3.065
+            },
+            "new": {
+              "case-many-groups given": 2.38,
+              "case-many-groups open": 2.342,
+              "grid-400 given": 3.233,
+              "grid-400 open": 2.963,
+              "packed-grid open": 3.136,
+              "nested-grid open": 3.168
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The option `tracks: dogleg` of `gapLanes`, off by default. With one change for each piece, it meets the keep rule on 3 of the 4 boards of the rule. `case-many-groups given` has 4.1% fewer lanes, and the rule asks for 5%. The crossings change by -0.1% to +1.4%. With two changes, the lanes fall more, but R3 rises by more than 0.2 on each of the 4 boards. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "EDA-006",
@@ -398,7 +462,7 @@
       "placementDependent": true,
       "screen": "Against EDA-004 on its boards. Keep only if the lanes are >= 5% fewer at an R3 rise <= 0.2.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-004",
         "EDA-005"
@@ -406,7 +470,71 @@
       "dependsOn": [
         "EDA-004"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "packages/core/scripts/data/gap-lanes/record.json"
+        ],
+        "measures": {
+          "lanes, against left-edge": {
+            "base": {
+              "case-many-groups given": 145,
+              "case-many-groups open": 151,
+              "grid-400 given": 3850,
+              "grid-400 open": 2255,
+              "packed-grid open": 105,
+              "nested-grid open": 171
+            },
+            "new": {
+              "case-many-groups given": 134,
+              "case-many-groups open": 130,
+              "grid-400 given": 3273,
+              "grid-400 open": 1921,
+              "packed-grid open": 93,
+              "nested-grid open": 150
+            }
+          },
+          "crossing pairs, against left-edge": {
+            "base": {
+              "case-many-groups given": 1246,
+              "case-many-groups open": 1270,
+              "grid-400 given": 17997,
+              "grid-400 open": 18382,
+              "packed-grid open": 489,
+              "nested-grid open": 1347
+            },
+            "new": {
+              "case-many-groups given": 1316,
+              "case-many-groups open": 1345,
+              "grid-400 given": 18362,
+              "grid-400 open": 18599,
+              "packed-grid open": 536,
+              "nested-grid open": 1440
+            }
+          },
+          "R3, against left-edge": {
+            "base": {
+              "case-many-groups given": 2.209,
+              "case-many-groups open": 2.203,
+              "grid-400 given": 3.045,
+              "grid-400 open": 2.848,
+              "packed-grid open": 3.015,
+              "nested-grid open": 3.065
+            },
+            "new": {
+              "case-many-groups given": 2.583,
+              "case-many-groups open": 2.599,
+              "grid-400 given": 3.948,
+              "grid-400 open": 3.705,
+              "packed-grid open": 3.318,
+              "nested-grid open": 3.395
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The option `tracks: greedy` of `gapLanes`, off by default. The lanes equal the density, so no rule gives fewer. With `jogCost` 1, R3 rises by 0.37 to 0.90 on the boards of the rule, above the limit of 0.2. With `jogCost` 2, no piece changes its lane, and the keep rule holds on the 4 boards. But the crossings then rise by 3.4% to 9.5%, and the keep rule does not read them. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "EDA-007",
@@ -446,13 +574,77 @@
       "placementDependent": true,
       "screen": "case-many-groups and grid-400: lane crossings inside the junction rectangles. Keep if they fall >= 20% at an R3 rise <= 0.1.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-004",
         "EDA-013",
         "EDA-026"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "packages/core/scripts/data/gap-lanes/record.json"
+        ],
+        "measures": {
+          "crossings in the junctions, against left-edge": {
+            "base": {
+              "case-many-groups given": 981,
+              "case-many-groups open": 995,
+              "grid-400 given": 10842,
+              "grid-400 open": 10728,
+              "packed-grid open": 317,
+              "nested-grid open": 894
+            },
+            "new": {
+              "case-many-groups given": 964,
+              "case-many-groups open": 982,
+              "grid-400 given": 10776,
+              "grid-400 open": 10639,
+              "packed-grid open": 328,
+              "nested-grid open": 846
+            }
+          },
+          "lanes, against left-edge": {
+            "base": {
+              "case-many-groups given": 145,
+              "case-many-groups open": 151,
+              "grid-400 given": 3850,
+              "grid-400 open": 2255,
+              "packed-grid open": 105,
+              "nested-grid open": 171
+            },
+            "new": {
+              "case-many-groups given": 145,
+              "case-many-groups open": 150,
+              "grid-400 given": 3894,
+              "grid-400 open": 2252,
+              "packed-grid open": 104,
+              "nested-grid open": 161
+            }
+          },
+          "R3, against left-edge": {
+            "base": {
+              "case-many-groups given": 2.209,
+              "case-many-groups open": 2.203,
+              "grid-400 given": 3.045,
+              "grid-400 open": 2.848,
+              "packed-grid open": 3.015,
+              "nested-grid open": 3.065
+            },
+            "new": {
+              "case-many-groups given": 2.209,
+              "case-many-groups open": 2.203,
+              "grid-400 given": 3.045,
+              "grid-400 open": 2.848,
+              "packed-grid open": 3.015,
+              "nested-grid open": 3.065
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "There is no switchbox router, because it cannot reach the keep rule. The lanes have fixed ends on the sides of a junction, so two lanes with alternate ends must cross. A switchbox can remove only the pairs that cross two times: with the left-edge rule, 16 of 10842 crossings on `grid-400 given`, and at most 8 on each other board. The order of the ends comes from the lanes of the two gaps. The option `passes` changes that order (EDA-013), and the crossings of the junctions change by -5.7% to +3.5%. The rule asks for -20%. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "EDA-008",
@@ -742,7 +934,7 @@
       "placementDependent": true,
       "screen": "case-many-groups and grid-400: B5 and R1 against gapLanes with the order crossings. Keep if crossings fall >= 15% at <= 5% more lanes.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-004",
         "EDA-007",
@@ -752,7 +944,71 @@
       "dependsOn": [
         "EDA-004"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "packages/core/scripts/data/gap-lanes/record.json"
+        ],
+        "measures": {
+          "crossing pairs, against left-edge": {
+            "base": {
+              "case-many-groups given": 1246,
+              "case-many-groups open": 1270,
+              "grid-400 given": 17997,
+              "grid-400 open": 18382,
+              "packed-grid open": 489,
+              "nested-grid open": 1347
+            },
+            "new": {
+              "case-many-groups given": 1232,
+              "case-many-groups open": 1260,
+              "grid-400 given": 17870,
+              "grid-400 open": 18297,
+              "packed-grid open": 477,
+              "nested-grid open": 1324
+            }
+          },
+          "lanes, against left-edge": {
+            "base": {
+              "case-many-groups given": 145,
+              "case-many-groups open": 151,
+              "grid-400 given": 3850,
+              "grid-400 open": 2255,
+              "packed-grid open": 105,
+              "nested-grid open": 171
+            },
+            "new": {
+              "case-many-groups given": 145,
+              "case-many-groups open": 150,
+              "grid-400 given": 3894,
+              "grid-400 open": 2252,
+              "packed-grid open": 104,
+              "nested-grid open": 161
+            }
+          },
+          "R3, against left-edge": {
+            "base": {
+              "case-many-groups given": 2.209,
+              "case-many-groups open": 2.203,
+              "grid-400 given": 3.045,
+              "grid-400 open": 2.848,
+              "packed-grid open": 3.015,
+              "nested-grid open": 3.065
+            },
+            "new": {
+              "case-many-groups given": 2.209,
+              "case-many-groups open": 2.203,
+              "grid-400 given": 3.045,
+              "grid-400 open": 2.848,
+              "packed-grid open": 3.015,
+              "nested-grid open": 3.065
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The option `passes` of `gapLanes`, 1 by default. A later pass reads the lanes of the other gaps, and a gap changes only when its crossings fall. The crossings fall by up to 3.5%, and the keep rule asks for 15%. The lanes change by -5.9% to +1.5%. The screen has no step `room`, so the record `gap-lanes/1` measured it. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "EDA-014",

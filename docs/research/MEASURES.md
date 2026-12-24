@@ -180,7 +180,7 @@ These floors are sums of moved pairs, and they count both directions. So a floor
 
 ### Why a route moves under a tiny shift
 
-A shift of a whole board carries no meaning. The record `graph-shift/1` moves each of 93 boards by five vectors of approximately 1e-12, and it reads each route of `corners` that moves. `node packages/core/scripts/graph-shift.ts` writes it in approximately 5 s. The date of the read is 2026-12-22.
+A shift of a whole board carries no meaning. The record `graph-shift/2` moves each of 93 boards by five vectors of approximately 1e-12, and it reads each route of `corners` that moves. `node packages/core/scripts/graph-shift.ts` writes it in approximately 100 s. The causes have the date 2026-12-22, and the read of the grid has the date 2026-12-24.
 
 The five shifts give 266 moves, on 145 of 6,589 routes. For each move, the read finds the first step that differs between the two runs:
 
@@ -196,12 +196,23 @@ The five shifts give 266 moves, on 145 of 6,589 routes. For each move, the read 
 - The nearest corners come first by boards. The side of a plug comes first by moves, but 99 of its 118 moves are on one family, `lattice-x`.
 - A tie rule in the search alone can reach the 17 moves of the search and the 5 moves inside a frame. The other 244 moves need a rule in three more comparisons.
 
-**One rule for all of them.** The second arm puts each side of each box on a grid of 2^-20 units before the router reads the board. No route moves then.
+**One rule for all of them.** The function `withBoardGrid(router)` puts each side of each box on a grid of 2^-20 units before the router reads the board. No route of the seven routers moves then:
+
+| Router | Moves, whole numbers | With the grid | Moves, boards smaller by 3 | With the grid | Routes that the grid changes there |
+|---|---|---|---|---|---|
+| `corners` | 266 | 0 | 407 | 0 | 118 |
+| `trunks` | 261 | 0 | 413 | 0 | 117 |
+| `shared` | 345 | 0 | 535 | 0 | 143 |
+| `shared-all` | 836 | 0 | 750 | 0 | 306 |
+| `sections` | 1,578 | 0 | 1,825 | 0 | 367 |
+| `sections-tree` | 1,987 | 0 | 2,965 | 0 | 571 |
+| `seams` | 332 | 0 | 806 | 0 | 202 |
 
 - The boards of the families have whole numbers, so they are on the grid. There, the grid changes no route.
-- On the same boards made smaller by 3, 407 moves become 0. The grid changes 135 of the 6,589 routes with no shift, because it also decides the ties of these boards.
+- On the same boards made smaller by 3, the grid also decides the ties with no shift. Thus it changes 2 % to 9 % of the 6,589 routes.
+- A place in the middle between two lines of the grid can still go to each of the two lines. A board from a calculation has such a place by accident only.
 
-The routers do not use this grid today. Thus a route still depends on a shift with no meaning.
+The grid is opt-in. A router with no grid still has routes that depend on a shift with no meaning.
 
 ### What rests on `route.crossings`
 
@@ -298,7 +309,7 @@ The record `packages/core/scripts/data/crossings-sample/record.json` reads the e
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `grid-400` | `corners-smooth` | 20,789 | 12,614 | 12,364 | 1.98% | 10,997 to 12,551 | 12.82% | no |
 | `mid-uniform` | `plugs` | 48,000 | 80,360 | 80,616 | 0.32% | 77,712 to 81,804 | 3.30% | yes |
-| `mid-uniform` | `corners-smooth` | 56,182 | 44,087 | 42,431 | 3.76% | 41,181 to 50,451 | 14.44% | yes |
+| `mid-uniform` | `corners-smooth` | 56,083 | 44,028 | 42,960 | 2.43% | 41,067 to 46,002 | 6.73% | yes |
 | `mid-clustered` | `plugs` | 72,000 | 198,801 | 193,986 | 2.42% | 192,114 to 209,034 | 5.15% | yes |
 | `mid-clustered` | `corners-smooth` | 79,750 | 79,789 | 75,962 | 4.80% | 69,442 to 89,041 | 12.97% | yes |
 | `mid-hubs` | `plugs` | 48,000 | 74,680 | 76,464 | 2.39% | 72,840 to 76,200 | 2.46% | yes |
@@ -394,7 +405,20 @@ The set has six measures: `route.through`, `route.crossings.pairs`, `route.detou
 - **On `channel`, the same three controls dominate `sections`.**
 - **The pair count is the usual cause.** On ten of the eleven families, most routers beat no control on `route.crossings.pairs`. In the narrow rooms, the routers also lose on detour and length to the walkers, which keep no clearance.
 - **`seams` ties both walkers on `packed-grid`.** The verdict `survives` alone counts that family as a win, so the record lists it apart.
-- **The set without `route.through` gives the same verdicts on the whole read.** The forecast was that `straight` dominates each router there. It does not.
+- **The set without `route.through` gives the same verdicts on the whole read.** The forecast was that `straight` dominates a real router there. It does not.
+- **On the 75 boards of the seeds 0 to 2, three routers win: `corners`, `shared` and `seams`.** No control dominates a router there. The other three beat no control on `route.crossings.pairs`. These boards helped to choose the set, so this read is no claim. Three boards for each family are too few for a verdict on a family.
+
+The study wrote its forecasts on 2026-11-05. The first read of the 525 boards was on 2026-12-22. The record holds each forecast and its answer:
+
+| Forecast | Answer |
+|---|---|
+| `corners` survives on the whole read. | Yes |
+| `shared-all` survives on the whole read. | Yes |
+| `sections-site` fails on the whole read, with `route.crossings.pairs` as a cause. | Yes |
+| No control dominates a real router on the whole read. | Yes |
+| `straight` dominates a real router without `route.through`. | No |
+| One or more families have no joint win. | Yes, 11 of 25 |
+| `corners` has a joint win on less than half of the families. | No, on 14 of 25 |
 
 The test `joint-win.test.ts` routes a part of the boards again, and it calculates each verdict from the stored values.
 

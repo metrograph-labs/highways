@@ -7,12 +7,22 @@ import { FIT_R2, fitPasses, fitReads, fitReason, WINDOW_LIMIT, WINDOW_NOTE, work
 const read = (path: string): string => readFileSync(new URL(path, import.meta.url), "utf8");
 const parse = (text: string): FitPoint[] => text.split("\n").filter((l) => l !== "").map((l) => JSON.parse(l) as FitPoint);
 const TEXT = read(`../${FIT_FILE}`);
-const noise = JSON.parse(read("../data/gate-noise/work-fit-2026-12-22.json")) as { counts: { runs: number; note: number; fail: number }; largest: number; lowestR2: number; rows: { run: string; r2: number; off: number[] }[] };
+interface Noise {
+  counts: { runs: number; note: number; fail: number };
+  largest: number;
+  lowestR2: number;
+  weights?: typeof WORK_WEIGHTS;
+  rows: { run: string; r2: number; off: number[] }[];
+}
+/** The 38 runs that set the limits, with the weights of that time. */
+const noise = JSON.parse(read("../data/gate-noise/work-fit-2026-12-22.json")) as Noise;
+/** The runs with the weights of today. */
+const today = JSON.parse(read("../data/gate-noise/work-fit-2026-12-24.json")) as Noise;
 
 describe("gate (a) of Search work", () => {
   it("gives slope 1 and no distance to points on the line", () => {
     const point = (nodes: number, lane: number): FitPoint => ({ nodes, edges: nodes, counts: { lane, corner: 0, sight: 0, score: 0, route: 0 }, extra: lane });
-    const fit = workFit([point(1, 10), point(1, 20), point(2, 100)], WORK_WEIGHTS);
+    const fit = workFit([point(1, 10), point(1, 20), point(2, 100)], { ...WORK_WEIGHTS, lane: 1 });
     expect(fit.slope).toBeCloseTo(1, 12);
     expect(fit.r2).toBeCloseTo(1, 12);
     expect(fit.windows.map((w) => w.nodes)).toEqual([1, 2]);
@@ -32,7 +42,14 @@ describe("gate (a) of Search work", () => {
     const fit = workFit(parse(TEXT), WORK_WEIGHTS);
     expect(fitPasses(fit)).toBe(true);
     expect(fitPasses(fit, WINDOW_NOTE)).toBe(false);
-    expect(Math.max(...fit.windows.map((w) => Math.abs(w.off)))).toBeCloseTo(noise.largest, 3);
+    expect(Math.max(...fit.windows.map((w) => Math.abs(w.off)))).toBeCloseTo(today.largest, 3);
+  });
+
+  it("fails with the weights from before the table of the lane order", () => {
+    const fit = workFit(parse(TEXT), { lane: 1, corner: 11, sight: 0, score: 13, route: 24_000 });
+    expect(fitPasses(fit)).toBe(false);
+    // The lane order walks almost no step on a dense board, so no price of a lane step alone repairs the fit.
+    for (const lane of [0, 0.125, 0.25, 0.5]) expect(fitPasses(workFit(parse(TEXT), { ...WORK_WEIGHTS, lane, score: 13 })), `lane ${lane}`).toBe(false);
   });
 
   it("fails each window when its time is 2.5 times the time of its units, or less than half", () => {
@@ -43,9 +60,11 @@ describe("gate (a) of Search work", () => {
     expect(fitPasses(workFit(parse(slowWindow(TEXT, FIT_FAULT.nodes, FIT_FAULT.factor)), WORK_WEIGHTS))).toBe(false);
   });
 
-  it("keeps the limits off the 38 clean runs of CI", () => {
+  it.each([["the 38 runs that set them", noise, 38], ["the runs with the weights of today", today, 1]] as const)("keeps the limits off %s", (_, noise, least) => {
     const over = (limit: number): number => noise.rows.filter((r) => r.r2 < FIT_R2 || r.off.some((o) => Math.abs(o) > limit)).length;
     expect(noise.rows.length).toBe(noise.counts.runs);
+    expect(noise.rows.length).toBeGreaterThanOrEqual(least);
+    if (noise.weights !== undefined) expect(noise.weights).toEqual(WORK_WEIGHTS);
     expect(over(WINDOW_LIMIT)).toBe(noise.counts.fail);
     expect(noise.counts.fail).toBe(0);
     expect(over(WINDOW_NOTE)).toBe(noise.counts.note);

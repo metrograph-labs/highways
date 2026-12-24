@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeFixture, rng } from "./fixtures.ts";
 import type { Point } from "./geom.ts";
-import { byBundle, byRun, laneRelation, mergeSort, observeLanes, placeKnown, placeRoutes, runPlace, type PlacedRoute, type RunPlace } from "./lane-order.ts";
+import { byBundle, byRun, laneRelation, mergeSort, observeLanes, placeHolders, placeKnown, placeRoutes, runPlace, type PlacedRoute, type RunPlace } from "./lane-order.ts";
 import { RouteTails } from "./lane-tails.ts";
 import type { Route } from "./model.ts";
 import { sharedRouter } from "./routers/shared.ts";
@@ -150,6 +150,26 @@ describe("placeRoutes", () => {
     expect(placeRoutes(RUN, routes, own)).toEqual(placeRoutes(RUN, routes));
     expect(asked).toEqual(routes.filter((_, i) => places[i]! % 2 !== 0));
     expect(asked.length).toBeGreaterThan(0);
+  });
+});
+
+describe("placeHolders", () => {
+  it("gives the places and the steps of placeRoutes for the routes that hold the run, and nothing for the other routes", () => {
+    const r = rng(13);
+    for (let t = 0; t < 50; t++) {
+      const { routes } = routesThrough(r, 6);
+      const lost: Route = { edge: "lost", points: [RUN[0]!, RUN[2]!, { x: 500, y: 500 }] };
+      const tails = new RouteTails([lost, ...routes]);
+      let from = WORK.lane;
+      const want = placeRoutes(RUN, routes).placed;
+      const steps = WORK.lane - from;
+      from = WORK.lane;
+      expect(placeHolders(RUN, [...routes.slice(0, 2), lost, ...routes.slice(2)], tails)).toEqual(want);
+      expect(WORK.lane - from).toBe(steps);
+      from = WORK.lane;
+      expect(placeHolders(RUN, [routes[0]!, lost], tails)).toBeUndefined();
+      expect(WORK.lane).toBe(from);
+    }
   });
 });
 

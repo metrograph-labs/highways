@@ -18,6 +18,8 @@ describe("the record true-shape-outlines/1", () => {
     const row = record.rows.find((r) => r.pack === pack && r.seed === 1)!;
     const now = outlineRow(pack, 1);
     expect([now.moved, now.box.through, now.shape.through, now.box.crossings, now.shape.crossings]).toEqual([row.moved, row.box.through, row.shape.through, row.box.crossings, row.shape.crossings]);
+    // The work of the search is a count, so it is exact too.
+    expect([now.box.corners, now.shape.corners, now.box.sight, now.shape.sight], "The record is stale. Write it again with: node packages/core/scripts/outline.ts docs/research/true-shape/outlines.json").toEqual([row.box.corners, row.shape.corners, row.box.sight, row.shape.sight]);
     expect(now.shape.ink / row.shape.ink).toBeCloseTo(1, 9);
     expect(now.shape.detour).toBeCloseTo(row.shape.detour, 9);
   });

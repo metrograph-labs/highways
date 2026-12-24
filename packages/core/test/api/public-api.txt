@@ -65,6 +65,7 @@ BASELINE_STRATEGIES: build/index.d.ts#BASELINE_STRATEGIES
 BIARC_DEFAULTS: build/index.d.ts#BIARC_DEFAULTS
 BIPARTITE: build/index.d.ts#BIPARTITE
 BIPARTITE_LAYOUTS: build/index.d.ts#BIPARTITE_LAYOUTS
+BOARD_GRID: build/index.d.ts#BOARD_GRID
 BOARD_PORTFOLIO_DEFAULTS: build/index.d.ts#BOARD_PORTFOLIO_DEFAULTS
 BOARD_PORTFOLIO_SETTINGS: build/index.d.ts#BOARD_PORTFOLIO_SETTINGS
 BORDER_WALK_DEFAULTS: build/index.d.ts#BORDER_WALK_DEFAULTS
@@ -1094,6 +1095,7 @@ TORQUE_RULES: build/index.d.ts#TORQUE_RULES
 TRACING_DEFAULTS: build/index.d.ts#TRACING_DEFAULTS
 TRACING_QUANTILES: build/index.d.ts#TRACING_QUANTILES
 TRACING_WEIGHTS: build/index.d.ts#TRACING_WEIGHTS
+TRACK_ARMS: build/index.d.ts#TRACK_ARMS
 TRACLUS_DEFAULTS: build/index.d.ts#TRACLUS_DEFAULTS
 TRAFFIC_RULES: build/index.d.ts#TRAFFIC_RULES
 TREE: build/index.d.ts#TREE
@@ -1119,6 +1121,7 @@ TracingOptions: build/index.d.ts#TracingOptions
 TracingQuantile: build/index.d.ts#TracingQuantile
 TracingRun: build/index.d.ts#TracingRun
 TracingWeights: build/index.d.ts#TracingWeights
+TrackArm: build/index.d.ts#TrackArm
 TrackBenchRow: build/index.d.ts#TrackBenchRow
 type TraclusOptions: build/index.d.ts#TraclusOptions
 type TrafficRule: build/index.d.ts#TrafficRule
@@ -1238,6 +1241,7 @@ bicliqueGroups: build/index.d.ts#bicliqueGroups
 bigGroups: build/index.d.ts#bigGroups
 boardFeatures: build/index.d.ts#boardFeatures
 boardGaps: build/index.d.ts#boardGaps
+boardOnGrid: build/index.d.ts#boardOnGrid
 boardPortfolio: build/index.d.ts#boardPortfolio
 boardSpan: build/index.d.ts#boardSpan
 boardUnit: build/index.d.ts#boardUnit
@@ -1590,6 +1594,7 @@ jaccardIndex: build/index.d.ts#jaccardIndex
 jogPeaks: build/index.d.ts#jogPeaks
 joinReports: build/index.d.ts#joinReports
 jsonSafe: build/index.d.ts#jsonSafe
+junctionCrossings: build/index.d.ts#junctionCrossings
 kMeans: build/index.d.ts#kMeans
 kdGroups: build/index.d.ts#kdGroups
 kdeebLines: build/index.d.ts#kdeebLines
@@ -2075,6 +2080,7 @@ wholeBoard: build/index.d.ts#wholeBoard
 wholeStrategies: build/index.d.ts#wholeStrategies
 wideLinkGrowth: build/index.d.ts#wideLinkGrowth
 withBends: build/index.d.ts#withBends
+withBoardGrid: build/index.d.ts#withBoardGrid
 withBoxMargins: build/index.d.ts#withBoxMargins
 withFrames: build/index.d.ts#withFrames
 withLaneRoom: build/index.d.ts#withLaneRoom
@@ -2376,6 +2382,9 @@ export declare const BIPARTITE: HighwaysFamily;
 
 ### build/index.d.ts#BIPARTITE_LAYOUTS
 export declare const BIPARTITE_LAYOUTS: readonly string[];
+
+### build/index.d.ts#BOARD_GRID
+export declare const BOARD_GRID: number;
 
 ### build/index.d.ts#BOARD_PORTFOLIO_DEFAULTS
 export declare const BOARD_PORTFOLIO_DEFAULTS: Readonly<BoardPortfolioOptions>;
@@ -4063,6 +4072,9 @@ export interface GapLaneOptions {
   readonly order?: LaneOrder;
   readonly snap?: number;
   readonly tracks?: LaneTracks;
+  readonly maxJogs?: number;
+  readonly jogCost?: number;
+  readonly passes?: number;
 }
 
 ### build/index.d.ts#GapOptions
@@ -4906,7 +4918,7 @@ export interface LaneStretchOptions {
 export type LaneStretchOrder = "none" | "consensus" | "periphery" | "sifting";
 
 ### build/index.d.ts#LaneTracks
-export type LaneTracks = "stack" | "left-edge" | "free";
+export type LaneTracks = "stack" | "left-edge" | "free" | "dogleg" | "greedy";
 
 ### build/index.d.ts#LanesOptions
 interface LanesOptions {
@@ -8054,6 +8066,9 @@ export declare const TRACING_QUANTILES: readonly TracingQuantile[];
 ### build/index.d.ts#TRACING_WEIGHTS
 export declare const TRACING_WEIGHTS: Readonly<TracingWeights>;
 
+### build/index.d.ts#TRACK_ARMS
+export declare const TRACK_ARMS: readonly TrackArm[];
+
 ### build/index.d.ts#TRACLUS_DEFAULTS
 export declare const TRACLUS_DEFAULTS: Readonly<Required<Omit<TraclusOptions, "margin" | "k">>>;
 
@@ -8193,19 +8208,29 @@ export interface TracingWeights {
   readonly bend: number;
 }
 
+### build/index.d.ts#TrackArm
+export type TrackArm = LaneTracks | ({
+  readonly tracks: LaneTracks;
+} & Pick<GapLaneOptions, "passes" | "maxJogs" | "jogCost">);
+
 ### build/index.d.ts#TrackBenchRow
 export interface TrackBenchRow {
   readonly fixture: string;
   readonly board: string;
   readonly tracks: LaneTracks;
+  readonly option: string;
   readonly gaps: number;
   readonly lanes: number;
   readonly density: number;
   readonly squeezed: number;
   readonly crossings: number;
+  readonly pairs: number;
   readonly ink: number;
   readonly separation: number;
   readonly through: number;
+  readonly bends: number;
+  readonly junctions: number;
+  readonly spare: number;
 }
 
 ### build/index.d.ts#TraclusOptions
@@ -8682,7 +8707,7 @@ export declare function benchRoom(fixture: string, graph: Graph, options?: RoomO
 export declare function benchRun(router: Router, fixture: string, graph: Graph, repeat?: number, cellLimit?: number, pair?: Router, boardOf?: (result: Result) => Graph): BenchRun;
 
 ### build/index.d.ts#benchTracks
-export declare function benchTracks(fixture: string, graph: Graph, spacing?: number, rules?: readonly LaneTracks[]): TrackBenchRow[];
+export declare function benchTracks(fixture: string, graph: Graph, spacing?: number, rules?: readonly TrackArm[]): TrackBenchRow[];
 
 ### build/index.d.ts#bendCount
 export declare function bendCount(p: readonly Point[], minTurn?: number): number;
@@ -8719,6 +8744,9 @@ export declare function boardFeatures(graph: Graph): number[];
 
 ### build/index.d.ts#boardGaps
 export declare function boardGaps(items: readonly Boxed[], snap?: number): Gap[];
+
+### build/index.d.ts#boardOnGrid
+export declare function boardOnGrid(graph: Graph, step?: number): Graph;
 
 ### build/index.d.ts#boardPortfolio
 export declare function boardPortfolio(graph: Graph, list: readonly PortfolioSetting[], o: Readonly<BoardPortfolioOptions>, now?: () => number): BoardPortfolioRun;
@@ -9935,6 +9963,12 @@ export declare function joinReports(reports: readonly SuiteReport[], options?: {
 
 ### build/index.d.ts#jsonSafe
 export declare function jsonSafe(value: unknown): unknown;
+
+### build/index.d.ts#junctionCrossings
+export declare function junctionCrossings(items: readonly Node[], links: readonly LevelLink[]): {
+  readonly crossings: number;
+  readonly spare: number;
+};
 
 ### build/index.d.ts#kMeans
 export declare function kMeans(n: number, k: number, rows: Float64Array, iterations?: number): Int32Array;
@@ -11496,6 +11530,9 @@ export declare function wideLinkGrowth(levels: readonly Level[]): number | undef
 
 ### build/index.d.ts#withBends
 export declare function withBends(items: readonly Boxed[], links: readonly RoomLink[], gaps: readonly Gap[], bends: RoomBends, snap?: number): Gap[];
+
+### build/index.d.ts#withBoardGrid
+export declare function withBoardGrid(router: Router, step?: number): Router;
 
 ### build/index.d.ts#withBoxMargins
 export declare function withBoxMargins(router: Router): Router;

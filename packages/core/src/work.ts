@@ -20,10 +20,12 @@ export interface WorkCounts {
 export const WORK: WorkCounts = { lane: 0, corner: 0, sight: 0, score: 0, route: 0 };
 
 /**
- * The weight of each counter in a unit of work, in lane steps. The fit of `scripts/search-work.ts` gives them (run 40960950349).
- * The fit gives `sight` no weight, because the `route` counter holds that cost. One million units take 1.5 ms to 2.7 ms on a CI runner (runs 40960950349 and 40964639537).
+ * The weight of each counter in a unit of work. The fit of `scripts/gates/work-fit.ts` over the points of a CI run gives them (run 51556899593).
+ * The counter `lane` has no weight. It counts the steps of the full walk, but the lane order reads a table of common points in place of most steps.
+ * The counter `sight` has no weight, because the `route` counter holds that cost.
+ * One million units take 1.9 ms to 3.2 ms on a CI runner, by an estimate from that run and the 38 runs before it.
  */
-export const WORK_WEIGHTS: Readonly<WorkCounts> = Object.freeze({ lane: 1, corner: 11, sight: 0, score: 13, route: 24_000 });
+export const WORK_WEIGHTS: Readonly<WorkCounts> = Object.freeze({ lane: 0, corner: 11, sight: 0, score: 7, route: 24_000 });
 
 /** This function gives a copy of the counters. */
 export function workCounts(): WorkCounts {

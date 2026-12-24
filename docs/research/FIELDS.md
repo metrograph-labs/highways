@@ -311,6 +311,38 @@ The packed and nested grid boards have gaps of width 0, so all their values are 
 - The stack uses up to 1.59 times the density. The excess grows with the board, so the gain of EDA-004 grows with the board.
 - Fewer lanes need less room. EDA-004 has the size `S` and touches only the lane assignment of `gapLanes`.
 
+## The lane rules that follow the left edge
+
+The function `gapLanes` has the other four ideas of its area as options: `tracks: "dogleg"` (EDA-005), `tracks: "greedy"` (EDA-006) and `passes` (EDA-013). No default changes.
+The [record](../../packages/core/scripts/data/gap-lanes/record.json) `gap-lanes/1` reads them against `tracks: "left-edge"` (EDA-004). Each value is a count or a length, so a second run gives the same record.
+
+Each cell gives the change of the lanes, the change of the crossing pairs, and the change of the mean bends of a link (R3).
+
+| Board | `dogleg`, 1 change | `dogleg`, 2 changes | `greedy`, `jogCost` 1 | `greedy`, `jogCost` 2 | `left-edge`, 8 passes |
+|---|---|---|---|---|---|
+| `case-many-groups` given | -4.1%, +1.0%, +0.17 | -4.8%, +1.4%, +0.22 | -7.6%, +5.6%, +0.37 | -7.6%, +8.3%, 0.00 | 0.0%, -1.1%, 0.00 |
+| `case-many-groups` open | -6.6%, +0.8%, +0.14 | -8.6%, +1.7%, +0.27 | -13.9%, +5.9%, +0.40 | -13.9%, +9.5%, 0.00 | -0.7%, -0.8%, 0.00 |
+| `grid-400` given | -9.3%, +0.8%, +0.19 | -9.7%, +1.4%, +0.23 | -15.0%, +2.0%, +0.90 | -15.0%, +3.8%, 0.00 | +1.1%, -0.7%, 0.00 |
+| `grid-400` open | -6.1%, +0.7%, +0.12 | -9.2%, +1.6%, +0.20 | -14.8%, +1.2%, +0.86 | -14.8%, +3.4%, 0.00 | -0.1%, -0.5%, 0.00 |
+| `packed-grid` open | -4.8%, +1.2%, +0.12 | -4.8%, +1.2%, +0.12 | -11.4%, +9.6%, +0.30 | -11.4%, +12.9%, 0.00 | -0.9%, -2.5%, 0.00 |
+| `nested-grid` open | -7.0%, +0.1%, +0.10 | -7.6%, +0.1%, +0.13 | -12.3%, +6.9%, +0.33 | -12.3%, +11.4%, 0.00 | -5.9%, -1.7%, 0.00 |
+
+- **EDA-005.** With one change for each piece, the rule meets its keep rule on 3 of the 4 boards of that rule. `case-many-groups` given has 4.1% fewer lanes, and the rule asks for 5%.
+- **EDA-006.** The lanes equal the density, so no rule gives fewer. With `jogCost` 1, R3 rises by more than its limit of 0.2. With `jogCost` 2, no piece changes its lane.
+  Then the keep rule holds on the 4 boards, but the crossings rise by 3.4% to 9.5%. The keep rule does not read the crossings, so a person must decide on that trade.
+- **EDA-013.** A later pass reads the lanes of the other gaps. The crossings fall by up to 3.5%, and the keep rule asks for 15%.
+- **EDA-007.** The lanes have fixed ends on the four sides of a junction. Two lanes with alternate ends must cross one time, in each switchbox.
+  Only two lanes that cross two times leave work for a switchbox. On `grid-400` they give at most 16 of 10842 crossings, and on each other board at most 8. The keep rule asks for 20%.
+  So there is no switchbox router. The order of the ends comes from the lanes of the two gaps, and that is the work of EDA-013.
+
+The predictions are in the module `gap-lanes-rows.ts`. They were made before the first run, but they came in the same commit as the rules. The part on EDA-007 holds. Three parts were wrong:
+
+- The crossings of EDA-013 fall less than the 5% to 15% of the prediction.
+- The lanes of `dogleg` fall by 6.6% on `case-many-groups` open, more than on `grid-400` open.
+- The rise of R3 with `greedy` holds only for `jogCost` 1. One passed piece saves at most two crossings, so a price of 2 stops each change.
+
+This is a local read of one version. The screen has no step `room`, so these ideas have no verdict of a screen. The side table of the bench reads the same rules each night.
+
 ## Ranking
 
 The value is the expected gain on the measures. The cost is the size of the prototype and the time of a run.

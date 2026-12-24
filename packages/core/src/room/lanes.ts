@@ -2,7 +2,9 @@ import { segmentHitsBox, type Box, type Point } from "../geom.ts";
 import { Grid } from "../grid.ts";
 import type { LevelLink } from "../model.ts";
 import { markMoved } from "../through.ts";
-import { boardGaps, type Boxed } from "./index.ts";
+import { boardGaps, type Boxed, type Gap } from "./index.ts";
+import { cost, density, EPS, leftEdgeLanes, overlaps, stackLanes, type Piece } from "./pieces.ts";
+import { doglegWays, greedyWays, laneCount, trackCrossings, wholeWays, type TrackWay } from "./tracks.ts";
 
 /**
  * The lane order of the pieces of the links in one gap.
@@ -23,11 +25,13 @@ export const LANE_ORDERS: readonly LaneOrder[] = ["links", "ends", "crossings"];
  * - `left-edge`: the constrained left-edge rule of chip routing (EDA-004). Two pieces that overlap keep their order only where a swap adds crossings.
  *   The rule fills the lowest lane first, with the pieces sorted by their start. Two pieces that do not overlap can share a lane.
  * - `free`: the left-edge rule without the order. It gives the fewest lanes, but it can add crossings.
+ * - `dogleg`: the left-edge rule, where a long piece can change its lane inside the gap (EDA-005). The option `maxJogs` limits the changes of one piece.
+ * - `greedy`: a sweep along the gap (EDA-006). It uses the fewest lanes, and it moves a piece to another lane when that removes more than `jogCost` crossings.
  */
-export type LaneTracks = "stack" | "left-edge" | "free";
+export type LaneTracks = "stack" | "left-edge" | "free" | "dogleg" | "greedy";
 
 /** The lane rules of `gapLanes`, in the order of the benchmark. */
-export const LANE_TRACKS: readonly LaneTracks[] = ["stack", "left-edge", "free"];
+export const LANE_TRACKS: readonly LaneTracks[] = ["stack", "left-edge", "free", "dogleg", "greedy"];
 
 /** The options of `gapLanes`. */
 export interface GapLaneOptions {
@@ -39,6 +43,20 @@ export interface GapLaneOptions {
   readonly snap?: number;
   /** The rule that gives each piece its lane. The default is `stack`. */
   readonly tracks?: LaneTracks;
+  /** The most lane changes of one piece with the rule `dogleg`. The default is 1. */
+  readonly maxJogs?: number;
+  /**
+   * The price of one lane change with the rule `greedy`, in crossings. A change must remove more crossings than its price. The default is 1.
+   * One passed piece saves at most two crossings. So with 2 or more, no piece changes its lane.
+   */
+  readonly jogCost?: number;
+  /**
+   * The most passes over all gaps (EDA-013). The default is 1: each gap gets its lanes one time, from the links as they come.
+   * Each later pass reads the lanes of the other gaps. So it also sees the crossings of two links that turn at the same junction of two gaps.
+   * A gap gets new lanes only when they give fewer crossings. Thus no pass adds a crossing.
+   * Only the order `crossings` with a rule that gives each piece one lane (`stack`, `left-edge` or `free`) has later passes.
+   */
+  readonly passes?: number;
 }
 
 /** The lanes of one gap: the axis and the place of the gap, and the number of lanes that its pieces use. */
@@ -57,20 +75,6 @@ export interface GapLaneCount {
   readonly density: number;
 }
 
-/** A piece of a link: a leg of the link that runs along a gap. */
-interface Piece {
-  /** The index of the link. */
-  readonly link: number;
-  /** The index of the last point of the leg. The leg goes from the point `seg - 1` to the point `seg`. */
-  readonly seg: number;
-  /** The span of the leg along the gap. */
-  readonly lo: number;
-  readonly hi: number;
-  /** For each end of the leg: its place along the gap, and the side (-1 or 1) across the gap where the link turns. */
-  readonly turns: readonly (readonly [number, number])[];
-}
-
-const EPS = 1e-6;
 const ROUNDS = 8;
 
 /**
@@ -87,17 +91,38 @@ export function gapLaneCounts(items: readonly Boxed[], links: readonly LevelLink
   return laneGaps(items, links, options).counts;
 }
 
+/** One gap with its pieces, and the lanes of each piece. */
+interface LaneGap {
+  readonly gap: Gap;
+  readonly pieces: readonly Piece[];
+  readonly ways: readonly TrackWay[];
+}
+
 /** This function does the work of `gapLanes` and `gapLaneCounts`. It gives the moved links and the lanes of each gap. */
 function laneGaps(items: readonly Boxed[], links: readonly LevelLink[], options: GapLaneOptions): { links: LevelLink[]; counts: GapLaneCount[] } {
   const spacing = Math.max(0, options.spacing ?? 4);
   const order = options.order ?? "crossings";
   const tracks = options.tracks ?? "stack";
   const moved = links.map((l) => l.points.map((p) => ({ x: p.x, y: p.y })));
-  const counts: GapLaneCount[] = [];
+  const gaps: LaneGap[] = [];
+  /** This function moves each piece of a gap to its lane, and keeps the lanes of the gap. */
+  const place = (at: number, gap: LaneGap): void => {
+    const { axis, width } = gap.gap;
+    const n = laneCount(gap.ways);
+    const step = Math.min(spacing, width / (n + 1));
+    gaps[at] = gap;
+    gap.pieces.forEach((P, i) => {
+      const way = gap.ways[i]!;
+      const p = moved[P.link]!;
+      const up = p[P.seg - 1]![other(axis)] <= p[P.seg]![other(axis)];
+      p[up ? P.seg - 1 : P.seg]![axis] = laneAt(gap.gap, way[0]!.lane, n, step);
+      p[up ? P.seg : P.seg - 1]![axis] = laneAt(gap.gap, way[way.length - 1]!.lane, n, step);
+    });
+  };
   for (const g of boardGaps(items, options.snap)) {
     if (g.width <= EPS) continue;
     const across = g.axis;
-    const along = g.axis === "x" ? "y" : "x";
+    const along = other(across);
     const lo = g.at - g.width;
     const hi = g.at;
     const pieces: Piece[] = [];
@@ -109,113 +134,95 @@ function laneGaps(items: readonly Boxed[], links: readonly LevelLink[], options:
         const b = p[i]!;
         if (Math.abs(a[across] - b[across]) > EPS || a[across] <= lo + EPS || a[across] >= hi - EPS) continue;
         if (Math.abs(a[along] - b[along]) <= EPS) continue;
-        const side = (q: Point, r: Point): number => Math.sign(r[across] - q[across]);
-        pieces.push({
-          link: li,
-          seg: i,
-          lo: Math.min(a[along], b[along]),
-          hi: Math.max(a[along], b[along]),
-          turns: [
-            [a[along], side(a, p[i - 2]!)],
-            [b[along], side(b, p[i + 1]!)],
-          ],
-        });
+        pieces.push(pieceOf(p, li, i, across));
       }
     });
     if (pieces.length === 0) continue;
     const list = orderPieces(pieces, order);
-    const lane = tracks === "stack" ? stackLanes(list) : leftEdgeLanes(list, tracks === "left-edge");
-    const n = lane.reduce((m, k) => Math.max(m, k + 1), 0);
-    counts.push({ axis: g.axis, at: g.at, width: g.width, lanes: n, pieces: list.length, density: density(list) });
-    const step = Math.min(spacing, g.width / (n + 1));
-    const mid = (lo + hi) / 2;
-    list.forEach((P, i) => {
-      const v = mid + (lane[i]! - (n - 1) / 2) * step;
-      moved[P.link]![P.seg - 1]![across] = v;
-      moved[P.link]![P.seg]![across] = v;
-    });
+    place(gaps.length, { gap: g, pieces: list, ways: waysOf(list, tracks, options) });
   }
+  const passes = order === "crossings" && tracks !== "dogleg" && tracks !== "greedy" ? (options.passes ?? 1) : 1;
+  for (let pass = 1; pass < passes; pass++) {
+    let better = false;
+    gaps.forEach((gap, k) => {
+      // The other gaps gave their lanes, so the ends of each piece are at the lanes of those gaps now.
+      const now = gap.pieces.map((P) => pieceOf(moved[P.link]!, P.link, P.seg, gap.gap.axis));
+      const at = now.map((_, i) => i).sort((a, b) => gap.ways[a]![0]!.lane - gap.ways[b]![0]!.lane || a - b);
+      const list = fewestCrossings(at.map((i) => now[i]!));
+      const ways = waysOf(list, tracks, options);
+      if (trackCrossings(list, ways) >= trackCrossings(now, gap.ways)) return;
+      place(k, { gap: gap.gap, pieces: list, ways });
+      better = true;
+    });
+    if (!better) break;
+  }
+  const counts = gaps.map(({ gap, pieces, ways }): GapLaneCount => ({ axis: gap.axis, at: gap.at, width: gap.width, lanes: laneCount(ways), pieces: pieces.length, density: density(pieces) }));
+  jog(moved, gaps, spacing);
   const boxes = new Grid<Box>(Math.max(20, meanSide(items)));
   for (const i of items) boxes.add(i.box, i.box);
   const lanes = links.map((l, i) => (hits(boxes, moved[i]!) > hits(boxes, l.points) ? l : { ...l, points: moved[i]! }));
   return { links: markMoved(items, links, lanes), counts };
 }
 
-/** This function gives the lanes of the rule `stack`. A piece goes one lane past each piece before it in the order that it overlaps. */
-function stackLanes(list: readonly Piece[]): number[] {
-  const lane: number[] = [];
-  list.forEach((P, i) => {
-    let k = 0;
-    for (let j = 0; j < i; j++) if (overlaps(list[j]!, P)) k = Math.max(k, lane[j]! + 1);
-    lane.push(k);
-  });
-  return lane;
+const other = (axis: "x" | "y"): "x" | "y" => (axis === "x" ? "y" : "x");
+
+/** This function gives the place of the lane `lane` of `n` lanes that are `step` apart, around the middle line of the gap. */
+const laneAt = (g: Gap, lane: number, n: number, step: number): number => (g.at - g.width + g.at) / 2 + (lane - (n - 1) / 2) * step;
+
+/** This function gives the piece of the link `link` that ends at the point `seg` of its points `p`. The gap is on the axis `across`. */
+function pieceOf(p: readonly Point[], link: number, seg: number, across: "x" | "y"): Piece {
+  const along = other(across);
+  const a = p[seg - 1]!;
+  const b = p[seg]!;
+  const side = (q: Point, r: Point): number => Math.sign(r[across] - q[across]);
+  return {
+    link,
+    seg,
+    lo: Math.min(a[along], b[along]),
+    hi: Math.max(a[along], b[along]),
+    turns: [
+      [a[along], side(a, p[seg - 2]!)],
+      [b[along], side(b, p[seg + 1]!)],
+    ],
+  };
+}
+
+/** This function gives the lanes of the pieces in lane order, with one of the rules. */
+function waysOf(list: readonly Piece[], tracks: LaneTracks, options: GapLaneOptions): TrackWay[] {
+  if (tracks === "dogleg") return doglegWays(list, Math.max(0, options.maxJogs ?? 1));
+  if (tracks === "greedy") return greedyWays(list, Math.max(0, options.jogCost ?? 1));
+  return wholeWays(list, tracks === "stack" ? stackLanes(list) : leftEdgeLanes(list, tracks === "left-edge"));
 }
 
 /**
- * This function gives the lanes of the left-edge rule (Hashimoto and Stevens, 1971) for the pieces in lane order.
- * With `constrained`, a piece stays below a later piece that it overlaps when the swap of the two adds crossings (`cost`).
- * These constraints follow the lane order, so they have no cycle. Each pass fills one lane, from the near side.
- * A pass takes the free pieces whose constraints are met, in the order of their start. It puts each piece that does not overlap the last piece of the lane.
+ * This function adds the points of the lane changes to the links. It changes `moved`.
+ * The ends of a piece can move with the lanes of the other gaps. So the place of a change keeps its share of the piece, and the link does not go back.
  */
-function leftEdgeLanes(list: readonly Piece[], constrained: boolean): number[] {
-  const n = list.length;
-  const below: number[][] = list.map(() => []);
-  const wait = new Array<number>(n).fill(0);
-  if (constrained)
-    for (let i = 0; i < n; i++)
-      for (let j = i + 1; j < n; j++) {
-        const P = list[i]!;
-        const Q = list[j]!;
-        if (overlaps(P, Q) && cost(Q, P) > cost(P, Q)) {
-          below[i]!.push(j);
-          wait[j]!++;
-        }
-      }
-  const byStart = list.map((_, i) => i).sort((a, b) => list[a]!.lo - list[b]!.lo || a - b);
-  const lane = new Array<number>(n).fill(-1);
-  let placed = 0;
-  for (let track = 0; placed < n; track++) {
-    const now: number[] = [];
-    let end = -Infinity;
-    for (const i of byStart) {
-      if (lane[i]! >= 0 || wait[i]! > 0 || list[i]!.lo < end - EPS) continue;
-      now.push(i);
-      end = list[i]!.hi;
-    }
-    for (const i of now) lane[i] = track;
-    for (const i of now) for (const j of below[i]!) wait[j]!--;
-    placed += now.length;
+function jog(moved: Point[][], gaps: readonly LaneGap[], spacing: number): void {
+  const added = new Map<number, Map<number, Point[]>>();
+  for (const { gap, pieces, ways } of gaps) {
+    const n = laneCount(ways);
+    const step = Math.min(spacing, gap.width / (n + 1));
+    pieces.forEach((P, i) => {
+      const way = ways[i]!;
+      if (way.length < 2) return;
+      const along = other(gap.axis);
+      const a = moved[P.link]![P.seg - 1]!;
+      const b = moved[P.link]![P.seg]!;
+      const lo = Math.min(a[along], b[along]);
+      const hi = Math.max(a[along], b[along]);
+      const points = way.slice(1).flatMap((part, k) => {
+        const at = lo + ((part.from - P.lo) * (hi - lo)) / (P.hi - P.lo);
+        return [way[k]!.lane, part.lane].map((lane) => {
+          const across = laneAt(gap, lane, n, step);
+          return gap.axis === "x" ? { x: across, y: at } : { x: at, y: across };
+        });
+      });
+      const own = added.get(P.link) ?? new Map<number, Point[]>();
+      added.set(P.link, own.set(P.seg, a[along] <= b[along] ? points : points.reverse()));
+    });
   }
-  return lane;
-}
-
-/** This function gives the largest number of pieces that overlap at one place. Pieces that only touch do not overlap. */
-function density(list: readonly Piece[]): number {
-  const events: [number, number][] = [];
-  for (const P of list) events.push([P.lo, 1], [P.hi, -1]);
-  // At one place, an end comes before a start, so pieces that only touch do not overlap.
-  events.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  let open = 0;
-  let most = 0;
-  for (const [, d] of events) {
-    open += d;
-    most = Math.max(most, open);
-  }
-  return most;
-}
-
-const overlaps = (P: Piece, Q: Piece): boolean => Math.min(P.hi, Q.hi) - Math.max(P.lo, Q.lo) > EPS;
-
-/**
- * This function counts the crossings when the piece `P` is on the near side of the piece `Q`.
- * A turn of `P` to the far side crosses `Q` when it is inside the span of `Q`. A turn of `Q` to the near side crosses `P` in the same way.
- */
-function cost(P: Piece, Q: Piece): number {
-  let c = 0;
-  for (const [y, s] of P.turns) if (s > 0 && y > Q.lo + EPS && y < Q.hi - EPS) c++;
-  for (const [y, s] of Q.turns) if (s < 0 && y > P.lo + EPS && y < P.hi - EPS) c++;
-  return c;
+  for (const [link, own] of added) moved[link] = moved[link]!.flatMap((p, i) => [...(own.get(i) ?? []), p]);
 }
 
 /** This function gives the pieces of one gap in lane order, from the near side to the far side. */
@@ -223,8 +230,12 @@ function orderPieces(pieces: readonly Piece[], order: LaneOrder): Piece[] {
   if (order === "links") return [...pieces];
   const sum = (P: Piece): number => P.turns.reduce((s, [, side]) => s + side, 0);
   const list = [...pieces].sort((P, Q) => sum(P) - sum(Q) || P.link - Q.link || P.seg - Q.seg);
-  if (order === "ends") return list;
-  // The local search moves one piece to the place that removes the most crossings, until no move removes one.
+  return order === "ends" ? list : fewestCrossings(list);
+}
+
+/** This function gives the pieces in the lane order of a local search. Each move puts one piece at the place that removes the most crossings, until no move removes one. */
+function fewestCrossings(from: readonly Piece[]): Piece[] {
+  const list = [...from];
   const n = list.length;
   const index = new Map(list.map((P, i) => [P, i]));
   const c: number[][] = list.map((P) => list.map((Q) => (P !== Q && overlaps(P, Q) ? cost(P, Q) : 0)));

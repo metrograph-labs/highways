@@ -2,7 +2,8 @@ import { center, dist, pointBoxDistance, type Point } from "../geom.ts";
 import { fixedPortPoint, nodeIndex, outerGraph, type Edge, type End, type Graph, type Node, type Result, type Route, type SharedRun } from "../model.ts";
 import { placePlug } from "../plugs.ts";
 import { wayOfEnds } from "../plugs/open.ts";
-import { orderRoutes, reversePoints } from "../lane-order.ts";
+import { orderPlaced, placeHolders } from "../lane-order.ts";
+import { RouteTails } from "../lane-tails.ts";
 import type { RunOrder } from "../segments.ts";
 import { withLaneRoom } from "../lane-room.ts";
 import { joinNote, markRoute } from "../through.ts";
@@ -24,19 +25,6 @@ export interface FollowOptions extends WayOptions {
 const SAME = 1e-6;
 
 const dedupe = (p: readonly Point[]): Point[] => p.filter((q, i) => i === 0 || dist(q, p[i - 1]!) > SAME);
-
-/** This function tells if a polyline holds the points of `part` in a row, in this order. */
-function holdsInOrder(p: readonly Point[], part: readonly Point[]): boolean {
-  for (let i = 0; i + part.length <= p.length; i++) {
-    let ok = true;
-    for (let j = 0; ok && j < part.length; j++) ok = dist(p[i + j]!, part[j]!) <= SAME;
-    if (ok) return true;
-  }
-  return false;
-}
-
-/** This function tells if a polyline holds the points of `part` in a row, in either direction. */
-const holds = (p: readonly Point[], part: readonly Point[]): boolean => holdsInOrder(p, part) || holdsInOrder(p, [...part].reverse());
 
 /**
  * This function tells if a point of a spine can be the plug of an end. The point is on the box of the node.
@@ -273,13 +261,8 @@ export class Follower {
   /** This method gives the runs. A run is a stretch of a spine with the same two edges or more on it, up to the stop where the edges change. */
   #runsOf(plan: HighwayPlan, lines: readonly Stops[], routes: readonly Route[]): SharedRun[] {
     const routeOf = new Map(routes.map((r) => [r.edge, r]));
-    // Many runs read the same routes in reverse, so each route gets one list for the plan.
-    const reversed = new Map<Route, readonly Point[]>();
-    const reverse = (route: Route): readonly Point[] => {
-      let list = reversed.get(route);
-      if (list === undefined) reversed.set(route, (list = reversePoints(route)));
-      return list;
-    };
+    // Many runs read the same routes, so the plan has one table of the common points and of the routes in reverse (ROUTER-BUDGET).
+    const tails = new RouteTails(routes);
     const runs: SharedRun[] = [];
     plan.highways.forEach((h, hi) => {
       const stops = lines[hi]!;
@@ -299,7 +282,7 @@ export class Follower {
         const edges = this.#laneOrder(
           points,
           users.map((id) => routeOf.get(id)!),
-          reverse,
+          tails,
         );
         if (edges === undefined) continue;
         runs.push({ id: `r${runs.length}`, key: h.key, points, edges: plan.laneRule !== undefined ? ruleLanes(plan.laneRule, h, edges) : this.#keep ? [...edges] : edges });
@@ -310,8 +293,8 @@ export class Follower {
   }
 
   /** This method gives the lane order of the routes that hold the points of a run, or `undefined` when fewer than two routes hold them. It keeps the order for the next plans. */
-  #laneOrder(points: readonly Point[], users: readonly Route[], reverse: (route: Route) => readonly Point[]): readonly string[] | undefined {
-    if (!this.#keep) return this.#newOrder(points, users, reverse);
+  #laneOrder(points: readonly Point[], users: readonly Route[], tails: RouteTails): readonly string[] | undefined {
+    if (!this.#keep) return this.#newOrder(points, users, tails);
     const key = `${points.map((p) => `${p.x},${p.y}`).join(";")}|${users.map((r) => this.#serials.get(r)).join(",")}`;
     const kept = this.#runs.get(key);
     if (kept !== undefined) {
@@ -320,16 +303,16 @@ export class Follower {
       return kept.edges;
     }
     const from = workCounts();
-    const edges = this.#newOrder(points, users, reverse);
+    const edges = this.#newOrder(points, users, tails);
     this.#runs.set(key, { ...(edges === undefined ? {} : { edges }), work: workFrom(from), used: this.#plans });
     return edges;
   }
 
   /** This method makes the lane order of a run, or `undefined` when fewer than two routes hold its points. */
-  #newOrder(points: readonly Point[], users: readonly Route[], reverse: (route: Route) => readonly Point[]): readonly string[] | undefined {
-    const mine = users.filter((r) => holds(r.points, points));
+  #newOrder(points: readonly Point[], users: readonly Route[], tails: RouteTails): readonly string[] | undefined {
     this.ordered++;
-    return mine.length < 2 ? undefined : orderRoutes(points, mine, this.#options.laneOrder ?? "bundle", reverse);
+    const placed = placeHolders(points, users, tails);
+    return placed && orderPlaced(placed, this.#options.laneOrder ?? "bundle", tails).map((x) => x.edge);
   }
 }
 

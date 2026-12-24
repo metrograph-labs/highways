@@ -14,7 +14,7 @@ describe("the record search-placement/1", () => {
   it("holds the answers of its own rows", () => {
     expect(record.boxes).toBe(SIZE);
     expect(record.predictions).toEqual(predictions(record.rows));
-    expect(record.predictions.map((p) => p.met)).toEqual([true, true, true, true, false]);
+    expect(record.predictions.map((p) => p.met)).toEqual([false, true, true, true, false]);
   });
 
   it("changes only the places of the boxes, or only the ends of the edges", () => {

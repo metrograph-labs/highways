@@ -6,7 +6,7 @@
 // - `heap` runs the gate of `scripts/heap.ts` on `corners` at its real budget: clean, with a fault of `HEAP_FAULT_MB`, and with a budget of `null`. It also runs `scripts/bench-heap.ts` on `HEAP_CELL` at its cap and at half of its cap.
 // - `work` runs the compare of `same-stops.ts` on real stops: the same file twice, and a copy with one stop changed.
 // - `fit` runs gate (a) of `search-work.ts` on the points of a CI run: as recorded, with a window that is slower than its units, and with no point.
-//   The recorded run is the run of 38 with the largest distance of a window, so the clean arm is the hardest clean read (`data/gate-noise/work-fit-2026-12-22.json`).
+//   The recorded run is the run with the largest distance of a window in `data/gate-noise/work-fit-2026-12-24.json`, so the clean arm is the hardest clean read.
 // - `scale` runs the parity of `scale-screen.ts` on records that it makes: a copy, a moved route, a missing record, a base that does not repeat, and a stated change.
 // - `win` runs `promotion.ts --decide` on a pair with a known win, and on 5 copies with a known loss (`win-fixture.ts`).
 // - `sentinels` runs `arm-order.ts` on the stored rows of a narrow read: plain, with a factor of `SENTINEL_FAULT` on one sentinel, with an A/A pair over its limit, with 3 of 5 jobs on a model outside the reference, with 3 of 5 jobs on a reference of one job, and with a fault on a job of such a reference. No arm reads a clock.
@@ -274,7 +274,7 @@ function workFlip(dir: string): FlipArm[] {
 
 /** The stored points of the CI run of the flip of gate (a) of `Search work`. */
 export const FIT_FILE = "data/gate-flip/work-fit.jsonl";
-/** The window that the fault of gate (a) makes slower, and the factor on its time. The lowest slope of this window in 38 runs is 20% below the slope of the fit. */
+/** The window that the fault of gate (a) makes slower, and the factor on its time. The lowest slope of this window in the 38 runs of `work-fit-2026-12-22.json` is 20% below the slope of the fit. */
 export const FIT_FAULT = { nodes: 250, factor: 2 } as const;
 
 /** This function gives the points with the time of one window times the factor. The units of that window then do not count half of its work. */

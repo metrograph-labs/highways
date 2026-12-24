@@ -326,6 +326,7 @@ So each merge waits on these two checks, and they do not judge what they measure
 
 - The limit of 20% on a window goes red on 24 of 38 clean runs, so it stays a warning. The counts of work are equal in these runs.
 - The limit of 40% goes red on 0 of these 38 runs. The largest distance is 27.2%, on the window of 60 boxes (`scripts/data/gate-noise/work-fit-2026-12-22.json`).
+- These runs have the weights and the lane order from before 2026-12-24. `work-fit-2026-12-24.json` has the runs after the change of the weights.
 - The same runs set the limit, so they do not test it. With 0 of 38, the share of false blocks can be up to 9% (Wilson, 95%).
 
 A green on `Search objective OK` or `Screen OK` is not a result. Do not count it as a pass on a measure, on a page or in a pull request.

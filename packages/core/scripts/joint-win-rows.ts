@@ -173,9 +173,32 @@ export function jointSummary(claim: readonly JointBoard[], seen: readonly JointB
   };
 }
 
+/** The date of the forecasts. It is before the first read of the claim boards on 2026-12-22. */
+export const FORECAST_DATE = "2026-11-05";
+/** The date when the first record of the claim boards came. */
+export const FIRST_READ_DATE = "2026-12-22";
+
+type JointSummary = ReturnType<typeof jointSummary>;
+const rowIn = (read: JointRead, router: string): JointRow => read.rows.find((r) => r.router === router)!;
+
+/** The forecasts of the study. Each one has its test on the reads, so a new record gives a new answer. */
+export const FORECASTS: readonly { readonly claim: string; readonly holds: (s: JointSummary) => boolean }[] = [
+  { claim: "corners survives on the whole read", holds: (s) => rowIn(s.whole.with, "corners").verdict === "survives" },
+  { claim: "shared-all survives on the whole read", holds: (s) => rowIn(s.whole.with, "shared-all").verdict === "survives" },
+  { claim: "sections-site fails on the whole read, and route.crossings.pairs is a cause", holds: (s) => rowIn(s.whole.with, "sections-site").verdict !== "survives" && rowIn(s.whole.with, "sections-site").notAhead.includes("route.crossings.pairs") },
+  { claim: "no control dominates a real router on the whole read", holds: (s) => s.whole.with.rows.every((r) => r.dominatedBy.length === 0) },
+  { claim: "straight dominates a real router without route.through", holds: (s) => s.whole.without.rows.some((r) => r.dominatedBy.includes("straight")) },
+  { claim: "one or more families have no joint win", holds: (s) => s.familiesWithNoWin.length > 0 },
+  { claim: "corners has a joint win on less than half of the families", holds: (s) => s.familiesWon["corners"]! < Object.keys(s.perFamily).length / 2 },
+];
+
+/** This function gives the forecasts with their date and the answer of the reads. */
+export const forecastAnswers = (summary: JointSummary) => ({ date: FORECAST_DATE, firstRead: FIRST_READ_DATE, answers: FORECASTS.map(({ claim, holds }) => ({ claim, holds: holds(summary) })) });
+
 /** This function gives the record. */
 export function jointRecord(claim: readonly JointBoard[], seen: readonly JointBoard[]) {
-  return { schema: SCHEMA, regenerate: REGENERATE, set: JOINT_SET, arms: ARMS, controls: CONTROLS, seeds: { claim: CLAIM_SEEDS, seen: SEEN_SEEDS }, shift: SHIFT, draws: DRAWS, summary: jointSummary(claim, seen), claim, seen };
+  const summary = jointSummary(claim, seen);
+  return { schema: SCHEMA, regenerate: REGENERATE, set: JOINT_SET, arms: ARMS, controls: CONTROLS, seeds: { claim: CLAIM_SEEDS, seen: SEEN_SEEDS }, shift: SHIFT, draws: DRAWS, forecasts: forecastAnswers(summary), summary, claim, seen };
 }
 
 /** This function gives the text of the record: one board on each line. */
