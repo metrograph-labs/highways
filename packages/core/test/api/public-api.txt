@@ -65,6 +65,7 @@ BASELINE_STRATEGIES: build/index.d.ts#BASELINE_STRATEGIES
 BIARC_DEFAULTS: build/index.d.ts#BIARC_DEFAULTS
 BIPARTITE: build/index.d.ts#BIPARTITE
 BIPARTITE_LAYOUTS: build/index.d.ts#BIPARTITE_LAYOUTS
+BOARD_GRID: build/index.d.ts#BOARD_GRID
 BOARD_PORTFOLIO_DEFAULTS: build/index.d.ts#BOARD_PORTFOLIO_DEFAULTS
 BOARD_PORTFOLIO_SETTINGS: build/index.d.ts#BOARD_PORTFOLIO_SETTINGS
 BORDER_WALK_DEFAULTS: build/index.d.ts#BORDER_WALK_DEFAULTS
@@ -1238,6 +1239,7 @@ bicliqueGroups: build/index.d.ts#bicliqueGroups
 bigGroups: build/index.d.ts#bigGroups
 boardFeatures: build/index.d.ts#boardFeatures
 boardGaps: build/index.d.ts#boardGaps
+boardOnGrid: build/index.d.ts#boardOnGrid
 boardPortfolio: build/index.d.ts#boardPortfolio
 boardSpan: build/index.d.ts#boardSpan
 boardUnit: build/index.d.ts#boardUnit
@@ -2075,6 +2077,7 @@ wholeBoard: build/index.d.ts#wholeBoard
 wholeStrategies: build/index.d.ts#wholeStrategies
 wideLinkGrowth: build/index.d.ts#wideLinkGrowth
 withBends: build/index.d.ts#withBends
+withBoardGrid: build/index.d.ts#withBoardGrid
 withBoxMargins: build/index.d.ts#withBoxMargins
 withFrames: build/index.d.ts#withFrames
 withLaneRoom: build/index.d.ts#withLaneRoom
@@ -2376,6 +2379,9 @@ export declare const BIPARTITE: HighwaysFamily;
 
 ### build/index.d.ts#BIPARTITE_LAYOUTS
 export declare const BIPARTITE_LAYOUTS: readonly string[];
+
+### build/index.d.ts#BOARD_GRID
+export declare const BOARD_GRID: number;
 
 ### build/index.d.ts#BOARD_PORTFOLIO_DEFAULTS
 export declare const BOARD_PORTFOLIO_DEFAULTS: Readonly<BoardPortfolioOptions>;
@@ -8720,6 +8726,9 @@ export declare function boardFeatures(graph: Graph): number[];
 ### build/index.d.ts#boardGaps
 export declare function boardGaps(items: readonly Boxed[], snap?: number): Gap[];
 
+### build/index.d.ts#boardOnGrid
+export declare function boardOnGrid(graph: Graph, step?: number): Graph;
+
 ### build/index.d.ts#boardPortfolio
 export declare function boardPortfolio(graph: Graph, list: readonly PortfolioSetting[], o: Readonly<BoardPortfolioOptions>, now?: () => number): BoardPortfolioRun;
 
@@ -11496,6 +11505,9 @@ export declare function wideLinkGrowth(levels: readonly Level[]): number | undef
 
 ### build/index.d.ts#withBends
 export declare function withBends(items: readonly Boxed[], links: readonly RoomLink[], gaps: readonly Gap[], bends: RoomBends, snap?: number): Gap[];
+
+### build/index.d.ts#withBoardGrid
+export declare function withBoardGrid(router: Router, step?: number): Router;
 
 ### build/index.d.ts#withBoxMargins
 export declare function withBoxMargins(router: Router): Router;

@@ -1,5 +1,5 @@
 /**
- * The record `graph-shift/1`: why a route of `corners` moves when the whole board moves by approximately 1e-12.
+ * The record `graph-shift/2`: why a route of `corners` moves when the whole board moves by approximately 1e-12.
  * A shift of a board carries no meaning, so each route that moves reads a bit of the input that carries no meaning.
  * For each route that moves, the module compares the two runs step by step. It takes the first step that differs:
  *
@@ -15,11 +15,13 @@
  *
  * Each row holds the gap of the comparison: the difference of its two sides, in units of length. A gap near 1e-12 is a tie that rounding decides.
  */
+import { BOARD_GRID, withBoardGrid } from "../src/board-grid.ts";
 import { HIGHWAYS_FAMILIES, highwaysRegistry } from "../src/families/index.ts";
 import { center, dist, type Point } from "../src/geom.ts";
 import { edgePlugs } from "../src/highways/stretches.ts";
-import { resolvePorts, splitFrames, type Edge, type Graph, type Node } from "../src/model.ts";
+import { resolvePorts, splitFrames, type Edge, type Graph, type Node, type Router } from "../src/model.ts";
 import { ROUTERS } from "../src/routers/index.ts";
+import { seamsRouter } from "../src/routers/seams/index.ts";
 import { WayFinder } from "../src/ways.ts";
 
 /** The command that writes the record. */
@@ -36,8 +38,8 @@ export const VECTORS: readonly (readonly [number, number])[] = [
   [-1e-12, 3e-13],
   [7e-13, -9e-13],
 ];
-/** The step of the grid of the second arm, in units of length. It is a power of 2, so a whole number is on the grid. */
-export const SNAP = 2 ** -20;
+/** The routers of the second arm. Each of them makes ways around the boxes. */
+export const GRID_ROUTERS: readonly Router[] = [...ROUTERS.filter((r) => ["corners", "trunks", "shared", "shared-all", "sections", "sections-tree"].includes(r.name)), seamsRouter({ name: "seams" })];
 /** The families that the test reads again. */
 export const SLICE = { families: ["escape", "lattice-x", "nested", "pipeline"], seeds: 2 } as const;
 /** The count of nearest corners of each corner in the graph of `corners`, and the pad of its sight. */
@@ -75,18 +77,12 @@ export function shiftBoard(board: Graph, [dx, dy]: readonly [number, number]): G
   return { ...board, nodes: board.nodes.map((n) => ({ ...n, box: { ...n.box, x: n.box.x + dx, y: n.box.y + dy } })) };
 }
 
-/** This function puts each side of each box of a board on the grid of `SNAP`. */
-export function snapBoard(board: Graph): Graph {
-  const snap = (v: number): number => Math.round(v / SNAP) * SNAP;
-  return { ...board, nodes: board.nodes.map((n) => ({ ...n, box: { x: snap(n.box.x), y: snap(n.box.y), w: snap(n.box.w), h: snap(n.box.h) } })) };
-}
-
 function runOf(board: Graph): Run {
   const { graph } = splitFrames(resolvePorts(board));
   return { ways: new WayFinder(graph.nodes), nodes: graph.nodes, byId: new Map(graph.nodes.map((n) => [n.id, n])), plugs: new Map(edgePlugs(graph).map((e) => [e.edge.id, e])) };
 }
 
-const linesOf = (board: Graph): Map<string, readonly Point[]> => new Map(router.route(board).routes.map((r) => [r.edge, r.points]));
+const linesOf = (board: Graph, by: Router = router): Map<string, readonly Point[]> => new Map(by.route(board).routes.map((r) => [r.edge, r.points]));
 
 /** This function gives the gap of a corner that one run has. The gap is the least difference of its distance to a box and a margin of the graph. */
 function cornerGap(run: Run, p: Point): number {
@@ -181,27 +177,29 @@ export function shiftMoves(families: readonly string[] = HIGHWAYS_FAMILIES.map((
   return { boards: families.length * seeds, routes, moves };
 }
 
-/** The read of the second arm: the grid step, and the counts of the routes that move or change. */
+/** The read of the second arm for one router: the grid step, and the counts of the routes that move or change. */
 export interface SnapRead {
+  readonly router: string;
   readonly step: number;
   readonly usual: number;
   readonly moves: number;
   readonly changed: number;
 }
 
-/** This function gives a board made smaller by 3 and moved, so that few of its coordinates are on the grid of `SNAP`. */
+/** This function gives a board made smaller by 3 and moved, so that few of its coordinates are on the grid. */
 function offGrid(board: Graph): Graph {
   return { ...board, nodes: board.nodes.map((n) => ({ ...n, box: { x: n.box.x / 3 + 0.1, y: n.box.y / 3 + 0.7, w: n.box.w / 3, h: n.box.h / 3 } })) };
 }
 
 /**
- * This function reads the second arm: each board goes on the grid of `SNAP` before the router reads it.
+ * This function reads the second arm for one router: the router reads each board on the grid of `withBoardGrid`.
  * The value `moves` is the count of the routes that move under the shifts, and `usual` is this count with no grid.
  * The value `changed` is the count of the routes that the grid changes with no shift.
  * Each board of the families has whole numbers, so it is on the grid. With `off`, each board is made smaller by 3, and it moves off the grid.
  */
-export function snapRead(off: boolean, families: readonly string[] = HIGHWAYS_FAMILIES.map((f) => f.name), seeds: number = SEEDS): SnapRead {
+export function snapRead(by: Router, off: boolean, families: readonly string[] = HIGHWAYS_FAMILIES.map((f) => f.name), seeds: number = SEEDS): SnapRead {
   const registry = highwaysRegistry();
+  const steady = withBoardGrid(by);
   const differ = (a: ReadonlyMap<string, readonly Point[]>, b: ReadonlyMap<string, readonly Point[]>): number => [...a].filter(([edge, points]) => !same(points, b.get(edge) ?? [])).length;
   let usual = 0;
   let moves = 0;
@@ -210,24 +208,24 @@ export function snapRead(off: boolean, families: readonly string[] = HIGHWAYS_FA
     for (let seed = 0; seed < seeds; seed++) {
       const drawn = registry.generate(family, seed).graph;
       const board = off ? offGrid(drawn) : drawn;
-      const plain = linesOf(board);
-      const base = linesOf(snapBoard(board));
+      const plain = linesOf(board, by);
+      const base = linesOf(board, steady);
       changed += differ(plain, base);
       for (const v of VECTORS) {
         const shifted = shiftBoard(board, v);
-        usual += differ(plain, linesOf(shifted));
-        moves += differ(base, linesOf(snapBoard(shifted)));
+        usual += differ(plain, linesOf(shifted, by));
+        moves += differ(base, linesOf(shifted, steady));
       }
     }
   }
-  return { step: SNAP, usual, moves, changed };
+  return { router: by.name, step: BOARD_GRID, usual, moves, changed };
 }
 
 /** This function gives the record of the moves: the counts by cause and by shift, the largest gap of each cause, and each move. */
-export function shiftRecord(read: ReturnType<typeof shiftMoves>, snapped: { readonly on: SnapRead; readonly off: SnapRead }) {
+export function shiftRecord(read: ReturnType<typeof shiftMoves>, snapped: readonly { readonly on: SnapRead; readonly off: SnapRead }[]) {
   const causes = [...new Set(read.moves.map((m) => m.cause))].sort();
   return {
-    schema: "graph-shift/1",
+    schema: "graph-shift/2",
     regenerate: REGENERATE,
     router: router.name,
     vectors: VECTORS,

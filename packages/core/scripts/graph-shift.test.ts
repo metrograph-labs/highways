@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { REGENERATE, shiftBoard, shiftMoves, shiftRecord, SLICE, SNAP, snapBoard, snapRead, VECTORS } from "./graph-shift-rows.ts";
+import { BOARD_GRID } from "../src/board-grid.ts";
+import { GRID_ROUTERS, REGENERATE, shiftBoard, shiftMoves, shiftRecord, SLICE, snapRead, VECTORS } from "./graph-shift-rows.ts";
 
 /** The record on disk. */
 const record = JSON.parse(readFileSync(new URL("./data/graph-shift/record.json", import.meta.url), "utf8")) as ReturnType<typeof shiftRecord>;
-const STALE = `The record graph-shift/1 is stale. Write it again with: ${REGENERATE}`;
+const STALE = `The record graph-shift/2 is stale. Write it again with: ${REGENERATE}`;
 
-describe("the record graph-shift/1", () => {
+describe("the record graph-shift/2", () => {
   it("equals fresh rows on a part of the families", () => {
     const families: readonly string[] = SLICE.families;
     const fresh = shiftMoves(families, SLICE.seeds).moves;
@@ -30,19 +31,23 @@ describe("the record graph-shift/1", () => {
     expect(record.moves.filter((m) => m.cause === "sight" || m.cause === "after" || m.cause === "join")).toEqual([]);
   });
 
-  it("moves no route when the board goes on a grid before the router reads it", () => {
-    expect(record.snapped.on).toEqual({ step: SNAP, usual: record.moves.length, moves: 0, changed: 0 });
-    expect(record.snapped.off.moves).toBe(0);
-    expect(record.snapped.off.usual).toBeGreaterThan(0);
+  it("moves no route of a router that reads the board on the grid", () => {
+    expect(record.snapped.map((s) => s.on.router)).toEqual(GRID_ROUTERS.map((r) => r.name));
+    for (const { on, off } of record.snapped) {
+      // A family board has whole numbers, so the grid changes no route of it.
+      expect(on, on.router).toMatchObject({ step: BOARD_GRID, moves: 0, changed: 0 });
+      expect(off, off.router).toMatchObject({ router: on.router, step: BOARD_GRID, moves: 0 });
+      expect(Math.min(on.usual, off.usual), on.router).toBeGreaterThan(0);
+    }
+    expect(record.snapped[0]!.on.usual).toBe(record.moves.length);
+  });
+
+  it.each(GRID_ROUTERS)("reads the grid again on one board of each family of the slice, for $name", (by) => {
     for (const off of [false, true]) {
-      const fresh = snapRead(off, SLICE.families, SLICE.seeds);
+      const fresh = snapRead(by, off, SLICE.families, 1);
       expect(fresh.usual).toBeGreaterThan(0);
       expect(fresh.moves).toBe(0);
     }
-    const box = { x: 0.1, y: 7, w: 3.25, h: 4 };
-    const snapped = snapBoard({ nodes: [{ id: "a", box }], edges: [] }).nodes[0]!.box;
-    expect(Math.abs(snapped.x - box.x)).toBeLessThanOrEqual(SNAP / 2);
-    expect({ ...snapped, x: box.x }).toEqual(box);
   }, 60_000);
 
   it("moves each box of a board by the vector, and nothing else", () => {

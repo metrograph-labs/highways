@@ -1,5 +1,5 @@
 {
- "schema": "graph-shift/1",
+ "schema": "graph-shift/2",
  "regenerate": "node packages/core/scripts/graph-shift.ts packages/core/scripts/data/graph-shift/record.json",
  "router": "corners",
  "vectors": [
@@ -66,20 +66,120 @@
    "largestGap": 4.547473508864641e-13
   }
  ],
- "snapped": {
-  "on": {
-   "step": 9.5367431640625e-7,
-   "usual": 266,
-   "moves": 0,
-   "changed": 0
+ "snapped": [
+  {
+   "on": {
+    "router": "corners",
+    "step": 9.5367431640625e-7,
+    "usual": 266,
+    "moves": 0,
+    "changed": 0
+   },
+   "off": {
+    "router": "corners",
+    "step": 9.5367431640625e-7,
+    "usual": 407,
+    "moves": 0,
+    "changed": 118
+   }
   },
-  "off": {
-   "step": 9.5367431640625e-7,
-   "usual": 407,
-   "moves": 0,
-   "changed": 135
+  {
+   "on": {
+    "router": "trunks",
+    "step": 9.5367431640625e-7,
+    "usual": 261,
+    "moves": 0,
+    "changed": 0
+   },
+   "off": {
+    "router": "trunks",
+    "step": 9.5367431640625e-7,
+    "usual": 413,
+    "moves": 0,
+    "changed": 117
+   }
+  },
+  {
+   "on": {
+    "router": "shared",
+    "step": 9.5367431640625e-7,
+    "usual": 345,
+    "moves": 0,
+    "changed": 0
+   },
+   "off": {
+    "router": "shared",
+    "step": 9.5367431640625e-7,
+    "usual": 535,
+    "moves": 0,
+    "changed": 143
+   }
+  },
+  {
+   "on": {
+    "router": "shared-all",
+    "step": 9.5367431640625e-7,
+    "usual": 836,
+    "moves": 0,
+    "changed": 0
+   },
+   "off": {
+    "router": "shared-all",
+    "step": 9.5367431640625e-7,
+    "usual": 750,
+    "moves": 0,
+    "changed": 306
+   }
+  },
+  {
+   "on": {
+    "router": "sections",
+    "step": 9.5367431640625e-7,
+    "usual": 1578,
+    "moves": 0,
+    "changed": 0
+   },
+   "off": {
+    "router": "sections",
+    "step": 9.5367431640625e-7,
+    "usual": 1825,
+    "moves": 0,
+    "changed": 367
+   }
+  },
+  {
+   "on": {
+    "router": "sections-tree",
+    "step": 9.5367431640625e-7,
+    "usual": 1987,
+    "moves": 0,
+    "changed": 0
+   },
+   "off": {
+    "router": "sections-tree",
+    "step": 9.5367431640625e-7,
+    "usual": 2965,
+    "moves": 0,
+    "changed": 571
+   }
+  },
+  {
+   "on": {
+    "router": "seams",
+    "step": 9.5367431640625e-7,
+    "usual": 332,
+    "moves": 0,
+    "changed": 0
+   },
+   "off": {
+    "router": "seams",
+    "step": 9.5367431640625e-7,
+    "usual": 806,
+    "moves": 0,
+    "changed": 202
+   }
   }
- },
+ ],
  "moves": [
   {
    "family": "small-clustered",
