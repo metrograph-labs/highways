@@ -289,8 +289,8 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@mark1russell7/text':
-        specifier: ^0.0.46
-        version: 0.0.46
+        specifier: ^0.0.47
+        version: 0.0.47
       marked:
         specifier: ^18.1.1
         version: 18.4.2
@@ -831,8 +831,8 @@ packages:
     resolution: {integrity: sha512-YwqEX0rKmUx0FZxwn3iXZ1N9VLdpnnix8VTYAaRowHGalpP39bYttUARkUDxWepuI3tN6kmUa2IUwLfz5lXO2g==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/text@0.0.46':
-    resolution: {integrity: sha512-meBFhrB23kNpmwZ8Dbg+UG2wTdobeOIRxfQZ4cn4Jki33DIhYithx3qEWkyQyWtTorNcUUVBghcqhsyOQ/Cirw==}
+  '@mark1russell7/text@0.0.47':
+    resolution: {integrity: sha512-ZNK0oHWL30dsaKjfqrC2VGYQzO5aeJmZggC/tvwTcaCCOC2wuvT9BUjo9bfh+CU1aTyHvjAqiA7Rvh4Jk6n98Q==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/typeset@0.8.2':
@@ -2498,7 +2498,7 @@ snapshots:
 
   '@mark1russell7/text@0.0.40': {}
 
-  '@mark1russell7/text@0.0.46': {}
+  '@mark1russell7/text@0.0.47': {}
 
   '@mark1russell7/typeset@0.8.2':
     dependencies:
