@@ -9,20 +9,25 @@ import { coverageView } from "./results-data.ts";
 import { RESULT_FILES, snapshotFiles } from "./results-files.ts";
 import { distinctVariantsOf, fullCorpusSets, GRAMMAR_SCREEN_FILE, grammarScreenOf, operatorsByStep, screenedStrategies, SPACE_SIZE_FILE, spaceSizeOf, VARIANTS_FILE, type SpaceFacts } from "./space-kpi.ts";
 
+/** This function gives the core and the date of the last read of each verdict snapshot. A stamp is a read. */
+export function verdictReadsOf(snapshots: readonly { readonly text: string }[]): Required<Pick<KpiFacts, "verdictReads" | "verdictReadDates">> {
+  type Verdict = { readonly core?: string; readonly date?: string; readonly verified?: { readonly core?: string; readonly date?: string } };
+  const verdicts = snapshots.map((file) => JSON.parse(file.text) as Verdict);
+  return { verdictReads: verdicts.map((s) => s.verified?.core ?? s.core), verdictReadDates: verdicts.map((s) => s.verified?.date ?? s.date) };
+}
+
 /**
  * This function reads the facts of the measures from the repository.
  *
  * @param root - The folder of the repository.
+ * @param snapshots - The verdict snapshots that give the reads. The default is the committed files.
  */
-export function kpiFacts(root: string): KpiFacts {
+export function kpiFacts(root: string, snapshots: readonly { readonly text: string }[] = snapshotFiles(root)): KpiFacts {
   const text = (file: string): string => readFileSync(join(root, file), "utf8");
-  type Verdict = { readonly core?: string; readonly date?: string; readonly verified?: { readonly core?: string; readonly date?: string } };
-  const verdicts = snapshotFiles(root).map((file) => JSON.parse(file.text) as Verdict);
   return {
     demoComplete: demoComplete(pageCoverage()),
     coverageCells: coverageView(text(RESULT_FILES.coverage), text(RESULT_FILES.coverageTrend)).cells,
-    verdictReads: verdicts.map((s) => s.verified?.core ?? s.core),
-    verdictReadDates: verdicts.map((s) => s.verified?.date ?? s.date),
+    ...verdictReadsOf(snapshots),
     sweeps: sweepRecords(root),
     cardStrategies: cardStrategies(),
     space: spaceFacts(root),
