@@ -5,6 +5,7 @@
 import { PEGS_DEFAULTS, PEGS_SCHEMA, pegsCurve, type PegsStrategyOptions } from "../curves/pegs/index.ts";
 import { GLIDE_DEFAULTS, GLIDE_SCHEMA, glideCurve, type GlideOptions } from "../curves/glide/index.ts";
 import { OPTICAL_DEFAULTS, OPTICAL_SCHEMA, opticalCurve, type OpticalOptions } from "../curves/optical/index.ts";
+import { RIVER_DEFAULTS, RIVER_SCHEMA, riverCurve, type RiverOptions } from "../curves/river/index.ts";
 import { PICK_DEFAULTS, PICK_SCHEMA, pickCurve, type PickStrategyOptions } from "../curves/pick/index.ts";
 import { ROD_DEFAULTS, ROD_SCHEMA, rodCurve, type RodStrategyOptions } from "../curves/rod/index.ts";
 import { SCHEMATIC_DEFAULTS, SCHEMATIC_SCHEMA, schematicCurve, type SchematicStrategyOptions } from "../curves/schematic/index.ts";
@@ -94,6 +95,7 @@ export const catalogOperators: {
   readonly optical: Strategy<"curve", OpticalOptions>;
   readonly market: Strategy<"room", MarketOptions>;
   readonly badges: Strategy<"room", BadgeRoomOptions>;
+  readonly river: Strategy<"curve", RiverOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -425,6 +427,15 @@ export const catalogOperators: {
     defaults: { ...BADGE_DEFAULTS },
     schema: { gutter, spacing, router, lanes, snap, maxGrowth, ...BADGE_OWN_SCHEMA } as Strategy<"room", BadgeRoomOptions>["schema"] & object,
     run: (input, o) => badgeRoom(input.items, input.links, o),
+  }),
+  river: defineStrategy<"curve", RiverOptions>({
+    step: "curve",
+    name: "river",
+    curveRules: { g1: true },
+    describe: "The lanes of a bundle bend as with `highway`. The lanes that go on to the next bundle in the same order shift as a river, and they keep their distance (EDA-016).",
+    defaults: { ...RIVER_DEFAULTS },
+    schema: RIVER_SCHEMA,
+    run: (input, o) => riverCurve(input, o),
   }),
 });
 

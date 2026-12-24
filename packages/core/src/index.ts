@@ -77,6 +77,7 @@ export * from "./bench/crossings.ts";
 export * from "./bench/links.ts";
 export * from "./bench/run.ts";
 export * from "./bench/curves.ts";
+export * from "./bench/merges.ts";
 export * from "./bench/room.ts";
 export * from "./bench/sections.ts";
 export * from "./bench/measures/index.ts";

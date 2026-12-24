@@ -48,6 +48,11 @@
 // - placeBadges, on the segments of the routers sections and shared-all on the case boards, with badges of 16 units: the badges over a box or a badge are 0 by its rule.
 //   A badge at half of the length covers a box or a badge on more than half of the lines. Of the lines, 20% or fewer have no free place, the most of them on the short segments of the junctions.
 //
+// The prediction of the curve river, from before its first run. `benchHighways` reads it on lanes, with `measureMerges` for the ends of the bundles.
+// - river: on case-many-groups with the router shared-all, the samples at the merges with less than 95% of the gap of their pair fall by 50% or more against the curve highway.
+//   No route changes, so the crossings of the routes (R1) stay. The lanes of a bundle do not cross, and no lane goes through a box.
+//   More arcs come near to the smallest radius, because the inner lane of a river has a smaller radius than its middle.
+//
 // The step `router` (`--strategy shared,springs`), and the steps `group` (`--strategy quadtree,kd,cut`), `levels` (`--strategy depths`) and `whole` (`--strategy pipeline`) start the same way.
 // The screen has no step `room`, so each room strategy runs in the whole strategy `pipeline`. The arms share one growth of each axis: the area 1.25.
 import { STRATEGIES } from "../../src/strategies/builtins.ts";
