@@ -17,10 +17,10 @@
   "screen-v1/packed-grid/s2"
  ],
  "total": {
-  "variants": 657,
+  "variants": 660,
   "distinct": 271,
   "duplicates": 14,
-  "same": 372,
+  "same": 375,
   "noRead": 0
  },
  "steps": [
@@ -62,11 +62,11 @@
   },
   {
    "step": "levels",
-   "operators": 8,
-   "variants": 25,
+   "operators": 9,
+   "variants": 28,
    "distinct": 4,
    "duplicates": 0,
-   "same": 21,
+   "same": 24,
    "noRead": 0
   },
   {
@@ -98,10 +98,10 @@
   },
   {
    "kind": "edge-order",
-   "variants": 459,
+   "variants": 462,
    "distinct": 98,
    "duplicates": 1,
-   "same": 360,
+   "same": 363,
    "noRead": 0
   },
   {
@@ -726,6 +726,9 @@
   {"step":"levels","id":"frontier+long","operator":"frontier","kind":"edge-order","verdict":"same","boards":0},
   {"step":"levels","id":"frontier+short","operator":"frontier","kind":"edge-order","verdict":"same","boards":0,"canonical":"frontier+long"},
   {"step":"levels","id":"frontier+stable","operator":"frontier","kind":"edge-order","verdict":"same","boards":0,"canonical":"frontier+long"},
+  {"step":"levels","id":"gate+long","operator":"gate","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"levels","id":"gate+short","operator":"gate","kind":"edge-order","verdict":"same","boards":0,"canonical":"gate+long"},
+  {"step":"levels","id":"gate+stable","operator":"gate","kind":"edge-order","verdict":"same","boards":0,"canonical":"gate+long"},
   {"step":"levels","id":"ladder+long","operator":"ladder","kind":"edge-order","verdict":"same","boards":0},
   {"step":"levels","id":"ladder+short","operator":"ladder","kind":"edge-order","verdict":"same","boards":0,"canonical":"ladder+long"},
   {"step":"levels","id":"ladder+stable","operator":"ladder","kind":"edge-order","verdict":"same","boards":0,"canonical":"ladder+long"},

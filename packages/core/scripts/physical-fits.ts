@@ -1,5 +1,6 @@
 /**
- * The physical methods at each step of the grammar (D23-PHYSICAL): the operators that move something with forces, and the reason where a method does not fit.
+ * The physical methods at each step of the grammar (D23-PHYSICAL): the operators that move something with forces.
+ * A step where no method fits has the reason.
  * The test `physical-fits.test.ts` compares this table with the registry, the idea records and the verdict snapshots. So a new verdict or a new step without a row fails.
  */
 import type { Step } from "../src/strategies/model.ts";

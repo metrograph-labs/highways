@@ -105,6 +105,16 @@ describe("the gate through-check/8", () => {
     expect(fresh.rows.filter((r) => r.innerFlagged > 0).map(keyOf)).toEqual([]);
   });
 
+  it("sends no more routes through a box with the site settings than with the default ones (SITE-LADDER-END)", () => {
+    const marked = (router: string): Record<string, number> => Object.fromEntries(scored(router).map((r) => [r.family, r.marked]));
+    const [site, base] = [marked(fresh.site), marked("sections")];
+    expect(site).toEqual(base);
+    expect([site["thin-bars"], site["comb"]]).toEqual([0, 0]);
+    // The same settings with no first steps off the walls send routes through a box on the two families.
+    const plain = marked(fresh.siteNoLadder);
+    expect([plain["thin-bars"]! > 0, plain["comb"]! > 0]).toEqual([true, true]);
+  });
+
   it("leaves no lane in a box with no mark (LANE-ROOM)", () => {
     const lanes = fresh.rows.filter((r) => r.view === "lanes");
     expect(lanes.length).toBeGreaterThan(0);
