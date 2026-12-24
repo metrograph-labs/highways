@@ -3137,13 +3137,18 @@
     "placementDependent": true,
     "screen": "The levels of sections on small-clustered and nestedGridBoard. Keep if Z4 <= 1 at each level and Z9 is not worse than today.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "dropped",
     "related": [
       "EDA-014",
       "EDA-038",
       "EDA-050"
     ],
-    "wave": 5
+    "wave": 5,
+    "barred": {
+      "rule": "counts-sum",
+      "reason": "The idea shows only the top strokes at a far zoom, so the other links are not in the level. The hard rule asks that the links of each level count each edge between two items. A host can hide links when it draws, but a strategy of the step gives them all.",
+      "date": "2026-12-24"
+    }
   },
   {
     "id": "EDA-037",

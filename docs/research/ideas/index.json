@@ -26,12 +26,12 @@
       "whole": 29
     },
     "byStage": {
-      "cataloged": 113,
-      "screened": 135,
+      "cataloged": 111,
+      "screened": 136,
       "prototyped": 1,
       "built": 0,
       "kept": 12,
-      "dropped": 15
+      "dropped": 16
     },
     "byWave": {
       "1": 14,
@@ -3185,13 +3185,18 @@
       "placementDependent": true,
       "screen": "The levels of sections on small-clustered and nestedGridBoard. Keep if Z4 <= 1 at each level and Z9 is not worse than today.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "dropped",
       "related": [
         "EDA-014",
         "EDA-038",
         "EDA-050"
       ],
-      "wave": 5
+      "wave": 5,
+      "barred": {
+        "rule": "counts-sum",
+        "reason": "The idea shows only the top strokes at a far zoom, so the other links are not in the level. The hard rule asks that the links of each level count each edge between two items. A host can hide links when it draws, but a strategy of the step gives them all.",
+        "date": "2026-12-24"
+      }
     },
     {
       "id": "EDA-037",
@@ -25399,7 +25404,7 @@
       "placementDependent": false,
       "screen": "On `nestedGridBoard` with one box moved by 1 u: keep it if the route flips fall by 50% with the energy up by h or less.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-045",
         "HWY-046",
@@ -25409,7 +25414,42 @@
       "wave": 7,
       "rules": "Stability of discrete choices.",
       "hardRules": "No change.",
-      "zoom": "Native."
+      "zoom": "Native.",
+      "result": {
+        "date": "2026-12-24",
+        "records": [
+          "screen-v1/*/depths@ccb4a9e7",
+          "screen-v1/*/gate@ccb4a9e7"
+        ],
+        "measures": {
+          "Z3, sum over screen-v1, against depths": {
+            "base": {
+              "all": 14
+            },
+            "new": {
+              "all": 14
+            }
+          },
+          "Z9, sum over screen-v1, against depths": {
+            "base": {
+              "all": 87.402
+            },
+            "new": {
+              "all": 87.225
+            }
+          },
+          "links with a new side after one move of a box, 5 boards, against depths": {
+            "base": {
+              "all": 217
+            },
+            "new": {
+              "all": 152
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The operator `gate` of the step `levels`. With the margin 0.1, the flips fall by 30%, and with 0.5 by 37%. The keep rule asks for 50%, so this read does not meet it. After a move of 1 u, no link of `nestedGridBoard` flips with or without the gate. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "RULE-054",

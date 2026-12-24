@@ -34,7 +34,8 @@ This note joins the ideas of the five research notes into one catalog (IDEA0). B
 - `canonical` names the member of a group that BUILD-W builds. Only the other members have this field. They take the stage and the wave of the canonical.
 - `dependsOn` holds the ideas that BUILD-W must build first. `wave` is the wave of the build order.
 - `stage` is one of `cataloged`, `screened`, `prototyped`, `built`, `kept` and `dropped`.
-- `result` holds the screen result: the ids of the screen records, the measures that decided and the date. A `dropped` record must have a `result`.
+- `barred` names the hard rule that an idea breaks, with the reason and the date. Such an idea gets no code and no screen.
+- `result` holds the screen result: the ids of the screen records, the measures that decided and the date. A `dropped` record must have a `result` or the field `barred`.
   - `measures` gives each measure that decided as `{ base, new }`. A value is a number, or the numbers by board.
   - `run` links the CI run of the screen. `verdict` is `kept`, `dropped`, `screened` or `not-exercised`. `note` tells the reason.
   - `strict` gives the verdict again with the strict wave rule of WIN-RES: the date, the board count, the new verdict and the old verdict.
@@ -2270,19 +2271,21 @@ The first reads of the room operators had a fault in the screen, and this file h
 
 ### The ideas with no operator yet
 
-12 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
+10 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
 
 | What the idea needs | Ideas | Why |
 |---|---|---|
 | The ribbons of `highwayCurves` | `NAT-013` | A curve strategy gets one lane. The idea changes the places of all lanes of a highway, as [`curve/river`](#a-market-badges-and-a-river) does. |
 | The curves of the other routes | `WILD-042` | A curve strategy gets one route. `RULE-049` is the same move in the step `router`, and it has a rule file and tests. It waits for a screen of `screens/rules.ts`. |
 | The scale of the reader over time | `EDA-040`, `WILD-014`, `WILD-015` | The step `levels` gives a list of levels. The host picks the level and draws the change. |
-| A level that can hide links | `EDA-014`, `EDA-036` | Each level shows each link between two of its items today, and a hard rule checks that. |
-| The router in the step `levels` | `EDA-049`, `NAT-049`, `RULE-024`, `RULE-031`, `RULE-053` | The step `levels` starts after the routes. These ideas give the state of one level to the search of the next one. |
+| A level that can hide links | `EDA-014` | Each level shows each link between two of its items today, and the hard rule `counts-sum` checks that. |
+| The router in the step `levels` | `EDA-049`, `NAT-049`, `RULE-024`, `RULE-031` | The step `levels` starts after the routes. These ideas give the state of one level to the search of the next one. |
 
 The four ideas on the lanes of a gap (`EDA-005`, `EDA-006`, `EDA-007` and `EDA-013`) left this table. They are not operators of a step, but options of `gapLanes`.
 [Their first read](FIELDS.md#the-lane-rules-that-follow-the-left-edge) is in the note of the other fields.
 Three more ideas left it after that. [A later section](#a-market-badges-and-a-river) has their operators.
+Two ideas left it on 2026-12-24. `RULE-053` is the operator [`levels/gate`](#a-gate-on-the-sides-of-the-links).
+`EDA-036` is `dropped`, because it hides links by its definition, and the rule `counts-sum` forbids that. Its field `barred` holds the rule and the reason.
 
 ## Three more operators: cracks, anchor and spots
 
@@ -2504,6 +2507,38 @@ R12 has another limit than the table of the section on the two ways to draw the 
 - The river draws the lanes from one bundle to the next one only. The part of the idea on `k` lanes that meet `k` plugs has no code.
 
 The screen draws one line for each edge, so it does not show this gain. No gain test ran for the three operators.
+
+## A gate on the sides of the links
+
+RULE-053 is the operator `levels/gate`. It is in `UNSCREENED_STRATEGIES`, with tests of its rule and a prediction in `catalog-operators.ts`.
+
+- The discrete choice of a level link is its two sides: the side that it leaves, and the side that it goes to.
+- The old choice is that of the link between the parents of its two items. With the option `previous`, it is that of the same link in the drawing before an edit.
+- The link keeps its old sides when a way from them is at most `1 + margin` times as long as its own way. The way goes through no more boxes.
+- The idea speaks of the highway of an edge. The step `levels` starts after the routes, so this operator has the same test on the sides of the links.
+
+### The first read of the gate
+
+The screen has the 14 boards of `screen-v1`, on one shared computer, with no times. Each value is the sum over the boards.
+
+| Operator | Baseline | Measure | Baseline → operator | Higher | Lower |
+|---|---|---|---|---:|---:|
+| `gate` | `depths` | level links through a box (Z3) | 14 → 14 | 0 | 0 |
+| | | link agreement (Z9) | 87.402 → 87.225 | 3 | 4 |
+| | | length of the level links | 1,555,609 → 1,520,372 | 0 | 7 |
+
+The second read moves one box by 8 or 32 units and draws the board again. It has five boards: `nestedGridBoard`, `small-clustered` and the three case boards.
+Each board gives 16 moves or a few more for each distance. A flip is a link with a different side in the two drawings.
+
+| Margin | Flips of `depths` | Flips of `gate` | Change |
+|---:|---:|---:|---:|
+| 0.1 | 217 | 152 | -30% |
+| 0.5 | 217 | 137 | -37% |
+
+- The keep rule asks for 50% fewer flips, so the gate does not meet it. In the other flips, the old sides have no free way, or their way is longer than the margin permits.
+- Each flip is on `small-clustered` or `case-dense-groups`. The other three boards have no flip in the two strategies.
+- The rule names `nestedGridBoard` with a move of 1 unit. No link of that board flips after such a move, with or without the gate.
+- A kept way is not longer than the own way in the sum. The way from a kept side leaves at the point nearest to the other box, and `depths` leaves at the middle.
 
 ## Two physical operators
 

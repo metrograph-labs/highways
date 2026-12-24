@@ -26,6 +26,14 @@ export interface Guarantee {
   readonly source?: string;
 }
 
+/** The hard rule that an idea breaks. Such an idea gets no code and no screen. */
+export interface Barred {
+  /** The id of a hard rule of `src/bench/properties.ts`. */
+  readonly rule: string;
+  readonly reason: string;
+  readonly date: string;
+}
+
 /** One idea record. The schema `schema.json` gives all fields. */
 export interface Idea {
   readonly id: string;
@@ -45,6 +53,7 @@ export interface Idea {
   readonly canonical?: string;
   readonly dependsOn?: readonly string[];
   readonly wave: number;
+  readonly barred?: Barred;
   readonly [field: string]: unknown;
 }
 
@@ -91,6 +100,7 @@ export interface Schema {
   readonly allOf?: readonly Schema[];
   readonly if?: Schema;
   readonly then?: Schema;
+  readonly not?: Schema;
   readonly [keyword: string]: unknown;
 }
 
@@ -113,6 +123,7 @@ const KEYWORDS = new Set([
   "allOf",
   "if",
   "then",
+  "not",
 ]);
 
 const typeOf = (v: unknown): string =>
@@ -164,6 +175,7 @@ export function validate(schema: Schema, value: unknown, root: Schema = schema, 
     }
   }
   for (const sub of s.allOf ?? []) out.push(...validate(sub, value, root, path));
+  if (s.not && validate(s.not, value, root, path).length === 0) out.push(`${path}: the value agrees with a schema that it must not agree with`);
   if (s.if && s.then && validate(s.if, value, root, path).length === 0) out.push(...validate(s.then, value, root, path));
   return out;
 }

@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildIndex, checkIdeas, FAMILIES, indexText, INDEX_URL, loadIdeas, loadMeas3, loadSchema, validate, type Idea } from "../../../scripts/ideas.ts";
 import { strategyIdeas } from "../../../scripts/strategy-ideas.ts";
+import { FIXTURES, makeFixture } from "../../fixtures.ts";
+import { depthLevels } from "../../levels/depths/index.ts";
+import { buildSections } from "../../sections.ts";
 import { UNSCREENED_STRATEGIES } from "../../strategies/opt-in.ts";
+import { checkLevels } from "../properties.ts";
 
 const ideas = loadIdeas();
 const schema = loadSchema();
@@ -33,6 +37,28 @@ describe("the idea catalog (IDEA0)", () => {
     const built = new Set(strategyIdeas(UNSCREENED_STRATEGIES.filter((s) => steps.has(s.step))).flatMap((s) => s.ideas));
     expect(built.size).toBeGreaterThanOrEqual(22);
     expect(ideas.filter((r) => built.has(r.id) && (r.stage === "cataloged" || ((r["result"] as { records?: readonly string[] } | undefined)?.records ?? []).length === 0)).map((r) => r.id)).toEqual([]);
+  });
+
+  it("takes a dropped idea with no screen only when it names the hard rule that it breaks", () => {
+    const { result: _, ...base } = ideas.find((r) => r.id === "HWY-001")!;
+    const faultsOf = (extra: object): string => checkIdeas([...ideas, { ...base, id: "HWY-999", ...extra } as Idea], schema, meas3).join();
+    const barred = { rule: "counts-sum", reason: "x", date: "2026-12-24" };
+    expect(faultsOf({ stage: "dropped", barred })).toBe("");
+    expect(faultsOf({ stage: "dropped" })).toContain('the field "result" is missing');
+    expect(faultsOf({ stage: "dropped", barred: { ...barred, reason: "" } })).toContain("the text is too short");
+    expect(faultsOf({ stage: "cataloged", barred })).toContain('$.stage: "cataloged" is not "dropped"');
+  });
+
+  it("gives the hard rule of each barred idea a check, and a level with a hidden link breaks the rule of EDA-036", () => {
+    const rules = new Set([...readFileSync(new URL("../properties.ts", import.meta.url), "utf8").matchAll(/rule: "([a-z-]+)"/g)].map((m) => m[1]!));
+    const barred = ideas.filter((r) => r.barred !== undefined);
+    expect(barred.map((r) => r.id)).toContain("EDA-036");
+    expect(barred.filter((r) => !rules.has(r.barred!.rule)).map((r) => r.id)).toEqual([]);
+    const graph = makeFixture(FIXTURES.find((f) => f.name === "small-clustered")!);
+    const levels = depthLevels({ graph, root: buildSections(graph.nodes), routes: [] }).slice(0, -1);
+    expect(checkLevels(graph, levels)).toEqual([]);
+    const strokes = levels.map((l) => ({ ...l, links: l.links.slice(0, 1) }));
+    expect(new Set(checkLevels(graph, strokes).map((v) => v.rule))).toEqual(new Set([ideas.find((r) => r.id === "EDA-036")!.barred!.rule]));
   });
 
   it("finds a guarantee that is not correct", () => {
