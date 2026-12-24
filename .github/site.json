@@ -12,5 +12,5 @@
   "site-name": "highways",
   "site-check": true,
   "site-check-pages": "/,/compare.html,/examples.html,/results.html,/strategies.html,/atlas.html,/explorer.html,/releases/,/status/",
-  "site-check-probe": "packages/site/src/check-probe.ts"
+  "site-check-probe": "packages/site/src/check-probe.ts, /strategies.html=packages/site/src/objective-probe.ts, /atlas.html=packages/site/src/objective-probe.ts"
 }

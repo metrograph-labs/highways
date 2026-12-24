@@ -13,6 +13,7 @@ import { MEMBER_FORMS, portfolioMember, type MemberForm } from "./portfolio/memb
 import { configOfMember, MEMBER_MISFITS, routeConfig, routeSpace } from "./route-space.ts";
 import { highwayStrategies, routerStrategies } from "./strategies/builtins.ts";
 import { asRouter, type Strategy } from "./strategies/model.ts";
+import { OPT_IN_STRATEGIES } from "./strategies/opt-in.ts";
 import { checkOptions, type OptionIssue } from "./strategies/options.ts";
 
 const GATES = { stretch: stretchGate, breakeven: breakEvenGate, ambiguity: ambiguityGate } as const;
@@ -91,8 +92,13 @@ describe("configOfMember (MEMBER-POINTS)", () => {
     expect(configOfMember("no-such-member")).toEqual({ ok: false, reason: "The name no-such-member is not a member of MEMBER_FORMS or a named point." });
   });
 
+  // The list of the opt-in routers comes from the registry. A bench of another package reads the same registry, so each router of it has a row there.
+  it("gives a point to each opt-in router, and a row of the misfits is not enough", () => {
+    expect(OPT_IN_STRATEGIES.map((s) => s.name).filter((name) => !configOfMember(name).ok)).toEqual([]);
+  });
+
   it("gives the named point for a router name without a form, for example the opt-in routers", () => {
-    const routers = ["adam", "annealing", "attraction", "canals", "nudge", "repel", "reroute", "springs", "tight", "seams", "shared-ways-all"];
+    const routers = [...OPT_IN_STRATEGIES.map((s) => s.name).filter((name) => name !== "portfolio"), "seams", "shared-ways-all"];
     for (const name of routers) {
       expect(MEMBER_FORMS[name], name).toBeUndefined();
       expect(configOfMember(name), name).toEqual({ ok: true, config: canonicalConfig(routeSpace, routeSpace.named![name]!) });

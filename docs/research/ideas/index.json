@@ -21892,6 +21892,9 @@
       "mechanism": "Each route point carries a like charge. Points of other routes push it away inside a cutoff radius. The push spreads parallel routes into lanes and opens narrow crossing angles. Edges of one bundle do not push each other, so the bundles stay.",
       "math": "F_i = Σ_{j ∉ e, ‖x_i - x_j‖ < r_c} q² (x_i - x_j) / ‖x_i - x_j‖³, neighbors from a grid hash",
       "cost": "O(I·V·k) for k neighbors in the cutoff. 100 nodes: 8 ms. 1000 nodes: 120 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "q charge 0.5 to 4",
         "r_c cutoff 4 to 24 px",
@@ -21940,6 +21943,9 @@
       "mechanism": "A magnetic field turns each segment toward the nearest field direction. The field can be orthogonal, octilinear, radial from a hub or parallel to the main flow. The torque gives the drawing a style rule without a grid.",
       "math": "τ = k_m ‖s‖^α θ^β, θ = angle from the nearest field direction, two equal forces at the ends of s, at right angles to s",
       "cost": "O(I·V). 100 nodes: 5 ms. 1000 nodes: 60 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "field: orthogonal, octilinear, radial or flow",
         "k_m 0.1 to 2",
@@ -22753,6 +22759,9 @@
       "mechanism": "Each rule becomes a smooth term: a crossing angle, a clearance or a length. The energy is the weighted sum. Gradient descent moves all route points at once. (GD)² showed this for node layouts. Here the variables are the route points, and the boxes are fixed.",
       "math": "E(x) = Σ_r w_r E_r(x), x ← x - η ∇E. Smooth forms: clearance softplus(d0 - φ)², crossing angle cos²θ, length Σ ‖x_{i+1} - x_i‖²",
       "cost": "O(I·(V + P)) for P pairs. 100 nodes: 50 ms. 1000 nodes: 1 s with a grid for the pairs.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "a weight for each rule",
         "step η",
@@ -23356,6 +23365,9 @@
       "mechanism": "A differentiable rasterizer draws the routes into an image of R by R pixels. The losses read the image: ink over a cap, ink over boxes and gaps under a minimum width. Their gradients flow back to the route points. One pass costs the same for 10 edges or 10 000.",
       "math": "I(p) = Σ_s k(dist(p, s) / w), L = Σ_p max(0, I(p) - ρ_max)² + λ Σ_p I(p) M_box(p), gradients by DiffVG or a soft kernel",
       "cost": "O(R² + V·k). 100 nodes: 30 ms at 256². 1000 nodes: 80 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "R 128 to 512",
         "kernel width 1 to 4 px",
@@ -25092,6 +25104,9 @@
       "mechanism": "At each crossing of two routes, a torque turns both segments toward a right angle. The torque acts only near the crossing, so the rest of each route keeps its shape. The rule makes crossings easy to read, without fewer crossings.",
       "math": "E = k cos²θ at a crossing of angle θ. The gradient goes to the four ends of the two segments and to a window of w points with a falloff",
       "cost": "O(X·w) for X crossings. 100 nodes: 2 ms. 1000 nodes: 30 ms.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "k",
         "window 2 to 6 points"
@@ -29745,6 +29760,9 @@
       "mechanism": "Near each crossing of two curves, both curves turn so they cross at a steeper angle. A short straight piece through the crossing keeps the angle, and the curves blend back inside the free space.",
       "math": "At a crossing x with angle θ < θ_min: turn each tangent by (θ_min - θ) / 2 about x over a window w. Put a cubic with the new tangent at x and G1 joints at the ends of the window. Reject the change when the clearance falls below the margin.",
       "cost": "O(X · w) for X crossings. 10 ms at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "θ_min: 30° to 90°",
         "w: 2 to 10 u"

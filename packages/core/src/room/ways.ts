@@ -4,7 +4,7 @@
 import type { Point } from "../geom.ts";
 import { levelLinks } from "../levels.ts";
 import type { Edge, Router } from "../model.ts";
-import type { Boxed, RoomLink } from "./index.ts";
+import type { Boxed, Gap, RoomLink } from "./index.ts";
 
 /** An axis of the board. */
 export type Axis = "x" | "y";
@@ -85,4 +85,17 @@ export function density(spans: readonly { from: number; to: number; w: number }[
     best = Math.max(best, n);
   }
   return best;
+}
+
+/** The parts of a gap that tell its place on the open board. */
+type OpenedGap = Pick<Gap, "axis" | "at" | "width" | "need">;
+
+/**
+ * This function gives the place of the far side of a gap on the board that `openGaps` makes. The side moves with the growth of each gap up to this one.
+ * The near side is `need` before it. A search for the gaps of the open board can find more gaps, because two edges nearer than `snap` can move apart.
+ */
+export function openedAt(gap: OpenedGap, gaps: readonly OpenedGap[], snap: number): number {
+  let grow = 0;
+  for (const h of gaps) if (h.axis === gap.axis && h.at <= gap.at + snap) grow += h.need - h.width;
+  return gap.at + grow;
 }

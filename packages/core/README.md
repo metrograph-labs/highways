@@ -1046,9 +1046,10 @@ The router `rules` is opt-in. It is not in `STRATEGIES`, so the default outputs 
 - `rulesRouter({ name, rules })` takes a rule file. `checkRules(file)` gives one text for each fault.
 - The preset `energy` holds the energy of RULE-019, with the term `angle` at each crossing. The option `descent: "gradient"` takes plain steps over all near legs, and no sample.
 - The term `angle` alone raises the crossing angle on 10 of the 15 families of `screen-v3`. Inside `energy`, the other terms outweigh it, and the angle rises on 4 families and falls on 1. The record is `scripts/data/rules/energy.json`.
-- The selections are `free`, `free-pairs`, `free-boxes`, `free-crossings` and `free-image`. The terms are `hold`, `spring`, `gap`, `angle` and `image`.
+- The selections are `free`, `free-pairs`, `free-boxes`, `free-crossings` and `free-image`. The terms are `hold`, `spring`, `gap`, `angle`, `direction` and `image`.
 - The term `image` is the loss of the router `image` (RULE-027) as a term. The field `image` of its rule holds the options of the image.
 - The field `window` of a rule with the term `angle` tells how many legs on each side of a crossing the term reads.
+- The term `direction` turns each leg toward the nearest direction of a field (RULE-004). The field `directions` of its rule is 4 for orthogonal legs and 8 for octilinear legs. The preset `magnetic` holds it, with 8 directions.
 - The preset `torque` holds the crossing torque of RULE-049, and the preset `image` holds the image loss with a `hold`.
 - The field `variable` of a rule file tells what the solver moves. `legs` moves each free leg along its normal, and `points` moves each free point in x and y. The default is `legs`.
 - The field `guard` of a rule file tells what happens when the crossings of a board rise. `board` gives back the first routes of the whole board. `routes` sends back one moved route at a time, and each step costs one count of the board for each moved route. The default is `board`.

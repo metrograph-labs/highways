@@ -1,7 +1,7 @@
 // The rules of the objective selector: a reader picks what neat means, and the cards and the atlas rank each strategy at its best setting under that objective.
 // The numbers come from the committed record of the tuning harness, and the order comes from its rule `rankStep`. So the site has no second rule of an order.
 // This file has no DOM and reads no file, so the tests start its functions directly.
-import { bestKey, rankStep, TUNE_OBJECTIVES, TUNE_TARGETS, type RankedStrategy, type TunedStrategy, type TuneMeasure, type TuneObjective, type TuneRecord } from "@mark1russell7/highways/tune";
+import { bestKey, gapSpec, rankStep, TUNE_OBJECTIVES, TUNE_TARGETS, type ObjectiveSpec, type RankedStrategy, type TunedStrategy, type TuneMeasure, type TuneObjective, type TuneRecord } from "@mark1russell7/highways/tune";
 
 /** The committed record of the tuning harness, relative to the root of the repository. */
 export const TUNE_PATH = "docs/research/tune/settings.json";
@@ -48,6 +48,14 @@ export function choiceOf(search: string): ObjectiveChoice {
 /** This function gives the search part of the address of a choice. It is the inverse of `choiceOf`. */
 export function searchOf({ objective, target }: ObjectiveChoice): string {
   return objective === undefined ? "" : `?objective=${objective.id}${target === undefined ? "" : `&gap=${target}`}`;
+}
+
+/**
+ * This function gives the objective of a choice as data of the format `layout-objective/1`. A target gap is a term of its last tier.
+ * The page shows it, so a reader can give the same objective to another bench of the format.
+ */
+export function specOf({ objective, target }: ObjectiveChoice): ObjectiveSpec | undefined {
+  return objective === undefined || target === undefined ? objective?.spec : gapSpec(objective.spec, target);
 }
 
 /** The rank of a strategy in its step under a choice. */

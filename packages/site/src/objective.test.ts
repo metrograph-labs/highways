@@ -2,11 +2,11 @@ import { fileURLToPath } from "node:url";
 import { bestKey, percentOf, TUNE_OBJECTIVES, TUNE_TARGETS, TUNE_SCHEMA, type TunedSetting, type TuneRecord } from "@mark1russell7/highways/tune";
 import { ALL_STRATEGIES, listStrategies, type Step } from "@mark1russell7/highways";
 import { describe, expect, it } from "vitest";
-import { changesOf, changeText, choiceOf, orderCards, ranksOf, searchOf, settingText, tunedCount, tuneView } from "./objective.ts";
+import { changesOf, changeText, choiceOf, orderCards, ranksOf, searchOf, settingText, specOf, tunedCount, tuneView } from "./objective.ts";
 import { readTune } from "./objective-files.ts";
 
 /** The strategies that move points or plugs with forces. The view must rank each of them. */
-const PHYSICAL = ["router/nudge", "router/repel", "router/springs", "router/stress", "highway/fdeb", "plugs/charges", "room/springs"];
+const PHYSICAL = ["router/adam", "router/annealing", "router/attraction", "router/nudge", "router/repel", "router/rules", "router/springs", "router/stress", "highway/fdeb", "highway/drainage", "highway/vascular", "highway/colonies", "plugs/charges", "room/springs", "room/sandpile", "room/displace"];
 
 const setting = (options: Record<string, number>, length: number, crossings: number, gaps: readonly number[] = [0, 0, 0]): TunedSetting => ({
   options,
@@ -76,6 +76,13 @@ describe("the objective selector", () => {
     expect(names({})).toEqual(["even", "slow", "base", "calm", "short"]);
   });
 
+  it("gives the objective of a choice as data, with the target gap as a term", () => {
+    expect(specOf({})).toBeUndefined();
+    expect(specOf({ objective: ink })).toBe(ink.spec);
+    expect(specOf({ objective: ink, target: 8 })).toMatchObject({ schema: "layout-objective/1", id: "ink/8" });
+    expect(specOf({ objective: ink, target: 8 })!.tiers.at(-1)!.terms).toContainEqual({ measure: "route.balance.gap", target: 8 });
+  });
+
   it("gives the numbers and the settings as text", () => {
     expect(changeText(percentOf(Math.log(1.12)))).toBe("+12%");
     expect(changeText(percentOf(Math.log(0.5)))).toBe("−50%");
@@ -103,10 +110,17 @@ describe("the committed settings", () => {
     expect(view.cards).not.toContain("router/stress");
   });
 
-  it("put the physical strategies in the view of each objective", () => {
+  it("put the physical strategies in the view of each objective and of each target gap", () => {
+    for (const objective of TUNE_OBJECTIVES) for (const target of [undefined, ...TUNE_TARGETS]) {
+      const ranks = ranksOf(view, target === undefined ? { objective } : { objective, target });
+      for (const key of PHYSICAL) expect(ranks.has(key), `${bestKey(objective, target)}: ${key}`).toBe(true);
+    }
+  });
+
+  it("give another order of the routers for each target gap", () => {
     for (const objective of TUNE_OBJECTIVES) {
-      const ranks = ranksOf(view, { objective });
-      for (const key of PHYSICAL) expect(ranks.has(key), `${objective.id}: ${key}`).toBe(true);
+      const orders = [undefined, ...TUNE_TARGETS].map((target) => [...ranksOf(view, target === undefined ? { objective } : { objective, target }).keys()].filter((k) => k.startsWith("router/")).join(" "));
+      expect(new Set(orders).size, objective.id).toBe(orders.length);
     }
   });
 

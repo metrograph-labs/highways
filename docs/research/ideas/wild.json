@@ -4150,6 +4150,9 @@
     "mechanism": "Near each crossing of two curves, both curves turn so they cross at a steeper angle. A short straight piece through the crossing keeps the angle, and the curves blend back inside the free space.",
     "math": "At a crossing x with angle θ < θ_min: turn each tangent by (θ_min - θ) / 2 about x over a window w. Put a cubic with the new tangent at x and G1 joints at the ends of the window. Reject the change when the clearance falls below the margin.",
     "cost": "O(X · w) for X crossings. 10 ms at 1 000 nodes.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "θ_min: 30° to 90°",
       "w: 2 to 10 u"

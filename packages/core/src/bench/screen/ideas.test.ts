@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildIndex, checkIdeas, FAMILIES, indexText, INDEX_URL, loadIdeas, loadMeas3, loadSchema, validate, type Idea } from "../../../scripts/ideas.ts";
 import { strategyIdeas } from "../../../scripts/strategy-ideas.ts";
-import { UNSCREENED_STRATEGIES } from "../../strategies/opt-in.ts";
+import { BUILT_IN_STRATEGIES } from "../../strategies/builtins.ts";
+import { OPT_IN_STRATEGIES, UNSCREENED_STRATEGIES } from "../../strategies/opt-in.ts";
 
 const ideas = loadIdeas();
 const schema = loadSchema();
@@ -33,6 +34,17 @@ describe("the idea catalog (IDEA0)", () => {
     const built = new Set(strategyIdeas(UNSCREENED_STRATEGIES.filter((s) => steps.has(s.step))).flatMap((s) => s.ideas));
     expect(built.size).toBeGreaterThanOrEqual(22);
     expect(ideas.filter((r) => built.has(r.id) && (r.stage === "cataloged" || ((r["result"] as { records?: readonly string[] } | undefined)?.records ?? []).length === 0)).map((r) => r.id)).toEqual([]);
+  });
+
+  it("has a strategy or a written reason in RULES.md for each idea of the rules", () => {
+    const map = strategyIdeas([...BUILT_IN_STRATEGIES, ...OPT_IN_STRATEGIES, ...UNSCREENED_STRATEGIES]);
+    const built = new Set(map.flatMap((s) => [...s.ideas, ...Object.values(s.options ?? {}).flat()]));
+    const note = readFileSync(new URL("../../../../../docs/research/RULES.md", import.meta.url), "utf8");
+    const section = note.slice(note.indexOf("## The ideas with no strategy"), note.indexOf("## Combinations with the other families"));
+    const reasons = [...section.matchAll(/^\| \[(RULE-\d{3})\]\(#rule-\d{3}\) \| ([^|]{40,}) \| ([^|]+) \|$/gm)].map((m) => m[1]!);
+    const rules = ideas.filter((r) => r.family === "rules").map((r) => r.id);
+    expect(rules.length).toBeGreaterThanOrEqual(55);
+    expect(reasons).toEqual(rules.filter((id) => !built.has(id)));
   });
 
   it("finds a guarantee that is not correct", () => {
