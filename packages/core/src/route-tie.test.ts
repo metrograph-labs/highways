@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { highwaysRegistry } from "./families/index.ts";
+import { routePairCrossings } from "./bench/quality.ts";
+import { HIGHWAYS_FAMILIES, highwaysRegistry } from "./families/index.ts";
 import { dist, type Point } from "./geom.ts";
 import { edgePlugs } from "./highways/stretches.ts";
 import { resolvePorts, splitFrames, type Graph, type Route, type Router } from "./model.ts";
 import { ROUTERS } from "./routers/index.ts";
+import { sharedRouter } from "./routers/shared.ts";
 import { WayFinder } from "./ways.ts";
 
 const reg = highwaysRegistry();
@@ -17,13 +19,22 @@ const FLOORS = [1, 0.5, 0.25];
 const boards = (): { readonly id: string; readonly board: Graph }[] =>
   FAMILIES.flatMap((family) => SEEDS.map((seed) => ({ id: `${family}/${seed}`, board: reg.generate(family, seed).graph })));
 
+type Cost = (i: number, j: number, d: number) => number;
+/** The cost functions of the law, each with its largest floor. A search with no function has the floor 1. The two others use the tie rule. */
+const COSTS: readonly { readonly name: string; readonly cost: Cost | undefined; readonly largest: number }[] = [
+  { name: "no function", cost: undefined, largest: 1 },
+  { name: "the length", cost: (_i, _j, d) => d, largest: 1 },
+  // Each third link is shared, so it has half of its cost. The function gives one cost for the two directions of a link.
+  { name: "a shared third", cost: (i, j, d) => ((i + j) % 3 === 0 ? d / 2 : d), largest: 0.5 },
+];
+
 /** This function gives the corner path of each edge of a board at one search floor, as exact text. */
-function pathsAt(board: Graph, floor: number): Map<string, string> {
+function pathsAt(board: Graph, floor: number, cost?: Cost): Map<string, string> {
   const { graph } = splitFrames(resolvePorts(board));
   const ways = new WayFinder(graph.nodes);
   const paths = new Map<string, string>();
   for (const { edge, ps, pt } of edgePlugs(graph)) {
-    paths.set(edge.id, JSON.stringify(ways.corners.path(ways.out(ps!), ways.out(pt!), undefined, floor) ?? null));
+    paths.set(edge.id, JSON.stringify(ways.corners.path(ways.out(ps!), ways.out(pt!), cost, floor) ?? null));
   }
   return paths;
 }
@@ -38,13 +49,29 @@ const moved = (p: readonly Point[], q: readonly Point[] | undefined): boolean =>
 const lines = (routes: readonly Route[]): Map<string, readonly Point[]> => new Map(routes.map((r) => [r.edge, r.points]));
 
 describe("the tie rule of the corner search (ROUTE-TIE)", () => {
-  it("gives the same bytes at each search floor", () => {
+  it.each(COSTS)("gives the same bytes at each search floor, with the cost: $name", ({ cost, largest }) => {
     const found: string[] = [];
     for (const { id, board } of boards()) {
-      const base = pathsAt(board, FLOORS[0]!);
-      for (const floor of FLOORS.slice(1)) found.push(...differ(base, pathsAt(board, floor)).map((edge) => `${id} ${edge} at ${floor}`));
+      const base = pathsAt(board, FLOORS[0]! * largest, cost);
+      for (const floor of FLOORS.slice(1)) found.push(...differ(base, pathsAt(board, floor * largest, cost)).map((edge) => `${id} ${edge} at ${floor * largest}`));
     }
     expect(found).toEqual([]);
+  }, 120_000);
+
+  it("gives a path of the same length with the rule and without it", () => {
+    const lengthOf = (text: string): number => {
+      const points = (JSON.parse(text) ?? []) as Point[];
+      return points.slice(1).reduce((sum, p, i) => sum + dist(points[i]!, p), 0);
+    };
+    let moves = 0;
+    for (const { id, board } of boards()) {
+      const plain = pathsAt(board, 1);
+      const ruled = pathsAt(board, 1, COSTS[1]!.cost);
+      for (const [edge, text] of plain) expect(Math.abs(lengthOf(ruled.get(edge)!) - lengthOf(text)), `${id} ${edge}`).toBeLessThan(1e-6);
+      moves += differ(plain, ruled).length;
+    }
+    // The two searches take other paths at some ties, so the test reads the rule.
+    expect(moves).toBeGreaterThan(0);
   }, 120_000);
 
   it("reads a path at each floor, so the law does not hold on empty lists", () => {
@@ -72,6 +99,14 @@ describe("the tie rule of the corner search (ROUTE-TIE)", () => {
     }
     expect(read).toBeGreaterThan(100);
   });
+
+  it("adds no crossing pair to `shared-all` on the families", () => {
+    // The search before the rule gives 35790 pairs on these boards. The record route-tie has the read of each router.
+    const router = sharedRouter({ name: "shared-all" });
+    let pairs = 0;
+    for (const { name } of HIGHWAYS_FAMILIES) for (const seed of SEEDS) pairs += routePairCrossings(router.route(reg.generate(name, seed).graph).routes).pairs;
+    expect(pairs).toBeLessThanOrEqual(35_790);
+  }, 120_000);
 
   it("makes `shared` with no key equal to `corners`", () => {
     const named = (name: string): Router => ROUTERS.find((r) => r.name === name)!;

@@ -97,11 +97,12 @@ function referenceSearch(
     for (const j of starts[i]!) relax(j, a.cost + dist(a.point, points[j]!), -1 - i);
   });
   let best = Infinity;
+  let bestEnd = -1;
   let settled = 0;
   while (heap.length > 0) {
     let top = heap[0]!;
     for (const e of heap) if (better(e, top)) top = e;
-    if (top[0] > best + TIE) break;
+    if (cost ? top[0] > best + TIE : top[0] >= best) break;
     const i = pop()[1];
     if (closed.has(i)) continue;
     closed.add(i);
@@ -109,59 +110,70 @@ function referenceSearch(
     settled += 1 + adj.length;
     const gi = G.get(i)!;
     const tail = goal.get(i);
-    if (tail !== undefined && gi + tail < best) best = gi + tail;
+    if (tail !== undefined && gi + tail < best) {
+      best = gi + tail;
+      bestEnd = i;
+    }
     for (const j of adj) {
       if (closed.has(j)) continue;
       const d = dist(points[i]!, points[j]!);
       relax(j, gi + (cost ? cost(i, j, d) : d), i);
     }
   }
-  if (best === Infinity) return undefined;
-  // The walk back: the goal corner of the smallest index within the limit, then at each corner the straightest closed corner within the limit.
-  const limit = best + TIE;
-  let end = -1;
-  for (const [j, tail] of goal) if (closed.has(j) && G.get(j)! + tail <= limit && (end < 0 || j < end)) end = j;
-  const k = goalOf.get(end)!;
-  const out: Point[] = [to[k]!.point];
-  let at = end;
-  let rest = goal.get(end)!;
-  for (;;) {
-    const here = points[at]!;
-    out.push(here);
-    const first = from.findIndex((a, f) => a.cost + dist(a.point, here) + rest <= limit && starts[f]!.includes(at));
-    if (first >= 0) {
-      out.push(from[first]!.point);
-      return { points: out.reverse(), from: first, to: k, cost: best, settled };
-    }
-    const adj = graph.neighbours(at);
-    settled += 1 + adj.length;
-    const after = out[out.length - 2]!;
-    const near = TIE * (Math.abs(after.x - here.x) + Math.abs(after.y - here.y) + 1);
-    // The scan goes over the links in their order, as in the search: a clear best wins, and a near tie goes to the smaller index.
-    let pick: { i: number; step: number } | undefined;
-    let score = -Infinity;
-    for (const i of adj) {
-      if (!closed.has(i) || G.get(i)! >= G.get(at)!) continue;
-      const d = dist(points[i]!, here);
-      const step = cost ? cost(i, at, d) : d;
-      if (G.get(i)! + step + rest > limit) continue;
-      const straight = d > 0 ? ((here.x - points[i]!.x) * (after.x - here.x) + (here.y - points[i]!.y) * (after.y - here.y)) / d : 0;
-      if (pick === undefined || straight > score + near || (straight >= score - near && i < pick.i)) {
-        if (pick === undefined || straight > score + near) score = straight;
-        pick = { i, step };
+  if (bestEnd < 0) return undefined;
+  /** The walk back of a search with a cost function: the goal corner of the longest last leg within the limit, then the corner that turns most to one side. */
+  const tieWalk = (): { points: Point[]; from: number; to: number; cost: number; settled: number } => {
+    const limit = best + TIE;
+    const near = <T extends { readonly i: number; readonly score: number }>(all: readonly T[]): T | undefined => {
+      let pick: T | undefined;
+      let top = -Infinity;
+      for (const c of all) {
+        if (c.score <= top + TIE && !(c.score >= top - TIE && c.i < pick!.i)) continue;
+        if (c.score > top + TIE) top = c.score;
+        pick = c;
       }
-    }
-    if (pick === undefined) {
+      return pick;
+    };
+    const ends = [...goal].filter(([j, tail]) => closed.has(j) && G.get(j)! + tail <= limit).map(([j, tail]) => ({ i: j, score: tail }));
+    const last = near(ends)!;
+    const to0 = goalOf.get(last.i)!;
+    const back: Point[] = [to[to0]!.point];
+    let at = last.i;
+    let rest = last.score;
+    for (;;) {
+      const here = points[at]!;
+      back.push(here);
+      const first = from.findIndex((a, f) => a.cost + dist(a.point, here) + rest <= limit && starts[f]!.includes(at));
+      if (first >= 0) return { points: [...back, from[first]!.point].reverse(), from: first, to: to0, cost: best, settled };
+      const adj = graph.neighbours(at);
+      settled += 1 + adj.length;
+      const after = back[back.length - 2]!;
+      const leg = dist(here, after) || 1;
+      const found = near(
+        [...adj].flatMap((i) => {
+          if (!closed.has(i) || G.get(i)! >= G.get(at)!) return [];
+          const p = points[i]!;
+          const d = dist(p, here);
+          const step = cost!(i, at, d);
+          if (G.get(i)! + step + rest > limit) return [];
+          return [{ i, step, score: d > 0 ? ((here.y - p.y) * (after.x - here.x) - (here.x - p.x) * (after.y - here.y)) / (d * leg) : 0 }];
+        }),
+      );
       const parent = parentOf.get(at)!;
-      if (parent < 0) {
-        out.push(from[-1 - parent]!.point);
-        return { points: out.reverse(), from: -1 - parent, to: k, cost: best, settled };
-      }
-      rest += G.get(at)! - G.get(parent)!;
-      at = parent;
-    } else {
-      rest += pick.step;
-      at = pick.i;
+      if (found === undefined && parent < 0) return { points: [...back, from[-1 - parent]!.point].reverse(), from: -1 - parent, to: to0, cost: best, settled };
+      rest += found?.step ?? G.get(at)! - G.get(parent)!;
+      at = found?.i ?? parent;
+    }
+  };
+  const k = goalOf.get(bestEnd)!;
+  const out: Point[] = [to[k]!.point];
+  if (cost) return tieWalk();
+  for (let i = bestEnd; ; i = parentOf.get(i)!) {
+    out.push(points[i]!);
+    if (parentOf.get(i)! < 0) {
+      const f = -1 - parentOf.get(i)!;
+      out.push(from[f]!.point);
+      return { points: out.reverse(), from: f, to: k, cost: best, settled };
     }
   }
 }
@@ -284,6 +296,39 @@ describe("the search of the corner graph (SEARCH-SPEED)", () => {
       }
     });
   }
+});
+
+describe("the last leg of a search with a cost function (ROUTE-TIE)", () => {
+  it("is the longest last leg of a shortest path, on a board with many ties", () => {
+    // The boxes and the ends are on a lattice, so many corners lie on one line and many paths have the same length.
+    const nodes: Node[] = [];
+    for (let i = 0; i < 48; i++) if (i % 5 !== 2) nodes.push({ id: `n${i}`, box: { x: (i % 8) * 100, y: Math.floor(i / 8) * 100, w: 40 + 20 * (i % 2), h: 40 } });
+    const obstacles = new Obstacles(nodes, 180);
+    const graph = new CornerGraph(nodes, obstacles, { margin: 10, k: 8, lattice: 0 });
+    const part = partsOf(graph);
+    const random = rng(500);
+    const cost = (_i: number, _j: number, d: number): number => d;
+    let compared = 0;
+    let longer = 0;
+    for (let q = 0; q < 2000; q++) {
+      const at = (): Point => ({ x: 10 * Math.floor(random() * 80), y: 10 * Math.floor(random() * 60) });
+      const a = at();
+      const b = at();
+      if (obstacles.inside(a, 5) || obstacles.inside(b, 5) || obstacles.clear(a, b, 5)) continue;
+      const ref = referenceSearch(graph, part, [{ point: a, cost: 0 }], [{ point: b, cost: 0 }], 16, cost, 1);
+      const plain = graph.path(a, b);
+      if (ref === "skip" || plain === undefined) continue;
+      const got = graph.path(a, b, cost, 1)!;
+      expect(got).toEqual(ref!.points);
+      // The two searches give a shortest path. The search with no cost function has no rule for the last leg, so its last leg is never longer.
+      const more = dist(got.at(-2)!, got.at(-1)!) - dist(plain.at(-2)!, plain.at(-1)!);
+      expect(more).toBeGreaterThan(-2 * TIE);
+      if (more > 1) longer++;
+      compared++;
+    }
+    expect(compared).toBeGreaterThan(500);
+    expect(longer).toBeGreaterThan(5);
+  });
 });
 
 describe("the stamps of the search of the corner graph", () => {

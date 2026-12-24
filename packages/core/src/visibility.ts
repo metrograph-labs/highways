@@ -276,8 +276,8 @@ export const JOIN_WORK: number = 3 * 2048 * 2048;
 /** Two costs of a path within this distance tie. The distance is far above the rounding of a sum of lengths, and far below a real difference. */
 const TIE = 1e-9;
 
-/** The walk back from the goal takes the straightest corner among the corners within the limit. With `false`, the smallest index wins. The record route-tie reads both keys. */
-const STRAIGHT = true;
+/** The walk back from the goal takes the same side at each tie of two corners. With `false`, the smallest index wins. The record route-tie reads both keys. */
+const SIDE = true;
 
 /** This function gives the root of an element of a forest, and shortens the path to it. */
 function rootOf(forest: Int32Array, i: number): number {
@@ -801,6 +801,8 @@ export class CornerGraph {
     floor: number,
     count: number,
   ): Among | undefined {
+    // With no cost function, each link costs its length. So the largest floor that is true is 1, for each caller.
+    if (!cost) floor = 1;
     const n = this.points.length;
     if (this.#g.length < n) {
       this.#g = new Float64Array(n);
@@ -886,9 +888,10 @@ export class CornerGraph {
       }
     });
     let best = Infinity;
+    let bestEnd = -1;
     let settled = 0;
     while (heap.size > 0) {
-      if (heap.topKey > best + TIE) break;
+      if (cost ? heap.topKey > best + TIE : heap.topKey >= best) break;
       const i = heap.pop();
       closed[i] = stamp;
       const m0 = start[i]!;
@@ -897,7 +900,10 @@ export class CornerGraph {
       const gi = G[i]!;
       if (goalAt[i] === stamp) {
         const end = gi + goalTail[i]!;
-        if (end < best) best = end;
+        if (end < best) {
+          best = end;
+          bestEnd = i;
+        }
       }
       for (let m = m0; m < m1; m++) {
         const j = next[m]!;
@@ -905,7 +911,7 @@ export class CornerGraph {
         const d = length[m]!;
         const g = gi + (cost ? cost(i, j, d) : d) + linkCost;
         if (open[j] === stamp) {
-          if (g >= G[j]!) continue;
+          if (G[j]! <= g) continue;
         } else {
           open[j] = stamp;
           H[j] = estimate(j);
@@ -919,12 +925,28 @@ export class CornerGraph {
       WORK.corner += settled;
       return undefined;
     }
+    if (!cost) {
+      WORK.corner += settled;
+      const k = goalOf.get(bestEnd)!;
+      const out: Point[] = [to[k]!.point];
+      let i = bestEnd;
+      for (; i >= 0; i = parentOf[i]!) out.push(points[i]!);
+      out.push(from[-1 - i]!.point);
+      return { points: out.reverse(), from: -1 - i, to: k, cost: best };
+    }
+    // The tie rule is for a search with a cost function only, because only that search has a floor below 1.
     // Each test of the walk reads one number, the limit. So the route depends on the graph and the limit, and not on the order of the search.
     // The search stops above the limit. A corner on a path within the limit has a key within the limit at each floor, so the search closed it.
     const limit = best + TIE;
+    // Among the goal corners within the limit, the one with the longest last leg wins. So the route leaves the shared links as early as a shortest path can.
     let end = -1;
+    let longest = -Infinity;
     for (const [j, tail] of goal) {
-      if (closed[j] === stamp && G[j]! + tail <= limit && (end < 0 || j < end)) end = j;
+      if (closed[j] !== stamp || G[j]! + tail > limit) continue;
+      if (tail > longest + TIE || (tail >= longest - TIE && j < end)) {
+        if (tail > longest + TIE) longest = tail;
+        end = j;
+      }
     }
     const k = goalOf.get(end)!;
     const out: Point[] = [to[k]!.point];
@@ -943,22 +965,22 @@ export class CornerGraph {
         const m0 = start[at]!;
         const m1 = start[at + 1]!;
         settled += 1 + (m1 - m0);
-        // Among the corners within the limit, the walk takes the straightest continuation of the leg after this corner.
-        // The score is the dot product of the two legs over the length of the new leg. A score within `near` of the best ties, and then the smaller index wins.
+        // Among the corners within the limit, the walk takes the leg that turns most to one side: to the left on a screen, in the direction of the route.
+        // The score is the sine of that turn. So the choice reads the geometry, and not the order of the nodes. Two scores within `TIE` tie, and then the smaller index wins.
         const after = out[out.length - 2]!;
         const [ax, ay] = [after.x - here.x, after.y - here.y];
-        const near = TIE * (Math.abs(ax) + Math.abs(ay) + 1);
+        const leg = Math.sqrt(ax * ax + ay * ay) || 1;
         let score = -Infinity;
         for (let m = m0; m < m1; m++) {
           const i = next[m]!;
           // G falls at each step of this rule, so a link of no length cannot start a loop.
           if (closed[i] !== stamp || G[i]! >= G[at]!) continue;
-          const c = (cost ? cost(i, at, length[m]!) : length[m]!) + linkCost;
+          const c = cost(i, at, length[m]!) + linkCost;
           if (G[i]! + c + rest > limit) continue;
           const p = points[i]!;
-          const s = STRAIGHT && length[m]! > 0 ? ((here.x - p.x) * ax + (here.y - p.y) * ay) / length[m]! : 0;
-          if (back < 0 || s > score + near || (s >= score - near && i < back)) {
-            if (back < 0 || s > score + near) score = s;
+          const turn = SIDE && length[m]! > 0 ? ((here.y - p.y) * ax - (here.x - p.x) * ay) / (length[m]! * leg) : 0;
+          if (turn > score + TIE || (turn >= score - TIE && i < back)) {
+            if (turn > score + TIE) score = turn;
             back = i;
             step = c;
           }
