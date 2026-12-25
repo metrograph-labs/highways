@@ -54,9 +54,9 @@
   {
     "date": "2026-12-25",
     "core": "0.23.2",
-    "cells": 226592,
+    "cells": 229366,
     "fitted": 1127,
-    "value": 0.004973697217907075,
-    "reason": "The space has one new strategy, levels/follow, and the new option most of levels/medoid. No fit reads their cells yet."
+    "value": 0.00491354429165613,
+    "reason": "The space has one new strategy, levels/follow, and the new option most of levels/medoid. The three families schema, bus and bricks add 19 dimensions of the input. No fit reads their cells yet."
   }
 ]

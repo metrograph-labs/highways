@@ -1336,11 +1336,12 @@ const lanes = compareStep("curve", graph, { curveRouter: "shared", lanes: { widt
 
 ## The corpus families
 
-`HIGHWAYS_FAMILIES` lists the 34 generators of the boards of the screen and the site. Each one is a family of `@mark1russell7/layout-contract`, with its dimensions as data. `highwaysRegistry()` makes a registry of them.
+`HIGHWAYS_FAMILIES` lists the 37 generators of the boards of the screen and the site. Each one is a family of `@mark1russell7/layout-contract`, with its dimensions as data. `highwaysRegistry()` makes a registry of them.
 
 - The first 6 families make the boards of `screen-v1` and `screen-v2`.
 - `COVERAGE_FAMILIES` adds 9 families: `frame-rows`, `pipeline`, `fan-out`, `two-hubs`, `uneven-sizes`, `thin-bars`, `sparse-long`, `local-mesh` and `bipartite`.
-- `WEEKLY_FAMILIES` adds worst cases: `bottleneck`, `parallel-edges`, `maze`, `channel`, `comb`, `spiral`, `switchbox`, `escape`, `rings`, `walled-level`, `layered`, `lattice-x`, `arc-row`, `nested`, `tree`, `geometric`, `pinwheel`, `butterfly`, `swimlanes`, `schema`, `bus` and `bricks`. They are in no screen set.
+- `WEEKLY_FAMILIES` adds worst cases: `bottleneck`, `parallel-edges`, `maze`, `channel`, `comb`, `spiral`, `switchbox`, `escape`, `rings`, `walled-level`, `layered`, `lattice-x`, `arc-row`, `nested`, `tree`, `geometric`, `pinwheel`, `butterfly` and `swimlanes`.
+- The last three weekly families are `schema`, `bus` and `bricks`. No weekly family is in a screen set.
 - The screen set `screen-v3` has the first 15 families, each with 10 seeds.
 - The screen set `screen-v4` has the 60 boards of `screen-v2`, each after `makeRoom`.
 - `signTestPower(n)` gives the least count of families out of `n` that passes a two-sided sign test at the level 0.05. For 15 families, the count is 12.

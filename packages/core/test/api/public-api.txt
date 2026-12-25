@@ -76,11 +76,13 @@ BRANCHED_DEFAULTS: build/index.d.ts#BRANCHED_DEFAULTS
 BREAK: build/index.d.ts#BREAK
 BREAK_EVEN: build/index.d.ts#BREAK_EVEN
 BREAK_EVEN_DEFAULTS: build/index.d.ts#BREAK_EVEN_DEFAULTS
+BRICKS: build/index.d.ts#BRICKS
 BRONCHIAL_DEFAULTS: build/index.d.ts#BRONCHIAL_DEFAULTS
 BRONCHIAL_SPLITS: build/index.d.ts#BRONCHIAL_SPLITS
 BSPLINE_DEFAULTS: build/index.d.ts#BSPLINE_DEFAULTS
 BUILT_IN_STRATEGIES: build/index.d.ts#BUILT_IN_STRATEGIES
 BUNDLE_COUNTER: build/index.d.ts#BUNDLE_COUNTER
+BUS: build/index.d.ts#BUS
 BUTTERFLY: build/index.d.ts#BUTTERFLY
 type Badge: build/index.d.ts#Badge
 BadgeFaults: build/index.d.ts#BadgeFaults
@@ -362,6 +364,7 @@ FixtureSpec: build/index.d.ts#FixtureSpec
 type FlowClusterOptions: build/index.d.ts#FlowClusterOptions
 type FlowFieldOptions: build/index.d.ts#FlowFieldOptions
 type FoamOptions: build/index.d.ts#FoamOptions
+type FollowLevelOptions: build/index.d.ts#FollowLevelOptions
 type FollowOptions: build/index.d.ts#FollowOptions
 type FollowPass: build/index.d.ts#FollowPass
 type FrameItem: build/index.d.ts#FrameItem
@@ -891,6 +894,7 @@ SAVINGS_DEFAULTS: build/index.d.ts#SAVINGS_DEFAULTS
 SAVINGS_SHARES: build/index.d.ts#SAVINGS_SHARES
 SBEB_DEFAULTS: build/index.d.ts#SBEB_DEFAULTS
 SCALE_SPACE_DEFAULTS: build/index.d.ts#SCALE_SPACE_DEFAULTS
+SCHEMA: build/index.d.ts#SCHEMA
 SCHEMATIC_DEFAULTS: build/index.d.ts#SCHEMATIC_DEFAULTS
 SCHEMATIC_DIRECTIONS: build/index.d.ts#SCHEMATIC_DIRECTIONS
 SCREEN_FAMILY_BY: build/index.d.ts#SCREEN_FAMILY_BY
@@ -2468,6 +2472,9 @@ export declare const BREAK_EVEN: number;
 ### build/index.d.ts#BREAK_EVEN_DEFAULTS
 export declare const BREAK_EVEN_DEFAULTS: Readonly<BreakEvenOptions>;
 
+### build/index.d.ts#BRICKS
+export declare const BRICKS: HighwaysFamily;
+
 ### build/index.d.ts#BRONCHIAL_DEFAULTS
 export declare const BRONCHIAL_DEFAULTS: Readonly<BronchialOptions>;
 
@@ -2482,6 +2489,9 @@ export declare const BUILT_IN_STRATEGIES: readonly AnyStrategy[];
 
 ### build/index.d.ts#BUNDLE_COUNTER
 export declare const BUNDLE_COUNTER = 2;
+
+### build/index.d.ts#BUS
+export declare const BUS: HighwaysFamily;
 
 ### build/index.d.ts#BUTTERFLY
 export declare const BUTTERFLY: HighwaysFamily;
@@ -3835,7 +3845,7 @@ export declare const FILL_WEIGHTS: readonly FillWeight[];
 export declare const FINGERPRINT_HASH: HashOptions$1;
 
 ### build/index.d.ts#FINGERPRINT_SOURCE
-export declare const FINGERPRINT_SOURCE = "34 corpus families at their defaults, seed 1: 34 probes";
+export declare const FINGERPRINT_SOURCE = "37 corpus families at their defaults, seed 1: 37 probes";
 
 ### build/index.d.ts#FIREFLY_DEFAULTS
 export declare const FIREFLY_DEFAULTS: Readonly<FireflyOptions>;
@@ -3859,7 +3869,7 @@ export declare const FLOW_FIELD_DEFAULTS: Readonly<Required<Omit<FlowFieldOption
 export declare const FOAM_DEFAULTS: Readonly<FoamOptions>;
 
 ### build/index.d.ts#FOLLOW_DEFAULTS
-export declare const FOLLOW_DEFAULTS: Readonly<FollowOptions>;
+export declare const FOLLOW_DEFAULTS: Readonly<FollowLevelOptions>;
 
 ### build/index.d.ts#FOLLOW_PASSES
 export declare const FOLLOW_PASSES: readonly FollowPass[];
@@ -4027,11 +4037,17 @@ interface FoamOptions {
   readonly rounds: number;
 }
 
-### build/index.d.ts#FollowOptions
-interface FollowOptions {
+### build/index.d.ts#FollowLevelOptions
+interface FollowLevelOptions {
   readonly pass: FollowPass;
   readonly kappa: number;
   readonly reach: number;
+}
+
+### build/index.d.ts#FollowOptions
+interface FollowOptions extends WayOptions {
+  readonly routes?: Result;
+  readonly laneOrder?: RunOrder;
 }
 
 ### build/index.d.ts#FollowPass
@@ -6943,6 +6959,9 @@ export declare const SBEB_DEFAULTS: Readonly<Required<Omit<SbebOptions, "margin"
 ### build/index.d.ts#SCALE_SPACE_DEFAULTS
 export declare const SCALE_SPACE_DEFAULTS: Readonly<ScaleSpaceOptions>;
 
+### build/index.d.ts#SCHEMA
+export declare const SCHEMA: HighwaysFamily;
+
 ### build/index.d.ts#SCHEMATIC_DEFAULTS
 export declare const SCHEMATIC_DEFAULTS: Readonly<Required<SchematicStrategyOptions>>;
 
@@ -9127,7 +9146,7 @@ export declare const catalogOperators: {
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
   readonly gate: Strategy<"levels", GateOptions>;
-  readonly follow: Strategy<"levels", FollowOptions>;
+  readonly follow: Strategy<"levels", FollowLevelOptions>;
   readonly spots: Strategy<"group", SpotOptions>;
   readonly incumbent: Strategy<"group", IncumbentOptions>;
   readonly glide: Strategy<"curve", GlideOptions>;
@@ -9689,10 +9708,10 @@ export declare function fnv1a32(text: string): number;
 export declare function foamGroups(graph: Graph, options?: Partial<FoamOptions>): Section;
 
 ### build/index.d.ts#follow
-export declare function follow(input: Graph, plan: HighwayPlan, options?: FollowOptions$1): Result;
+export declare function follow(input: Graph, plan: HighwayPlan, options?: FollowOptions): Result;
 
 ### build/index.d.ts#followLevels
-export declare function followLevels(input: LevelInput, options?: Partial<FollowOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
+export declare function followLevels(input: LevelInput, options?: Partial<FollowLevelOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
 
 ### build/index.d.ts#forgetLink
 export declare function forgetLink(memory: SplitMemory, id: string): SplitMemory;
@@ -9965,7 +9984,7 @@ export declare function highwayIdKeep(before: HighwayPlan, after: HighwayPlan, e
 export declare function highwayMoves(strategies: Readonly<Record<string, Strategy<"highway", object>>>): MoveCounter;
 
 ### build/index.d.ts#highwayRouter
-export declare function highwayRouter<O extends object>(strategy: Strategy<"highway", O>, options?: Partial<O>, followOptions?: FollowOptions$1): Router;
+export declare function highwayRouter<O extends object>(strategy: Strategy<"highway", O>, options?: Partial<O>, followOptions?: FollowOptions): Router;
 
 ### build/index.d.ts#highwayRouterStrategy
 export declare function highwayRouterStrategy<O extends object>(strategy: Strategy<"highway", O>): Strategy<"router", O>;

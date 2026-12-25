@@ -32,6 +32,9 @@ const DIGESTS: Readonly<Record<string, readonly [string, number, number]>> = {
   pinwheel: ["c36a9ce476c17ed3", 25, 28],
   butterfly: ["430e8550879a23de", 32, 48],
   swimlanes: ["a20fc5ad1d7514d2", 28, 25],
+  schema: ["0024cd0c85a39f5f", 16, 20],
+  bus: ["f189bdd05ce3f485", 25, 28],
+  bricks: ["cc432abb90d6dd49", 56, 39],
 };
 
 const overlap = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -79,9 +82,9 @@ function reached(table: readonly (readonly boolean[])[]): number {
 }
 
 describe("the families of FAMILIES-WEEKLY", () => {
-  it("has 19 families at the end of HIGHWAYS_FAMILIES, each exact, of version 1 and owned by highways", () => {
+  it("has 22 families at the end of HIGHWAYS_FAMILIES, each exact, of version 1 and owned by highways", () => {
     expect(WEEKLY_FAMILIES.map((f) => f.name)).toEqual(Object.keys(DIGESTS));
-    expect(HIGHWAYS_FAMILIES.slice(-19)).toEqual(WEEKLY_FAMILIES);
+    expect(HIGHWAYS_FAMILIES.slice(-22)).toEqual(WEEKLY_FAMILIES);
     for (const f of WEEKLY_FAMILIES) expect([f.version, f.owner, f.crossEngine], f.name).toEqual([1, "highways", "exact"]);
   });
 
@@ -508,5 +511,63 @@ describe("the families of FAMILIES-WEEKLY", () => {
       const board = { nodes: g.nodes, edges: near };
       expect(checkProperties(board, corners.route(board)), `seed ${seed}`).toEqual([]);
     }
+  });
+
+  it("puts each plug of `schema` in the middle of its row, ends each edge at a first row, and shares that plug", () => {
+    for (const seed of [0, 1, 2, 3]) {
+      const g = reg.generate("schema", seed, { row: 24, keys: 60 }).graph;
+      for (const n of g.nodes) {
+        const rows = (n.box.h - 28) / 24;
+        expect(n.ports).toHaveLength(2 * rows);
+        for (const p of n.ports!) expect(p.along! * n.box.h, `${n.id} ${p.id}`).toBeCloseTo(28 + 24 * Number(p.id.slice(1)) + 12, 9);
+      }
+      const target = new Map<string, number>();
+      for (const e of g.edges) {
+        expect(e.target.port, e.id).toMatch(/^[ew]0$/);
+        expect(e.source.port, e.id).toMatch(/^[ew][1-9]\d*$/);
+        // The two plugs face each other when the tables stand in different columns.
+        const [a, z] = [boxOf(g, e.source.node), boxOf(g, e.target.node)];
+        if (a.x !== z.x) expect([e.source.port![0], e.target.port![0]], e.id).toEqual(z.x > a.x ? ["e", "w"] : ["w", "e"]);
+        target.set(`${e.target.node}:${e.target.port}`, (target.get(`${e.target.node}:${e.target.port}`) ?? 0) + 1);
+      }
+      expect(new Set(g.edges.map((e) => `${e.source.node}:${e.source.port!.slice(1)}`)).size).toBe(g.edges.length);
+      expect(Math.max(...target.values())).toBeGreaterThan(2);
+    }
+  });
+
+  it("joins each service of `bus` to the bar, and an edge across needs a way around an end of the bar", () => {
+    const corners = ROUTERS.find((r) => r.name === "corners")!;
+    for (const seed of [0, 1, 2]) {
+      const g = reg.generate("bus", seed, { across: 8 }).graph;
+      const bar = boxOf(g, "bar");
+      const toBar = g.edges.filter((e) => e.source.node === "bar" || e.target.node === "bar");
+      expect(toBar).toHaveLength(24);
+      for (const n of g.nodes) expect(n.box.x >= bar.x && n.box.x + n.box.w <= bar.x + bar.w, n.id).toBe(true);
+      const across = g.edges.filter((e) => !toBar.includes(e));
+      expect(across.length).toBeGreaterThan(3);
+      const routes = new Map(corners.route(g).routes.map((r) => [r.edge, r.points] as const));
+      for (const e of across) {
+        expect((boxOf(g, e.source.node).y - bar.y) * (boxOf(g, e.target.node).y - bar.y), e.id).toBeLessThan(0);
+        expect(routes.get(e.id)!.some((p) => p.x < bar.x || p.x > bar.x + bar.w), e.id).toBe(true);
+      }
+    }
+  });
+
+  it("leaves `bricks` free lines from left to right only, and the shift 0 gives them in the two directions", () => {
+    for (const shift of [25, 50]) {
+      const boxes = reg.generate("bricks", 0, { shift }).graph.nodes.map((n) => n.box);
+      expect([freeLine(boxes, (b) => b.x, (b) => b.w), freeLine(boxes, (b) => b.y, (b) => b.h)], `shift ${shift}`).toEqual([false, true]);
+    }
+    const grid = reg.generate("bricks", 0, { shift: 0 }).graph.nodes.map((n) => n.box);
+    expect([freeLine(grid, (b) => b.x, (b) => b.w), freeLine(grid, (b) => b.y, (b) => b.h)]).toEqual([true, true]);
+  });
+
+  it("routes `schema`, `bus` and `bricks` with `corners` and `shared` and breaks no hard rule", () => {
+    for (const family of ["schema", "bus", "bricks"])
+      for (const name of ["corners", "shared"])
+        for (const seed of [0, 1, 2]) {
+          const g = reg.generate(family, seed).graph;
+          expect(checkProperties(g, ROUTERS.find((r) => r.name === name)!.route(g)), `${family} ${name} ${seed}`).toEqual([]);
+        }
   });
 });
