@@ -1,8 +1,12 @@
 // The tests of the verdict step of `Screen` (VERDICT-RUN): the rule of the rows, the bases, the list of steps and the check.
-import { readdirSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { LayoutRecord } from "../src/bench/screen/forms.ts";
-import { baseWays, baseWaysLine, checkRows, snapshotStrategies, STEP_BASE, VERDICT_STEPS } from "./screen-verdict.ts";
+import { baseWays, baseWaysLine, checkRows, screenVerdicts, snapshotRows, snapshotStrategies, STEP_BASE, VERDICT_STEPS } from "./screen-verdict.ts";
 
 const root = new URL("../../../", import.meta.url);
 const verdicts = new URL("docs/research/verdicts/", root);
@@ -77,6 +81,64 @@ describe("baseWays", () => {
 
   it("gives no read when no record of the base has the measure", () => {
     expect(baseWays([record("shared", "v/plain/s0"), record("trunks", "v/plain/s0", 2)], "shared")).toBeUndefined();
+  });
+});
+
+describe("the guards of a local screen", () => {
+  // The room operator `b` has fewer crossings, and more ink too near another lane (R12), on each of the 6 families.
+  const records = ["a", "b"].flatMap((strategy, i) =>
+    ["u", "v", "w", "x", "y", "z"].map((family): LayoutRecord =>
+      ({ stage: "route", step: "whole", strategy, options: {}, corpus: "s", set: "s", input: `s/${family}/s0`, seed: 0, measures: { "route.crossings": 9 - i, "route.lane.separation": 3 + i }, hard: {}, deterministic: true }) as unknown as LayoutRecord),
+  );
+
+  it("reads the guards of the step room on records of the step whole", () => {
+    expect(screenVerdicts(records, "a", ["b"], undefined, "room").map((r) => `${r.guard} ${r.label}`)).toEqual(["R1 better", "R12 worse"]);
+    const stored = { base: "a", guards: "room", rows: [{ strategy: "b", guard: "R1", label: "better" }] };
+    expect(snapshotRows(records, stored).map((r) => r.guard)).toEqual(["R1", "R12"]);
+  });
+
+  it("reads the level links with the guards `links`, because no route of a level rule changes", () => {
+    const levels = records.map((r) => ({ ...r, step: "levels", measures: { "route.crossings": 9, "route.level.far-items": 2, "route.level.ratio.max": 4, "route.level.link-agreement": r.strategy === "b" ? 3 : 5 } }) as LayoutRecord);
+    expect(screenVerdicts(levels, "a", ["b"], undefined, "links").map((r) => `${r.guard} ${r.label}`)).toEqual(["Z4 no verdict", "Z5 no verdict", "Z9 better"]);
+  });
+
+  it("refuses a local snapshot that names no strategy, and a strategy with no record", () => {
+    const dir = mkdtempSync(join(tmpdir(), "screen-verdict-"));
+    try {
+      const file = join(dir, "screen.jsonl");
+      writeFileSync(file, records.map((r) => JSON.stringify(r)).join("\n"));
+      const run = (...args: string[]) => spawnSync(process.execPath, [fileURLToPath(new URL("screen-verdict.ts", import.meta.url)), file, "--default", "a", "--guards", "room", "--local", ...args], { encoding: "utf8" });
+      expect(run().stderr).toContain("The option --local needs --strategies");
+      expect(run("--strategies", "c").stderr).toContain("have no strategy c");
+      const out = join(dir, "out.json");
+      const good = run("--strategies", "b", "--date", "2026-12-25", "--json", out);
+      expect(good.status, good.stderr).toBe(0);
+      expect(JSON.parse(readFileSync(out, "utf8"))).toMatchObject({ step: "whole", guards: "room", run: "local-2026-12-25", rows: [{ guard: "R1", label: "better" }, { guard: "R12", label: "worse" }] });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+});
+
+describe("the local snapshots", () => {
+  const folder = new URL("local/", verdicts);
+  const files = readdirSync(folder).filter((f) => f.endsWith(".json"));
+
+  it.each(files)("%s reads a guard that its strategies change", (file) => {
+    // With the guards of the router, each row of a level rule was 0, so the snapshot told nothing.
+    const { rows } = JSON.parse(readFileSync(new URL(file, folder), "utf8")) as { rows: readonly { stratified: number }[] };
+    expect(rows.some((r) => r.stratified !== 0)).toBe(true);
+  });
+
+  it("name their guards in the file name, a local run and the default of their step", () => {
+    const files = readdirSync(folder).filter((f) => f.endsWith(".json"));
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const s = JSON.parse(readFileSync(new URL(file, folder), "utf8")) as { set: string; step: string; guards?: string; base: string; run: string; date: string };
+      expect(`${s.set}-${s.guards ?? s.step}.json`).toBe(file);
+      expect(s.run, file).toBe(`local-${s.date}`);
+      expect(s.base, file).toBe(STEP_BASE[s.step]);
+    }
   });
 });
 

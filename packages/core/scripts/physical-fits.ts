@@ -6,10 +6,10 @@
 import type { Step } from "../src/strategies/model.ts";
 
 /**
- * Where the verdict of an operator is. `snapshot` is a row of `docs/research/verdicts/`. `run` is the CI run in the record of its idea.
- * `section` is a section of `docs/research/CATALOG.md`. `waits` tells that no screen in CI has read the operator.
+ * Where the verdict of an operator is. `snapshot` is a row of `docs/research/verdicts/`. `local` is a row of a local screen in `docs/research/verdicts/local/`. `run` is the CI run in the record of its idea.
+ * `section` is a section of `docs/research/CATALOG.md`. `waits` tells that no screen has read the operator.
  */
-export type VerdictPlace = "snapshot" | "run" | "section" | "waits";
+export type VerdictPlace = "snapshot" | "local" | "run" | "section" | "waits";
 
 /** One physical operator of a step. */
 export interface PhysicalOperator {
@@ -39,7 +39,7 @@ export const PHYSICAL_FITS: Readonly<Record<Step, PhysicalFit>> = {
       { name: "repel", forces: "The boxes and the other routes push the straight lines, and springs keep them smooth.", verdict: "section" },
       { name: "springs", forces: "Springs smooth the routes of `shared`, and the boxes push the points.", verdict: "section" },
       { name: "nudge", forces: "The parallel legs of the routes push each other to even gaps.", verdict: "section" },
-      { name: "stress", forces: "Each route pulls toward its straight line, and two near bends push apart.", verdict: "waits" },
+      { name: "stress", forces: "Each route pulls toward its straight line, and two near bends push apart.", verdict: "local" },
     ],
   },
   highway: {
@@ -53,14 +53,14 @@ export const PHYSICAL_FITS: Readonly<Record<Step, PhysicalFit>> = {
       { name: "currents", forces: "Two wires with a current in the same direction attract each other.", verdict: "snapshot" },
     ],
   },
-  levels: { operators: [{ name: "anchor", forces: "One spring pulls each point of a link to its own way, and one spring pulls it to the link of the level before it.", verdict: "waits" }] },
+  levels: { operators: [{ name: "anchor", forces: "One spring pulls each point of a link to its own way, and one spring pulls it to the link of the level before it.", verdict: "local" }] },
   curve: {
     operators: [
       { name: "elastic", forces: "The curve is an elastic band, and the boxes push it.", verdict: "run" },
-      { name: "rod", forces: "The curve is an elastic rod, and its bending energy falls.", verdict: "waits" },
+      { name: "rod", forces: "The curve is an elastic rod, and its bending energy falls.", verdict: "local" },
     ],
   },
-  room: { operators: [{ name: "springs", forces: "Each gap pushes for the room of its lanes, and one spring on each axis pulls the board together.", verdict: "waits" }] },
+  room: { operators: [{ name: "springs", forces: "Each gap pushes for the room of its lanes, and one spring on each axis pulls the board together.", verdict: "local" }] },
   whole: {
     operators: [
       { name: "fireflies", forces: "The lanes that cross pull the phases of their neighbours together.", verdict: "snapshot" },

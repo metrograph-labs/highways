@@ -6,8 +6,8 @@
   "inputs": 201,
   "cells": 229366,
   "fitted": 1127,
-  "tested": 84,
-  "expectedFalse": 0.9609375,
+  "tested": 138,
+  "expectedFalse": 1.021484375,
   "value": 0.00491354429165613,
   "fits": "docs/research/space-coverage/fits.json"
 }

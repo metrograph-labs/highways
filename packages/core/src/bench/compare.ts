@@ -3,7 +3,7 @@ import type { CurveSegment } from "../curves/model.ts";
 import { polylineLength, type Box } from "../geom.ts";
 import { highwayRouterStrategy } from "../highways/router.ts";
 import type { Graph, LevelLink, Node, Result } from "../model.ts";
-import { openGaps, roomLinks } from "../room/index.ts";
+import { openBoard } from "../room/index.ts";
 import { cornersRouter } from "../routers/corners.ts";
 import { sectionsRouter } from "../routers/sections.ts";
 import type { Section } from "../sections.ts";
@@ -347,8 +347,7 @@ export function roomValues(graph: Graph, open: readonly Node[]): Record<string, 
 /** This function runs one room strategy on the boxes of a graph, opens the gaps of the board and measures the open board. */
 function roomRow(strategy: Strategy<"room">, graph: Graph, options: object | undefined): AnyCompareRow {
   const t0 = now();
-  const gaps = strategy.run({ items: graph.nodes, links: roomLinks(graph) }, options);
-  const open = openGaps(graph.nodes, gaps);
+  const open = openBoard(graph, (input) => strategy.run(input, options));
   const ms = now() - t0;
   const values = { ...roomValues(graph, open), ms };
   return { step: "room", strategy: strategy.name, violations: 0, ms, values, boxes: open.map((n) => n.box), links: farLinks({ nodes: open, edges: graph.edges }) };
@@ -377,7 +376,7 @@ function compareOne(step: Step, strategy: AnyStrategy, graph: Graph, registry: R
  * The step `highway` makes the plan of each strategy and routes it with `follow`, as the screen does. It measures the routes as the step `router`.
  * With the option `edits`, the step `highway` also gives the measures over seeded edits: Z10 over edits and the flicker Z13.
  * The steps `plugs`, `levels` and `whole` also run each strategy as a router (`stepRouterStrategy`), and measure the routes as the step `router`.
- * The step `room` opens the gaps of the board with each strategy (`openGaps`). It measures the open board as the step `room` of `runSuite`.
+ * The step `room` opens the gaps of the board with each strategy (`openBoard`). It measures the open board as the step `room` of `runSuite`.
  * The step `room` expects a packed board, for example `packedGridBoard`. On a board with wide gaps, a gap opens only when its links need more room.
  *
  * The function runs one strategy at a time and gives each row to `onRow`. The same graph and the same options give the same measures. Only the times change.

@@ -67,6 +67,11 @@ export const OPT_IN_NOTES: Readonly<Record<string, OptInNote>> = {
     stage: "built",
     text: "No screen record yet for this router. A rule file as data compiles to one energy. The file `adam` gives the routes of the router `adam`, so its time is 7.17 times `shared`.",
   },
+  seams: {
+    source: "docs/research/CATALOG.md",
+    stage: "screened",
+    text: "Recorded on `screen-v3`: on boards with boxes that touch, 0 routes go through a box, against 924 for `shared`. The median detour (R5) is 1.312 there, and `shared` has 1.000. Routes on one seam share one line. The time is 0.67 times `shared`, from settings that are not paired.",
+  },
   "shared-stretch": {
     source: "docs/research/XPLAT.md",
     stage: "kept",

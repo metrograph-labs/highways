@@ -1,5 +1,5 @@
 import { center, type Box, type Point } from "../geom.ts";
-import type { Graph, Router } from "../model.ts";
+import { checkParents, framesOf, type Graph, type Node, type Router } from "../model.ts";
 import { bendGrowth, type RoomBends } from "./bends.ts";
 import { alongSpans, density, joinSpans, openedAt, probeWays, type Axis } from "./ways.ts";
 
@@ -227,6 +227,28 @@ function demandOnce(items: readonly Boxed[], links: readonly RoomLink[], options
 export function makeRoom<T extends Boxed>(items: readonly T[], links: readonly RoomLink[], options: RoomOptions = {}): Room<T> {
   const gaps = roomDemand(items, links, options);
   return { gaps, items: openGaps(items, gaps, options.snap ?? DEFAULT_SNAP) };
+}
+
+/**
+ * This function opens the gaps of the board of a graph, and gives its nodes in the same sequence. `run` gives the gaps, for example from a room strategy.
+ * A frame is one box of the board, and each node in it moves with it. Thus a row stays in its card, at the same place.
+ * An edge of a node in a frame is a link of the outermost frame of that node. An edge in one frame is no link.
+ *
+ * A graph without `parent` gives each node to `run`. The function throws a `RangeError` for a parent that names no node, and for a cycle of parents.
+ */
+export function openBoard(graph: Graph, run: (input: { readonly items: readonly Node[]; readonly links: readonly RoomLink[] }) => readonly Gap[], snap: number = DEFAULT_SNAP): Node[] {
+  if (!graph.nodes.some((n) => n.parent !== undefined)) return openGaps(graph.nodes, run({ items: graph.nodes, links: roomLinks(graph) }), snap);
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  checkParents(graph, byId);
+  const outer = new Map(graph.nodes.map((n) => [n.id, framesOf(byId, n.id).at(-1) ?? n.id]));
+  const items = graph.nodes.filter((n) => n.parent === undefined);
+  const edges = graph.edges.map((e) => ({ ...e, source: { node: outer.get(e.source.node) ?? e.source.node }, target: { node: outer.get(e.target.node) ?? e.target.node } }));
+  const open = new Map(openGaps(items, run({ items, links: roomLinks({ nodes: items, edges }) }), snap).map((n) => [n.id, n.box]));
+  return graph.nodes.map((n) => {
+    const frame = outer.get(n.id)!;
+    const [from, to] = [byId.get(frame)!.box, open.get(frame)!];
+    return { ...n, box: { ...n.box, x: n.box.x + to.x - from.x, y: n.box.y + to.y - from.y } };
+  });
 }
 
 /** This function gives the links between the nodes of a graph, with the count of the edges of each pair. A loop does not count. */

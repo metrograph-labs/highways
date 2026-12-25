@@ -739,7 +739,7 @@
     "placementDependent": true,
     "screen": "shared on case-hub-chain and case-many-groups with 5 seeds of the input order. Keep if the spread of R6 and R1 over the orders falls >= 50% and the medians do not rise.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-009",
       "EDA-034",
@@ -749,7 +749,112 @@
       "HWY-039",
       "WILD-024"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "screen-v1/*/shared@09beb02",
+        "screen-v1/*/rip-up@09beb02",
+        "screen-v2/*/shared@09beb02",
+        "screen-v2/*/rip-up@09beb02",
+        "screen-v3/*/shared@09beb02",
+        "screen-v3/*/rip-up@09beb02"
+      ],
+      "measures": {
+        "R1 against shared": {
+          "base": {
+            "tiny-uniform": 15.7,
+            "small-clustered": 674.5,
+            "dense-groups": 1126.2,
+            "hub-chain": 103.7,
+            "many-groups": 942.5,
+            "packed-grid": 218.9
+          },
+          "new": {
+            "tiny-uniform": 16,
+            "small-clustered": 755,
+            "dense-groups": 1251.3,
+            "hub-chain": 125.8,
+            "many-groups": 1084.3,
+            "packed-grid": 218.9
+          }
+        },
+        "R2 against shared": {
+          "base": {
+            "tiny-uniform": 0.67596,
+            "small-clustered": 0.66067,
+            "dense-groups": 0.66463,
+            "hub-chain": 0.34838,
+            "many-groups": 0.56294,
+            "packed-grid": 0.57489
+          },
+          "new": {
+            "tiny-uniform": 0.68182,
+            "small-clustered": 0.65678,
+            "dense-groups": 0.66328,
+            "hub-chain": 0.50941,
+            "many-groups": 0.63168,
+            "packed-grid": 0.57489
+          }
+        },
+        "R6 against shared": {
+          "base": {
+            "tiny-uniform": 1848.7,
+            "small-clustered": 60215,
+            "dense-groups": 106160,
+            "hub-chain": 36697,
+            "many-groups": 53553,
+            "packed-grid": 36184
+          },
+          "new": {
+            "tiny-uniform": 1849.5,
+            "small-clustered": 60055,
+            "dense-groups": 106020,
+            "hub-chain": 37381,
+            "many-groups": 56200,
+            "packed-grid": 36184
+          }
+        },
+        "B1 against shared": {
+          "base": {
+            "tiny-uniform": 0.017596,
+            "small-clustered": 0.22487,
+            "dense-groups": 0.32335,
+            "hub-chain": 0.041117,
+            "many-groups": 0.082346,
+            "packed-grid": 0.0081863
+          },
+          "new": {
+            "tiny-uniform": 0.018058,
+            "small-clustered": 0.19157,
+            "dense-groups": 0.29136,
+            "hub-chain": 0.0003135,
+            "many-groups": 0.0081616,
+            "packed-grid": 0.0081863
+          }
+        },
+        "B3 q0.95 against shared": {
+          "base": {
+            "tiny-uniform": 1.0066,
+            "small-clustered": 1.1987,
+            "dense-groups": 1.2578,
+            "hub-chain": 1,
+            "many-groups": 1,
+            "packed-grid": 1
+          },
+          "new": {
+            "tiny-uniform": 1.0076,
+            "small-clustered": 1.1728,
+            "dense-groups": 1.2231,
+            "hub-chain": 1.0351,
+            "many-groups": 1.1306,
+            "packed-grid": 1
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The opt-in router `rip-up` with its default options. On hub-chain and many-groups, R6 rises by 3.7% and R1 by 15.7%. The spread of R6 and R1 over 5 random orders of the edges is 0 for `shared` and for `rip-up`, so there is no spread to lower. The keep rule does not hold. This is a local screen of quality, and it gives no time."
+    }
   },
   {
     "id": "EDA-011",
@@ -2596,7 +2701,7 @@
     "placementDependent": true,
     "screen": "shared-all on case-dense-groups and packedGridBoard. Keep if B1 is within 5% of EDA-029 and M4 is within 10% of EDA-031.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-029",
       "EDA-031",
@@ -2607,7 +2712,91 @@
       "EDA-029",
       "EDA-009"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-25",
+      "run": "https://github.com/metrograph-labs/highways/actions/runs/51578020595",
+      "records": [
+        "screen-v2/*/shared@3612c12",
+        "screen-v2/*/concave-convex@3612c12"
+      ],
+      "measures": {
+        "R1 against shared": {
+          "base": {
+            "tiny-uniform": 15.7,
+            "small-clustered": 674.5,
+            "dense-groups": 1126.2,
+            "hub-chain": 103.7,
+            "many-groups": 942.5,
+            "packed-grid": 218.9
+          },
+          "new": {
+            "tiny-uniform": 13.8,
+            "small-clustered": 237.6,
+            "dense-groups": 389.5,
+            "hub-chain": 17,
+            "many-groups": 187.2,
+            "packed-grid": 218.9
+          }
+        },
+        "B1 against shared": {
+          "base": {
+            "tiny-uniform": 0.017596,
+            "small-clustered": 0.22487,
+            "dense-groups": 0.32335,
+            "hub-chain": 0.041117,
+            "many-groups": 0.082346,
+            "packed-grid": 0.0081863
+          },
+          "new": {
+            "tiny-uniform": 0.074475,
+            "small-clustered": 0.56057,
+            "dense-groups": 0.61791,
+            "hub-chain": 0.69172,
+            "many-groups": 0.70318,
+            "packed-grid": 0.0081863
+          }
+        },
+        "B3 q0.95 against shared": {
+          "base": {
+            "tiny-uniform": 1.0066,
+            "small-clustered": 1.1987,
+            "dense-groups": 1.2578,
+            "hub-chain": 1,
+            "many-groups": 1,
+            "packed-grid": 1
+          },
+          "new": {
+            "tiny-uniform": 1.0517,
+            "small-clustered": 1.7343,
+            "dense-groups": 1.7376,
+            "hub-chain": 1.0879,
+            "many-groups": 1.5159,
+            "packed-grid": 1
+          }
+        },
+        "M4 against shared": {
+          "base": {
+            "tiny-uniform": 0,
+            "small-clustered": 0,
+            "dense-groups": 0.2,
+            "hub-chain": 0,
+            "many-groups": 0,
+            "packed-grid": 78.3
+          },
+          "new": {
+            "tiny-uniform": 0,
+            "small-clustered": 8.9,
+            "dense-groups": 21.2,
+            "hub-chain": 0,
+            "many-groups": 16.5,
+            "packed-grid": 78.3
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `concave-convex` of the step `highway`. On the three sets, R1 and B1 are better, and B3 and B6 are worse. Its B1 on dense-groups and packed-grid is 1.9 times that of `shared`, but M4 rises by 27%. The keep rule compares M4 with EDA-031, and no strategy builds EDA-031, so that half has no answer. The measures outside the snapshot are of a local screen on the same boards."
+    }
   },
   {
     "id": "EDA-033",

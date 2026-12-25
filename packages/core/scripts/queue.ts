@@ -29,6 +29,8 @@ export const TAKEN_URL = new URL("queue-taken.json", RESEARCH);
 export const VERDICTS_DIR = new URL("verdicts/", RESEARCH);
 /** The folder of the verdict snapshots of the opt-in strategies. Only the measured gain reads them. */
 export const OPT_IN_DIR = new URL("opt-in/", VERDICTS_DIR);
+/** The folder of the verdict snapshots of the local screens (LOCAL-VERDICT). Only the measured gain reads them. */
+export const LOCAL_DIR = new URL("local/", VERDICTS_DIR);
 
 /**
  * The build slots of one week (QUEUE-REFILL): 3 builds at a time, 6 ideas in each build, and 2 rounds in a week.
@@ -71,7 +73,7 @@ export const ENABLERS: readonly Enabler[] = [];
 export interface QueueSnapshot {
   readonly set: string;
   readonly step: string;
-  readonly run: number;
+  readonly run: number | string;
   readonly rows: readonly {
     readonly strategy: string;
     readonly guard: string;
@@ -172,7 +174,7 @@ export interface Queue {
   readonly date: string;
   readonly commit: string;
   readonly inputs: readonly string[];
-  readonly snapshots: readonly { readonly set: string; readonly step: string; readonly run: number }[];
+  readonly snapshots: readonly { readonly set: string; readonly step: string; readonly run: number | string }[];
   readonly counts: Readonly<Record<string, unknown>>;
   readonly backtest: Backtest;
   readonly enablers: readonly EnablerRow[];
@@ -190,13 +192,14 @@ export function loadSnapshots(): { readonly name: string; readonly snapshot: Que
     .map((name) => ({ name, snapshot: JSON.parse(readFileSync(new URL(name, VERDICTS_DIR), "utf8")) as QueueSnapshot }));
 }
 
-/** This function reads the verdict snapshots of the opt-in strategies, sorted by name. A missing folder gives no snapshot. */
+/** This function reads the verdict snapshots of the opt-in strategies, first from CI and then from the local screens, each sorted by name. A missing folder gives no snapshot. */
 export function loadOptIn(): { readonly name: string; readonly snapshot: QueueSnapshot }[] {
-  if (!existsSync(OPT_IN_DIR)) return [];
-  return readdirSync(OPT_IN_DIR)
-    .filter((f) => f.endsWith(".json"))
-    .sort()
-    .map((name) => ({ name, snapshot: JSON.parse(readFileSync(new URL(name, OPT_IN_DIR), "utf8")) as QueueSnapshot }));
+  return [OPT_IN_DIR, LOCAL_DIR].filter((dir) => existsSync(dir)).flatMap((dir) =>
+    readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .sort()
+      .map((name) => ({ name: `${dir === LOCAL_DIR ? "local" : "opt-in"}/${name}`, snapshot: JSON.parse(readFileSync(new URL(name, dir), "utf8")) as QueueSnapshot })),
+  );
 }
 
 /** This function reads the list of the taken ideas. */
@@ -246,6 +249,14 @@ export function measuredGain(strategy: string, wins: readonly string[], snapshot
     }
   }
   return round(gain);
+}
+
+/**
+ * This function gives the snapshots of `optIn` that an idea of the step `step` can read.
+ * Two steps can use one name of a strategy. The local screens read each step, so an idea reads only the local snapshot of its own step.
+ */
+export function optInFor(step: string, optIn: readonly QueueSnapshot[]): readonly QueueSnapshot[] {
+  return optIn.filter((s) => typeof s.run === "number" || s.step === step);
 }
 
 /** The inputs of `buildQueue`. */
@@ -299,7 +310,7 @@ export function buildQueue(input: QueueInput): Queue {
     // An idea that a registered strategy builds is built, also when its stage is old.
     const strategy = taken?.strategy ?? builtBy.get(canonical);
     const status: QueueStatus = builtBy.has(canonical) || (taken !== undefined && !open) ? "built" : taken === undefined ? "queued" : "building";
-    const measured = status === "built" && strategy !== undefined ? measuredGain(strategy, r.wins, input.snapshots, input.optIn) : undefined;
+    const measured = status === "built" && strategy !== undefined ? measuredGain(strategy, r.wins, input.snapshots, optInFor(r.step, input.optIn ?? [])) : undefined;
     return {
       id: r.id,
       name: r.name,
@@ -411,7 +422,7 @@ export function inputNames(snapshotNames: readonly string[], optInNames: readonl
     ...FAMILIES.map((f) => `docs/research/ideas/${f}.json`),
     "docs/research/ideas/meas3.json",
     ...snapshotNames.map((n) => `docs/research/verdicts/${n}`),
-    ...optInNames.map((n) => `docs/research/verdicts/opt-in/${n}`),
+    ...optInNames.map((n) => `docs/research/verdicts/${n}`),
     "docs/research/queue-taken.json",
     "packages/core/src/strategies/model.ts (STEPS)",
     "packages/core/scripts/strategy-ideas.ts (the strategies and their ideas)",

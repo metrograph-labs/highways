@@ -25,6 +25,7 @@ export const OPT_IN_STRATEGIES: readonly AnyStrategy[] = [
   repelStrategy,
   rerouteStrategy,
   rulesStrategy,
+  seamsStrategy,
   sharedStretchStrategy,
   springsStrategy,
   tightStrategy,
@@ -37,7 +38,7 @@ export const ALL_STRATEGIES: Registry = register(STRATEGIES, ...OPT_IN_STRATEGIE
 export const BASELINE_STRATEGIES: readonly AnyStrategy[] = [sharedWaysAll, oneTrunkStrategy, perimeterStrategy, borderWalkStrategy];
 
 /** The opt-in strategies with no recorded numbers. Each one moves to `OPT_IN_STRATEGIES`, with its note on the compare page, after its screen. */
-export const UNSCREENED_STRATEGIES: readonly AnyStrategy[] = [imageStrategy, ripUpStrategy, angleCrossStrategy, seamsStrategy, ...CATALOG_OPERATORS];
+export const UNSCREENED_STRATEGIES: readonly AnyStrategy[] = [imageStrategy, ripUpStrategy, angleCrossStrategy, ...CATALOG_OPERATORS];
 
 /** The registry of each strategy that has a key: `ALL_STRATEGIES`, `BASELINE_STRATEGIES` and `UNSCREENED_STRATEGIES`. A test holds that no strategy of the source is outside it. */
 export const KEYED_STRATEGIES: Registry = register(ALL_STRATEGIES, ...BASELINE_STRATEGIES, ...UNSCREENED_STRATEGIES);

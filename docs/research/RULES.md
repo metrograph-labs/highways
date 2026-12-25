@@ -935,13 +935,13 @@ The fifth slice makes the image loss a term, and it gives [RULE-049](#rule-049) 
 
 The file `IMAGE_RULES` is the preset `image`, and the file `TORQUE_RULES` is the preset `torque`. A torque reads only the legs near the crossing, so the term `angle` has the field `window`. The value 1 reads the two legs that cross, and a larger value also reads the legs next to them. Both files move points and use the guard `routes`.
 
-No screen has run for these two files. The record `scripts/data/rules/energy.json` has the term `angle` alone, so RULE-049 is `screened` with that local read. The median crossing angle rises by 15 degrees or more on 2 of 15 families. The screen module is `packages/core/scripts/screens/rules.ts`, and its predictions are in the module.
+The file `IMAGE_RULES` has [a verdict on the three sets](CATALOG.md#the-routers). R1 is better by less than 1%, and R4, R5 and B1 are worse on the larger sets. The file `TORQUE_RULES` has a verdict on `screen-v1` and `screen-v2` in the same table. Its mean crossing angle rises by 2 degrees on `screen-v2`, so the keep rule of RULE-049 does not hold. The record `scripts/data/rules/energy.json` has the term `angle` alone. There the median crossing angle rises by 15 degrees or more on 2 of 15 families. The screen module is `packages/core/scripts/screens/rules.ts`, and its predictions are in the module.
 
 The sixth slice adds [RULE-004](#rule-004): the term `direction` and the preset `magnetic`. Each free point turns its two legs toward the nearest direction of a field. The field `directions` gives the number of directions: 4 is orthogonal, and 8 is octilinear.
 
 A local read has the 14 boards of `screen-v1` against `shared`, with the default options. The mean share of the length within 2 degrees of the eight directions rises from 29% to 32%. It rises on 13 boards and falls on none. The routes are 1.3% longer. No board has more crossings, and the sum falls by 17 of 7242.
 
-The gain is small, because only the free points move, and by a limited distance. The keep rule of the idea asks for a share of 80%, so this file does not reach it. The screen module has the candidate `rules-magnetic` for the CI run.
+The gain is small, because only the free points move, and by a limited distance. The keep rule of the idea asks for a share of 80%, so this file does not reach it. [The verdict on the three sets](CATALOG.md#the-routers) agrees: R1 is better by less than 1%, and R4, R5 and B1 are worse.
 
 ## Learned rules
 
