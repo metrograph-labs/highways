@@ -25,6 +25,13 @@ on:
       draw:
         description: "Empty: the inputs of screen-v1. A number n: n drawn inputs of each family, each with its own values of the dimensions of its family (SPACE-INPUTS)."
         default: ""
+      pairs:
+        description: "A number n: the sweep also changes each pair of options, with n values of each option (TUNE). The record then has no fit."
+        default: ""
+      options:
+        description: "False: the sweep reads each strategy at its defaults only. It is a quick check of a slow strategy."
+        type: boolean
+        default: true
       minutes:
         description: "The limit of the job in minutes. A draw takes inputs of each size in the range of its family, so time a small draw first."
         default: "20"
@@ -98,6 +105,8 @@ jobs:
       STRATEGIES: ${{ matrix.cell.strategies }}
       FAMILIES: ${{ matrix.cell.families }}
       DRAW: ${{ matrix.cell.draw }}
+      PAIRS: ${{ !inputs.plan && inputs.pairs || '' }}
+      OPTIONS: ${{ inputs.plan || inputs.options }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -116,6 +125,8 @@ jobs:
           args=(--step "$STEP" --strategy "$STRATEGIES" --out "$GITHUB_WORKSPACE/out/$RECORD")
           if [ -n "$FAMILIES" ]; then args+=(--families "$FAMILIES"); fi
           if [ -n "$DRAW" ]; then args+=(--draw "$DRAW"); fi
+          if [ -n "$PAIRS" ]; then args+=(--pairs "$PAIRS" --fit no); fi
+          if [ "$OPTIONS" = false ]; then args+=(--options no --fit no); fi
           # The log streams each progress line, so a run that ends at its limit still shows the time of each setting.
           node scripts/sweep.ts "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/sweep.log"
           { echo "## Sweep of $STEP"; echo; echo "The script took $SECONDS s on $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)."; echo; echo '```'; tail -n 20 "$RUNNER_TEMP/sweep.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
