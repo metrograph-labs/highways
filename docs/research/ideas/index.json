@@ -22827,7 +22827,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The preset `magnetic` of the router `rules`. On packed-grid and tiny-uniform, R14 rises from 0.251 to 0.276 and R6 rises by 0.3%. The keep rule asks for an R14 of 0.8, so it does not hold. The guard `routes` counts the crossings of the board one time for each moved route, so one board of dense-groups takes 80 seconds. This is a local screen of quality, and it gives no time."
+        "note": "The preset `magnetic` of the router `rules`. On packed-grid and tiny-uniform, R14 rises from 0.251 to 0.276 and R6 rises by 0.3%. The keep rule asks for an R14 of 0.8, so it does not hold. The guard `routes` reads only the segments of one route for each trial, so the slowest board of dense-groups takes less than 2 seconds. This is a local screen of quality, and it gives no time."
       }
     },
     {
@@ -26511,61 +26511,117 @@
           "screen-v1/*/rules-torque@dbb9fe4",
           "screen-v2/*/shared@dbb9fe4",
           "screen-v2/*/rules-torque@dbb9fe4",
+          "screen-v3/*/shared@24d0129",
+          "screen-v3/*/rules-torque@24d0129",
           "packages/core/scripts/data/rules/energy.json"
         ],
         "measures": {
           "R1, the file `torque` against shared": {
             "base": {
-              "tiny-uniform": 15.7,
-              "small-clustered": 674.5,
+              "bipartite": 336.8,
               "dense-groups": 1126,
+              "fan-out": 175.6,
+              "frame-rows": 90.8,
               "hub-chain": 103.7,
+              "local-mesh": 22.5,
               "many-groups": 942.5,
-              "packed-grid": 218.9
+              "packed-grid": 218.9,
+              "pipeline": 0.9,
+              "small-clustered": 674.5,
+              "sparse-long": 262.7,
+              "thin-bars": 65.5,
+              "tiny-uniform": 15.7,
+              "two-hubs": 266.5,
+              "uneven-sizes": 1320
             },
             "new": {
-              "tiny-uniform": 15.7,
-              "small-clustered": 674,
+              "bipartite": 336.8,
               "dense-groups": 1126,
+              "fan-out": 175.4,
+              "frame-rows": 90.8,
               "hub-chain": 103.6,
+              "local-mesh": 22.5,
               "many-groups": 942,
-              "packed-grid": 218.9
+              "packed-grid": 218.9,
+              "pipeline": 0.9,
+              "small-clustered": 674,
+              "sparse-long": 262.7,
+              "thin-bars": 64.2,
+              "tiny-uniform": 15.7,
+              "two-hubs": 265.3,
+              "uneven-sizes": 1319
             }
           },
           "R2 in degrees, the file `torque` against shared": {
             "base": {
-              "tiny-uniform": 60.84,
-              "small-clustered": 59.46,
+              "bipartite": 64.48,
               "dense-groups": 59.82,
+              "fan-out": 50.2,
+              "frame-rows": 53.59,
               "hub-chain": 31.35,
+              "local-mesh": 34.93,
               "many-groups": 50.66,
-              "packed-grid": 51.74
+              "packed-grid": 51.74,
+              "pipeline": 53.68,
+              "small-clustered": 59.46,
+              "sparse-long": 59.41,
+              "thin-bars": 35.3,
+              "tiny-uniform": 60.84,
+              "two-hubs": 44.37,
+              "uneven-sizes": 56.12
             },
             "new": {
-              "tiny-uniform": 65.55,
-              "small-clustered": 61.64,
+              "bipartite": 64.85,
               "dense-groups": 61.96,
+              "fan-out": 52.41,
+              "frame-rows": 54.54,
               "hub-chain": 32.43,
+              "local-mesh": 35.7,
               "many-groups": 52.03,
-              "packed-grid": 51.74
+              "packed-grid": 51.74,
+              "pipeline": 57.2,
+              "small-clustered": 61.64,
+              "sparse-long": 59.64,
+              "thin-bars": 40.1,
+              "tiny-uniform": 65.55,
+              "two-hubs": 45.65,
+              "uneven-sizes": 57.4
             }
           },
           "R6, the file `torque` against shared": {
             "base": {
-              "tiny-uniform": 1849,
-              "small-clustered": 60220,
+              "bipartite": 23680,
               "dense-groups": 106200,
+              "fan-out": 36680,
+              "frame-rows": 14310,
               "hub-chain": 36700,
+              "local-mesh": 5936,
               "many-groups": 53550,
-              "packed-grid": 36180
+              "packed-grid": 36180,
+              "pipeline": 8379,
+              "small-clustered": 60220,
+              "sparse-long": 69600,
+              "thin-bars": 25830,
+              "tiny-uniform": 1849,
+              "two-hubs": 35050,
+              "uneven-sizes": 69850
             },
             "new": {
-              "tiny-uniform": 1908,
-              "small-clustered": 60660,
+              "bipartite": 23800,
               "dense-groups": 106800,
+              "fan-out": 36930,
+              "frame-rows": 14380,
               "hub-chain": 36720,
+              "local-mesh": 7799,
               "many-groups": 53810,
-              "packed-grid": 36200
+              "packed-grid": 36200,
+              "pipeline": 8392,
+              "small-clustered": 60660,
+              "sparse-long": 69660,
+              "thin-bars": 26120,
+              "tiny-uniform": 1908,
+              "two-hubs": 35500,
+              "uneven-sizes": 70130
             }
           },
           "R2 in degrees, one term on points, against shared": {
@@ -26606,7 +26662,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The preset `torque` of the router `rules`, as the candidate `rules-torque`. On the 10 boards of small-clustered, the mean crossing angle rises from 59.5 to 61.6 degrees and R6 rises by 0.7%. On tiny-uniform the angle rises by 4.7 degrees, and on packed-grid it stays. The keep rule asks for 15 degrees, so it does not hold. An older read has the term `angle` alone on the 15 families of `screen-v3`, with the guard `board`. It gives a rise of 55 degrees on `local-mesh`, of 16 on `pipeline` and of less than 2 on the other 13. The keep rule names two larger families, and they are not in these sets. This is a local screen of quality, and it gives no time."
+        "note": "The preset `torque` of the router `rules`, as the candidate `rules-torque`. The tables have the means of the 10 boards of each of the 15 families of `screen-v3`. The mean crossing angle rises from 51.0 to 52.9 degrees, and the sum of R6 rises by 0.8%. The largest rises are 4.8 degrees on thin-bars and 4.7 on tiny-uniform. The keep rule asks for 15 degrees, so it does not hold. An older read has the term `angle` alone on the same boards, with the guard `board`. It gives a rise of 55 degrees on `local-mesh`, of 16 on `pipeline` and of less than 2 on the other 13. The keep rule names two larger families, and they are not in these sets. This is a local screen of quality, and it gives no time."
       }
     },
     {
@@ -31831,7 +31887,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The twin RULE-049 is this move in the step `router`, and it has the read. The term `angle` alone on the free points, with the guard `board`, on the 15 families of `screen-v3`. The rule file `torque` has this term with two hold terms. Each value is a median of 10 boards. The keep rule asks for a rise of 15 degrees. The rise is 55 degrees on `local-mesh`, 16 on `pipeline` and less than 2 on the other 13. The guard gave back all 10 boards of `dense-groups` and of `small-clustered`. No board gets a new break of a hard rule. The keep rule names two larger families, and they are not in this set. The candidate `rules-torque` waits for its CI screen. This is a local read. No gain test ran."
+        "note": "The twin RULE-049 is this move in the step `router`, and it has the read. The term `angle` alone on the free points, with the guard `board`, on the 15 families of `screen-v3`. The rule file `torque` has this term with two hold terms. Each value is a median of 10 boards. The keep rule asks for a rise of 15 degrees. The rise is 55 degrees on `local-mesh`, 16 on `pipeline` and less than 2 on the other 13. The guard gave back all 10 boards of `dense-groups` and of `small-clustered`. No board gets a new break of a hard rule. The keep rule names two larger families, and they are not in this set. The candidate `rules-torque` has a local read on the three sets in RULE-049. This is a local read. No gain test ran."
       }
     },
     {
