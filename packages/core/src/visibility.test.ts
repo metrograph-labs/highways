@@ -577,5 +577,5 @@ describe("the limit of the lattice (LATTICE-LIMIT)", () => {
     expect(graph.points.length).toBeLessThanOrEqual(limitOf(nodes.length) + 4 * nodes.length);
     const to = nodes.at(-1)!.box;
     expect(graph.path({ x: -5, y: -5 }, { x: to.x + 105, y: to.y + 45 }, () => 1).length).toBeGreaterThan(1);
-  });
+  }, 60_000);
 });

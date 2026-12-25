@@ -86,7 +86,8 @@ describe("the time of the join of the levels (JOIN-SHADOW)", () => {
     const choice = levelJoinDefault(WALLED.map((group) => groupTime(runs, "levels", group)), removed);
     expect(choice).toBe("off");
     expect(SECTIONS_SCHEMA.levelJoinWork.default === 0 ? "off" : "on").toBe(choice);
-  });
+    // The test routes 62 boards two times: 3 s alone, and more than 5 s in the full run of CI.
+  }, 60_000);
 });
 
 describe("the most that a skip of the join can save (JOIN-SKIP)", () => {
