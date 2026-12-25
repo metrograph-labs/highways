@@ -11,7 +11,7 @@
 // The option `--snapshot` writes the verdict snapshot `docs/research/verdicts/<set>-<step>.json` that the site reads (SITE-LIVE).
 // The header of a snapshot has the run of the artifact (`--run`), the commit of the records (`--commit`), the date (`--date`) and the core version (`--core`).
 // The option `--local` writes a snapshot of a screen on a computer that is not CI: `docs/research/verdicts/local/<set>-<step>.json`, with the run `local-<date>` (LOCAL-VERDICT).
-// A local snapshot has the strategies of `--strategies`, a comma list. The option `--guards room` takes the guards of the step `room`, whose operators run in a screen as the step `whole`.
+// A local snapshot has the strategies of `--strategies`, a comma list. The option `--guards room` takes the guards of the step `room`, whose operators run in a screen as the step `whole`. `--guards links` takes the guards of the level links, for the step `levels`.
 // A local screen gives no verdict on a time, because a time depends on the computer. A quality measure does not.
 // With no option, the run and the commit come from the path of the artifact, `<run>/screen-<set>-<step>-...-<sha>/screen.jsonl`.
 import { execFileSync } from "node:child_process";
@@ -80,6 +80,13 @@ export function checkRows(stored: readonly CheckRow[], fresh: readonly CheckRow[
 }
 
 /** The guard measures of the step `router`, by their names in a record. */
+/** The guards of the tree of the levels and of its links. A route of an edge does not change them. */
+const TREE_GUARDS: readonly { readonly id: string; readonly name: string }[] = [
+  { id: "Z4", name: "route.level.far-items" },
+  { id: "Z5", name: "route.level.ratio.max" },
+  { id: "Z9", name: "route.level.link-agreement" },
+];
+
 const ROUTER_GUARDS: readonly { readonly id: string; readonly name: string }[] = [
   { id: "R1", name: "route.crossings" },
   { id: "R4", name: "route.turn.mean" },
@@ -93,6 +100,7 @@ const ROUTER_GUARDS: readonly { readonly id: string; readonly name: string }[] =
  * A guard with a quantile or a limit, for example `R5` q0.95, uses the measure of that quantile or limit of each input.
  * The steps `plugs`, `levels` and `whole` run as routers in the screen, so they use the guards of the step `router`.
  * `Z6` of the step `group` and `C7` of the step `curve` count the breaks of a rule. The screen refuses such a measure as a guard, because each correct output has 0.
+ * An operator of the step `levels` changes the links between the levels and no route, so each guard of the router is equal for it. The value `links` of `--guards` reads the guards of these links.
  * The room operators run as the step `whole`. A snapshot with the field `guards` of the value `room` reads the guards of the step `room`.
  */
 export const GUARDS: Readonly<Record<string, readonly { readonly id: string; readonly name: string }[]>> = {
@@ -106,11 +114,8 @@ export const GUARDS: Readonly<Record<string, readonly { readonly id: string; rea
     { id: "B3 q0.95", name: "route.bundle.stretch.q95" },
     { id: "B6 max", name: "route.bundle.merge-angle.max" },
   ],
-  group: [
-    { id: "Z4", name: "route.level.far-items" },
-    { id: "Z5", name: "route.level.ratio.max" },
-    { id: "Z9", name: "route.level.link-agreement" },
-  ],
+  group: TREE_GUARDS,
+  links: TREE_GUARDS,
   curve: [
     { id: "C3", name: "route.curve.c3.median" },
     { id: "C5", name: "route.curve.c5.peak" },

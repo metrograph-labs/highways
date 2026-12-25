@@ -97,6 +97,11 @@ describe("the guards of a local screen", () => {
     expect(snapshotRows(records, stored).map((r) => r.guard)).toEqual(["R1", "R12"]);
   });
 
+  it("reads the level links with the guards `links`, because no route of a level rule changes", () => {
+    const levels = records.map((r) => ({ ...r, step: "levels", measures: { "route.crossings": 9, "route.level.far-items": 2, "route.level.ratio.max": 4, "route.level.link-agreement": r.strategy === "b" ? 3 : 5 } }) as LayoutRecord);
+    expect(screenVerdicts(levels, "a", ["b"], undefined, "links").map((r) => `${r.guard} ${r.label}`)).toEqual(["Z4 no verdict", "Z5 no verdict", "Z9 better"]);
+  });
+
   it("refuses a local snapshot that names no strategy, and a strategy with no record", () => {
     const dir = mkdtempSync(join(tmpdir(), "screen-verdict-"));
     try {
@@ -117,6 +122,13 @@ describe("the guards of a local screen", () => {
 
 describe("the local snapshots", () => {
   const folder = new URL("local/", verdicts);
+  const files = readdirSync(folder).filter((f) => f.endsWith(".json"));
+
+  it.each(files)("%s reads a guard that its strategies change", (file) => {
+    // With the guards of the router, each row of a level rule was 0, so the snapshot told nothing.
+    const { rows } = JSON.parse(readFileSync(new URL(file, folder), "utf8")) as { rows: readonly { stratified: number }[] };
+    expect(rows.some((r) => r.stratified !== 0)).toBe(true);
+  });
 
   it("name their guards in the file name, a local run and the default of their step", () => {
     const files = readdirSync(folder).filter((f) => f.endsWith(".json"));

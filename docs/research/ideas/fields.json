@@ -2596,7 +2596,7 @@
     "placementDependent": true,
     "screen": "shared-all on case-dense-groups and packedGridBoard. Keep if B1 is within 5% of EDA-029 and M4 is within 10% of EDA-031.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-029",
       "EDA-031",
@@ -2607,7 +2607,91 @@
       "EDA-029",
       "EDA-009"
     ],
-    "wave": 5
+    "wave": 5,
+    "result": {
+      "date": "2026-12-25",
+      "run": "https://github.com/metrograph-labs/highways/actions/runs/51578020595",
+      "records": [
+        "screen-v2/*/shared@3612c12",
+        "screen-v2/*/concave-convex@3612c12"
+      ],
+      "measures": {
+        "R1 against shared": {
+          "base": {
+            "tiny-uniform": 15.7,
+            "small-clustered": 674.5,
+            "dense-groups": 1126.2,
+            "hub-chain": 103.7,
+            "many-groups": 942.5,
+            "packed-grid": 218.9
+          },
+          "new": {
+            "tiny-uniform": 13.8,
+            "small-clustered": 237.6,
+            "dense-groups": 389.5,
+            "hub-chain": 17,
+            "many-groups": 187.2,
+            "packed-grid": 218.9
+          }
+        },
+        "B1 against shared": {
+          "base": {
+            "tiny-uniform": 0.017596,
+            "small-clustered": 0.22487,
+            "dense-groups": 0.32335,
+            "hub-chain": 0.041117,
+            "many-groups": 0.082346,
+            "packed-grid": 0.0081863
+          },
+          "new": {
+            "tiny-uniform": 0.074475,
+            "small-clustered": 0.56057,
+            "dense-groups": 0.61791,
+            "hub-chain": 0.69172,
+            "many-groups": 0.70318,
+            "packed-grid": 0.0081863
+          }
+        },
+        "B3 q0.95 against shared": {
+          "base": {
+            "tiny-uniform": 1.0066,
+            "small-clustered": 1.1987,
+            "dense-groups": 1.2578,
+            "hub-chain": 1,
+            "many-groups": 1,
+            "packed-grid": 1
+          },
+          "new": {
+            "tiny-uniform": 1.0517,
+            "small-clustered": 1.7343,
+            "dense-groups": 1.7376,
+            "hub-chain": 1.0879,
+            "many-groups": 1.5159,
+            "packed-grid": 1
+          }
+        },
+        "M4 against shared": {
+          "base": {
+            "tiny-uniform": 0,
+            "small-clustered": 0,
+            "dense-groups": 0.2,
+            "hub-chain": 0,
+            "many-groups": 0,
+            "packed-grid": 78.3
+          },
+          "new": {
+            "tiny-uniform": 0,
+            "small-clustered": 8.9,
+            "dense-groups": 21.2,
+            "hub-chain": 0,
+            "many-groups": 16.5,
+            "packed-grid": 78.3
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `concave-convex` of the step `highway`. On the three sets, R1 and B1 are better, and B3 and B6 are worse. Its B1 on dense-groups and packed-grid is 1.9 times that of `shared`, but M4 rises by 27%. The keep rule compares M4 with EDA-031, and no strategy builds EDA-031, so that half has no answer. The measures outside the snapshot are of a local screen on the same boards."
+    }
   },
   {
     "id": "EDA-033",
