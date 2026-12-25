@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { levelCrossings } from "../src/bench/measures/level-crossings.ts";
 import { highwaysRegistry } from "../src/families/index.ts";
@@ -5,7 +6,7 @@ import type { Graph, Level } from "../src/model.ts";
 import { sectionsRouter } from "../src/routers/index.ts";
 import { SECTIONS_SCHEMA } from "../src/strategies/schemas.ts";
 import { JOIN_WORK } from "../src/visibility.ts";
-import { type GroupTime, groupTime, levelJoinDefault, levelJoinRuns, readJoinCost, skipBound } from "./level-join-time.ts";
+import { type GroupTime, groupTime, levelJoinDefault, levelJoinRuns, readJoinCost, skipBound, timeTable } from "./level-join-time.ts";
 
 const runs = levelJoinRuns();
 const WALLED = ["walled", "walled-largest"];
@@ -55,21 +56,33 @@ describe("the time of the join of the levels (JOIN-SHADOW)", () => {
     expect(walled.low).toBeGreaterThan(1);
   });
 
+  it("shows the cost on the runs of the last day alone, so older code of the runs does not make it", () => {
+    const last = runs.filter((r) => r.date === runs.at(-1)!.date);
+    expect(last.length).toBeGreaterThanOrEqual(7);
+    expect(groupTime(last, "levels", "walled").slower).toBe(last.length);
+    expect(groupTime(last, "levels", "walled").p).toBeLessThan(0.05);
+  });
+
+  it("has the same table in the note", () => {
+    expect(readFileSync(new URL("../../../docs/research/GROUPING.md", import.meta.url), "utf8")).toContain(timeTable(runs, "levels"));
+  });
+
   it("turns the join on for a gain, or for no cost, and not for a cost with no gain", () => {
-    expect(levelJoinDefault([time({})], 0)).toBe("off");
-    expect(levelJoinDefault([time({})], 1)).toBe("on");
-    expect(levelJoinDefault([time({ slower: 7, faster: 5, p: 0.77 })], 0)).toBe("on");
-    expect(levelJoinDefault([time({ median: 0.98 })], 0)).toBe("on");
-    expect(levelJoinDefault([time({ median: 0.98 }), time({})], 0)).toBe("off");
+    expect(levelJoinDefault([time({})], [0])).toBe("off");
+    expect(levelJoinDefault([time({})], [1])).toBe("on");
+    // A board that loses four crossings does not hide a board that loses none and gains four.
+    expect(levelJoinDefault([time({})], [0, 4, -4])).toBe("on");
+    expect(levelJoinDefault([time({ slower: 7, faster: 5, p: 0.77 })], [0])).toBe("on");
+    expect(levelJoinDefault([time({ median: 0.98 })], [0])).toBe("on");
+    expect(levelJoinDefault([time({ median: 0.98 }), time({})], [0])).toBe("off");
   });
 
   it("agrees with the default of `levelJoinWork`, from the time of the record and the crossings of the code", () => {
     const reg = highwaysRegistry();
-    let removed = 0;
-    for (let seed = 0; seed < 8; seed++) {
-      const { graph } = reg.generate("walled-level", seed);
-      removed += crossings(graph, 0) - crossings(graph, JOIN_WORK);
-    }
+    // The size `largest` of `join-cost.ts`.
+    const largest = { cols: 24, rows: 16, nodes: 60, edges: 120 };
+    const boards = [...Array.from({ length: 60 }, (_, seed) => reg.generate("walled-level", seed)), ...[0, 1].map((seed) => reg.generate("walled-level", seed, largest))];
+    const removed = boards.map(({ graph }) => crossings(graph, 0) - crossings(graph, JOIN_WORK));
     const choice = levelJoinDefault(WALLED.map((group) => groupTime(runs, "levels", group)), removed);
     expect(choice).toBe("off");
     expect(SECTIONS_SCHEMA.levelJoinWork.default === 0 ? "off" : "on").toBe(choice);
@@ -77,11 +90,16 @@ describe("the time of the join of the levels (JOIN-SHADOW)", () => {
 });
 
 describe("the most that a skip of the join can save (JOIN-SKIP)", () => {
-  it("is less than 0.2 ms and 3 % of the route on the boards that pay and gain nothing", () => {
+  it("is less than 0.2 ms in the median and 3 % of the route on the boards that pay and gain nothing", () => {
     const bound = skipBound(runs);
     expect(bound.paying).toBeGreaterThan(bound.boards / 2);
     expect(bound.ms).toBeLessThan(0.2);
     expect(bound.share).toBeGreaterThan(0);
     expect(bound.share).toBeLessThan(0.03);
+    // The cells of a log have one decimal. The mean over the boards of all runs does not depend on that rounding.
+    expect(runs.length * bound.paying).toBeGreaterThan(300);
+    expect(bound.meanShare).toBeGreaterThan(0.01);
+    expect(bound.meanShare).toBeLessThan(0.03);
+    expect(bound.meanMs).toBeLessThan(0.3);
   });
 });

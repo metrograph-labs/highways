@@ -2,11 +2,12 @@
  * The added time of the join of the levels over many runs (JOIN-SHADOW), and the most that a skip of the join can save (JOIN-SKIP).
  * One run has a noise of a few percent, and the cost of the join is near 1 percent. So one run cannot show it, but the side of the ratio over many runs can.
  *
- * `node packages/core/scripts/level-join-time.ts --record <run id>=<file>...` reads the output of `join-cost.ts`, or the log of its job, and writes the record.
- * With no argument, the script prints the tables of `docs/research/GROUPING.md` from the record.
+ * `node packages/core/scripts/level-join-time.ts --record <run id>=<file>...` reads the job log of `join-cost.ts` for each run, and writes the record.
+ * A line of a job log starts with its time, and the date of the run comes from there. So the plain output of `join-cost.ts` is not an input.
+ * With no argument, the script prints the table of `docs/research/GROUPING.md` from the record, and the same table for the join of the routes.
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { median, medianInterval, signTest } from "@mark1russell7/rigor-statistics";
+import { mean, median, medianInterval, signTest } from "@mark1russell7/rigor-statistics";
 
 /** The record of the runs. */
 export const LEVEL_JOIN_TIME: string = new URL("./data/level-join/time.json", import.meta.url).pathname;
@@ -32,7 +33,7 @@ function ratios(text: string): Record<string, number> {
   return Object.fromEntries([...text.matchAll(/([\w-]+) (\d+\.\d+)/g)].map(([, name, value]) => [name!, Number(value)]));
 }
 
-/** This function reads the output of `join-cost.ts`. A log line can have the job name and the time before the text. */
+/** This function reads the job log of `join-cost.ts`. */
 export function readJoinCost(run: string, text: string): JoinCostRun {
   const need = (pattern: RegExp, what: string): RegExpMatchArray => {
     const match = text.match(pattern);
@@ -88,10 +89,13 @@ export function groupTime(runs: readonly JoinCostRun[], column: "levels" | "tree
 
 /**
  * This function tells if the join of the levels can be on by default.
- * It is on when it removes a crossing, or when no group of walled boards is slower in most runs at the level 0.05.
+ * It is on when it removes a crossing on one board or more. It is also on when no group of walled boards is slower in most runs, at the level 0.05.
+ * `removed` has one number for each board. So a board that gains does not hide behind a board that loses.
+ *
+ * The rule reads all runs together, and not the A/A band of one run. The band of one run is wider than the cost, so it cannot show the cost.
  */
-export function levelJoinDefault(times: readonly GroupTime[], removedCrossings: number): "on" | "off" {
-  return removedCrossings > 0 || times.every((t) => t.median <= 1 || t.p >= 0.05) ? "on" : "off";
+export function levelJoinDefault(times: readonly GroupTime[], removed: readonly number[]): "on" | "off" {
+  return removed.some((n) => n > 0) || times.every((t) => t.median <= 1 || t.p >= 0.05) ? "on" : "off";
 }
 
 /** The most that a perfect skip can save on the boards that pay and gain nothing. A real test costs time too, so it saves less. */
@@ -101,11 +105,25 @@ export interface SkipBound {
   /** The median over the runs of the median saving of a run, in milliseconds and as a share of the route. */
   readonly ms: number;
   readonly share: number;
+  /** The mean over each board of each run. A log cell has one decimal, and the mean of some hundred pairs removes that rounding. */
+  readonly meanMs: number;
+  readonly meanShare: number;
 }
 
+/** This function gives the most that a perfect skip can save, from the boards that pay and gain nothing. */
 export function skipBound(runs: readonly JoinCostRun[]): SkipBound {
   const saving = (of: (off: number, on: number) => number): number => median(runs.map((r) => median(r.paying.map(([, off, on]) => of(off, on)))));
-  return { boards: runs[0]!.boards, paying: runs[0]!.paying.length, ms: saving((off, on) => on - off), share: saving((off, on) => 1 - off / on) };
+  const all = runs.flatMap((r) => r.paying);
+  const [first] = runs;
+  if (runs.some((r) => r.boards !== first!.boards || r.paying.length !== first!.paying.length)) throw new Error("The runs have different boards, so one count of the boards does not describe them.");
+  return {
+    boards: first!.boards,
+    paying: first!.paying.length,
+    ms: saving((off, on) => on - off),
+    share: saving((off, on) => 1 - off / on),
+    meanMs: mean(all.map(([, off, on]) => on - off)),
+    meanShare: mean(all.map(([, off, on]) => 1 - off / on)),
+  };
 }
 
 /** This function reads the record. */
@@ -113,18 +131,27 @@ export function levelJoinRuns(): readonly JoinCostRun[] {
   return (JSON.parse(readFileSync(LEVEL_JOIN_TIME, "utf8")) as { readonly runs: readonly JoinCostRun[] }).runs;
 }
 
-/** This function gives the Markdown table of one column. */
-export function timeTable(runs: readonly JoinCostRun[], column: "levels" | "tree", groups: readonly string[]): string {
-  const rows = groups.map((g) => groupTime(runs, column, g));
+/** The groups of the table of the note, with their names in it. */
+export const TIME_GROUPS: Readonly<Record<string, string>> = {
+  walled: "`walled-level`, default",
+  "walled-largest": "`walled-level`, largest",
+  default: "`maze`, default",
+  unpicked: "`maze`, default, 6 seeds that no result chose",
+  "2x": "`maze`, twice the default",
+  "4x": "`maze`, 4 times the default",
+  largest: "`maze`, largest",
+  screen: "`screen-v3`",
+};
+
+/** This function gives the Markdown table of one column. The note has the table of the levels, and a test compares the two. */
+export function timeTable(runs: readonly JoinCostRun[], column: "levels" | "tree"): string {
+  const rows = Object.keys(TIME_GROUPS).map((g) => groupTime(runs, column, g));
   return [
-    "| Boards | Median | 95 % interval | Runs above 1 | Runs above the band | Sign test |",
+    "| Boards | Median of the runs | 95 % interval | Runs above 1 | Runs above the A/A band | Sign test |",
     "| --- | ---: | --- | ---: | ---: | ---: |",
-    ...rows.map((t) => `| \`${t.group}\` | ${t.median.toFixed(3)} | ${t.low.toFixed(3)} to ${t.high.toFixed(3)} | ${t.slower} of ${runs.length} | ${t.pastBand} | ${t.p < 0.001 ? "< 0.001" : t.p.toFixed(3)} |`),
+    ...rows.map((t) => `| ${TIME_GROUPS[t.group]} | ${t.median.toFixed(3)} | ${t.low.toFixed(3)} to ${t.high.toFixed(3)} | ${t.slower} of ${runs.length} | ${t.pastBand} | ${t.p < 0.001 ? "< 0.001" : t.p.toFixed(3)} |`),
   ].join("\n");
 }
-
-/** The groups of the note. */
-export const TIME_GROUPS: readonly string[] = ["walled", "walled-largest", "unpicked", "default", "2x", "4x", "largest", "screen", "sample", "large-clustered"];
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
@@ -137,7 +164,7 @@ if (import.meta.main) {
     writeFileSync(LEVEL_JOIN_TIME, `{\n  "schema": "level-join-time/1",\n  "runs": [\n${runs.map((r) => `    ${JSON.stringify(r)}`).join(",\n")}\n  ]\n}\n`);
   }
   const runs = levelJoinRuns();
-  console.log(timeTable(runs, "levels", TIME_GROUPS));
-  console.log(`\n${timeTable(runs, "tree", TIME_GROUPS)}`);
+  console.log(timeTable(runs, "levels"));
+  console.log(`\n${timeTable(runs, "tree")}`);
   console.log(`\n${JSON.stringify(skipBound(runs))}`);
 }
