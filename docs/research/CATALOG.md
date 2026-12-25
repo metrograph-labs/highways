@@ -3187,7 +3187,7 @@ The baseline of the table is `shared`, and `sections-termites` builds on `sectio
 - The four rule files move the routes of `shared` by small steps. `rules-image`, `rules-repulsion`, `rules-magnetic` and `rules-torque` change R1 by less than 1%, and they get worse on R4 and B1.
 - `rules-torque` raises the mean crossing angle from 52.3 to 54.2 degrees on `screen-v2`, with 16% more turn. On `screen-v3`, the angle rises from 51.0 to 52.9 degrees, with 20% more turn. This is far below the 15 degrees of its keep rule.
 - `rip-up` gets worse on R1 and B1 on each set.
-- The guard `routes` reads only the segments of one route for each trial (GUARD-COUNT). Before that, one board of `dense-groups` took 80 seconds with `rules-magnetic`. The slowest board takes less than 2 seconds, with the same routes.
+- The guard `routes` reads only the segments of one route for each trial (GUARD-COUNT). Before that, one board of `dense-groups` took 80 seconds with `rules-magnetic`. The slowest board takes less than 2 seconds. Both times come from one shared computer.
 
 ### What these screens do not decide
 
