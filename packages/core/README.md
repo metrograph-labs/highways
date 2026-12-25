@@ -458,6 +458,7 @@ A host layout can pack the boxes of a far view in a grid, with no gap between th
 - With the method `routes`, the default, the function opens each gap to the gutter and routes the links one time. The lanes of a gap are the most routes that go along it side by side.
 - With the method `lines`, the lanes of a gap are the straight lines between the centers of the boxes that cross the gap.
 - `openGaps(items, gaps)` moves each box by the growth of each gap before it. The boxes keep their size, their order and their alignment, so a grid stays a grid.
+- `openBoard(graph, run)` opens the gaps of a graph that has frames. A frame is one box of the board, and each node in it moves with it. `run` gives the gaps, for example from a room strategy.
 - `makeRoom(items, links, options)` gives the gaps and the open board. `maxGrowth` limits the growth of the board on each axis, as a share of its size.
 - With `passes: 2`, `roomDemand` finds the lanes again on the open board and adds the growth that they need. `maxGrowth` limits the sum of the passes.
 - The option `bends` gives room to the bends of the bundles (HWC-D). It is off by default. Its router routes the open board, and each segment with two or more edges is a bundle.
