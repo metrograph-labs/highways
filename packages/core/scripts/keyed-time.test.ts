@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rng } from "../src/fixtures.ts";
 import { fingerprintProbes, routerEntries } from "../src/index.ts";
@@ -41,5 +42,14 @@ describe("the paired time of keyed strategies (NEAREST-COPIES)", () => {
     const v = keyedVerdict(await reportOf(() => 1, 4));
     expect(v.noRead).toEqual(NEAREST_KEYS);
     expect(v.notSlower).toEqual([]);
+  });
+
+  it("has a record of the move to the home with no slower strategy, and a longer run for the one with no read", () => {
+    const read = (name: string): PairedReport => JSON.parse(readFileSync(new URL(`./data/keyed-time/${name}.json`, import.meta.url), "utf8")) as PairedReport;
+    const first = keyedVerdict(read("nearest-1225"));
+    const longer = keyedVerdict(read("nearest-1225-traclus-48"));
+    expect([first.slower, first.falseBlocks, longer.slower, longer.falseBlocks]).toEqual([[], [], [], []]);
+    expect(longer.notSlower).toEqual(first.noRead);
+    expect([...first.notSlower, ...longer.notSlower].sort()).toEqual(NEAREST_KEYS);
   });
 });
