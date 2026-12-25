@@ -13,7 +13,8 @@ export const PLAN_FAMILIES: readonly string[] = ["tiny-uniform", "small-clustere
 /**
  * The families of a step whose drawn inputs of {@link PLAN_FAMILIES} do not run.
  * A room rule opens each gap by its lanes. So the drawn board of `small-clustered` with 959 edges becomes 300,000 px wide.
- * The corner graph then has 3 million free points, and the sweep runs out of memory. A drawn board of `hub-chain` has fewer than 1,000 points.
+ * Before the limit of the lattice (LATTICE-LIMIT), its corner graph had 3 million free points, and the sweep did not fit in memory.
+ * The committed record has `hub-chain`, so the plan keeps that family. A drawn board of `hub-chain` has fewer than 1,000 points.
  */
 export const STEP_FAMILIES: Readonly<Record<string, readonly string[]>> = { room: ["tiny-uniform", "hub-chain"] };
 

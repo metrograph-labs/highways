@@ -3,7 +3,7 @@ import { rng } from "./fixtures.ts";
 import { dist, type Point } from "./geom.ts";
 import type { Node } from "./model.ts";
 import { STAMP_END, STAMPS } from "./stamps.ts";
-import { CornerGraph, Obstacles, SoftGraph, type CornerGraphOptions, type Terminal } from "./visibility.ts";
+import { CornerGraph, LATTICE_BOX_POINTS, LATTICE_POINTS, latticeSpacing, Obstacles, SoftGraph, type CornerGraphOptions, type Terminal } from "./visibility.ts";
 import { WORK } from "./work.ts";
 
 /** Two path costs within this distance tie, as in `visibility.ts`. The test of the record `route-tie` reads the value in the source. */
@@ -534,5 +534,48 @@ describe("the search of the soft graph (SECTIONS-SLOW)", () => {
     // The graph starts its stamps again at each search with the limit 1, and at each second, third and seventh search with the other limits.
     expect(STAMPS.searchStarts - starts).toBe(24 + 12 + 8 + 3);
     expect(searches).toBe(4 * 24);
+  });
+});
+
+describe("the limit of the lattice (LATTICE-LIMIT)", () => {
+  const limitOf = (boxes: number): number => LATTICE_POINTS + LATTICE_BOX_POINTS * boxes;
+  /** A board of boxes in rows with a gap of `gap` px between two boxes, as the room rule `lines` makes on a dense board. */
+  const wide = (rows: number, gap: number): Node[] =>
+    Array.from({ length: rows * rows }, (_, i) => ({ id: `n${i}`, box: { x: (i % rows) * (100 + gap), y: Math.floor(i / rows) * (40 + gap), w: 100, h: 40 } }));
+
+  it("keeps the spacing of a board within the limit, also at the limit", () => {
+    expect(latticeSpacing(300, 9000, 9000, 150)).toBe(300);
+    const side = 300 * (Math.sqrt(limitOf(0)) - 2.5);
+    expect(latticeSpacing(300, side - 1, side - 1, 0)).toBe(300);
+    expect(latticeSpacing(300, side + 1, side + 1, 0)).toBeGreaterThan(300);
+  });
+
+  it("gives a lattice within the limit, and near to it, on each shape of a large board", () => {
+    for (const [w, h] of [[300_000, 300_000], [3e9, 10], [10, 3e9], [1e12, 1e12], [2_000_000, 40_000]] as const) {
+      const s = latticeSpacing(270, w, h, 204);
+      const count = (w / s + 2.5) * (h / s + 2.5);
+      expect(count, `${w} x ${h}`).toBeLessThanOrEqual(limitOf(204));
+      expect(count, `${w} x ${h}`).toBeGreaterThan(0.9 * limitOf(204));
+    }
+  });
+
+  it("makes a graph of a board 300,000 px wide in one part, with a way between its far corners", () => {
+    const nodes = wide(14, 21_000);
+    const graph = new CornerGraph(nodes, new Obstacles(nodes, 180), { margin: 10, k: 8, cones: true });
+    // Four corners for each box and the lattice. Without the limit, the graph has 1.2 million points.
+    expect(graph.points.length).toBeLessThanOrEqual(limitOf(nodes.length) + 4 * nodes.length);
+    expect(new Set(partsOf(graph)).size).toBe(1);
+    // The cells grow with the spacing, so the nearest links alone join the board, and the join has no work.
+    expect(graph.joinLooks).toBe(0);
+    const [from, to] = [nodes[0]!, nodes.at(-1)!];
+    expect(graph.path({ x: from.box.x - 5, y: from.box.y - 5 }, { x: to.box.x + 105, y: to.box.y + 45 })).toBeDefined();
+  });
+
+  it("limits the lattice of the soft graph too", () => {
+    const nodes = wide(14, 21_000);
+    const graph = new SoftGraph(nodes, new Obstacles(nodes, 180), { margin: 10, k: 8 });
+    expect(graph.points.length).toBeLessThanOrEqual(limitOf(nodes.length) + 4 * nodes.length);
+    const to = nodes.at(-1)!.box;
+    expect(graph.path({ x: -5, y: -5 }, { x: to.x + 105, y: to.y + 45 }, () => 1).length).toBeGreaterThan(1);
   });
 });
