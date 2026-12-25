@@ -1,5 +1,12 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.23.4
+
+### Patch Changes
+
+- 7743e27: A room strategy in the whole strategy `pipeline` moves a frame and its nodes as one box. The rows of a frame moved apart from their frame before, and the router then threw a `RangeError` on a graph with frames. The new export `openBoard` opens the gaps of a graph with this rule.
+- 7743e27: Changed: the router `seams` is on `OPT_IN_STRATEGIES`, and no more on `UNSCREENED_STRATEGIES`. `ALL_STRATEGIES` holds it. No default uses it, and its routes stay the same.
+
 ## 0.23.3
 
 ### Patch Changes
