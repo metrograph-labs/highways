@@ -96,7 +96,7 @@ function committedResults(): Plugin {
       return `export default ${JSON.stringify(readResults(root))};`;
     },
     // The demo page compares the date of the benchmark snapshot with the build date, and warns when the snapshot is old.
-    transformIndexHtml: (html) => html.replace("<!--data-line-->", line).replace("<!--build-date-->", info.date),
+    transformIndexHtml: (html) => html.replace("<!--data-line-->", () => line).replace("<!--build-date-->", () => info.date),
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         if (req.url === `${base}${ATLAS_WEEKS_FILE}`) {

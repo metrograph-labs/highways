@@ -56,6 +56,12 @@
           "packages/site/src/check-probe.ts"
         ],
         "reason": "This probe runs in the browser check. It writes `location.hash` and reads what the page wrote. It shows no view from the hash."
+      },
+      "generated-files": {
+        "ignore": [
+          "packages/core/src/bench/curves.ts"
+        ],
+        "reason": "A person writes this source file. The bisect script adds one line for its read, and it checks out the file again."
       }
     }
   }
