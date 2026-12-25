@@ -9,9 +9,9 @@ import { ALL_STRATEGIES, BASELINE_STRATEGIES, KEYED_STRATEGIES, keyOfStrategy, O
 const DEFAULT_ROUTERS = ["straight", "plugs", "corners", "corners-smooth", "trunks", "shared", "shared-all", "sections", "sections-tree"];
 
 describe("the opt-in strategies (PHYSICAL-VISIBLE)", () => {
-  it("has the 12 opt-in routers, in the order of their names", () => {
+  it("has the 13 opt-in routers, in the order of their names", () => {
     const names = OPT_IN_STRATEGIES.map((s) => s.name);
-    expect(names).toEqual(["adam", "annealing", "attraction", "canals", "nudge", "portfolio", "repel", "reroute", "rules", "shared-stretch", "springs", "tight"]);
+    expect(names).toEqual(["adam", "annealing", "attraction", "canals", "nudge", "portfolio", "repel", "reroute", "rules", "seams", "shared-stretch", "springs", "tight"]);
     for (const s of OPT_IN_STRATEGIES) expect(s.step, s.name).toBe("router");
   });
 
@@ -52,7 +52,6 @@ describe("the keys of the strategies (CATALOG-LOOKUP)", () => {
       "router/image",
       "router/rip-up",
       "router/angle-cross",
-      "router/seams",
       "router/stress",
       "plugs/spill",
       "plugs/golden",
@@ -128,6 +127,7 @@ describe("the keys of the strategies (CATALOG-LOOKUP)", () => {
 
   it("reads the registry of the caller", () => {
     expect(strategyOfKey("router/adam", STRATEGIES).ok).toBe(false);
-    expect(strategyOfKey("router/seams", ALL_STRATEGIES).ok).toBe(false);
+    expect(strategyOfKey("router/image", ALL_STRATEGIES).ok).toBe(false);
+    expect(strategyOfKey("router/seams", ALL_STRATEGIES).ok).toBe(true);
   });
 });

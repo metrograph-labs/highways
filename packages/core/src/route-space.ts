@@ -229,7 +229,7 @@ function readsOf(s: Strategy<Step, object>): Set<string> {
 /** The options of `routeSpace` that the space does not hold, by `<strategy>.<option>`. `ROUTE_SPACE_LEFT_OUT` gives the reason of each. */
 const left: string[] = [];
 
-/** The opt-in routers with their own point: each router of `OPT_IN_STRATEGIES` but `portfolio` and `shared-stretch`, then the unscreened router `seams`. */
+/** The opt-in routers with their own point: each router of `OPT_IN_STRATEGIES` but `portfolio` and `shared-stretch`. The router `seams` is last, so the order of the points does not change. */
 const OPT_IN_ROUTERS = [adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, rulesStrategy, springsStrategy, tightStrategy, seamsStrategy] as const;
 
 /** The routers of the stage `routing`: the routers of `routerStrategies` without a preset, then the opt-in routers, then each highway plan without a gate. */

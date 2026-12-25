@@ -98,7 +98,7 @@ describe("configOfMember (MEMBER-POINTS)", () => {
   });
 
   it("gives the named point for a router name without a form, for example the opt-in routers", () => {
-    const routers = [...OPT_IN_STRATEGIES.map((s) => s.name).filter((name) => name !== "portfolio"), "seams", "shared-ways-all"];
+    const routers = [...OPT_IN_STRATEGIES.map((s) => s.name).filter((name) => name !== "portfolio"), "shared-ways-all"];
     for (const name of routers) {
       expect(MEMBER_FORMS[name], name).toBeUndefined();
       expect(configOfMember(name), name).toEqual({ ok: true, config: canonicalConfig(routeSpace, routeSpace.named![name]!) });

@@ -34,12 +34,23 @@ describe("the opt-in routers on the compare page (PHYSICAL-VISIBLE)", () => {
     expect(OPT_IN_NOTES["repel"]!.text).toContain("52.1 times `shared`");
   });
 
+  it("calculates the time of `seams` again from the recorded times of the CI screen", () => {
+    const times = JSON.parse(repoFile("packages/core/scripts/data/grammar-screen/times.json")) as { points: { option: string; ms: (number | null)[] }[] };
+    const middle = (option: string): number => {
+      const sums = times.points.filter((p) => p.option === option).map((p) => p.ms.reduce<number>((sum, ms) => sum + (ms ?? 0), 0));
+      expect(sums, option).toHaveLength(7);
+      return sums.sort((a, b) => a - b)[3]!;
+    };
+    expect([middle("seams"), middle("shared")]).toEqual([373, 559]);
+    expect(OPT_IN_NOTES["seams"]!.text).toContain(`time is ${(middle("seams") / middle("shared")).toFixed(2)} times \`shared\``);
+  });
+
   it("has the panels of the default routers first, in the order of `STRATEGIES`", () => {
     const names = listStrategies(COMPARE_STRATEGIES, "router").map((s) => s.name);
     const defaults = listStrategies(STRATEGIES, "router").map((s) => s.name);
     expect(names.slice(0, defaults.length)).toEqual(defaults);
     expect(names.slice(defaults.length)).toEqual(OPT_IN_STRATEGIES.map((r) => r.name));
-    expect(names).toHaveLength(defaults.length + 12);
+    expect(names).toHaveLength(defaults.length + 13);
   });
 
   it("keeps each other step of the page on the built-in strategies, and gives the demo the same registry", () => {

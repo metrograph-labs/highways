@@ -881,7 +881,10 @@ The labels against `shared` are the labels of `corners` against `shared`, except
 - With that rule and the routes of today, the ten boards have 1830 crossings for `seams` and 2189 for `corners`. The gain is 16%, and the pairs are 2202 and 2206.
 - Both limits of B11 break on 10 of 10 boards. The largest rise is 0.884 of the share and 7 routes of the peak.
 - So `seams` stays opt-in, for a board with boxes that touch. No default uses it.
-- The screen has no time that counts. A time needs a run of the workflow `Screen` in CI. The router stays on `UNSCREENED_STRATEGIES` until its note can give that time.
+- A first time comes from CI. The run [51529456763](https://github.com/metrograph-labs/highways/actions/runs/51529456763) of the workflow `Grammar screen` timed 7 drawn settings with `seams` and 7 with `shared`, on the 14 boards of `screen-v1`.
+- The middle setting with `seams` takes 373 ms for the 14 boards, and the middle setting with `shared` takes 559 ms. The ratio is 0.67.
+- The settings are not paired: the other steps of the drawings differ. So this ratio is an indication, and it is no verdict. The paired time waits for a run of the workflow `Screen`.
+- The router is on `OPT_IN_STRATEGIES` with these numbers, so the compare page shows it.
 
 ## The verdict over families of the screens (SCREEN-WEIGHT)
 
