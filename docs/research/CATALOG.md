@@ -3176,6 +3176,7 @@ The rules of the step `group` have [their table](GROUPING.md#the-screen-of-the-o
 | `rules-image` | better | none / worse / worse | none / worse / worse | none | worse |
 | `rules-repulsion` | none / better / better | worse | none / worse / worse | none | worse |
 | `rules-magnetic` | none / better / better | worse | worse | none | worse |
+| `rules-torque` | none / better | worse | worse | none | worse |
 | `sections-termites` | none / better / better | worse | worse | none | better |
 | `stress` | none / worse / none | better | better | none | worse |
 
@@ -3183,7 +3184,8 @@ The baseline of the table is `shared`, and `sections-termites` builds on `sectio
 
 - `angle-cross` has 26% fewer crossings than `shared` on `screen-v3`, and its mean crossing angle rises from 51 to 56 degrees. It pays with 22% more turn.
 - `stress` has 32% less turn and 6% less detour on `screen-v3`. It loses 3% of the saved ink, and R1 gets worse on `screen-v2` only.
-- The four rule files move the routes of `shared` by small steps. `rules-image`, `rules-repulsion` and `rules-magnetic` change R1 by less than 1%, and they get worse on R4 and B1.
+- The four rule files move the routes of `shared` by small steps. `rules-image`, `rules-repulsion`, `rules-magnetic` and `rules-torque` change R1 by less than 1%, and they get worse on R4 and B1.
+- `rules-torque` has a read on `screen-v1` and `screen-v2` only, because its guard makes `screen-v3` too slow. The mean crossing angle rises from 52.3 to 54.2 degrees on `screen-v2`, with 16% more turn.
 - `rip-up` gets worse on R1 and B1 on each set.
 - `rules-magnetic` is slow on dense boards. One board of `dense-groups` takes 80 seconds, because the guard `routes` counts the crossings of the board one time for each moved route in each step.
 

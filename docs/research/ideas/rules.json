@@ -4180,9 +4180,67 @@
     "result": {
       "date": "2026-12-25",
       "records": [
+        "screen-v1/*/shared@dbb9fe4",
+        "screen-v1/*/rules-torque@dbb9fe4",
+        "screen-v2/*/shared@dbb9fe4",
+        "screen-v2/*/rules-torque@dbb9fe4",
         "packages/core/scripts/data/rules/energy.json"
       ],
       "measures": {
+        "R1, the file `torque` against shared": {
+          "base": {
+            "tiny-uniform": 15.7,
+            "small-clustered": 674.5,
+            "dense-groups": 1126,
+            "hub-chain": 103.7,
+            "many-groups": 942.5,
+            "packed-grid": 218.9
+          },
+          "new": {
+            "tiny-uniform": 15.7,
+            "small-clustered": 674,
+            "dense-groups": 1126,
+            "hub-chain": 103.6,
+            "many-groups": 942,
+            "packed-grid": 218.9
+          }
+        },
+        "R2 in degrees, the file `torque` against shared": {
+          "base": {
+            "tiny-uniform": 60.84,
+            "small-clustered": 59.46,
+            "dense-groups": 59.82,
+            "hub-chain": 31.35,
+            "many-groups": 50.66,
+            "packed-grid": 51.74
+          },
+          "new": {
+            "tiny-uniform": 65.55,
+            "small-clustered": 61.64,
+            "dense-groups": 61.96,
+            "hub-chain": 32.43,
+            "many-groups": 52.03,
+            "packed-grid": 51.74
+          }
+        },
+        "R6, the file `torque` against shared": {
+          "base": {
+            "tiny-uniform": 1849,
+            "small-clustered": 60220,
+            "dense-groups": 106200,
+            "hub-chain": 36700,
+            "many-groups": 53550,
+            "packed-grid": 36180
+          },
+          "new": {
+            "tiny-uniform": 1908,
+            "small-clustered": 60660,
+            "dense-groups": 106800,
+            "hub-chain": 36720,
+            "many-groups": 53810,
+            "packed-grid": 36200
+          }
+        },
         "R2 in degrees, one term on points, against shared": {
           "base": {
             "bipartite": 64.19,
@@ -4221,7 +4279,7 @@
         }
       },
       "verdict": "screened",
-      "note": "The term `angle` alone on the free points, with the guard `board`, on the 15 families of `screen-v3`. The rule file `torque` has this term with two hold terms. Each value is a median of 10 boards. The keep rule asks for a rise of 15 degrees. The rise is 55 degrees on `local-mesh`, 16 on `pipeline` and less than 2 on the other 13. The guard gave back all 10 boards of `dense-groups` and of `small-clustered`. No board gets a new break of a hard rule. The keep rule names two larger families, and they are not in this set. The candidate `rules-torque` waits for its CI screen. This is a local read. No gain test ran."
+      "note": "The preset `torque` of the router `rules`, as the candidate `rules-torque`. On the 10 boards of small-clustered, the mean crossing angle rises from 59.5 to 61.6 degrees and R6 rises by 0.7%. On tiny-uniform the angle rises by 4.7 degrees, and on packed-grid it stays. The keep rule asks for 15 degrees, so it does not hold. An older read has the term `angle` alone on the 15 families of `screen-v3`, with the guard `board`. It gives a rise of 55 degrees on `local-mesh`, of 16 on `pipeline` and of less than 2 on the other 13. The keep rule names two larger families, and they are not in these sets. This is a local screen of quality, and it gives no time."
     }
   },
   {
