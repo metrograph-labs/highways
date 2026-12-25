@@ -1,5 +1,21 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.23.3
+
+### Patch Changes
+
+- 09beb02: New: three input families of the generator.
+  
+  - `schema` has the tables of a database, with a fixed plug for each row and many edges that end at one plug.
+  - `bus` has one long bar with an edge to each service, and a few edges that go around the bar.
+  - `bricks` has a brick wall: free lines from left to right, and none from the top to the bottom.
+- 09beb02: New: the level operator `follow`, the option `most` of `medoid`, and the helpers `holdLevel`, `morphLine`, `morphShare`, `strokeLanes` and `strokeGaps`. Each default keeps its output.
+  
+  Fixed: the level operators `simplify` and `anchor` kept the old field `through` of a link that they moved out of a box, or into a box.
+- 09beb02: Fix: the option `turnHooks` of the router `corners` also tries the place straight in front of the other box.
+  
+  Before, a turned plug of a long bar went near the middle of its wall, and the route went back along the bar. On the family `bus`, the turned routes are 24 % shorter than the routes with the hook. Before, they were a third longer. The option is off by default, so no route of the defaults changes.
+
 ## 0.23.2
 
 ### Patch Changes
