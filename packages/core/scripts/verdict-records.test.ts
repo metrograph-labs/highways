@@ -35,10 +35,17 @@ describe("verdictRecord", () => {
   });
 });
 
-describe("the kept records of the snapshots", () => {
-  const files = [...list(""), ...list("opt-in/")];
+describe("recordsName", () => {
+  it("has the run, the set and the step, or the step of the guards", () => {
+    expect(recordsName({ run: 7, set: "screen-v1", step: "router" })).toBe("7-screen-v1-router.jsonl.gz");
+    expect(recordsName({ run: "local-2026-12-25", set: "screen-v1", step: "whole", guards: "room" })).toBe("local-2026-12-25-screen-v1-room.jsonl.gz");
+  });
+});
 
-  it("has the records of each snapshot of the weekly check", () => {
+describe("the kept records of the snapshots", () => {
+  const files = [...list(""), ...list("opt-in/"), ...list("local/")];
+
+  it("has the records of each snapshot", () => {
     expect(files.length).toBeGreaterThanOrEqual(27);
     expect(files.filter((f) => !existsSync(`${verdicts}records/${recordsName(read(f))}`))).toEqual([]);
   });

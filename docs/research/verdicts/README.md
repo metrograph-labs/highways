@@ -36,7 +36,7 @@ To make a snapshot by hand:
 GitHub keeps the artifact of a run for 90 days. The folder [`records/`](records/) keeps the records of each snapshot with no time limit.
 
 - The name of a file is `<run>-<set>-<step>.jsonl.gz`, from the header of the snapshot.
-- A line has only the fields that a verdict reads. The 45 files have 1.8 MB in total.
+- A line has only the fields that a verdict reads. The files of CI have 1.8 MB in total.
 - Each new snapshot needs its file. In `packages/core`, start `node scripts/verdict-records.ts <screen.jsonl> --for <snapshot>`.
 - The script reads the rows from the full records and from the small records. A difference stops it.
 - A test reads the snapshots again from these files, except the step `highway`. The workflow `Verdict check` reads all of them.
@@ -98,6 +98,25 @@ The folder [`opt-in/`](opt-in/) holds the verdicts of the opt-in routers that a 
 
 - Only the measured gain of `pnpm queue` reads these files. The results page does not read them.
 - Make the file with `--snapshot`, then keep only the rows of the opt-in routers.
+
+## The local screens
+
+The folder [`local/`](local/) holds the verdicts of screens on one computer, with no run of the workflow `Screen`. They read quality only. A quality measure does not depend on the machine, so its value is the same as in CI.
+
+- The proof: on 2026-12-25, a local screen gave the same 616 values as the CI runs 51578020595 and 51251303323, bit for bit.
+- A local screen gives no verdict on time. The guards have no time measure.
+- The name of a file is `<set>-<guards>.json`. The guards are the step, or `room` for the room strategies, which run as whole strategies.
+- Its `run` is `local-<date>`, and its records are in `records/local-<date>-<set>-<guards>.jsonl.gz`.
+- A snapshot has the rows of the strategies of `--strategies` only.
+- `pnpm queue` reads the rows for the ideas of the same step. The results page does not read them.
+
+To make one, start these commands in `packages/core`:
+
+1. `node scripts/screen.ts --set screen-v1 --step group --out <screen.jsonl>`
+2. `node scripts/screen-verdict.ts <screen.jsonl> --local --strategies kd,cut --snapshot`
+3. `node scripts/verdict-records.ts <screen.jsonl> --for <snapshot>`
+
+Add `--guards room` to step 2 for a room strategy.
 
 ## The remeasures
 

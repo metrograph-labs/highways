@@ -4,7 +4,7 @@ import { builders, strategyIdeas } from "../../../scripts/strategy-ideas.ts";
 import { STEPS, STRATEGIES, listStrategies } from "../../strategies/index.ts";
 import { spearman } from "@mark1russell7/rigor-statistics";
 import { UNSCREENED_STRATEGIES } from "../../strategies/opt-in.ts";
-import { type QueueRow, bootstrap, buildQueue, committedQueue, ENABLERS, gainOf, loadSnapshots, loadTaken, measuredGain, OPEN_STAGES, openIdeas, openTargets, queueText, readQueue, refillText, unblocked, type QueueSnapshot, WEEK_SLOTS } from "../../../scripts/queue.ts";
+import { type QueueRow, bootstrap, buildQueue, committedQueue, ENABLERS, gainOf, loadSnapshots, loadTaken, measuredGain, OPEN_STAGES, openIdeas, openTargets, optInFor, queueText, readQueue, refillText, unblocked, type QueueSnapshot, WEEK_SLOTS } from "../../../scripts/queue.ts";
 
 const ideas = loadIdeas();
 const old = committedQueue();
@@ -97,7 +97,7 @@ describe("the idea queue (IDEA-QUEUE)", () => {
   /**
    * The built ideas whose strategies wait for their first screen in CI. A row leaves this list when a verdict snapshot has its strategy, and the test fails until it leaves.
    */
-  const WAIT_FOR_SCREEN: readonly string[] = ["EDA-010", "NAT-010", "WILD-025"];
+  const WAIT_FOR_SCREEN: readonly string[] = ["EDA-010", "WILD-025"];
 
   it("lists only built ideas with no verdict row as waiting for a screen", () => {
     for (const id of WAIT_FOR_SCREEN) {
@@ -175,6 +175,10 @@ describe("the idea queue (IDEA-QUEUE)", () => {
     const optIn: QueueSnapshot = { ...snap, rows: [{ ...snap.rows[1]!, strategy: "c" }, { ...snap.rows[0]!, strategy: "d" }] };
     expect(measuredGain("c", ["B1"], [snap], [optIn])).toBe(2.5);
     expect(measuredGain("c", ["B1"], [snap], [{ ...optIn, set: "r" }])).toBeUndefined();
+    // A local snapshot counts only for an idea of its own step. A snapshot of CI counts for each idea.
+    const local: QueueSnapshot = { ...optIn, step: "group", run: "local-2026-12-25" };
+    expect(optInFor("group", [optIn, local])).toEqual([optIn, local]);
+    expect(optInFor("highway", [optIn, local])).toEqual([optIn]);
     const base = Object.fromEntries(Object.entries(ideas.find((r) => r.id === "HWY-001")!).filter(([k]) => !["same", "canonical", "dependsOn", "result"].includes(k))) as Idea;
     const q = buildQueue({
       ideas: [

@@ -10,9 +10,13 @@
 // It gives the power of the sign test: the least count of families on one side that passes at the level. Each set works, also `screen-v3` with 15 families.
 // The option `--snapshot` writes the verdict snapshot `docs/research/verdicts/<set>-<step>.json` that the site reads (SITE-LIVE).
 // The header of a snapshot has the run of the artifact (`--run`), the commit of the records (`--commit`), the date (`--date`) and the core version (`--core`).
+// The option `--local` writes a snapshot of a screen on a computer that is not CI: `docs/research/verdicts/local/<set>-<step>.json`, with the run `local-<date>` (LOCAL-VERDICT).
+// A local snapshot has the strategies of `--strategies`, a comma list. The option `--guards room` takes the guards of the step `room`, whose operators run in a screen as the step `whole`.
+// A local screen gives no verdict on a time, because a time depends on the computer. A quality measure does not.
 // With no option, the run and the commit come from the path of the artifact, `<run>/screen-<set>-<step>-...-<sha>/screen.jsonl`.
 import { execFileSync } from "node:child_process";
-import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { compareMeasure, familyOf, verdict, type FamilyVerdict, type VerdictLabel, type VerdictResult } from "@mark1russell7/layout-contract";
@@ -33,7 +37,7 @@ const LEVEL = 0.05;
 export const VERDICT_STEPS: readonly string[] = ["router", "highway", "plugs", "levels", "whole"];
 
 /** The default base of each step. The committed snapshots of `docs/research/verdicts` use these bases. */
-export const STEP_BASE: Readonly<Record<string, string>> = { router: "shared", highway: "shared", plugs: "facing", levels: "depths", whole: "pipeline" };
+export const STEP_BASE: Readonly<Record<string, string>> = { router: "shared", highway: "shared", plugs: "facing", levels: "depths", whole: "pipeline", group: "quadtree", curve: "arc" };
 
 /**
  * This function gives the strategies of a snapshot: the strategies of the records that are built-in strategies of the step, without the base.
@@ -88,6 +92,8 @@ const ROUTER_GUARDS: readonly { readonly id: string; readonly name: string }[] =
  * The guard measures of each step of `docs/PROMOTION.md`, by their names in a record.
  * A guard with a quantile or a limit, for example `R5` q0.95, uses the measure of that quantile or limit of each input.
  * The steps `plugs`, `levels` and `whole` run as routers in the screen, so they use the guards of the step `router`.
+ * `Z6` of the step `group` and `C7` of the step `curve` count the breaks of a rule. The screen refuses such a measure as a guard, because each correct output has 0.
+ * The room operators run as the step `whole`. A snapshot with the field `guards` of the value `room` reads the guards of the step `room`.
  */
 export const GUARDS: Readonly<Record<string, readonly { readonly id: string; readonly name: string }[]>> = {
   router: ROUTER_GUARDS,
@@ -99,6 +105,20 @@ export const GUARDS: Readonly<Record<string, readonly { readonly id: string; rea
     { id: "B1", name: "route.bundle.ink-saved" },
     { id: "B3 q0.95", name: "route.bundle.stretch.q95" },
     { id: "B6 max", name: "route.bundle.merge-angle.max" },
+  ],
+  group: [
+    { id: "Z4", name: "route.level.far-items" },
+    { id: "Z5", name: "route.level.ratio.max" },
+    { id: "Z9", name: "route.level.link-agreement" },
+  ],
+  curve: [
+    { id: "C3", name: "route.curve.c3.median" },
+    { id: "C5", name: "route.curve.c5.peak" },
+    { id: "C8 max", name: "route.curve.c8.max" },
+  ],
+  room: [
+    { id: "R1", name: "route.crossings" },
+    { id: "R12", name: "route.lane.separation" },
   ],
 };
 
@@ -200,8 +220,8 @@ function stepOf(records: readonly LayoutRecord[]): string {
 const written = new Set<string>();
 
 /** This function gives the verdicts of each strategy in `strategies` against the strategy `base`, on each guard measure of the step. */
-export function screenVerdicts(records: readonly LayoutRecord[], base: string, strategies: readonly string[], measures?: readonly string[]): GuardVerdict[] {
-  const step = stepOf(records);
+export function screenVerdicts(records: readonly LayoutRecord[], base: string, strategies: readonly string[], measures?: readonly string[], guardsOf?: string): GuardVerdict[] {
+  const step = guardsOf ?? stepOf(records);
   const guards = measures === undefined ? GUARDS[step] : measures.map((name) => ({ id: name, name }));
   if (guards === undefined) throw new Error(`The step "${step}" has no guard measures in this script.`);
   const out: GuardVerdict[] = [];
@@ -233,7 +253,10 @@ export interface StoredSnapshot {
   readonly set: string;
   readonly step: string;
   readonly base: string;
-  readonly run: number;
+  /** The id of the run of CI, or `local-<date>` for a local screen. */
+  readonly run: number | string;
+  /** The step that gives the guards, when it is not the step of the records. */
+  readonly guards?: string;
   readonly rows: readonly CheckRow[];
 }
 
@@ -241,10 +264,10 @@ export interface StoredSnapshot {
  * This function reads the rows of a snapshot again from its records.
  * It reads the strategies of the snapshot, so a built-in strategy that was added or removed later does not move a row.
  */
-export function snapshotRows(records: readonly LayoutRecord[], stored: Pick<StoredSnapshot, "base" | "rows">): GuardVerdict[] {
+export function snapshotRows(records: readonly LayoutRecord[], stored: Pick<StoredSnapshot, "base" | "rows" | "guards">): GuardVerdict[] {
   const step = stepOf(records);
   const inRecords = new Set(records.filter((r) => r.step === step).map((r) => r.strategy));
-  return screenVerdicts(records, stored.base, [...new Set(stored.rows.map((r) => r.strategy))].filter((s) => inRecords.has(s)));
+  return screenVerdicts(records, stored.base, [...new Set(stored.rows.map((r) => r.strategy))].filter((s) => inRecords.has(s)), undefined, stored.guards);
 }
 
 /** This function gives the text of a file of records. A name that ends with `.gz` is a gzip file. */
@@ -259,8 +282,10 @@ interface SnapshotHeader {
   readonly step: string;
   readonly base: string;
   readonly level: number;
-  /** The id of the run of the workflow `Screen` that gave the records. */
-  readonly run: number | null;
+  /** The step that gives the guards, when it is not the step of the records. */
+  readonly guards?: string;
+  /** The id of the run of the workflow `Screen` that gave the records, or `local-<date>`. */
+  readonly run: number | string | null;
   /** The commit of the records. */
   readonly commit: string | null;
   /** The date of the run, `YYYY-MM-DD`. */
@@ -312,7 +337,7 @@ function main(): void {
   const file = args[0];
   if (file === undefined || file.startsWith("--")) {
     console.error(
-      "Usage: node scripts/screen-verdict.ts <screen.jsonl> [--default <base>] [--json <out.json>] [--all-json <out.json>] [--snapshot] [--check <snapshot>] [--measures <names>] [--run <id>] [--commit <sha>] [--date <YYYY-MM-DD>] [--core <version>]",
+      "Usage: node scripts/screen-verdict.ts <screen.jsonl> [--default <base>] [--json <out.json>] [--all-json <out.json>] [--snapshot] [--check <snapshot>] [--measures <names>] [--local --strategies <names> [--guards <step>]] [--run <id>] [--commit <sha>] [--date <YYYY-MM-DD>] [--core <version>]",
     );
     process.exit(2);
   }
@@ -321,16 +346,25 @@ function main(): void {
   requireGrid(`screen-verdict ${file}`, records);
   const step = stepOf(records);
   const checkFile = opt("--check");
-  const stored = checkFile === undefined ? undefined : (JSON.parse(readFileSync(checkFile, "utf8")) as { readonly base: string; readonly rows: readonly CheckRow[] });
+  const stored = checkFile === undefined ? undefined : (JSON.parse(readFileSync(checkFile, "utf8")) as { readonly base: string; readonly guards?: string; readonly rows: readonly CheckRow[] });
   const base = opt("--default") ?? stored?.base ?? STEP_BASE[step] ?? "shared";
   const measures = opt("--measures")?.split(",").filter((m) => m.length > 0);
   const inRecords = records.filter((r) => r.step === step).map((r) => r.strategy);
+  const guardsOf = opt("--guards") ?? stored?.guards;
+  const local = args.includes("--local");
+  const picked = opt("--strategies")?.split(",").filter((s) => s.length > 0);
+  // A local snapshot names its strategies, because no list tells which built-in strategies a local screen read.
+  if (local && picked === undefined) throw new Error("The option --local needs --strategies, a comma list of the strategies of the snapshot.");
+  const absent = (picked ?? []).filter((s) => !inRecords.includes(s));
+  if (absent.length > 0) throw new Error(`The records of ${file} have no strategy ${absent.join(", ")}.`);
   // A check reads the strategies of the snapshot, so a built-in strategy that was added or removed later does not move a row.
   const strategies =
     stored !== undefined
       ? [...new Set(stored.rows.map((r) => r.strategy))]
+      : picked !== undefined
+      ? picked
       : snapshotStrategies(inRecords, listStrategies(STRATEGIES, step as Step).map((s) => s.name), base);
-  const rows = screenVerdicts(records, base, strategies.filter((s) => inRecords.includes(s)), measures);
+  const rows = screenVerdicts(records, base, strategies.filter((s) => inRecords.includes(s)), measures, guardsOf);
   if (stored !== undefined) {
     const result = checkRows(stored.rows, rows);
     for (const line of [...result.moved, ...result.missing]) console.log(line);
@@ -344,25 +378,28 @@ function main(): void {
   const set = records[0]?.set;
   const path = fromPath(file);
   const run = opt("--run");
+  const date = opt("--date") ?? new Date().toISOString().slice(0, 10);
   const ways = baseWays(records, base);
   const header: SnapshotHeader = {
     set,
     step,
     base,
     level: LEVEL,
-    run: run === undefined ? path.run : Number(run),
+    ...(guardsOf === undefined ? {} : { guards: guardsOf }),
+    run: local ? `local-${date}` : run === undefined ? path.run : Number(run),
     commit: opt("--commit") ?? path.commit ?? headCommit(),
-    date: opt("--date") ?? new Date().toISOString().slice(0, 10),
+    date,
     core: opt("--core") ?? (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version,
     script: headCommit(),
     ...(ways === undefined ? {} : { baseWays: ways }),
   };
-  const snapshot = args.includes("--snapshot") ? fileURLToPath(new URL(`../../../docs/research/verdicts/${set}-${step}.json`, import.meta.url)) : undefined;
+  const snapshot = args.includes("--snapshot") ? fileURLToPath(new URL(`../../../docs/research/verdicts/${local ? "local/" : ""}${set}-${guardsOf ?? step}.json`, import.meta.url)) : undefined;
+  if (snapshot !== undefined) mkdirSync(dirname(snapshot), { recursive: true });
   for (const out of [opt("--json"), snapshot]) if (out !== undefined) writeFileSync(out, snapshotText(header, rows, limits));
   const allOut = opt("--all-json");
   if (allOut !== undefined) {
     const all = [...new Set(inRecords)].filter((s) => s !== base);
-    writeFileSync(allOut, snapshotText(header, screenVerdicts(records, base, all, measures), limits));
+    writeFileSync(allOut, snapshotText(header, screenVerdicts(records, base, all, measures, guardsOf), limits));
   }
   for (const l of limits) console.log(`${l.strategy} ${l.guard}: ${l.label}, rise over ${l.base} ${f3(l.worst)} at most ${l.limit}, ${l.over} of ${l.of} inputs over, worst ${l.worstInput}`);
   const families = rows[0]?.families.map((f) => f.family) ?? [];
