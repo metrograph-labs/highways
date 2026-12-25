@@ -1,5 +1,17 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.24.0
+
+### Minor Changes
+
+- 648715a: Changed: each nearest point of a segment comes from `nearestShare`, `nearestOnSegment` or `pointSegmentDistance` of `@mark1russell7/layout-contract`. The public API stays the same.
+  
+  This version is a MINOR before 1.0: the routes of `highway/meet` and `highway/frechet` change on a few boards, because a limit is at the last bit of a distance. Their fingerprints are new. The other 105 fingerprints stay the same.
+
+### Patch Changes
+
+- 648715a: Changed: the range of `@mark1russell7/layout-contract` is `^0.13.4`. All the router fingerprints stay the same. The contract record now has the field `trace`, so the gap G11 of the layout records is closed.
+
 ## 0.23.4
 
 ### Patch Changes
