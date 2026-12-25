@@ -1786,6 +1786,7 @@ offsetPolyline: build/index.d.ts#offsetPolyline
 oneSteiner: build/index.d.ts#oneSteiner
 oneTrunkRouter: build/index.d.ts#oneTrunkRouter
 oneTrunkStrategy: build/index.d.ts#oneTrunkStrategy
+openBoard: build/index.d.ts#openBoard
 openCut: build/index.d.ts#openCut
 openGaps: build/index.d.ts#openGaps
 openGapsArea: build/index.d.ts#openGapsArea
@@ -10686,6 +10687,12 @@ export declare const oneTrunkRouter: Router;
 
 ### build/index.d.ts#oneTrunkStrategy
 export declare const oneTrunkStrategy: Strategy<"router", object>;
+
+### build/index.d.ts#openBoard
+export declare function openBoard(graph: Graph, run: (input: {
+  readonly items: readonly Node[];
+  readonly links: readonly RoomLink[];
+}) => readonly Gap[], snap?: number): Node[];
 
 ### build/index.d.ts#openCut
 export declare function openCut(nodes: readonly Pick<Node, "id" | "box">[], root: Section, open: (s: Section) => boolean): LevelCut;

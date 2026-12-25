@@ -149,7 +149,7 @@ export function stampText(text: string, snapshot: Snapshot, read: Pick<Snapshot,
   const kept = text.replace(/^ {2}"verified": .*\n/m, "");
   const core = `  "core": ${JSON.stringify(snapshot.core)},\n`;
   if (!kept.includes(core)) throw new Error(`The snapshot has no line ${core.trim()}.`);
-  return kept.replace(core, core + stamp);
+  return kept.replace(core, () => core + stamp);
 }
 
 /** The result of the read of one committed snapshot (STAMP-ON-RELEASE). */

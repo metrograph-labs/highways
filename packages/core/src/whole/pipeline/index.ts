@@ -1,6 +1,6 @@
 import { highwayRouterStrategy } from "../../highways/router.ts";
 import type { Graph } from "../../model.ts";
-import { openGaps, roomLinks } from "../../room/index.ts";
+import { openBoard } from "../../room/index.ts";
 import { asRouter, type Step, type Strategy, type WholeOutput } from "../../strategies/model.ts";
 import { listOptions } from "../../strategies/options.ts";
 
@@ -45,12 +45,12 @@ export function strategyKey(router: Strategy<"router">, step: Step): string | un
 }
 
 /**
- * This function runs the whole strategy `pipeline` on one graph. The room strategy opens the gaps of the board first.
+ * This function runs the whole strategy `pipeline` on one graph. The room strategy opens the gaps of the board first. A frame moves as one box, with each node in it (`openBoard`).
  * A highway strategy makes its plan, and `follow` routes the plan. Otherwise the router routes, with each rule of the steps `group`, `plugs` and `levels` that it reads.
  * The output has the board and the routes. The function does not examine the `maxNodes` of the router.
  */
 export function runPipeline(graph: Graph, options: PipelineOptions): WholeOutput {
-  const board = options.room ? { nodes: openGaps(graph.nodes, options.room.run({ items: graph.nodes, links: roomLinks(graph) }, options.roomOptions)), edges: graph.edges } : graph;
+  const board = options.room ? { nodes: openBoard(graph, (input) => options.room!.run(input, options.roomOptions)), edges: graph.edges } : graph;
   if (options.highway) return { graph: board, result: asRouter(highwayRouterStrategy(options.highway) as Strategy<"router">, options.highwayOptions).route(board) };
   let routerOptions = options.routerOptions;
   const rules: readonly [Step, Strategy<Step> | undefined, object | undefined][] = [

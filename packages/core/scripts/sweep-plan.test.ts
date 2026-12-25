@@ -2,8 +2,11 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { highwaysRegistry } from "../src/families/index.ts";
+import { makeRoom } from "../src/room/index.ts";
+import { drawInputs } from "./sweep-inputs.ts";
 import { committedSweeps, landSweeps } from "./sweep-plan.ts";
-import { drawnFaults, drawnName, drawnRow, missingDrawn } from "./sweep-plan-rows.ts";
+import { drawnFaults, drawnName, drawnRow, missingDrawn, PLAN_DRAW, STEP_FAMILIES } from "./sweep-plan-rows.ts";
 
 const record = (step: string, strategies: readonly string[]): unknown => ({ dimensions: [{ id: "step", levels: [step] }, { id: "strategy", levels: strategies }] });
 
@@ -21,7 +24,26 @@ describe("the plan of the drawn sweeps (SPACE-INPUTS)", () => {
       ["curve-screen-v1.json", record("curve", ["arc"])],
       ["curve-drawn.json", record("curve", ["arc"])],
     ]);
-    expect(missingDrawn(records)).toEqual([{ record: "room-drawn.json", step: "room", strategies: "routes,lines", families: "tiny-uniform,small-clustered", draw: "10" }]);
+    expect(missingDrawn(records)).toEqual([{ record: "room-drawn.json", step: "room", strategies: "routes,lines", families: "tiny-uniform,hub-chain", draw: "10" }]);
+    expect(missingDrawn(new Map([["group-screen-v1.json", record("group", ["cut"])]]))[0]!.families).toBe("tiny-uniform,small-clustered");
+  });
+
+  it("gives the room families whose drawn boards keep a small lattice after a room rule", () => {
+    // The corner graph puts one free point in each square of 3 cells. A cell is the mean side of a box and 24.
+    const points = (family: string): number => {
+      const all = drawInputs(highwaysRegistry(), [family], PLAN_DRAW, 1).map((d) => {
+        const items = d.input.boxes.map((box) => ({ id: box.id, box: { x: box.x!, y: box.y!, w: box.w, h: box.h } }));
+        const end = (e: { readonly node: string } | string): string => (typeof e === "string" ? e : e.node);
+        const links = d.input.edges.map((e) => ({ source: end(e.source), target: end(e.target) }));
+        const cell = items.reduce((s, i) => s + (i.box.w + i.box.h) / 2, 0) / items.length + 24;
+        const room = makeRoom(items, links, { method: "lines", spacing: 8 }).items.map((i) => i.box);
+        const side = (at: "x" | "y", size: "w" | "h"): number => Math.max(...room.map((b) => b[at] + b[size])) - Math.min(...room.map((b) => b[at]));
+        return (side("x", "w") / 3 / cell + 1) * (side("y", "h") / 3 / cell + 1);
+      });
+      return Math.max(...all);
+    };
+    for (const family of STEP_FAMILIES["room"]!) expect(points(family), family).toBeLessThan(50_000);
+    expect(points("small-clustered")).toBeGreaterThan(1_000_000);
   });
 
   it("refuses a screen record that does not name its step", () => {

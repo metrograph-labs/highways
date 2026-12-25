@@ -2465,7 +2465,7 @@
     "placementDependent": true,
     "screen": "On case-dense-groups and small-clustered: keep it when the mean of R2 rises by 0.05 or more and R1 does not rise.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-024",
       "WILD-042",
@@ -2473,7 +2473,94 @@
       "RULE-049",
       "RULE-029"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "screen-v1/*/shared@09beb02",
+        "screen-v1/*/angle-cross@09beb02",
+        "screen-v2/*/shared@09beb02",
+        "screen-v2/*/angle-cross@09beb02",
+        "screen-v3/*/shared@09beb02",
+        "screen-v3/*/angle-cross@09beb02"
+      ],
+      "measures": {
+        "R1 against shared": {
+          "base": {
+            "tiny-uniform": 15.7,
+            "small-clustered": 674.5,
+            "dense-groups": 1126.2,
+            "hub-chain": 103.7,
+            "many-groups": 942.5,
+            "packed-grid": 218.9
+          },
+          "new": {
+            "tiny-uniform": 14.8,
+            "small-clustered": 636.7,
+            "dense-groups": 1138.1,
+            "hub-chain": 47.6,
+            "many-groups": 421,
+            "packed-grid": 218.9
+          }
+        },
+        "R2 against shared": {
+          "base": {
+            "tiny-uniform": 0.67596,
+            "small-clustered": 0.66067,
+            "dense-groups": 0.66463,
+            "hub-chain": 0.34838,
+            "many-groups": 0.56294,
+            "packed-grid": 0.57489
+          },
+          "new": {
+            "tiny-uniform": 0.69897,
+            "small-clustered": 0.70009,
+            "dense-groups": 0.711,
+            "hub-chain": 0.42674,
+            "many-groups": 0.67085,
+            "packed-grid": 0.57489
+          }
+        },
+        "R4 against shared": {
+          "base": {
+            "tiny-uniform": 0.49557,
+            "small-clustered": 0.82073,
+            "dense-groups": 0.91507,
+            "hub-chain": 0.14859,
+            "many-groups": 0.91154,
+            "packed-grid": 0.13606
+          },
+          "new": {
+            "tiny-uniform": 0.51702,
+            "small-clustered": 0.94514,
+            "dense-groups": 1.079,
+            "hub-chain": 0.18357,
+            "many-groups": 1.0858,
+            "packed-grid": 0.13606
+          }
+        },
+        "B1 against shared": {
+          "base": {
+            "tiny-uniform": 0.017596,
+            "small-clustered": 0.22487,
+            "dense-groups": 0.32335,
+            "hub-chain": 0.041117,
+            "many-groups": 0.082346,
+            "packed-grid": 0.0081863
+          },
+          "new": {
+            "tiny-uniform": 0.014352,
+            "small-clustered": 0.15261,
+            "dense-groups": 0.21612,
+            "hub-chain": 0.26876,
+            "many-groups": 0.33126,
+            "packed-grid": 0.0081863
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The opt-in router `angle-cross` with its default options. On dense-groups and small-clustered, the mean of R2 rises by 0.043 and R1 falls by 1.4%. The keep rule asks for a rise of 0.05, so it does not hold. This is a local screen of quality, and it gives no time."
+    }
   },
   {
     "id": "WILD-026",
@@ -3260,7 +3347,7 @@
     "placementDependent": true,
     "screen": "Against trunks on mid-fanout (in CI) and small-clustered: keep it when B1 rises with the q95 of B3 at 1.2 or less.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-031",
       "WILD-030",
@@ -3268,7 +3355,73 @@
       "HWY-038",
       "EDA-029"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-25",
+      "run": "https://github.com/metrograph-labs/highways/actions/runs/51578020595",
+      "records": [
+        "screen-v2/*/shared@3612c12",
+        "screen-v2/*/savings@3612c12"
+      ],
+      "measures": {
+        "R1 against shared": {
+          "base": {
+            "tiny-uniform": 15.7,
+            "small-clustered": 674.5,
+            "dense-groups": 1126.2,
+            "hub-chain": 103.7,
+            "many-groups": 942.5,
+            "packed-grid": 218.9
+          },
+          "new": {
+            "tiny-uniform": 14.3,
+            "small-clustered": 805,
+            "dense-groups": 1516.9,
+            "hub-chain": 74.5,
+            "many-groups": 525.3,
+            "packed-grid": 218.9
+          }
+        },
+        "B1 against shared": {
+          "base": {
+            "tiny-uniform": 0.017596,
+            "small-clustered": 0.22487,
+            "dense-groups": 0.32335,
+            "hub-chain": 0.041117,
+            "many-groups": 0.082346,
+            "packed-grid": 0.0081863
+          },
+          "new": {
+            "tiny-uniform": 0.073581,
+            "small-clustered": 0.20598,
+            "dense-groups": 0.25076,
+            "hub-chain": 0.35708,
+            "many-groups": 0.43529,
+            "packed-grid": 0.0081863
+          }
+        },
+        "B3 q0.95 against shared": {
+          "base": {
+            "tiny-uniform": 1.0066,
+            "small-clustered": 1.1987,
+            "dense-groups": 1.2578,
+            "hub-chain": 1,
+            "many-groups": 1,
+            "packed-grid": 1
+          },
+          "new": {
+            "tiny-uniform": 1.0446,
+            "small-clustered": 1.1494,
+            "dense-groups": 1.1619,
+            "hub-chain": 1.0714,
+            "many-groups": 1.211,
+            "packed-grid": 1
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `savings` of the step `highway`. B1 is better on screen-v2 and screen-v3, R1 is better on screen-v3, and B3 and B6 are worse on both. On small-clustered, the q95 of B3 is 1.149, below the limit of 1.2, but B1 falls from 0.225 to 0.206. So the keep rule does not hold there. The measures outside the snapshot are of a local screen on the same boards."
+    }
   },
   {
     "id": "WILD-034",
@@ -3575,14 +3728,98 @@
     "placementDependent": true,
     "screen": "On nestedGridBoard and case-many-groups: keep it when B7 and R1 drop, with the q95 of R5 at 1.6 or less.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-034",
       "WILD-017",
       "HWY-058",
       "HWY-057"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-25",
+      "run": "https://github.com/metrograph-labs/highways/actions/runs/51578020595",
+      "records": [
+        "screen-v2/*/shared@3612c12",
+        "screen-v2/*/cut-streets@3612c12"
+      ],
+      "measures": {
+        "R1 against shared": {
+          "base": {
+            "tiny-uniform": 15.7,
+            "small-clustered": 674.5,
+            "dense-groups": 1126.2,
+            "hub-chain": 103.7,
+            "many-groups": 942.5,
+            "packed-grid": 218.9
+          },
+          "new": {
+            "tiny-uniform": 16.3,
+            "small-clustered": 1076.1,
+            "dense-groups": 2197.3,
+            "hub-chain": 92.5,
+            "many-groups": 488.4,
+            "packed-grid": 218.9
+          }
+        },
+        "B1 against shared": {
+          "base": {
+            "tiny-uniform": 0.017596,
+            "small-clustered": 0.22487,
+            "dense-groups": 0.32335,
+            "hub-chain": 0.041117,
+            "many-groups": 0.082346,
+            "packed-grid": 0.0081863
+          },
+          "new": {
+            "tiny-uniform": 0.022156,
+            "small-clustered": 0.047179,
+            "dense-groups": 0.067388,
+            "hub-chain": 0.14636,
+            "many-groups": 0.39744,
+            "packed-grid": 0.0081863
+          }
+        },
+        "B7 against shared": {
+          "base": {
+            "tiny-uniform": 0.94036,
+            "small-clustered": 0.94788,
+            "dense-groups": 0.95989,
+            "hub-chain": 1,
+            "many-groups": 1,
+            "packed-grid": 1
+          },
+          "new": {
+            "tiny-uniform": 0.84341,
+            "small-clustered": 0.6743,
+            "dense-groups": 0.61602,
+            "hub-chain": 1,
+            "many-groups": 1,
+            "packed-grid": 1
+          }
+        },
+        "R5 q0.95 against shared": {
+          "base": {
+            "tiny-uniform": 1.1825,
+            "small-clustered": 1.2911,
+            "dense-groups": 1.3137,
+            "hub-chain": 1.0236,
+            "many-groups": 1.2702,
+            "packed-grid": 1.2151
+          },
+          "new": {
+            "tiny-uniform": 1.1958,
+            "small-clustered": 1.1528,
+            "dense-groups": 1.1069,
+            "hub-chain": 1.024,
+            "many-groups": 1.304,
+            "packed-grid": 1.2151
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The operator `cut-streets` of the step `highway`. R1 is worse on screen-v2 and screen-v3, and B1 has no verdict on the three sets. On many-groups, R1 falls by 48% with an R5 q0.95 of 1.304, below the limit of 1.6. B7 stays at 1 there and does not drop, so the keep rule does not hold. The measures outside the snapshot are of a local screen on the same boards."
+    }
   },
   {
     "id": "WILD-036",
@@ -5268,7 +5505,7 @@
     "placementDependent": true,
     "screen": "A test: the bound is at most the ink of each router on each board. Then the bench gives B1 / B1_max on 5 boards.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-055",
       "WILD-030",
@@ -5276,7 +5513,107 @@
       "EDA-012",
       "RULE-013"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-25",
+      "run": "https://github.com/metrograph-labs/highways/actions/runs/51578020595",
+      "records": [
+        "screen-v2/*/pipeline@3612c12",
+        "screen-v2/*/moats@3612c12"
+      ],
+      "measures": {
+        "R1 against pipeline": {
+          "base": {
+            "tiny-uniform": 16.2,
+            "small-clustered": 1082.8,
+            "dense-groups": 2202.8,
+            "hub-chain": 103.7,
+            "many-groups": 942.5,
+            "packed-grid": 218.9
+          },
+          "new": {
+            "tiny-uniform": 13.9,
+            "small-clustered": 768.5,
+            "dense-groups": 1416.2,
+            "hub-chain": 89.1,
+            "many-groups": 462.3,
+            "packed-grid": 218.9
+          }
+        },
+        "R4 against pipeline": {
+          "base": {
+            "tiny-uniform": 0.48851,
+            "small-clustered": 0.60627,
+            "dense-groups": 0.57668,
+            "hub-chain": 0.14859,
+            "many-groups": 0.91154,
+            "packed-grid": 0.13606
+          },
+          "new": {
+            "tiny-uniform": 1.2131,
+            "small-clustered": 1.3721,
+            "dense-groups": 1.4122,
+            "hub-chain": 0.44578,
+            "many-groups": 1.4072,
+            "packed-grid": 0.13606
+          }
+        },
+        "R5 q0.95 against pipeline": {
+          "base": {
+            "tiny-uniform": 1.1765,
+            "small-clustered": 1.1432,
+            "dense-groups": 1.1022,
+            "hub-chain": 1.0236,
+            "many-groups": 1.2702,
+            "packed-grid": 1.2151
+          },
+          "new": {
+            "tiny-uniform": 1.8742,
+            "small-clustered": 1.9054,
+            "dense-groups": 1.8781,
+            "hub-chain": 1.342,
+            "many-groups": 1.761,
+            "packed-grid": 1.2151
+          }
+        },
+        "B1 against pipeline": {
+          "base": {
+            "tiny-uniform": 0.0071279,
+            "small-clustered": 0.045255,
+            "dense-groups": 0.065195,
+            "hub-chain": 0.041117,
+            "many-groups": 0.082346,
+            "packed-grid": 0.0081863
+          },
+          "new": {
+            "tiny-uniform": 0.20439,
+            "small-clustered": 0.32471,
+            "dense-groups": 0.36398,
+            "hub-chain": 0.25081,
+            "many-groups": 0.47422,
+            "packed-grid": 0.0081863
+          }
+        },
+        "ink over its floor against pipeline": {
+          "base": {
+            "tiny-uniform": 4.7797,
+            "small-clustered": 10.88,
+            "hub-chain": 6.4292,
+            "many-groups": 11.9,
+            "packed-grid": 7.0164
+          },
+          "new": {
+            "tiny-uniform": 4.938,
+            "small-clustered": 9.7498,
+            "hub-chain": 5.8299,
+            "many-groups": 8.2567,
+            "packed-grid": 7.0164
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The strategy `moats` of the step `whole`. R1 and B1 are better on the three sets, and R4 and R5 are worse. The keep rule is a test: the floor of the moats is at most the ink of each router on each board, and that test passes. The ink is 7.2 times its floor, against 8.2 for `pipeline`."
+    }
   },
   {
     "id": "WILD-055",

@@ -881,7 +881,10 @@ The labels against `shared` are the labels of `corners` against `shared`, except
 - With that rule and the routes of today, the ten boards have 1830 crossings for `seams` and 2189 for `corners`. The gain is 16%, and the pairs are 2202 and 2206.
 - Both limits of B11 break on 10 of 10 boards. The largest rise is 0.884 of the share and 7 routes of the peak.
 - So `seams` stays opt-in, for a board with boxes that touch. No default uses it.
-- The screen has no time that counts. A time needs a run of the workflow `Screen` in CI. The router stays on `UNSCREENED_STRATEGIES` until its note can give that time.
+- A first time comes from CI. The run [51529456763](https://github.com/metrograph-labs/highways/actions/runs/51529456763) of the workflow `Grammar screen` timed 7 drawn settings with `seams` and 7 with `shared`, on the 14 boards of `screen-v1`.
+- The middle setting with `seams` takes 373 ms for the 14 boards, and the middle setting with `shared` takes 559 ms. The ratio is 0.67.
+- The settings are not paired: the other steps of the drawings differ. So this ratio is an indication, and it is no verdict. The paired time waits for a run of the workflow `Screen`.
+- The router is on `OPT_IN_STRATEGIES` with these numbers, so the compare page shows it.
 
 ## The verdict over families of the screens (SCREEN-WEIGHT)
 
@@ -2156,7 +2159,7 @@ No operator gets a verdict here. The sums come from one set of 14 boards, and no
 ## Thirteen more operators from the catalog
 
 These ideas had a full rule in their records, and no code. The steps with the largest gaps came first: `room`, `curve`, `group`, `plugs` and `levels`.
-Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule. Its idea has the stage `screened` from the first read below. The screen in CI on the larger sets gives the verdict.
+Each one is in `UNSCREENED_STRATEGIES`, with tests of its rule. Its idea has the stage `screened` from the first read below. [The local screens](#the-local-screens-of-core-0232) give the verdict on the larger sets.
 
 | Idea | Key | What it does | How it differs from the idea |
 |---|---|---|---|
@@ -2581,7 +2584,7 @@ The record [`level-ideas`](../../packages/core/scripts/data/level-ideas/record.j
 | NAT-013 | The routes of `shared-all` on three boards | The area falls from 2.18 to 1.21 times the packed area on `case-many-groups`. The strokes over a box fall from 66 to 15 | Met for the area. The count of the strokes is not 0 |
 
 The reads of RULE-027, RULE-029 and RULE-031 are in the record [`image-read`](../../packages/core/scripts/data/image-read/record.json). The read of RULE-049 is in [`energy`](../../packages/core/scripts/data/rules/energy.json).
-No idea of this section has a run of a CI screen. So each strategy stays outside of `STRATEGIES`, and each option is off by default.
+`follow` has [a screen on the three sets](#the-local-screens-of-core-0232), and no idea of this section has a run in CI. So each strategy stays outside of `STRATEGIES`, and each option is off by default.
 
 ## Two physical operators
 
@@ -2598,7 +2601,7 @@ The steps `router` and `room` had no operator for two physical ideas: stress on 
 
 ### The result on two families
 
-The module `scripts/screens/catalog-operators.ts` starts the screen. Each value is the sum over the 6 boards of `tiny-uniform` and `small-clustered` in `screen-v1`. The other 8 boards wait for a run in CI.
+The module `scripts/screens/catalog-operators.ts` starts the screen. Each value is the sum over the 6 boards of `tiny-uniform` and `small-clustered` in `screen-v1`. [The local screens](#the-local-screens-of-core-0232) have all the boards of the three sets.
 
 | Operator | Measure | Baseline → operator |
 |---|---|---|
@@ -2855,10 +2858,10 @@ node scripts/screen-verdict.ts read.jsonl --default approval --measures route.cr
 - The table of `choice` is empty, so the screen has no value for the learned choice of WILD-046.
 - B5 is 0 at the median for `shared`, `two-way` and `global-order`, and for `facing` and `escape`. Half of the inputs or more have no lane crossing.
 
-## Two waves of twelve ideas, before their screen
+## Two waves of twelve ideas
 
 These twelve ideas have code, tests and a key. The six rows from WILD-035 to EDA-010 are the first wave, and the other six rows are the second wave.
-The screens in CI did not run yet, so no verdict snapshot has these strategies. The queue shows them as `built` or `building`.
+Each strategy has a verdict on the three sets. [The verdicts](#the-verdicts-on-the-three-sets) are after the first read.
 
 | Idea | Key | What it does |
 |---|---|---|
@@ -2902,14 +2905,36 @@ A positive number is a gain. `Families` counts the families with a gain and the 
 - `termites` keeps the tree of `quadtree` and moves only the hubs. In the step `group`, only the link agreement (Z9) thus reads a difference, and that screen cannot give a verdict on the hubs.
   The module `scripts/screens/build-w6-hubs.ts` puts the same hubs into the router `sections`. There, the crossings and the ink are better in each of the 6 families.
 
-### The screens that wait
+### The verdicts on the three sets
 
-| Step | Strategies | Modules |
-|---|---|---|
-| `highway` | `cut-streets`, `concave-convex`, `currents`, `savings`, `current-corridors`, `grassfire` | `build-w5.ts`, `build-w6.ts` |
-| `plugs` | `auction` | `build-w5-plugs.ts` |
-| `whole` | `moats`, `layers` | `build-w5-whole.ts`, `build-w6-whole.ts` |
-| `router` | `rip-up`, `angle-cross`, the hubs of `termites` | `build-w5-router.ts`, `build-w6-router.ts`, `build-w6-hubs.ts` |
+The rows of the steps `highway`, `plugs` and `whole` come from the CI runs 51578020595 and 51251303323. The three rows of the step `router` come from [the local screens](#the-local-screens-of-core-0232), because no CI run has read these strategies.
+A cell with three labels gives `screen-v1`, `screen-v2` and `screen-v3`. `none` is `no verdict`, `mix` is `depends on the mix`, and `-` is a measure that is no guard of the step.
+
+| Idea | Strategy | Baseline | R1 | R4 | R5 q0.95 | B1 | B3 q0.95 | B6 max |
+|---|---|---|---|---|---|---|---|---|
+| WILD-035 | `cut-streets` | `shared` | none / worse / worse | - | - | none | none / none / worse | none |
+| EDA-032 | `concave-convex` | `shared` | better | - | - | better | worse | worse |
+| RULE-051 | `currents` | `shared` | mix / none / better | - | - | none / better / better | none / better / worse | mix / worse / worse |
+| WILD-033 | `savings` | `shared` | none / none / better | - | - | none / better / better | mix / worse / worse | worse |
+| NAT-037 | `current-corridors` | `shared` | better | - | - | better | none / worse / worse | none / worse / worse |
+| NAT-034 | `grassfire` | `shared` | worse | - | - | worse | better / better / worse | none / better / none |
+| WILD-003 | `auction` | `facing` | none / worse / worse | worse | none / none / worse | worse | - | - |
+| WILD-054 | `moats` | `pipeline` | better | worse | worse | better | - | - |
+| RULE-017 | `layers` | `pipeline` | better | worse | worse | better | - | - |
+| EDA-010 | `rip-up` | `shared` | worse | none / worse / worse | none / none / worse | worse | - | - |
+| WILD-025 | `angle-cross` | `shared` | none / better / better | worse | better / better / none | mix / better / better | - | - |
+| NAT-010 | `sections-termites` | `sections` | better | none | none | better | - | - |
+
+- `current-corridors` and `concave-convex` give the most of the six operators of the step `highway`: R1 and B1 are better on each set. The price is B3 and B6, a longer way in the bundles and larger merge angles.
+- `cut-streets` and `grassfire` do not help: R1 is worse, and B1 has no gain.
+- `moats` and `layers` save ink and crossings, and they pay with R4 and R5. This confirms the first read.
+- `auction` lowers the turn next to a plug (R11) and gets worse on R4 and B1.
+- `rip-up` is worse on R1 and B1 on each set. Its aim was a smaller spread over the orders of the edges. That spread is 0 for `shared` and for `rip-up`, so the strategy has nothing to win.
+- `angle-cross` has 26% fewer crossings on `screen-v3` and saves 52% more ink. R4 rises by 22%.
+- The row of `sections-termites` is against `sections`, because only the hubs differ. The hubs of the termites have fewer crossings and save more ink on each set, and no guard gets worse. So they are a candidate for the hubs of `sections`.
+
+One keep rule of the twelve records holds as it is written: the test of `layers`. The test of `moats` holds too, because its rule is a limit that the tests hold. Each of the other ten has a number in the record of its idea.
+
 
 ## Four trees of a fan
 
@@ -3036,6 +3061,137 @@ One change of core 0.23.0 moves the rows. The search of the corner graph has a t
 - Over all the `better` verdicts of `screen-v2`, 53 of 162 have 1 or more families against them. Over all the `better` and `worse` verdicts, 128 of 336 have.
 - Over all the `better` verdicts of `screen-v3`, 76 of 158 have 1 or more families against them. Over all the `better` and `worse` verdicts, 158 of 330 have.
 - With the base `corners`, 101 labels of `screen-v3` move, and before 102. On the families with no key, 0 labels move.
+
+## The local screens of core 0.23.2
+
+These operators had a first read on one small set only. Each one has a screen on `screen-v1`, `screen-v2` and `screen-v3`, with 224 boards in all. The screens are [local](verdicts/README.md#the-local-screens): they read quality, and they give no time.
+
+A cell with one label has the same label on the three sets. A cell with three labels gives the sets in their sequence. `none` is the label `no verdict`, and `mix` is `depends on the mix`.
+
+### The plugs, the levels and the curves
+
+**The plug rules** against `facing`:
+
+| Strategy | R1 | R4 | R5 q0.95 | R11 min | B1 |
+|---|---|---|---|---|---|
+| `spill` | none / worse / worse | worse / none / none | none | none | worse |
+| `golden` | worse | worse | none / better / better | better | worse |
+| `diagonal` | none | better | mix / better / better | better | mix / none / none |
+
+**The level rules** against `depths`:
+
+| Strategy | Z4 | Z5 | Z9 |
+|---|---|---|---|
+| `venation` | none | none | better |
+| `frontier` | none / worse / worse | none / better / better | mix / none / none |
+| `ladder` | none | mix / none / none | none / worse / worse |
+| `medoid` | none | none | better |
+| `anchor` | none | none | none / none / better |
+| `follow` | none | none | none / better / better |
+
+No guard has a verdict on any set for `detail`, `simplify` and `gate`.
+
+**The curve rules** against `arc`:
+
+| Strategy | C3 | C5 | C8 max |
+|---|---|---|---|
+| `straight` | worse | none | better |
+| `rounded` | mix / none / none | worse | none / none / better |
+| `clothoid` | worse | worse | better |
+| `elastic` | worse | worse | worse |
+| `hobby` | better | better | worse |
+| `bspline` | worse | worse | better |
+| `biarc` | worse | none / none / worse | better |
+| `superellipse` | worse | worse | better |
+| `smooth` | worse | worse | better |
+| `spline` | worse | worse | worse |
+| `schematic` | worse | none | worse |
+| `pegs` | none | none / worse / worse | none |
+| `rod` | worse | worse | none / worse / none |
+| `pick` | none / better / better | none / worse / worse | worse |
+
+No guard has a verdict on any set for `highway`, `glide`, `optical` and `river`.
+
+- `diagonal` has a better turn and plug spacing on each set, and no guard gets worse. It is the first candidate for the default of the step `plugs`.
+- `medoid` and `venation` bring the level links nearer to their edges on each set, and no guard gets worse. `follow` does so on the two larger sets.
+- `hobby` is better on C3 and C5 on each set, and worse on C8. Each of the other three curves of CURV3 is worse on C3.
+- The level rules change no route of an edge. So their guards are those of the tree and its links, and not those of the router.
+
+### The rooms
+
+**The room rules** against `pipeline`:
+
+| Strategy | R1 | R12 |
+|---|---|---|
+| `room-routes` | worse | none / worse / worse |
+| `room-fill` | worse | none |
+| `room-rudy` | worse | none / none / worse |
+| `room-desire` | worse | none / worse / worse |
+| `room-sandpile` | worse | none / none / worse |
+| `room-prices` | worse | none / worse / worse |
+| `room-remodel` | none / worse / worse | none / none / worse |
+| `room-squeeze` | worse | none / worse / worse |
+| `room-displace` | none / worse / worse | none / worse / worse |
+| `room-seams` | none / worse / worse | none / worse / worse |
+| `room-gusset` | none / worse / worse | none / worse / worse |
+| `room-market` | worse | none / none / worse |
+| `room-badges` | worse | none / worse / worse |
+| `room-springs` | worse | none |
+
+The aim of a room rule is a board with no lane through a box (M4), and that measure is no guard of this step. This table has the means on `screen-v3`.
+
+| Strategy | Lanes through a box (M4) | Area (M1) | Crossings (R1) | Detour (R5 q0.95) |
+|---|---:|---:|---:|---:|
+| `pipeline` | 5.2 | 1.007 | 473.9 | 1.270 |
+| `room-routes` | 0.0 | 1.175 | 522.0 | 1.396 |
+| `room-fill` | 0.0 | 1.141 | 514.5 | 1.398 |
+| `room-rudy` | 0.0 | 2.207 | 581.1 | 1.292 |
+| `room-desire` | 0.0 | 1.208 | 519.9 | 1.502 |
+| `room-sandpile` | 0.0 | 1.351 | 550.3 | 1.392 |
+| `room-prices` | 0.0 | 1.137 | 520.9 | 1.407 |
+| `room-remodel` | 0.0 | 1.256 | 511.8 | 1.390 |
+| `room-squeeze` | 0.0 | 1.143 | 520.0 | 1.417 |
+| `room-displace` | 0.0 | 1.029 | 494.1 | 1.340 |
+| `room-seams` | 0.0 | 1.061 | 496.3 | 1.338 |
+| `room-gusset` | 0.0 | 1.056 | 497.9 | 1.319 |
+| `room-market` | 0.0 | 1.303 | 548.6 | 1.385 |
+| `room-badges` | 0.0 | 1.175 | 522.0 | 1.396 |
+| `room-springs` | 0.0 | 1.284 | 550.4 | 1.391 |
+
+- Each room rule brings M4 to 0 on each of the 224 boards. Without a room rule, a board of `screen-v3` has 5.2 such lanes in the mean.
+- The guards tell the price: each rule is worse on R1 on the two larger sets.
+- `room-displace` has the lowest price in area and crossings: 2% more area and 4% more crossings. Its detour rises by 5.5%. `room-seams` and `room-gusset` are near to it. These three move single boxes.
+- The first screen on `screen-v3` stopped with an error on the boards with frames. A room rule moved the rows of a frame apart from the frame. The function `openBoard` corrects it.
+
+The rules of the step `group` have [their table](GROUPING.md#the-screen-of-the-options-of-cut) in the grouping note.
+
+### The routers
+
+**The opt-in routers** against `shared`:
+
+| Strategy | R1 | R4 | R5 q0.95 | R11 min | B1 |
+|---|---|---|---|---|---|
+| `rip-up` | worse | none / worse / worse | none / none / worse | none | worse |
+| `angle-cross` | none / better / better | worse | better / better / none | none | mix / better / better |
+| `rules-image` | better | none / worse / worse | none / worse / worse | none | worse |
+| `rules-repulsion` | none / better / better | worse | none / worse / worse | none | worse |
+| `rules-magnetic` | none / better / better | worse | worse | none | worse |
+| `rules-torque` | none / better | worse | worse | none | worse |
+| `sections-termites` | none / better / better | worse | worse | none | better |
+| `stress` | none / worse / none | better | better | none | worse |
+
+The baseline of the table is `shared`, and `sections-termites` builds on `sections`. Against `sections`, the hubs of the termites are better on R1 and B1 on each set, and R4, R5 and R11 have no verdict.
+
+- `angle-cross` has 26% fewer crossings than `shared` on `screen-v3`, and its mean crossing angle rises from 51 to 56 degrees. It pays with 22% more turn.
+- `stress` has 32% less turn and 6% less detour on `screen-v3`. It loses 3% of the saved ink, and R1 gets worse on `screen-v2` only.
+- The four rule files move the routes of `shared` by small steps. `rules-image`, `rules-repulsion`, `rules-magnetic` and `rules-torque` change R1 by less than 1%, and they get worse on R4 and B1.
+- `rules-torque` has a read on `screen-v1` and `screen-v2` only, because its guard makes `screen-v3` too slow. The mean crossing angle rises from 52.3 to 54.2 degrees on `screen-v2`, with 16% more turn.
+- `rip-up` gets worse on R1 and B1 on each set.
+- `rules-magnetic` is slow on dense boards. One board of `dense-groups` takes 80 seconds, because the guard `routes` counts the crossings of the board one time for each moved route in each step.
+
+### What these screens do not decide
+
+A default changes only with the rule of [PROMOTION](../PROMOTION.md), and that rule needs a paired time from CI. So each strategy of this section stays outside of the defaults.
 
 ## Gaps
 

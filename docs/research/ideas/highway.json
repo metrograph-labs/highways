@@ -12573,12 +12573,59 @@
     "placementDependent": true,
     "screen": "The seeded edits of the screen option edits (5 edits) on screen-v1. Keep if Z13 drops by 20% against corridors, with B1 within 5%.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "HWY-046",
       "HWY-054",
       "HWY-048"
     ],
-    "wave": 1
+    "wave": 1,
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "screen-v1/*/corridors@e2addad",
+        "screen-v1/*/corridors+split-hysteresis@e2addad"
+      ],
+      "measures": {
+        "Z13 with 5 seeded edits against corridors": {
+          "base": {
+            "tiny-uniform": 0.15686,
+            "small-clustered": 0.067323,
+            "dense-groups": 0.053905,
+            "hub-chain": 0.081967,
+            "many-groups": 0.11053,
+            "packed-grid": 0
+          },
+          "new": {
+            "tiny-uniform": 0.15686,
+            "small-clustered": 0.068966,
+            "dense-groups": 0.064906,
+            "hub-chain": 0.081967,
+            "many-groups": 0.11053,
+            "packed-grid": 0
+          }
+        },
+        "B1 against corridors": {
+          "base": {
+            "tiny-uniform": 0.016642,
+            "small-clustered": 0.08148,
+            "dense-groups": 0.10715,
+            "hub-chain": 0.46709,
+            "many-groups": 0.23521,
+            "packed-grid": 0.0062988
+          },
+          "new": {
+            "tiny-uniform": 0.016642,
+            "small-clustered": 0.08148,
+            "dense-groups": 0.10715,
+            "hub-chain": 0.46709,
+            "many-groups": 0.23521,
+            "packed-grid": 0.0062988
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The add-on `split-hysteresis` on `corridors`, with five seeded edits on each board. The flicker rises by 4%, and the keep rule asks for a fall of 20%. B1 stays the same. This is a local read on one set of 14 boards. No gain test ran. The CI screen without edits gives B1 better on screen-v3 and R1 worse on screen-v2."
+    }
   }
 ]

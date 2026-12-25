@@ -74,9 +74,9 @@ describe("the probes of the same-routes plan", () => {
   });
 
   it("knows each router of the registry and each opt-in router", () => {
-    expect(routerNames()).toHaveLength(21);
-    expect(new Set(routerNames()).size).toBe(21);
-    expect(routerNames()).toEqual(expect.arrayContaining(["corners", "shared", "sections-tree", "shared-stretch", "portfolio"]));
+    expect(routerNames()).toHaveLength(22);
+    expect(new Set(routerNames()).size).toBe(22);
+    expect(routerNames()).toEqual(expect.arrayContaining(["corners", "shared", "sections-tree", "shared-stretch", "portfolio", "seams"]));
   });
 
   it("finds no clock and no engine sort in the routers of the check, on one small board", () => {

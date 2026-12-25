@@ -1,6 +1,6 @@
 // The fits of SPACE-COVERAGE from the committed sweep records in `docs/research/sweeps`. Run from `packages/core`: `node scripts/space-fits.ts`.
 // The script writes `docs/research/space-coverage/fits.json`. Then `node scripts/space-coverage.ts` writes the record again.
-// It fits each record again, so it takes some minutes on one core.
+// It fits each record again, so it takes 11 minutes on one core.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { ResponseData } from "@mark1russell7/rigor-statistics";
 import { MEASURES } from "../src/bench/screen/measures.ts";

@@ -165,6 +165,6 @@ const moved = arms.slice(1).map((arm) => arm.name);
 const record = { set: "screen-v3", cpu: cpus()[0]?.model ?? "unknown", unit: "degrees, the median over the boards with a crossing of the mean crossing angle", families: table.length, rises: Object.fromEntries(moved.map((name) => [name, rises(name)])), falls: Object.fromEntries(moved.map((name) => [name, falls(name)])), table };
 // Each arm of a family keeps one line, so the record stays short.
 const lines = table.map(({ arms: of, ...rest }) => `{ ${JSON.stringify(rest).slice(1, -1)}, "arms": {\n${Object.entries(of).map(([name, row]) => `  ${JSON.stringify(name)}: ${JSON.stringify(row)}`).join(",\n")}\n} }`);
-if (out) writeFileSync(out, `${JSON.stringify({ ...record, table: [] }, null, 2).replace('"table": []', `"table": [\n${lines.join(",\n")}\n]`)}\n`);
+if (out) writeFileSync(out, `${JSON.stringify({ ...record, table: [] }, null, 2).replace('"table": []', () => `"table": [\n${lines.join(",\n")}\n]`)}\n`);
 for (const row of table) console.log(row.family, ...arms.map((arm) => `${arm.name} ${row.arms[arm.name]!.r2Median} x${row.arms[arm.name]!.crossings} b${row.arms[arm.name]!.breaks} same${row.arms[arm.name]!.sameAsShared} dropped${row.arms[arm.name]!.droppedBoards}`));
 console.log("rises", record.rises, "falls", record.falls);

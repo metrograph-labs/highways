@@ -33,7 +33,7 @@
     "@changesets/cli": "^3.1.0",
     "@mark1russell7/api-report": "^0.5.5",
     "@mark1russell7/boundaries": "^0.4.0",
-    "@mark1russell7/conventions": "^0.70.1",
+    "@mark1russell7/conventions": "^0.74.9",
     "@mark1russell7/cue": "^7.0.0",
     "@mark1russell7/ste-lint": "^0.12.0",
     "@mark1russell7/template-cli": "^0.2.0",
@@ -56,6 +56,12 @@
           "packages/site/src/check-probe.ts"
         ],
         "reason": "This probe runs in the browser check. It writes `location.hash` and reads what the page wrote. It shows no view from the hash."
+      },
+      "generated-files": {
+        "ignore": [
+          "packages/core/src/bench/curves.ts"
+        ],
+        "reason": "A person writes this source file. The bisect script adds one line for its read, and it checks out the file again."
       }
     }
   }

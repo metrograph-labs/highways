@@ -22,7 +22,7 @@ export interface PatchOptions {
 function once(text: string, from: string | RegExp, to: string): string {
   const count = typeof from === "string" ? text.split(from).length - 1 : (text.match(new RegExp(from, "g")) ?? []).length;
   if (count !== 1) throw new Error(`The hook of route-tie finds ${count} matches of ${String(from)} in visibility.ts.`);
-  return text.replace(from, to);
+  return text.replace(from, () => to);
 }
 
 /**

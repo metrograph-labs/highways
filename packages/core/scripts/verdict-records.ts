@@ -1,6 +1,6 @@
 // The records behind the verdict snapshots: `node scripts/verdict-records.ts <screen.jsonl> --for <snapshot> [--out <file>]`.
 // GitHub keeps the artifact of a run for 90 days, and a snapshot lives longer. So this repository keeps the records of each snapshot.
-// The script writes `docs/research/verdicts/records/<run>-<set>-<step>.jsonl.gz`. The run, the set and the step come from the header of the snapshot.
+// The script writes `docs/research/verdicts/records/<run>-<set>-<step>.jsonl.gz`. The run, the set and the step come from the header of the snapshot. The run of a local screen is `local-<date>`.
 // A line keeps only the fields that `screen-verdict.ts` reads. The full record of a screen has about 60 measures, and a verdict reads at most 7 of them.
 // The script reads the rows from the full records and from the small records before it writes a file. A difference in one bit of a row stops it.
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
@@ -42,8 +42,8 @@ export function verdictRecord(record: LayoutRecord, names: readonly string[]): V
 }
 
 /** This function gives the name of the records of a snapshot in the folder `records`. */
-export function recordsName(header: Pick<StoredSnapshot, "run" | "set" | "step">): string {
-  return `${header.run}-${header.set}-${header.step}.jsonl.gz`;
+export function recordsName(header: Pick<StoredSnapshot, "run" | "set" | "step" | "guards">): string {
+  return `${header.run}-${header.set}-${header.guards ?? header.step}.jsonl.gz`;
 }
 
 function main(): void {
@@ -58,8 +58,11 @@ function main(): void {
     process.exit(2);
   }
   const snapshot = JSON.parse(readFileSync(snapshotFile, "utf8")) as StoredSnapshot;
-  const names = verdictMeasures(snapshot.step);
-  const full = parseLines<LayoutRecord>(recordsText(file));
+  const names = verdictMeasures(snapshot.guards ?? snapshot.step);
+  // A local screen can have more strategies than its snapshot, for example the settings of a parameter. The snapshot tells which records stay.
+  const kept = new Set([snapshot.base, ...snapshot.rows.map((r) => r.strategy)]);
+  const local = typeof snapshot.run === "string";
+  const full = parseLines<LayoutRecord>(recordsText(file)).filter((r) => !local || kept.has(r.strategy));
   const small = full.map((r) => verdictRecord(r, names));
   // The rows read only the fields of `VerdictRecord`. The next check compares them with the rows of the full records.
   const rows = snapshotRows(small as readonly VerdictRecord[] as unknown as readonly LayoutRecord[], snapshot);

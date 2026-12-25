@@ -65,9 +65,9 @@ The format `response-records/1` refuses a field that it does not have. Thus a re
 
 ## The records with drawn inputs
 
-These records have 10 drawn inputs of each of the 2 families `tiny-uniform` and `small-clustered`, so 20 inputs and 10 folds. They have the same strategies and settings as the record `-screen-v1` of their step.
+These records have 10 drawn inputs of each of 2 families, so 20 inputs and 10 folds. The families are `tiny-uniform` and `small-clustered`. The step `room` has `hub-chain` in the place of `small-clustered`. They have the same strategies and settings as the record `-screen-v1` of their step.
 
-The column `Source` gives the run of the workflow `Sweep`. A local machine made the records with the source `local`: `whole-drawn.json` at the commit `374399c`, and the others at `bcb5af2`. The route measures are deterministic. The times `ms` and `ms.ratio` come from a shared machine, so do not compare them with a record of a run.
+The column `Source` gives the run of the workflow `Sweep`. A local machine made the records with the source `local`. The commit of `whole-drawn.json` is `374399c`. The commit of `room-drawn.json` and of the 3 records of `highway` is `dc1756f`. The others have the commit `bcb5af2`. The route measures are deterministic. The times `ms` and `ms.ratio` come from a shared machine, so do not compare them with a record of a run.
 
 | File | Settings | Points | Input dimensions | Source |
 |---|---|---|---|---|
@@ -77,8 +77,13 @@ The column `Source` gives the run of the workflow `Sweep`. A local machine made 
 | `plugs-drawn.json` | 67 | 1340 | 8 | local |
 | `levels-drawn.json` | 101 | 2020 | 8 | local |
 | `whole-drawn.json` | 74 | 1480 | 8 | local |
+| `room-drawn.json` | 53 | 1060 | 8 | local |
+| `highway-drawn-part-1.json` | 442 | 8840 | 8 | local |
+| `highway-drawn-part-2.json` | 398 | 7960 | 8 | local |
+| `highway-drawn-part-3.json` | 370 | 7400 | 8 | local |
 
-- The step `highway` (3 parts) and the step `room` have no drawn record. Their sweeps take hours, so they are for CI.
+- Each record `-screen-v1` has its drawn twin. A sweep of one part of `highway` takes 90 minutes to 150 minutes on one core.
+- A room rule opens each gap by its lanes. One drawn board of `small-clustered` with 959 edges becomes 300,000 px wide, and its sweep runs out of memory. So the plan gives the step `room` other families.
 - Start the workflow `Sweep` with the input `plan`. It runs one job for each record that this folder does not have, and each job gives one artifact.
 - `node scripts/sweep-plan.ts` prints the plan. It reads the strategies of each record `-screen-v1`, so a new record gets its drawn twin with no list to change.
 - `node scripts/sweep-plan.ts --land <folder> --run <id>` examines the records of a folder against the plan, copies them here and prints their rows. One bad record stops the landing.
