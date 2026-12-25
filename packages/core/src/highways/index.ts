@@ -75,7 +75,6 @@ export {
   bigGroups,
   firstLines,
   meanLine,
-  nearestOnLine,
   nearestSkeleton,
   SBEB_DEFAULTS,
   sbebLines,

@@ -1,9 +1,8 @@
 import type { CurveSegment } from "../../curves/model.ts";
 import { sampleCurve } from "../../curves/sample.ts";
 import type { CurveSpace } from "../../curves/space.ts";
-import { dist, frechet, polylineLength, segmentsCross, turns, type Box, type Point } from "../../geom.ts";
+import { dist, frechet, nearestOnLine, polylineLength, segmentsCross, turns, type Box, type Point } from "../../geom.ts";
 import { Grid, pointCell } from "../../grid.ts";
-import { nearestOnLine } from "../../highways/sbeb/index.ts";
 import type { Route } from "../../model.ts";
 import { TOLERANCE } from "../properties.ts";
 

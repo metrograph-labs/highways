@@ -1,6 +1,5 @@
-import { nearestOnSegment } from "@mark1russell7/layout-contract";
 import { boardUnit } from "../../bench/measures/routes.ts";
-import { dist, type Point } from "../../geom.ts";
+import { dist, nearestOnLine, pointSegmentDistance, type Point } from "../../geom.ts";
 import { byCollection } from "../../routers/trunks.ts";
 import { WayFinder, type WayOptions } from "../../ways.ts";
 import { firstRoutes } from "../base.ts";
@@ -97,15 +96,6 @@ export interface ShapeSkeleton {
   readonly skeleton: Uint8Array;
 }
 
-/** This function gives the distance from the point `p` to the segment from `a` to `b`. */
-function segDist(p: Point, a: Point, b: Point): number {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const l2 = dx * dx + dy * dy;
-  const u = l2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
-  return Math.hypot(p.x - a.x - u * dx, p.y - a.y - u * dy);
-}
-
 /** The steps to the 8 neighbours of a cell, as pairs of opposite steps: along x, along y and along the two diagonals. */
 const PAIRS: readonly (readonly [number, number])[] = [
   [1, 0],
@@ -146,7 +136,7 @@ export function shapeSkeleton(lines: readonly (readonly Point[])[], finder: WayF
       const gx1 = Math.min(w - 1, Math.floor((Math.max(a.x, b.x) + radius - grid.x0) / c));
       const gy0 = Math.max(0, Math.floor((Math.min(a.y, b.y) - radius - grid.y0) / c));
       const gy1 = Math.min(h - 1, Math.floor((Math.max(a.y, b.y) + radius - grid.y0) / c));
-      for (let y = gy0; y <= gy1; y++) for (let x = gx0; x <= gx1; x++) if (!inside[y * w + x] && segDist(mid(x, y), a, b) <= radius) inside[y * w + x] = 1;
+      for (let y = gy0; y <= gy1; y++) for (let x = gx0; x <= gx1; x++) if (!inside[y * w + x] && pointSegmentDistance(mid(x, y), a, b) <= radius) inside[y * w + x] = 1;
     }
   const boxPad = finder.margin / 2;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside[y * w + x] && finder.obstacles.inside(mid(x, y), boxPad)) inside[y * w + x] = 0;
@@ -213,18 +203,6 @@ export function meanLine(lines: readonly (readonly Point[])[], k: number): Point
       sum[i]!.y += p.y;
     });
   return sum.map((p) => ({ x: p.x / Math.max(1, lines.length), y: p.y / Math.max(1, lines.length) }));
-}
-
-/** This function gives the point of a polyline nearest to `p`. */
-export function nearestOnLine(line: readonly Point[], p: Point): Point {
-  let best = line[0]!;
-  let bestD = dist(p, best);
-  for (let i = 1; i < line.length; i++) {
-    const q = nearestOnSegment(p, line[i - 1]!, line[i]!);
-    const d = dist(p, q);
-    if (d < bestD) [best, bestD] = [q, d];
-  }
-  return best;
 }
 
 /** This function gives the groups with `min` edges or more, as lists of edges. The groups are in the order of their first edges. */

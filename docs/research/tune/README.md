@@ -70,6 +70,11 @@ On 2026-12-24 it named 27 of the 131 strategies of the first record, from core 0
 
 All 27 have a new sweep, so the record is correct for core 0.23.0. The check then named no strategy.
 
+On 2026-12-25 the nearest point of a segment moved to its home package. Six highway strategies use it with another last bit, and each one got a sweep.
+The check named two of them: `meet` on 4 boards and `frechet` on 1 board. The other four keep each number.
+The 192 runs of `meet` then have 0.002% less ink and 1 more crossing of 61,653. The 240 runs of `frechet` have 0.002% more ink. No route goes through a box.
+The two strategies have a new sweep, so the record is correct for the code of that day.
+
 ## Make the record again
 
 The first command makes one sweep. The second command puts each sweep of the folder into the reads, and it writes the two files:
@@ -93,7 +98,10 @@ To print the order of one step, add the step and the objective:
 node scripts/tune.ts --step router --objective ink --gap 8
 ```
 
-An objective of your own is a file of the format `layout-objective/1`, as in `scripts/objective-spec.ts`. With `--spec`, the command tunes and ranks under it, and it writes no file:
+An objective of your own is a file of the format `layout-objective/1`, as in `scripts/objective-spec.ts`. With `--spec`, the command tunes and ranks under it, and it writes no file.
+The function `objectiveProblems` of `layout-contract` checks the file first, so a file with a fault stops the command and the text names the fault.
+The harness reads a part of the format: three tiers, no interaction state and no worst term. It refuses the other forms.
+Its order also differs from `rankByObjective` of the contract. The bands of the harness start at the reference strategy, and the bands of the contract start at the best loss:
 
 ```bash
 node scripts/tune.ts --spec my-objective.json --step router

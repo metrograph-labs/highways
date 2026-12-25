@@ -2,7 +2,7 @@
  * The level strategy `anchor` (RULE-045): each link of a level stays near the link of the level before it. The links then move less when the reader zooms.
  */
 import { curveSpace } from "../../curves/space.ts";
-import { dist, type Point } from "../../geom.ts";
+import { nearestOnLine, type Point } from "../../geom.ts";
 import type { LevelLinkOptions } from "../../levels.ts";
 import type { Level, LevelLink } from "../../model.ts";
 import type { LevelInput } from "../../strategies/model.ts";
@@ -29,20 +29,6 @@ export const ANCHOR_SCHEMA: OptionSchema<AnchorOptions> = {
 
 /** The most sizes of a move that a point tries. Each size is one half of the size before it, and each move lowers the energy, because the energy is convex. */
 const TRIES = 4;
-
-/** This function gives the point of a polyline that is nearest to `p`. A tie goes to the first one. */
-export function nearestOn(line: readonly Point[], p: Point): Point {
-  let best = line[0]!;
-  for (let i = 1; i < line.length; i++) {
-    const [a, b] = [line[i - 1]!, line[i]!];
-    const [dx, dy] = [b.x - a.x, b.y - a.y];
-    const l = dx * dx + dy * dy;
-    const t = l > 0 ? Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0;
-    const q = { x: a.x + dx * t, y: a.y + dy * t };
-    if (dist(p, q) < dist(p, best)) best = q;
-  }
-  return best;
-}
 
 /**
  * This function gives the zoom levels of the level strategy `anchor`: the levels of `depths` with a pull between two levels in sequence.
@@ -73,7 +59,7 @@ export function anchorLevels(input: LevelInput, options: Partial<AnchorOptions> 
       const points = [...l.points];
       for (let k = 1; k + 1 < points.length; k++) {
         const own = points[k]!;
-        const near = nearestOn(parent.points, own);
+        const near = nearestOnLine(parent.points, own);
         const legs = (q: Point): Point[] => [points[k - 1]!, q, points[k + 1]!];
         for (let n = 0, share = weight / (1 + weight); n < TRIES; n++, share /= 2) {
           const moved = { x: own.x + (near.x - own.x) * share, y: own.y + (near.y - own.y) * share };

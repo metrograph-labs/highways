@@ -1,4 +1,5 @@
 /** The open bundles of a board, and the parts of a drawn lane that go along them. The measures of the lanes share this code. */
+import { nearestShare } from "@mark1russell7/layout-contract";
 import { distinctPoints } from "../curves/index.ts";
 import { polylineLength, type Point } from "../geom.ts";
 import { laneOffset, runKey, type SegmentGraph } from "../segments.ts";
@@ -48,7 +49,7 @@ export function nearest(q: Point, p: readonly Point[]): Nearest {
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const l = Math.hypot(dx, dy);
-    const t = l === 0 ? 0 : Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (l * l)));
+    const t = nearestShare(q, a, b);
     const d = Math.hypot(q.x - (a.x + t * dx), q.y - (a.y + t * dy));
     if (d < best && l > 0) {
       best = d;

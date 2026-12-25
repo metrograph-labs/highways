@@ -1,3 +1,4 @@
+import { nearestShare } from "@mark1russell7/layout-contract";
 import { checkProperties } from "../../bench/properties.ts";
 import { dist, polylineLength, segmentsCross, type Point } from "../../geom.ts";
 import type { Graph, Route } from "../../model.ts";
@@ -111,8 +112,7 @@ function segmentGap(a: Point, b: Point, c: Point, d: Point): number {
   const at = (p: Point, u: Point, v: Point): number => {
     const dx = v.x - u.x;
     const dy = v.y - u.y;
-    const l2 = dx * dx + dy * dy;
-    const t = l2 > 0 ? Math.max(0, Math.min(1, ((p.x - u.x) * dx + (p.y - u.y) * dy) / l2)) : 0;
+    const t = nearestShare(p, u, v);
     const ex = p.x - u.x - t * dx;
     const ey = p.y - u.y - t * dy;
     return Math.sqrt(ex * ex + ey * ey);

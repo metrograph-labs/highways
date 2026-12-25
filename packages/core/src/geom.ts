@@ -1,4 +1,4 @@
-import { EPS, pointSegmentDistance, segmentsCross as crossInside } from "@mark1russell7/layout-contract";
+import { EPS, nearestOnSegment, pointSegmentDistance, segmentsCross as crossInside } from "@mark1russell7/layout-contract";
 import { orient2dSign } from "@mark1russell7/predicates";
 import { predicateSink } from "./predicate-sink.ts";
 
@@ -60,6 +60,18 @@ export function polylineLength(p: readonly Point[]): number {
 }
 
 export { pointSegmentDistance };
+
+/** This function gives the point of a polyline nearest to `p`. The first of two equal points wins. */
+export function nearestOnLine(line: readonly Point[], p: Point): Point {
+  let best = line[0]!;
+  let bestD = dist(p, best);
+  for (let i = 1; i < line.length; i++) {
+    const q = nearestOnSegment(p, line[i - 1]!, line[i]!);
+    const d = dist(p, q);
+    if (d < bestD) [best, bestD] = [q, d];
+  }
+  return best;
+}
 
 /**
  * This function tells if the segments `ab` and `cd` cross at one point inside both of them.
