@@ -117,7 +117,7 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           needs: '{"xplat": ${{ toJSON(needs.xplat) }}}'
 
@@ -129,7 +129,7 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           needs: '{"screen": ${{ toJSON(needs.screen) }}}'
 
@@ -141,7 +141,7 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           needs: '{"scale": ${{ toJSON(needs.scale) }}}'
 
@@ -153,7 +153,7 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           needs: '{"search-objective": ${{ toJSON(needs.search-objective) }}}'
 
@@ -165,7 +165,7 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           needs: '{"search-work": ${{ toJSON(needs.search-work) }}}'
 
@@ -179,7 +179,7 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@de98e2dd929b496b1feee16b4b6af58faf970670 # main
         with:
           gate: speed
           # The job heap can start with no sections gate, and the sections gate with no heap gate.
