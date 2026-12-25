@@ -234,6 +234,7 @@ The table gives seconds of one route on one shared computer. They are an indicat
 - The last column comes from a different computer. Compare it with the other columns only for the order of size.
 - `search` does not change on the window of 500 boxes, because the runs of that window are too small for the table.
 - The target of each router on the packed board is less than 5 minutes, the budget of step 1. The next run of `Scale` reads it.
+- `growth`, `ridges` and `search` were above it. Each one has a row in the [roadmap](../ROADMAP.md#open), and `scripts/router-budget.test.ts` fails when a slow router has none.
 
 The gates count calls, not time. `follow.test.ts` and `stretches.test.ts` fail when a dense plan does not use the table. `hough/index.test.ts` fails when a peak calculates its cosines again. `mlseb/index.test.ts` fails when a sample reads the map of the cells again, and it compares each fit with the plain rule, bit for bit.
 
