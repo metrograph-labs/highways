@@ -114,8 +114,9 @@ holds<Fits<LayoutRecord["env"], C.LayoutRecord["env"]>>();
 holds<Fits<C.LayoutRecord["env"], LayoutRecord["env"]>>();
 holds<Fits<RecordTrace, C.StageTrace>>();
 holds<Fits<C.StageTrace, RecordTrace>>();
-// @ts-expect-error G11: the contract record has no `trace` with the move counts. The contract has `StageTrace` only on the output of a packer.
+// G11 is closed: the two records have `trace`, with the move counts of a strategy.
 holds<Has<C.LayoutRecord, "trace">>();
+holds<Has<LayoutRecord, "trace">>();
 
 /** The floor and the tolerance of each row of the table "The floors" in `docs/PROMOTION.md`, by the name of the measure. */
 function promotionFloors(): Map<string, { floor: number; tol: number }> {

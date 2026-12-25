@@ -1,3 +1,4 @@
+import { nearestShare } from "@mark1russell7/layout-contract";
 import { dist, type Point } from "../../geom.ts";
 import { basePlan, firstRoutes, tidyPlan, type HighwayBase } from "../base.ts";
 import { lengthBetween, memberAt, pointAt, type HighwayInput, type HighwayMember, type HighwayPlan } from "../model.ts";
@@ -25,7 +26,7 @@ function nearestLeg(line: readonly Point[], p: Point): { d: number; ux: number; 
     const b = line[i]!;
     const len = dist(a, b);
     if (len <= 1e-9) continue;
-    const u = Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / (len * len)));
+    const u = nearestShare(p, a, b);
     const d = dist(p, { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
     if (d < best.d) best = { d, ux: (b.x - a.x) / len, uy: (b.y - a.y) / len };
   }

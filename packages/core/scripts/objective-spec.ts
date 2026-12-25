@@ -1,34 +1,13 @@
 // The objectives of the tuning harness as data: the format `layout-objective/1` of `@mark1russell7/layout-contract` (`docs/OBJECTIVE.md` of that repository).
 // A page or a bench that reads the format can use them with no change. This file reads no file and no strategy.
 //
-// The contract has the format since 0.13.0, and this package takes `^0.12.0`. So the types here are the part of the format that the harness reads.
-// After the change of the range, the types and `OBJECTIVE_SCHEMA` come from the contract, and the data stays the same.
+// The schema and the types come from the contract. `objective-file.ts` reads an objective from a file with the check of the contract.
+import { OBJECTIVE_SCHEMA, type Objective } from "@mark1russell7/layout-contract";
 
-/** The schema of an objective. */
-export const OBJECTIVE_SCHEMA = "layout-objective/1";
+export { OBJECTIVE_SCHEMA };
 
-/** One term of a tier: a measure of the screen by its name, its weight and an optional target. */
-export interface ObjectiveTerm {
-  readonly measure: string;
-  /** The weight of the term in its tier. The default is 1. */
-  readonly weight?: number;
-  /** The wanted value of the measure. The loss grows on the two sides of the target. */
-  readonly target?: number;
-}
-
-/** One tier of an objective. */
-export interface ObjectiveTier {
-  readonly terms: readonly ObjectiveTerm[];
-  /** The width of a band of losses that count as equal. */
-  readonly tolerance?: number;
-}
-
-/** An objective as JSON. A tier decides only between drawings that all the tiers before leave equal. */
-export interface ObjectiveSpec {
-  readonly schema: typeof OBJECTIVE_SCHEMA;
-  readonly id: string;
-  readonly tiers: readonly ObjectiveTier[];
-}
+/** An objective of the contract. This package has another `Objective` (`src/bench/measures/pareto.ts`), so the harness uses this name. */
+export type ObjectiveSpec = Objective;
 
 /** A measure of a sweep that an objective reads as a ratio to the reference. */
 export type TuneMeasure = "length" | "crossings" | "clearance" | "bends";

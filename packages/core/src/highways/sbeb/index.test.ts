@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { WayFinder } from "../../ways.ts";
 import { clustered, commonTests, flows, parallel } from "../fixtures.test-util.ts";
 import { checkPlan } from "../model.ts";
-import { meanLine, nearestOnLine, SBEB_DEFAULTS, sbebLines, sbebPlan, shapeSkeleton } from "./index.ts";
+import { nearestOnLine } from "../../geom.ts";
+import { meanLine, SBEB_DEFAULTS, sbebLines, sbebPlan, shapeSkeleton } from "./index.ts";
 
 describe("the highway strategy sbeb (HWY-009)", () => {
   it("gives a skeleton on the middle of the shape of two parallel lines", () => {

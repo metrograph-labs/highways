@@ -2,6 +2,7 @@
  * The highway strategy `vascular` (NAT-014): the constrained constructive optimization of Schreiner and Buxbaum (1993).
  * The tree grows one target at a time, as a model of arteries. Each target joins the segment where the new split adds the least volume.
  */
+import { nearestOnSegment } from "@mark1russell7/layout-contract";
 import { dist, type Point } from "../../geom.ts";
 import type { OptionSchema } from "../../strategies/options.ts";
 import { fanPlan, type FanOptions } from "../fan-plan.ts";
@@ -36,13 +37,6 @@ export const VASCULAR_SCHEMA: OptionSchema<VascularOptions> = {
   minSize: { type: "integer", min: 2, max: 10, step: 1, default: 2, describe: "A stretch of a tree with fewer edges is not a highway." },
 };
 
-/** This function gives the distance from a point to a segment. */
-function toSegment(p: Point, a: Point, b: Point): number {
-  const len2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
-  const u = len2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / len2)) : 0;
-  return dist(p, { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
-}
-
 /**
  * This function gives the vascular tree of a fan. The volume of a link is `load^(2 / murray) × length`, because its section goes as the square of its radius.
  * A new target also makes each vessel up to the root wider, and that volume counts too. A target can take its own line from the root.
@@ -71,7 +65,7 @@ export function vascularTree(root: Point, goals: readonly Point[], o: Readonly<P
   for (const k of order) {
     const goal = goals[k]!;
     const segments = points
-      .map((p, i) => ({ i, d: i === 0 ? Infinity : toSegment(goal, points[parent[i]!]!, p) }))
+      .map((p, i) => ({ i, d: i === 0 ? Infinity : dist(goal, nearestOnSegment(goal, points[parent[i]!]!, p)) }))
       .slice(1)
       .sort((a, b) => a.d - b.d || a.i - b.i)
       .slice(0, count);

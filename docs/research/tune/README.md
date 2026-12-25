@@ -70,6 +70,33 @@ On 2026-12-24 it named 27 of the 131 strategies of the first record, from core 0
 
 All 27 have a new sweep, so the record is correct for core 0.23.0. The check then named no strategy.
 
+On 2026-12-25 the nearest point of a segment moved to its home package. Six highway strategies use it with another last bit, and each one got a sweep.
+The check named two of them: `meet` on 4 boards and `frechet` on 1 board. The other four keep each number.
+The 192 runs of `meet` then have 0.002% less ink and 1 more crossing of 61,653. The 240 runs of `frechet` have 0.002% more ink. No route goes through a box.
+The two strategies have a new sweep, so the record is correct for the code of that day.
+
+The move makes no strategy slower by more than 5%. The script `keyed-time.ts` timed the code before and after the move in turn, with 24 rounds and a fresh process for each route.
+The claim is "not slower by more than 5%":
+
+| strategy | parent ms | commit ms | ratio | A/A band | claim |
+|---|---:|---:|---:|---|---|
+| `highway/areas` | 809 | 811 | 1.003 | 0.948 to 1.052 | not slower |
+| `highway/crossbars` | 415 | 406 | 0.978 | 0.932 to 1.068 | not slower |
+| `highway/frechet` | 1579 | 1587 | 1.006 | 0.932 to 1.068 | not slower |
+| `highway/interchanges` | 448 | 459 | 1.024 | 0.918 to 1.082 | not slower |
+| `highway/meet` | 281 | 286 | 1.018 | 0.935 to 1.065 | not slower |
+| `highway/sbeb` | 2492 | 2511 | 1.008 | 0.948 to 1.052 | not slower |
+| `highway/search` | 999 | 992 | 0.993 | 0.913 to 1.087 | not slower |
+| `highway/select` | 837 | 842 | 1.006 | 0.945 to 1.055 | not slower |
+| `highway/traclus` | 314 | 321 | 1.021 | 0.895 to 1.105 | no read |
+| `highway/vascular` | 357 | 348 | 0.975 | 0.925 to 1.075 | not slower |
+| `highway/zipper` | 418 | 413 | 0.987 | 0.895 to 1.105 | not slower |
+| `router/image` | 1349 | 1331 | 0.986 | 0.910 to 1.090 | not slower |
+
+- `traclus` had no read at 24 rounds, and a no read is not a pass. A second run with 48 rounds gives 1.009, and it reads "not slower".
+- The times come from one shared computer, so they are only a guide. No CI run confirms them yet.
+- [The records](../../../packages/core/scripts/data/keyed-time/) have each time of the two runs.
+
 ## Make the record again
 
 The first command makes one sweep. The second command puts each sweep of the folder into the reads, and it writes the two files:
@@ -93,7 +120,10 @@ To print the order of one step, add the step and the objective:
 node scripts/tune.ts --step router --objective ink --gap 8
 ```
 
-An objective of your own is a file of the format `layout-objective/1`, as in `scripts/objective-spec.ts`. With `--spec`, the command tunes and ranks under it, and it writes no file:
+An objective of your own is a file of the format `layout-objective/1`, as in `scripts/objective-spec.ts`. With `--spec`, the command tunes and ranks under it, and it writes no file.
+The function `objectiveProblems` of `layout-contract` checks the file first, so a file with a fault stops the command and the text names the fault.
+The harness reads a part of the format: three tiers, no interaction state and no worst term. It refuses the other forms.
+Its order also differs from `rankByObjective` of the contract. The bands of the harness start at the reference strategy, and the bands of the contract start at the best loss:
 
 ```bash
 node scripts/tune.ts --spec my-objective.json --step router

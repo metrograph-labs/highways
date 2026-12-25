@@ -1,10 +1,9 @@
 import { boardUnit } from "../../bench/measures/routes.ts";
-import { crossingPoint, dist, type Point } from "../../geom.ts";
+import { crossingPoint, dist, nearestOnLine, type Point } from "../../geom.ts";
 import { predicateSink } from "../../predicate-sink.ts";
 import type { WayOptions } from "../../ways.ts";
 import { arcPlace, basePlan, planRoutes, routeIndex, tidyPlan, type HighwayBase } from "../base.ts";
 import type { HighwayInput, HighwayPlan } from "../model.ts";
-import { nearestOnLine } from "../sbeb/index.ts";
 import { snapPlan, type SnapLine } from "../snap.ts";
 
 /** The options of the highway strategy `crossbars` (HWY-022 of the notes). */

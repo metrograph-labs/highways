@@ -1,10 +1,10 @@
 import { quantile } from "@mark1russell7/rigor-statistics";
 import { boardUnit } from "../../bench/measures/routes.ts";
-import { dist, type Point } from "../../geom.ts";
+import { dist, nearestOnLine, type Point } from "../../geom.ts";
 import { WayFinder, type WayOptions } from "../../ways.ts";
 import type { DensitySource } from "../kdeeb/index.ts";
 import type { HighwayInput, HighwayPlan } from "../model.ts";
-import { bigGroups, firstLines, nearestOnLine, shapeSkeleton, skeletonGroups, type ShapeSkeleton, type SkeletonGroups } from "../sbeb/index.ts";
+import { bigGroups, firstLines, shapeSkeleton, skeletonGroups, type ShapeSkeleton, type SkeletonGroups } from "../sbeb/index.ts";
 import { snapPlan, type SnapLine, type SnapMember } from "../snap.ts";
 
 /** The rule of the half width of an area: the spread of the edges of the group, or the number of its lanes. */

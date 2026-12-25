@@ -8,25 +8,25 @@ import { FAMILY_DIMENSION } from "./kpi.ts";
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
 describe("the committed sweep records", () => {
-  const files = sweepFiles(root);
+  // The parser reads each point of each record, so each record gets one parse and one test of its own.
+  const files = sweepFiles(root).map((f) => ({ ...f, parsed: parseResponseRecord(f.record) }));
 
   it("has one record or more", () => {
     expect(files.length).toBeGreaterThan(0);
   });
 
-  it("gives records that parseResponseRecord takes, with the categorical dimensions step and strategy", () => {
-    for (const f of files) {
-      const parsed = parseResponseRecord(f.record);
-      expect(parsed.ok ? [] : parsed.faults, f.file).toEqual([]);
-      if (!parsed.ok) continue;
-      for (const id of CARD_DIMENSIONS) expect(parsed.record.dimensions.find((d) => d.id === id)?.kind, `${f.file} ${id}`).toBe("categorical");
-      expect(isSweepRecord(f.record), f.file).toBe(true);
+  it.each(files)("gives a record that parseResponseRecord takes, with the categorical dimensions step and strategy: $file", ({ file, record, parsed }) => {
+    if (!parsed.ok) {
+      expect(parsed.faults, file).toEqual([]);
+      return;
     }
+    for (const id of CARD_DIMENSIONS) expect(parsed.record.dimensions.find((d) => d.id === id)?.kind, `${file} ${id}`).toBe("categorical");
+    expect(isSweepRecord(record), file).toBe(true);
   });
 
   it("puts each option under a condition on the strategy, and each input dimension under one on the family", () => {
     for (const f of files) {
-      const parsed = parseResponseRecord(f.record);
+      const { parsed } = f;
       if (!parsed.ok) continue;
       const own: readonly string[] = [...CARD_DIMENSIONS, FAMILY_DIMENSION];
       const others = parsed.record.dimensions.filter((d) => !own.includes(d.id));

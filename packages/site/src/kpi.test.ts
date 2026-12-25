@@ -265,7 +265,9 @@ describe("the results lag of the repository (STAMP-ON-RELEASE)", () => {
     const { snapshots, line } = newestSnapshots(root);
     console.log(`results-lag: ${line}`);
     const core = (JSON.parse(readFileSync(join(root, RESULT_FILES.core), "utf8")) as { version: string }).version;
-    const lag = siteKpiInput(meta, core, () => true, kpiFacts(root, snapshots))?.measures.find((m) => m.id === "results-lag");
+    // The lag does not use the sweep records. Their read and the check of their points take most of the time, so this test gives none.
+    const facts = kpiFacts(root, snapshots, []);
+    const lag = siteKpiInput(meta, core, () => true, facts)?.measures.find((m) => m.id === "results-lag");
     expect(lag?.value, `results-lag on core ${core}, from the read at ${lag?.at}`).toBeLessThanOrEqual(1);
   });
 });

@@ -31,6 +31,8 @@ export interface OrderJob {
   readonly mode: string;
   /** The value `mirrored` states `armOrder` of the bench home. A record without this field rotated the arms by the round. */
   readonly order?: "mirrored";
+  /** The global round of the first round of the job. The mirrored order takes the global round. The default is 0. */
+  readonly roundOffset?: number;
   readonly arms: readonly string[];
   readonly env?: { readonly cpu?: string; readonly speed?: unknown };
   readonly inputs: readonly OrderInput[];
@@ -85,7 +87,7 @@ export function rotatedOrder(
 /** This function gives the arms of a round of one job, by the order that the job states. */
 export function orderOf(job: OrderJob, round: number): readonly string[] {
   return job.order === "mirrored"
-    ? mirrored(job.arms, round)
+    ? mirrored(job.arms, (job.roundOffset ?? 0) + round)
     : rotatedOrder(job.arms, round);
 }
 
@@ -242,9 +244,12 @@ export function orderSlice(jobs: readonly OrderJob[]) {
     .map((input) => input.id);
   const sliceJobs: OrderJob[] = jobs
     .slice(0, 2)
-    .map(({ schema, mode, arms, inputs }) => ({
+    .map(({ schema, mode, order, roundOffset, arms, inputs }) => ({
       schema,
       mode,
+      // Without these two fields, a read of the slice takes the rotated order for a job of the mirrored order.
+      ...(order === undefined ? {} : { order }),
+      ...(roundOffset === undefined ? {} : { roundOffset }),
       arms,
       inputs: inputs
         .filter((input) => ids.includes(input.id))

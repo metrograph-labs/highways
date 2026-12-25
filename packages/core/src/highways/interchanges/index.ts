@@ -1,3 +1,4 @@
+import { nearestShare } from "@mark1russell7/layout-contract";
 import { boardUnit } from "../../bench/measures/routes.ts";
 import { dist, polylineLength, type Point } from "../../geom.ts";
 import { orderLanes } from "../../segments.ts";
@@ -58,16 +59,12 @@ function nearestOfSegments(a: Point, b: Point, c: Point, d: Point): { s: number;
     // `Math.sqrt` is exact on each platform. `Math.hypot` is not.
     return Math.sqrt(dx * dx + dy * dy);
   };
-  const clamp = (v: number): number => Math.min(1, Math.max(0, v));
-  const uu = ux * ux + uy * uy;
-  const vv = vx * vx + vy * vy;
-  const project = (p: Point, q: Point, x: number, y: number, len: number): number => (len > 0 ? clamp(((p.x - q.x) * x + (p.y - q.y) * y) / len) : 0);
   // The four ends against the other segment, and the crossing point, give the nearest pair.
   const tries: [number, number][] = [
-    [0, project(a, c, vx, vy, vv)],
-    [1, project(b, c, vx, vy, vv)],
-    [project(c, a, ux, uy, uu), 0],
-    [project(d, a, ux, uy, uu), 1],
+    [0, nearestShare(a, c, d)],
+    [1, nearestShare(b, c, d)],
+    [nearestShare(c, a, b), 0],
+    [nearestShare(d, a, b), 1],
   ];
   const den = ux * vy - uy * vx;
   if (Math.abs(den) > 1e-12) {

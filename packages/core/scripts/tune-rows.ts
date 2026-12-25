@@ -9,7 +9,7 @@
 import { paretoFront, type Objective } from "../src/bench/measures/pareto.ts";
 import { bandOfTolerance, SPEC_MEASURES, THROUGH_MEASURE, TUNE_SPECS, type ObjectiveSpec, type TuneMeasure } from "./objective-spec.ts";
 
-export { gapSpec, OBJECTIVE_SCHEMA, TUNE_SPECS, type ObjectiveSpec, type ObjectiveTerm, type ObjectiveTier, type TuneMeasure } from "./objective-spec.ts";
+export { gapSpec, OBJECTIVE_SCHEMA, TUNE_SPECS, type ObjectiveSpec, type TuneMeasure } from "./objective-spec.ts";
 
 /** The format of the committed record of the settings. */
 export const TUNE_SCHEMA = "tune-record/1";
@@ -43,6 +43,7 @@ export interface TuneObjective {
  * 3. a tier with other measures and their weights.
  *
  * A spec with another form gives an error, and so does a measure that no sweep has. So no part of a spec is without effect.
+ * The harness has no interaction states and no worst term, so a spec that asks for one of them gives an error too.
  * A target gap is not a part of the spec here: a caller gives it to `compareScores`, and `gapSpec` puts it into the data.
  */
 export function readObjective(spec: ObjectiveSpec, label: string = spec.id): TuneObjective {
@@ -55,6 +56,11 @@ export function readObjective(spec: ObjectiveSpec, label: string = spec.id): Tun
   if (head.terms.length !== 1 || head.tolerance === undefined) return fail("does not have one measure with a tolerance in its second tier");
   const idOf = (measure: string): TuneMeasure => SPEC_MEASURES[measure] ?? fail(`reads ${measure}, and no sweep has that measure`);
   for (const t of [...guard.terms, ...head.terms, ...rest.terms]) if (t.target !== undefined) return fail(`has a target for ${t.measure}`);
+  if (spec.state !== undefined || spec.tiers.some((tier) => tier.terms.some((t) => t.state !== undefined))) return fail("reads an interaction state, and no sweep has one");
+  if (spec.tiers.some((tier) => tier.combine === "worst")) return fail("combines a tier by its worst term, and the harness reads only the mean");
+  if (guard.tolerance !== undefined || rest.tolerance !== undefined) return fail("has a tolerance out of its second tier");
+  // The reference has the loss 0.5, so a tolerance of 0.5 holds each ratio, and a tolerance of 0 holds none.
+  if (!(head.tolerance > 0 && head.tolerance < 0.5)) return fail(`has the tolerance ${head.tolerance}, and it must be above 0 and below 0.5`);
   const first = idOf(head.terms[0]!.measure);
   const weights = Object.fromEntries(rest.terms.map((t) => [idOf(t.measure), t.weight ?? 1])) as TuneObjective["weights"];
   if (first in weights) return fail(`reads ${head.terms[0]!.measure} in two tiers`);

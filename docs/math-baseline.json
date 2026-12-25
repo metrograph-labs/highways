@@ -12,7 +12,7 @@
     "log",
     "pow"
   ],
-  "total": 219,
+  "total": 217,
   "files": {
     "packages/core/src/bench/curves.ts": 11,
     "packages/core/src/bench/lane-bundles.ts": 5,
@@ -59,7 +59,6 @@
     "packages/core/src/highways/mingle/index.ts": 5,
     "packages/core/src/highways/mlseb/index.ts": 5,
     "packages/core/src/highways/ridges/index.ts": 7,
-    "packages/core/src/highways/sbeb/index.ts": 1,
     "packages/core/src/highways/scale-space/index.ts": 1,
     "packages/core/src/highways/search/score.ts": 1,
     "packages/core/src/highways/snap.ts": 2,
@@ -79,7 +78,7 @@
     "packages/core/src/routers/trunks.ts": 2,
     "packages/core/src/segments.ts": 2,
     "packages/core/src/whole/moats/index.ts": 1,
-    "packages/site/src/outlines.ts": 3,
+    "packages/site/src/outlines.ts": 2,
     "packages/site/src/view.ts": 6
   }
 }

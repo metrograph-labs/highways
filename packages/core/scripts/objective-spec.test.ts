@@ -66,8 +66,15 @@ describe("the objectives as data", () => {
     ["one measure with a tolerance", withTier(1, { terms: [{ measure: "route.ink" }] })],
     ["no sweep has that measure", withTier(2, { terms: [{ measure: "route.detour.q95" }] })],
     ["in two tiers", withTier(2, { terms: [{ measure: "route.ink" }] })],
+    ["reads an interaction state", { ...ink, state: "highlight" }],
+    ["reads an interaction state", withTier(2, { terms: [{ measure: "route.bends", state: "highlight" }] })],
+    ["combines a tier by its worst term", withTier(2, { ...ink.tiers[2]!, combine: "worst" })],
+    ["a tolerance out of its second tier", withTier(0, { ...ink.tiers[0]!, tolerance: 0.1 })],
+    ["a tolerance out of its second tier", withTier(2, { ...ink.tiers[2]!, tolerance: 0.1 })],
+    ["has the tolerance 0,", withTier(1, { ...ink.tiers[1]!, tolerance: 0 })],
+    ["has the tolerance 0.5,", withTier(1, { ...ink.tiers[1]!, tolerance: 0.5 })],
     ["has a target", withTier(2, { terms: [{ measure: "route.bends", target: 2 }] })],
-  ])("refuses a spec that the harness cannot read: %s", (text, spec) => {
+  ] as readonly (readonly [string, ObjectiveSpec])[])("refuses a spec that the harness cannot read: %s", (text, spec) => {
     expect(() => readObjective(spec)).toThrow(text);
   });
 });

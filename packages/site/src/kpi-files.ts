@@ -21,14 +21,15 @@ export function verdictReadsOf(snapshots: readonly { readonly text: string }[]):
  *
  * @param root - The folder of the repository.
  * @param snapshots - The verdict snapshots that give the reads. The default is the committed files.
+ * @param sweeps - The sweep records. The default is the read of all committed records. A caller that needs no sweep measure gives an empty list, and the function then reads no record.
  */
-export function kpiFacts(root: string, snapshots: readonly { readonly text: string }[] = snapshotFiles(root)): KpiFacts {
+export function kpiFacts(root: string, snapshots: readonly { readonly text: string }[] = snapshotFiles(root), sweeps: readonly SweepFile[] = sweepRecords(root)): KpiFacts {
   const text = (file: string): string => readFileSync(join(root, file), "utf8");
   return {
     demoComplete: demoComplete(pageCoverage()),
     coverageCells: coverageView(text(RESULT_FILES.coverage), text(RESULT_FILES.coverageTrend)).cells,
     ...verdictReadsOf(snapshots),
-    sweeps: sweepRecords(root),
+    sweeps,
     cardStrategies: cardStrategies(),
     space: spaceFacts(root),
     ...commitDateOf(root),

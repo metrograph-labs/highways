@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { curveSpace } from "../../curves/space.ts";
-import { dist } from "../../geom.ts";
+import { dist, nearestOnLine } from "../../geom.ts";
 import type { Level } from "../../model.ts";
 import { cornersRouter } from "../../routers/corners.ts";
 import { buildSections } from "../../sections.ts";
 import { fixture, testLevelStrategy } from "../catalog.test-util.ts";
 import { depthLevels } from "../depths/index.ts";
-import { anchorLevels, nearestOn } from "./index.ts";
+import { anchorLevels } from "./index.ts";
 
 testLevelStrategy("anchor");
 
@@ -17,7 +17,7 @@ function apart(levels: readonly Level[]): number {
     const parent = (id: string): string => levels[i - 1]!.items.find((p) => p.nodes.includes(levels[i]!.items.find((c) => c.id === id)!.nodes[0]!))!.id;
     for (const l of levels[i]!.links) {
       const line = levels[i - 1]!.links.find((k) => k.source === parent(l.source) && k.target === parent(l.target));
-      if (line) for (const p of l.points.slice(1, -1)) sum += dist(p, nearestOn(line.points, p));
+      if (line) for (const p of l.points.slice(1, -1)) sum += dist(p, nearestOnLine(line.points, p));
     }
   }
   return sum;
@@ -30,9 +30,9 @@ describe("the level strategy anchor (RULE-045)", () => {
 
   it("gives the nearest point of a polyline", () => {
     const line = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }];
-    expect(nearestOn(line, { x: 4, y: 3 })).toEqual({ x: 4, y: 0 });
-    expect(nearestOn(line, { x: 20, y: 20 })).toEqual({ x: 10, y: 10 });
-    expect(nearestOn([{ x: 1, y: 1 }, { x: 1, y: 1 }], { x: 5, y: 5 })).toEqual({ x: 1, y: 1 });
+    expect(nearestOnLine(line, { x: 4, y: 3 })).toEqual({ x: 4, y: 0 });
+    expect(nearestOnLine(line, { x: 20, y: 20 })).toEqual({ x: 10, y: 10 });
+    expect(nearestOnLine([{ x: 1, y: 1 }, { x: 1, y: 1 }], { x: 5, y: 5 })).toEqual({ x: 1, y: 1 });
   });
 
   it("brings the links nearer to the links of the level before, and a larger weight brings them nearer still", () => {

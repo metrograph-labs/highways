@@ -1,6 +1,6 @@
-import { dist, type Point } from "../../geom.ts";
+import type { Point } from "../../geom.ts";
 import { byCollection } from "../../routers/trunks.ts";
-import { firstRoutes, tidyPlan } from "../base.ts";
+import { arcProjection, firstRoutes, tidyPlan } from "../base.ts";
 import { CORRIDOR_DEFAULTS, corridorPlan } from "../corridors/index.ts";
 import { FLOW_FIELD_DEFAULTS, flowFieldPlan } from "../flow-field/index.ts";
 import { lengthBetween, type Highway, type HighwayInput, type HighwayPlan } from "../model.ts";
@@ -49,22 +49,6 @@ export function candidatePlan(input: HighwayInput, source: CandidateSource): Hig
   }
 }
 
-/** This function gives the place along a polyline (as a length) of the point nearest to `p`, and the distance to it. */
-function project(line: readonly Point[], p: Point): { at: number; d: number } {
-  let best = { at: 0, d: line.length > 0 ? dist(line[0]!, p) : Infinity };
-  let walked = 0;
-  for (let i = 1; i < line.length; i++) {
-    const a = line[i - 1]!;
-    const b = line[i]!;
-    const len = dist(a, b);
-    const u = len > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / (len * len))) : 0;
-    const d = dist(p, { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
-    if (d < best.d) best = { at: walked + u * len, d };
-    walked += len;
-  }
-  return best;
-}
-
 /** One candidate highway, with the index of its generator, its edges and its net gain. */
 interface Candidate {
   readonly highway: Highway;
@@ -100,8 +84,8 @@ export function candidateScore(h: Highway, routes: ReadonlyMap<string, readonly 
   for (const m of h.members) {
     const route = routes.get(m.edge);
     if (!route || route.length < 2) continue;
-    const a = project(route, m.merge);
-    const b = project(route, m.split);
+    const a = arcProjection(route, m.merge);
+    const b = arcProjection(route, m.split);
     const along = lengthBetween(h.spine, Math.min(m.on, m.off), Math.max(m.on, m.off));
     extra += Math.max(0, a.d + along + b.d - Math.max(0, b.at - a.at));
   }

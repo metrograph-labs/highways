@@ -1,4 +1,4 @@
-import { inflate, type Box, type Level, type Point } from "@mark1russell7/highways";
+import { inflate, pointSegmentDistance, type Box, type Level, type Point } from "@mark1russell7/highways";
 
 /** The outline of a group of a level: a polygon with legs parallel to the axes, and the boxes that fill it. */
 export interface GroupShape {
@@ -111,11 +111,8 @@ function legGap(a: Point, b: Point, r: Box): number {
     { x: x1, y: y0 },
     { x: x0, y: y1 },
     { x: x1, y: y1 },
-  ]) {
-    const len = dx * dx + dy * dy;
-    const t = len > 0 ? Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / len)) : 0;
-    best = Math.min(best, Math.hypot(a.x + dx * t - c.x, a.y + dy * t - c.y));
-  }
+  ])
+    best = Math.min(best, pointSegmentDistance(c, a, b));
   return best;
 }
 

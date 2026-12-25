@@ -1,3 +1,4 @@
+import { nearestShare } from "@mark1russell7/layout-contract";
 import type { Box, Point } from "../../geom.ts";
 
 /** The options of the image loss (RULE-027, RULE-029 and RULE-031). */
@@ -61,7 +62,6 @@ const holds = (outer: Box, inner: Box): boolean =>
 function drawLeg(f: Frame, a: Point, b: Point, radius: number, visit: (cell: number, ink: number, t: number, qx: number, qy: number) => void): void {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-  const l2 = dx * dx + dy * dy;
   const r2 = radius * radius;
   const i0 = Math.max(0, Math.ceil((Math.min(a.x, b.x) - radius - f.x) / f.cell - 0.5));
   const i1 = Math.min(f.cols - 1, Math.floor((Math.max(a.x, b.x) + radius - f.x) / f.cell - 0.5));
@@ -71,7 +71,7 @@ function drawLeg(f: Frame, a: Point, b: Point, radius: number, visit: (cell: num
     const py = f.y + (j + 0.5) * f.cell;
     for (let i = i0; i <= i1; i++) {
       const px = f.x + (i + 0.5) * f.cell;
-      const t = l2 > 1e-18 ? Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / l2)) : 0;
+      const t = nearestShare({ x: px, y: py }, a, b);
       const qx = a.x + t * dx - px;
       const qy = a.y + t * dy - py;
       const u = 1 - (qx * qx + qy * qy) / r2;
@@ -159,8 +159,7 @@ function levelLoss(f: Frame, solid: readonly Box[], lines: readonly (readonly Po
       const py = f.y + (Math.floor(c / f.cols) + 0.5) * f.cell;
       const dx = b.x - a.x;
       const dy = b.y - a.y;
-      const l2 = dx * dx + dy * dy;
-      const t = l2 > 1e-18 ? Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / l2)) : 0;
+      const t = nearestShare({ x: px, y: py }, a, b);
       const qx = a.x + t * dx - px;
       const qy = a.y + t * dy - py;
       const m = slope[c]! * shares[e]![k - 1]! * k4 * (1 - (qx * qx + qy * qy) / (radius * radius));

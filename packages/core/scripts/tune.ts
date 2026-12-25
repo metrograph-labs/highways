@@ -4,14 +4,15 @@
 // Make the records with `node scripts/sweep.ts --fit no`, or download the artifact `sweep` of the workflow `Sweep`. Two records of one step join by the strategy.
 // The measures of the routes are deterministic, so a record of any machine is correct. The time is not in an objective.
 // With `--step` and `--objective`, the script also prints the rank of the strategies of that step.
-// With `--spec <file>`, the objective is a file of the format `layout-objective/1`. The script tunes and ranks under it, and it writes no file, because no page offers that objective.
+// With `--spec <file>`, the objective is a file of the format `layout-objective/1`. The contract checks the file first. The script tunes and ranks under it, and it writes no file, because no page offers that objective.
 // With `--check <folder>`, the script compares the sweeps of the folder with the reads. It names each changed strategy, it writes no file, and its exit code is 1 when there is one.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { BASELINE_STRATEGIES, KEYED_STRATEGIES, STEP_DEFAULTS } from "../src/strategies/opt-in.ts";
 import { listStrategies, type Step } from "../src/strategies/model.ts";
+import { parseObjective } from "./objective-file.ts";
 import { changedReads, joinReads, parseReads, readsText, type StepReads } from "./tune-reads.ts";
-import { rankStep, readObjective, settingsOf, TUNE_OBJECTIVES, TUNE_SCHEMA, TUNE_TARGETS, tuneStep, tuneText, type ObjectiveSpec, type SettingRuns, type SweepPoint, type TuneObjective, type TuneRecord } from "./tune-rows.ts";
+import { rankStep, readObjective, settingsOf, TUNE_OBJECTIVES, TUNE_SCHEMA, TUNE_TARGETS, tuneStep, tuneText, type SettingRuns, type SweepPoint, type TuneObjective, type TuneRecord } from "./tune-rows.ts";
 
 /** The committed record of the settings. */
 export const TUNE_FILE = new URL("../../../docs/research/tune/settings.json", import.meta.url);
@@ -68,7 +69,7 @@ if (process.argv[1]?.endsWith("tune.ts")) {
   const folder = opt("--in");
   const reads = folder === undefined ? old : joinReads(old, sweepsOf(folder), opt("--replace") === "yes");
   const specFile = opt("--spec");
-  const objectives = specFile === undefined ? TUNE_OBJECTIVES : [readObjective(JSON.parse(readFileSync(specFile, "utf8")) as ObjectiveSpec)];
+  const objectives = specFile === undefined ? TUNE_OBJECTIVES : [readObjective(parseObjective(readFileSync(specFile, "utf8")))];
   // The record keeps the version of its first sweeps: a join proves that a new sweep has the same numbers. After a new sweep of all the strategies, give the version with `--core`.
   const core = opt("--core") ?? (existsSync(TUNE_FILE) ? (JSON.parse(readFileSync(TUNE_FILE, "utf8")) as TuneRecord).core : version);
   const record = tuneReads(reads, core, objectives);

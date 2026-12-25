@@ -1,3 +1,4 @@
+import { nearestShare } from "@mark1russell7/layout-contract";
 import { dist, type Point } from "../geom.ts";
 import type { Graph, Result, Route } from "../model.ts";
 import { byCollection } from "../routers/trunks.ts";
@@ -75,22 +76,25 @@ export function tidyPlan(plan: HighwayPlan): HighwayPlan {
   return { highways };
 }
 
-/** This function gives the place along a polyline (as a length from its first point) of the point of the polyline nearest to `p`. */
-export function arcPlace(line: readonly Point[], p: Point): number {
-  let best = Infinity;
+/** This function gives the point of a polyline nearest to `p`: its place `at` along the polyline (as a length from its first point), and its distance `d` to `p`. */
+export function arcProjection(line: readonly Point[], p: Point): { readonly at: number; readonly d: number } {
+  let best = line.length > 0 ? dist(line[0]!, p) : Infinity;
   let at = 0;
   let walked = 0;
   for (let i = 1; i < line.length; i++) {
     const a = line[i - 1]!;
     const b = line[i]!;
     const len = dist(a, b);
-    const u = len > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / (len * len))) : 0;
+    const u = nearestShare(p, a, b);
     const d = dist(p, { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
     if (d < best) [best, at] = [d, walked + u * len];
     walked += len;
   }
-  return at;
+  return { at, d: best };
 }
+
+/** This function gives the place along a polyline (as a length from its first point) of the point of the polyline nearest to `p`. */
+export const arcPlace = (line: readonly Point[], p: Point): number => arcProjection(line, p).at;
 
 /** This function gives the place on a spine (the index of a point plus the share of the next leg) of the point of the spine nearest to `p`. */
 export function nearestPlace(spine: readonly Point[], p: Point): number {
@@ -99,8 +103,7 @@ export function nearestPlace(spine: readonly Point[], p: Point): number {
   for (let i = 1; i < spine.length; i++) {
     const a = spine[i - 1]!;
     const b = spine[i]!;
-    const len2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
-    const u = len2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / len2)) : 0;
+    const u = nearestShare(p, a, b);
     const d = dist(p, { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
     if (d < best) [best, at] = [d, i - 1 + u];
   }
