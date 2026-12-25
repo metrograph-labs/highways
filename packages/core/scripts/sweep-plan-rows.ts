@@ -1,5 +1,5 @@
 // The plan of the drawn sweeps (SPACE-INPUTS). This file reads no file, so its test gives it the records.
-// Each committed record `<step>-screen-v1<part>.json` needs a twin `<step>-drawn<part>.json` with the same strategies and families on drawn inputs.
+// Each committed record `<step>-screen-v1<part>.json` needs a twin `<step>-drawn<part>.json` with the same strategies on drawn inputs.
 // One dispatch of the workflow `Sweep` with the input `plan` gives one job for each twin that does not exist.
 import { parseResponseRecord } from "@mark1russell7/rigor-statistics";
 import { FAMILY_DIMENSION } from "./sweep-inputs.ts";
@@ -9,6 +9,13 @@ export const PLAN_DRAW = 10;
 
 /** The families of a drawn record. A record from before SPACE-INPUTS does not name its families, and each one has these two. */
 export const PLAN_FAMILIES: readonly string[] = ["tiny-uniform", "small-clustered"];
+
+/**
+ * The families of a step whose drawn inputs of {@link PLAN_FAMILIES} do not run.
+ * A room rule opens each gap by its lanes. So the drawn board of `small-clustered` with 959 edges becomes 300,000 px wide.
+ * The corner graph then has 3 million free points, and the sweep runs out of memory. A drawn board of `hub-chain` has fewer than 1,000 points.
+ */
+export const STEP_FAMILIES: Readonly<Record<string, readonly string[]>> = { room: ["tiny-uniform", "hub-chain"] };
 
 /** One job of the plan: the arguments of `sweep.ts` and the name of its record. */
 export interface SweepCell {
@@ -45,7 +52,7 @@ export function missingDrawn(records: ReadonlyMap<string, unknown>): SweepCell[]
     const [step, ...more] = levels(records.get(name), "step");
     const strategies = levels(records.get(name), "strategy");
     if (step === undefined || more.length > 0 || strategies.length === 0) throw new Error(`The record ${name} does not name one step and its strategies.`);
-    cells.push({ record: twin, step, strategies: strategies.join(","), families: PLAN_FAMILIES.join(","), draw: String(PLAN_DRAW) });
+    cells.push({ record: twin, step, strategies: strategies.join(","), families: (STEP_FAMILIES[step] ?? PLAN_FAMILIES).join(","), draw: String(PLAN_DRAW) });
   }
   return cells;
 }
