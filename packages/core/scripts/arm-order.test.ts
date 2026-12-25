@@ -18,6 +18,7 @@ import {
   type SentinelReference,
 } from "./arm-order-rows.ts";
 
+import { measureIsolated } from "./gates/paired.ts";
 const record = JSON.parse(
   readFileSync(
     new URL("./data/arm-order/record.json", import.meta.url),
@@ -80,6 +81,30 @@ describe("the read of the arm order", () => {
     expect(orderOf(stated, 1)).toEqual(["c", "b", "a"]);
     const rounds = Array.from({ length: 10 }, (_, round) => orderOf(stated, round));
     expect(rounds.filter((order) => order.indexOf("a") < order.indexOf("c"))).toHaveLength(5);
+  });
+
+  it("adds the round offset of a job of many, as the run and the home verdict do", async () => {
+    // The start of a child keeps the arms in the order of the run, so the test compares the read with the true order.
+    const started: string[][] = [];
+    const report = await measureIsolated<never>({
+      arms: ["a", "b"].map((id) => ({ id, command: [id] })),
+      inputs: [{ id: "x", group: "x" }],
+      repeats: 5,
+      warmup: 0,
+      mode: "fresh",
+      job: "2",
+      roundOffset: 5,
+      startChild: ([id]) => {
+        if ((started.at(-1)?.length ?? 3) === 3) started.push([]);
+        started.at(-1)!.push(id!);
+        return Promise.resolve({ ms: 1 });
+      },
+    });
+    const job = report as unknown as OrderJob;
+    // The A/A arm has the command of the arm `a`, so the test reads its id as `a`.
+    expect(started.map((_, round) => orderOf(job, round).map((id) => id.replace("~aa", "")))).toEqual(started);
+    const { jobs: [slice] } = orderSlice([job]);
+    expect(started.map((_, round) => orderOf(slice!, round))).toEqual(started.map((_, round) => orderOf(job, round)));
   });
 
   it("keeps only the jobs of mode fresh with the arms of the first job", () => {
