@@ -2465,7 +2465,7 @@
     "placementDependent": true,
     "screen": "On case-dense-groups and small-clustered: keep it when the mean of R2 rises by 0.05 or more and R1 does not rise.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-024",
       "WILD-042",
@@ -2473,7 +2473,94 @@
       "RULE-049",
       "RULE-029"
     ],
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "screen-v1/*/shared@09beb02",
+        "screen-v1/*/angle-cross@09beb02",
+        "screen-v2/*/shared@09beb02",
+        "screen-v2/*/angle-cross@09beb02",
+        "screen-v3/*/shared@09beb02",
+        "screen-v3/*/angle-cross@09beb02"
+      ],
+      "measures": {
+        "R1 against shared": {
+          "base": {
+            "tiny-uniform": 15.7,
+            "small-clustered": 674.5,
+            "dense-groups": 1126.2,
+            "hub-chain": 103.7,
+            "many-groups": 942.5,
+            "packed-grid": 218.9
+          },
+          "new": {
+            "tiny-uniform": 14.8,
+            "small-clustered": 636.7,
+            "dense-groups": 1138.1,
+            "hub-chain": 47.6,
+            "many-groups": 421,
+            "packed-grid": 218.9
+          }
+        },
+        "R2 against shared": {
+          "base": {
+            "tiny-uniform": 0.67596,
+            "small-clustered": 0.66067,
+            "dense-groups": 0.66463,
+            "hub-chain": 0.34838,
+            "many-groups": 0.56294,
+            "packed-grid": 0.57489
+          },
+          "new": {
+            "tiny-uniform": 0.69897,
+            "small-clustered": 0.70009,
+            "dense-groups": 0.711,
+            "hub-chain": 0.42674,
+            "many-groups": 0.67085,
+            "packed-grid": 0.57489
+          }
+        },
+        "R4 against shared": {
+          "base": {
+            "tiny-uniform": 0.49557,
+            "small-clustered": 0.82073,
+            "dense-groups": 0.91507,
+            "hub-chain": 0.14859,
+            "many-groups": 0.91154,
+            "packed-grid": 0.13606
+          },
+          "new": {
+            "tiny-uniform": 0.51702,
+            "small-clustered": 0.94514,
+            "dense-groups": 1.079,
+            "hub-chain": 0.18357,
+            "many-groups": 1.0858,
+            "packed-grid": 0.13606
+          }
+        },
+        "B1 against shared": {
+          "base": {
+            "tiny-uniform": 0.017596,
+            "small-clustered": 0.22487,
+            "dense-groups": 0.32335,
+            "hub-chain": 0.041117,
+            "many-groups": 0.082346,
+            "packed-grid": 0.0081863
+          },
+          "new": {
+            "tiny-uniform": 0.014352,
+            "small-clustered": 0.15261,
+            "dense-groups": 0.21612,
+            "hub-chain": 0.26876,
+            "many-groups": 0.33126,
+            "packed-grid": 0.0081863
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The opt-in router `angle-cross` with its default options. On dense-groups and small-clustered, the mean of R2 rises by 0.043 and R1 falls by 1.4%. The keep rule asks for a rise of 0.05, so it does not hold. This is a local screen of quality, and it gives no time."
+    }
   },
   {
     "id": "WILD-026",

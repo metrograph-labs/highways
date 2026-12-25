@@ -26,9 +26,9 @@
       "whole": 29
     },
     "byStage": {
-      "cataloged": 87,
-      "screened": 159,
-      "prototyped": 1,
+      "cataloged": 82,
+      "screened": 165,
+      "prototyped": 0,
       "built": 0,
       "kept": 12,
       "dropped": 17
@@ -787,7 +787,7 @@
       "placementDependent": true,
       "screen": "shared on case-hub-chain and case-many-groups with 5 seeds of the input order. Keep if the spread of R6 and R1 over the orders falls >= 50% and the medians do not rise.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-009",
         "EDA-034",
@@ -797,7 +797,112 @@
         "HWY-039",
         "WILD-024"
       ],
-      "wave": 5
+      "wave": 5,
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "screen-v1/*/shared@09beb02",
+          "screen-v1/*/rip-up@09beb02",
+          "screen-v2/*/shared@09beb02",
+          "screen-v2/*/rip-up@09beb02",
+          "screen-v3/*/shared@09beb02",
+          "screen-v3/*/rip-up@09beb02"
+        ],
+        "measures": {
+          "R1 against shared": {
+            "base": {
+              "tiny-uniform": 15.7,
+              "small-clustered": 674.5,
+              "dense-groups": 1126.2,
+              "hub-chain": 103.7,
+              "many-groups": 942.5,
+              "packed-grid": 218.9
+            },
+            "new": {
+              "tiny-uniform": 16,
+              "small-clustered": 755,
+              "dense-groups": 1251.3,
+              "hub-chain": 125.8,
+              "many-groups": 1084.3,
+              "packed-grid": 218.9
+            }
+          },
+          "R2 against shared": {
+            "base": {
+              "tiny-uniform": 0.67596,
+              "small-clustered": 0.66067,
+              "dense-groups": 0.66463,
+              "hub-chain": 0.34838,
+              "many-groups": 0.56294,
+              "packed-grid": 0.57489
+            },
+            "new": {
+              "tiny-uniform": 0.68182,
+              "small-clustered": 0.65678,
+              "dense-groups": 0.66328,
+              "hub-chain": 0.50941,
+              "many-groups": 0.63168,
+              "packed-grid": 0.57489
+            }
+          },
+          "R6 against shared": {
+            "base": {
+              "tiny-uniform": 1848.7,
+              "small-clustered": 60215,
+              "dense-groups": 106160,
+              "hub-chain": 36697,
+              "many-groups": 53553,
+              "packed-grid": 36184
+            },
+            "new": {
+              "tiny-uniform": 1849.5,
+              "small-clustered": 60055,
+              "dense-groups": 106020,
+              "hub-chain": 37381,
+              "many-groups": 56200,
+              "packed-grid": 36184
+            }
+          },
+          "B1 against shared": {
+            "base": {
+              "tiny-uniform": 0.017596,
+              "small-clustered": 0.22487,
+              "dense-groups": 0.32335,
+              "hub-chain": 0.041117,
+              "many-groups": 0.082346,
+              "packed-grid": 0.0081863
+            },
+            "new": {
+              "tiny-uniform": 0.018058,
+              "small-clustered": 0.19157,
+              "dense-groups": 0.29136,
+              "hub-chain": 0.0003135,
+              "many-groups": 0.0081616,
+              "packed-grid": 0.0081863
+            }
+          },
+          "B3 q0.95 against shared": {
+            "base": {
+              "tiny-uniform": 1.0066,
+              "small-clustered": 1.1987,
+              "dense-groups": 1.2578,
+              "hub-chain": 1,
+              "many-groups": 1,
+              "packed-grid": 1
+            },
+            "new": {
+              "tiny-uniform": 1.0076,
+              "small-clustered": 1.1728,
+              "dense-groups": 1.2231,
+              "hub-chain": 1.0351,
+              "many-groups": 1.1306,
+              "packed-grid": 1
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The opt-in router `rip-up` with its default options. On hub-chain and many-groups, R6 rises by 3.7% and R1 by 15.7%. The spread of R6 and R1 over 5 random orders of the edges is 0 for `shared` and for `rip-up`, so there is no spread to lower. The keep rule does not hold. This is a local screen of quality, and it gives no time."
+      }
     },
     {
       "id": "EDA-011",
@@ -18274,39 +18379,91 @@
       ],
       "wave": 6,
       "result": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "records": [
-          "screen-v1/*/sections@28250a81",
-          "screen-v1/*/sections-termites@28250a81"
+          "screen-v1/*/sections@09beb02",
+          "screen-v1/*/sections-termites@09beb02",
+          "screen-v2/*/sections@09beb02",
+          "screen-v2/*/sections-termites@09beb02",
+          "screen-v3/*/sections@09beb02",
+          "screen-v3/*/sections-termites@09beb02"
         ],
         "measures": {
-          "R1, sum over screen-v1, against sections": {
+          "R1 against sections": {
             "base": {
-              "all": 7961
+              "tiny-uniform": 13.9,
+              "small-clustered": 768.5,
+              "dense-groups": 1416.2,
+              "hub-chain": 89.1,
+              "many-groups": 462.3,
+              "packed-grid": 207.3
             },
             "new": {
-              "all": 6673
+              "tiny-uniform": 14,
+              "small-clustered": 708.1,
+              "dense-groups": 1192.7,
+              "hub-chain": 71.4,
+              "many-groups": 439.5,
+              "packed-grid": 204.9
             }
           },
-          "B1, sum over screen-v1, against sections": {
+          "R5 q0.95 against sections": {
             "base": {
-              "all": 3.494
+              "tiny-uniform": 1.8742,
+              "small-clustered": 1.9054,
+              "dense-groups": 1.8781,
+              "hub-chain": 1.342,
+              "many-groups": 1.761,
+              "packed-grid": 1.8102
             },
             "new": {
-              "all": 3.806
+              "tiny-uniform": 1.7966,
+              "small-clustered": 1.9171,
+              "dense-groups": 1.8964,
+              "hub-chain": 1.3338,
+              "many-groups": 1.7639,
+              "packed-grid": 1.8619
             }
           },
-          "R5, sum over screen-v1, against sections": {
+          "R7 against sections": {
             "base": {
-              "all": 25.662
+              "tiny-uniform": 0,
+              "small-clustered": 0,
+              "dense-groups": 0,
+              "hub-chain": 0,
+              "many-groups": 0,
+              "packed-grid": 78.3
             },
             "new": {
-              "all": 25.799
+              "tiny-uniform": 0,
+              "small-clustered": 0,
+              "dense-groups": 0,
+              "hub-chain": 0,
+              "many-groups": 0,
+              "packed-grid": 78.3
+            }
+          },
+          "B1 against sections": {
+            "base": {
+              "tiny-uniform": 0.20439,
+              "small-clustered": 0.32471,
+              "dense-groups": 0.36398,
+              "hub-chain": 0.25081,
+              "many-groups": 0.47422,
+              "packed-grid": 0.059078
+            },
+            "new": {
+              "tiny-uniform": 0.19544,
+              "small-clustered": 0.33137,
+              "dense-groups": 0.39215,
+              "hub-chain": 0.29886,
+              "many-groups": 0.50007,
+              "packed-grid": 0.06741
             }
           }
         },
         "verdict": "screened",
-        "note": "The hubs of the operator `termites` of the step `group`, in the router `sections`. The two trees are equal, so only the hubs differ. The crossings are lower on 11 of 14 boards. The detour q0.95 rises by 1%, and the keep rule asks for a fall of 5%. This is a local read on one set of 14 boards. No gain test ran."
+        "note": "The hubs of the operator `termites` of the step `group`, in the router `sections`. The two trees are equal, so only the hubs differ. On hub-chain, the q95 of R5 falls by 0.6% and R7 stays at 0. The keep rule asks for a fall of 5%, so it does not hold. R1 is lower and B1 is higher than with the hubs of `sections`. This is a local screen of quality, and it gives no time."
       }
     },
     {
@@ -22474,7 +22631,7 @@
       "placementDependent": true,
       "screen": "On `mid-hubs` and `mid-fanout`, after `corner`: keep it if R12 rises by 25% and R1 does not rise.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-001",
         "RULE-049",
@@ -22483,7 +22640,58 @@
       "wave": 7,
       "rules": "A minimum gap between routes, lane separation, wide crossing angles.",
       "hardRules": "project, then RULE-046.",
-      "zoom": "anchor. The charge falls with the level, so far views keep their bundles."
+      "zoom": "anchor. The charge falls with the level, so far views keep their bundles.",
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "screen-v1/*/shared@09beb02",
+          "screen-v1/*/rules-repulsion@09beb02",
+          "screen-v2/*/shared@09beb02",
+          "screen-v2/*/rules-repulsion@09beb02",
+          "screen-v3/*/shared@09beb02",
+          "screen-v3/*/rules-repulsion@09beb02"
+        ],
+        "measures": {
+          "R1 against shared": {
+            "base": {
+              "tiny-uniform": 15.7,
+              "small-clustered": 674.5,
+              "dense-groups": 1126.2,
+              "hub-chain": 103.7,
+              "many-groups": 942.5,
+              "packed-grid": 218.9
+            },
+            "new": {
+              "tiny-uniform": 15.7,
+              "small-clustered": 673,
+              "dense-groups": 1124.4,
+              "hub-chain": 103.7,
+              "many-groups": 940.2,
+              "packed-grid": 218.9
+            }
+          },
+          "R12 against shared": {
+            "base": {
+              "tiny-uniform": 0.13225,
+              "small-clustered": 0.15123,
+              "dense-groups": 0.14391,
+              "hub-chain": 0.62706,
+              "many-groups": 0.50564,
+              "packed-grid": 0.30166
+            },
+            "new": {
+              "tiny-uniform": 0.09736,
+              "small-clustered": 0.14961,
+              "dense-groups": 0.14188,
+              "hub-chain": 0.62434,
+              "many-groups": 0.49957,
+              "packed-grid": 0.30166
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The preset `repulsion` of the router `rules`. On hub-chain, R12 falls by 0.4% and R1 does not change. The keep rule asks for a rise of R12 by 25%, so it does not hold. This is a local screen of quality, and it gives no time."
+      }
     },
     {
       "id": "RULE-004",
@@ -22524,7 +22732,7 @@
       "placementDependent": true,
       "screen": "On `grid-400` and `mid-uniform`, from `straight`: keep it if R14 reaches 0.8 or more with R6 up by 10% or less.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-016",
         "RULE-052",
@@ -22533,7 +22741,94 @@
       "wave": 7,
       "rules": "Orthogonal or octilinear segments, a main flow direction, radial fans around hubs.",
       "hardRules": "project. The plug stubs keep SIDE_NORMAL.",
-      "zoom": "The field is the same at each level, so the directions do not change between levels. anchor."
+      "zoom": "The field is the same at each level, so the directions do not change between levels. anchor.",
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "screen-v1/*/shared@09beb02",
+          "screen-v1/*/rules-magnetic@09beb02",
+          "screen-v2/*/shared@09beb02",
+          "screen-v2/*/rules-magnetic@09beb02",
+          "screen-v3/*/shared@09beb02",
+          "screen-v3/*/rules-magnetic@09beb02"
+        ],
+        "measures": {
+          "R1 against shared": {
+            "base": {
+              "tiny-uniform": 15.7,
+              "small-clustered": 674.5,
+              "dense-groups": 1126.2,
+              "hub-chain": 103.7,
+              "many-groups": 942.5,
+              "packed-grid": 218.9
+            },
+            "new": {
+              "tiny-uniform": 15.5,
+              "small-clustered": 673,
+              "dense-groups": 1125.5,
+              "hub-chain": 103.5,
+              "many-groups": 941.1,
+              "packed-grid": 218.9
+            }
+          },
+          "R4 against shared": {
+            "base": {
+              "tiny-uniform": 0.49557,
+              "small-clustered": 0.82073,
+              "dense-groups": 0.91507,
+              "hub-chain": 0.14859,
+              "many-groups": 0.91154,
+              "packed-grid": 0.13606
+            },
+            "new": {
+              "tiny-uniform": 0.62583,
+              "small-clustered": 0.88659,
+              "dense-groups": 0.9748,
+              "hub-chain": 0.15545,
+              "many-groups": 1.2578,
+              "packed-grid": 0.13606
+            }
+          },
+          "R6 against shared": {
+            "base": {
+              "tiny-uniform": 1848.7,
+              "small-clustered": 60215,
+              "dense-groups": 106160,
+              "hub-chain": 36697,
+              "many-groups": 53553,
+              "packed-grid": 36184
+            },
+            "new": {
+              "tiny-uniform": 1921.4,
+              "small-clustered": 60845,
+              "dense-groups": 107010,
+              "hub-chain": 36717,
+              "many-groups": 53868,
+              "packed-grid": 36217
+            }
+          },
+          "R14 against shared": {
+            "base": {
+              "tiny-uniform": 0.14245,
+              "small-clustered": 0.11016,
+              "dense-groups": 0.11406,
+              "hub-chain": 0.77515,
+              "many-groups": 0.45151,
+              "packed-grid": 0.35985
+            },
+            "new": {
+              "tiny-uniform": 0.20284,
+              "small-clustered": 0.13562,
+              "dense-groups": 0.13097,
+              "hub-chain": 0.77545,
+              "many-groups": 0.45725,
+              "packed-grid": 0.35001
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The preset `magnetic` of the router `rules`. On packed-grid and tiny-uniform, R14 rises from 0.251 to 0.276 and R6 rises by 0.3%. The keep rule asks for an R14 of 0.8, so it does not hold. The guard `routes` counts the crossings of the board one time for each moved route, so one board of dense-groups takes 80 seconds. This is a local screen of quality, and it gives no time."
+      }
     },
     {
       "id": "RULE-005",
@@ -22780,7 +23075,7 @@
       "placementDependent": true,
       "screen": "On `mid-clustered`, after `corner`: keep it if R6 and R4 fall by 10% and R1 does not rise.",
       "prototype": "M",
-      "stage": "prototyped",
+      "stage": "screened",
       "related": [
         "RULE-009",
         "RULE-011",
@@ -22789,7 +23084,94 @@
       "wave": 7,
       "rules": "Target lengths, a distance to each wrapped corner, even spacing of the bends.",
       "hardRules": "project. Separation constraints keep each bend point on its side of each wrapped corner.",
-      "zoom": "warm. Majorization descends from the start, so a warm start gives a near answer."
+      "zoom": "warm. Majorization descends from the start, so a warm start gives a near answer.",
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "screen-v1/*/shared@09beb02",
+          "screen-v1/*/stress@09beb02",
+          "screen-v2/*/shared@09beb02",
+          "screen-v2/*/stress@09beb02",
+          "screen-v3/*/shared@09beb02",
+          "screen-v3/*/stress@09beb02"
+        ],
+        "measures": {
+          "R1 against shared": {
+            "base": {
+              "tiny-uniform": 15.7,
+              "small-clustered": 674.5,
+              "dense-groups": 1126.2,
+              "hub-chain": 103.7,
+              "many-groups": 942.5,
+              "packed-grid": 218.9
+            },
+            "new": {
+              "tiny-uniform": 15.2,
+              "small-clustered": 671.6,
+              "dense-groups": 1125.6,
+              "hub-chain": 118.8,
+              "many-groups": 940,
+              "packed-grid": 234.2
+            }
+          },
+          "R4 against shared": {
+            "base": {
+              "tiny-uniform": 0.49557,
+              "small-clustered": 0.82073,
+              "dense-groups": 0.91507,
+              "hub-chain": 0.14859,
+              "many-groups": 0.91154,
+              "packed-grid": 0.13606
+            },
+            "new": {
+              "tiny-uniform": 0.23164,
+              "small-clustered": 0.5753,
+              "dense-groups": 0.65018,
+              "hub-chain": 0.11953,
+              "many-groups": 0.52046,
+              "packed-grid": 0.11705
+            }
+          },
+          "R5 q0.95 against shared": {
+            "base": {
+              "tiny-uniform": 1.1825,
+              "small-clustered": 1.2911,
+              "dense-groups": 1.3137,
+              "hub-chain": 1.0236,
+              "many-groups": 1.2702,
+              "packed-grid": 1.2151
+            },
+            "new": {
+              "tiny-uniform": 1.0762,
+              "small-clustered": 1.2198,
+              "dense-groups": 1.2635,
+              "hub-chain": 1.018,
+              "many-groups": 1.1215,
+              "packed-grid": 1.1934
+            }
+          },
+          "R6 against shared": {
+            "base": {
+              "tiny-uniform": 1848.7,
+              "small-clustered": 60215,
+              "dense-groups": 106160,
+              "hub-chain": 36697,
+              "many-groups": 53553,
+              "packed-grid": 36184
+            },
+            "new": {
+              "tiny-uniform": 1810.2,
+              "small-clustered": 59237,
+              "dense-groups": 104730,
+              "hub-chain": 36563,
+              "many-groups": 52404,
+              "packed-grid": 36076
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The opt-in router `stress`. On small-clustered, R4 falls by 30%, R6 falls by 1.6% and R1 falls by 0.4%. The keep rule asks for a fall of R6 by 10% too, so it does not hold. This is a local screen of quality, and it gives no time."
+      }
     },
     {
       "id": "RULE-009",
@@ -23424,7 +23806,7 @@
       "placementDependent": true,
       "screen": "On `mid-clustered`: keep it if its front over R1, R6 and R8 has a point that `corner` with RULE-001 does not dominate.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-020",
         "RULE-027",
@@ -23434,7 +23816,50 @@
       "wave": 7,
       "rules": "Any rule with a smooth form or a smooth substitute.",
       "hardRules": "barrier for the boxes, then RULE-046.",
-      "zoom": "anchor and warm."
+      "zoom": "anchor and warm.",
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "screen-v2/*/rules-elastic@09beb02",
+          "screen-v2/*/rules-energy@09beb02"
+        ],
+        "measures": {
+          "R1 against rules-elastic": {
+            "base": {
+              "small-clustered": 672.3
+            },
+            "new": {
+              "small-clustered": 672
+            }
+          },
+          "R6 against rules-elastic": {
+            "base": {
+              "small-clustered": 60098
+            },
+            "new": {
+              "small-clustered": 60106
+            }
+          },
+          "R8 against rules-elastic": {
+            "base": {
+              "small-clustered": 0.046606
+            },
+            "new": {
+              "small-clustered": 0.046631
+            }
+          },
+          "R2 against rules-elastic": {
+            "base": {
+              "small-clustered": 0.66265
+            },
+            "new": {
+              "small-clustered": 0.66692
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The preset `energy` on points with plain gradient descent, against the elastic band of RULE-001 on the same routes of `shared`. On the 10 boards of small-clustered, the means of R1 are 672.0 and 672.3, so the elastic band does not dominate the energy. The keep rule holds by its form only: the gain is 0.05% of the crossings, and R2 rises by 0.6%. This is a local screen of quality, and it gives no time."
+      }
     },
     {
       "id": "RULE-020",
@@ -24093,84 +24518,72 @@
       "result": {
         "date": "2026-12-25",
         "records": [
+          "screen-v1/*/shared@09beb02",
+          "screen-v1/*/rules-image@09beb02",
+          "screen-v2/*/shared@09beb02",
+          "screen-v2/*/rules-image@09beb02",
+          "screen-v3/*/shared@09beb02",
+          "screen-v3/*/rules-image@09beb02",
           "packages/core/scripts/data/image-read/record.json"
         ],
         "measures": {
-          "peak ink, a share of shared": {
+          "R1 against shared": {
             "base": {
-              "tiny-uniform": 1,
-              "small-clustered": 1,
-              "dense-groups": 1,
-              "hub-chain": 1,
-              "many-groups": 1,
-              "packed-grid": 1,
-              "frame-rows": 1,
-              "pipeline": 1,
-              "fan-out": 1,
-              "two-hubs": 1,
-              "uneven-sizes": 1,
-              "thin-bars": 1,
-              "sparse-long": 1,
-              "local-mesh": 1,
-              "bipartite": 1
+              "tiny-uniform": 15.7,
+              "small-clustered": 674.5,
+              "dense-groups": 1126.2,
+              "hub-chain": 103.7,
+              "many-groups": 942.5,
+              "packed-grid": 218.9
             },
             "new": {
-              "tiny-uniform": 0.8951,
-              "small-clustered": 0.998,
-              "dense-groups": 0.9965,
-              "hub-chain": 0.9994,
-              "many-groups": 1,
-              "packed-grid": 1,
-              "frame-rows": 0.9982,
-              "pipeline": 0.99,
-              "fan-out": 0.9647,
-              "two-hubs": 0.9943,
-              "uneven-sizes": 0.9969,
-              "thin-bars": 0.9998,
-              "sparse-long": 0.9144,
-              "local-mesh": 0.8708,
-              "bipartite": 0.9999
+              "tiny-uniform": 15.3,
+              "small-clustered": 664.2,
+              "dense-groups": 1114.8,
+              "hub-chain": 103.5,
+              "many-groups": 942.2,
+              "packed-grid": 218.9
             }
           },
-          "ink over the cap, a share of shared": {
+          "R6 against shared": {
             "base": {
-              "tiny-uniform": 1,
-              "small-clustered": 1,
-              "dense-groups": 1,
-              "hub-chain": 1,
-              "many-groups": 1,
-              "packed-grid": 1,
-              "frame-rows": 1,
-              "pipeline": 1,
-              "fan-out": 1,
-              "two-hubs": 1,
-              "uneven-sizes": 1,
-              "thin-bars": 1,
-              "sparse-long": 1,
-              "local-mesh": 1,
-              "bipartite": 1
+              "tiny-uniform": 1848.7,
+              "small-clustered": 60215,
+              "dense-groups": 106160,
+              "hub-chain": 36697,
+              "many-groups": 53553,
+              "packed-grid": 36184
             },
             "new": {
-              "tiny-uniform": 0.5625,
-              "small-clustered": 0.9057,
-              "dense-groups": 0.9312,
-              "hub-chain": 0.8904,
-              "many-groups": 0.9277,
-              "packed-grid": 1,
-              "frame-rows": 0.9308,
-              "pipeline": 0.5797,
-              "fan-out": 0.9118,
-              "two-hubs": 0.94,
-              "uneven-sizes": 0.9558,
-              "thin-bars": 0.9579,
-              "sparse-long": 0.7226,
-              "local-mesh": 0.5129,
-              "bipartite": 0.9394
+              "tiny-uniform": 1864,
+              "small-clustered": 61137,
+              "dense-groups": 107280,
+              "hub-chain": 37013,
+              "many-groups": 53520,
+              "packed-grid": 36245
+            }
+          },
+          "peak ink against shared": {
+            "base": {
+              "tiny-uniform": 1.6,
+              "small-clustered": 6.5,
+              "dense-groups": 11.7,
+              "hub-chain": 7.9,
+              "many-groups": 4,
+              "packed-grid": 4.6
+            },
+            "new": {
+              "tiny-uniform": 1.6,
+              "small-clustered": 6.4,
+              "dense-groups": 11.6,
+              "hub-chain": 7.9,
+              "many-groups": 4,
+              "packed-grid": 4.4
             }
           }
         },
         "verdict": "screened",
-        "note": "The router `image` with its default options, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The keep rule asks for a peak that is 30% lower. The best family is `local-mesh` with 13%, so the read does not meet the rule. The ink over the cap falls by 49% there. No board gets a new break of a hard rule. The keep rule names two larger families, and they are not in this set. This is a local read. No gain test ran."
+        "note": "The preset `image` of the router `rules`. On small-clustered and dense-groups, the peak ink falls by 1.1% and R6 rises by 1.2%. The keep rule asks for a fall of 30%, so it does not hold. The first record of the image loss on `screen-v3` gives the same answer: its best family is `local-mesh` with a fall of 13%. This is a local screen of quality, and it gives no time."
       }
     },
     {
@@ -29196,7 +29609,7 @@
       "placementDependent": true,
       "screen": "On case-dense-groups and small-clustered: keep it when the mean of R2 rises by 0.05 or more and R1 does not rise.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-024",
         "WILD-042",
@@ -29204,7 +29617,94 @@
         "RULE-049",
         "RULE-029"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "screen-v1/*/shared@09beb02",
+          "screen-v1/*/angle-cross@09beb02",
+          "screen-v2/*/shared@09beb02",
+          "screen-v2/*/angle-cross@09beb02",
+          "screen-v3/*/shared@09beb02",
+          "screen-v3/*/angle-cross@09beb02"
+        ],
+        "measures": {
+          "R1 against shared": {
+            "base": {
+              "tiny-uniform": 15.7,
+              "small-clustered": 674.5,
+              "dense-groups": 1126.2,
+              "hub-chain": 103.7,
+              "many-groups": 942.5,
+              "packed-grid": 218.9
+            },
+            "new": {
+              "tiny-uniform": 14.8,
+              "small-clustered": 636.7,
+              "dense-groups": 1138.1,
+              "hub-chain": 47.6,
+              "many-groups": 421,
+              "packed-grid": 218.9
+            }
+          },
+          "R2 against shared": {
+            "base": {
+              "tiny-uniform": 0.67596,
+              "small-clustered": 0.66067,
+              "dense-groups": 0.66463,
+              "hub-chain": 0.34838,
+              "many-groups": 0.56294,
+              "packed-grid": 0.57489
+            },
+            "new": {
+              "tiny-uniform": 0.69897,
+              "small-clustered": 0.70009,
+              "dense-groups": 0.711,
+              "hub-chain": 0.42674,
+              "many-groups": 0.67085,
+              "packed-grid": 0.57489
+            }
+          },
+          "R4 against shared": {
+            "base": {
+              "tiny-uniform": 0.49557,
+              "small-clustered": 0.82073,
+              "dense-groups": 0.91507,
+              "hub-chain": 0.14859,
+              "many-groups": 0.91154,
+              "packed-grid": 0.13606
+            },
+            "new": {
+              "tiny-uniform": 0.51702,
+              "small-clustered": 0.94514,
+              "dense-groups": 1.079,
+              "hub-chain": 0.18357,
+              "many-groups": 1.0858,
+              "packed-grid": 0.13606
+            }
+          },
+          "B1 against shared": {
+            "base": {
+              "tiny-uniform": 0.017596,
+              "small-clustered": 0.22487,
+              "dense-groups": 0.32335,
+              "hub-chain": 0.041117,
+              "many-groups": 0.082346,
+              "packed-grid": 0.0081863
+            },
+            "new": {
+              "tiny-uniform": 0.014352,
+              "small-clustered": 0.15261,
+              "dense-groups": 0.21612,
+              "hub-chain": 0.26876,
+              "many-groups": 0.33126,
+              "packed-grid": 0.0081863
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The opt-in router `angle-cross` with its default options. On dense-groups and small-clustered, the mean of R2 rises by 0.043 and R1 falls by 1.4%. The keep rule asks for a rise of 0.05, so it does not hold. This is a local screen of quality, and it gives no time."
+      }
     },
     {
       "id": "WILD-026",
