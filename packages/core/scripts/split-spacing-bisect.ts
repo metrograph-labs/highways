@@ -49,7 +49,7 @@ try {
     const denominator = onGap ? "gap" : "sp";
     if (source.split(ANCHOR).length !== 2) throw new Error(`The measure of ${commit} has no single place for the log.`);
     const line = `            ((globalThis as any).__log ??= []).push({ err, d, denominator: ${denominator}, e: [b.edges[x], b.edges[y]] });\n`;
-    writeFileSync(MEASURE, source.replace(ANCHOR, ANCHOR + line));
+    writeFileSync(MEASURE, source.replace(ANCHOR, () => ANCHOR + line));
     writeFileSync(READ, READ_TEXT);
     const read = JSON.parse(execFileSync("node", [READ], { encoding: "utf8" })) as {
       leave: BisectRow["leave"];

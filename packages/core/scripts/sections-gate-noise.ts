@@ -43,6 +43,6 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathS
   rows.sort((a, b) => a.date.localeCompare(b.date) || a.attempt - b.attempt);
   const spreads = rows.map((row) => row.spread).sort((a, b) => a - b);
   const record = { schema: "sections-gate-noise/1", note: "One read of the gate runs that have a record. It is not a rate for later runs.", cap: NOISE_CAP, level: SPREAD_LEVEL, median: spreads[spreads.length >> 1], max: spreads.at(-1), counts: noiseCounts(rows), rows };
-  writeFileSync(out, `${JSON.stringify({ ...record, rows: [] }, null, 2).replace('"rows": []', `"rows": [\n${rows.map((row) => `  ${JSON.stringify(row)}`).join(",\n")}\n]`)}\n`);
+  writeFileSync(out, `${JSON.stringify({ ...record, rows: [] }, null, 2).replace('"rows": []', () => `"rows": [\n${rows.map((row) => `  ${JSON.stringify(row)}`).join(",\n")}\n]`)}\n`);
   console.log(JSON.stringify(record.counts), record.median, record.max);
 }

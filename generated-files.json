@@ -1,0 +1,170 @@
+{
+  "$schema": "https://unpkg.com/@mark1russell7/conventions/schema/generated-files.schema.json",
+  "files": [
+    {
+      "kind": "record",
+      "path": "packages/core/src/fingerprint/table.ts",
+      "writer": "node scripts/fingerprints.ts --write (in packages/core)",
+      "scope": "package",
+      "reason": "The core exports the table, and a person reviews each router whose output moves in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/src/portfolio/sets.ts",
+      "writer": "pnpm portfolio:sets (in packages/core)",
+      "scope": "package",
+      "reason": "The portfolio router imports the sets, and a person reviews each new member in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/src/portfolio/fit.ts",
+      "writer": "pnpm portfolio:sets (in packages/core)",
+      "scope": "package",
+      "reason": "The portfolio router imports the fit, and a person reviews each new fit in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/portfolio-runs.json.gz",
+      "writer": "pnpm portfolio:sets --records <path,...> (in packages/core)",
+      "scope": "package",
+      "reason": "The records of the CI runs expire. A build of the sets reads this short table of them."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/portfolio-times.json",
+      "writer": "pnpm portfolio:sets --time <path,...> --time-source <id> (in packages/core)",
+      "scope": "package",
+      "reason": "The times come from one CI run, whose records expire. A build of the sets reads this summary."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/grammar-screen/times.json",
+      "writer": "node scripts/grammar-times.ts --in <dir> --run <id> (in packages/core)",
+      "scope": "package",
+      "reason": "The times come from one CI run, whose records expire. The plan of the next screen reads them."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/heap/budgets.json",
+      "writer": "node scripts/heap-budgets.ts <run>:<commit>:<file> ... (in packages/core)",
+      "scope": "package",
+      "reason": "The heap gate reads the budgets, and a person reviews each new read in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/level-ideas/record.json",
+      "writer": "node scripts/level-ideas.ts (in packages/core)",
+      "scope": "package",
+      "reason": "The record keeps the numbers of one study, and a person reviews them in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/sections-gate/aa-pool.json",
+      "writer": "pnpm --filter @mark1russell7/highways gate:pool (in packages/core)",
+      "scope": "package",
+      "reason": "The sections gate reads the pool. The artifacts of its runs expire."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/sections-gate/noise.json",
+      "writer": "pnpm --filter @mark1russell7/highways gate:pool (in packages/core)",
+      "scope": "package",
+      "reason": "The table keeps the noise of each run. The artifacts of the runs expire."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/select/record.json.gz",
+      "writer": "node scripts/select.ts join <part.jsonl> ... (in packages/core)",
+      "scope": "package",
+      "reason": "The record keeps the routes of one study, whose parts come from many jobs. The report reads it."
+    },
+    {
+      "kind": "record",
+      "path": "docs/research/atlas/bounds.json",
+      "writer": "node scripts/atlas-bounds.ts (in packages/core)",
+      "scope": "repository",
+      "reason": "The site reads the proven bounds, and a person reviews each new bound in the diff.",
+      "end": "The folder docs/research moves to the folder of the core package, which is its one writer."
+    },
+    {
+      "kind": "record",
+      "path": "docs/research/ideas/index.json",
+      "writer": "pnpm ideas (in packages/core)",
+      "scope": "repository",
+      "reason": "A person reads the index with the idea files, and a test checks that it is current.",
+      "end": "The folder docs/research moves to the folder of the core package, which is its one writer."
+    },
+    {
+      "kind": "record",
+      "path": "docs/research/queue.json",
+      "writer": "pnpm queue (in packages/core)",
+      "scope": "repository",
+      "reason": "A person picks the next idea from the queue, and a test checks that it is current.",
+      "end": "The folder docs/research moves to the folder of the core package, which is its one writer."
+    },
+    {
+      "kind": "record",
+      "path": "docs/research/queue-taken.json",
+      "writer": "pnpm queue --take <id> --by <item> (in packages/core)",
+      "scope": "repository",
+      "reason": "The file freezes the predicted numbers of an idea before its build. No command can make them again.",
+      "end": "The folder docs/research moves to the folder of the core package, which is its one writer."
+    },
+    {
+      "kind": "record",
+      "path": "docs/research/select/report.json",
+      "writer": "node scripts/select.ts report (in packages/core)",
+      "scope": "repository",
+      "reason": "A person reviews the tables of the study in the diff.",
+      "end": "The folder docs/research moves to the folder of the core package, which is its one writer."
+    },
+    {
+      "kind": "record",
+      "path": "docs/research/space-coverage/record.json",
+      "writer": "node scripts/space-coverage.ts (in packages/core)",
+      "scope": "repository",
+      "reason": "A person reviews the coverage of the space in the diff.",
+      "end": "The folder docs/research moves to the folder of the core package, which is its one writer."
+    },
+    {
+      "kind": "record",
+      "path": "docs/research/space-coverage/trend.json",
+      "writer": "node scripts/space-coverage.ts --point (in packages/core)",
+      "scope": "repository",
+      "reason": "Each row is the read of one day. No command can make an old row again.",
+      "end": "The folder docs/research moves to the folder of the core package, which is its one writer."
+    },
+    {
+      "kind": "record",
+      "path": "docs/research/space-coverage/fits.json",
+      "writer": "node scripts/space-fits.ts (in packages/core)",
+      "scope": "repository",
+      "reason": "The fits take some minutes of one core, and the record of the coverage reads them.",
+      "end": "The folder docs/research moves to the folder of the core package, which is its one writer."
+    },
+    {
+      "kind": "record",
+      "path": "docs/research/tune/reads.json",
+      "writer": "node scripts/tune.ts --in <folder of sweep records> (in packages/core)",
+      "scope": "repository",
+      "reason": "The sweep records of the CI runs expire. The settings come from these reads.",
+      "end": "The folder docs/research moves to the folder of the core package, which is its one writer."
+    },
+    {
+      "kind": "record",
+      "path": "docs/research/tune/settings.json",
+      "writer": "node scripts/tune.ts (in packages/core)",
+      "scope": "repository",
+      "reason": "The site reads the best settings, and a person reviews each new setting in the diff.",
+      "end": "The folder docs/research moves to the folder of the core package, which is its one writer."
+    },
+    {
+      "kind": "record",
+      "path": "docs/math-baseline.json",
+      "writer": "node scripts/check-math.ts --write",
+      "scope": "repository",
+      "reason": "The check compares the counts with this baseline, and a person reviews each higher count.",
+      "end": "The check reads one baseline in the folder of each package."
+    }
+  ]
+}

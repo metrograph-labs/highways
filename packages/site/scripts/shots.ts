@@ -78,7 +78,7 @@ export function shotPlan(pages: string): readonly Shot[] {
 
 /** This function gives the file of a view of the map. Only the light scheme has views. */
 export function mapViewFile(shot: Shot, view: MapView): string | undefined {
-  return shot.colorScheme === "light" ? shot.file.replace(/\.png$/, `-${view.name}.png`) : undefined;
+  return shot.colorScheme === "light" ? shot.file.replace(/\.png$/, () => `-${view.name}.png`) : undefined;
 }
 
 /** This function gives the line of the report for one shot. */
