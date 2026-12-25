@@ -45,6 +45,6 @@ describe("benchLabel", () => {
     expect(page).toContain('data-build-date="<!--build-date-->"');
     expect(page).toContain('id="bench-stale"');
     const config = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
-    expect(config).toContain('.replace("<!--build-date-->", info.date)');
+    expect(config).toContain('.replace("<!--build-date-->", () => info.date)');
   });
 });
