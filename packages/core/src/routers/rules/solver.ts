@@ -1,6 +1,6 @@
 import { choiceCrossings, type CrossingCountKind } from "../../bench/choice.ts";
 import { checkProperties } from "../../bench/properties.ts";
-import { drawnCrossings, routePairCrossings } from "../../bench/quality.ts";
+import { SwapCrossings, drawnCrossings, routePairCrossings } from "../../bench/quality.ts";
 import { rng } from "../../fixtures.ts";
 import { segmentsCross, type Box, type Point } from "../../geom.ts";
 import { Grid, pointCell } from "../../grid.ts";
@@ -81,14 +81,31 @@ export function crossingsOf(a: readonly Point[], others: readonly (readonly Poin
  * This function sends back moved routes until the count of the board is not above the count of `first` (RENDER-RULES). It changes `points`.
  * At each step it tries each moved route. It chooses the largest fall of the count, then the most crossings with other moved routes, then the lowest index.
  * The second key serves a pair of routes, where no single route lowers the count. The loop ends, because all routes sent back equal `first`.
- * A step costs one count of the board for each moved route. `kind` selects the count of the crossings.
+ * A step tries each moved route. The count `drawn` then reads only the segments of that route (`SwapCrossings`), and the count `pairs` reads the board.
+ * `kind` selects the count of the crossings.
  */
 export function sendBack(points: (readonly Point[])[], first: readonly (readonly Point[])[], kind: CrossingCountKind = "drawn"): { readonly sent: number; readonly counts: number } {
-  const countOf = (routes: readonly (readonly Point[])[]): number => (kind === "pairs" ? routePairCrossings(routes.map((p, i) => ({ edge: String(i), points: p }))).pairs : drawnCrossings(routes));
-  const limit = countOf(first);
-  let count = countOf(points);
+  const pairsOf = (routes: readonly (readonly Point[])[]): number => routePairCrossings(routes.map((p, i) => ({ edge: String(i), points: p }))).pairs;
+  const limit = kind === "pairs" ? pairsOf(first) : drawnCrossings(first);
+  let count = kind === "pairs" ? pairsOf(points) : drawnCrossings(points);
   let counts = 2;
   let sent = 0;
+  if (count <= limit) return { sent, counts };
+  const board = kind === "pairs" ? undefined : new SwapCrossings(points, first);
+  /** This function gives the count of the board with one route back at its first points. */
+  const countWithout = (route: number): number => {
+    if (board !== undefined) {
+      board.swap(route);
+      const trial = board.count();
+      board.swap(route);
+      return trial;
+    }
+    const keep = points[route]!;
+    points[route] = first[route]!;
+    const trial = pairsOf(points);
+    points[route] = keep;
+    return trial;
+  };
   while (count > limit) {
     const moved = points.flatMap((p, i) => (p === first[i] ? [] : [i]));
     let best = -1;
@@ -96,9 +113,7 @@ export function sendBack(points: (readonly Point[])[], first: readonly (readonly
     let bestPair = -1;
     for (const route of moved) {
       const keep = points[route]!;
-      points[route] = first[route]!;
-      const trial = countOf(points);
-      points[route] = keep;
+      const trial = countWithout(route);
       counts++;
       if (trial > bestCount) continue;
       const pair = crossingsOf(keep, moved.map((i) => points[i]!), moved.indexOf(route)) - crossingsOf(keep, [], 0);
@@ -108,6 +123,7 @@ export function sendBack(points: (readonly Point[])[], first: readonly (readonly
       bestPair = pair;
     }
     points[best] = first[best]!;
+    board?.swap(best);
     count = bestCount;
     sent++;
   }
@@ -242,19 +258,15 @@ export function solveRules(input: Graph, result: Result, set: RuleSet, o: Readon
   const shift = new Float64Array(variables.length);
   const m1 = new Float64Array(variables.length);
   const m2 = new Float64Array(variables.length);
-  // The variables that move each point of each route.
-  const movers = new Map<string, number[]>();
+  // The variables that move each point of each route. Each step reads this list for each point, so it has no text key.
+  const movers = first.map((pts) => new Array<number[] | undefined>(pts.length).fill(undefined));
   variables.forEach((v, i) => {
-    for (let k = v.k; k <= v.last; k++) {
-      const key = `${v.route}:${k}`;
-      const list = movers.get(key);
-      if (list) list.push(i);
-      else movers.set(key, [i]);
-    }
+    const at = movers[v.route]!;
+    for (let k = v.k; k <= v.last; k++) (at[k] ??= []).push(i);
   });
   const pointOf = (route: number, k: number): Point => {
     const p = first[route]![k]!;
-    const list = movers.get(`${route}:${k}`);
+    const list = movers[route]![k];
     if (!list) return p;
     let x = p.x;
     let y = p.y;
