@@ -9,6 +9,7 @@ import type { LevelLinkOptions } from "../../levels.ts";
 import type { Level } from "../../model.ts";
 import type { LevelInput } from "../../strategies/model.ts";
 import type { OptionSchema } from "../../strategies/options.ts";
+import { markMoved } from "../../through.ts";
 import { depthLevels } from "../depths/index.ts";
 
 /** The method of the simplification: `dp` is Douglas and Peucker (1973), and `vw` is Visvalingam and Whyatt (1993). */
@@ -123,6 +124,7 @@ export function simplifyLevels(input: LevelInput, options: Partial<SimplifyOptio
     const points = new Grid<{ link: number; at: Point }>(4 * unit);
     if (safe) level.links.forEach((l, k) => l.points.forEach((at) => points.add({ link: k, at }, { x: at.x, y: at.y, w: 0, h: 0 })));
     const tolerance = eps * unit * 2 ** (levels.length - 2 - i);
-    return { ...level, links: level.links.map((l, k) => ({ ...l, points: simplifyLine(l.points, method, tolerance, safe ? levelTest(space, points, k) : undefined) })) };
+    const links = level.links.map((l, k) => ({ ...l, points: simplifyLine(l.points, method, tolerance, safe ? levelTest(space, points, k) : undefined) }));
+    return { ...level, links: markMoved(level.items, level.links, links) };
   });
 }

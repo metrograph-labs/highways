@@ -23,6 +23,7 @@ import { DRAINAGE_DEFAULTS, DRAINAGE_SCHEMA, drainagePlan, type DrainageOptions 
 import { VASCULAR_DEFAULTS, VASCULAR_SCHEMA, vascularPlan, type VascularOptions } from "../highways/vascular/index.ts";
 import { ANCHOR_DEFAULTS, ANCHOR_SCHEMA, anchorLevels, type AnchorOptions } from "../levels/anchor/index.ts";
 import { GATE_DEFAULTS, GATE_SCHEMA, gateLevels, type GateOptions } from "../levels/gate/index.ts";
+import { FOLLOW_DEFAULTS, FOLLOW_SCHEMA, followLevels, type FollowLevelOptions } from "../levels/follow/index.ts";
 import { FRONTIER_DEFAULTS, FRONTIER_SCHEMA, frontierLevels, type FrontierOptions } from "../levels/frontier/index.ts";
 import { LADDER_DEFAULTS, LADDER_SCHEMA, ladderLevels, type LadderOptions } from "../levels/ladder/index.ts";
 import { MEDOID_DEFAULTS, MEDOID_SCHEMA, medoidLevels, type MedoidOptions } from "../levels/medoid/index.ts";
@@ -91,6 +92,7 @@ export const catalogOperators: {
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
   readonly gate: Strategy<"levels", GateOptions>;
+  readonly follow: Strategy<"levels", FollowLevelOptions>;
   readonly spots: Strategy<"group", SpotOptions>;
   readonly incumbent: Strategy<"group", IncumbentOptions>;
   readonly glide: Strategy<"curve", GlideOptions>;
@@ -312,7 +314,7 @@ export const catalogOperators: {
   medoid: defineStrategy<"levels", MedoidOptions>({
     step: "levels",
     name: "medoid",
-    describe: "A link of a far level follows the most central route of its edges (WILD-012). The far view then agrees with the near view.",
+    describe: "A link of a far level follows the most central route of its edges (WILD-012). The far view then agrees with the near view. The option `most` keeps this to the links of few edges (EDA-014).",
     defaults: { ...MEDOID_DEFAULTS },
     schema: MEDOID_SCHEMA,
     run: (input, o) => medoidLevels(input, o),
@@ -385,6 +387,15 @@ export const catalogOperators: {
     defaults: { ...GATE_DEFAULTS },
     schema: GATE_SCHEMA,
     run: (input, o) => gateLevels(input, o),
+  }),
+  follow: defineStrategy<"levels", FollowLevelOptions>({
+    step: "levels",
+    name: "follow",
+    describe:
+      "The search of each link reads the ways of another level: the link of its parents (NAT-049, EDA-049), the routes of its edges, or both in one cycle (RULE-024). A leg outside those ways costs more.",
+    defaults: { ...FOLLOW_DEFAULTS },
+    schema: FOLLOW_SCHEMA,
+    run: (input, o) => followLevels(input, o),
   }),
   spots: defineStrategy<"group", SpotOptions>({
     step: "group",

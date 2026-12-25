@@ -26,12 +26,12 @@
       "whole": 29
     },
     "byStage": {
-      "cataloged": 111,
-      "screened": 136,
+      "cataloged": 97,
+      "screened": 149,
       "prototyped": 1,
       "built": 0,
       "kept": 12,
-      "dropped": 16
+      "dropped": 17
     },
     "byWave": {
       "1": 14,
@@ -1044,14 +1044,39 @@
       "placementDependent": true,
       "screen": "nestedGridBoard and the levels of small-clustered. Keep if Z4 <= 1 at each level, Z9 is 10% better and Z1 = 0.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-036",
         "EDA-038",
         "EDA-040",
         "EDA-050"
       ],
-      "wave": 5
+      "wave": 5,
+      "guarantee": {
+        "kind": "none"
+      },
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/level-ideas/record.json"
+        ],
+        "measures": {
+          "Z9, against depths": {
+            "base": {
+              "dense-groups": 9.8802,
+              "nested-grid": 4.5801,
+              "sum of 15 boards": 91.9818
+            },
+            "new": {
+              "dense-groups": 9.267,
+              "nested-grid": 4.3283,
+              "sum of 15 boards": 81.4113
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The option `most: 1` of `levels/medoid`, off by default. A link with one edge takes the route of that edge, and each other link stays. Z9 falls by 11.5% in the sum of the 15 boards, and it is better on 14 of them. No level breaks `counts-sum`. So the read meets the keep rule for Z9 and Z1. The levels do not hide a link, so the idea does not lower Z4. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "EDA-015",
@@ -3534,12 +3559,17 @@
       "placementDependent": true,
       "screen": "The level sequence of nestedGridBoard. Keep if 0 items vanish and come back across the zoom, and Z4 <= 1.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "dropped",
       "related": [
         "EDA-014",
         "EDA-036"
       ],
-      "wave": 5
+      "wave": 5,
+      "barred": {
+        "rule": "counts-sum",
+        "reason": "The idea gives each item a range of scales, and it hides an item outside its range. The links of that item are then not in the level. The hard rule asks that the links of each level count each edge between two items. A host can hide items when it draws, and `pickLevel` gives it the scale. A strategy of the step gives them all.",
+        "date": "2026-12-25"
+      }
     },
     {
       "id": "EDA-041",
@@ -4197,7 +4227,7 @@
       "placementDependent": true,
       "screen": "sections-tree on mid-clustered in CI. Keep if Z9 falls >= 20% and the time falls >= 30% at an R5 rise <= 2%.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "EDA-028",
         "EDA-050",
@@ -4207,7 +4237,56 @@
       "same": [
         "WILD-029"
       ],
-      "wave": 4
+      "wave": 4,
+      "guarantee": {
+        "kind": "none"
+      },
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/level-ideas/record.json"
+        ],
+        "measures": {
+          "Z9, against depths": {
+            "base": {
+              "dense-groups": 9.8802,
+              "nested-grid": 4.5801,
+              "sum of 15 boards": 91.9818
+            },
+            "new": {
+              "dense-groups": 9.669,
+              "nested-grid": 4.5801,
+              "sum of 15 boards": 91.7105
+            }
+          },
+          "length of the links, against depths": {
+            "base": {
+              "dense-groups": 226320,
+              "nested-grid": 196380,
+              "sum of 15 boards": 1751989
+            },
+            "new": {
+              "dense-groups": 202296,
+              "nested-grid": 195150,
+              "sum of 15 boards": 1602151
+            }
+          },
+          "apart (share of a link outside the corridor of its parents), against the second search with no corridor": {
+            "base": {
+              "dense-groups": 0.8933,
+              "nested-grid": 0.5302,
+              "sum of 15 boards": 8.9058
+            },
+            "new": {
+              "dense-groups": 0.8517,
+              "nested-grid": 0.4949,
+              "sum of 15 boards": 8.2481
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "`levels/follow` with `pass: \"down\"`. The way of the coarse level guides the search of the next level with a price, and it is not a hard limit as in HPA*. The keep rule asks for a Z9 that is 20% lower. Z9 falls by 0.3% in the sum of the 15 boards, so the read does not meet the rule. The strategy makes the levels after the routes, so it cannot lower the time of the router. This read has no time. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "EDA-050",
@@ -18350,14 +18429,51 @@
       "placementDependent": false,
       "screen": "shared-all on case-many-groups: room demand with widths k^(1/3) against lane widths k. Keep if M1 drops by 5% or more with M4 = 0.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-012",
         "NAT-014",
         "NAT-042",
         "HWY-051"
       ],
-      "wave": 6
+      "wave": 6,
+      "guarantee": {
+        "kind": "none"
+      },
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/level-ideas/record.json"
+        ],
+        "measures": {
+          "M1, against one lane for each edge": {
+            "base": {
+              "case-many-groups": 2.1843,
+              "case-dense-groups": 13.9568,
+              "small-clustered": 5.2953
+            },
+            "new": {
+              "case-many-groups": 1.2063,
+              "case-dense-groups": 3.4318,
+              "small-clustered": 2.2087
+            }
+          },
+          "M4 (highways whose stroke covers a box), against one lane for each edge": {
+            "base": {
+              "case-many-groups": 66,
+              "case-dense-groups": 115,
+              "small-clustered": 68
+            },
+            "new": {
+              "case-many-groups": 15,
+              "case-dense-groups": 18,
+              "small-clustered": 10
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "`strokeGaps` with the exponent 3 gives a highway the width of the cube root of its count. The area falls by more than 5% on each of the 3 boards. The strokes that cover a box before the gaps open fall too, but they are not 0. The keep rule asks for M4 = 0, so the read meets one half of the rule. The angles of the idea are not built. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "NAT-014",
@@ -21693,7 +21809,7 @@
       "placementDependent": true,
       "screen": "nestedGridBoard and case-dense-groups against NAT-001 alone. Needs Z9 in the suite. Keep if Z9 drops by 30%.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "NAT-001",
         "NAT-016",
@@ -21703,7 +21819,56 @@
       "dependsOn": [
         "NAT-001"
       ],
-      "wave": 6
+      "wave": 6,
+      "guarantee": {
+        "kind": "none"
+      },
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/level-ideas/record.json"
+        ],
+        "measures": {
+          "Z9, against depths": {
+            "base": {
+              "dense-groups": 9.8802,
+              "nested-grid": 4.5801,
+              "sum of 15 boards": 91.9818
+            },
+            "new": {
+              "dense-groups": 9.669,
+              "nested-grid": 4.5801,
+              "sum of 15 boards": 91.7105
+            }
+          },
+          "length of the links, against depths": {
+            "base": {
+              "dense-groups": 226320,
+              "nested-grid": 196380,
+              "sum of 15 boards": 1751989
+            },
+            "new": {
+              "dense-groups": 202296,
+              "nested-grid": 195150,
+              "sum of 15 boards": 1602151
+            }
+          },
+          "apart (share of a link outside the corridor of its parents), against the second search with no corridor": {
+            "base": {
+              "dense-groups": 0.8933,
+              "nested-grid": 0.5302,
+              "sum of 15 boards": 8.9058
+            },
+            "new": {
+              "dense-groups": 0.8517,
+              "nested-grid": 0.4949,
+              "sum of 15 boards": 8.2481
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "`levels/follow` with `pass: \"down\"`. A place outside the corridor of the parent link has a higher price, and one search takes the place of the fluid of the idea. The keep rule asks for a Z9 that is 30% lower. Z9 falls by 0.3% in the sum of the 15 boards, so the read does not meet the rule. The links are nearer to the links of their parents than with no corridor. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "RULE-001",
@@ -23322,7 +23487,7 @@
       "placementDependent": true,
       "screen": "On `nestedGridBoard` and `mid-clustered`: keep it if Z10 falls by 30% against levels solved alone, at the same energy.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-045",
         "RULE-031",
@@ -23333,7 +23498,56 @@
       "wave": 7,
       "rules": "The same energy at each level.",
       "hardRules": "project at each level.",
-      "zoom": "Native. The coarse-to-fine order gives agreement between levels."
+      "zoom": "Native. The coarse-to-fine order gives agreement between levels.",
+      "guarantee": {
+        "kind": "none"
+      },
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/level-ideas/record.json"
+        ],
+        "measures": {
+          "Z9, against depths": {
+            "base": {
+              "dense-groups": 9.8802,
+              "nested-grid": 4.5801,
+              "sum of 15 boards": 91.9818
+            },
+            "new": {
+              "dense-groups": 9.0143,
+              "nested-grid": 4.6513,
+              "sum of 15 boards": 87.2657
+            }
+          },
+          "length of the links, against depths": {
+            "base": {
+              "dense-groups": 226320,
+              "nested-grid": 196380,
+              "sum of 15 boards": 1751989
+            },
+            "new": {
+              "dense-groups": 187561,
+              "nested-grid": 191910,
+              "sum of 15 boards": 1494260
+            }
+          },
+          "apart (share of a link outside the corridor of its parents), against the second search with no corridor": {
+            "base": {
+              "dense-groups": 0.8933,
+              "nested-grid": 0.5302,
+              "sum of 15 boards": 8.9058
+            },
+            "new": {
+              "dense-groups": 0.8771,
+              "nested-grid": 0.5284,
+              "sum of 15 boards": 8.7143
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "`levels/follow` with `pass: \"cycle\"`: one pass from the fine level to the coarse level, and one pass back. The control searches each level alone (`kappa: 0`). The read has Z9 and the measure `apart`, and not Z10. Z9 falls by 5.1% against `depths` and by 0.2% against the control. The keep rule asks for 30%, so the read does not meet it. Most of the gain comes from the second search over all sides, and not from the cycle. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "RULE-025",
@@ -23482,7 +23696,7 @@
       "placementDependent": true,
       "screen": "On `mid-clustered` and `large-clustered`: keep it if the peak density falls by 30% with R6 up by 10% or less.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-028",
         "RULE-029",
@@ -23492,7 +23706,89 @@
       "wave": 7,
       "rules": "Density, clutter, ink over boxes, white space, any rule that reads an image.",
       "hardRules": "The box term is soft, so project and RULE-046.",
-      "zoom": "Each level renders at its own scale, so each zoom gets its own loss."
+      "zoom": "Each level renders at its own scale, so each zoom gets its own loss.",
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/image-read/record.json"
+        ],
+        "measures": {
+          "peak ink, a share of shared": {
+            "base": {
+              "tiny-uniform": 1,
+              "small-clustered": 1,
+              "dense-groups": 1,
+              "hub-chain": 1,
+              "many-groups": 1,
+              "packed-grid": 1,
+              "frame-rows": 1,
+              "pipeline": 1,
+              "fan-out": 1,
+              "two-hubs": 1,
+              "uneven-sizes": 1,
+              "thin-bars": 1,
+              "sparse-long": 1,
+              "local-mesh": 1,
+              "bipartite": 1
+            },
+            "new": {
+              "tiny-uniform": 0.8951,
+              "small-clustered": 0.998,
+              "dense-groups": 0.9965,
+              "hub-chain": 0.9994,
+              "many-groups": 1,
+              "packed-grid": 1,
+              "frame-rows": 0.9982,
+              "pipeline": 0.99,
+              "fan-out": 0.9647,
+              "two-hubs": 0.9943,
+              "uneven-sizes": 0.9969,
+              "thin-bars": 0.9998,
+              "sparse-long": 0.9144,
+              "local-mesh": 0.8708,
+              "bipartite": 0.9999
+            }
+          },
+          "ink over the cap, a share of shared": {
+            "base": {
+              "tiny-uniform": 1,
+              "small-clustered": 1,
+              "dense-groups": 1,
+              "hub-chain": 1,
+              "many-groups": 1,
+              "packed-grid": 1,
+              "frame-rows": 1,
+              "pipeline": 1,
+              "fan-out": 1,
+              "two-hubs": 1,
+              "uneven-sizes": 1,
+              "thin-bars": 1,
+              "sparse-long": 1,
+              "local-mesh": 1,
+              "bipartite": 1
+            },
+            "new": {
+              "tiny-uniform": 0.5625,
+              "small-clustered": 0.9057,
+              "dense-groups": 0.9312,
+              "hub-chain": 0.8904,
+              "many-groups": 0.9277,
+              "packed-grid": 1,
+              "frame-rows": 0.9308,
+              "pipeline": 0.5797,
+              "fan-out": 0.9118,
+              "two-hubs": 0.94,
+              "uneven-sizes": 0.9558,
+              "thin-bars": 0.9579,
+              "sparse-long": 0.7226,
+              "local-mesh": 0.5129,
+              "bipartite": 0.9394
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The router `image` with its default options, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The keep rule asks for a peak that is 30% lower. The best family is `local-mesh` with 13%, so the read does not meet the rule. The ink over the cap falls by 49% there. No board gets a new break of a hard rule. The keep rule names two larger families, and they are not in this set. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "RULE-028",
@@ -23734,7 +24030,7 @@
       "placementDependent": true,
       "screen": "On `mid-uniform` and `mid-clustered`: keep it if the clutter falls by 20% and R2 rises.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-027",
         "RULE-049",
@@ -23743,7 +24039,92 @@
       "wave": 7,
       "rules": "Visual order, alignment to the flow, right-angle crossings.",
       "hardRules": "project, then RULE-046.",
-      "zoom": "Each level has its own resolution."
+      "zoom": "Each level has its own resolution.",
+      "guarantee": {
+        "kind": "none"
+      },
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/image-read/record.json"
+        ],
+        "measures": {
+          "clutter, a share of shared": {
+            "base": {
+              "tiny-uniform": 1,
+              "small-clustered": 1,
+              "dense-groups": 1,
+              "hub-chain": 1,
+              "many-groups": 1,
+              "packed-grid": 1,
+              "frame-rows": 1,
+              "pipeline": 1,
+              "fan-out": 1,
+              "two-hubs": 1,
+              "uneven-sizes": 1,
+              "thin-bars": 1,
+              "sparse-long": 1,
+              "local-mesh": 1,
+              "bipartite": 1
+            },
+            "new": {
+              "tiny-uniform": 0.8814,
+              "small-clustered": 0.9639,
+              "dense-groups": 0.968,
+              "hub-chain": 1,
+              "many-groups": 0.9917,
+              "packed-grid": 0.9991,
+              "frame-rows": 0.9659,
+              "pipeline": 0.8102,
+              "fan-out": 1,
+              "two-hubs": 0.8728,
+              "uneven-sizes": 0.9891,
+              "thin-bars": 0.9594,
+              "sparse-long": 0.948,
+              "local-mesh": 0.8983,
+              "bipartite": 0.9589
+            }
+          },
+          "clutter with the symmetry 4, a share of shared": {
+            "base": {
+              "tiny-uniform": 1,
+              "small-clustered": 1,
+              "dense-groups": 1,
+              "hub-chain": 1,
+              "many-groups": 1,
+              "packed-grid": 1,
+              "frame-rows": 1,
+              "pipeline": 1,
+              "fan-out": 1,
+              "two-hubs": 1,
+              "uneven-sizes": 1,
+              "thin-bars": 1,
+              "sparse-long": 1,
+              "local-mesh": 1,
+              "bipartite": 1
+            },
+            "new": {
+              "tiny-uniform": 0.8155,
+              "small-clustered": 0.9066,
+              "dense-groups": 0.9022,
+              "hub-chain": 0.9363,
+              "many-groups": 0.9627,
+              "packed-grid": 1,
+              "frame-rows": 0.9354,
+              "pipeline": 0.7691,
+              "fan-out": 0.9016,
+              "two-hubs": 0.9375,
+              "uneven-sizes": 0.9618,
+              "thin-bars": 0.8878,
+              "sparse-long": 0.8963,
+              "local-mesh": 0.0821,
+              "bipartite": 0.9419
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The option `clutter` of the router `image`, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The keep rule asks for a clutter that is 20% lower. With the symmetry 2, the best family is `pipeline` with 19%. With the symmetry 4, `pipeline` has 23% and `local-mesh` has 92%, and 13 families do not reach 20%. The record has no R2. The keep rule names two larger families, and they are not in this set. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "RULE-030",
@@ -23836,7 +24217,7 @@
       "placementDependent": true,
       "screen": "On `nestedGridBoard`: keep it if the worst level loss falls by 20% and Z10 is better than levels solved alone.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-027",
         "RULE-024"
@@ -23847,7 +24228,56 @@
       "wave": 7,
       "rules": "Legibility at each zoom.",
       "hardRules": "project, then RULE-046.",
-      "zoom": "Native. One geometry serves all levels."
+      "zoom": "Native. One geometry serves all levels.",
+      "guarantee": {
+        "kind": "none"
+      },
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/image-read/record.json"
+        ],
+        "measures": {
+          "mean loss over the zoom levels, a share of shared": {
+            "base": {
+              "tiny-uniform": 1,
+              "small-clustered": 1,
+              "dense-groups": 1,
+              "hub-chain": 1,
+              "many-groups": 1,
+              "packed-grid": 1,
+              "frame-rows": 1,
+              "pipeline": 1,
+              "fan-out": 1,
+              "two-hubs": 1,
+              "uneven-sizes": 1,
+              "thin-bars": 1,
+              "sparse-long": 1,
+              "local-mesh": 1,
+              "bipartite": 1
+            },
+            "new": {
+              "tiny-uniform": 0.9138,
+              "small-clustered": 0.9672,
+              "dense-groups": 0.9797,
+              "hub-chain": 0.9453,
+              "many-groups": 0.939,
+              "packed-grid": 1,
+              "frame-rows": 0.9605,
+              "pipeline": 0.9196,
+              "fan-out": 0.9659,
+              "two-hubs": 0.9691,
+              "uneven-sizes": 0.9741,
+              "thin-bars": 0.9669,
+              "sparse-long": 0.8307,
+              "local-mesh": 0.9645,
+              "bipartite": 0.968
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The option `levels` of the router `image`, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The solver uses the mean of the loss over the zoom levels. The keep rule asks for a worst level that is 20% better. The mean falls by 17% on `sparse-long`, the best family. The record has no loss of the worst level and no Z10. The routes move, and the links of the levels do not. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "RULE-032",
@@ -25217,7 +25647,7 @@
       "placementDependent": true,
       "screen": "On `mid-uniform` and `mid-clustered`: keep it if the median R2 rises by 15 degrees with R6 up by 3% or less.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "RULE-003",
         "RULE-029",
@@ -25229,7 +25659,53 @@
       "wave": 4,
       "rules": "Crossing angle.",
       "hardRules": "project, then RULE-046.",
-      "zoom": "anchor."
+      "zoom": "anchor.",
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/rules/energy.json"
+        ],
+        "measures": {
+          "R2 in degrees, one term on points, against shared": {
+            "base": {
+              "bipartite": 64.19,
+              "dense-groups": 59.01,
+              "fan-out": 49.8,
+              "frame-rows": 50.33,
+              "hub-chain": 33.34,
+              "local-mesh": 34.85,
+              "many-groups": 49.49,
+              "packed-grid": 49.95,
+              "pipeline": 32.48,
+              "small-clustered": 58.49,
+              "sparse-long": 59.73,
+              "thin-bars": 30.25,
+              "tiny-uniform": 60.6,
+              "two-hubs": 45.5,
+              "uneven-sizes": 56.22
+            },
+            "new": {
+              "bipartite": 64.19,
+              "dense-groups": 59.01,
+              "fan-out": 51.52,
+              "frame-rows": 50.52,
+              "hub-chain": 34.18,
+              "local-mesh": 90,
+              "many-groups": 49.49,
+              "packed-grid": 49.95,
+              "pipeline": 48.97,
+              "small-clustered": 58.49,
+              "sparse-long": 59.73,
+              "thin-bars": 30.25,
+              "tiny-uniform": 60.6,
+              "two-hubs": 46.04,
+              "uneven-sizes": 56.27
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The term `angle` alone on the free points, with the guard `board`, on the 15 families of `screen-v3`. The rule file `torque` has this term with two hold terms. Each value is a median of 10 boards. The keep rule asks for a rise of 15 degrees. The rise is 55 degrees on `local-mesh`, 16 on `pipeline` and less than 2 on the other 13. The guard gave back all 10 boards of `dense-groups` and of `small-clustered`. No board gets a new break of a hard rule. The keep rule names two larger families, and they are not in this set. The candidate `rules-torque` waits for its CI screen. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "RULE-050",
@@ -27133,7 +27609,7 @@
       "placementDependent": false,
       "screen": "A zoom path of 200 steps with 2% noise on case-many-groups: keep it when the level flips drop by 80% or more and Z4 stays at 1.1 or less.",
       "prototype": "S",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-015",
         "WILD-016",
@@ -27141,7 +27617,44 @@
         "EDA-040",
         "RULE-053"
       ],
-      "wave": 4
+      "wave": 4,
+      "guarantee": {
+        "kind": "none"
+      },
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/level-ideas/record.json"
+        ],
+        "measures": {
+          "changes of the level on a slow path of 200 steps with 2% noise, against no band": {
+            "base": {
+              "case-many-groups": 6,
+              "small-clustered": 6,
+              "nested-grid": 6
+            },
+            "new": {
+              "case-many-groups": 2,
+              "small-clustered": 2,
+              "nested-grid": 2
+            }
+          },
+          "least size of the median item over its threshold, against no band": {
+            "base": {
+              "case-many-groups": 1.0024,
+              "small-clustered": 1.0024,
+              "nested-grid": 1.0024
+            },
+            "new": {
+              "case-many-groups": 0.902,
+              "small-clustered": 0.902,
+              "nested-grid": 0.902
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "`holdLevel` with the band 0.1. On `case-many-groups`, a slow path over one threshold needs 2 changes. It has 6 changes with no band and 2 with the band, so each extra change goes. The median item falls to 0.902 of its threshold with the band 0.1, and the keep rule asks for 0.909 or more. With the band 0.05, it is 0.954, and the changes are the same. On a path over the full zoom, the noise adds no change, so the band has no effect there. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "WILD-015",
@@ -27176,13 +27689,50 @@
       "placementDependent": true,
       "screen": "On mid-clustered: keep it when the largest jump between two frames at 1% of zoom apart is less than 2u, and the through count of the blend at t = 0.5 is 0 after a clamp.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-012",
         "WILD-014",
         "RULE-045"
       ],
-      "wave": 4
+      "wave": 4,
+      "guarantee": {
+        "kind": "none"
+      },
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/level-ideas/record.json"
+        ],
+        "measures": {
+          "largest move between two frames in u, blend with and with no clear boxes": {
+            "base": {
+              "case-many-groups": 0.497,
+              "small-clustered": 0.8712,
+              "mid-clustered": 1.956
+            },
+            "new": {
+              "case-many-groups": 2.3619,
+              "small-clustered": 2.7457,
+              "mid-clustered": 6.596
+            }
+          },
+          "edges through a box at one half, blend with and with no clear boxes": {
+            "base": {
+              "case-many-groups": 42,
+              "small-clustered": 81,
+              "mid-clustered": 1545
+            },
+            "new": {
+              "case-many-groups": 0,
+              "small-clustered": 0,
+              "mid-clustered": 10
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "`morphLine` and `morphShare`, for a zoom of 2 between the two thresholds. The base is the plain blend, and the new value keeps the boxes clear. On `mid-clustered`, the plain blend moves a point by 1.96u at most, but 1545 of 2935 edges go through a box at one half. With `clear`, 10 edges stay in a box, and the largest move is 6.6u. The keep rule asks for less than 2u and 0 edges together, so the read does not meet it. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "WILD-016",
@@ -28407,7 +28957,7 @@
       "placementDependent": true,
       "screen": "On mid-clustered (in CI): keep it when the time drops by 3 times or more against corners, with the median of R5 up by less than 2%.",
       "prototype": "L",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-027",
         "WILD-050",
@@ -28417,7 +28967,56 @@
         "EDA-049"
       ],
       "canonical": "EDA-049",
-      "wave": 4
+      "wave": 4,
+      "guarantee": {
+        "kind": "none"
+      },
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/level-ideas/record.json"
+        ],
+        "measures": {
+          "Z9, against depths": {
+            "base": {
+              "dense-groups": 9.8802,
+              "nested-grid": 4.5801,
+              "sum of 15 boards": 91.9818
+            },
+            "new": {
+              "dense-groups": 9.669,
+              "nested-grid": 4.5801,
+              "sum of 15 boards": 91.7105
+            }
+          },
+          "length of the links, against depths": {
+            "base": {
+              "dense-groups": 226320,
+              "nested-grid": 196380,
+              "sum of 15 boards": 1751989
+            },
+            "new": {
+              "dense-groups": 202296,
+              "nested-grid": 195150,
+              "sum of 15 boards": 1602151
+            }
+          },
+          "apart (share of a link outside the corridor of its parents), against the second search with no corridor": {
+            "base": {
+              "dense-groups": 0.8933,
+              "nested-grid": 0.5302,
+              "sum of 15 boards": 8.9058
+            },
+            "new": {
+              "dense-groups": 0.8517,
+              "nested-grid": 0.4949,
+              "sum of 15 boards": 8.2481
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "`levels/follow` with `pass: \"down\"`. The way of the coarse level guides the search of the next level with a price, and it is not a hard limit as in HPA*. The keep rule asks for a Z9 that is 20% lower. Z9 falls by 0.3% in the sum of the 15 boards, so the read does not meet the rule. The strategy makes the levels after the routes, so it cannot lower the time of the router. This read has no time. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "WILD-030",
@@ -29955,7 +30554,7 @@
       "placementDependent": true,
       "screen": "On case-dense-groups with the curve smooth: keep it when the minimum of R2 rises by 15° and C7 stays 0.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "screened",
       "related": [
         "WILD-025",
         "WILD-038"
@@ -29964,7 +30563,53 @@
         "RULE-049"
       ],
       "canonical": "RULE-049",
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-25",
+        "records": [
+          "packages/core/scripts/data/rules/energy.json"
+        ],
+        "measures": {
+          "R2 in degrees, one term on points, against shared": {
+            "base": {
+              "bipartite": 64.19,
+              "dense-groups": 59.01,
+              "fan-out": 49.8,
+              "frame-rows": 50.33,
+              "hub-chain": 33.34,
+              "local-mesh": 34.85,
+              "many-groups": 49.49,
+              "packed-grid": 49.95,
+              "pipeline": 32.48,
+              "small-clustered": 58.49,
+              "sparse-long": 59.73,
+              "thin-bars": 30.25,
+              "tiny-uniform": 60.6,
+              "two-hubs": 45.5,
+              "uneven-sizes": 56.22
+            },
+            "new": {
+              "bipartite": 64.19,
+              "dense-groups": 59.01,
+              "fan-out": 51.52,
+              "frame-rows": 50.52,
+              "hub-chain": 34.18,
+              "local-mesh": 90,
+              "many-groups": 49.49,
+              "packed-grid": 49.95,
+              "pipeline": 48.97,
+              "small-clustered": 58.49,
+              "sparse-long": 59.73,
+              "thin-bars": 30.25,
+              "tiny-uniform": 60.6,
+              "two-hubs": 46.04,
+              "uneven-sizes": 56.27
+            }
+          }
+        },
+        "verdict": "screened",
+        "note": "The twin RULE-049 is this move in the step `router`, and it has the read. The term `angle` alone on the free points, with the guard `board`, on the 15 families of `screen-v3`. The rule file `torque` has this term with two hold terms. Each value is a median of 10 boards. The keep rule asks for a rise of 15 degrees. The rise is 55 degrees on `local-mesh`, 16 on `pipeline` and less than 2 on the other 13. The guard gave back all 10 boards of `dense-groups` and of `small-clustered`. No board gets a new break of a hard rule. The keep rule names two larger families, and they are not in this set. The candidate `rules-torque` waits for its CI screen. This is a local read. No gain test ran."
+      }
     },
     {
       "id": "WILD-043",

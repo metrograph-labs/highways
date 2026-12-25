@@ -285,12 +285,13 @@ function routeLanes(
 /**
  * This function gives the need of each gap of a board for routes that are already there. It routes nothing and moves nothing.
  * A gap with a route that goes along it needs `gutter + lanes × spacing`, and not less than its width. Another gap needs its width.
+ * Each way takes one lane. With `weight`, the way at the index `i` takes `weight(i)` lanes, and the value can have a fraction.
  */
-export function routeGaps(items: readonly Boxed[], ways: readonly (readonly Point[])[], options: Pick<RoomOptions, "gutter" | "spacing" | "snap"> = {}): Gap[] {
+export function routeGaps(items: readonly Boxed[], ways: readonly (readonly Point[])[], options: Pick<RoomOptions, "gutter" | "spacing" | "snap"> & { readonly weight?: (i: number) => number } = {}): Gap[] {
   const gutter = options.gutter ?? DEFAULT_GUTTER;
   const spacing = options.spacing ?? DEFAULT_SPACING;
   return boardGaps(items, options.snap ?? DEFAULT_SNAP).map((g) => {
-    const lanes = lanesAlong(ways, g.axis, g.at - g.width, g.at, () => 1);
+    const lanes = lanesAlong(ways, g.axis, g.at - g.width, g.at, options.weight ?? (() => 1));
     return { ...g, lanes, need: lanes > 0 ? Math.max(g.width, gutter + lanes * spacing) : g.width };
   });
 }

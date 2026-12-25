@@ -466,6 +466,8 @@ A host layout can pack the boxes of a far view in a grid, with no gap between th
 - `longStubs` moves the end of a stub away from the box, up to `maxStub` (24). All the routes of the bundle move with it, and `clearance` (2.5) keeps them from the boxes.
 - On `case-many-groups` with `shared-all` and `bends`, `longStubs` lowers the arcs under the smallest radius from 124 to 88. The area does not change.
 - `roomLinks(graph)` gives the links of a graph, with the count of the edges of each pair.
+- `strokeLanes(count, exponent)` gives the width of a highway in lanes: `count^(1/exponent)`. The default exponent is 3, the law of Murray for vessels.
+- `strokeGaps(items, result, options)` gives the gaps that these widths need. Put them into `openGaps`. On `case-many-groups`, the area falls from 2.18 to 1.21 times the packed area.
 - `gapLanes(items, links, options)` gives each link of a far view its own lane in each gap. The lanes are `spacing` apart, around the middle of the gap.
 - The option `order` of `gapLanes` sets the lane order in a gap: `links` (the order of the list), `ends` (by the sides of the turns) or `crossings` (the default).
 - The option `tracks` of `gapLanes` sets the rule that gives each piece its lane: `stack` (the default), `left-edge`, `free`, `dogleg` or `greedy`. `left-edge` needs fewer lanes than `stack`, with nearly the same crossings.
@@ -584,6 +586,21 @@ The router `sections` makes its hubs and its zoom levels from a tree of groups. 
 - With `minItems`, the search from fine to coarse stops at a level with fewer items. When no level passes, the pick is the coarsest level with enough items.
 - One value for `routesAt` and `itemAt`, `side: "short"` and `minItems: 2` give a rule with one threshold.
 
+Two helpers make a zoom calm. They are for a host, and no router reads them.
+
+- `holdLevel(sizes, scale, previous, options)` keeps the level `previous` until the scale leaves a dead band around the threshold. The option `band` is 0.1, and the value 0 gives `pickLevel`.
+- `morphLine(coarse, fine, t, options)` gives the line between a level link and a route. The share `t` goes from 0 to 1.
+- `morphShare(scale, from, to)` gives a smooth share for a scale between two thresholds.
+- With the option `clear`, `morphLine` keeps the line out of these boxes. Then a point moves in larger steps.
+
+```ts
+import { holdLevel, itemSizes, morphLine, morphShare } from "@mark1russell7/highways";
+
+let level: number | undefined;
+const onZoom = (scale: number) => (level = holdLevel(itemSizes(levels), scale, level));
+const line = morphLine(link.points, route.points, morphShare(scale, 1, 2));
+```
+
 The built-in grouping rules are in `groupStrategies`. The rule `quadtree` splits the plane, as `buildSections` does. The rule `keys` makes one group for each key of the nodes. Its default key is the string `data.group` of a node, and a node without a key is a group alone. With the option `split`, a large group splits into a quadtree.
 With the option `nest`, a key is a path, and each `/` starts a group in a group. Thus the key `G1/g2` gives the group `g2` in the group `G1`.
 
@@ -683,7 +700,7 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 
 ### Operators by key
 
-These 42 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+These 43 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
 They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has the first numbers of them.
 
 - `router/stress` pulls the bends of `shared` straight, up to a distance from each box. Its routes turn less and cross as often.
@@ -704,7 +721,7 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `group/vote` joins the neighbours that most of the other grouping rules join.
 - `group/corridors` joins the neighbours whose edges use the same parts of the board.
 - `levels/simplify` removes the small steps of the links of the far levels.
-- `levels/medoid` gives a link of a far level the most central route of its edges.
+- `levels/medoid` gives a link of a far level the most central route of its edges. With `most: 1`, only a link with one edge takes the route of that edge.
 - `room/rudy` spreads the wire of each link over its box, so it needs no route.
 - `room/desire` opens the gaps on the straight lines of the edges with a long detour.
 - `room/sandpile` moves the lanes of a full gap to the gaps next to it.
@@ -726,6 +743,7 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `group/cracks` splits each section along a crack through the gaps between the boxes. The crack can bend around a group.
 - `levels/anchor` pulls each link of a level toward the link of the level before it.
 - `levels/gate` keeps the sides of a link from the level before it, or from the drawing before an edit. Give it the old levels in the option `previous`.
+- `levels/follow` searches each link again over all sides of its two items. The link of the level next to it sets a corridor, and a way outside the corridor costs more. The option `pass` gives the direction.
 - `group/spots` puts the hubs on the spots of a reaction-diffusion pattern. The spots keep an even spacing.
 - `group/incumbent` keeps the groups of the drawing before an edit. Give it the old board and its tree in the option `previous`.
 
@@ -1322,7 +1340,7 @@ const lanes = compareStep("curve", graph, { curveRouter: "shared", lanes: { widt
 
 - The first 6 families make the boards of `screen-v1` and `screen-v2`.
 - `COVERAGE_FAMILIES` adds 9 families: `frame-rows`, `pipeline`, `fan-out`, `two-hubs`, `uneven-sizes`, `thin-bars`, `sparse-long`, `local-mesh` and `bipartite`.
-- `WEEKLY_FAMILIES` adds worst cases: `bottleneck`, `parallel-edges`, `maze`, `channel`, `comb`, `spiral`, `switchbox`, `escape`, `rings`, `walled-level`, `layered`, `lattice-x`, `arc-row`, `nested`, `tree`, `geometric`, `pinwheel`, `butterfly` and `swimlanes`. They are in no screen set.
+- `WEEKLY_FAMILIES` adds worst cases: `bottleneck`, `parallel-edges`, `maze`, `channel`, `comb`, `spiral`, `switchbox`, `escape`, `rings`, `walled-level`, `layered`, `lattice-x`, `arc-row`, `nested`, `tree`, `geometric`, `pinwheel`, `butterfly`, `swimlanes`, `schema`, `bus` and `bricks`. They are in no screen set.
 - The screen set `screen-v3` has the first 15 families, each with 10 seeds.
 - The screen set `screen-v4` has the 60 boards of `screen-v2`, each after `makeRoom`.
 - `signTestPower(n)` gives the least count of families out of `n` that passes a two-sided sign test at the level 0.05. For 15 families, the count is 12.

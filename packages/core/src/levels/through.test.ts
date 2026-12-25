@@ -5,7 +5,11 @@ import type { Level, LevelItem, LevelLink } from "../model.ts";
 import { gapLanes } from "../room/lanes.ts";
 import { sectionsRouter } from "../routers/sections.ts";
 import { asRouter, levelStrategies, routerStrategies, type Strategy } from "../strategies/index.ts";
+import { CATALOG_OPERATORS } from "../strategies/unscreened.ts";
 import { markMoved } from "../through.ts";
+
+/** The level strategies of the catalog. `simplify` with `safe: false` can move a link into a box and out of one. */
+const CATALOG = CATALOG_OPERATORS.filter((s): s is Strategy<"levels"> => s.step === "levels");
 
 /** This function gives the ids that the measure of the bench finds for each link. The measure does not read the field. */
 const measured = (level: Level): (readonly string[] | undefined)[] => {
@@ -31,7 +35,7 @@ describe("the field through of a level link (LEVEL-THROUGH)", () => {
     expect(crossed).toBeGreaterThan(10);
   }, 60_000);
 
-  it.each(Object.values(levelStrategies))("stays right with the level strategy $name", (level) => {
+  it.each([...Object.values(levelStrategies), ...CATALOG] as Strategy<"levels">[])("stays right with the level strategy $name", (level) => {
     let crossed = 0;
     for (const family of ["packed-grid", "maze", "walled-level", "many-groups"]) {
       const { graph } = highwaysRegistry().generate(family, 2);
@@ -43,6 +47,14 @@ describe("the field through of a level link (LEVEL-THROUGH)", () => {
       }
     }
     expect(crossed).toBeGreaterThan(0);
+  });
+
+  it.each(CATALOG.map((s): [string, Strategy<"levels">, object] => [s.name, s, s.name === "simplify" ? { safe: false } : {}]))("stays right when %s takes a link out of a box", (_, level, levelOptions) => {
+    for (const family of ["maze", "spiral", "walled-level", "local-mesh"]) {
+      const { graph } = highwaysRegistry().generate(family, 1);
+      const levels = sectionsRouter({ name: "sections", level, levelOptions }).route(graph).levels ?? [];
+      for (const l of levels.slice(0, -1)) expect(fields(l), `${family}, level ${l.depth}`).toEqual(measured(l));
+    }
   });
 
   it("keeps the bytes of a level whose links are clean", () => {
