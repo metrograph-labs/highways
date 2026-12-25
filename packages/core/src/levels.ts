@@ -4,7 +4,7 @@ import { center, dist, dropStraightStops, polylineLength, type Box, type Point }
 import type { LevelItem, LevelLink, Node, Side } from "./model.ts";
 import { markLink } from "./through.ts";
 import { pointOnSide, SIDE_NORMAL, sideToward, type Plug } from "./plugs.ts";
-import { CornerGraph, Obstacles, SoftGraph } from "./visibility.ts";
+import { CornerGraph, Obstacles, SoftGraph, type Terminal } from "./visibility.ts";
 import type { WayFinder, WayOptions } from "./ways.ts";
 
 /** Two items of a level that a link joins, and the count of the edges between them. */
@@ -150,6 +150,40 @@ export function levelWaysBySide(items: readonly LevelItem[], options: LevelLinkO
     if (middle) return middle;
     const path = ways.corners.path(e.a, e.b);
     return path && pulled(ways, ms, path, mt);
+  };
+}
+
+/** The price of a straight leg between two points. It is at least the length of the leg, so that the search stays exact. */
+export type LegPrice = (a: Point, b: Point) => number;
+
+/**
+ * This function gives a finder of the cheapest ways of a level, for a price of each leg. The price can change from link to link.
+ * The way goes from the middle of a free side of the source to the middle of a free side of the target. One search compares all pairs of sides.
+ * The finder gives `undefined` when each side of an end is covered, or when the corner graph of the level has no way.
+ */
+export function levelWaysByPrice(items: readonly LevelItem[], options: LevelLinkOptions = {}): (source: string, target: string, price: LegPrice) => Point[] | undefined {
+  const nodes: Node[] = items.map((i) => ({ id: i.id, box: i.box }));
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const ways = levelWays(nodes, options);
+  const known = new Map<Node, Plug[]>();
+  const plugsOf = (n: Node): Plug[] => {
+    let plugs = known.get(n);
+    if (!plugs) known.set(n, (plugs = SIDES.map((side) => middlePlug(n.box, side)).filter((p) => isFree(ways, n, p))));
+    return plugs;
+  };
+  const { corners } = ways;
+  return (source, target, price) => {
+    const s = byId.get(source);
+    const t = byId.get(target);
+    if (!s || !t) return undefined;
+    const [from, to] = [plugsOf(s), plugsOf(t)];
+    if (from.length === 0 || to.length === 0) return undefined;
+    const terminal = (p: Plug): Terminal => {
+      const point = ways.out(p);
+      return { point, cost: price(p.point, point) };
+    };
+    const found = corners.pathAmong(from.map(terminal), to.map(terminal), (i, j) => price(corners.points[i]!, corners.points[j]!));
+    return found && tidy([from[found.from]!.point, ...found.points, to[found.to]!.point]);
   };
 }
 

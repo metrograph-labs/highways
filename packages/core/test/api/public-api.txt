@@ -76,11 +76,13 @@ BRANCHED_DEFAULTS: build/index.d.ts#BRANCHED_DEFAULTS
 BREAK: build/index.d.ts#BREAK
 BREAK_EVEN: build/index.d.ts#BREAK_EVEN
 BREAK_EVEN_DEFAULTS: build/index.d.ts#BREAK_EVEN_DEFAULTS
+BRICKS: build/index.d.ts#BRICKS
 BRONCHIAL_DEFAULTS: build/index.d.ts#BRONCHIAL_DEFAULTS
 BRONCHIAL_SPLITS: build/index.d.ts#BRONCHIAL_SPLITS
 BSPLINE_DEFAULTS: build/index.d.ts#BSPLINE_DEFAULTS
 BUILT_IN_STRATEGIES: build/index.d.ts#BUILT_IN_STRATEGIES
 BUNDLE_COUNTER: build/index.d.ts#BUNDLE_COUNTER
+BUS: build/index.d.ts#BUS
 BUTTERFLY: build/index.d.ts#BUTTERFLY
 type Badge: build/index.d.ts#Badge
 BadgeFaults: build/index.d.ts#BadgeFaults
@@ -335,6 +337,8 @@ FIXTURE_LOCALITY: build/index.d.ts#FIXTURE_LOCALITY
 FLOW_CLUSTER_DEFAULTS: build/index.d.ts#FLOW_CLUSTER_DEFAULTS
 FLOW_FIELD_DEFAULTS: build/index.d.ts#FLOW_FIELD_DEFAULTS
 FOAM_DEFAULTS: build/index.d.ts#FOAM_DEFAULTS
+FOLLOW_DEFAULTS: build/index.d.ts#FOLLOW_DEFAULTS
+FOLLOW_PASSES: build/index.d.ts#FOLLOW_PASSES
 FRAME_ROWS: build/index.d.ts#FRAME_ROWS
 FRECHET_DEFAULTS: build/index.d.ts#FRECHET_DEFAULTS
 FRONTIER_DEFAULTS: build/index.d.ts#FRONTIER_DEFAULTS
@@ -360,7 +364,9 @@ FixtureSpec: build/index.d.ts#FixtureSpec
 type FlowClusterOptions: build/index.d.ts#FlowClusterOptions
 type FlowFieldOptions: build/index.d.ts#FlowFieldOptions
 type FoamOptions: build/index.d.ts#FoamOptions
+type FollowLevelOptions: build/index.d.ts#FollowLevelOptions
 type FollowOptions: build/index.d.ts#FollowOptions
+type FollowPass: build/index.d.ts#FollowPass
 type FrameItem: build/index.d.ts#FrameItem
 type FrameOptions: build/index.d.ts#FrameOptions
 type FrechetBundle: build/index.d.ts#FrechetBundle
@@ -433,6 +439,7 @@ HIGHWAYS_FAMILIES: build/index.d.ts#HIGHWAYS_FAMILIES
 HIGHWAY_BASES: build/index.d.ts#HIGHWAY_BASES
 HIGHWAY_BASE_ROUTERS: build/index.d.ts#HIGHWAY_BASE_ROUTERS
 HOBBY_DEFAULTS: build/index.d.ts#HOBBY_DEFAULTS
+HOLD_BAND: build/index.d.ts#HOLD_BAND
 HOT_SPOT_CELL: build/index.d.ts#HOT_SPOT_CELL
 HOUGH_DEFAULTS: build/index.d.ts#HOUGH_DEFAULTS
 HUB_ALLOCATIONS: build/index.d.ts#HUB_ALLOCATIONS
@@ -623,6 +630,7 @@ MOST_ORDERS: build/index.d.ts#MOST_ORDERS
 MOVES_V1: build/index.d.ts#MOVES_V1
 MOVE_BOARDS: build/index.d.ts#MOVE_BOARDS
 MOVE_NAMES: build/index.d.ts#MOVE_NAMES
+MURRAY_EXPONENT: build/index.d.ts#MURRAY_EXPONENT
 type ManifoldOptions: build/index.d.ts#ManifoldOptions
 type ManifoldSide: build/index.d.ts#ManifoldSide
 ManyGroupsOptions: build/index.d.ts#ManyGroupsOptions
@@ -651,6 +659,7 @@ MoatEntry: build/index.d.ts#MoatEntry
 MoatOptions: build/index.d.ts#MoatOptions
 MoatRun: build/index.d.ts#MoatRun
 type ModuleRule: build/index.d.ts#ModuleRule
+MorphOptions: build/index.d.ts#MorphOptions
 MoveBoard: build/index.d.ts#MoveBoard
 MoveCounter: build/index.d.ts#MoveCounter
 type MoveOptions: build/index.d.ts#MoveOptions
@@ -885,6 +894,7 @@ SAVINGS_DEFAULTS: build/index.d.ts#SAVINGS_DEFAULTS
 SAVINGS_SHARES: build/index.d.ts#SAVINGS_SHARES
 SBEB_DEFAULTS: build/index.d.ts#SBEB_DEFAULTS
 SCALE_SPACE_DEFAULTS: build/index.d.ts#SCALE_SPACE_DEFAULTS
+SCHEMA: build/index.d.ts#SCHEMA
 SCHEMATIC_DEFAULTS: build/index.d.ts#SCHEMATIC_DEFAULTS
 SCHEMATIC_DIRECTIONS: build/index.d.ts#SCHEMATIC_DIRECTIONS
 SCREEN_FAMILY_BY: build/index.d.ts#SCREEN_FAMILY_BY
@@ -1368,6 +1378,7 @@ corpusManifest: build/index.d.ts#corpusManifest
 corridorGroups: build/index.d.ts#corridorGroups
 corridorLinks: build/index.d.ts#corridorLinks
 corridorPlan: build/index.d.ts#corridorPlan
+corridorPrice: build/index.d.ts#corridorPrice
 countCrossings: build/index.d.ts#countCrossings
 countOverlaps: build/index.d.ts#countOverlaps
 crackGroups: build/index.d.ts#crackGroups
@@ -1493,6 +1504,7 @@ flowFieldPlan: build/index.d.ts#flowFieldPlan
 fnv1a32: build/index.d.ts#fnv1a32
 foamGroups: build/index.d.ts#foamGroups
 follow: build/index.d.ts#follow
+followLevels: build/index.d.ts#followLevels
 forgetLink: build/index.d.ts#forgetLink
 formatActivation: build/index.d.ts#formatActivation
 formatBendRoom: build/index.d.ts#formatBendRoom
@@ -1584,6 +1596,7 @@ highwaysRegistry: build/index.d.ts#highwaysRegistry
 hilbertRank: build/index.d.ts#hilbertRank
 hobbyCurve: build/index.d.ts#hobbyCurve
 hobbyVelocity: build/index.d.ts#hobbyVelocity
+holdLevel: build/index.d.ts#holdLevel
 hotSpots: build/index.d.ts#hotSpots
 houghLines: build/index.d.ts#houghLines
 houghPeaks: build/index.d.ts#houghPeaks
@@ -1736,6 +1749,8 @@ moats: build/index.d.ts#moats
 modularity: build/index.d.ts#modularity
 modulesOf: build/index.d.ts#modulesOf
 monotoneShare: build/index.d.ts#monotoneShare
+morphLine: build/index.d.ts#morphLine
+morphShare: build/index.d.ts#morphShare
 moveResponse: build/index.d.ts#moveResponse
 mulberry32: @mark1russell7/rigor-generators#mulberry32 (external)
 namedObjectives: build/index.d.ts#namedObjectives
@@ -2068,6 +2083,8 @@ stretchGate: build/index.d.ts#stretchGate
 stretchLaneOrders: build/index.d.ts#stretchLaneOrders
 stretchPlan: build/index.d.ts#stretchPlan
 stretchSettings: build/index.d.ts#stretchSettings
+strokeGaps: build/index.d.ts#strokeGaps
+strokeLanes: build/index.d.ts#strokeLanes
 stubPlan: build/index.d.ts#stubPlan
 suiteFronts: build/index.d.ts#suiteFronts
 sumFaults: build/index.d.ts#sumFaults
@@ -2455,6 +2472,9 @@ export declare const BREAK_EVEN: number;
 ### build/index.d.ts#BREAK_EVEN_DEFAULTS
 export declare const BREAK_EVEN_DEFAULTS: Readonly<BreakEvenOptions>;
 
+### build/index.d.ts#BRICKS
+export declare const BRICKS: HighwaysFamily;
+
 ### build/index.d.ts#BRONCHIAL_DEFAULTS
 export declare const BRONCHIAL_DEFAULTS: Readonly<BronchialOptions>;
 
@@ -2469,6 +2489,9 @@ export declare const BUILT_IN_STRATEGIES: readonly AnyStrategy[];
 
 ### build/index.d.ts#BUNDLE_COUNTER
 export declare const BUNDLE_COUNTER = 2;
+
+### build/index.d.ts#BUS
+export declare const BUS: HighwaysFamily;
 
 ### build/index.d.ts#BUTTERFLY
 export declare const BUTTERFLY: HighwaysFamily;
@@ -3822,7 +3845,7 @@ export declare const FILL_WEIGHTS: readonly FillWeight[];
 export declare const FINGERPRINT_HASH: HashOptions$1;
 
 ### build/index.d.ts#FINGERPRINT_SOURCE
-export declare const FINGERPRINT_SOURCE = "34 corpus families at their defaults, seed 1: 34 probes";
+export declare const FINGERPRINT_SOURCE = "37 corpus families at their defaults, seed 1: 37 probes";
 
 ### build/index.d.ts#FIREFLY_DEFAULTS
 export declare const FIREFLY_DEFAULTS: Readonly<FireflyOptions>;
@@ -3844,6 +3867,12 @@ export declare const FLOW_FIELD_DEFAULTS: Readonly<Required<Omit<FlowFieldOption
 
 ### build/index.d.ts#FOAM_DEFAULTS
 export declare const FOAM_DEFAULTS: Readonly<FoamOptions>;
+
+### build/index.d.ts#FOLLOW_DEFAULTS
+export declare const FOLLOW_DEFAULTS: Readonly<FollowLevelOptions>;
+
+### build/index.d.ts#FOLLOW_PASSES
+export declare const FOLLOW_PASSES: readonly FollowPass[];
 
 ### build/index.d.ts#FRAME_ROWS
 export declare const FRAME_ROWS: HighwaysFamily;
@@ -4008,11 +4037,21 @@ interface FoamOptions {
   readonly rounds: number;
 }
 
+### build/index.d.ts#FollowLevelOptions
+interface FollowLevelOptions {
+  readonly pass: FollowPass;
+  readonly kappa: number;
+  readonly reach: number;
+}
+
 ### build/index.d.ts#FollowOptions
 interface FollowOptions extends WayOptions {
   readonly routes?: Result;
   readonly laneOrder?: RunOrder;
 }
+
+### build/index.d.ts#FollowPass
+type FollowPass = "down" | "up" | "cycle";
 
 ### build/index.d.ts#FrameItem
 interface FrameItem extends InnerEdge {
@@ -4385,6 +4424,9 @@ export declare const HIGHWAY_BASE_ROUTERS: readonly string[];
 
 ### build/index.d.ts#HOBBY_DEFAULTS
 export declare const HOBBY_DEFAULTS: Readonly<HobbyStrategyOptions>;
+
+### build/index.d.ts#HOLD_BAND
+export declare const HOLD_BAND = .1;
 
 ### build/index.d.ts#HOT_SPOT_CELL
 export declare const HOT_SPOT_CELL = 4;
@@ -5510,6 +5552,9 @@ export declare const MOVE_BOARDS: readonly MoveBoard[];
 ### build/index.d.ts#MOVE_NAMES
 export declare const MOVE_NAMES: Readonly<Record<string, string>>;
 
+### build/index.d.ts#MURRAY_EXPONENT
+export declare const MURRAY_EXPONENT = 3;
+
 ### build/index.d.ts#ManifoldOptions
 interface ManifoldOptions {
   readonly kMin: number;
@@ -5582,6 +5627,7 @@ export interface MeasuredLink {
 interface MedoidOptions {
   readonly sample: number;
   readonly clear: boolean;
+  readonly most: number;
 }
 
 ### build/index.d.ts#MeetOptions
@@ -5692,6 +5738,12 @@ export interface MoatRun {
 
 ### build/index.d.ts#ModuleRule
 type ModuleRule = "exact" | "near";
+
+### build/index.d.ts#MorphOptions
+export interface MorphOptions {
+  readonly clear?: readonly Box[];
+  readonly margin?: number;
+}
 
 ### build/index.d.ts#MoveBoard
 export interface MoveBoard {
@@ -6906,6 +6958,9 @@ export declare const SBEB_DEFAULTS: Readonly<Required<Omit<SbebOptions, "margin"
 
 ### build/index.d.ts#SCALE_SPACE_DEFAULTS
 export declare const SCALE_SPACE_DEFAULTS: Readonly<ScaleSpaceOptions>;
+
+### build/index.d.ts#SCHEMA
+export declare const SCHEMA: HighwaysFamily;
 
 ### build/index.d.ts#SCHEMATIC_DEFAULTS
 export declare const SCHEMATIC_DEFAULTS: Readonly<Required<SchematicStrategyOptions>>;
@@ -9091,6 +9146,7 @@ export declare const catalogOperators: {
   readonly cracks: Strategy<"group", CrackOptions>;
   readonly anchor: Strategy<"levels", AnchorOptions>;
   readonly gate: Strategy<"levels", GateOptions>;
+  readonly follow: Strategy<"levels", FollowLevelOptions>;
   readonly spots: Strategy<"group", SpotOptions>;
   readonly incumbent: Strategy<"group", IncumbentOptions>;
   readonly glide: Strategy<"curve", GlideOptions>;
@@ -9266,6 +9322,9 @@ export declare function corridorLinks(currents: ReadonlyMap<number, number>, q: 
 
 ### build/index.d.ts#corridorPlan
 export declare function corridorPlan(input: HighwayInput, o: Readonly<CorridorOptions>): HighwayPlan;
+
+### build/index.d.ts#corridorPrice
+export declare function corridorPrice(ways: readonly (readonly Point[])[], kappa: number, reach: number): LegPrice;
 
 ### build/index.d.ts#countCrossings
 export declare function countCrossings(segs: readonly (readonly [Point, Point])[], options?: CountCrossingsOptions): [number, boolean];
@@ -9651,6 +9710,9 @@ export declare function foamGroups(graph: Graph, options?: Partial<FoamOptions>)
 ### build/index.d.ts#follow
 export declare function follow(input: Graph, plan: HighwayPlan, options?: FollowOptions): Result;
 
+### build/index.d.ts#followLevels
+export declare function followLevels(input: LevelInput, options?: Partial<FollowLevelOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
+
 ### build/index.d.ts#forgetLink
 export declare function forgetLink(memory: SplitMemory, id: string): SplitMemory;
 
@@ -10018,6 +10080,11 @@ export declare function hobbyCurve(points: readonly Point[], options?: HobbyOpti
 
 ### build/index.d.ts#hobbyVelocity
 export declare function hobbyVelocity(theta: number, phi: number): number;
+
+### build/index.d.ts#holdLevel
+export declare function holdLevel(sizes: readonly number[], scale: number, previous: number | undefined, options?: Partial<PickOptions> & {
+  readonly band?: number;
+}): number;
 
 ### build/index.d.ts#hotSpots
 export declare function hotSpots(routes: readonly Route[], unit: number, cell?: number): number | undefined;
@@ -10505,6 +10572,12 @@ export declare function modulesOf(links: ReadonlyMap<string, ReadonlyMap<string,
 
 ### build/index.d.ts#monotoneShare
 export declare function monotoneShare(routes: readonly Route[], slack?: number): number;
+
+### build/index.d.ts#morphLine
+export declare function morphLine(coarse: readonly Point[], fine: readonly Point[], t: number, options?: MorphOptions): Point[];
+
+### build/index.d.ts#morphShare
+export declare function morphShare(scale: number, from: number, to: number): number;
 
 ### build/index.d.ts#moveResponse
 export declare function moveResponse(graph: Graph, change: GraphChange, before: Result, after: Result, options?: RouteStabilityOptions): MoveResponse | undefined;
@@ -11061,7 +11134,9 @@ export declare function routeCrossings(routes: readonly {
 }[]): RouteCrossing[];
 
 ### build/index.d.ts#routeGaps
-export declare function routeGaps(items: readonly Boxed[], ways: readonly (readonly Point[])[], options?: Pick<RoomOptions, "gutter" | "spacing" | "snap">): Gap[];
+export declare function routeGaps(items: readonly Boxed[], ways: readonly (readonly Point[])[], options?: Pick<RoomOptions, "gutter" | "spacing" | "snap"> & {
+  readonly weight?: (i: number) => number;
+}): Gap[];
 
 ### build/index.d.ts#routeInStableOrder
 export declare function routeInStableOrder(graph: Graph, route: (graph: Graph) => Result): Result;
@@ -11579,6 +11654,14 @@ export declare function stretchPlan(input: HighwayInput, plan: HighwayPlan, opti
 
 ### build/index.d.ts#stretchSettings
 export declare function stretchSettings(values?: readonly number[]): SectionsSetting[];
+
+### build/index.d.ts#strokeGaps
+export declare function strokeGaps(items: readonly Boxed[], result: Result, options?: Pick<RoomOptions, "gutter" | "spacing" | "snap"> & {
+  readonly exponent?: number;
+}): Gap[];
+
+### build/index.d.ts#strokeLanes
+export declare function strokeLanes(count: number, exponent?: number): number;
 
 ### build/index.d.ts#stubPlan
 export declare function stubPlan(input: HighwayInput, o: Readonly<StubOptions>): HighwayPlan;

@@ -1393,7 +1393,7 @@
     "placementDependent": false,
     "screen": "A zoom path of 200 steps with 2% noise on case-many-groups: keep it when the level flips drop by 80% or more and Z4 stays at 1.1 or less.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-015",
       "WILD-016",
@@ -1401,7 +1401,44 @@
       "EDA-040",
       "RULE-053"
     ],
-    "wave": 4
+    "wave": 4,
+    "guarantee": {
+      "kind": "none"
+    },
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "packages/core/scripts/data/level-ideas/record.json"
+      ],
+      "measures": {
+        "changes of the level on a slow path of 200 steps with 2% noise, against no band": {
+          "base": {
+            "case-many-groups": 6,
+            "small-clustered": 6,
+            "nested-grid": 6
+          },
+          "new": {
+            "case-many-groups": 2,
+            "small-clustered": 2,
+            "nested-grid": 2
+          }
+        },
+        "least size of the median item over its threshold, against no band": {
+          "base": {
+            "case-many-groups": 1.0024,
+            "small-clustered": 1.0024,
+            "nested-grid": 1.0024
+          },
+          "new": {
+            "case-many-groups": 0.902,
+            "small-clustered": 0.902,
+            "nested-grid": 0.902
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "`holdLevel` with the band 0.1. On `case-many-groups`, a slow path over one threshold needs 2 changes. It has 6 changes with no band and 2 with the band, so each extra change goes. The median item falls to 0.902 of its threshold with the band 0.1, and the keep rule asks for 0.909 or more. With the band 0.05, it is 0.954, and the changes are the same. On a path over the full zoom, the noise adds no change, so the band has no effect there. This is a local read. No gain test ran."
+    }
   },
   {
     "id": "WILD-015",
@@ -1436,13 +1473,50 @@
     "placementDependent": true,
     "screen": "On mid-clustered: keep it when the largest jump between two frames at 1% of zoom apart is less than 2u, and the through count of the blend at t = 0.5 is 0 after a clamp.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-012",
       "WILD-014",
       "RULE-045"
     ],
-    "wave": 4
+    "wave": 4,
+    "guarantee": {
+      "kind": "none"
+    },
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "packages/core/scripts/data/level-ideas/record.json"
+      ],
+      "measures": {
+        "largest move between two frames in u, blend with and with no clear boxes": {
+          "base": {
+            "case-many-groups": 0.497,
+            "small-clustered": 0.8712,
+            "mid-clustered": 1.956
+          },
+          "new": {
+            "case-many-groups": 2.3619,
+            "small-clustered": 2.7457,
+            "mid-clustered": 6.596
+          }
+        },
+        "edges through a box at one half, blend with and with no clear boxes": {
+          "base": {
+            "case-many-groups": 42,
+            "small-clustered": 81,
+            "mid-clustered": 1545
+          },
+          "new": {
+            "case-many-groups": 0,
+            "small-clustered": 0,
+            "mid-clustered": 10
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "`morphLine` and `morphShare`, for a zoom of 2 between the two thresholds. The base is the plain blend, and the new value keeps the boxes clear. On `mid-clustered`, the plain blend moves a point by 1.96u at most, but 1545 of 2935 edges go through a box at one half. With `clear`, 10 edges stay in a box, and the largest move is 6.6u. The keep rule asks for less than 2u and 0 edges together, so the read does not meet it. This is a local read. No gain test ran."
+    }
   },
   {
     "id": "WILD-016",
@@ -2667,7 +2741,7 @@
     "placementDependent": true,
     "screen": "On mid-clustered (in CI): keep it when the time drops by 3 times or more against corners, with the median of R5 up by less than 2%.",
     "prototype": "L",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-027",
       "WILD-050",
@@ -2677,7 +2751,56 @@
       "EDA-049"
     ],
     "canonical": "EDA-049",
-    "wave": 4
+    "wave": 4,
+    "guarantee": {
+      "kind": "none"
+    },
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "packages/core/scripts/data/level-ideas/record.json"
+      ],
+      "measures": {
+        "Z9, against depths": {
+          "base": {
+            "dense-groups": 9.8802,
+            "nested-grid": 4.5801,
+            "sum of 15 boards": 91.9818
+          },
+          "new": {
+            "dense-groups": 9.669,
+            "nested-grid": 4.5801,
+            "sum of 15 boards": 91.7105
+          }
+        },
+        "length of the links, against depths": {
+          "base": {
+            "dense-groups": 226320,
+            "nested-grid": 196380,
+            "sum of 15 boards": 1751989
+          },
+          "new": {
+            "dense-groups": 202296,
+            "nested-grid": 195150,
+            "sum of 15 boards": 1602151
+          }
+        },
+        "apart (share of a link outside the corridor of its parents), against the second search with no corridor": {
+          "base": {
+            "dense-groups": 0.8933,
+            "nested-grid": 0.5302,
+            "sum of 15 boards": 8.9058
+          },
+          "new": {
+            "dense-groups": 0.8517,
+            "nested-grid": 0.4949,
+            "sum of 15 boards": 8.2481
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "`levels/follow` with `pass: \"down\"`. The way of the coarse level guides the search of the next level with a price, and it is not a hard limit as in HPA*. The keep rule asks for a Z9 that is 20% lower. Z9 falls by 0.3% in the sum of the 15 boards, so the read does not meet the rule. The strategy makes the levels after the routes, so it cannot lower the time of the router. This read has no time. This is a local read. No gain test ran."
+    }
   },
   {
     "id": "WILD-030",
@@ -4215,7 +4338,7 @@
     "placementDependent": true,
     "screen": "On case-dense-groups with the curve smooth: keep it when the minimum of R2 rises by 15° and C7 stays 0.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "WILD-025",
       "WILD-038"
@@ -4224,7 +4347,53 @@
       "RULE-049"
     ],
     "canonical": "RULE-049",
-    "wave": 4
+    "wave": 4,
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "packages/core/scripts/data/rules/energy.json"
+      ],
+      "measures": {
+        "R2 in degrees, one term on points, against shared": {
+          "base": {
+            "bipartite": 64.19,
+            "dense-groups": 59.01,
+            "fan-out": 49.8,
+            "frame-rows": 50.33,
+            "hub-chain": 33.34,
+            "local-mesh": 34.85,
+            "many-groups": 49.49,
+            "packed-grid": 49.95,
+            "pipeline": 32.48,
+            "small-clustered": 58.49,
+            "sparse-long": 59.73,
+            "thin-bars": 30.25,
+            "tiny-uniform": 60.6,
+            "two-hubs": 45.5,
+            "uneven-sizes": 56.22
+          },
+          "new": {
+            "bipartite": 64.19,
+            "dense-groups": 59.01,
+            "fan-out": 51.52,
+            "frame-rows": 50.52,
+            "hub-chain": 34.18,
+            "local-mesh": 90,
+            "many-groups": 49.49,
+            "packed-grid": 49.95,
+            "pipeline": 48.97,
+            "small-clustered": 58.49,
+            "sparse-long": 59.73,
+            "thin-bars": 30.25,
+            "tiny-uniform": 60.6,
+            "two-hubs": 46.04,
+            "uneven-sizes": 56.27
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The twin RULE-049 is this move in the step `router`, and it has the read. The term `angle` alone on the free points, with the guard `board`, on the 15 families of `screen-v3`. The rule file `torque` has this term with two hold terms. Each value is a median of 10 boards. The keep rule asks for a rise of 15 degrees. The rise is 55 degrees on `local-mesh`, 16 on `pipeline` and less than 2 on the other 13. The guard gave back all 10 boards of `dense-groups` and of `small-clustered`. No board gets a new break of a hard rule. The keep rule names two larger families, and they are not in this set. The candidate `rules-torque` waits for its CI screen. This is a local read. No gain test ran."
+    }
   },
   {
     "id": "WILD-043",

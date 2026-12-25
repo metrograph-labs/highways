@@ -2269,22 +2269,16 @@ The first reads of the room operators had a fault in the screen, and this file h
 - The change has an effect only on a strategy that moves the boxes. No built-in whole strategy moves them, and the records of `pipeline` are the same before and after.
 - The claim "fewer lanes in a box for more area" of `rudy`, `sandpile` and `springs` came from the fault. The detours (R5) and the moves (M3) of the old read were correct.
 
-### The ideas with no operator yet
+### The ideas with no operator
 
-10 ideas of the steps `room`, `curve`, `group`, `plugs` and `levels` have the stage `cataloged`. Each of them needs more than the input of its step gives.
+Each idea of the steps `room`, `curve`, `group`, `plugs` and `levels` has a read or a reason since 2026-12-25. No record of these steps has the stage `cataloged`.
 
-| What the idea needs | Ideas | Why |
-|---|---|---|
-| The ribbons of `highwayCurves` | `NAT-013` | A curve strategy gets one lane. The idea changes the places of all lanes of a highway, as [`curve/river`](#a-market-badges-and-a-river) does. |
-| The curves of the other routes | `WILD-042` | A curve strategy gets one route. `RULE-049` is the same move in the step `router`, and it has a rule file and tests. It waits for a screen of `screens/rules.ts`. |
-| The scale of the reader over time | `EDA-040`, `WILD-014`, `WILD-015` | The step `levels` gives a list of levels. The host picks the level and draws the change. |
-| A level that can hide links | `EDA-014` | Each level shows each link between two of its items today, and the hard rule `counts-sum` checks that. |
-| The router in the step `levels` | `EDA-049`, `NAT-049`, `RULE-024`, `RULE-031` | The step `levels` starts after the routes. These ideas give the state of one level to the search of the next one. |
+[A later section](#the-last-ten-ideas-of-these-steps) has the last ten ideas. Some of them are options or helpers for a host, because the input of their step does not give what they need.
 
-The four ideas on the lanes of a gap (`EDA-005`, `EDA-006`, `EDA-007` and `EDA-013`) left this table. They are not operators of a step, but options of `gapLanes`.
+The four ideas on the lanes of a gap (`EDA-005`, `EDA-006`, `EDA-007` and `EDA-013`) are not operators of a step, but options of `gapLanes`.
 [Their first read](FIELDS.md#the-lane-rules-that-follow-the-left-edge) is in the note of the other fields.
-Three more ideas left it after that. [A later section](#a-market-badges-and-a-river) has their operators.
-Two ideas left it on 2026-12-24. `RULE-053` is the operator [`levels/gate`](#a-gate-on-the-sides-of-the-links).
+Three more ideas came after that. [A later section](#a-market-badges-and-a-river) has their operators.
+Two ideas came on 2026-12-24. `RULE-053` is the operator [`levels/gate`](#a-gate-on-the-sides-of-the-links).
 `EDA-036` is `dropped`, because it hides links by its definition, and the rule `counts-sum` forbids that. Its field `barred` holds the rule and the reason.
 
 ## Three more operators: cracks, anchor and spots
@@ -2540,6 +2534,55 @@ Each board gives 16 moves or a few more for each distance. A flip is a link with
 - The rule names `nestedGridBoard` with a move of 1 unit. No link of that board flips after such a move, with or without the gate.
 - A kept way is not longer than the own way in the sum. The way from a kept side leaves at the point nearest to the other box, and `depths` leaves at the middle.
 
+## The last ten ideas of these steps
+
+Ten ideas had no operator, because each one needs more than the input of its step gives. Each one has a build and a read, or a rule that forbids it.
+
+| Idea | Build | What it does | How it differs from the idea |
+|---|---|---|---|
+| NAT-049, EDA-049 | `levels/follow` with `pass: "down"` | The link of a coarse level sets a corridor for the links of its children. A place outside the corridor has a higher price | One search with prices takes the place of the fluid and of the cluster graph. The routes exist before the levels, so the router gets no faster |
+| RULE-024 | `levels/follow` with `pass: "cycle"` | One pass goes from fine to coarse, and one pass goes back | A pass moves a link only when its price falls. The idea carries a rest of an equation |
+| EDA-014 | `levels/medoid` with `most: 1` | A link with one edge takes the route of that edge | The level keeps each link, because `counts-sum` asks for each edge. The idea takes the edge out of the level link |
+| WILD-014 | `holdLevel` | The picked level stays until the scale leaves a dead band | It is a helper for the host, because the host picks the level |
+| WILD-015 | `morphLine`, `morphShare` | A link turns into a route in small steps while the scale grows | It is a helper for the host, because the host draws the change |
+| NAT-013 | `strokeLanes`, `strokeGaps` | A highway gets the width of the cube root of its count, and each gap opens for these widths | The angles of the idea are not built |
+| RULE-031 | The option `levels` of `router/image` | The loss of the image is the mean over the zoom levels | The routes move, and the links of the levels do not |
+| RULE-049, WILD-042 | The term `angle` of `router/rules` | A torque turns two legs toward a right angle at their crossing | It works on the routes, and not on the curves |
+| EDA-040 | None | Each item gets a range of scales | The rule `counts-sum` forbids it. The field `barred` of the record has the reason |
+
+### The first read of the levels
+
+The record [`level-ideas`](../../packages/core/scripts/data/level-ideas/record.json) has the 14 boards of `screen-v1` and `nestedGridBoard`. It has no times. Each value is the sum over the 15 boards.
+`apart` is the share of a link that is outside the corridor of the link of its parents.
+
+| Strategy | Link agreement (Z9) | Length of the links | `apart` |
+|---|---:|---:|---:|
+| `depths`, the base | 91.98 | 1,751,989 | 8.643 |
+| `follow` with `kappa: 0`, the control | 87.44 | 1,455,494 | 8.906 |
+| `follow` with `pass: "down"` | 91.71 | 1,602,151 | 8.248 |
+| `follow` with `pass: "up"` | 86.40 | 1,502,257 | 8.877 |
+| `follow` with `pass: "cycle"` | 87.27 | 1,494,260 | 8.714 |
+| `medoid` with `most: 1` | 81.41 | 1,742,363 | 8.544 |
+| `medoid` | 76.65 | 1,715,525 | 8.358 |
+
+- No strategy adds a link through a box or a break of a hard rule.
+- With `kappa: 0`, each link takes the shortest way between any two sides of its items, with no corridor. That search alone lowers Z9 by 4.9% and the length by 17%.
+- Thus most of the gain of `follow` comes from the free choice of the sides. The corridor of the pass `up` adds 1.2% to it.
+- The pass `down` brings the links nearer to the links of their parents, and it gives most of the gain in Z9 back.
+- The keep rules ask for a Z9 that is 20% or 30% lower. `follow` does not meet them on these boards.
+- `medoid` with `most: 1` lowers Z9 by 11.5%, and its keep rule asks for 10%. It is better on 14 of the 15 boards.
+
+### The first read of the helpers
+
+| Idea | Read | Result | Keep rule |
+|---|---|---|---|
+| WILD-014 | A slow zoom path of 200 steps with 2% noise over one threshold | 6 changes of the level with no band, and 2 with a band of 0.02 to 0.1. The path needs 2 | Met for the changes. With the band 0.1, the median item falls to 0.902 of its threshold, and the rule asks for 0.909. With 0.05, it is 0.954 |
+| WILD-015 | `mid-clustered`, a blend over a zoom of 2, in steps of 1% | A plain blend moves a point by 1.96u at most, and 1545 of 2935 edges go through a box at one half. With the option `clear`, the move is 6.6u and the count is 10 | Each half is met alone, and not the two together |
+| NAT-013 | The routes of `shared-all` on three boards | The area falls from 2.18 to 1.21 times the packed area on `case-many-groups`. The strokes over a box fall from 66 to 15 | Met for the area. The count of the strokes is not 0 |
+
+The reads of RULE-027, RULE-029 and RULE-031 are in the record [`image-read`](../../packages/core/scripts/data/image-read/record.json). The read of RULE-049 is in [`energy`](../../packages/core/scripts/data/rules/energy.json).
+No idea of this section has a run of a CI screen. So each strategy stays outside of `STRATEGIES`, and each option is off by default.
+
 ## Two physical operators
 
 The steps `router` and `room` had no operator for two physical ideas: stress on the bends and springs on the gaps. They are in `UNSCREENED_STRATEGIES`, as the nine operators above.
@@ -2594,7 +2637,7 @@ A strategy gets no variant when its schema refuses the value.
 
 ### The counts on screen-v1
 
-The script `scripts/variants.ts` writes the record `scripts/data/variants/record.json`. The gate reads the hashes of the 14 boards of `screen-v1` for the 154 strategies with a key in these steps.
+The script `scripts/variants.ts` writes the record `scripts/data/variants/record.json`. The gate reads the hashes of the 14 boards of `screen-v1` for the 155 strategies with a key in these steps.
 
 | Step | Operators | Variants | Distinct | Duplicates | Same as an operator |
 |---|---:|---:|---:|---:|---:|
@@ -2602,19 +2645,19 @@ The script `scripts/variants.ts` writes the record `scripts/data/variants/record
 | `plugs` | 12 | 36 | 25 | 1 | 10 |
 | `router` | 29 | 144 | 58 | 4 | 82 |
 | `highway` | 78 | 316 | 133 | 6 | 177 |
-| `levels` | 9 | 28 | 4 | 0 | 24 |
+| `levels` | 10 | 31 | 4 | 0 | 27 |
 | `whole` | 10 | 40 | 12 | 1 | 27 |
-| All | 154 | 660 | 271 | 14 | 375 |
+| All | 155 | 663 | 271 | 14 | 378 |
 
 | Kind | Variants | Distinct | Duplicates | Same as an operator |
 |---|---:|---:|---:|---:|
 | `metric` | 32 | 28 | 2 | 2 |
 | `neighbors` | 117 | 101 | 8 | 8 |
-| `edge-order` | 462 | 98 | 1 | 363 |
+| `edge-order` | 465 | 98 | 1 | 366 |
 | `repair` | 39 | 35 | 2 | 2 |
 | `cost-term` | 10 | 9 | 1 | 0 |
 
-- Most strategies do not read the order of the edges, so 363 of 462 variants of that kind change nothing. Only `leiden` reads it in the step `group`, and only `medoid` in the step `levels`.
+- Most strategies do not read the order of the edges, so 366 of 465 variants of that kind change nothing. Only `leiden` reads it in the step `group`, and only `medoid` in the step `levels`.
 - The plug rules read it most: 25 of their 36 variants are distinct.
 - A repair step changes something on 3 boards of 14 for the typical strategy. On the other boards it finds no break to correct, or no correction.
 - The count of near corners changes the output of each router and highway plan that has the option. The variants `k4` and `k16` give 100 of the 271 distinct ones.

@@ -1166,14 +1166,51 @@
     "placementDependent": false,
     "screen": "shared-all on case-many-groups: room demand with widths k^(1/3) against lane widths k. Keep if M1 drops by 5% or more with M4 = 0.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-012",
       "NAT-014",
       "NAT-042",
       "HWY-051"
     ],
-    "wave": 6
+    "wave": 6,
+    "guarantee": {
+      "kind": "none"
+    },
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "packages/core/scripts/data/level-ideas/record.json"
+      ],
+      "measures": {
+        "M1, against one lane for each edge": {
+          "base": {
+            "case-many-groups": 2.1843,
+            "case-dense-groups": 13.9568,
+            "small-clustered": 5.2953
+          },
+          "new": {
+            "case-many-groups": 1.2063,
+            "case-dense-groups": 3.4318,
+            "small-clustered": 2.2087
+          }
+        },
+        "M4 (highways whose stroke covers a box), against one lane for each edge": {
+          "base": {
+            "case-many-groups": 66,
+            "case-dense-groups": 115,
+            "small-clustered": 68
+          },
+          "new": {
+            "case-many-groups": 15,
+            "case-dense-groups": 18,
+            "small-clustered": 10
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "`strokeGaps` with the exponent 3 gives a highway the width of the cube root of its count. The area falls by more than 5% on each of the 3 boards. The strokes that cover a box before the gaps open fall too, but they are not 0. The keep rule asks for M4 = 0, so the read meets one half of the rule. The angles of the idea are not built. This is a local read. No gain test ran."
+    }
   },
   {
     "id": "NAT-014",
@@ -4509,7 +4546,7 @@
     "placementDependent": true,
     "screen": "nestedGridBoard and case-dense-groups against NAT-001 alone. Needs Z9 in the suite. Keep if Z9 drops by 30%.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "NAT-001",
       "NAT-016",
@@ -4519,6 +4556,55 @@
     "dependsOn": [
       "NAT-001"
     ],
-    "wave": 6
+    "wave": 6,
+    "guarantee": {
+      "kind": "none"
+    },
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "packages/core/scripts/data/level-ideas/record.json"
+      ],
+      "measures": {
+        "Z9, against depths": {
+          "base": {
+            "dense-groups": 9.8802,
+            "nested-grid": 4.5801,
+            "sum of 15 boards": 91.9818
+          },
+          "new": {
+            "dense-groups": 9.669,
+            "nested-grid": 4.5801,
+            "sum of 15 boards": 91.7105
+          }
+        },
+        "length of the links, against depths": {
+          "base": {
+            "dense-groups": 226320,
+            "nested-grid": 196380,
+            "sum of 15 boards": 1751989
+          },
+          "new": {
+            "dense-groups": 202296,
+            "nested-grid": 195150,
+            "sum of 15 boards": 1602151
+          }
+        },
+        "apart (share of a link outside the corridor of its parents), against the second search with no corridor": {
+          "base": {
+            "dense-groups": 0.8933,
+            "nested-grid": 0.5302,
+            "sum of 15 boards": 8.9058
+          },
+          "new": {
+            "dense-groups": 0.8517,
+            "nested-grid": 0.4949,
+            "sum of 15 boards": 8.2481
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "`levels/follow` with `pass: \"down\"`. A place outside the corridor of the parent link has a higher price, and one search takes the place of the fluid of the idea. The keep rule asks for a Z9 that is 30% lower. Z9 falls by 0.3% in the sum of the 15 boards, so the read does not meet the rule. The links are nearer to the links of their parents than with no corridor. This is a local read. No gain test ran."
+    }
   }
 ]

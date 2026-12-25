@@ -36,11 +36,24 @@ function isFixed(node: Node, end: End): boolean {
   return fixedPortPoint(node, end) !== undefined || port?.side !== undefined || port?.range !== undefined;
 }
 
-/** This function gives the plugs that an end can have: its own plug first, then a plug on each other side of a free end. */
+/**
+ * This function gives the places on a side that a turned plug can have.
+ * The first place is on the line between the two centers, and the second place is straight in front of the other center.
+ * On a long bar, the line between the centers leaves the box near the middle of its long wall. The way then goes back along the bar.
+ * The place straight in front of the other center has no such way back.
+ */
+function places(node: Node, side: Side, toward: Point): Point[] {
+  const { box } = node;
+  const onLine = pointOnSide(box, side, toward);
+  const inFront = pointOnSide(box, side, SIDE_NORMAL[side].x === 0 ? { x: toward.x, y: onLine.y } : { x: onLine.x, y: toward.y });
+  return inFront.x === onLine.x && inFront.y === onLine.y ? [onLine] : [onLine, inFront];
+}
+
+/** This function gives the plugs that an end can have: its own plug first, then the plugs on each other side of a free end. */
 function choices(node: Node, end: End, own: Plug, toward: Point): Plug[] {
   if (isFixed(node, end)) return [own];
   const others = SIDES.filter((side) => SIDE_NORMAL[side].x !== own.normal.x || SIDE_NORMAL[side].y !== own.normal.y);
-  return [own, ...others.map((side): Plug => ({ point: pointOnSide(node.box, side, toward), normal: SIDE_NORMAL[side] }))];
+  return [own, ...others.flatMap((side) => places(node, side, toward).map((point): Plug => ({ point, normal: SIDE_NORMAL[side] })))];
 }
 
 /**

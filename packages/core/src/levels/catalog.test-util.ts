@@ -19,7 +19,7 @@ export const boards: [string, Graph][] = [
 ];
 
 /** This function adds the tests that each level strategy of the catalog has. */
-export function testLevelStrategy(name: "frontier" | "ladder" | "simplify" | "medoid" | "anchor" | "gate"): void {
+export function testLevelStrategy(name: "frontier" | "ladder" | "simplify" | "medoid" | "anchor" | "gate" | "follow"): void {
   describe(`the level strategy ${name}`, () => {
     it("gives levels that nest, keep the hard rules and end with each node alone", () => {
       for (const [board, graph] of boards) {

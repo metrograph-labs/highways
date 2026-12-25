@@ -996,14 +996,39 @@
     "placementDependent": true,
     "screen": "nestedGridBoard and the levels of small-clustered. Keep if Z4 <= 1 at each level, Z9 is 10% better and Z1 = 0.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-036",
       "EDA-038",
       "EDA-040",
       "EDA-050"
     ],
-    "wave": 5
+    "wave": 5,
+    "guarantee": {
+      "kind": "none"
+    },
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "packages/core/scripts/data/level-ideas/record.json"
+      ],
+      "measures": {
+        "Z9, against depths": {
+          "base": {
+            "dense-groups": 9.8802,
+            "nested-grid": 4.5801,
+            "sum of 15 boards": 91.9818
+          },
+          "new": {
+            "dense-groups": 9.267,
+            "nested-grid": 4.3283,
+            "sum of 15 boards": 81.4113
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The option `most: 1` of `levels/medoid`, off by default. A link with one edge takes the route of that edge, and each other link stays. Z9 falls by 11.5% in the sum of the 15 boards, and it is better on 14 of them. No level breaks `counts-sum`. So the read meets the keep rule for Z9 and Z1. The levels do not hide a link, so the idea does not lower Z4. This is a local read. No gain test ran."
+    }
   },
   {
     "id": "EDA-015",
@@ -3486,12 +3511,17 @@
     "placementDependent": true,
     "screen": "The level sequence of nestedGridBoard. Keep if 0 items vanish and come back across the zoom, and Z4 <= 1.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "dropped",
     "related": [
       "EDA-014",
       "EDA-036"
     ],
-    "wave": 5
+    "wave": 5,
+    "barred": {
+      "rule": "counts-sum",
+      "reason": "The idea gives each item a range of scales, and it hides an item outside its range. The links of that item are then not in the level. The hard rule asks that the links of each level count each edge between two items. A host can hide items when it draws, and `pickLevel` gives it the scale. A strategy of the step gives them all.",
+      "date": "2026-12-25"
+    }
   },
   {
     "id": "EDA-041",
@@ -4149,7 +4179,7 @@
     "placementDependent": true,
     "screen": "sections-tree on mid-clustered in CI. Keep if Z9 falls >= 20% and the time falls >= 30% at an R5 rise <= 2%.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "EDA-028",
       "EDA-050",
@@ -4159,7 +4189,56 @@
     "same": [
       "WILD-029"
     ],
-    "wave": 4
+    "wave": 4,
+    "guarantee": {
+      "kind": "none"
+    },
+    "result": {
+      "date": "2026-12-25",
+      "records": [
+        "packages/core/scripts/data/level-ideas/record.json"
+      ],
+      "measures": {
+        "Z9, against depths": {
+          "base": {
+            "dense-groups": 9.8802,
+            "nested-grid": 4.5801,
+            "sum of 15 boards": 91.9818
+          },
+          "new": {
+            "dense-groups": 9.669,
+            "nested-grid": 4.5801,
+            "sum of 15 boards": 91.7105
+          }
+        },
+        "length of the links, against depths": {
+          "base": {
+            "dense-groups": 226320,
+            "nested-grid": 196380,
+            "sum of 15 boards": 1751989
+          },
+          "new": {
+            "dense-groups": 202296,
+            "nested-grid": 195150,
+            "sum of 15 boards": 1602151
+          }
+        },
+        "apart (share of a link outside the corridor of its parents), against the second search with no corridor": {
+          "base": {
+            "dense-groups": 0.8933,
+            "nested-grid": 0.5302,
+            "sum of 15 boards": 8.9058
+          },
+          "new": {
+            "dense-groups": 0.8517,
+            "nested-grid": 0.4949,
+            "sum of 15 boards": 8.2481
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "`levels/follow` with `pass: \"down\"`. The way of the coarse level guides the search of the next level with a price, and it is not a hard limit as in HPA*. The keep rule asks for a Z9 that is 20% lower. Z9 falls by 0.3% in the sum of the 15 boards, so the read does not meet the rule. The strategy makes the levels after the routes, so it cannot lower the time of the router. This read has no time. This is a local read. No gain test ran."
+    }
   },
   {
     "id": "EDA-050",

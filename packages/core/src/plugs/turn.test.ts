@@ -34,6 +34,23 @@ describe("turnHooks", () => {
     for (let i = 1; i < after.points.length; i++) for (const n of close.nodes) expect(segmentHitsBox(after.points[i - 1]!, after.points[i]!, n.box)).toBe(false);
   });
 
+  it("puts a turned plug of a long bar in front of the other box, so the route does not go back along the bar", () => {
+    const bar: Graph = {
+      nodes: [
+        { id: "bar", box: { x: 0, y: 184, w: 776, h: 20 } },
+        { id: "chip", box: { x: 14, y: 0, w: 72, h: 44 } },
+        { id: "stop", box: { x: 15, y: 84, w: 72, h: 44 } },
+      ],
+      edges: [{ id: "bar-chip", source: { node: "bar" }, target: { node: "chip" } }],
+    };
+    const before = plain.route(bar).routes[0]!;
+    const after = turned.route(bar).routes[0]!;
+    expect(hookEnds(before.points)).toBeGreaterThan(0);
+    expect(hookEnds(after.points)).toBe(0);
+    // A plug near the middle of the bar is over 300 from the chip, so its route is longer than the route with the hook.
+    expect(polylineLength(after.points)).toBeLessThan(polylineLength(before.points));
+  });
+
   it("keeps the plug that the graph fixes", () => {
     const [a, b] = close.nodes as [Graph["nodes"][number], Graph["nodes"][number]];
     const fixed: Graph = {

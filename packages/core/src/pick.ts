@@ -43,6 +43,23 @@ export function pickLevel(sizes: readonly number[], scale: number, options: Part
   return pick;
 }
 
+/** The dead band of `holdLevel`: a view changes its level only when the scale is 10% past the threshold. */
+export const HOLD_BAND = 0.1;
+
+/**
+ * This function picks the level of a camera that moves, with a dead band around each threshold (WILD-014).
+ * The pick stays at `previous` until the scale is a share `band` past the threshold of another level. Thus a small move of the scale back and forth changes no level.
+ * The function goes to a finer level when `pickLevel` picks that level at `scale / (1 + band)`. It goes to a coarser level when `pickLevel` picks that level at `scale / (1 - band)`.
+ * Without `previous`, or with a `band` of 0, it gives `pickLevel(sizes, scale, options)`.
+ */
+export function holdLevel(sizes: readonly number[], scale: number, previous: number | undefined, options: Partial<PickOptions> & { readonly band?: number } = {}): number {
+  const band = Math.min(0.99, Math.max(0, options.band ?? HOLD_BAND));
+  if (previous === undefined || !(band > 0)) return pickLevel(sizes, scale, options);
+  const least = pickLevel(sizes, scale / (1 + band), options);
+  const most = pickLevel(sizes, scale / (1 - band), options);
+  return Math.min(most, Math.max(least, previous));
+}
+
 /** The options of `pickLevelOf`: the thresholds of `pickLevel`, the side of the items, and the least count of items of a level. */
 export interface LevelPickOptions extends PickOptions {
   /** The side of an item box that the median takes. The default is `long`. */

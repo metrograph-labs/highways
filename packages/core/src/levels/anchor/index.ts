@@ -7,6 +7,7 @@ import type { LevelLinkOptions } from "../../levels.ts";
 import type { Level, LevelLink } from "../../model.ts";
 import type { LevelInput } from "../../strategies/model.ts";
 import type { OptionSchema } from "../../strategies/options.ts";
+import { markMoved } from "../../through.ts";
 import { depthLevels } from "../depths/index.ts";
 
 /** The options of the level strategy `anchor`. */
@@ -83,7 +84,7 @@ export function anchorLevels(input: LevelInput, options: Partial<AnchorOptions> 
       }
       return { ...l, points };
     };
-    out.push({ ...level, links: level.links.map(pull) });
+    out.push({ ...level, links: markMoved(level.items, level.links, level.links.map(pull)) });
   }
   return out;
 }

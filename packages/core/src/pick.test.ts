@@ -1,7 +1,7 @@
 import { random } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import type { Level } from "./model.ts";
-import { itemSizes, PICK, pickLevel, pickLevelOf } from "./pick.ts";
+import { holdLevel, itemSizes, PICK, pickLevel, pickLevelOf } from "./pick.ts";
 
 describe("pickLevel (the far-view thresholds)", () => {
   const sizes = [800, 400, 200, 100, 40];
@@ -84,5 +84,41 @@ describe("itemSizes and pickLevelOf (the side and the least count of items)", ()
       const scale = rng.next() * 2;
       expect(pickLevelOf(ls, scale, { side: "short", routesAt: minPx, itemAt: minPx, minItems: 2 }), `case ${t}`).toBe(oneThreshold(ls, scale, minPx));
     }
+  });
+});
+
+describe("holdLevel (WILD-014)", () => {
+  const sizes = [800, 400, 200, 100, 40];
+
+  it("keeps the level inside the dead band, and changes it past the band", () => {
+    // Level 1 starts at the scale 0.3 (400 · 0.3 = 120).
+    expect(pickLevel(sizes, 0.301)).toBe(1);
+    expect(holdLevel(sizes, 0.301, 0)).toBe(0);
+    expect(holdLevel(sizes, 0.299, 1)).toBe(1);
+    expect(holdLevel(sizes, 0.3 * 1.11, 0)).toBe(1);
+    expect(holdLevel(sizes, 0.3 * 0.89, 1)).toBe(0);
+  });
+
+  it("gives the pick of the scale with no previous level, with no band, and after a long jump", () => {
+    for (const scale of [0.01, 0.2, 0.299, 0.301, 0.4, 0.54, 0.56, 1]) {
+      expect(holdLevel(sizes, scale, undefined)).toBe(pickLevel(sizes, scale));
+      expect(holdLevel(sizes, scale, 3, { band: 0 })).toBe(pickLevel(sizes, scale));
+    }
+    expect(holdLevel(sizes, 2, 0)).toBe(5);
+    expect(holdLevel(sizes, 0.01, 5)).toBe(0);
+  });
+
+  it("removes 80% or more of the level changes of a zoom path with noise", () => {
+    const rng = random(3);
+    let [raw, held, flips, kept] = [pickLevel(sizes, 0.1), pickLevel(sizes, 0.1), 0, 0];
+    for (let k = 0; k < 2000; k++) {
+      const scale = 0.3 * (1 + 0.02 * (2 * rng.next() - 1));
+      const [next, hold] = [pickLevel(sizes, scale), holdLevel(sizes, scale, held)];
+      if (next !== raw) flips++;
+      if (hold !== held) kept++;
+      [raw, held] = [next, hold];
+    }
+    expect(flips).toBeGreaterThan(500);
+    expect(kept).toBeLessThanOrEqual(0.2 * flips);
   });
 });

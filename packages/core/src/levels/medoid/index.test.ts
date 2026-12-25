@@ -3,6 +3,7 @@ import { cornersRouter } from "../../routers/corners.ts";
 import { curveSpace } from "../../curves/space.ts";
 import { frechet, type Point } from "../../geom.ts";
 import { buildSections } from "../../sections.ts";
+import type { LevelInput } from "../../strategies/model.ts";
 import { fixture, testLevelStrategy } from "../catalog.test-util.ts";
 import { depthLevels } from "../depths/index.ts";
 import { clipBetween, medoidLevels, medoidOf } from "./index.ts";
@@ -59,5 +60,30 @@ describe("the level strategy medoid (WILD-012)", () => {
       l.links.forEach((k, j) => expect(space.addsHit(k.points, base[i]!.links[j]!.points)).toBe(false));
     });
     expect(levels.at(-1)).toEqual(base.at(-1));
+  });
+});
+
+describe("the option most of the level strategy medoid (EDA-014)", () => {
+  const graph = fixture("small-clustered");
+  const input: LevelInput = { graph, root: buildSections(graph.nodes), routes: cornersRouter({ name: "corners" }).route(graph).routes };
+  const base = depthLevels(input);
+  const all = medoidLevels(input);
+
+  it("gives the way of its route to a link of one edge, and keeps the way of depths for each other link", () => {
+    let [own, kept] = [0, 0];
+    medoidLevels(input, { most: 1 }).slice(0, -1).forEach((level, i) => {
+      level.links.forEach((l, j) => {
+        if (l.count > 1) expect(l).toEqual(base[i]!.links[j]);
+        else expect(l).toEqual(all[i]!.links[j]);
+        if (l.count > 1) kept++;
+        else if (l.points !== base[i]!.links[j]!.points) own++;
+      });
+    });
+    expect(own).toBeGreaterThan(0);
+    expect(kept).toBeGreaterThan(0);
+  });
+
+  it("gives the levels of the default for a value above each count", () => {
+    expect(medoidLevels(input, { most: 1e6 })).toEqual(all);
   });
 });

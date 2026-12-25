@@ -57,6 +57,10 @@
 // - gate: the level links through a box (Z3) do not rise against depths, and the link agreement (Z9) changes by 1% or less.
 //   With the old levels, the record asks for 50% fewer links with a new side after one move of a box. The local read gave 30%.
 //
+// The rule of the level operator follow, from the records of its ideas. The local read `scripts/data/level-ideas` came before this text, so the text holds the read.
+// - follow: the level links through a box (Z3) do not rise against depths, and the links are shorter. The link agreement (Z9) falls by 5% to 7%.
+//   The records ask for a fall of 20% (EDA-049) and of 30% (NAT-049, RULE-024). The local read does not give that.
+//
 // The step `router` (`--strategy shared,springs`), and the steps `group` (`--strategy quadtree,kd,cut`), `levels` (`--strategy depths`) and `whole` (`--strategy pipeline`) start the same way.
 // The screen has no step `room`, so each room strategy runs in the whole strategy `pipeline`. The arms share one growth of each axis: the area 1.25.
 import { STRATEGIES } from "../../src/strategies/builtins.ts";

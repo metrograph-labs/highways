@@ -1052,5 +1052,142 @@ export const SWIMLANES: HighwaysFamily = caseFamily({
   },
 });
 
+/** The dimensions of `schema`. */
+const SCHEMA_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
+  count("tables", 2, 120, 16, "The number of tables."),
+  count("columns", 2, 24, 7, "The largest number of rows of a table. Each table has 2 rows or more."),
+  count("keys", 0, 400, 28, "The number of tries for a foreign key. Each one is an edge from a row of a table to the first row of another table."),
+  count("row", 16, 40, 24, "The height of a row, in units."),
+  count("gap", 16, 200, 64, "The free space between two tables, in units."),
+]);
+
+/**
+ * The family `schema`: the drawing of a database. Each table is a card with a title and rows, and each row has a fixed plug on its two sides.
+ * An edge goes from a row to the first row of the other table, thus many edges end at one fixed plug. The tables stand in columns of different heights.
+ */
+export const SCHEMA: HighwaysFamily = caseFamily({
+  name: "schema",
+  meaning: "The tables of a database: rows with fixed plugs, and many edges that end at the first row of one table.",
+  dimensions: SCHEMA_DIMENSIONS,
+  generator: "family.schema",
+  seeding: SEEDING,
+  make: (v, _seed, random) => {
+    const b = new Builder();
+    const tables = v["tables"]!;
+    const row = v["row"]!;
+    const gap = v["gap"]!;
+    const title = 28;
+    const width = 200;
+    const cols = ceilSqrt(tables);
+    const bottom = Array.from({ length: cols }, () => 0);
+    const rows: number[] = [];
+    for (let i = 0; i < tables; i++) {
+      const n = int(random, 2, v["columns"]!);
+      const h = title + n * row;
+      const ports: Port[] = [];
+      for (let r = 0; r < n; r++) for (const side of ["west", "east"] as const) ports.push({ id: `${side[0]}${r}`, side, along: (2 * (title + r * row) + row) / (2 * h), rowHeight: row });
+      const c = i % cols;
+      b.node(`t${i}`, c * (width + gap), bottom[c]!, int(random, 140, width), h, { ports });
+      bottom[c] = bottom[c]! + h + gap;
+      rows.push(n);
+    }
+    // A row is one foreign key at most. The lower of two draws gives the other table, so a few tables get many of the edges.
+    const used = new Set<string>();
+    for (let n = 0; n < v["keys"]!; n++) {
+      const from = int(random, 0, tables - 1);
+      const r = int(random, 1, rows[from]! - 1);
+      const to = Math.min(int(random, 0, tables - 1), int(random, 0, tables - 1));
+      if (to === from || used.has(`${from}:${r}`)) continue;
+      used.add(`${from}:${r}`);
+      const [a, z] = [from % cols, to % cols];
+      b.link({ node: `t${from}`, port: `${z > a ? "e" : "w"}${r}` }, { node: `t${to}`, port: `${a > z ? "e" : "w"}0` });
+    }
+    return b.graph();
+  },
+});
+
+/** The dimensions of `bus`. */
+const BUS_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
+  count("services", 2, 240, 24, "The number of services. They take turns between the two sides of the bar."),
+  count("rows", 1, 6, 2, "The number of rows of services on each side. The boxes of a near row stand between a far row and the bar."),
+  count("bar", 8, 80, 20, "The height of the bar, in units."),
+  count("stub", 16, 240, 56, "The free space between the bar and the nearest row, in units."),
+  count("gap", 12, 120, 40, "The free space between two services, in units."),
+  count("across", 0, 120, 4, "The number of tries for an edge between two services on different sides of the bar. Such an edge goes around an end of the bar."),
+]);
+
+/**
+ * The family `bus`: one long bar with services on its two sides, as a message bus of a system drawing. Each service has an edge to the bar, thus one box has a plug for each service.
+ * A few edges join two services on different sides, and the bar is a wall for them.
+ */
+export const BUS: HighwaysFamily = caseFamily({
+  name: "bus",
+  meaning: "One long bar with an edge to each service, and a few edges that go around the bar.",
+  dimensions: BUS_DIMENSIONS,
+  generator: "family.bus",
+  seeding: SEEDING,
+  make: (v, _seed, random) => {
+    const b = new Builder();
+    const n = v["services"]!;
+    const rows = v["rows"]!;
+    const gap = v["gap"]!;
+    const w = 96;
+    const h = 44;
+    const cols = Math.ceil(n / (2 * rows));
+    const depth = rows * (h + gap) - gap;
+    const barY = depth + v["stub"]!;
+    b.node("bar", 0, barY, cols * (w + gap) - gap, v["bar"]!);
+    for (let i = 0; i < n; i++) {
+      const k = Math.floor(i / 2);
+      const r = Math.floor(k / cols);
+      const x = (k % cols) * (w + gap) + int(random, 0, 24);
+      const y = i % 2 === 0 ? depth - h - r * (h + gap) : barY + v["bar"]! + v["stub"]! + r * (h + gap);
+      b.node(`s${i}`, x, y, w - 24, h);
+      if (random() < 0.5) b.link({ node: `s${i}` }, { node: "bar" });
+      else b.link({ node: "bar" }, { node: `s${i}` });
+    }
+    for (let e = 0; e < v["across"]!; e++) b.link({ node: `s${2 * int(random, 0, Math.ceil(n / 2) - 1)}` }, { node: `s${2 * int(random, 0, Math.floor(n / 2) - 1) + 1}` });
+    return b.graph();
+  },
+});
+
+/** The dimensions of `bricks`. */
+const BRICKS_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
+  count("cols", 2, 40, 7, "The number of bricks of a course."),
+  count("courses", 2, 40, 8, "The number of courses. A course is one row of bricks."),
+  count("width", 40, 240, 120, "The width of a brick, in units."),
+  count("height", 16, 120, 40, "The height of a brick, in units."),
+  count("joint", 8, 80, 32, "The free space between two bricks and between two courses, in units."),
+  count("shift", 0, 50, 50, "The shift of each second course, in percent of the distance between two bricks. The value 0 gives a grid."),
+  count("edges", 0, 600, 40, "The number of tries for an edge between two bricks."),
+  count("reach", 1, 40, 4, "The largest number of courses between the two ends of an edge."),
+]);
+
+/**
+ * The family `bricks`: a wall in running bond. Each second course has a shift, so no vertical line goes down through the wall between the bricks. The space between two courses is a free line.
+ * Thus each route that goes down changes its x at each course. With the shift 0, the same bricks are a grid with free lines in the two directions.
+ */
+export const BRICKS: HighwaysFamily = caseFamily({
+  name: "bricks",
+  meaning: "A brick wall: free lines from left to right, and none from the top to the bottom.",
+  dimensions: BRICKS_DIMENSIONS,
+  generator: "family.bricks",
+  seeding: SEEDING,
+  make: (v, _seed, random) => {
+    const b = new Builder();
+    const cols = v["cols"]!;
+    const courses = v["courses"]!;
+    const pitch = v["width"]! + v["joint"]!;
+    const shift = Math.floor((pitch * v["shift"]!) / 100);
+    for (let r = 0; r < courses; r++) for (let c = 0; c < cols; c++) b.node(`r${r}c${c}`, c * pitch + (r % 2) * shift, r * (v["height"]! + v["joint"]!), v["width"]!, v["height"]!);
+    for (let n = 0; n < v["edges"]!; n++) {
+      const r = int(random, 0, courses - 1);
+      const to = Math.min(courses - 1, r + int(random, 1, v["reach"]!));
+      b.link({ node: `r${r}c${int(random, 0, cols - 1)}` }, { node: `r${to}c${int(random, 0, cols - 1)}` });
+    }
+    return b.graph();
+  },
+});
+
 /** The families of FAMILIES-WEEKLY, in the order of their batches. */
-export const WEEKLY_FAMILIES: readonly HighwaysFamily[] = Object.freeze([BOTTLENECK, PARALLEL_EDGES, MAZE, CHANNEL, COMB, SPIRAL, SWITCHBOX, ESCAPE, RINGS, WALLED_LEVEL, LAYERED, LATTICE_X, ARC_ROW, NESTED, TREE, GEOMETRIC, PINWHEEL, BUTTERFLY, SWIMLANES]);
+export const WEEKLY_FAMILIES: readonly HighwaysFamily[] = Object.freeze([BOTTLENECK, PARALLEL_EDGES, MAZE, CHANNEL, COMB, SPIRAL, SWITCHBOX, ESCAPE, RINGS, WALLED_LEVEL, LAYERED, LATTICE_X, ARC_ROW, NESTED, TREE, GEOMETRIC, PINWHEEL, BUTTERFLY, SWIMLANES, SCHEMA, BUS, BRICKS]);

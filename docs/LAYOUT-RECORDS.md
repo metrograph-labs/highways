@@ -123,6 +123,9 @@ The core registers its generators as families of the shared registry of `@mark1r
 | `pinwheel` | `depth`, `box`, `gap`, `jitter`, `mirror`, `edges` | `mulberry32` of the seed | `exact` |
 | `butterfly` | `stages`, `column`, `gap`, `swaps` | `mulberry32` of the seed | `exact` |
 | `swimlanes` | `lanes`, `steps`, `busy`, `stay`, `splits`, `back`, `gap` | `mulberry32` of the seed | `exact` |
+| `schema` | `tables`, `columns`, `keys`, `row`, `gap` | `mulberry32` of the seed | `exact` |
+| `bus` | `services`, `rows`, `bar`, `stub`, `gap`, `across` | `mulberry32` of the seed | `exact` |
+| `bricks` | `cols`, `courses`, `width`, `height`, `joint`, `shift`, `edges`, `reach` | `mulberry32` of the seed | `exact` |
 
 - The name `kind` is reserved, so the dimension of the fixture kind is `layout`. The record keeps it as `params.kind`.
 - Each family of a screen set has the defaults of its screen family. Thus `generate(name, seed)` with no dimension gives the board of the screen set for that seed.
@@ -161,6 +164,9 @@ The core registers its generators as families of the shared registry of `@mark1r
   - `pinwheel`: five boxes turn around each other, and each region is a smaller pinwheel. No straight free line splits the board, so each long way turns at each pinwheel.
   - `butterfly`: the network of the fast Fourier transform. With no swap, the straight drawing has a known number of crossings, so the board checks a crossing count.
   - `swimlanes`: a process in lanes that touch each other. The tasks go from left to right, and a few edges go back.
+  - `schema`: the tables of a database. Each row has a fixed plug on its two sides, and many edges end at the first row of one table.
+  - `bus`: one long bar with an edge to each service. A few edges join two services on different sides, and each one goes around an end of the bar.
+  - `bricks`: a brick wall. Free lines go from left to right, and none goes from the top to the bottom. The shift 0 gives a grid of the same bricks.
 - A new weekly family goes at the end of `WEEKLY_FAMILIES`. A new screen set is a separate item.
 
 The manifest of a corpus is `corpus.json`. `corpusManifest` writes it.
@@ -354,23 +360,24 @@ An inner route marks `through` against the boxes of its room: the children of it
 
 The class `spike` reads the shape of a route, not a contact. The first leg goes in, and the next leg comes back by more than a right angle. `spikeEnds` reads the legs, so the test holds on both axes and at each wall. A curve of small legs reads no spike, so the row of `corners-smooth` is outside that claim. The gate fails at 1 inner route with the shape. The outer routes have the shape too, from a plug that faces away from the way. That cause is separate, so the record holds those rows with no claim.
 
-The record [`outer-hook.json`](research/outer-hook.json) gives the cause of each outer route with the shape, on 84 boards of the registry. The script is `packages/core/scripts/outer-hook.ts`.
+The record [`outer-hook.json`](research/outer-hook.json) gives the cause of each outer route with the shape, on 111 boards of the registry. The script is `packages/core/scripts/outer-hook.ts`.
 
 | Router | Routes | Hooks | Fixed plug | Close boxes | Shared way | Blocked |
 |---|---:|---:|---:|---:|---:|---:|
-| `corners` | 6307 | 25 | 7 | 17 | 0 | 1 |
-| `trunks` | 6307 | 23 | 5 | 16 | 1 | 1 |
-| `shared` | 6307 | 37 | 5 | 17 | 14 | 1 |
-| `sections` | 6307 | 115 | 5 | 13 | 96 | 1 |
-| `sections-tree` | 6307 | 218 | 4 | 11 | 202 | 1 |
-| `corners` with `turnHooks` | 6307 | 2 | 2 | 0 | 0 | 0 |
+| `corners` | 7087 | 37 | 7 | 29 | 0 | 1 |
+| `trunks` | 7143 | 35 | 5 | 28 | 1 | 1 |
+| `shared` | 7143 | 49 | 5 | 29 | 14 | 1 |
+| `sections` | 7143 | 122 | 5 | 20 | 96 | 1 |
+| `sections-tree` | 7143 | 234 | 4 | 18 | 211 | 1 |
+| `corners` with `turnHooks` | 7087 | 2 | 2 | 0 | 0 | 0 |
 
 - **Close boxes.** Two plugs face each other, with less than two margins between the walls. Each first step goes past the other plug, so the way comes back.
-- **Shared way.** The plug faces the far end, but the shared way starts on another side of the box. On `sections-tree` this cause gives 202 of the 218 hooks.
+- **Shared way.** The plug faces the far end, but the shared way starts on another side of the box. On `sections-tree` this cause gives 211 of the 234 hooks.
 - **Fixed plug.** The graph fixes the side, so a router cannot turn the plug. This limit stays.
 - **Blocked.** A box closes the front of the plug, so the shortest way goes back around its own box.
 
-The option `turnHooks` of `corners` puts a hooked free plug on the other sides of its box and keeps the best way. It removes each hook at a free plug. The 25 routes together get 2 % shorter.
+The option `turnHooks` of `corners` puts a hooked free plug on the other sides of its box and keeps the best way. It removes each hook at a free plug. The turned routes together get 15 % shorter.
+A turned plug has two places on each side: on the line between the two centers, and straight in front of the other center. With only the first place, a route from a long bar starts near the middle of the bar. On the family `bus`, such a route is a third longer than the route with the hook.
 The option is off by default, because the routes of the default keep their bytes. The routers with shared ways do not have it, so their hooks stay a limit.
 With `smooth`, the round corners split a hook into small legs. The test of the option does not see such a hook, so `corners-smooth` keeps it.
 

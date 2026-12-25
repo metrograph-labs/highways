@@ -17,10 +17,10 @@
   "screen-v1/packed-grid/s2"
  ],
  "total": {
-  "variants": 660,
+  "variants": 663,
   "distinct": 271,
   "duplicates": 14,
-  "same": 375,
+  "same": 378,
   "noRead": 0
  },
  "steps": [
@@ -62,11 +62,11 @@
   },
   {
    "step": "levels",
-   "operators": 9,
-   "variants": 28,
+   "operators": 10,
+   "variants": 31,
    "distinct": 4,
    "duplicates": 0,
-   "same": 24,
+   "same": 27,
    "noRead": 0
   },
   {
@@ -98,10 +98,10 @@
   },
   {
    "kind": "edge-order",
-   "variants": 462,
+   "variants": 465,
    "distinct": 98,
    "duplicates": 1,
-   "same": 363,
+   "same": 366,
    "noRead": 0
   },
   {
@@ -723,6 +723,9 @@
   {"step":"levels","id":"detail+long","operator":"detail","kind":"edge-order","verdict":"same","boards":0},
   {"step":"levels","id":"detail+short","operator":"detail","kind":"edge-order","verdict":"same","boards":0,"canonical":"detail+long"},
   {"step":"levels","id":"detail+stable","operator":"detail","kind":"edge-order","verdict":"same","boards":0,"canonical":"detail+long"},
+  {"step":"levels","id":"follow+long","operator":"follow","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"levels","id":"follow+short","operator":"follow","kind":"edge-order","verdict":"same","boards":0,"canonical":"follow+long"},
+  {"step":"levels","id":"follow+stable","operator":"follow","kind":"edge-order","verdict":"same","boards":0,"canonical":"follow+long"},
   {"step":"levels","id":"frontier+long","operator":"frontier","kind":"edge-order","verdict":"same","boards":0},
   {"step":"levels","id":"frontier+short","operator":"frontier","kind":"edge-order","verdict":"same","boards":0,"canonical":"frontier+long"},
   {"step":"levels","id":"frontier+stable","operator":"frontier","kind":"edge-order","verdict":"same","boards":0,"canonical":"frontier+long"},
