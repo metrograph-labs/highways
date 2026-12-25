@@ -40,6 +40,11 @@ The sweeps are from local computers, with seed 1. The families are `tiny-uniform
 | `whole` | 12 | 10 | 6 | 7 | 3 |
 
 A sweep changes one option at a time. The routers `repel`, `image` and `rip-up` have a read at their defaults only (`--options no`), because their sweeps passed the limit of 15 minutes.
+The patch `notes/sweep-pairs.patch` gives the workflow `Sweep` the inputs `pairs` and `options`. With it, CI can sweep these routers with a higher limit:
+
+```bash
+gh workflow run Sweep -f step=router -f strategies=repel -f draw=10 -f pairs=2 -f minutes=340
+```
 
 ### Two options together
 

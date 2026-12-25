@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compareScores, gapPenalty, parseTune, percentOf, rankStep, restOf, scoreOf, settingsOf, TUNE_OBJECTIVES, tuneStep, tuneText, type SettingRuns, type SweepPoint, type TuneScore } from "./tune-rows.ts";
+import { strategyOfKey } from "../src/strategies/opt-in.ts";
 import { joinSweeps, TUNE_FILE } from "./tune.ts";
 
 const [ink, crossings] = TUNE_OBJECTIVES as [(typeof TUNE_OBJECTIVES)[number], (typeof TUNE_OBJECTIVES)[number]];
@@ -136,5 +137,30 @@ describe("the tuning of a step", () => {
     const record = { schema: "tune-record/1", core: "0.0.0", steps: [step(base)] } as const;
     expect(parseTune(tuneText(record))).toEqual(record);
     expect(() => parseTune("{}")).toThrow(/tune-record\/1/);
+  });
+});
+
+describe("the committed settings (TUNE)", () => {
+  const { steps } = parseTune(readFileSync(TUNE_FILE, "utf8"));
+  const all = steps.flatMap(({ step, strategies }) => strategies.map((s) => ({ key: `${step}/${s.name}`, ...s })));
+
+  it("gives each strategy its front and its best setting under each of the three objectives", () => {
+    expect(TUNE_OBJECTIVES).toHaveLength(3);
+    for (const s of all) {
+      expect(s.front.length, s.key).toBeGreaterThan(0);
+      for (const { id } of TUNE_OBJECTIVES) expect(s.settings[s.best[id]!], `${s.key} under ${id}`).toBeDefined();
+    }
+  });
+
+  it("has more than the defaults of each strategy with a number option, or the README gives the reason", () => {
+    const readme = readFileSync(new URL("README.md", TUNE_FILE), "utf8");
+    const swept = (key: string): boolean => {
+      const s = strategyOfKey(key);
+      return s.ok && Object.values(s.strategy.schema ?? {}).some((o) => (o as { readonly type: string }).type === "number" || (o as { readonly type: string }).type === "integer");
+    };
+    const only = all.filter((s) => s.settings.length === 1 && swept(s.key)).map((s) => s.name);
+    expect(only).toEqual(["image", "repel", "rip-up"]);
+    const reason = readme.split("\n").find((l) => l.includes("because their sweeps passed the limit")) ?? "";
+    expect(only.filter((name) => !reason.includes(`\`${name}\``))).toEqual([]);
   });
 });
