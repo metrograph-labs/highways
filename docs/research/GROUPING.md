@@ -481,7 +481,40 @@ Two changes make the setup cheaper, and no link changes.
 - The labels join runs of free cells, not single cells. The method looks at each cell one time. A test holds the limit of 2 steps for each cell, and compares the labels with a plain flood on 60 boards.
 
 On 772 corner graphs of `maze` and `walled-level`, the links and the counts of the join are equal before and after. On the default `walled-level` boards, the setup of one graph took 56 to 60 microseconds before. The new setup takes 38 to 48 microseconds.
-These times come from one shared computer, so they are only a guide. The next run of the workflow `Join cost` gives the ratio of the route. The default stays 0 until that ratio is in the A/A band.
+These times come from one shared computer, so they are only a guide. The runs below give the ratio of the route.
+
+#### The time over twelve runs
+
+The gates of a pull request run the workflow `Join cost` when a change touches the join. Twelve such runs, from 2026-12-23 to 2026-12-25, have the new setup. Each one is one job on one machine. The script `packages/core/scripts/level-join-time.ts` reads their logs, and the record is `packages/core/scripts/data/level-join/time.json`.
+
+The table gives the time of `sections-tree` with `levelJoinWork: JOIN_WORK`, against 0. The join of the routes is in both arms. The last run is [this one](https://github.com/metrograph-labs/highways/actions/runs/51768122477), and its A/A band is 0.964 to 1.012.
+
+| Boards | Median of the runs | 95 % interval | Runs above 1 | Runs above the A/A band |
+| --- | ---: | --- | ---: | ---: |
+| `walled-level`, default | 1.014 | 1.011 to 1.019 | 12 of 12 | 4 |
+| `walled-level`, largest | 1.006 | 1.003 to 1.012 | 11 of 12 | 0 |
+| `maze`, default | 1.024 | 0.999 to 1.032 | 9 of 12 | 7 |
+| `maze`, default, 6 seeds that no result chose | 1.041 | 1.028 to 1.057 | 12 of 12 | 10 |
+| `maze`, twice the default | 1.009 | 1.002 to 1.015 | 10 of 12 | 2 |
+| `maze`, 4 times the default | 1.006 | 1.001 to 1.009 | 10 of 12 | 0 |
+| `maze`, largest | 1.002 | 0.999 to 1.005 | 7 of 12 | 0 |
+| `screen-v3` | 1.005 | 1.000 to 1.012 | 9 of 12 | 0 |
+
+**The new setup is cheaper.** On `walled-level` at the default size, the added time was 3.1 % in the run before the new setup. With the new setup it is 1.4 %.
+
+**The default stays 0.** On `walled-level`, the ratio is inside the A/A band of its own run in 8 of 12 runs. So one run alone cannot show the cost. But the ratio is above 1 in each of the 12 runs, and a sign test gives a chance below 0.001 for that. The cost is small and real. The join of the levels removes no crossing on these boards, so there is no gain to pay for.
+
+The test `level-join-time.test.ts` calculates this choice again. It reads the record of the runs, and it counts the crossings of the code on 8 boards. It fails when the default changes with no new read, or when the join of the levels starts to remove a crossing.
+
+#### The most that a skip can save
+
+A cheap test could skip the join on a board that gains no link. The same twelve runs give the limit of that saving, for a perfect test with no cost of its own.
+
+- 27 of the 48 boards pay for the join of the routes and gain no link. The median saving on them is 0.10 ms, or 2 % of a route of `corners`.
+- No board of `screen-v3` has a join, so a skip saves nothing there.
+- On `sections-tree`, the join of the routes is above the A/A band in no run on 7 of the 8 groups of the table.
+
+A real test also costs time on each board. The one free candidate skipped the join on 0 of 28 such boards. So no skip is built (JOIN-SKIP).
 
 ## Sources
 
