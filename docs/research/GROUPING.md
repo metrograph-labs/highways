@@ -331,7 +331,7 @@ The option `boxCost` counts each box on a line as edges. This table gives the le
 - With `boxCost` 1, the raised level through is gone on `case-dense-groups` and on `grid-400`. Fewer items overlap on the three boards of the table with an overlap.
 - On `nested-grid`, the boxes touch each other, so no level has room between its items. No line through a box is the cause there, and `boxCost` changes nothing.
 - A refinement makes parts that are not rectangles, so more items overlap. A wide band makes this much worse on a grid.
-- The default of `boxCost` stays 0, so the trees of a caller do not change. A screen of `boxCost` 1 can make it the default.
+- The default of `boxCost` stays 0. The next section gives the screen that decides it.
 
 The same run gives the other new rules. Their groups have any shape, so their items overlap more.
 
@@ -344,6 +344,40 @@ The same run gives the other new rules. Their groups have any shape, so their it
 
 - `leiden` is a rule for a host that draws the groups in another way than as boxes. Its items overlap on most boards, so its level links go through boxes.
 - On a board where the edges do not follow the places, `leiden` with `contiguous` makes many small regions. There, use `contiguous` off, or use `agglomerative`.
+
+### The screen of the options of cut
+
+The module [`group-rules.ts`](../../packages/core/scripts/screens/group-rules.ts) compares the options of `cut` with its defaults. It has three predictions, written before the first run. The screen of 2026-12-25 is a [local screen](verdicts/README.md#the-local-screens) of 224 boards, on three sets. Each value is a mean over the boards of the set.
+
+| Set | Measure | `cut` | `boxCost` 1 | `boxCost` 2 | `refine` 2 | `refine` 2, `band` 2 |
+|---|---|---:|---:|---:|---:|---:|
+| `screen-v1` | Overlaps of items (G5) | 13.57 | 4.86 | 2.64 | 24.36 | 32.71 |
+| `screen-v2` | Overlaps of items (G5) | 10.03 | 3.63 | 2.62 | 18.33 | 27.95 |
+| `screen-v3` | Overlaps of items (G5) | 16.66 | 6.54 | 5.24 | 19.51 | 26.85 |
+| `screen-v1` | Share of the cut edges (G2) | 0.421 | 0.445 | 0.451 | 0.398 | 0.386 |
+| `screen-v2` | Share of the cut edges (G2) | 0.391 | 0.405 | 0.409 | 0.371 | 0.355 |
+| `screen-v3` | Share of the cut edges (G2) | 0.443 | 0.451 | 0.454 | 0.429 | 0.415 |
+
+- Prediction 1 holds. `boxCost` 1 has 61% to 64% fewer overlaps. It cuts 1.8% to 5.8% more edges, and the limit was 10%.
+- Prediction 2 holds. `boxCost` 2 has fewer overlaps than `boxCost` 1, and it cuts more edges.
+- Prediction 3 holds only in part. `refine` 2 cuts fewer edges and has more overlaps, but `band` 2 cuts the fewest edges.
+
+The verdicts of `boxCost` 1 against `cut` are the same on the three sets. It is `better` on the overlaps and on the agreement of the level links (Z9). It is `worse` on the share of the cut edges.
+
+**The decision: the default of `boxCost` stays 0.** The aim of `cut` is the fewest cut edges, and `boxCost` 1 is worse there on each set. No guard of the step falls, so `boxCost` 1 is the setting for a host that draws each group as a box. The defaults of `refine` and `band` also stay, because their gain on the cut edges costs overlaps on each set.
+
+The same screen compares the other rules with the default `quadtree`, in [`verdicts/local/`](verdicts/local/).
+
+| Rule | Far items (Z4) | Largest ratio (Z5) | Agreement of the links (Z9) |
+|---|---|---|---|
+| `kd` | no verdict | no verdict / better / better | no verdict / better / better |
+| `cut` | no verdict | no verdict / better / better | no verdict / better / worse |
+| `agglomerative` | better | better | no verdict / better / worse |
+| `leiden` | worse | worse | no verdict / no verdict / worse |
+| `pack` | better | worse | worse |
+| `termites` | no verdict | no verdict | no verdict / no verdict / worse |
+
+A cell with three labels is `screen-v1`, `screen-v2` and `screen-v3`.
 
 ## Level links through boxes
 
