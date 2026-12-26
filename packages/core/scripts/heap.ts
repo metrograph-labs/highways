@@ -1,45 +1,54 @@
 // The heap gate of the routers (HEAP-GATE): `node scripts/heap.ts [--budgets <file>] [--fixture <file>] [--out <file>]`.
-// It routes the dense board of ROUTE-SCALE (`data/scale/route-scale-fixture.json.gz`) with each router of the budget file, each router in its own process.
+// It routes the dense board of ROUTE-SCALE (`data/scale/route-scale-fixture.json.gz`) with each router of the budget file, each router in its own processes.
 // The routers are the 15 routers that the joint bench of layout-contract races. Its memory probe (L77) found that `streets` filled 4 to 5.7 GB there.
 //
 // The rules are in `heap-rows.ts`. Each limit is the worst of 5 or more CI runs plus their spread, with no margin factor.
-// Each process has two reads: its peak RSS, and the count of the bytes that the route allocated.
-// The peak depends on the time of each collection of V8, so the flags `FLAGS` fix that order. The count repeats to 0.3%, so it decides for each router.
+// Each router has three reads: the most live data that the route held, the count of the bytes that it allocated, and its peak RSS.
+// The first two do not depend on the time of a collection of V8, so they decide for each router.
+// One process counts the bytes. A second process makes each collection a full one, and it reads the live data and the peak RSS.
+// The live data is the used heap plus the external memory after a collection, minus the same sum before the route.
 // The gate fails when a process stops with an error, or when a read is above its limit.
 // Each process also has a heap cap, so a router that grows without end stops with an error of memory.
 // The peak RSS does not include the heap that V8 reserved but did not use. Thus a router can need a cap above its peak, and the cap has a floor.
 // A router with no read in the budget file fails the gate as a no read. The log and the artifact hold its first read.
 // The script `heap-budgets.ts` writes the reads of CI runs into the budget file.
 //
-// One process: `node <the flags> --max-old-space-size=<MB> scripts/heap.ts --router <name> [--fixture <file>] [--out <file>]` routes once and appends one row to `--out`.
+// One process: `node <the options of countFlags or liveFlags> scripts/heap.ts --router <name> --read <count|live> [--fixture <file>] [--out <file>]` routes once and appends one row to `--out`.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
-import { getHeapStatistics } from "node:v8";
+import { GCProfiler, getHeapStatistics } from "node:v8";
 import { gunzipSync } from "node:zlib";
 import { gateLine, jobModels, writeGateLine, type CaseRead, type GateRecordCase } from "@mark1russell7/rigor-bench";
 import { asRouter, getStrategy, highwayRouterStrategy, routePortfolio, routerStrategies, STRATEGIES, type Graph, type Result, type Strategy } from "../src/index.ts";
 import { envOf, type RecordEnv } from "./gates/paired.ts";
 import { keepRecord } from "./gates/records.ts";
-import { capOf, FLAGS, heapCases, judgeHeap, limitsOf, MIN_RUNS, ROW_LINE, type HeapBudgets } from "./heap-rows.ts";
+import { capOf, countFlags, heapCases, judgeHeap, limitsOf, liveFlags, MIN_RUNS, peakLive, ROW_LINE, type HeapBudgets, type HeapRead, type ReadKind } from "./heap-rows.ts";
 import { routeHash } from "./xplat.ts";
 
-/** One row of a process. */
-interface Row {
-  readonly router: string;
+/** The row of the process that counts the allocated bytes. */
+interface CountRow extends Pick<HeapRead, "allocMb"> {
   readonly ms: number;
-  readonly rssMb: number;
   readonly heapMb: number;
   readonly usedMb: number;
-  /** The bytes that the route allocated, in MB. */
-  readonly allocMb: number;
   /** The route hash of `scripts/xplat.ts`. Two equal hashes before and after a change show that the change keeps the output. */
   readonly hash: string;
   /** The computer and the mode (MEASURE-ISOLATE). Each router routes in a fresh process, so the mode is `fresh`. The context has the heap cap of the process. */
   readonly env?: RecordEnv;
+}
+
+/** The row of the process that reads the live data. */
+interface LiveRow extends Pick<HeapRead, "liveMb" | "rssMb"> {
+  /** The time of the route with the full collections. It is longer than the time of a usual route. */
+  readonly liveMs: number;
+}
+
+/** One row of a router: the reads of its two processes. */
+interface Row extends CountRow, LiveRow {
+  readonly router: string;
 }
 
 const mb = (bytes: number): number => Math.round(bytes / 2 ** 20);
@@ -57,20 +66,41 @@ function route(name: string, graph: Graph): Result {
   return asRouter(strategy).route(graph);
 }
 
-/** This function routes the fixture with one router in this process, and appends its row to `out`. */
-function one(name: string, fixture: string, out: string): void {
+/** This function reads the graph of a fixture. */
+function graphOf(fixture: string): Graph {
   const bytes = readFileSync(fixture);
-  const doc = JSON.parse((fixture.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("utf8")) as { graph: Graph };
+  return (JSON.parse((fixture.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("utf8")) as { graph: Graph }).graph;
+}
+
+/** This function routes the graph one time and counts the allocated bytes. */
+function countOf(name: string, graph: Graph): CountRow {
   const allocated = (): number => getHeapStatistics().total_allocated_bytes;
   const before = allocated();
   const t0 = performance.now();
-  const result = route(name, doc.graph);
+  const result = route(name, graph);
   const ms = Math.round(performance.now() - t0);
   const allocMb = Math.round((allocated() - before) / 2 ** 18) / 4;
-  // V8 can give back the heap of a peak before the route ends, so `total_heap_size` after the route can be much less than the peak. The gate reads the peak RSS.
   const heap = getHeapStatistics();
-  const row: Row = { router: name, ms, rssMb: mb(process.resourceUsage().maxRSS * 1024), heapMb: mb(heap.total_heap_size), usedMb: mb(heap.used_heap_size), allocMb, hash: routeHash(result), env: envOf("fresh") };
-  appendFileSync(out, JSON.stringify(row) + "\n");
+  return { ms, heapMb: mb(heap.total_heap_size), usedMb: mb(heap.used_heap_size), allocMb, hash: routeHash(result), env: envOf("fresh") };
+}
+
+/** This function routes the graph one time and reads its live data after each collection. */
+function liveOf(name: string, graph: Graph): LiveRow {
+  const collect = globalThis.gc;
+  if (collect === undefined) throw new Error("The read of the live data needs the options of liveFlags in heap-rows.ts.");
+  // The modules and the graph are live before the route. Their size changes with the source, so they are not a read of a router.
+  collect();
+  const start = getHeapStatistics();
+  const profiler = new GCProfiler();
+  profiler.start();
+  const t0 = performance.now();
+  const result = route(name, graph);
+  const liveMs = Math.round(performance.now() - t0);
+  // The last collection sees the result, because the next lines read it.
+  collect();
+  const peak = peakLive(profiler.stop()?.statistics ?? []);
+  if (result.routes.length === 0) throw new Error(`The router ${name} gave no route.`);
+  return { liveMs, liveMb: Math.round(((peak - start.used_heap_size - start.external_memory) / 2 ** 20) * 10) / 10, rssMb: mb(process.resourceUsage().maxRSS * 1024) };
 }
 
 /** This function runs each router of the budget file in its own process. It gives the rows of the summary and the count of the breaks. */
@@ -81,8 +111,8 @@ function gate(budgets: HeapBudgets, fixture: string, out: string): number {
     "",
     `The limits come from ${count} CI runs: ${budgets.runs.map((r) => r.run).join(", ") || "none"}.${count < MIN_RUNS ? ` A limit needs ${MIN_RUNS} runs, so these limits are not final.` : ""}`,
     "",
-    "| Router | Cap (MB) | Peak RSS (MB) | Limit RSS (MB) | Allocated (MB) | Limit allocated (MB) | Heap (MB) | ms | Route hash | Result |",
-    "|---|---:|---:|---:|---:|---:|---:|---:|---|---|",
+    "| Router | Cap (MB) | Peak live data (MB) | Limit live data (MB) | Peak RSS (MB) | Limit RSS (MB) | Allocated (MB) | Limit allocated (MB) | Heap (MB) | ms | Route hash | Result |",
+    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|",
   ];
   // The record names the computer, so a peak compares only with a peak of the same CPU model (MEASURE-ISOLATE).
   const env = envOf("fresh");
@@ -96,15 +126,22 @@ function gate(budgets: HeapBudgets, fixture: string, out: string): number {
   for (const [name, runs] of Object.entries(budgets.routers)) {
     const cap = capOf(budgets, runs);
     const tmp = join(tmpdir(), `heap-${process.pid}-${name}.jsonl`);
-    rmSync(tmp, { force: true });
     let error = "";
-    try {
-      execFileSync(process.execPath, [...FLAGS, `--max-old-space-size=${cap}`, here("./heap.ts"), "--router", name, "--fixture", fixture, "--out", tmp], { stdio: ["ignore", "inherit", "inherit"] });
-    } catch (e) {
-      error = `stopped (${(e as { status?: number }).status ?? "signal"})`;
-    }
-    const row = existsSync(tmp) ? (JSON.parse(readFileSync(tmp, "utf8").trim()) as Row) : undefined;
-    rmSync(tmp, { force: true });
+    const read = (kind: ReadKind, flags: readonly string[]): object | undefined => {
+      rmSync(tmp, { force: true });
+      try {
+        execFileSync(process.execPath, [...flags, here("./heap.ts"), "--router", name, "--read", kind, "--fixture", fixture, "--out", tmp], { stdio: ["ignore", "inherit", "inherit"] });
+      } catch (e) {
+        error = `stopped (${(e as { status?: number }).status ?? "signal"}) in the read of the ${kind === "count" ? "allocated bytes" : "live data"}`;
+      }
+      const row = existsSync(tmp) ? (JSON.parse(readFileSync(tmp, "utf8").trim()) as object) : undefined;
+      rmSync(tmp, { force: true });
+      return row;
+    };
+    const counted = read("count", countFlags(cap)) as CountRow | undefined;
+    // A router that stopped has a verdict, so its second process does not start.
+    const live = error === "" ? (read("live", liveFlags(name, cap)) as LiveRow | undefined) : undefined;
+    const row: Row | undefined = counted !== undefined && live !== undefined ? { router: name, ...counted, ...live } : undefined;
     if (row !== undefined) {
       const text = JSON.stringify({ ...row, cap });
       appendFileSync(out, text + "\n");
@@ -122,8 +159,8 @@ function gate(budgets: HeapBudgets, fixture: string, out: string): number {
       whys.push(`${name}: ${verdict.why}, at the cap ${cap} MB`);
     }
     const rssLimit = limits === undefined ? "" : (limits.rssMb ?? `none, the spread is ${Math.round(limits.rssSpread * 100)}%`);
-    lines.push(`| \`${name}\` | ${cap} | ${row?.rssMb ?? ""} | ${rssLimit} | ${row?.allocMb ?? ""} | ${limits?.allocMb ?? ""} | ${row?.heapMb ?? ""} | ${row?.ms ?? ""} | \`${row?.hash.slice(0, 16) ?? ""}\` | ${result} |`);
-    console.log(`heap: ${name}: cap ${cap} MB, ${row === undefined ? "no row" : `peak RSS ${row.rssMb} MB, allocated ${row.allocMb} MB, heap ${row.heapMb} MB, ${row.ms} ms`}, ${result}.`);
+    lines.push(`| \`${name}\` | ${cap} | ${row?.liveMb ?? ""} | ${limits?.liveMb ?? ""} | ${row?.rssMb ?? ""} | ${rssLimit} | ${row?.allocMb ?? ""} | ${limits?.allocMb ?? ""} | ${row?.heapMb ?? ""} | ${row?.ms ?? ""} | \`${row?.hash.slice(0, 16) ?? ""}\` | ${result} |`);
+    console.log(`heap: ${name}: cap ${cap} MB, ${row === undefined ? "no row" : `peak live data ${row.liveMb} MB, peak RSS ${row.rssMb} MB, allocated ${row.allocMb} MB, heap ${row.heapMb} MB, ${row.ms} ms and ${row.liveMs} ms`}, ${result}.`);
   }
   const summary = process.env["GITHUB_STEP_SUMMARY"];
   // An empty name is no file, as in `writeGateLine` of `@mark1russell7/rigor-bench`.
@@ -139,7 +176,9 @@ const fixture = resolve(opt("--fixture") ?? here("./data/scale/route-scale-fixtu
 const out = resolve(opt("--out") ?? "heap.jsonl");
 const router = opt("--router");
 if (router !== undefined) {
-  one(router, fixture, out);
+  const kind = opt("--read");
+  if (kind !== "count" && kind !== "live") throw new Error(`The option --read is count or live, not "${kind ?? ""}".`);
+  appendFileSync(out, JSON.stringify((kind === "count" ? countOf : liveOf)(router, graphOf(fixture))) + "\n");
 } else {
   const budgets = JSON.parse(readFileSync(resolve(opt("--budgets") ?? here("./data/heap/budgets.json")), "utf8")) as HeapBudgets;
   const breaks = gate(budgets, fixture, out);

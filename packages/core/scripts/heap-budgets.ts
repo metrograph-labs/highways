@@ -1,6 +1,7 @@
 /**
  * This script writes the reads of CI runs into the budget file of the heap gate.
  * Usage: `node packages/core/scripts/heap-budgets.ts [--replace] <run>:<commit>:<file> …`. A file is the artifact `heap-gate` of the run or the log of its job `heap`.
+ * Each file comes from a commit with the read of the live data. An older file has no such read, and the script refuses it.
  * With `--replace`, the new runs take the place of the old ones. Use it after a change that moves the memory of a router.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -27,6 +28,6 @@ writeFileSync(
 );
 for (const [name, reads] of Object.entries(routers)) {
   const l = limitsOf(reads!);
-  console.log(`${name}: peak RSS ${l.rssMb === null ? `no limit, spread ${(l.rssSpread * 100).toFixed(1)}%` : `${l.rssMb} MB`}, allocated ${l.allocMb} MB, from ${l.runs} runs.`);
+  console.log(`${name}: peak live data ${l.liveMb} MB, peak RSS ${l.rssMb === null ? `no limit, spread ${(l.rssSpread * 100).toFixed(1)}%` : `${l.rssMb} MB`}, allocated ${l.allocMb} MB, from ${l.runs} runs.`);
 }
 if (all.length < MIN_RUNS) console.log(`The file has ${all.length} runs, and a limit needs ${MIN_RUNS}.`);
