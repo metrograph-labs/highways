@@ -42,7 +42,7 @@ export const SCHEMA = "gate-flip/2";
 export const HEAP_ROUTER = "corners";
 /** The cell of the flip of the heap gate of the bench. It is the cell that ran out of its heap at 100 000 nodes. */
 export const HEAP_CELL = "plugs:run";
-/** The fault of the peak live data in the heap gate, in MB. It is above one step of the limit of `corners`, and below one step of the peak RSS. */
+/** The fault of the peak live data in the heap gate, in MB. The route of `corners` holds 7 MB, so its step is 2 MB. The fault is below one step of the peak RSS. */
 export const HEAP_FAULT_MB = 10;
 /** The fault of the allocation count in the heap gate, as a share of the count of `corners`. The limit is one step above the worst run, and one step is 5%. */
 export const HEAP_CHURN_SHARE = 0.1;

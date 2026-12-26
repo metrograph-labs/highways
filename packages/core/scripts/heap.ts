@@ -103,6 +103,9 @@ function liveOf(name: string, graph: Graph): LiveRow {
   return { liveMs, liveMb: Math.round(((peak - start.used_heap_size - start.external_memory) / 2 ** 20) * 10) / 10, rssMb: mb(process.resourceUsage().maxRSS * 1024) };
 }
 
+/** This function gives the text of a router with no row. The count stays in the log when only the process of the live data stopped. */
+const noRow = (counted: CountRow | undefined): string => (counted === undefined ? "no row" : `no live data, allocated ${counted.allocMb} MB, route hash ${counted.hash.slice(0, 16)}`);
+
 /** This function runs each router of the budget file in its own process. It gives the rows of the summary and the count of the breaks. */
 function gate(budgets: HeapBudgets, fixture: string, out: string): number {
   const count = budgets.runs.length;
@@ -160,7 +163,7 @@ function gate(budgets: HeapBudgets, fixture: string, out: string): number {
     }
     const rssLimit = limits === undefined ? "" : (limits.rssMb ?? `none, the spread is ${Math.round(limits.rssSpread * 100)}%`);
     lines.push(`| \`${name}\` | ${cap} | ${row?.liveMb ?? ""} | ${limits?.liveMb ?? ""} | ${row?.rssMb ?? ""} | ${rssLimit} | ${row?.allocMb ?? ""} | ${limits?.allocMb ?? ""} | ${row?.heapMb ?? ""} | ${row?.ms ?? ""} | \`${row?.hash.slice(0, 16) ?? ""}\` | ${result} |`);
-    console.log(`heap: ${name}: cap ${cap} MB, ${row === undefined ? "no row" : `peak live data ${row.liveMb} MB, peak RSS ${row.rssMb} MB, allocated ${row.allocMb} MB, heap ${row.heapMb} MB, ${row.ms} ms and ${row.liveMs} ms`}, ${result}.`);
+    console.log(`heap: ${name}: cap ${cap} MB, ${row === undefined ? noRow(counted) : `peak live data ${row.liveMb} MB, peak RSS ${row.rssMb} MB, allocated ${row.allocMb} MB, heap ${row.heapMb} MB, ${row.ms} ms and ${row.liveMs} ms`}, ${result}.`);
   }
   const summary = process.env["GITHUB_STEP_SUMMARY"];
   // An empty name is no file, as in `writeGateLine` of `@mark1russell7/rigor-bench`.
