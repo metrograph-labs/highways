@@ -10,6 +10,19 @@ The [repository README](https://github.com/metrograph-labs/highways#readme) tell
 pnpm add @mark1russell7/highways
 ```
 
+### The bytes of one import
+
+The package has one output file for each source file, and `package.json` has `sideEffects: false`. So a bundler drops each file that you do not import. These are the minified bytes of a user with one import, with the dependencies:
+
+| Import | One file for each source file | One file for the package |
+|---|---|---|
+| `polylineLength` | 154 | 943,501 |
+| `placeBadges` | 5,541 | 943,502 |
+| `sharedRouter` | 77,755 | 943,502 |
+| `STRATEGIES`, the registry of the strategies | 597,147 | 943,502 |
+
+The test `src/tree-shake.test.ts` holds a limit of bytes for the first three.
+
 ## Route a graph
 
 ```ts
