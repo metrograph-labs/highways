@@ -1,11 +1,11 @@
 diff --git a/.github/workflows/heap.yml b/.github/workflows/heap.yml
-index 07dd749..7146b11 100644
+index d005e001..38edcf38 100644
 --- a/.github/workflows/heap.yml
 +++ b/.github/workflows/heap.yml
 @@ -36,6 +36,9 @@ jobs:
            node-version: 26
            cache: pnpm
-       - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+       - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
 +      - uses: mark1russell7/template/.github/actions/gate-record@f398e6e8af7ca0ad66dd49bd45f3ec445d5fc5db # main
 +        with:
 +          mode: start
@@ -25,13 +25,13 @@ index 07dd749..7146b11 100644
          if: ${{ !cancelled() }}
          with:
 diff --git a/.github/workflows/scale.yml b/.github/workflows/scale.yml
-index 19323ac..3d8d101 100644
+index f484e6a7..f3d113be 100644
 --- a/.github/workflows/scale.yml
 +++ b/.github/workflows/scale.yml
 @@ -213,6 +213,9 @@ jobs:
            node-version: 26
            cache: pnpm
-       - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+       - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
 +      - uses: mark1russell7/template/.github/actions/gate-record@f398e6e8af7ca0ad66dd49bd45f3ec445d5fc5db # main
 +        with:
 +          mode: start
@@ -51,13 +51,13 @@ index 19323ac..3d8d101 100644
          if: always()
          with:
 diff --git a/.github/workflows/search-work.yml b/.github/workflows/search-work.yml
-index c33ad8a..7c1460f 100644
+index bcd283d7..250af1fe 100644
 --- a/.github/workflows/search-work.yml
 +++ b/.github/workflows/search-work.yml
 @@ -51,12 +51,20 @@ jobs:
            node-version: 26
            cache: pnpm
-       - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+       - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
 +      - uses: mark1russell7/template/.github/actions/gate-record@f398e6e8af7ca0ad66dd49bd45f3ec445d5fc5db # main
 +        with:
 +          mode: start
@@ -76,7 +76,7 @@ index c33ad8a..7c1460f 100644
          if: ${{ !cancelled() }}
          with:
 diff --git a/.github/workflows/sections-gate.yml b/.github/workflows/sections-gate.yml
-index b855510..ba3877e 100644
+index 0ddbaed0..9c821028 100644
 --- a/.github/workflows/sections-gate.yml
 +++ b/.github/workflows/sections-gate.yml
 @@ -87,6 +87,9 @@ jobs:
@@ -104,7 +104,7 @@ index b855510..ba3877e 100644
 @@ -144,6 +152,9 @@ jobs:
            node-version: 26
            cache: pnpm
-       - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+       - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
 +      - uses: mark1russell7/template/.github/actions/gate-record@f398e6e8af7ca0ad66dd49bd45f3ec445d5fc5db # main
 +        with:
 +          mode: start
