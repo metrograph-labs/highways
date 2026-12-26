@@ -1,0 +1,385 @@
+diff --git a/.github/workflows/grammar-screen.yml b/.github/workflows/grammar-screen.yml
+index e88079d..c39a17a 100644
+--- a/.github/workflows/grammar-screen.yml
++++ b/.github/workflows/grammar-screen.yml
+@@ -1,7 +1,8 @@
+ # The grammar screen (D23 step 4). It screens the points of `routeSpace` that `packages/core/scripts/grammar-points.ts` gives.
+-# Each shard job writes the same file of points, screens its own shard with `grammar-screen.ts`, and keeps its files as an artifact.
++# The plan job writes the file of points with parts of similar time, from the measured times in `packages/core/scripts/data/grammar-screen/times.json`.
++# Each shard job screens its own part with `grammar-screen.ts`, and keeps its files as an artifact.
+ # The join job joins the shards with `grammar-join.ts`, writes the cost to the summary, and keeps `grammar-screen.json` as an artifact.
+-# The default run has 7 shard jobs and the join: 8 jobs, the limit of one screen run.
++# The default budget keeps each shard below 20 minutes on the slowest runner, half of its time limit: 15 shards of 1,000 points, 3 at one time.
+ name: Grammar screen
+ 
+ on:
+@@ -14,8 +15,8 @@ on:
+         description: "The seed of the draw of the points."
+         default: "1"
+       shards:
+-        description: "The shards, as a JSON list of the numbers from 0. The count of the list is the count of the shards."
+-        default: "[0,1,2,3,4,5,6]"
++        description: "The count of the shards, or budget:<seconds> for the smallest count that keeps each shard within the budget."
++        default: "budget:1200"
+       set:
+         description: "The screen set."
+         default: "screen-v1"
+@@ -35,7 +36,44 @@ defaults:
+     shell: bash
+ 
+ jobs:
++  plan:
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    permissions:
++      contents: read
++    outputs:
++      shards: ${{ steps.plan.outputs.shards }}
++    env:
++      N: ${{ inputs.n }}
++      SEED: ${{ inputs.seed }}
++      SHARDS: ${{ inputs.shards }}
++      SET: ${{ inputs.set }}
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
++      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
++        with:
++          node-version: 26
++          cache: pnpm
++      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
++      - id: plan
++        name: Plan the shards by time
++        working-directory: packages/core
++        run: |
++          set -o pipefail
++          node scripts/grammar-points.ts "$GITHUB_WORKSPACE/points.json" "$N" "$SEED" "$SHARDS" "$SET" | tee "$RUNNER_TEMP/plan.txt" "$GITHUB_STEP_SUMMARY"
++          # The last line is the JSON list of the shards.
++          echo "shards=$(tail -n 1 "$RUNNER_TEMP/plan.txt")" >> "$GITHUB_OUTPUT"
++      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        with:
++          name: grammar-points
++          path: points.json
++          if-no-files-found: error
++
+   shard:
++    needs: plan
+     runs-on: ubuntu-latest
+     timeout-minutes: ${{ fromJSON(inputs.minutes || '40') }}
+     permissions:
+@@ -45,11 +83,8 @@ jobs:
+       # The account runs at most 40 jobs at one time across all repositories, and heavy work keeps 28 of them at most. So a heavy matrix runs 3 cells at most (RUNNER-SLOTS).
+       max-parallel: 3
+       matrix:
+-        shard: ${{ fromJSON(inputs.shards) }}
++        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+     env:
+-      N: ${{ inputs.n }}
+-      SEED: ${{ inputs.seed }}
+-      SHARDS: ${{ inputs.shards }}
+       SET: ${{ inputs.set }}
+       SHARD: ${{ matrix.shard }}
+     steps:
+@@ -62,15 +97,22 @@ jobs:
+           node-version: 26
+           cache: pnpm
+       - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
++      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
++        with:
++          name: grammar-points
+       - name: Screen the shard
+         working-directory: packages/core
+         run: |
+           set -o pipefail
+-          count=$(jq length <<< "$SHARDS")
+-          out="$GITHUB_WORKSPACE/out"
+-          node scripts/grammar-points.ts "$out/points.json" "$N" "$SEED" "$count"
+-          node scripts/grammar-screen.ts --points "$out/points.json" --shard "$SHARD" --set "$SET" --out "$out" 2> "$RUNNER_TEMP/screen.log" | tee -a "$GITHUB_STEP_SUMMARY"
+-          tail -n 5 "$RUNNER_TEMP/screen.log"
++          node scripts/grammar-screen.ts --points "$GITHUB_WORKSPACE/points.json" --shard "$SHARD" --set "$SET" --out "$GITHUB_WORKSPACE/out" 2> "$GITHUB_WORKSPACE/screen.log" | tee -a "$GITHUB_STEP_SUMMARY"
++          tail -n 5 "$GITHUB_WORKSPACE/screen.log"
++      # A shard that stops at its limit keeps the time of each finished input, so the next plan has a measure of it.
++      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        if: ${{ !success() }}
++        with:
++          name: grammar-log-${{ matrix.shard }}
++          path: screen.log
++          if-no-files-found: ignore
+       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+         with:
+           name: grammar-shard-${{ matrix.shard }}
+@@ -80,16 +122,12 @@ jobs:
+           if-no-files-found: error
+ 
+   join:
+-    needs: shard
++    needs: [plan, shard]
+     if: ${{ !cancelled() }}
+     runs-on: ubuntu-latest
+     timeout-minutes: 15
+     permissions:
+       contents: read
+-    env:
+-      N: ${{ inputs.n }}
+-      SEED: ${{ inputs.seed }}
+-      SHARDS: ${{ inputs.shards }}
+     steps:
+       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+@@ -105,13 +143,14 @@ jobs:
+           pattern: grammar-shard-*
+           path: shards
+           merge-multiple: true
++      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
++        with:
++          name: grammar-points
+       # The join expects the files of each shard (FAIL-CLOSED), so a failed shard fails the join.
+       - name: Join the shards
+         working-directory: packages/core
+         run: |
+           set -o pipefail
+-          count=$(jq length <<< "$SHARDS")
+-          node scripts/grammar-points.ts "$GITHUB_WORKSPACE/points.json" "$N" "$SEED" "$count"
+           node scripts/grammar-join.ts --points "$GITHUB_WORKSPACE/points.json" --in "$GITHUB_WORKSPACE/shards" --out "$GITHUB_WORKSPACE/grammar-screen.json" | tee -a "$GITHUB_STEP_SUMMARY"
+       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+         with:
+diff --git a/.github/workflows/records.yml b/.github/workflows/records.yml
+index 5f80329..e324ace 100644
+--- a/.github/workflows/records.yml
++++ b/.github/workflows/records.yml
+@@ -1,6 +1,7 @@
+ # This workflow writes one record of `packages/core/scripts` in one normal CI job, and it keeps the record as an artifact.
+ # A record that takes minutes of memory runs here, so that it leaves a run and it does not wait for a lease on a shared machine.
+ # The summary states the real time of the job. The record goes into the branch by a commit of its owner.
++# With the input `records`, the job writes each named record in turn. A change of the routes makes several records stale at one time.
+ name: Records
+ 
+ on:
+@@ -15,15 +16,19 @@ on:
+           - through-floor
+           - through-check
+           - paint-tie
++          - route-tie
+           - joint-win
+           - session-time
++      records:
++        description: "Several records in turn, separated by spaces (for example route-tie route-pairs). It replaces the choice above."
++        default: ""
+ 
+ permissions:
+   contents: read
+ 
+ concurrency:
+   # One run for each record and ref (RUNNER-SLOTS).
+-  group: ${{ github.workflow }}-${{ inputs.record }}-${{ github.ref }}
++  group: ${{ github.workflow }}-${{ inputs.records || inputs.record }}-${{ github.ref }}
+   cancel-in-progress: false
+ 
+ defaults:
+@@ -34,9 +39,10 @@ jobs:
+   record:
+     runs-on: ubuntu-latest
+     # The slowest record, `paint-tie`, took 23 min on a shared machine. The limit is 2 times that, and more for the install.
+-    timeout-minutes: 60
++    # Several records in one job get 120 minutes.
++    timeout-minutes: ${{ inputs.records != '' && 120 || 60 }}
+     env:
+-      RECORD: ${{ inputs.record }}
++      RECORDS: ${{ inputs.records || inputs.record }}
+     steps:
+       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+@@ -47,14 +53,28 @@ jobs:
+           node-version: 26
+           cache: pnpm
+       - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
+-      - name: Write the record
++      - name: Write the records
+         run: |
+           set -o pipefail
+-          SECONDS=0
+-          node "packages/core/scripts/$RECORD.ts" "out/$RECORD/record.json"
+-          { echo "## Record $RECORD"; echo; echo "The script took $SECONDS s on $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)."; } >> "$GITHUB_STEP_SUMMARY"
++          for record in $RECORDS; do
++            # A name is a script of packages/core/scripts, so a wrong name stops the job before it starts a script.
++            [[ "$record" =~ ^[a-z0-9-]+$ && -f "packages/core/scripts/$record.ts" ]] || { echo "::error::$record is not a script of a record."; exit 1; }
++          done
++          for record in $RECORDS; do
++            SECONDS=0
++            # The job starts from the committed record. A script can keep a part of its file that another script writes (`bisect` of `split-spacing`).
++            if [ -f "packages/core/scripts/data/$record/record.json" ]; then
++              mkdir -p "out/$record"
++              cp "packages/core/scripts/data/$record/record.json" "out/$record/record.json"
++            fi
++            node "packages/core/scripts/$record.ts" "out/$record/record.json"
++            { echo "## Record $record"; echo; echo "The script took $SECONDS s on $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)."; echo; } >> "$GITHUB_STEP_SUMMARY"
++          done
+       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        # After a failed record, the artifact keeps the records before it.
++        if: ${{ !cancelled() }}
+         with:
+-          name: record-${{ inputs.record }}
+-          path: out/${{ inputs.record }}/record.json
++          # One record keeps the name of its artifact. Several records go into one artifact, one folder each.
++          name: ${{ inputs.records != '' && 'records' || format('record-{0}', inputs.record) }}
++          path: ${{ inputs.records != '' && 'out' || format('out/{0}/record.json', inputs.record) }}
+           if-no-files-found: error
+diff --git a/.github/workflows/sections-bisect.yml b/.github/workflows/sections-bisect.yml
+index da4e540..b6cee94 100644
+--- a/.github/workflows/sections-bisect.yml
++++ b/.github/workflows/sections-bisect.yml
+@@ -129,14 +129,15 @@ jobs:
+       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+         with:
+           node-version: 26
+-      # The script reads the pairs and the rounds. A bad input fails this job, so no measure job starts.
++      # The script reads the pairs, the rounds and the routers. A bad input fails this job, so no measure job starts.
+       - id: plan
+         env:
+           PAIRS: ${{ inputs.pairs }}
+           ROUNDS: ${{ inputs.confirmRounds }}
++          ROUTERS: ${{ inputs.routers }}
+         run: |
+           set -o pipefail
+-          matrix=$(node packages/core/scripts/sections-bisect.ts --plan "$PAIRS" --rounds "$ROUNDS")
++          matrix=$(node packages/core/scripts/sections-bisect.ts --plan "$PAIRS" --rounds "$ROUNDS" --routers "$ROUTERS")
+           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+ 
+   confirm:
+diff --git a/.github/workflows/sweep.yml b/.github/workflows/sweep.yml
+index c38a695..e328562 100644
+--- a/.github/workflows/sweep.yml
++++ b/.github/workflows/sweep.yml
+@@ -25,6 +25,13 @@ on:
+       draw:
+         description: "Empty: the inputs of screen-v1. A number n: n drawn inputs of each family, each with its own values of the dimensions of its family (SPACE-INPUTS)."
+         default: ""
++      pairs:
++        description: "A number n: the sweep also changes each pair of options, with n values of each option (TUNE). The record then has no fit."
++        default: ""
++      options:
++        description: "False: the sweep reads each strategy at its defaults only. It is a quick check of a slow strategy."
++        type: boolean
++        default: true
+       minutes:
+         description: "The limit of the job in minutes. A draw takes inputs of each size in the range of its family, so time a small draw first."
+         default: "20"
+@@ -98,6 +105,8 @@ jobs:
+       STRATEGIES: ${{ matrix.cell.strategies }}
+       FAMILIES: ${{ matrix.cell.families }}
+       DRAW: ${{ matrix.cell.draw }}
++      PAIRS: ${{ !inputs.plan && inputs.pairs || '' }}
++      OPTIONS: ${{ inputs.plan || inputs.options }}
+     steps:
+       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+@@ -116,6 +125,8 @@ jobs:
+           args=(--step "$STEP" --strategy "$STRATEGIES" --out "$GITHUB_WORKSPACE/out/$RECORD")
+           if [ -n "$FAMILIES" ]; then args+=(--families "$FAMILIES"); fi
+           if [ -n "$DRAW" ]; then args+=(--draw "$DRAW"); fi
++          if [ -n "$PAIRS" ]; then args+=(--pairs "$PAIRS" --fit no); fi
++          if [ "$OPTIONS" = false ]; then args+=(--options no --fit no); fi
+           # The log streams each progress line, so a run that ends at its limit still shows the time of each setting.
+           node scripts/sweep.ts "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/sweep.log"
+           { echo "## Sweep of $STEP"; echo; echo "The script took $SECONDS s on $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)."; echo; echo '```'; tail -n 20 "$RUNNER_TEMP/sweep.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+diff --git a/packages/core/scripts/workflow-inputs.test.ts b/packages/core/scripts/workflow-inputs.test.ts
+new file mode 100644
+index 0000000..f987699
+--- /dev/null
++++ b/packages/core/scripts/workflow-inputs.test.ts
+@@ -0,0 +1,93 @@
++// The inputs of the hand-started workflows reach their scripts. GitHub reads a workflow only after its merge, so a lost input shows first in a run of an hour.
++import { execFileSync, spawnSync } from "node:child_process";
++import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++
++const SCRIPTS = fileURLToPath(new URL(".", import.meta.url));
++const workflow = (name: string): string => readFileSync(join(SCRIPTS, "../../../.github/workflows", name), "utf8");
++/** This function gives the shell text of the step with the name, without its indent. */
++const stepOf = (text: string, name: string): string => {
++  const [, after = ""] = text.split(new RegExp(`name: ${name}\\n`));
++  return (/run: \|\n((?: {10}.*\n)+)/.exec(after)?.[1] ?? "").replaceAll(/^ {10}/gm, "");
++};
++
++let folder = "";
++beforeAll(() => {
++  folder = mkdtempSync(join(tmpdir(), "workflow-inputs-"));
++});
++afterAll(() => rmSync(folder, { recursive: true, force: true }));
++
++describe("Grammar screen", () => {
++  const text = workflow("grammar-screen.yml");
++
++  it("takes its shards from the plan job, and each job reads the same file of points", () => {
++    expect(text).toContain("shard: ${{ fromJSON(needs.plan.outputs.shards) }}");
++    expect(text.match(/grammar-points\.ts "/g)).toHaveLength(1);
++    expect(text.match(/name: grammar-points$/gm)).toHaveLength(3);
++  });
++
++  it("has a default budget that keeps each shard below half of the time limit", () => {
++    const shards = /shards:\n.*\n\s+default: "([^"]+)"/.exec(text)![1]!;
++    const minutes = Number(/minutes:\n.*\n\s+default: "(\d+)"/.exec(text)![1]);
++    const file = join(folder, "points.json");
++    const out = execFileSync(process.execPath, [join(SCRIPTS, "grammar-points.ts"), file, "1000", "1", shards, "screen-v1"], { encoding: "utf8" });
++    const list = JSON.parse(out.trimEnd().split("\n").at(-1)!) as number[];
++    const { parts } = JSON.parse(readFileSync(file, "utf8")) as { parts: { seconds: number }[] };
++    expect(list).toEqual(parts.map((_, k) => k));
++    expect(Math.max(...parts.map((p) => p.seconds))).toBeLessThanOrEqual((minutes * 60) / 2);
++  });
++});
++
++describe("Sweep", () => {
++  /** This function runs the shell that makes the arguments of the sweep, with a stand-in for `node` that prints them. */
++  const argsOf = (env: Record<string, string>): string => {
++    const shell = stepOf(workflow("sweep.yml"), "Sweep the options");
++    const make = shell.split("\n").filter((line) => /^(args=|if \[ )/.test(line)).join("\n");
++    expect(make).toContain("--pairs");
++    const run = spawnSync("bash", ["-euo", "pipefail", "-c", `${make}\necho "\${args[@]}"`], { encoding: "utf8", env: { PATH: process.env["PATH"] ?? "", GITHUB_WORKSPACE: "/w", RECORD: "r.json", STEP: "router", STRATEGIES: "repel", FAMILIES: "", DRAW: "", PAIRS: "", OPTIONS: "true", ...env } });
++    expect(run.stderr).toBe("");
++    return run.stdout.trim();
++  };
++
++  it("gives no new argument at the defaults", () => {
++    expect(argsOf({})).toBe("--step router --strategy repel --out /w/out/r.json");
++    // A run of the schedule has no inputs, so the value is empty.
++    expect(argsOf({ OPTIONS: "" })).toBe("--step router --strategy repel --out /w/out/r.json");
++  });
++
++  it("gives the pairs and the defaults-only read to the script, each with no fit", () => {
++    expect(argsOf({ PAIRS: "2" })).toMatch(/ --pairs 2 --fit no$/);
++    expect(argsOf({ OPTIONS: "false" })).toMatch(/ --options no --fit no$/);
++  });
++});
++
++describe("Records", () => {
++  const text = workflow("records.yml");
++
++  it("offers only records that have a script", () => {
++    const names = [...text.split("options:\n")[1]!.split("\n      records:")[0]!.matchAll(/^ {10}- ([a-z0-9-]+)$/gm)].map((m) => m[1]!);
++    expect(names).toContain("route-tie");
++    expect(names.filter((name) => !existsSync(join(SCRIPTS, `${name}.ts`)))).toEqual([]);
++  });
++
++  it("stops at a name with no script before it starts a script", () => {
++    const shell = stepOf(text, "Write the records");
++    const fake = join(folder, "node");
++    writeFileSync(fake, "#!/bin/sh\necho \"STARTED $1\"\n", { mode: 0o755 });
++    const run = (records: string) =>
++      spawnSync("bash", ["-euo", "pipefail", "-c", shell], { encoding: "utf8", cwd: join(SCRIPTS, "../../.."), env: { PATH: `${folder}:${process.env["PATH"] ?? ""}`, RECORDS: records, GITHUB_STEP_SUMMARY: join(folder, "summary.md") } });
++    const bad = run("through-check ../../../etc/passwd");
++    expect(bad.status).toBe(1);
++    expect(bad.stdout).not.toContain("STARTED");
++    expect(bad.stdout).toContain("is not a script of a record");
++  });
++});
++
++describe("Sections bisect", () => {
++  it("checks the names of the routers in the plan job", () => {
++    expect(workflow("sections-bisect.yml")).toMatch(/--plan "\$PAIRS" --rounds "\$ROUNDS" --routers "\$ROUTERS"/);
++  });
++});
