@@ -718,6 +718,20 @@ Mode `fresh` rotates the arms by round. With 3 arms, one arm of a pair goes firs
 - 1 of the 8 groups is over its shuffle: `router n41-64` on the A/A pair. No correction applies to that count, so it is not a finding. The group reads again first when the order changes.
 - No limit moves on this record. This read is of one run.
 
+**The mirrored order.** The mirrored order puts each arm of a pair first in half of the rounds. Run [42055478555](https://github.com/metrograph-labs/highways/actions/runs/42055478555) has it, with 5 jobs of 10 rounds and 42 inputs. Its records are in `packages/core/scripts/data/arm-order/narrow-42055478555/`.
+
+| Pair | Group | Inputs | Difference | Shuffle q95 | Bias | Shuffle q95 |
+|---|---|---:|---:|---:|---:|---:|
+| A/A | `router n41-64` | 36 | 0.0040 | 0.0089 | -0.0003 | 0.0008 |
+| A/A | whole | 42 | 0.0026 | 0.0079 | -0.0003 | 0.0008 |
+| A/A | `router n100` | 4 | -0.0046 | 0.0283 | -0.0002 | 0.0055 |
+| A/A | `setup n100` | 2 | -0.0023 | 0.0122 | -0.0018 | 0.0019 |
+| head | `router n41-64` | 36 | -0.0030 | 0.0086 | 0 | 0.0012 |
+| head | whole | 42 | -0.0017 | 0.0077 | 0 | 0.0010 |
+
+- The group `router n41-64` of the A/A pair is under its shuffle. So the value of the first record was noise.
+- No group of the two pairs is over its shuffle. The test `arm-order.test.ts` reads the committed jobs again.
+
 ### The predictions of PORTFOLIO-SPEED
 
 | Prediction | Result |

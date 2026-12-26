@@ -16,6 +16,7 @@ import { Grid, nodeGrid, pointCell } from "../grid.ts";
 import { Clearances, type DrawnSegments, type Ends } from "./clearances.ts";
 import { readCrossings, type CountCrossingsOptions } from "./crossings.ts";
 import { nodeIndex, type Graph, type Node, type Result } from "../model.ts";
+import { EXACT_CROSSINGS } from "./measures/sample.ts";
 import { PAIR_BASE, PairIds } from "./pair-ids.ts";
 
 /** The quality of a result. Lower is better for each value except `clearance`. */
@@ -372,6 +373,220 @@ function crossedRuns(m: { readonly points: readonly Point[] }, n: { readonly poi
     if (ends.length > 0) runs.push(ends);
   });
   return runs;
+}
+
+/** One drawn segment of `SwapCrossings`. Two segments with the same key have the same rounded ends. The first route that paints a key gives its segment. */
+interface SwapSegment {
+  readonly key: number;
+  readonly a: Point;
+  readonly b: Point;
+  /** The segments that this one touches, with the sign of the crossing, and the segments that it crosses with no touch. */
+  readonly touches: { readonly other: number; readonly cross: boolean }[];
+  readonly crosses: number[];
+}
+
+/**
+ * The count of `drawnCrossings` for a set of routes where each route has two forms (GUARD-COUNT). `swap` changes one route to its other form.
+ * The first count costs approximately one count of each form. Then a swap reads only the segments of that route, so a chooser can try each route.
+ *
+ * The count follows `paintedCrossings`. There is one segment for each pair of ends, and the sign decides if two segments cross. A touch takes the rule of a shared run.
+ * Where `drawnCrossings` takes a sample or the signs, for more than 20 000 segments or `RUN_PAIRS` pairs of routes, `count` calls it.
+ */
+export class SwapCrossings {
+  readonly #forms: readonly (readonly [readonly Point[], readonly Point[]])[];
+  /** The form of each route: 0 for the first list and 1 for the second. */
+  readonly #form: Uint8Array;
+  /** The segments of the two forms of each route, one for each key, in the order of the route. */
+  readonly #ofRoute: (readonly [ReadonlyMap<number, number>, ReadonlyMap<number, number>])[] = [];
+  readonly #segs: SwapSegment[] = [];
+  /** The routes that draw each key, in the order of the routes, and the segment that the first of them gives. The value -1 is no segment. */
+  readonly #owners: number[][] = [];
+  readonly #active: number[] = [];
+  /** The number of touches of each pair of routes, from each of its two routes. */
+  readonly #pairs: Map<number, number>[];
+  #pairCount = 0;
+  readonly #known = new Map<number, readonly (readonly RunEnd[])[]>();
+  readonly #runs = new Map<string, { readonly ends: readonly RunEnd[]; n: number }>();
+  #signs = 0;
+  /** The route that `swap` changes. Its runs leave before the change and come back after it. */
+  #busy = -1;
+
+  /** This constructor takes the two forms of each route. The lists have the same length, and the first list gives the forms at the start. */
+  constructor(first: readonly (readonly Point[])[], second: readonly (readonly Point[])[]) {
+    if (first.length !== second.length) throw new RangeError(`The two lists have ${first.length} and ${second.length} routes. Each route needs two forms.`);
+    this.#forms = first.map((p, r) => [p, second[r]!]);
+    this.#form = new Uint8Array(first.length);
+    this.#pairs = first.map(() => new Map());
+    const points = new PairIds();
+    const keys = new Map<number, number>();
+    const byEnds = new Map<string, number>();
+    const read = (path: readonly Point[]): Map<number, number> => {
+      const out = new Map<number, number>();
+      const id = (p: Point): number => points.id(Math.round(p.x * 8), Math.round(p.y * 8));
+      for (let i = 1; i < path.length; i++) {
+        const [a, b] = [path[i - 1]!, path[i]!];
+        const [ka, kb] = [id(a), id(b)];
+        if (ka === kb) continue;
+        const pair = Math.min(ka, kb) * PAIR_BASE + Math.max(ka, kb);
+        let key = keys.get(pair);
+        if (key === undefined) {
+          keys.set(pair, (key = this.#owners.length));
+          this.#owners.push([]);
+          this.#active.push(-1);
+        }
+        if (out.has(key)) continue;
+        const ends = `${a.x},${a.y},${b.x},${b.y}`;
+        let seg = byEnds.get(ends);
+        if (seg === undefined) {
+          byEnds.set(ends, (seg = this.#segs.length));
+          this.#segs.push({ key, a, b, touches: [], crosses: [] });
+        }
+        out.set(key, seg);
+      }
+      return out;
+    };
+    for (const [p, q] of this.#forms) {
+      const one = read(p);
+      this.#ofRoute.push([one, p === q ? one : read(q)]);
+    }
+    if (this.#segs.length > EXACT_CROSSINGS) return;
+    this.#relate();
+    this.#ofRoute.forEach(([one], r) => {
+      for (const key of one.keys()) this.#owners[key]!.push(r);
+    });
+    for (let key = 0; key < this.#owners.length; key++) this.#enter(key);
+  }
+
+  /** This method gives the points of a route in its form of this time. */
+  points(route: number): readonly Point[] {
+    return this.#forms[route]![this.#form[route]!]!;
+  }
+
+  /** This method changes a route to its other form. A second call changes it back. */
+  swap(route: number): void {
+    const [one, two] = this.#ofRoute[route]!;
+    const from = this.#form[route]!;
+    this.#form[route] = 1 - from;
+    if (one === two || this.#segs.length > EXACT_CROSSINGS) return;
+    this.#form[route] = from;
+    for (const other of this.#pairs[route]!.keys()) this.#addRuns(route, other, -1);
+    this.#busy = route;
+    const [old, next] = from === 0 ? [one, two] : [two, one];
+    // A key with the same segment in the two forms keeps its owners and its points.
+    const keys = [...old].filter(([key, seg]) => next.get(key) !== seg).map(([key]) => key);
+    for (const key of next.keys()) if (!old.has(key)) keys.push(key);
+    for (const key of keys) this.#leave(key);
+    this.#form[route] = 1 - from;
+    for (const key of keys) {
+      const owners = this.#owners[key]!;
+      const at = owners.indexOf(route);
+      if (at >= 0 && !next.has(key)) owners.splice(at, 1);
+      else if (at < 0) {
+        const place = owners.findIndex((r) => r > route);
+        owners.splice(place < 0 ? owners.length : place, 0, route);
+      }
+    }
+    for (const key of keys) this.#enter(key);
+    this.#busy = -1;
+    for (const other of this.#pairs[route]!.keys()) this.#addRuns(route, other, 1);
+  }
+
+  /** This method gives the crossings of the routes in their forms of this time. */
+  count(): number {
+    if (this.#segs.length > EXACT_CROSSINGS || this.#pairCount > RUN_PAIRS) return drawnCrossings(this.#forms.map((_, r) => this.points(r)));
+    return this.#signs + coverRuns([...this.#runs.values()].map((run) => run.ends)).length;
+  }
+
+  /** This method finds the contact of each two segments one time. The two forms of all routes are in one grid. */
+  #relate(): void {
+    const segs = this.#segs;
+    const grid = new Grid<number>(Math.max(20, segs.reduce((s, { a, b }) => s + dist(a, b), 0) / Math.max(1, segs.length)));
+    segs.forEach(({ a, b }, i) => grid.addSegment(i, a, b));
+    const steps = new Float64Array(segs.length * 4);
+    segs.forEach(({ a, b }, i) => steps.set([Math.round(a.x * EPS_STEPS), Math.round(a.y * EPS_STEPS), Math.round(b.x * EPS_STEPS), Math.round(b.y * EPS_STEPS)], i * 4));
+    segs.forEach((s, i) => {
+      grid.querySegment(s.a, s.b, 0, (j) => {
+        const other = segs[j]!;
+        if (j <= i || other.key === s.key) return;
+        const contact = contactOf(steps, i * 4, j * 4);
+        if (contact === "vertex") return;
+        const cross = segmentsCross(s.a, s.b, other.a, other.b);
+        if (contact === "touch") {
+          s.touches.push({ other: j, cross });
+          other.touches.push({ other: i, cross });
+        } else if (cross) {
+          s.crosses.push(j);
+          other.crosses.push(i);
+        }
+      });
+    });
+  }
+
+  /** This method takes the segment of a key out of the count. */
+  #leave(key: number): void {
+    const seg = this.#active[key]!;
+    if (seg < 0) return;
+    this.#active[key] = -1;
+    this.#add(this.#segs[seg]!, -1);
+  }
+
+  /** This method adds the segment of a key to the count. The first route that draws the key gives the segment. */
+  #enter(key: number): void {
+    const first = this.#owners[key]![0];
+    if (first === undefined) return;
+    const seg = this.#ofRoute[first]![this.#form[first]!]!.get(key)!;
+    this.#add(this.#segs[seg]!, 1);
+    this.#active[key] = seg;
+  }
+
+  /** This method adds or takes away the crossings of a segment with each segment in the count. */
+  #add(seg: SwapSegment, sign: 1 | -1): void {
+    for (const j of seg.crosses) if (this.#active[this.#segs[j]!.key] === j) this.#signs += sign;
+    if (seg.touches.length === 0) return;
+    const p = this.#owners[seg.key]!;
+    for (const { other, cross } of seg.touches) {
+      const { key } = this.#segs[other]!;
+      if (this.#active[key] !== other) continue;
+      const q = this.#owners[key]!;
+      // One route draws the two segments, so the sign decides, as in `SharedRunRule.add`.
+      if (p.length === 1 && q.length === 1 && p[0] === q[0]) {
+        if (cross) this.#signs += sign;
+        continue;
+      }
+      for (let x = 0; x < p.length && x < RUN_ROUTES; x++) for (let y = 0; y < q.length && y < RUN_ROUTES; y++) if (p[x] !== q[y]) this.#touch(p[x]!, q[y]!, sign);
+    }
+  }
+
+  /** This method counts one touch of a pair of routes. The runs of a pair count while the pair has a touch. */
+  #touch(m: number, n: number, sign: 1 | -1): void {
+    const before = this.#pairs[m]!.get(n) ?? 0;
+    const after = before + sign;
+    if (after === 0) {
+      this.#pairs[m]!.delete(n);
+      this.#pairs[n]!.delete(m);
+    } else {
+      this.#pairs[m]!.set(n, after);
+      this.#pairs[n]!.set(m, after);
+    }
+    if (before !== 0 && after !== 0) return;
+    this.#pairCount += sign;
+    if (m !== this.#busy && n !== this.#busy) this.#addRuns(m, n, sign);
+  }
+
+  /** This method adds or takes away the crossed runs of a pair of routes. Two pairs can have the same run, and it counts one time. */
+  #addRuns(m: number, n: number, sign: 1 | -1): void {
+    const [low, high] = [Math.min(m, n), Math.max(m, n)];
+    const id = (low * this.#forms.length + high) * 4 + this.#form[low]! * 2 + this.#form[high]!;
+    let runs = this.#known.get(id);
+    if (runs === undefined) this.#known.set(id, (runs = crossedRuns({ points: this.points(low) }, { points: this.points(high) })));
+    for (const ends of runs) {
+      const name = ends.map((e) => e.id).join(" ");
+      const run = this.#runs.get(name);
+      if (run === undefined) this.#runs.set(name, { ends, n: 1 });
+      else if (run.n + sign === 0) this.#runs.delete(name);
+      else run.n += sign;
+    }
+  }
 }
 
 /** The change between two results of the same graph: the Fréchet distance between the two routes of each edge. */
