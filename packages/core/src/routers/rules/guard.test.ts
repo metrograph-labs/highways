@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkProperties } from "../../bench/properties.ts";
-import { drawnCrossings, measureQuality } from "../../bench/quality.ts";
+import { SwapCrossings, drawnCrossings, measureQuality } from "../../bench/quality.ts";
 import { inputGraph } from "../../bench/screen/forms.ts";
 import { SCREEN_SETS, screenInputs } from "../../bench/screen/index.ts";
 import { rng } from "../../fixtures.ts";
@@ -35,6 +35,98 @@ describe("the count of the guard", () => {
       for (const each of [result, moved]) expect(drawnCrossings(each.routes.map((r) => r.points))).toBe(measureQuality(graph, each).crossings);
     }
   }, 120_000);
+});
+
+/** This function gives copies of the points that add to `reads` for each read of an x coordinate. */
+const counted = (routes: readonly (readonly Point[])[], reads: { n: number }): Point[][] =>
+  routes.map((points) =>
+    points.map(({ x, y }) => ({
+      get x() {
+        reads.n++;
+        return x;
+      },
+      y,
+    })),
+  );
+
+describe("the count of one swap (GUARD-COUNT)", () => {
+  it("is `drawnCrossings` after each swap, on two seeds of each family of `screen-v3`", () => {
+    const inputs = screenInputs(SCREEN_SETS["screen-v3"]!).filter((each) => each.seed < 2);
+    expect(inputs.length).toBeGreaterThanOrEqual(26);
+    let changes = 0;
+    for (const [seed, input] of inputs.entries()) {
+      const random = rng(seed + 1);
+      const first = sharedRouter({ name: "x", rule: byCollection }).route(inputGraph(input)).routes.map((r) => r.points);
+      // A third of the routes stay as they are, a third move by a fraction of a pixel, and a third move more. So the runs join and part.
+      const second = first.map((points) => {
+        const size = [0, 0.3, 12][Math.floor(3 * random())]!;
+        return size === 0 ? points : points.map((p, k) => (k === 0 || k === points.length - 1 ? p : { x: p.x + size * (random() - 0.5), y: p.y + size * (random() - 0.5) }));
+      });
+      const board = new SwapCrossings(first, second);
+      const now = [...first];
+      expect(board.count()).toBe(drawnCrossings(now));
+      let before = board.count();
+      for (let k = 0; k < 25; k++) {
+        const route = Math.floor(first.length * random());
+        board.swap(route);
+        now[route] = now[route] === first[route] ? second[route]! : first[route]!;
+        expect(board.points(route)).toBe(now[route]);
+        const count = board.count();
+        expect(count).toBe(drawnCrossings(now));
+        if (count !== before) changes++;
+        before = count;
+      }
+    }
+    expect(changes).toBeGreaterThan(100);
+  }, 120_000);
+
+  it("is `drawnCrossings` where one route paints a segment two times, and where two routes paint the same segment", () => {
+    const back = [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 20 }];
+    const first = [leg(10, -10, 10, 10), leg(10, -10, 10, 10), leg(0, 5, 20, 5), back];
+    const second = [leg(10, 0, 10, 10), leg(10, 5, 30, 5), leg(0, -5, 20, -5), leg(0, 0, 20, 0)];
+    const board = new SwapCrossings(first, second);
+    const now = [...first];
+    const seen = new Set<number>();
+    // The Gray code reads each of the 16 sets of forms one time, with one swap for each step.
+    for (let step = 1; step <= 16; step++) {
+      expect(board.count()).toBe(drawnCrossings(now));
+      seen.add(board.count());
+      const route = Math.min(3, 31 - Math.clz32(step & -step));
+      board.swap(route);
+      now[route] = now[route] === first[route] ? second[route]! : first[route]!;
+    }
+    expect(seen.size).toBeGreaterThan(2);
+  });
+
+  it("is `drawnCrossings` where the two forms together have more segments than the exact count takes", () => {
+    const comb = (y: number): Point[] => Array.from({ length: 10_100 }, (_, i) => ({ x: 4 * i, y: y + 30 * (i % 2) }));
+    const first = [comb(0), leg(0, 15, 400, 15)];
+    const second = [comb(10), leg(0, 200, 400, 200)];
+    const board = new SwapCrossings(first, second);
+    expect(board.count()).toBe(drawnCrossings(first));
+    expect(board.count()).toBeGreaterThan(90);
+    board.swap(1);
+    expect(board.count()).toBe(drawnCrossings([first[0]!, second[1]!]));
+    expect(board.count()).toBe(0);
+  });
+
+  it("refuses two lists with different lengths", () => {
+    expect(() => new SwapCrossings([leg(0, 0, 1, 1)], [])).toThrow(RangeError);
+  });
+
+  it("lets the guard read few points, not the board for each route that it tries", () => {
+    const random = rng(5);
+    const first = Array.from({ length: 120 }, (_, i) => leg(0, 10 * i, 1000, 10 * i));
+    const points = first.map((p, i) => (i % 3 === 0 ? leg(0, 10 * i, 1000, 10 * i + 60 * random()) : p));
+    const full = { n: 0 };
+    drawnCrossings(counted(points, full));
+    const reads = { n: 0 };
+    const { sent, counts } = sendBack(counted(points, reads), counted(first, reads));
+    expect(sent).toBeGreaterThan(5);
+    expect(counts).toBeGreaterThan(200);
+    // The first count reads the two forms, and the runs of a pair read two routes. A count of the board for each trial reads `counts * full`.
+    expect(reads.n).toBeLessThan((counts * full.n) / 10);
+  });
 });
 
 describe("the guard `routes` (RENDER-RULES)", () => {

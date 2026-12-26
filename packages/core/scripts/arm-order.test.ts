@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   freshJobs,
@@ -149,6 +149,38 @@ describe("the read of the arm order", () => {
           .map((group) => `${pair.other} ${group.group}`),
     );
     expect(over).toEqual(["old~aa router n41-64"]);
+  });
+});
+
+/** The five jobs of run 42055478555. They are the first committed records with the mirrored order. */
+const NARROW = new URL("./data/arm-order/narrow-42055478555/", import.meta.url);
+const narrow = readdirSync(NARROW)
+  .filter((name) => name.startsWith("paired-job"))
+  .sort()
+  .map((name) => JSON.parse(readFileSync(new URL(name, NARROW), "utf8")) as OrderJob);
+
+describe("the read of the mirrored order", () => {
+  const jobs = freshJobs(narrow);
+  const reads = pairsOf(jobs[0]!.arms).map(([base, other]) => readPair(jobs, base, other));
+
+  it("reads 5 jobs that state the mirrored order, with the 36 inputs of the group that was over its shuffle", () => {
+    expect(jobs.map((job) => job.order)).toEqual(["mirrored", "mirrored", "mirrored", "mirrored", "mirrored"]);
+    expect(reads[0]!.groups.find((g) => g.group === "router n41-64")!.inputs).toBe(36);
+  });
+
+  it("has each arm of a pair first in half of the rounds, so the order adds no bias", () => {
+    for (const [base, other] of pairsOf(jobs[0]!.arms)) {
+      const first = Array.from({ length: 10 }, (_, round) => orderOf(jobs[0]!, round)).filter((order) => order.indexOf(base) < order.indexOf(other));
+      expect(first).toHaveLength(5);
+    }
+  });
+
+  it("has no group over its shuffle, and `router n41-64` of the A/A pair is first", () => {
+    const [copy] = reads;
+    const group = copy!.groups.find((g) => g.group === "router n41-64")!;
+    expect(copy!.other).toBe("old~aa");
+    expect(Math.abs(group.difference)).toBeLessThan(group.shuffleDifference.q95 / 2);
+    for (const pair of reads) for (const g of [pair.whole, ...pair.groups]) expect(Math.abs(g.difference), `${pair.other} ${g.group}`).toBeLessThan(g.shuffleDifference.q95);
   });
 });
 

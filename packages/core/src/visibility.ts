@@ -212,6 +212,42 @@ function hits(a: Point, b: Point, n: Node, pad: number): boolean {
   return segmentHitsRect(a, b, x.x - pad, x.y - pad, x.x + x.w + pad, x.y + x.h + pad);
 }
 
+/** The free points of a lattice that each board can have. A board gets `LATTICE_BOX_POINTS` more for each box (LATTICE-LIMIT). */
+export const LATTICE_POINTS = 20_000;
+/** The free points of a lattice for each box, more than `LATTICE_POINTS`. The board of the workflow `Scale` has 9 for each box. */
+export const LATTICE_BOX_POINTS = 16;
+
+/** This function gives the bounds of the boxes of the nodes. A board with no nodes gives bounds with no area, from `Infinity` to `-Infinity`. */
+function extentOf(nodes: readonly Node[]): { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number } {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const { box } of nodes) {
+    x0 = Math.min(x0, box.x);
+    y0 = Math.min(y0, box.y);
+    x1 = Math.max(x1, box.x + box.w);
+    y1 = Math.max(y1, box.y + box.h);
+  }
+  return { x0, y0, x1, y1 };
+}
+
+/**
+ * This function gives the spacing of the lattice of a board of `width` by `height` with `boxes` boxes (LATTICE-LIMIT).
+ * It gives `spacing` back while the lattice stays within its limit, so a normal board keeps its points and its routes.
+ * A room rule can make a board 300,000 px wide. Then the spacing grows until the lattice is within the limit, and the graph fits in memory.
+ * The cells of the graph grow with the spacing, so the points of the lattice still find each other.
+ */
+export function latticeSpacing(spacing: number, width: number, height: number, boxes: number): number {
+  const limit = LATTICE_POINTS + LATTICE_BOX_POINTS * boxes;
+  // The lattice starts half of a spacing before the board and stops one spacing after it, so a side has at most this count of points.
+  const count = (s: number): number => (width / s + 2.5) * (height / s + 2.5);
+  let s = spacing;
+  // The count falls by the area at most, so the steps get nearer to the limit from above. The factor 1.01 ends them.
+  for (let n = count(s); n > limit; n = count(s)) s *= Math.max(1.01, Math.sqrt(n / limit));
+  return s;
+}
+
 /** A free point at an end of a search of `CornerGraph.pathAmong`, and the cost to reach it. */
 export interface Terminal {
   readonly point: Point;
@@ -235,6 +271,7 @@ export interface CornerGraphOptions {
   /**
    * The spacing of a lattice of free points over the plane, in units of the mean node size. The default is 3, and 0 turns it off.
    * The lattice links groups of nodes across empty space. Without it, the nearest corners of a group are all in that group.
+   * On a very large board the spacing grows, so the lattice has at most 20,000 points and 16 more for each node.
    */
   readonly lattice?: number;
   /**
@@ -364,7 +401,12 @@ export class CornerGraph {
     this.#linkCost = Math.max(0, options.linkCost ?? 0);
     let size = 0;
     for (const n of nodes) size += (n.box.w + n.box.h) / 2;
-    this.#cell = Math.max(1, size / Math.max(1, nodes.length) + 2 * options.margin);
+    const cell = Math.max(1, size / Math.max(1, nodes.length) + 2 * options.margin);
+    const lattice = options.points !== undefined || nodes.length === 0 ? 0 : Math.max(0, options.lattice ?? 3);
+    const { x0, y0, x1, y1 } = extentOf(nodes);
+    const spacing = lattice > 0 ? latticeSpacing(lattice * cell, x1 - x0, y1 - y0, nodes.length) : 0;
+    // A corner looks for its nearest corners within 8 cells. So the cells grow with the spacing, else a point of a wide lattice does not find the next one.
+    this.#cell = lattice > 0 ? cell * (spacing / (lattice * cell)) : cell;
     this.#pointGrid = new Grid<number>(this.#cell);
     const fits = (c: Point): boolean => options.bounds === undefined || inBox(c, options.bounds);
     for (const c of options.points ?? []) {
@@ -389,18 +431,7 @@ export class CornerGraph {
         if (fits(c) && !obstacles.inside(c, this.#pad)) this.#addPoint(c);
       }
     }
-    const spacing = (options.lattice ?? 3) * this.#cell;
-    if (spacing > 0 && nodes.length > 0 && !options.points) {
-      let x0 = Infinity;
-      let y0 = Infinity;
-      let x1 = -Infinity;
-      let y1 = -Infinity;
-      for (const n of nodes) {
-        x0 = Math.min(x0, n.box.x);
-        y0 = Math.min(y0, n.box.y);
-        x1 = Math.max(x1, n.box.x + n.box.w);
-        y1 = Math.max(y1, n.box.y + n.box.h);
-      }
+    if (spacing > 0) {
       for (let x = x0 - spacing / 2; x <= x1 + spacing; x += spacing) {
         for (let y = y0 - spacing / 2; y <= y1 + spacing; y += spacing) {
           const c = { x, y };
@@ -1090,7 +1121,7 @@ export interface SoftGraphOptions {
   readonly k: number;
   /**
    * The spacing of a lattice of points in the bounding box of the boxes, in units of the mean node size. The default is 3, and 0 turns it off.
-   * The lattice links groups of boxes across empty space.
+   * The lattice links groups of boxes across empty space. On a very large board the spacing grows, as in `CornerGraph`.
    */
   readonly lattice?: number;
 }
@@ -1144,10 +1175,7 @@ export class SoftGraph {
     for (const n of nodes) size += (n.box.w + n.box.h) / 2;
     this.#cell = Math.max(1, size / Math.max(1, nodes.length) + 2 * options.margin);
     this.#grid = new Grid<number>(this.#cell);
-    let x0 = Infinity;
-    let y0 = Infinity;
-    let x1 = -Infinity;
-    let y1 = -Infinity;
+    const { x0, y0, x1, y1 } = extentOf(nodes);
     for (const n of nodes) {
       const b = inflate(n.box, options.margin);
       for (const c of [
@@ -1157,13 +1185,10 @@ export class SoftGraph {
         { x: b.x, y: b.y + b.h },
       ])
         this.#add(c);
-      x0 = Math.min(x0, n.box.x);
-      y0 = Math.min(y0, n.box.y);
-      x1 = Math.max(x1, n.box.x + n.box.w);
-      y1 = Math.max(y1, n.box.y + n.box.h);
     }
     // The lattice stays in the bounding box of the boxes, so a path does not go around the outer edge of the board.
-    const spacing = (options.lattice ?? 3) * this.#cell;
+    const unit = (options.lattice ?? 3) * this.#cell;
+    const spacing = unit > 0 && nodes.length > 0 ? latticeSpacing(unit, x1 - x0, y1 - y0, nodes.length) : 0;
     if (spacing > 0) for (let x = x0 + spacing / 2; x < x1; x += spacing) for (let y = y0 + spacing / 2; y < y1; y += spacing) this.#add({ x, y });
     const links: Set<number>[] = this.points.map(() => new Set<number>());
     for (let i = 0; i < this.points.length; i++)

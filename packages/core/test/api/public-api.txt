@@ -530,6 +530,8 @@ LANE_STRETCH_DEFAULTS: build/index.d.ts#LANE_STRETCH_DEFAULTS
 LANE_STRETCH_ORDERS: build/index.d.ts#LANE_STRETCH_ORDERS
 LANE_STRETCH_SCHEMA: build/index.d.ts#LANE_STRETCH_SCHEMA
 LANE_TRACKS: build/index.d.ts#LANE_TRACKS
+LATTICE_BOX_POINTS: build/index.d.ts#LATTICE_BOX_POINTS
+LATTICE_POINTS: build/index.d.ts#LATTICE_POINTS
 LATTICE_X: build/index.d.ts#LATTICE_X
 LAYERED: build/index.d.ts#LAYERED
 LAYER_DEFAULTS: build/index.d.ts#LAYER_DEFAULTS
@@ -1112,6 +1114,7 @@ SuiteRow: build/index.d.ts#SuiteRow
 SuiteSummary: build/index.d.ts#SuiteSummary
 type SuperellipseOptions: build/index.d.ts#SuperellipseOptions
 type SuperellipseStrategyOptions: build/index.d.ts#SuperellipseStrategyOptions
+SwapCrossings: build/index.d.ts#SwapCrossings
 SwarmEntry: build/index.d.ts#SwarmEntry
 SwarmRun: build/index.d.ts#SwarmRun
 SwarmSearch: build/index.d.ts#SwarmSearch
@@ -1668,6 +1671,7 @@ laneStretches: build/index.d.ts#laneStretches
 lanesOnlyThrough: build/index.d.ts#lanesOnlyThrough
 lanesPlan: build/index.d.ts#lanesPlan
 lanesThrough: build/index.d.ts#lanesThrough
+latticeSpacing: build/index.d.ts#latticeSpacing
 layerPick: build/index.d.ts#layerPick
 layers: build/index.d.ts#layers
 leaderEnds: build/index.d.ts#leaderEnds
@@ -4940,6 +4944,12 @@ export declare const LANE_STRETCH_SCHEMA: OptionSchema<LaneStretchOptions>;
 
 ### build/index.d.ts#LANE_TRACKS
 export declare const LANE_TRACKS: readonly LaneTracks[];
+
+### build/index.d.ts#LATTICE_BOX_POINTS
+export declare const LATTICE_BOX_POINTS = 16;
+
+### build/index.d.ts#LATTICE_POINTS
+export declare const LATTICE_POINTS = 2e4;
 
 ### build/index.d.ts#LATTICE_X
 export declare const LATTICE_X: HighwaysFamily;
@@ -8230,6 +8240,14 @@ interface SuperellipseOptions {
 ### build/index.d.ts#SuperellipseStrategyOptions
 type SuperellipseStrategyOptions = Required<Pick<SuperellipseOptions, "radius" | "exponent">>;
 
+### build/index.d.ts#SwapCrossings
+export declare class SwapCrossings {
+  constructor(first: readonly (readonly Point[])[], second: readonly (readonly Point[])[]);
+  points(route: number): readonly Point[];
+  swap(route: number): void;
+  count(): number;
+}
+
 ### build/index.d.ts#SwarmEntry
 export interface SwarmEntry {
   readonly setting: SwarmSetting;
@@ -10324,6 +10342,9 @@ export declare function lanesPlan(input: HighwayInput, o: Readonly<LanesOptions>
 
 ### build/index.d.ts#lanesThrough
 export declare function lanesThrough(graph: Graph, open: OpenLanes): number;
+
+### build/index.d.ts#latticeSpacing
+export declare function latticeSpacing(spacing: number, width: number, height: number, boxes: number): number;
 
 ### build/index.d.ts#layerPick
 export declare function layerPick(entries: readonly Pick<PortfolioEntry, LayerRule>[], order: LayerOrder, slack: number): number;

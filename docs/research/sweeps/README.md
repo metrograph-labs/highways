@@ -83,7 +83,7 @@ The column `Source` gives the run of the workflow `Sweep`. A local machine made 
 | `highway-drawn-part-3.json` | 370 | 7400 | 8 | local |
 
 - Each record `-screen-v1` has its drawn twin. A sweep of one part of `highway` takes 90 minutes to 150 minutes on one core.
-- A room rule opens each gap by its lanes. One drawn board of `small-clustered` with 959 edges becomes 300,000 px wide, and its sweep runs out of memory. So the plan gives the step `room` other families.
+- A room rule opens each gap by its lanes. One drawn board of `small-clustered` with 959 edges becomes 300,000 px wide. Before the limit of the lattice, its sweep did not fit in memory. So the plan gives the step `room` other families, and the committed record has them.
 - Start the workflow `Sweep` with the input `plan`. It runs one job for each record that this folder does not have, and each job gives one artifact.
 - `node scripts/sweep-plan.ts` prints the plan. It reads the strategies of each record `-screen-v1`, so a new record gets its drawn twin with no list to change.
 - `node scripts/sweep-plan.ts --land <folder> --run <id>` examines the records of a folder against the plan, copies them here and prints their rows. One bad record stops the landing.

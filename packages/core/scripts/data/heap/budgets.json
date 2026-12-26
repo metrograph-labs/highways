@@ -1,30 +1,30 @@
 {
- "schema": "heap-budgets/2",
+ "schema": "heap-budgets/3",
  "capRatio": 1.5,
  "capFloorMb": 1024,
  "measureCapMb": 12288,
  "runs": [
-  {"run":"51067675529","commit":"8b5f118","cpu":"AMD EPYC 9V45 96-Core Processor"},
-  {"run":"51071458505","commit":"d24e74c","cpu":"INTEL(R) XEON(R) PLATINUM 8573C"},
-  {"run":"51080694531","commit":"d24e74c","cpu":"AMD EPYC 7763 64-Core Processor"},
-  {"run":"51080738823","commit":"d24e74c","cpu":"AMD EPYC 9V74 80-Core Processor"},
-  {"run":"51087501108","commit":"d24e74c","cpu":"AMD EPYC 9V74 80-Core Processor"}
+  {"run":"51978129199","commit":"a7b8cf3b54f611fea071439d80f72f73f8337f29","cpu":"INTEL(R) XEON(R) PLATINUM 8573C"},
+  {"run":"51989560833","commit":"a7b8cf3b54f611fea071439d80f72f73f8337f29","cpu":"AMD EPYC 9V45 96-Core Processor"},
+  {"run":"51989595314","commit":"a7b8cf3b54f611fea071439d80f72f73f8337f29","cpu":"Intel(R) Xeon(R) 6973P-C"},
+  {"run":"51989609080","commit":"a7b8cf3b54f611fea071439d80f72f73f8337f29","cpu":"AMD EPYC 9V74 80-Core Processor"},
+  {"run":"51989623864","commit":"a7b8cf3b54f611fea071439d80f72f73f8337f29","cpu":"AMD EPYC 7763 64-Core Processor"}
  ],
  "routers": {
-  "straight": [{"rssMb":152,"allocMb":494.75},{"rssMb":152,"allocMb":494.75},{"rssMb":153,"allocMb":494.75},{"rssMb":152,"allocMb":494.75},{"rssMb":153,"allocMb":494.75}],
-  "plugs": [{"rssMb":161,"allocMb":104.5},{"rssMb":159,"allocMb":104},{"rssMb":157,"allocMb":104.25},{"rssMb":156,"allocMb":104.5},{"rssMb":160,"allocMb":104.5}],
-  "corners": [{"rssMb":161,"allocMb":943.25},{"rssMb":160,"allocMb":943.25},{"rssMb":162,"allocMb":943.25},{"rssMb":160,"allocMb":942.75},{"rssMb":163,"allocMb":943.25}],
-  "corners-smooth": [{"rssMb":231,"allocMb":1246.75},{"rssMb":229,"allocMb":1246.75},{"rssMb":231,"allocMb":1247.25},{"rssMb":232,"allocMb":1246.75},{"rssMb":231,"allocMb":1246.5}],
-  "trunks": [{"rssMb":163,"allocMb":1011},{"rssMb":161,"allocMb":1010.75},{"rssMb":163,"allocMb":1010.25},{"rssMb":165,"allocMb":1011},{"rssMb":165,"allocMb":1011}],
-  "sections": [{"rssMb":227,"allocMb":1213.75},{"rssMb":225,"allocMb":1213.75},{"rssMb":229,"allocMb":1213.75},{"rssMb":230,"allocMb":1213.75},{"rssMb":227,"allocMb":1214}],
-  "sections-tree": [{"rssMb":228,"allocMb":1210.75},{"rssMb":231,"allocMb":1210.75},{"rssMb":227,"allocMb":1211.75},{"rssMb":227,"allocMb":1211.5},{"rssMb":232,"allocMb":1211}],
-  "shared": [{"rssMb":422,"allocMb":2071.25},{"rssMb":421,"allocMb":2071.75},{"rssMb":430,"allocMb":2072},{"rssMb":421,"allocMb":2073},{"rssMb":420,"allocMb":2072.5}],
-  "shared-all": [{"rssMb":494,"allocMb":2502.5},{"rssMb":481,"allocMb":2500.5},{"rssMb":495,"allocMb":2499},{"rssMb":493,"allocMb":2501.75},{"rssMb":494,"allocMb":2501.75}],
-  "steiner": [{"rssMb":269,"allocMb":2335.75},{"rssMb":268,"allocMb":2335.75},{"rssMb":269,"allocMb":2335.75},{"rssMb":268,"allocMb":2334.75},{"rssMb":267,"allocMb":2334.5}],
-  "gaps": [{"rssMb":274,"allocMb":3542.75},{"rssMb":297,"allocMb":3543.25},{"rssMb":293,"allocMb":3546},{"rssMb":294,"allocMb":3545.5},{"rssMb":298,"allocMb":3543.25}],
-  "streets": [{"rssMb":289,"allocMb":3259.75},{"rssMb":288,"allocMb":3259.75},{"rssMb":289,"allocMb":3260.75},{"rssMb":287,"allocMb":3260.75},{"rssMb":291,"allocMb":3260.25}],
-  "search": [{"rssMb":2496,"allocMb":61232.75},{"rssMb":2497,"allocMb":61231.25},{"rssMb":2487,"allocMb":61231},{"rssMb":2487,"allocMb":61233.25},{"rssMb":2488,"allocMb":61231.75}],
-  "interchanges": [{"rssMb":744,"allocMb":51317.75},{"rssMb":764,"allocMb":51317},{"rssMb":792,"allocMb":51321},{"rssMb":743,"allocMb":51320.25},{"rssMb":742,"allocMb":51321}],
-  "portfolio": [{"rssMb":453,"allocMb":2316.5},{"rssMb":455,"allocMb":2316},{"rssMb":454,"allocMb":2316.25},{"rssMb":454,"allocMb":2316.5},{"rssMb":453,"allocMb":2316.5}]
+  "straight": [{"liveMb":4.6,"rssMb":150,"allocMb":494},{"liveMb":4.6,"rssMb":151,"allocMb":494},{"liveMb":4.6,"rssMb":149,"allocMb":494},{"liveMb":4.6,"rssMb":148,"allocMb":494},{"liveMb":4.6,"rssMb":150,"allocMb":494}],
+  "plugs": [{"liveMb":13.1,"rssMb":158,"allocMb":104},{"liveMb":13.1,"rssMb":159,"allocMb":104},{"liveMb":13.1,"rssMb":158,"allocMb":104},{"liveMb":13.1,"rssMb":157,"allocMb":104},{"liveMb":13.1,"rssMb":158,"allocMb":104}],
+  "corners": [{"liveMb":6.6,"rssMb":155,"allocMb":434.5},{"liveMb":6.6,"rssMb":151,"allocMb":434.75},{"liveMb":6.6,"rssMb":155,"allocMb":434.5},{"liveMb":6.6,"rssMb":155,"allocMb":434.5},{"liveMb":6.6,"rssMb":153,"allocMb":434.5}],
+  "corners-smooth": [{"liveMb":42.1,"rssMb":189,"allocMb":738.5},{"liveMb":42.1,"rssMb":187,"allocMb":738.5},{"liveMb":42.1,"rssMb":189,"allocMb":738.5},{"liveMb":42.1,"rssMb":189,"allocMb":738.5},{"liveMb":42.1,"rssMb":191,"allocMb":738.5}],
+  "trunks": [{"liveMb":7.8,"rssMb":155,"allocMb":591.5},{"liveMb":7.8,"rssMb":156,"allocMb":591.25},{"liveMb":7.8,"rssMb":157,"allocMb":591.25},{"liveMb":7.8,"rssMb":156,"allocMb":591.25},{"liveMb":7.8,"rssMb":157,"allocMb":591.25}],
+  "sections": [{"liveMb":23.7,"rssMb":173,"allocMb":891.25},{"liveMb":23.7,"rssMb":171,"allocMb":891},{"liveMb":23.7,"rssMb":172,"allocMb":891.25},{"liveMb":23.7,"rssMb":173,"allocMb":891},{"liveMb":23.7,"rssMb":173,"allocMb":890.5}],
+  "sections-tree": [{"liveMb":23.9,"rssMb":173,"allocMb":890.75},{"liveMb":23.9,"rssMb":172,"allocMb":890.25},{"liveMb":23.9,"rssMb":173,"allocMb":890.75},{"liveMb":23.9,"rssMb":172,"allocMb":890.75},{"liveMb":23.9,"rssMb":173,"allocMb":890}],
+  "shared": [{"liveMb":126,"rssMb":287,"allocMb":2038},{"liveMb":126,"rssMb":287,"allocMb":2037.75},{"liveMb":126,"rssMb":288,"allocMb":2038},{"liveMb":126,"rssMb":286,"allocMb":2038.5},{"liveMb":126,"rssMb":286,"allocMb":2038.25}],
+  "shared-all": [{"liveMb":150,"rssMb":317,"allocMb":2462},{"liveMb":149.9,"rssMb":317,"allocMb":2462.5},{"liveMb":150,"rssMb":317,"allocMb":2462.75},{"liveMb":150,"rssMb":317,"allocMb":2462.5},{"liveMb":150,"rssMb":317,"allocMb":2463.25}],
+  "steiner": [{"liveMb":32.2,"rssMb":183,"allocMb":1601},{"liveMb":32.2,"rssMb":183,"allocMb":1600.5},{"liveMb":32.2,"rssMb":183,"allocMb":1601},{"liveMb":32.2,"rssMb":184,"allocMb":1600.75},{"liveMb":32.2,"rssMb":183,"allocMb":1604.25}],
+  "gaps": [{"liveMb":91.3,"rssMb":246,"allocMb":3549},{"liveMb":91.3,"rssMb":244,"allocMb":3550.5},{"liveMb":91.3,"rssMb":246,"allocMb":3550},{"liveMb":91.3,"rssMb":246,"allocMb":3550.25},{"liveMb":91.3,"rssMb":247,"allocMb":3548.75}],
+  "streets": [{"liveMb":61.8,"rssMb":217,"allocMb":2630.25},{"liveMb":61.8,"rssMb":214,"allocMb":2630.5},{"liveMb":61.8,"rssMb":214,"allocMb":2630.25},{"liveMb":61.8,"rssMb":216,"allocMb":2630.25},{"liveMb":61.8,"rssMb":215,"allocMb":2628.25}],
+  "search": [{"liveMb":406.7,"rssMb":868,"allocMb":57662.5},{"liveMb":406.7,"rssMb":868,"allocMb":57609.5},{"liveMb":406.7,"rssMb":868,"allocMb":57609},{"liveMb":406.7,"rssMb":868,"allocMb":57608.75},{"liveMb":406.7,"rssMb":867,"allocMb":57652.75}],
+  "interchanges": [{"liveMb":290.9,"rssMb":868,"allocMb":50887.75},{"liveMb":290.9,"rssMb":868,"allocMb":50893.75},{"liveMb":290.9,"rssMb":868,"allocMb":50893.75},{"liveMb":290.9,"rssMb":867,"allocMb":50892.25},{"liveMb":290.9,"rssMb":869,"allocMb":50889}],
+  "portfolio": [{"liveMb":126.1,"rssMb":286,"allocMb":2286},{"liveMb":126.1,"rssMb":283,"allocMb":2286},{"liveMb":126.1,"rssMb":286,"allocMb":2286.25},{"liveMb":126.1,"rssMb":288,"allocMb":2286.5},{"liveMb":126.1,"rssMb":288,"allocMb":2285.75}]
  }
 }

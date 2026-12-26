@@ -20,12 +20,13 @@ const FIT = readFileSync(here(`../${FIT_FILE}`), "utf8");
 const fitOf = (text: string) => workFit(text.split("\n").filter((l) => l !== "").map((l) => JSON.parse(l) as FitPoint), WORK_WEIGHTS);
 
 describe("the record cases of the heap gates", () => {
-  const runs: HeapRead[] = [{ rssMb: 200, allocMb: 1000 }, { rssMb: 204, allocMb: 1002 }];
+  const runs: HeapRead[] = [{ liveMb: 10, rssMb: 200, allocMb: 1000 }, { liveMb: 10.5, rssMb: 204, allocMb: 1002 }];
   const limits = limitsOf(runs);
   const cases = (read: HeapRead | undefined, error = ""): GateRecordCase[] => heapCases("corners", read, limits, judgeHeap(runs, read, error));
 
   it("keep the value and the limit of each measure, also for a pass", () => {
-    expect(cases({ rssMb: 201, allocMb: 1001 })).toEqual([
+    expect(cases({ liveMb: 10.2, rssMb: 201, allocMb: 1001 })).toEqual([
+      { case: "corners, peak live data", outcome: "pass", value: 10.2, limit: limits.liveMb, unit: "MB" },
       { case: "corners, allocated", outcome: "pass", value: 1001, limit: limits.allocMb, unit: "MB" },
       { case: "corners, peak RSS", outcome: "pass", value: 201, limit: limits.rssMb, unit: "MB" },
     ]);
@@ -33,18 +34,19 @@ describe("the record cases of the heap gates", () => {
 
   it("have the outcome of the gate for each read", () => {
     const reads: [HeapRead | undefined, string][] = [
-      [{ rssMb: limits.rssMb!, allocMb: limits.allocMb }, ""],
-      [{ rssMb: limits.rssMb! + 1, allocMb: 1000 }, ""],
-      [{ rssMb: 200, allocMb: limits.allocMb + 1 }, ""],
-      [{ rssMb: 200, allocMb: 1000 }, "stopped (1)"],
+      [{ liveMb: limits.liveMb, rssMb: limits.rssMb!, allocMb: limits.allocMb }, ""],
+      [{ liveMb: limits.liveMb + 0.1, rssMb: 200, allocMb: 1000 }, ""],
+      [{ liveMb: 10, rssMb: limits.rssMb! + 1, allocMb: 1000 }, ""],
+      [{ liveMb: 10, rssMb: 200, allocMb: limits.allocMb + 1 }, ""],
+      [{ liveMb: 10, rssMb: 200, allocMb: 1000 }, "stopped (1)"],
       [undefined, "stopped (134)"],
     ];
-    expect(reads.map(([read, error]) => outcomeOf(cases(read, error)))).toEqual(["pass", "block", "block", "block", "no read"]);
+    expect(reads.map(([read, error]) => outcomeOf(cases(read, error)))).toEqual(["pass", "block", "block", "block", "block", "no read"]);
   });
 
   it("have no peak where the peak has no limit, and no limit for a router with no run", () => {
-    const wide = [{ rssMb: 200, allocMb: 1000 }, { rssMb: 300, allocMb: 1000 }];
-    expect(heapCases("gaps", wide[1], limitsOf(wide), judgeHeap(wide, wide[1], "")).map((c) => c.case)).toEqual(["gaps, allocated"]);
+    const wide = [{ liveMb: 10, rssMb: 200, allocMb: 1000 }, { liveMb: 10, rssMb: 300, allocMb: 1000 }];
+    expect(heapCases("gaps", wide[1], limitsOf(wide), judgeHeap(wide, wide[1], "")).map((c) => c.case)).toEqual(["gaps, peak live data", "gaps, allocated"]);
     expect(heapCases("new", runs[0], undefined, judgeHeap(null, runs[0], ""))).toEqual([{ case: "new", outcome: "no read", value: 1000, unit: "MB" }]);
   });
 

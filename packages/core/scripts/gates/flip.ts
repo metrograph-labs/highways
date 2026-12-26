@@ -42,8 +42,8 @@ export const SCHEMA = "gate-flip/2";
 export const HEAP_ROUTER = "corners";
 /** The cell of the flip of the heap gate of the bench. It is the cell that ran out of its heap at 100 000 nodes. */
 export const HEAP_CELL = "plugs:run";
-/** The fault of the peak RSS in the heap gate, in MB. It is above the spread of the peak of `corners` and above one step of the limit. */
-export const HEAP_FAULT_MB = 150;
+/** The fault of the peak live data in the heap gate, in MB. The route of `corners` holds 7 MB, so its step is 2 MB. The fault is below one step of the peak RSS. */
+export const HEAP_FAULT_MB = 10;
 /** The fault of the allocation count in the heap gate, as a share of the count of `corners`. The limit is one step above the worst run, and one step is 5%. */
 export const HEAP_CHURN_SHARE = 0.1;
 /**
@@ -217,7 +217,7 @@ function heapFlip(dir: string): FlipArm[] {
     runNode([here("../bench-heap.ts"), "--cells", HEAP_CELL, "--cap-share", String(share), "--out", join(dir, `heap-${id}.jsonl`)]);
   return [
     judge({ id: "clean", fault: null, ...gate("clean", real) }, { exit: 0, reason: ", pass." }),
-    judge({ id: "memory", fault: `${HEAP_FAULT_MB} MB held in the process`, ...gate("memory", real, fault({ FLIP_ALLOCATE_MB: String(HEAP_FAULT_MB) })) }, { exit: 1, reason: "fail: the peak RSS" }),
+    judge({ id: "memory", fault: `${HEAP_FAULT_MB} MB held by the route`, ...gate("memory", real, fault({ FLIP_ALLOCATE_MB: String(HEAP_FAULT_MB) })) }, { exit: 1, reason: "fail: the peak live data" }),
     judge({ id: "churn", fault: `${HEAP_CHURN_SHARE * 100}% more bytes allocated and dropped`, ...gate("churn", real, fault({ FLIP_CHURN_MB: churn() })) }, { exit: 1, reason: "the allocation count" }),
     judge({ id: "no-budget", fault: "the budget of the router is null", ...gate("no-budget", null) }, { exit: 1, reason: "fail: no read" }),
     // The heap gate of the bench reads its own caps. Half of a cap is the same fault as a cell that needs twice its memory.
