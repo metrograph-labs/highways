@@ -1,10 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { isLaterRecord, metaOfRun } from "./bench-land.ts";
+import { basicFault, isLaterRecord, metaOfRun } from "./bench-land.ts";
 import { BENCH_FILES, BENCH_READERS, recordFault } from "./bench-rows.ts";
 import { benchRow } from "./bench-rows.test-util.ts";
 import { RESULT_FILES } from "./results-files.ts";
@@ -84,6 +84,24 @@ describe("recordFault", () => {
   });
 });
 
+describe("basicFault", () => {
+  const meta = run("2026-11-05T03:56:34Z");
+
+  it("accepts a record with rows and the facts of its run", () => {
+    expect(basicFault([{}], meta)).toBeUndefined();
+  });
+
+  it.each([
+    ["rows", [], meta],
+    ["run", [{}], { ...meta, run: 0 }],
+    ["full commit", [{}], { ...meta, sha: "abc" }],
+    ["time", [{}], { ...meta, time: "soon" }],
+    ["version of the engine", [{}], { ...meta, core: "local" }],
+  ])("refuses a record with no %s", (name, rows, facts) => {
+    expect(basicFault(rows, facts)).toContain(`no ${name}`);
+  });
+});
+
 describe("the committed record", () => {
   const root = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -101,10 +119,10 @@ describe("the script of the job land", () => {
   afterAll(() => rmSync(tree, { recursive: true, force: true }));
 
   /** This function starts the script on the rows, as the workflow `Bench` does. */
-  function land(rows: unknown): { status: number | null; text: string } {
+  function land(rows: unknown, start = script): { status: number | null; text: string } {
     const file = join(tree, "record.json");
     writeFileSync(file, JSON.stringify(rows));
-    const child = spawnSync(process.execPath, [script, file, tree, "7", SHA, "2026-11-05T03:56:34Z", "0.14.0", "100000"], { encoding: "utf8" });
+    const child = spawnSync(process.execPath, [start, file, tree, "7", SHA, "2026-11-05T03:56:34Z", "0.14.0", "100000"], { encoding: "utf8" });
     return { status: child.status, text: `${child.stdout}${child.stderr}` };
   }
 
@@ -118,5 +136,22 @@ describe("the script of the job land", () => {
   it("lands a good record with its two files", () => {
     expect(land([benchRow()])).toMatchObject({ status: 0, text: expect.stringContaining("Run 7 lands on the core 0.14.0.") });
     expect(recordFault(readFileSync(join(tree, "bench.json"), "utf8"), readFileSync(join(tree, "bench-meta.json"), "utf8"))).toBeUndefined();
+  }, 30_000);
+
+  it("lands a good record and refuses an empty one with no installed package, as in a job with no install step", () => {
+    const bare = mkdtempSync(join(tmpdir(), "bench-land-bare-"));
+    try {
+      writeFileSync(join(bare, "package.json"), JSON.stringify({ type: "module" }));
+      for (const folder of ["scripts", "src"]) mkdirSync(join(bare, folder));
+      for (const name of ["scripts/bench-land.ts", "src/bench-land.ts", "src/bench-rows.ts"]) cpSync(fileURLToPath(new URL(`../${name}`, import.meta.url)), join(bare, name));
+      rmSync(join(tree, "bench-meta.json"), { force: true });
+      expect(land([], join(bare, "scripts/bench-land.ts"))).toMatchObject({ status: 1, text: expect.stringContaining("bench.json has no rows.") });
+      const { status, text } = land([benchRow()], join(bare, "scripts/bench-land.ts"));
+      expect(text).toContain("::warning::The packages are not installed");
+      expect(text).toContain("Run 7 lands on the core 0.14.0.");
+      expect(status).toBe(0);
+    } finally {
+      rmSync(bare, { recursive: true, force: true });
+    }
   }, 30_000);
 });

@@ -5,9 +5,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readServedSet, servedSetLines } from "@mark1russell7/site-pages/served-data";
-import { branchRecord } from "../src/bench-branch.ts";
+import { branchRecord, newestRecord } from "../src/bench-branch.ts";
 import type { BenchMeta } from "../src/bench-label.ts";
-import { BENCH_BRANCH, newestRecord } from "../src/bench-land.ts";
+import { BENCH_BRANCH } from "../src/bench-land.ts";
 import { BENCH_FILES, BENCH_READERS } from "../src/bench-rows.ts";
 import { RESULT_FILES } from "../src/results-files.ts";
 import { fetchDataBranch } from "./data-branch.ts";

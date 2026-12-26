@@ -3,9 +3,9 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { BENCH_REF, readBranchRecord } from "./bench-branch.ts";
+import { BENCH_REF, newestRecord, readBranchRecord } from "./bench-branch.ts";
 import type { BenchMeta } from "./bench-label.ts";
-import { metaOfRun, newestRecord } from "./bench-land.ts";
+import { metaOfRun } from "./bench-land.ts";
 import { benchRow } from "./bench-rows.test-util.ts";
 import { siteKpiInput } from "./kpi.ts";
 
@@ -60,5 +60,18 @@ describe("the record of the branch bench-data (LAG-BENCH-DATA)", () => {
   it("refuses a bad record on the branch", () => {
     land(night("2026-12-23", "0.20.0"), [benchRow({ quality: {} })]);
     expect(() => newestRecord(night("2026-12-01", "0.20.0"), readBranchRecord(root))).toThrow(/holds a bad record[^]*\$\[0\]\.quality\.ink is undefined/);
+  });
+
+  it("keeps a committed copy that is later than a bad record, and the line names the field, so a new field of the reader does not stop the build", () => {
+    land(night("2026-12-23", "0.20.0"), [benchRow({ ms: undefined })]);
+    const committed = night("2026-12-24", "0.20.0");
+    const newest = newestRecord(committed, readBranchRecord(root));
+    expect(newest).toMatchObject({ meta: committed, source: "committed" });
+    expect(newest.line).toContain("$[0].ms is undefined");
+  });
+
+  it("refuses a record with no valid time, because its age is not known", () => {
+    land({ ...night("2026-12-23", "0.20.0"), time: "soon" }, [benchRow()]);
+    expect(() => newestRecord(night("2026-12-24", "0.20.0"), readBranchRecord(root))).toThrow(/\$\.time is/);
   });
 });

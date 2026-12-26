@@ -3,8 +3,17 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BenchMeta } from "../src/bench-label.ts";
-import { isLaterRecord, metaOfRun } from "../src/bench-land.ts";
-import { recordFault } from "../src/bench-rows.ts";
+import { basicFault, isLaterRecord, metaOfRun } from "../src/bench-land.ts";
+
+/** This function gives the reader of the pages, or `undefined` when its packages are not installed. */
+async function pageReader(): Promise<typeof import("../src/bench-rows.ts") | undefined> {
+  try {
+    return await import("../src/bench-rows.ts");
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Cannot find package")) return undefined;
+    throw error;
+  }
+}
 
 const [file, tree, run, sha, time, core, max] = process.argv.slice(2);
 if (file === undefined || tree === undefined || run === undefined || sha === undefined || time === undefined || core === undefined || max === undefined) {
@@ -15,7 +24,10 @@ const text = readFileSync(file, "utf8");
 const meta = metaOfRun({ run: Number(run), sha, time, core, max: Number(max) });
 const metaText = `${JSON.stringify(meta, null, 2)}\n`;
 // The reader of the pages reads each field of the record. The lines of a fault name the file and the field.
-const fault = recordFault(text, metaText);
+const reader = await pageReader();
+// The Pages build reads the fields too, so a bad field stops before a page also when this job has no packages.
+if (reader === undefined) console.log("::warning::The packages are not installed, so this job reads no field of the rows. The Pages build reads them.");
+const fault = reader === undefined ? basicFault(JSON.parse(text), meta) : reader.recordFault(text, metaText);
 if (fault !== undefined) throw new Error(fault);
 
 const metaFile = join(tree, "bench-meta.json");
