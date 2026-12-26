@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BENCH_REF, readBranchRecord } from "./bench-branch.ts";
 import type { BenchMeta } from "./bench-label.ts";
 import { metaOfRun, newestRecord } from "./bench-land.ts";
+import { benchRow } from "./bench-rows.test-util.ts";
 import { siteKpiInput } from "./kpi.ts";
 
 const SHA = "a".repeat(40);
@@ -42,7 +43,7 @@ describe("the record of the branch bench-data (LAG-BENCH-DATA)", () => {
 
   it("gives the lag from a record on the branch that is newer than the committed copy", () => {
     const committed = night("2026-12-01", "0.17.0");
-    land(night("2026-12-21", "0.20.0"), [{ router: "corners" }]);
+    land(night("2026-12-21", "0.20.0"), [benchRow()]);
     const newest = newestRecord(committed, readBranchRecord(root));
     expect(newest.source).toBe("branch");
     expect(newest.line).toContain("run 21");
@@ -57,7 +58,7 @@ describe("the record of the branch bench-data (LAG-BENCH-DATA)", () => {
   });
 
   it("refuses a bad record on the branch", () => {
-    land(night("2026-12-23", "0.20.0"), []);
-    expect(() => newestRecord(night("2026-12-01", "0.20.0"), readBranchRecord(root))).toThrow("holds a bad record");
+    land(night("2026-12-23", "0.20.0"), [benchRow({ quality: {} })]);
+    expect(() => newestRecord(night("2026-12-01", "0.20.0"), readBranchRecord(root))).toThrow(/holds a bad record[^]*\$\[0\]\.quality\.ink is undefined/);
   });
 });

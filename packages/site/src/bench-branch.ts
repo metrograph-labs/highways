@@ -9,7 +9,7 @@ export const BENCH_REF = `refs/remotes/origin/${BENCH_BRANCH}`;
 
 /** This function gives the record of the texts of its two files. */
 export function branchRecord(metaText: string, rowsText: string): BranchRecord {
-  return { metaText, rowsText, meta: JSON.parse(metaText) as BenchMeta, rows: JSON.parse(rowsText) as unknown };
+  return { metaText, rowsText, meta: JSON.parse(metaText) as BenchMeta };
 }
 
 /**

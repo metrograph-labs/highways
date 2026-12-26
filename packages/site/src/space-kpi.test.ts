@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
-import { kpiProblems } from "@mark1russell7/site-pages";
+import { KpiError, kpiFile, kpiProblems } from "@mark1russell7/site-pages";
 import { BUILT_IN_STRATEGIES, HIGHWAYS_FAMILIES, SCREEN_SETS } from "@mark1russell7/highways";
 import { spaceFacts } from "./kpi-files.ts";
 import { siteKpiInput } from "./kpi.ts";
@@ -129,12 +129,26 @@ describe("the layout space measures in kpi.json", () => {
 
 describe("the targets of the measures", () => {
   const space: SpaceFacts = { ...FACTS, grammarScreen: { points: 1000, distinct: 700 } };
-  const measures = siteKpiInput({ date: "2026-11-08", core: "0.16.0" }, "0.16.0", () => true, { demoComplete: true, coverageCells: 1, verdictReads: ["0.16.0"], space })!.measures;
+  const input = siteKpiInput({ date: "2026-11-08", core: "0.16.0" }, "0.16.0", () => true, { demoComplete: true, coverageCells: 1, verdictReads: ["0.16.0"], space })!;
+  const { measures } = input;
 
   it("gives each measure a target or the reason for none, and not the two", () => {
     expect(measures.map((m) => m.id)).toEqual(expect.arrayContaining(["results-lag", "grammar-strategies", "grammar-points-distinct", "solved-share"]));
     expect(measures.filter((m) => (m.targets === undefined) === (m.noTarget === undefined)).map((m) => m.id)).toEqual([]);
     expect(measures.filter((m) => m.targets?.length === 0 || m.noTarget?.trim() === "").map((m) => m.id)).toEqual([]);
+  });
+
+  it("serves each target and each reason, because the writer of the build keeps them", () => {
+    const { requireTargets, ...data } = input;
+    const served = kpiFile({ ...data, commit: "a".repeat(40) }, undefined, { requireTargets }).measures;
+    expect(served.map((m) => [m.id, m.targets, m.noTarget])).toEqual(measures.map((m) => [m.id, m.targets, m.noTarget]));
+  });
+
+  it("stops the build for a measure with no target and no reason", () => {
+    const { requireTargets, ...data } = input;
+    const bare = { ...data, measures: [...measures, { id: "a-new-count", value: 1 }], commit: "a".repeat(40) };
+    expect(() => kpiFile(bare, undefined, { requireTargets })).toThrow(KpiError);
+    expect(() => kpiFile(bare, undefined, { requireTargets })).toThrow(/a-new-count/);
   });
 
   it("puts the target of the screened strategies at the count of the registry", () => {
