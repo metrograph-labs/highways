@@ -26,7 +26,7 @@ import { gateLine, jobModels, writeGateLine, type CaseRead, type GateRecordCase 
 import { asRouter, getStrategy, highwayRouterStrategy, routePortfolio, routerStrategies, STRATEGIES, type Graph, type Result, type Strategy } from "../src/index.ts";
 import { envOf, type RecordEnv } from "./gates/paired.ts";
 import { keepRecord } from "./gates/records.ts";
-import { capOf, countFlags, heapCases, judgeHeap, limitsOf, liveFlags, MIN_RUNS, peakLive, ROW_LINE, type HeapBudgets, type HeapRead, type ReadKind } from "./heap-rows.ts";
+import { capOf, countFlags, heapCases, judgeHeap, limitsOf, liveFlags, MIN_RUNS, peakLive, ROW_LINE, youngHalfOf, type HeapBudgets, type HeapRead, type ReadKind } from "./heap-rows.ts";
 import { routeHash } from "./xplat.ts";
 
 /** The row of the process that counts the allocated bytes. */
@@ -151,8 +151,8 @@ function gate(budgets: HeapBudgets, fixture: string, out: string): number {
       // The log keeps the row, so `heap-budgets.ts` can read the log in place of the artifact.
       console.log(ROW_LINE + text);
     }
-    const limits = runs === null || runs.length === 0 ? undefined : limitsOf(runs);
-    const verdict = judgeHeap(runs, row, error);
+    const limits = runs === null || runs.length === 0 ? undefined : limitsOf(runs, youngHalfOf(name));
+    const verdict = judgeHeap(runs, row, error, youngHalfOf(name));
     const result = verdict.outcome === "pass" ? `pass${verdict.lower ? ", and the budget file can take a lower limit" : ""}` : `fail: ${verdict.why}`;
     // A router with no read or no row is a "no read". A router with a row that breaks is a block.
     reads.push({ case: name, outcome: verdict.outcome });

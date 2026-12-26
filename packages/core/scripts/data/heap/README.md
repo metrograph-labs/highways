@@ -7,6 +7,7 @@ The file `budgets.json` is the input of the heap gate `scripts/heap.ts` (HEAP-GA
 - Each limit is the worst value of 5 or more CI runs plus their spread, with no margin factor. The spread is the largest value minus the smallest value.
 - A limit is at least one step above the worst run. A change below a step does not count.
 - A step is 2 MB or 5% for the live data, 16 MB for the peak RSS, and 5% for the count.
+- The routers `search` and `interchanges` allocate 50 GB or more, so their young space is larger. Their two peaks have a step of 128 MB.
 - A router whose peak RSS varies by more than 10% has no limit on that peak. Its live data and its allocation count then decide.
 - The heap cap of a process is its worst peak RSS times `capRatio`, and at least `capFloorMb`. The cap stops a process that grows without end, and it is not a limit.
 - A router with the value `null` has no read. It runs with the cap `measureCapMb`, and it fails the gate as a no read. The log and the artifact hold its first read.
@@ -34,6 +35,8 @@ These reads come from one shared computer and one commit of `main`, with Node 26
 The reads of `shared` in the old process are two runs with no such data.
 
 A fault shows the difference. The corner search kept an array of 2 KB for each search, which is 8.6 MB for `trunks`. The live data failed at 16.4 MB against a limit of 10 MB. The old peak was 173 MB, below its limit of 188 MB.
+
+A shift of the collections by 0 to 12 MB of allocations moves the live data of the other 13 routers by 1 MB or less. The live data of `interchanges` moves from 291 to 397 MB, because its peak is short and its collections are 128 MB apart. With a young space of 16 MB, its route takes more than 8 minutes.
 
 ## How to change the reads
 

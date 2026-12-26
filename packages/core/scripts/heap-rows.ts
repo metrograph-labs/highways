@@ -42,6 +42,8 @@ export const YOUNG_HALF_MB = 16;
  * With 16 MB, one route of `interchanges` took more than 8 minutes on one shared computer. With 128 MB, it took 105 s.
  */
 export const LARGE_YOUNG_HALF_MB: Readonly<Record<string, number>> = { search: 128, interchanges: 128 };
+/** This function gives the size of each half of the young space of a router in MB. */
+export const youngHalfOf = (router: string): number => LARGE_YOUNG_HALF_MB[router] ?? YOUNG_HALF_MB;
 
 /** This function gives the options of Node for the process that counts the allocated bytes. */
 export const countFlags = (capMb: number): string[] => [...FLAGS, `--max-old-space-size=${capMb}`];
@@ -51,7 +53,7 @@ export const countFlags = (capMb: number): string[] => [...FLAGS, `--max-old-spa
  * Thus the heap after a collection holds only live data. The size of earlier data does not change the moment of a collection.
  */
 export const liveFlags = (router: string, capMb: number): string[] => {
-  const half = LARGE_YOUNG_HALF_MB[router] ?? YOUNG_HALF_MB;
+  const half = youngHalfOf(router);
   return [...countFlags(capMb), "--expose-gc", "--gc-global", `--min-semi-space-size=${half}`, `--max-semi-space-size=${half}`];
 };
 
@@ -119,16 +121,21 @@ const spreadOf = (values: readonly number[]): { readonly worst: number; readonly
   return { worst, best, spread: worst - best };
 };
 
-/** This function gives the limits of a router from its reads. It throws for a list with no read. */
-export function limitsOf(reads: readonly HeapRead[]): HeapLimits {
+/**
+ * This function gives the limits of a router from its reads. It throws for a list with no read.
+ * `halfMb` is `youngHalfOf` of the router. The gate does not see a peak between two collections, and a larger young space puts them farther apart.
+ * With 128 MB, the live data of `interchanges` was 291 to 397 MB on one commit after a shift of the collections. So a larger young space is the step of its two peaks.
+ */
+export function limitsOf(reads: readonly HeapRead[], halfMb: number = YOUNG_HALF_MB): HeapLimits {
+  const peakStep = halfMb > YOUNG_HALF_MB ? halfMb : 0;
   if (reads.length === 0) throw new Error("A limit needs one read or more.");
   const live = spreadOf(reads.map((r) => r.liveMb));
   const rss = spreadOf(reads.map((r) => r.rssMb));
   const alloc = spreadOf(reads.map((r) => r.allocMb));
   const rssSpread = rss.spread / rss.best;
   return {
-    liveMb: Math.ceil(live.worst + Math.max(live.spread, live.worst * STEP_SHARE, LIVE_STEP_MB)),
-    rssMb: rssSpread > MAX_SPREAD ? null : Math.ceil(rss.worst + Math.max(rss.spread, STEP_MB)),
+    liveMb: Math.ceil(live.worst + Math.max(live.spread, live.worst * STEP_SHARE, LIVE_STEP_MB, peakStep)),
+    rssMb: rssSpread > MAX_SPREAD ? null : Math.ceil(rss.worst + Math.max(rss.spread, STEP_MB, peakStep)),
     allocMb: Math.ceil(alloc.worst + Math.max(alloc.spread, alloc.worst * STEP_SHARE)),
     rssSpread,
     runs: reads.length,
@@ -150,12 +157,12 @@ export interface HeapVerdict {
   readonly lower: boolean;
 }
 
-/** This function gives the verdict of the read of a router. `error` is the reason that its process stopped. */
-export function judgeHeap(reads: readonly HeapRead[] | null, read: HeapRead | undefined, error: string): HeapVerdict {
+/** This function gives the verdict of the read of a router. `error` is the reason that its process stopped, and `halfMb` is `youngHalfOf` of the router. */
+export function judgeHeap(reads: readonly HeapRead[] | null, read: HeapRead | undefined, error: string, halfMb: number = YOUNG_HALF_MB): HeapVerdict {
   if (reads === null || reads.length === 0) return { outcome: "no read", why: `no read, the budget file has no measure${error === "" ? "" : `, and the run ${error}`}`, lower: false };
   if (read === undefined) return { outcome: "no read", why: error === "" ? "no row" : error, lower: false };
   if (error !== "") return { outcome: "beyond", why: error, lower: false };
-  const limits = limitsOf(reads);
+  const limits = limitsOf(reads, halfMb);
   const over: string[] = [];
   if (read.liveMb > limits.liveMb) over.push(`the peak live data ${read.liveMb} MB is above the limit ${limits.liveMb} MB`);
   if (limits.rssMb !== null && read.rssMb > limits.rssMb) over.push(`the peak RSS ${read.rssMb} MB is above the limit ${limits.rssMb} MB`);

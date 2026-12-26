@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { BUDGETS_SCHEMA, capOf, countFlags, judgeHeap, limitsOf, LIVE_STEP_MB, liveFlags, parseHeapRows, peakLive, ROW_LINE, STEP_MB, withRuns, type Collection, type HeapBudgets, type HeapRead } from "./heap-rows.ts";
+import { BUDGETS_SCHEMA, capOf, countFlags, judgeHeap, limitsOf, LIVE_STEP_MB, liveFlags, parseHeapRows, peakLive, ROW_LINE, STEP_MB, withRuns, youngHalfOf, type Collection, type HeapBudgets, type HeapRead } from "./heap-rows.ts";
 
 const reads = (...pairs: readonly (readonly [number, number])[]): HeapRead[] => pairs.map(([rssMb, allocMb]) => ({ liveMb: 20, rssMb, allocMb }));
 const saved = JSON.parse(readFileSync(new URL("./data/heap/budgets.json", import.meta.url), "utf8")) as HeapBudgets;
@@ -24,6 +24,15 @@ describe("the limits of the heap gate", () => {
     expect(live(12, 12.5)).toBe(Math.ceil(12.5 + LIVE_STEP_MB));
     expect(live(126, 126.3)).toBe(Math.ceil(126.3 * 1.05));
     expect(live(100, 110)).toBe(120);
+  });
+
+  // The commit of these three reads of `interchanges` is one commit. Only the moment of its collections differs.
+  it("take the young space as the step of a router with a larger one", () => {
+    const runs = [{ liveMb: 291.1, rssMb: 855, allocMb: 1000 }];
+    const half = youngHalfOf("interchanges");
+    for (const liveMb of [291.1, 396.8, 294.5]) expect(judgeHeap(runs, { liveMb, rssMb: 855, allocMb: 1000 }, "", half).outcome).toBe("pass");
+    expect(judgeHeap(runs, { liveMb: 291.1 + half + 1, rssMb: 855, allocMb: 1000 }, "", half).outcome).toBe("beyond");
+    expect(judgeHeap(runs, { liveMb: 396.8, rssMb: 855, allocMb: 1000 }, "", youngHalfOf("plugs")).outcome).toBe("beyond");
   });
 
   // These are the peaks of `gaps` in three CI runs of one source, before the gate fixed the order of the collections.
