@@ -1,5 +1,25 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.24.0
+
+### Minor Changes
+
+- 611619e: Fixed: the corner graph and the soft graph have a limit of free points, 20,000 for a board and 16 more for each box. The room rule `lines` can make a dense board 300,000 px wide. The graph of such a board had 3 million points and used more than 2 GB of memory. It has 23,460 points, and `corners` routes the board in 0.4 s with 215 MB on one shared computer.
+  
+  This version is a MINOR before 1.0: the routes change on a board above the limit. A board within the limit keeps its routes, and each board of the screen sets is within it.
+- 648715a: Changed: each nearest point of a segment comes from `nearestShare`, `nearestOnSegment` or `pointSegmentDistance` of `@mark1russell7/layout-contract`. The public API stays the same.
+  
+  This version is a MINOR before 1.0: the routes of `highway/meet` and `highway/frechet` change on a few boards, because a limit is at the last bit of a distance. Their fingerprints are new. The other 105 fingerprints stay the same.
+
+### Patch Changes
+
+- 648715a: Changed: the range of `@mark1russell7/layout-contract` is `^0.13.4`. All the router fingerprints stay the same. The contract record now has the field `trace`, so the gap G11 of the layout records is closed.
+- 611619e: New class `SwapCrossings`: the count of `drawnCrossings` for a set of routes where each route has two forms. `swap` changes one route to its other form, and it reads only the segments of that route.
+  
+  The guard `routes` of the router `rules` uses it, so the preset `torque` routes the first board of each of the 15 families of `screen-v3` in 9 s and not in 85 s on one shared computer. The routes are the same.
+  
+  This version is a PATCH before 1.0: a new export, and no change of a route.
+
 ## 0.23.4
 
 ### Patch Changes
