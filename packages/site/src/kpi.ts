@@ -171,6 +171,8 @@ export interface SiteKpi {
   /** The time of the data: the date of the benchmark snapshot. It is not the time of the build. */
   readonly at: string;
   measures: SiteMeasure[];
+  /** The writer of `site-pages` stops the build for a measure with no target and no reason. */
+  readonly requireTargets: true;
 }
 
 /** This function gives the major and the minor of a version, or `undefined` when the text is not a version. */
@@ -248,6 +250,7 @@ export function siteKpiInput(meta: BenchMeta, core: string, hasPage: (file: stri
   return {
     project: KPI_PROJECT,
     at: `${meta.date}T00:00:00Z`,
+    requireTargets: true,
     measures: [
       ...(lag === undefined ? [] : [{ id: "results-lag", value: lag, unit: "releases", notCounted: LAG_NOT_COUNTED, targets: target(LAG_TARGET, TARGET_DATES.held), ...dated(lagAt) }]),
       // A read of the verdicts is not a run of the benchmark, so this measure has the time of its last read (KPI-CARDS).

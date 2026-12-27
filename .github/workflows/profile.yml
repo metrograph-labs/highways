@@ -65,7 +65,12 @@ jobs:
             n=$((n + 1))
             git worktree add --detach "$RUNNER_TEMP/at-$n" "$ref"
             # The core of a commit after #161 imports its dependencies, so the worktree installs them with its own lock file.
-            (cd "$RUNNER_TEMP/at-$n" && pnpm install --frozen-lockfile --prefer-offline --ignore-scripts --filter ./packages/core)
+            # The number of commits is not known before the run, so no step of the action pnpm-install can do it. The loop gives
+            # each try the limits of that action: 3 minutes, and 3 tries.
+            for try in 1 2 3; do
+              (cd "$RUNNER_TEMP/at-$n" && timeout 3m pnpm install --frozen-lockfile --prefer-offline --ignore-scripts --filter ./packages/core) && break
+              if [ "$try" = 3 ]; then exit 1; fi
+            done
             srcs+=(--src "$ref=$RUNNER_TEMP/at-$n/packages/core/src")
           done
           srcs+=(--src "this commit=$GITHUB_WORKSPACE/packages/core/src")

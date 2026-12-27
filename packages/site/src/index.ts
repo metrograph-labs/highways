@@ -1,10 +1,11 @@
-import { getStrategy, makeFixture, strategyKey, type BenchRow, type Graph, type Step, type Strategy } from "@mark1russell7/highways";
+import { getStrategy, makeFixture, strategyKey, type Graph, type Step, type Strategy } from "@mark1russell7/highways";
 import benchText from "../content/bench.md?raw";
 import demoText from "../content/demo.md?raw";
 import levelsText from "../content/levels.md?raw";
 import noBenchText from "../content/nobench.md?raw";
 import readme from "../../../README.md?raw";
 import { benchLabel } from "./bench-label.ts";
+import type { PageBenchRow } from "./bench-rows.ts";
 import { html, inline, README, sectionOf } from "./content.ts";
 import { COMPARE_STRATEGIES, OPT_IN_NOTES, OPT_IN_TAG } from "./opt-in.ts";
 import { demoPickers, groupKey, PICK_LABELS, type DemoPick, type DemoPicker } from "./demo-data.ts";
@@ -547,11 +548,11 @@ function road(): void {
 // The benchmark table, from the committed snapshot of one run of the workflow `Bench`. The build copies it into the site.
 async function bench(): Promise<void> {
   const base = import.meta.env.BASE_URL;
-  let rows: BenchRow[] = [];
+  let rows: PageBenchRow[] = [];
   let meta: { sha?: string; date?: string; run?: number } = {};
   try {
     const r = await fetch(`${base}bench.json`);
-    if (r.ok) rows = (await r.json()) as BenchRow[];
+    if (r.ok) rows = (await r.json()) as PageBenchRow[];
     const m = await fetch(`${base}bench-meta.json`);
     if (m.ok) meta = (await m.json()) as typeof meta;
   } catch {
@@ -586,7 +587,7 @@ async function bench(): Promise<void> {
       tabs.append(b);
     }
     const list = rows.filter((r) => r.fixture === pick);
-    const cols: { name: string; get: (r: BenchRow) => number; show: (v: number, r: BenchRow) => string }[] = [
+    const cols: { name: string; get: (r: PageBenchRow) => number; show: (v: number, r: PageBenchRow) => string }[] = [
       { name: "Time (ms)", get: (r) => r.ms, show: (v) => (v < 10 ? v.toFixed(1) : fmt.format(Math.round(v))) },
       { name: "Ink", get: (r) => r.quality.ink, show: (v) => fmt.format(Math.round(v)) },
       { name: "Crossings", get: (r) => r.quality.crossings, show: (v, r) => `${r.quality.crossingsEstimated ? "≈" : ""}${fmt.format(v)}` },
@@ -595,7 +596,7 @@ async function bench(): Promise<void> {
       { name: "Broken rules", get: (r) => r.violations, show: (v) => fmt.format(v) },
       // The paired arm (BENCH-GREEN): the time of the router over the time of `shared` in turn on the same CPU. Only a newer snapshot has it.
       ...(list.some((r) => r.paired)
-        ? [{ name: "Time ÷ shared", get: (r: BenchRow) => r.paired?.ratio ?? Number.NaN, show: (v: number) => (Number.isNaN(v) ? "-" : v.toFixed(2)) }]
+        ? [{ name: "Time ÷ shared", get: (r: PageBenchRow) => r.paired?.ratio ?? Number.NaN, show: (v: number) => (Number.isNaN(v) ? "-" : v.toFixed(2)) }]
         : []),
     ];
     const best = cols.map((c) => Math.min(...list.map(c.get).filter((v) => !Number.isNaN(v))));

@@ -9,6 +9,7 @@ import { atlasBounds, ATLAS_FILES } from "./src/atlas-files.ts";
 import { atlasHistory, liveGate, type AtlasHistory } from "./src/atlas-history.ts";
 import { ATLAS_WEEKS_FILE } from "./src/atlas-weeks.ts";
 import type { BenchMeta } from "./src/bench-label.ts";
+import { BENCH_FILES } from "./src/bench-rows.ts";
 import { SWEEP_DIR } from "./src/explorer-data.ts";
 import { explorerPage } from "./src/explorer-files.ts";
 import { TUNE_PATH } from "./src/objective.ts";
@@ -38,9 +39,6 @@ function kpiInput(): NonNullable<ReturnType<typeof siteKpiInput>> {
   if (input === undefined) throw new Error("bench-meta.json has no date, so kpi.json has no time of the data.");
   return input;
 }
-
-/** The files of the benchmark snapshot. The demo page reads them at run time. */
-const BENCH_FILES = ["bench.json", "bench-meta.json"] as const;
 
 /** The module id of the data of the results page. */
 const RESULTS_ID = "virtual:results";

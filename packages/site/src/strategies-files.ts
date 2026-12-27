@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { ALL_STRATEGIES, listStrategies, STEPS, type Registry } from "@mark1russell7/highways";
 import { strategyIdeas } from "@mark1russell7/highways/strategy-ideas";
 import { readTune } from "./objective-files.ts";
+import type { PageBenchRow } from "./bench-rows.ts";
 import { parseSnapshot } from "./results-data.ts";
 import { ideaRecords, RESULT_FILES, snapshotFiles } from "./results-files.ts";
 import { strategiesData, type BuiltMap, type CardRecord, type StrategiesData, type StrategyInput } from "./strategies-data.ts";
@@ -45,11 +46,8 @@ export function readStrategies(root: string, registry: Registry = ALL_STRATEGIES
     records: ideaRecords(root) as unknown as CardRecord[],
     built: builtMap(strategies),
     snapshots: snapshotFiles(root).map((f) => parseSnapshot(f.text, f.name)),
-    bench: JSON.parse(readFileSync(join(bench, "bench.json"), "utf8")) as StrategiesDataBench,
+    bench: JSON.parse(readFileSync(join(bench, "bench.json"), "utf8")) as PageBenchRow[],
     benchMeta: JSON.parse(readFileSync(join(bench, "bench-meta.json"), "utf8")) as { run?: number; date?: string },
     tune: readTune(root),
   });
 }
-
-/** The rows of `bench.json` that the cards read. */
-type StrategiesDataBench = { router: string; fixture: string; ms?: number }[];
