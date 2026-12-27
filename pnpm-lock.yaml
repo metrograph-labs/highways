@@ -300,7 +300,7 @@ importers:
         version: 7.0.0
       '@mark1russell7/optional':
         specifier: ^1.9.0
-        version: 1.9.0
+        version: 1.10.1
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.13
@@ -690,8 +690,8 @@ packages:
     resolution: {integrity: sha512-Mls2V7uo5zGS6o5apBCJAKN3T4oZ3A2yuxUJUBzICDzIWT+YiIP+yOcBfVpjf22cPG5GMr+/abC7UJ4u4bXTlA==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/optional@1.9.0':
-    resolution: {integrity: sha512-TdL32y996/LVHhfW0tYeKSnxlIde/441yUrAZrILlhtcr3TkZLWbjaKjaQexgqbw2PRofz56lTcinG/SlWWKNg==}
+  '@mark1russell7/optional@1.10.1':
+    resolution: {integrity: sha512-APKLnMtuxmr/7anhUdYN/U0PPQWR7HvLkwQJwg+aZllNJzRKe7O+QMOFKv0jxOx39SPJQtPnf9N3X0nhX2qrGw==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/otel-ts@0.16.9':
@@ -2335,7 +2335,7 @@ snapshots:
   '@mark1russell7/collections@0.12.8':
     dependencies:
       '@mark1russell7/algebra': 0.9.18
-      '@mark1russell7/optional': 1.9.0
+      '@mark1russell7/optional': 1.10.1
       '@mark1russell7/otel-ts': 0.16.9
       '@mark1russell7/rigor-statistics': 0.2.50
     transitivePeerDependencies:
@@ -2460,7 +2460,7 @@ snapshots:
   '@mark1russell7/layout-contract@0.13.4':
     dependencies:
       '@mark1russell7/collections': 0.12.8
-      '@mark1russell7/optional': 1.9.0
+      '@mark1russell7/optional': 1.10.1
       '@mark1russell7/predicates': 0.1.8
       '@mark1russell7/rigor-generators': 0.2.13
       '@mark1russell7/rigor-statistics': 0.2.50
@@ -2494,7 +2494,7 @@ snapshots:
 
   '@mark1russell7/layout-contract@0.2.21': {}
 
-  '@mark1russell7/optional@1.9.0': {}
+  '@mark1russell7/optional@1.10.1': {}
 
   '@mark1russell7/otel-ts@0.16.9':
     dependencies:
@@ -2545,7 +2545,7 @@ snapshots:
 
   '@mark1russell7/rigor-bench@0.5.7(esbuild@0.28.2)':
     dependencies:
-      '@mark1russell7/optional': 1.9.0
+      '@mark1russell7/optional': 1.10.1
       '@mark1russell7/rigor-generators': 0.2.13
       '@mark1russell7/rigor-statistics': 0.2.50
       '@mark1russell7/text': 0.0.51
@@ -2556,13 +2556,13 @@ snapshots:
 
   '@mark1russell7/rigor-statistics@0.2.50':
     dependencies:
-      '@mark1russell7/optional': 1.9.0
+      '@mark1russell7/optional': 1.10.1
       '@mark1russell7/rigor-generators': 0.2.13
 
   '@mark1russell7/site-pages@0.12.0':
     dependencies:
       '@mark1russell7/files': 0.0.13
-      '@mark1russell7/optional': 1.9.0
+      '@mark1russell7/optional': 1.10.1
       '@mark1russell7/rigor-statistics': 0.2.50
       '@mark1russell7/text': 0.0.40
       yaml: 2.9.1
