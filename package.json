@@ -62,6 +62,12 @@
           "packages/core/src/bench/curves.ts"
         ],
         "reason": "A person writes this source file. The bisect script adds one line for its read, and it checks out the file again."
+      },
+      "pnpm-install": {
+        "ignore": [
+          ".github/workflows/profile.yml"
+        ],
+        "reason": "profile.yml installs one worktree for each commit of its input compare. The count is not known before the run, so the loop gives each try the limits of the action pnpm-install."
       }
     }
   }
