@@ -41,9 +41,9 @@ export function verdictRecord(record: LayoutRecord, names: readonly string[]): V
   };
 }
 
-/** This function gives the name of the records of a snapshot in the folder `records`. */
-export function recordsName(header: Pick<StoredSnapshot, "run" | "set" | "step" | "guards">): string {
-  return `${header.run}-${header.set}-${header.guards ?? header.step}.jsonl.gz`;
+/** This function gives the name of the records of a snapshot in the folder `records`. A second snapshot of the same guards has its word `part` in the name. */
+export function recordsName(header: Pick<StoredSnapshot, "run" | "set" | "step" | "guards" | "part">): string {
+  return `${header.run}-${header.set}-${header.guards ?? header.step}${header.part === undefined ? "" : `-${header.part}`}.jsonl.gz`;
 }
 
 function main(): void {

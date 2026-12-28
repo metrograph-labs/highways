@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { checkProperties } from "../../bench/properties.ts";
 import { measureQuality } from "../../bench/quality.ts";
+import { resultHash } from "../../bench/screen/exercise.ts";
 import { inputGraph } from "../../bench/screen/forms.ts";
+import { sha256Hex } from "../../bench/screen/hash.ts";
 import { SCREEN_SETS, screenInputs } from "../../bench/screen/index.ts";
 import { clustered, hub } from "../../highways/fixtures.test-util.ts";
 import { checkOptions } from "../../strategies/options.ts";
@@ -9,6 +11,12 @@ import { ADAM_DEFAULTS, adamStrategy } from "../adam/index.ts";
 import { sharedRouter } from "../shared.ts";
 import { byCollection } from "../trunks.ts";
 import { checkRules, compileRules, ELASTIC_RULES, RULE_PRESETS, RULES_DEFAULTS, RULES_SCHEMA, rulesRouter, rulesStrategy, type RuleSet } from "./index.ts";
+
+/**
+ * This constant is the digest of the routes of the hand-written `adam` on the 150 boards of `screen-v3`.
+ * `node scripts/adam-reference.ts` calculates it again from the git history. That router is the last one before its rule file, in the parent of commit 35566b35. The `adam` of now reads `ADAM_RULES`, so it is no reference for that file.
+ */
+const HAND_WRITTEN_ADAM = "33d8c7fb8c3d9521";
 
 describe("the rule language (RULE-036)", () => {
   it("takes each rule file of the package", () => {
@@ -50,11 +58,16 @@ describe("the router rules (RULE-036)", () => {
   it("gives the bytes of `adam` from the rule file of `adam` on each board of `screen-v3`", () => {
     const inputs = screenInputs(SCREEN_SETS["screen-v3"]!);
     expect(inputs).toHaveLength(150);
+    const hashes: string[] = [];
     const other = inputs.filter((input) => {
       const graph = inputGraph(input);
-      return JSON.stringify(rulesStrategy.run(graph, { ...RULES_DEFAULTS, preset: "adam" })) !== JSON.stringify(adamStrategy.run(graph, { ...ADAM_DEFAULTS }));
+      const compiled = rulesStrategy.run(graph, { ...RULES_DEFAULTS, preset: "adam" });
+      hashes.push(resultHash(compiled));
+      return JSON.stringify(compiled) !== JSON.stringify(adamStrategy.run(graph, { ...ADAM_DEFAULTS }));
     });
     expect(other.map((input) => input.id)).toEqual([]);
+    // `adam` reads the same rule file. Only this digest fails when a rule of the file changes.
+    expect(sha256Hex(hashes.join("\n")).slice(0, 16)).toBe(HAND_WRITTEN_ADAM);
   }, 240_000);
 
   it("gives the same routes for the same seed, with no break of a hard rule and no added crossing", () => {

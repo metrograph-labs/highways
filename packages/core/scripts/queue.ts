@@ -73,6 +73,8 @@ export const ENABLERS: readonly Enabler[] = [];
 export interface QueueSnapshot {
   readonly set: string;
   readonly step: string;
+  /** The step of the guards, when it is not the step of the screen: `room` or `links` of a local screen. */
+  readonly guards?: string;
   readonly run: number | string;
   readonly rows: readonly {
     readonly strategy: string;

@@ -1379,6 +1379,77 @@ These five screens use the boards and the measures of today, and each prototype 
 | [RULE-053](#rule-053) | Route flips down by 50% when one box moves | It is a comparison of two scores. |
 | [RULE-033](#rule-033) | Each gap cell at its capacity or less, R12 up by 20% | The grid and the gaps of ROOM exist. |
 
+## The verdict of each idea
+
+A script makes this table from the lists of the strategies and from [the verdict snapshots](verdicts/README.md). In `packages/core`, `node scripts/idea-verdicts.ts` writes it again.
+
+- A cell has the guards with a verdict against the base of the step. "No verdict" means that no guard moved. A guard that does not move is not in the cell.
+- The row of the screen is the strategy, or the rule file, or the setting of one option. An idea of an option gets the row of its setting.
+- The last column has the strategies of the row that the demo and the compare page show. The strategies of a row with "none" have no time from CI. The note of each opt-in strategy on the compare page needs one.
+- An idea with no strategy has its reason in [the next section](#the-ideas-with-no-strategy).
+
+<!-- idea-verdicts start: `node scripts/idea-verdicts.ts` in packages/core writes this block -->
+
+| Idea | Built by | Row of the screen | `screen-v1` | `screen-v2` | `screen-v3` | On the pages |
+|---|---|---|---|---|---|---|
+| [RULE-001](#rule-001) | `router/rules.preset` | `router/rules-elastic` | better: R5 q0.95, B1 | better: R1, R5 q0.95, B1 | better: R1, R4, R5 q0.95, B1 | `router/rules` |
+| [RULE-002](#rule-002) | `highway/fdeb` | `highway/fdeb` | mix: B3 q0.95. worse: B6 max | worse: R1, B6 max | better: B1. worse: B3 q0.95, B6 max | `highway/fdeb` |
+| [RULE-003](#rule-003) | `router/rules.preset` | `router/rules-repulsion` | worse: R4, B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | `router/rules` |
+| [RULE-004](#rule-004) | `router/rules.preset` | `router/rules-magnetic` | worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | `router/rules` |
+| [RULE-005](#rule-005) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-006](#rule-006) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-007](#rule-007) | `curve/rod` | `curve/rod` | worse: C3, C5 | worse: C3, C5, C8 max | worse: C3, C5 | none |
+| [RULE-008](#rule-008) | `router/stress` | `router/stress` | better: R4, R5 q0.95. worse: B1 | better: R4, R5 q0.95. worse: R1, B1 | better: R4, R5 q0.95. worse: B1 | none |
+| [RULE-009](#rule-009) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-010](#rule-010) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-011](#rule-011) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-012](#rule-012) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-013](#rule-013) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-014](#rule-014) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-015](#rule-015) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-016](#rule-016) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-017](#rule-017) | `whole/layers` | `whole/layers` | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | `whole/layers` |
+| [RULE-018](#rule-018) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-019](#rule-019) | `router/rules.preset` | `router/rules-energy` | better: R5 q0.95, B1 | better: R1, R5 q0.95, B1 | better: R1, R4, R5 q0.95, B1 | `router/rules` |
+| [RULE-020](#rule-020) | `router/adam` | `router/adam` | no verdict | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | `router/adam` |
+| [RULE-021](#rule-021) | `router/annealing` | `router/annealing` | better: R5 q0.95. worse: B1 | better: R4, R5 q0.95. worse: R1, B1 | worse: R4, B1 | `router/annealing` |
+| [RULE-022](#rule-022) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-023](#rule-023) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-024](#rule-024) | `levels/follow` | `levels/follow` | no verdict | better: Z9 | better: Z9 | none |
+| [RULE-025](#rule-025) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-026](#rule-026) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-027](#rule-027) | `router/image`, `router/rules.preset` | `router/image` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95 | `router/rules` |
+| [RULE-028](#rule-028) | `highway/kdeeb` | `highway/kdeeb` | better: R1, B1. worse: B6 max | better: R1, B1. worse: B3 q0.95, B6 max | better: R1, B1. worse: B3 q0.95, B6 max | `highway/kdeeb` |
+| [RULE-029](#rule-029) | `router/image.clutter` | `router/image-clutter` | worse: B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | none |
+| [RULE-030](#rule-030) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-031](#rule-031) | `router/image.levels` | `router/image-zoom` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4 | better: R1. worse: R4, R5 q0.95 | none |
+| [RULE-032](#rule-032) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-033](#rule-033) | `room/sandpile` | `room/sandpile` | worse: R1 | worse: R1 | worse: R1, R12 | none |
+| [RULE-034](#rule-034) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-035](#rule-035) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-036](#rule-036) | `router/rules` | `router/rules` | better: R1. worse: R4 | better: R1. worse: R4, B1 | better: R1, R5 q0.95, B1. worse: R4 | `router/rules` |
+| [RULE-037](#rule-037) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-038](#rule-038) | `whole/preferences` | `whole/preferences` | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | `whole/preferences` |
+| [RULE-039](#rule-039) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-040](#rule-040) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-041](#rule-041) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-042](#rule-042) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-043](#rule-043) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-044](#rule-044) | `router/reroute` | `router/reroute` | mix: R5 q0.95. worse: R1, R4, B1 | worse: R1, R4, B1 | worse: R1, R4, R5 q0.95, B1 | `router/reroute` |
+| [RULE-045](#rule-045) | `levels/anchor` | `levels/anchor` | no verdict | no verdict | better: Z9 | none |
+| [RULE-046](#rule-046) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-047](#rule-047) | `highway/slots` | `highway/slots` | better: R1, B1, B3 q0.95 | better: R1, B1, B3 q0.95 | better: R1, B1, B3 q0.95 | `highway/slots` |
+| [RULE-048](#rule-048) | `whole/curriculum` | `whole/curriculum` | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | `whole/curriculum` |
+| [RULE-049](#rule-049) | `router/rules.preset` | `router/rules-torque` | worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | `router/rules` |
+| [RULE-050](#rule-050) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-051](#rule-051) | `highway/currents` | `highway/currents` | mix: R1, B6 max | better: B1, B3 q0.95. worse: B6 max | better: R1, B1. worse: B3 q0.95, B6 max | `highway/currents` |
+| [RULE-052](#rule-052) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-053](#rule-053) | `levels/gate` | `levels/gate` | no verdict | no verdict | no verdict | none |
+| [RULE-054](#rule-054) | `plugs/charges` | `plugs/charges` | better: R5 q0.95, R11 min. worse: R1, B1 | better: R5 q0.95, R11 min. worse: R1, R4, B1 | better: R5 q0.95, R11 min. worse: R1, R4, B1 | `plugs/charges` |
+| [RULE-055](#rule-055) | `room/springs` | `room/springs` | worse: R1 | worse: R1 | worse: R1 | none |
+
+<!-- idea-verdicts end -->
+
 ## The ideas with no strategy
 
 Each other idea of this note has a strategy or a rule file. The cards of the strategies page show the links. The table gives the reason for each idea that has none, and what makes a build worth its time.
@@ -1410,10 +1481,10 @@ A test of `ideas.test.ts` reads this table. It fails when an idea has no strateg
 | [RULE-039](#rule-039) | There is no set of drawings with the scores of readers. A critic that learns from the measures only copies them. | A corpus of drawings with votes of readers. |
 | [RULE-040](#rule-040) | It needs a training run and a file of weights in the package. It gives a warm start only, and the solver of the rule files is not the slow part of a board. | A verdict that keeps a rule file, and a solver that is too slow. |
 | [RULE-041](#rule-041) | One training for each board takes seconds to minutes. A board of a host is new each time. | A host with one fixed board and many thousand edges. |
-| [RULE-042](#rule-042) | The reward is the energy of a rule file, and no rule file has a verdict. `whole/choice` already picks a setting from the features of a board (WILD-046). | A verdict that keeps the energy of RULE-019. |
+| [RULE-042](#rule-042) | The reward is the energy of a rule file. No rule file has a verdict that puts it in the defaults. `whole/choice` already picks a setting from the features of a board (WILD-046). | A verdict that keeps the energy of RULE-019. |
 | [RULE-043](#rule-043) | It learns from the routes of RULE-013, and that program does not exist. | RULE-013. |
 | [RULE-046](#rule-046) | It is not a strategy of a step. It is the repair step `src/repair`, and a variant of each router can add it. Its stage is `kept`. | Nothing: it is built. |
-| [RULE-050](#rule-050) | It has the variables and the goal of `router/stress` (RULE-008), with another solver. That router has no screen verdict. | A better verdict of `stress`, with gaps that stay too small. |
+| [RULE-050](#rule-050) | It has the variables and the goal of `router/stress` (RULE-008), with another solver. The verdict of `stress` is better on R4 and R5 and worse on B1, on each set. | A use that pays the loss of B1, with gaps that stay too small. |
 | [RULE-052](#rule-052) | A term of the rule files had a build, and it is not in the package. It pulled a leg onto the line of a parallel leg. On `screen-v1` the alignment P3 got worse on 8 of 14 boards and better on 1. A soft pull to two lines leaves a leg between them. | A solver with equal constraints, as in RULE-009 or RULE-012. |
 
 ## Combinations with the other families

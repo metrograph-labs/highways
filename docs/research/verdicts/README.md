@@ -105,9 +105,9 @@ The folder [`local/`](local/) holds the verdicts of screens on one computer, wit
 
 - The proof: on 2026-12-25, a local screen gave the same 616 values as the CI runs 51578020595 and 51251303323, bit for bit.
 - A local screen gives no verdict on time. The guards have no time measure.
-- The name of a file is `<set>-<guards>.json`. The guards are the step, `room` for the room strategies, or `links` for the level strategies.
+- The name of a file is `<set>-<guards>.json`. The guards are the step, `room` for the room strategies, or `links` for the level strategies. A second snapshot of the same guards has one more word, from the option `--part`. For example, `<set>-router-rules.json` has `rules`, the rule files of the elastic band and the energy, the image losses and `attraction`. The other rule files are in `<set>-router.json`.
 - A room strategy runs in a screen as a whole strategy. A level strategy changes no route of an edge, so the guards of the router tell nothing about it. The guards `links` read the links between the levels.
-- Its `run` is `local-<date>`, and its records are in `records/local-<date>-<set>-<guards>.jsonl.gz`.
+- Its `run` is `local-<date>`, and its records are in `records/local-<date>-<set>-<guards>.jsonl.gz`, with the same extra word.
 - A snapshot has the rows of the strategies of `--strategies` only.
 - `pnpm queue` reads the rows for the ideas of the same step. The results page does not read them.
 

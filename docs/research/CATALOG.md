@@ -3238,6 +3238,23 @@ The rules of the step `group` have [their table](GROUPING.md#the-screen-of-the-o
 
 The baseline of the table is `shared`, and `sections-termites` builds on `sections`. Against `sections`, the hubs of the termites are better on R1 and B1 on each set, and R4, R5 and R11 have no verdict.
 
+**The rule files and the image losses** against `shared`, from a local screen of core 0.24.1 on 2026-12-28:
+
+| Strategy | R1 | R4 | R5 q0.95 | R11 min | B1 |
+|---|---|---|---|---|---|
+| `rules` | better | worse | none / none / better | none | none / worse / better |
+| `rules-elastic` | none / better / better | none / none / better | better | none | better |
+| `rules-energy` | none / better / better | none / none / better | better | none | better |
+| `image` | better | worse | worse | none | none / worse / none |
+| `image-clutter` | none / better / better | none / worse / worse | none / worse / worse | none | worse |
+| `image-zoom` | better | worse | worse / none / worse | none | none |
+| `attraction` | better | none / worse / worse | none / worse / worse | none | better |
+
+- `rules-elastic` and `rules-energy` move the points of the routes. They are the only routers of the two tables with no worse label. On `screen-v3`, they have 12% less turn and 0.4% fewer crossings than `shared`. The gain of B1 is below 0.3%. The partners agree: the crossings between pairs of routes (`route.crossings.pairs`) and the ambiguity of the bundles fall too. No route goes through one more box.
+- `rules` is the same elastic band on the free legs, with its default options. On `screen-v3`, it has 0.1% fewer crossings and 0.4% more turn.
+- The image losses pay for fewer crossings with turn. On `screen-v3`, `image-zoom` has 3.0% fewer crossings and 5.3% more turn. `image` has 1.9% fewer crossings and 6.4% more turn.
+- The crossings of `attraction` fall, but its crossings between pairs of routes rise on each set. So its label on R1 is no win.
+- The small records keep the measures of the guards only. For the other numbers, start the screen again in `packages/core`: `node scripts/screen.ts --set screen-v3 --step router --baselines shared --module src/routers/index.ts,scripts/screens/rules.ts,scripts/screens/image.ts --export rulesStrategy,attractionStrategy,rulesElastic,rulesEnergy,imageDefault,imageClutter,imageZoom --out <screen.jsonl>`.
 - `angle-cross` has 26% fewer crossings than `shared` on `screen-v3`, and its mean crossing angle rises from 51 to 56 degrees. It pays with 22% more turn.
 - `stress` has 32% less turn and 6% less detour on `screen-v3`. It loses 3% of the saved ink, and R1 gets worse on `screen-v2` only.
 - The four rule files move the routes of `shared` by small steps. `rules-image`, `rules-repulsion`, `rules-magnetic` and `rules-torque` change R1 by less than 1%, and they get worse on R4 and B1.

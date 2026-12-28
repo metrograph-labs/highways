@@ -134,8 +134,8 @@ describe("the local snapshots", () => {
     const files = readdirSync(folder).filter((f) => f.endsWith(".json"));
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
-      const s = JSON.parse(readFileSync(new URL(file, folder), "utf8")) as { set: string; step: string; guards?: string; base: string; run: string; date: string };
-      expect(`${s.set}-${s.guards ?? s.step}.json`).toBe(file);
+      const s = JSON.parse(readFileSync(new URL(file, folder), "utf8")) as { set: string; step: string; guards?: string; part?: string; base: string; run: string; date: string };
+      expect(`${s.set}-${s.guards ?? s.step}${s.part === undefined ? "" : `-${s.part}`}.json`).toBe(file);
       expect(s.run, file).toBe(`local-${s.date}`);
       expect(s.base, file).toBe(STEP_BASE[s.step]);
     }
