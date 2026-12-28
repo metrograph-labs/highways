@@ -130,6 +130,13 @@ describe("the join of the first grammar screen", () => {
     expect(landGrammarScreen(joined, "1").points).toHaveLength(1000);
   });
 
+  it("has the time of the whole plan in the roadmap", () => {
+    const row = readFileSync(new URL("../../../docs/ROADMAP.md", import.meta.url), "utf8").split("\n").find((l) => l.startsWith("| D23-SCREEN1 |"));
+    const seconds = planned.parts!.reduce((s, p) => s + p.seconds, 0);
+    expect(row).toContain(`${planned.shards} shards`);
+    expect(row).toContain(`The plan gives ${Math.round(seconds).toLocaleString("en-US")} s of jobs`);
+  });
+
   it("names each missing shard with its points, and not only the first", () => {
     const some = new Map([...all].filter(([k]) => k !== 3 && k !== 9));
     const [three, nine] = [3, 9].map((k) => readShard(planned, routeSpace, k).length);

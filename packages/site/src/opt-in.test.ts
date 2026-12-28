@@ -34,12 +34,12 @@ describe("the opt-in routers on the compare page (PHYSICAL-VISIBLE)", () => {
     expect(OPT_IN_NOTES["repel"]!.text).toContain("52.1 times `shared`");
   });
 
-  it("states the numbers of the last record of `seams`: the routes through a box, the detour and each paired time", () => {
+  it("states the numbers of the last record of `seams`: the routes through a box, the detour and each paired time with its verdict", () => {
     const record = JSON.parse(repoFile("packages/core/scripts/data/seam-verdict/record.json")) as {
       boards: { routers: Record<string, { routes: number }> }[];
       quality: { measure: string; mean: number }[];
       nights: { times: { nodes: number; ms: number; baseMs: number }[] }[];
-      time: { nodes: number; ratio: number }[];
+      time: { nodes: number; ratio: number; label: string }[];
     };
     const text = OPT_IN_NOTES["seams"]!.text;
     const through = (name: string): number => record.boards.reduce((n, b) => n + b.routers[name]!.routes, 0);
@@ -55,6 +55,7 @@ describe("the opt-in routers on the compare page (PHYSICAL-VISIBLE)", () => {
     });
     expect(text).toContain(`In ${record.nights.length} nightly runs of CI`);
     expect(text.match(/[\d.]+ times/g)).toEqual(ratios);
+    expect([...text.matchAll(/on (\d+) boxes \(([a-z ]+)\)/g)].map(([, nodes, label]) => [Number(nodes), label])).toEqual(record.time.map((r) => [r.nodes, r.label]));
   });
 
   it("has the panels of the default routers first, in the order of `STRATEGIES`", () => {

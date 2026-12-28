@@ -7,6 +7,7 @@
  * - `nights` and `time`: the time of `seams` divided by the time of `shared` in the nightly run of the workflow `Bench`. The two routers run in turn on one computer.
  *
  * A count and a quality measure do not depend on the computer, so a test calculates them again. A time comes only from CI.
+ * The field `core` of the record is the version of the counts and of the quality. Each night has its own version of the core.
  * The unit of an interval of a time is one night, because the computers of two nights can be different. The interval is on the logarithm of the ratio.
  */
 import { verdict, type VerdictLabel } from "@mark1russell7/layout-contract";
@@ -86,17 +87,17 @@ export function edgeCauses(input: Graph): Map<string, Cause> {
   return out;
 }
 
-/** This function counts the routes through a box of each router on one board, with the cause of each one. */
-export function boardRow(input: LayoutInput, routers: readonly Router[]): BoardRow {
+/** This function counts the routes through a box of each router on one board, with the cause of each one. A break on an edge with no known cause is an error. */
+export function boardRow(input: LayoutInput, routers: readonly Router[], causes: ReadonlyMap<string, Cause> = edgeCauses(inputGraph(input))): BoardRow {
   const graph = inputGraph(input);
-  const causes = edgeCauses(graph);
   const rows: Record<string, Through> = {};
   for (const router of routers) {
     const breaks = checkProperties(graph, router.route(graph), Infinity);
     const through = breaks.filter((v) => v.rule === "no-pass-through");
     const count: Partial<Record<Cause, number>> = {};
     for (const v of through) {
-      const cause = causes.get(v.edge ?? "") ?? "way";
+      const cause = causes.get(v.edge ?? "");
+      if (cause === undefined) throw new Error(`The break of ${router.name} on the edge ${v.edge ?? "with no id"} of ${input.id} has no cause.`);
       count[cause] = (count[cause] ?? 0) + 1;
     }
     rows[router.name] = { routes: through.length, otherBreaks: breaks.length - through.length, causes: count };
@@ -184,10 +185,13 @@ interface BenchRow {
   readonly env: { readonly cpu: string };
 }
 
-/** This function reads the paired times of `seams` from the two files of a nightly run. A run with no paired time of `seams` is an error. */
+/** This function reads the paired times of `seams` from the two files of a nightly run. A run with no paired time of `seams`, or with two times of one graph, is an error. */
 export function nightOf(rows: readonly BenchRow[], meta: { readonly run: number; readonly date: string; readonly core: string }): Night {
   const own = rows.filter((r) => r.router === "seams" && r.paired?.base === "shared");
   if (own.length === 0) throw new Error(`The run ${meta.run} has no paired time of seams against shared.`);
+  const graphs = own.map((r) => `${r.fixture} with ${r.nodes} boxes`);
+  const twice = graphs.find((g, i) => graphs.indexOf(g) !== i);
+  if (twice !== undefined) throw new Error(`The run ${meta.run} has two times of ${twice}.`);
   const cpus = [...new Set(own.map((r) => r.env.cpu))];
   const times = own.map((r) => ({ fixture: r.fixture, nodes: r.nodes, ms: round4(r.paired!.ms), baseMs: round4(r.paired!.baseMs) }));
   return { run: meta.run, date: meta.date, core: meta.core, cpu: cpus.join(", "), times };
