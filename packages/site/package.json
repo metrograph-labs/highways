@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@mark1russell7/cartography": "^0.2.14",
-    "@mark1russell7/cue": "^7.0.0",
+    "@mark1russell7/cue": "^8.0.0",
     "@mark1russell7/files": "^0.0.15",
     "@mark1russell7/geo": "^0.5.32",
     "@mark1russell7/optional": "^1.9.0",
@@ -45,7 +45,7 @@
   "dependencies": {
     "@mark1russell7/highways": "workspace:*",
     "@mark1russell7/otel-ts": "^0.16.9",
-    "@mark1russell7/text": "^0.0.51",
+    "@mark1russell7/text": "^0.0.52",
     "@opentelemetry/api": "^1.10.0",
     "@procedures/client": "^0.77.0",
     "marked": "^18.1.1",

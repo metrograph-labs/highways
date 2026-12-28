@@ -6,7 +6,7 @@
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { routeSpace } from "../src/route-space.ts";
+import { routeDrawSpace } from "../src/route-space.ts";
 import { GRAMMAR_SCREEN_SCHEMA, type GrammarScreen, type JoinedPoint } from "./grammar-join.ts";
 import { spaceDigest } from "./space-size-rows.ts";
 
@@ -27,7 +27,7 @@ export interface LandedGrammarScreen extends Omit<GrammarScreen, "points"> {
 export function landGrammarScreen(screen: GrammarScreen, run: string): LandedGrammarScreen {
   if (screen.schema !== GRAMMAR_SCREEN_SCHEMA) throw new Error(`The file has the form ${screen.schema}, and the landing reads ${GRAMMAR_SCREEN_SCHEMA}.`);
   if (!/^\d+$/.test(run)) throw new Error(`The id of a run is a number, and not "${run}".`);
-  if (screen.digest !== spaceDigest(routeSpace)) throw new Error("The screen has the digest of another space, so its points are stale.");
+  if (screen.digest !== spaceDigest(routeDrawSpace)) throw new Error("The screen has the digest of another space, so its points are stale.");
   if (screen.points.length !== screen.n) throw new Error(`The screen has ${screen.points.length} points of ${screen.n}.`);
   if (screen.records !== screen.n * screen.inputs) throw new Error(`The screen has ${screen.records} records, and ${screen.n} points on ${screen.inputs} inputs need ${screen.n * screen.inputs}.`);
   const { points, ...head } = screen;

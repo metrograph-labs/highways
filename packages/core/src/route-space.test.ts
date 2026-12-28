@@ -12,19 +12,28 @@ import { sharedStretchStrategy } from "./lane-orders/stretch/router.ts";
 import type { Graph, Result } from "./model.ts";
 import { PORTFOLIO_CAPS, PORTFOLIO_RULES } from "./portfolio/bands.ts";
 import { portfolioStrategy, routePortfolio } from "./portfolio/router.ts";
-import { configOfMember, ROUTE_SPACE_LEFT_OUT, ROUTE_SPACE_MISFITS, routeConfig, routeSpace } from "./route-space.ts";
+import { configOfMember, ROUTE_SPACE_LEFT_OUT, ROUTE_SPACE_MISFITS, ROUTE_SPACE_NOT_DRAWN, routeConfig, routeDrawSpace, routeSpace } from "./route-space.ts";
 import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ROUTERS, rulesStrategy, springsStrategy, tightStrategy } from "./routers/index.ts";
 import { seamsStrategy } from "./routers/seams/index.ts";
 import { laneRoutes, runKey, segmentsOf } from "./segments.ts";
 import { highwayStrategies } from "./strategies/builtins.ts";
-import { asRouter, listStrategies, type Strategy } from "./strategies/model.ts";
-import { KEYED_STRATEGIES } from "./strategies/opt-in.ts";
+import { asRouter, findStrategy, listStrategies, type Strategy } from "./strategies/model.ts";
+import { BASELINE_STRATEGIES, KEYED_STRATEGIES, OPT_IN_STRATEGIES, UNSCREENED_STRATEGIES } from "./strategies/opt-in.ts";
 
 // STAGE-DATA: the routers of today as named points of `routeSpace`. Made-up boards only.
 
 const named = routeSpace.named!;
 
-/** The router table of today: the routers of `ROUTERS`, then each highway strategy through `follow`, then the opt-in routers with `portfolio`, and the control `shared-ways-all`. */
+/** The routers and the plans that a draw leaves out, in the order of their points. */
+const NOT_DRAWN = ["one-trunk", "perimeter", "border-walk", "image", "rip-up", "angle-cross", "stress", "drainage", "branched", "vascular", "colonies"] as const;
+
+/** This function gives a keyed router, or a keyed plan as its router through `follow`. */
+function keyedRouter(name: string): Strategy<"router", object> {
+  const router = findStrategy(KEYED_STRATEGIES, "router", name) as Strategy<"router", object> | undefined;
+  return router ?? (highwayRouterStrategy(findStrategy(KEYED_STRATEGIES, "highway", name) as unknown as Strategy<"highway", object>) as Strategy<"router", object>);
+}
+
+/** The router table of today: the routers of `ROUTERS`, then each highway strategy through `follow`, then the opt-in routers with `portfolio`, the control `shared-ways-all`, and the routers of `NOT_DRAWN`. */
 const TABLE: ReadonlyMap<string, (graph: Graph) => Result> = new Map([
   ...ROUTERS.map((r) => [r.name, (g: Graph) => r.route(g)] as const),
   ...Object.values(highwayStrategies).map((s) => [s.name, (g: Graph) => asRouter(highwayRouterStrategy(s as Strategy<"highway", object>)).route(g)] as const),
@@ -34,6 +43,7 @@ const TABLE: ReadonlyMap<string, (graph: Graph) => Result> = new Map([
     (s) => [s.name, (g: Graph) => asRouter(s as Strategy<"router", object>).route(g)] as const,
   ),
   [sharedWaysAll.name, (g: Graph) => asRouter(highwayRouterStrategy(sharedWaysAll)).route(g)] as const,
+  ...NOT_DRAWN.map((name) => [name, (g: Graph) => asRouter(keyedRouter(name)).route(g)] as const),
 ]);
 
 const graphs: readonly (readonly [string, () => Graph])[] = [
@@ -64,12 +74,74 @@ describe("routeSpace (STAGE-DATA)", () => {
     expect(routeSpace.stages.find((s) => s.name === "routing")!.options.some((o) => o.id === "portfolio")).toBe(false);
   });
 
-  // The router table above is a list by hand, and 11 keyed routers were not in it. So this test reads the registry.
+  // The router table above is a list by hand. So this test reads the registry.
   it("has each keyed router and each keyed plan as a named point or a misfit, and no misfit that is a point", () => {
     const keyed = [...listStrategies(KEYED_STRATEGIES, "router"), ...listStrategies(KEYED_STRATEGIES, "highway")].map((s) => s.name);
     expect(keyed.filter((n) => !(n in named) && !(n in ROUTE_SPACE_MISFITS))).toEqual([]);
     expect(Object.keys(ROUTE_SPACE_MISFITS).filter((n) => n in named || !keyed.includes(n))).toEqual([]);
     for (const [name, reason] of Object.entries(ROUTE_SPACE_MISFITS)) expect(configOfMember(name)).toEqual({ ok: false, reason });
+  });
+
+  // ROUTE-POINTS: a consumer races each keyed router by its config, and a draw of a screen gets no control and no router that waits for a screen.
+  it("has a point with typed params for each router that a draw leaves out, and no misfit", () => {
+    expect(ROUTE_SPACE_MISFITS).toEqual({});
+    expect(Object.keys(ROUTE_SPACE_NOT_DRAWN)).toEqual([...NOT_DRAWN]);
+    const routing = routeSpace.stages.find((s) => s.name === "routing")!.options;
+    for (const name of NOT_DRAWN) {
+      expect(configOfMember(name), name).toEqual({ ok: true, config: canonicalConfig(routeSpace, named[name]!) });
+      expect(routing.find((o) => o.id === name)!.params.map((p) => p.name), name).toEqual(Object.keys(keyedRouter(name).schema ?? {}));
+      expect(ROUTE_SPACE_NOT_DRAWN[name]!.length, name).toBeGreaterThan(20);
+    }
+  });
+
+  // A router that gets a time from CI moves to `OPT_IN_STRATEGIES`. Then its row must leave the list, or no draw has it.
+  it("leaves out of a draw the baselines and the strategies with no time from CI, and no other one", () => {
+    const names = (list: readonly { step: string; name: string }[]): string[] => list.filter((s) => s.step === "router" || s.step === "highway").map((s) => s.name);
+    const left = [...names(BASELINE_STRATEGIES), ...names(UNSCREENED_STRATEGIES)];
+    // The control `shared-ways-all` is `shared-ways` with the key `all`, and it has no option of its own.
+    expect(Object.keys(ROUTE_SPACE_NOT_DRAWN).sort()).toEqual(left.filter((n) => n !== "shared-ways-all").sort());
+    expect(names(OPT_IN_STRATEGIES).filter((n) => n in ROUTE_SPACE_NOT_DRAWN)).toEqual([]);
+    expect(names(OPT_IN_STRATEGIES).filter((n) => n !== "portfolio" && !(n in routeDrawSpace.named!))).toEqual([]);
+  });
+
+  it("gives each param of these points to its router", { timeout: 60_000 }, () => {
+    const make = CASES.find((c) => c.name === "case-hub-chain")!.make;
+    const ids = new Set<string>();
+    let count = 0;
+    let moved = 0;
+    for (const name of NOT_DRAWN) {
+      const strategy = keyedRouter(name);
+      const plain = digest(strategy.run(make(), {}));
+      for (const p of routeSpace.stages.find((s) => s.name === "routing")!.options.find((o) => o.id === name)!.params) {
+        if (p.when !== undefined) continue;
+        const other = p.kind === "bool" ? !p.default : p.kind === "enum" ? p.values!.find((v) => v !== p.default)! : p.default === p.max ? p.min! : p.max!;
+        const config = { space: "highways", stages: { ...named[name]!.stages, routing: { option: name, params: { [p.name]: other } } } };
+        const own = digest(strategy.run(make(), { [p.name]: other }));
+        expect(digest(routeConfig(make(), config)), `${name}.${p.name}`).toBe(own);
+        if (own !== plain) moved++;
+        ids.add(configId(routeSpace, config));
+        count++;
+      }
+    }
+    expect(ids.size).toBe(count);
+    expect(count).toBeGreaterThan(40);
+    // More than half of the params change a route of this board, so a point that drops its params fails above.
+    expect(moved).toBeGreaterThan(count / 2);
+  });
+
+  it("draws from routeDrawSpace no router of the list, and each config keeps its id", () => {
+    expect(checkSpace(routeDrawSpace)).toEqual([]);
+    const options = (space: StrategySpace): string[] => space.stages.find((s) => s.name === "routing")!.options.map((o) => o.id);
+    // The list is the end of the options, so the place of each other option does not change.
+    expect([...options(routeDrawSpace), ...NOT_DRAWN]).toEqual(options(routeSpace));
+    expect([...Object.keys(routeDrawSpace.named!), ...NOT_DRAWN]).toEqual(Object.keys(named));
+    expect(JSON.stringify(routeDrawSpace.constraints)).not.toMatch(new RegExp(`"(${NOT_DRAWN.join("|")})"`));
+    const drawn = [...enumerateSpace(routeDrawSpace, { mode: "sample", n: 200, seed: 1, draw: "walk" })];
+    expect(drawn.filter((c) => (c.stages["routing"]?.option ?? "") in ROUTE_SPACE_NOT_DRAWN)).toEqual([]);
+    for (const c of drawn) {
+      expect(checkConfig(routeSpace, c)).toEqual([]);
+      expect(configId(routeSpace, c)).toBe(configId(routeDrawSpace, c));
+    }
   });
 
   // The 3 numbers of layout-stack: the base size, the rows that share a configId and the misfits.

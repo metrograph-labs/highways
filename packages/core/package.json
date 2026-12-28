@@ -9,7 +9,7 @@
     "directory": "packages/core"
   },
   "homepage": "https://metrograph-labs.github.io/highways/",
-  "version": "0.24.1",
+  "version": "0.24.2",
   "type": "module",
   "sideEffects": false,
   "main": "./src/index.ts",
@@ -70,12 +70,13 @@
     "@mark1russell7/rigor-statistics": "^0.2.45"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^7.0.0",
+    "@mark1russell7/cue": "^8.0.0",
     "@mark1russell7/packing": "^0.20.0",
     "@mark1russell7/rigor-bench": "^0.5.4",
     "@mark1russell7/strategy-space": "^0.1.0",
     "@types/node": "^26.6.4",
     "@vitest/coverage-v8": "^5.0.3",
+    "fast-check": "^4.11.1",
     "highs": "^1.15.4",
     "highways-0-5-1": "npm:@mark1russell7/highways@0.5.1",
     "highways-0-8-0": "npm:@mark1russell7/highways@0.8.0",

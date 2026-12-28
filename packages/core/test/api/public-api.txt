@@ -820,6 +820,7 @@ ROUTED_STEPS: build/index.d.ts#ROUTED_STEPS
 ROUTERS: build/index.d.ts#ROUTERS
 ROUTE_SPACE_LEFT_OUT: build/index.d.ts#ROUTE_SPACE_LEFT_OUT
 ROUTE_SPACE_MISFITS: build/index.d.ts#ROUTE_SPACE_MISFITS
+ROUTE_SPACE_NOT_DRAWN: build/index.d.ts#ROUTE_SPACE_NOT_DRAWN
 ROUTING_CELLS: build/index.d.ts#ROUTING_CELLS
 RUDY_DEFAULTS: build/index.d.ts#RUDY_DEFAULTS
 RUDY_READS: build/index.d.ts#RUDY_READS
@@ -1976,6 +1977,7 @@ roundedCurve: build/index.d.ts#roundedCurve
 routeBalance: build/index.d.ts#routeBalance
 routeConfig: build/index.d.ts#routeConfig
 routeCrossings: build/index.d.ts#routeCrossings
+routeDrawSpace: build/index.d.ts#routeDrawSpace
 routeGaps: build/index.d.ts#routeGaps
 routeInStableOrder: build/index.d.ts#routeInStableOrder
 routeMeasures: build/index.d.ts#routeMeasures
@@ -6566,6 +6568,9 @@ export declare const ROUTE_SPACE_LEFT_OUT: Readonly<Record<string, string>>;
 
 ### build/index.d.ts#ROUTE_SPACE_MISFITS
 export declare const ROUTE_SPACE_MISFITS: Readonly<Record<string, string>>;
+
+### build/index.d.ts#ROUTE_SPACE_NOT_DRAWN
+export declare const ROUTE_SPACE_NOT_DRAWN: Readonly<Record<string, string>>;
 
 ### build/index.d.ts#ROUTING_CELLS
 export declare const ROUTING_CELLS: Readonly<Record<"edgeDensity" | "edgeShape" | "groups" | "ports" | "obstacles" | "itemShape" | "count" | "sizes" | "mode", readonly string[]>>;
@@ -11512,6 +11517,9 @@ export declare function routeCrossings(routes: readonly {
   readonly edge: string;
   readonly points: readonly Point[];
 }[]): RouteCrossing[];
+
+### build/index.d.ts#routeDrawSpace
+export declare const routeDrawSpace: StrategySpace;
 
 ### build/index.d.ts#routeGaps
 export declare function routeGaps(items: readonly Boxed[], ways: readonly (readonly Point[])[], options?: Pick<RoomOptions, "gutter" | "spacing" | "snap"> & {

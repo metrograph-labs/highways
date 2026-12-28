@@ -64,13 +64,13 @@ export const OPT_IN_NOTES: Readonly<Record<string, OptInNote>> = {
   },
   rules: {
     source: "docs/research/CATALOG.md",
-    stage: "built",
-    text: "No screen record yet for this router. A rule file as data compiles to one energy. The file `adam` gives the routes of the router `adam`, so its time is 7.17 times `shared`.",
+    stage: "screened",
+    text: "A rule file as data compiles to one energy. On `screen-v3`, a local screen gives 0.1% fewer crossings (R1) and 0.4% more turn (R4) than `shared`. The file `adam` gives the routes of the router `adam`, so its time is 7.17 times `shared`.",
   },
   seams: {
     source: "docs/research/CATALOG.md",
     stage: "screened",
-    text: "Recorded on `screen-v3`: on boards with boxes that touch, 0 routes go through a box, against 924 for `shared`. The median detour (R5) is 1.312 there, and `shared` has 1.000. Routes on one seam share one line. The time is 0.67 times `shared`, from settings that are not paired.",
+    text: "Recorded on the 10 boards of `screen-v2` with boxes that touch: 0 routes go through a box, against 783 for `shared`. The median detour (R5) is 1.31 there. Routes on one seam share one line. In 2 nightly runs of CI, the time is 1.73 times `shared` on 10 boxes (slower), 1.16 times on 100 boxes (no verdict) and 0.76 times on 400 boxes (faster). The boxes of these three graphs do not touch. The time on boxes that touch has no read.",
   },
   "shared-stretch": {
     source: "docs/research/XPLAT.md",

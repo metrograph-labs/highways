@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { cpus } from "node:os";
 import { join } from "node:path";
 import { recordLines, screen, screenInputs, SCREEN_SETS } from "../src/bench/screen/index.ts";
-import { routeConfig, routeSpace } from "../src/route-space.ts";
+import { routeConfig, routeDrawSpace } from "../src/route-space.ts";
 import type { Strategy } from "../src/strategies/model.ts";
 import { readShard, splitOf, type GrammarPoint, type GrammarPointsFile } from "./grammar-points-rows.ts";
 
@@ -52,7 +52,7 @@ if (process.argv[1]?.endsWith("grammar-screen.ts")) {
   const out = opt("--out") ?? "out/grammar-screen";
 
   const file = JSON.parse(readFileSync(pointsFile, "utf8")) as GrammarPointsFile;
-  const all = readShard(file, routeSpace, shard);
+  const all = readShard(file, routeDrawSpace, shard);
   const split = splitOf(file, shard);
   const points = limit === undefined ? all : all.slice(0, limit);
   const start = performance.now();

@@ -1286,7 +1286,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 |---|---|---|
 | `grouping` | `edge-key`, `quadtree`, `kd`, `cut`, `agglomerative`, `leiden`, `pack`, `data-keys` | `edge-key`: `trunks`, `shared`, `keys`, `shared-ways`, `soft-keys`. The other options: `sections`. |
 | `plugs` | `facing`, `side`, and `rule-<name>` for each plug strategy | `corners` |
-| `routing` | 6 routers, 11 opt-in routers and 67 highway plans | Each config |
+| `routing` | 6 routers, 11 opt-in routers, 67 highway plans, and the 11 routers and plans of `ROUTE_SPACE_NOT_DRAWN` | Each config |
 | `gate` | `breakeven`, `stretch`, `ambiguity`, `hysteresis`, `ids` | Each highway plan without the keys of the gate |
 | `lane-order` | `bundle`, `run`, `stretch` | `trunks`, `shared`, `sections`, `keys`, `shared-ways`. Only `shared` and `shared-ways` take `stretch`. |
 | `smoothing` | `smooth` | Each router with the option `smooth` |
@@ -1301,7 +1301,10 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 - A list of other plans, for example the `generators` of `select`, is one `bool` param `<key>:<source>` for each source.
 - Each option declares `supports: { shape: ["rect"] }`, because each router reads a node as its box. `spaceShapeKinds(routeSpace)` gives `rect`, and a draw with `shapes: ["circle"]` gives an error.
 - `ROUTE_SPACE_LEFT_OUT` gives each option that the space does not hold, with its reason. The router gets the default of that option.
-- `ROUTE_SPACE_MISFITS` gives each router of the table that is not a named point. The list is empty.
+- `ROUTE_SPACE_MISFITS` gives each keyed router and each keyed plan that is not a named point. The list is empty.
+- `ROUTE_SPACE_NOT_DRAWN` gives each control, and each router or plan that waits for a screen, with its reason. Each one is a named point with typed params.
+- `routeDrawSpace` is `routeSpace` without the rows of `ROUTE_SPACE_NOT_DRAWN`. Draw a sample, a sweep or a search from it, because a control is not a choice.
+- A config of `routeDrawSpace` has the same id in `routeSpace`, and `routeConfig` routes it.
 - `configOfMember(name)` gives the point of a member of `MEMBER_FORMS`, or a reason. `routeConfig` of the point gives the routes of the member.
 - `routerOfConfig(config)` gives the `Router` of a config. Its name is the key of the named point, or the `configId`. It keeps the `maxNodes` of the strategy.
 - A name without a form gets its named point. Thus each opt-in router and the control `shared-ways-all` have a point.

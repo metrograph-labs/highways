@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routeSpace } from "../src/route-space.ts";
+import { routeDrawSpace } from "../src/route-space.ts";
 import { GRAMMAR_SCREEN_SCHEMA, GRAMMAR_STAGE, type GrammarScreen } from "./grammar-join.ts";
 import { landedText, landGrammarScreen } from "./grammar-land.ts";
 import { spaceDigest } from "./space-size-rows.ts";
@@ -7,8 +7,8 @@ import { spaceDigest } from "./space-size-rows.ts";
 const point = (index: number) => ({ index, id: `p${index}`, stage: GRAMMAR_STAGE, outputs: { "in/a": `h${index}` }, skipped: 0, hard: 0, medians: { ms: 2 } });
 const screen: GrammarScreen = {
   schema: GRAMMAR_SCREEN_SCHEMA,
-  space: routeSpace.engine,
-  digest: spaceDigest(routeSpace),
+  space: routeDrawSpace.engine,
+  digest: spaceDigest(routeDrawSpace),
   set: "screen-v1",
   n: 2,
   shards: 1,

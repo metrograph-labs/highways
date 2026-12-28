@@ -1,0 +1,285 @@
+This patch is for the repository mark1russell7/layout-contract, at its commit f9240b27.
+
+It empties the closed list of the routers with no point. The 11 routers and plans
+have a point of routeSpace now, and routeDrawSpace leaves them out of each draw.
+So the joint bench draws from routeDrawSpace, and a sample has no control.
+
+Before you apply it:
+
+1. Wait for the release of @mark1russell7/highways that has routeDrawSpace.
+   The patch names the range ^0.25.0. Change the range if the release has a different number.
+2. Apply the patch with: git apply notes/layout-contract-router-points.patch
+3. Run pnpm install. The patch does not hold the change of pnpm-lock.yaml.
+4. Run the tests of packages/joint: route-points, option-floor and engine-space.
+
+With that release and without this patch, five of these tests fail. They are two in
+route-points, two in option-floor and one in engine-space.
+
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+index 9724066..84d1547 100644
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -47,7 +47,7 @@ A row with the status `later (parked to 11-11)` waits until 2026-11-11. Until th
+ | --- | --- | --- | --- |
+ | L129 | done 12-24 | P1 | The joint bench and the site use `packing` 0.17.3 and `highways` 0.17.1 (L163), and read the routers of `KEYED_STRATEGIES` (90 names) |
+ | L5 | done 12-25 | P2 | highways reads the contract: it depends on `@mark1russell7/layout-contract`, and each gap G1 to G9 of `docs/LAYOUT-RECORDS.md` is closed |
+-| L34 | in progress | P1 | The strategy space as data. The nightly sweep can run on the spaces of the engines: `--space engines` of the plan, or the input `space` of `sweep.yml`. Each name of the two spaces has the output hash of its strategy, and 11 routers with no point have a reason (`docs/STRATEGY-SPACE.md`). Next: the queue of the first runs starts one night with this input (`docs/SITE.md`), then the switch (`docs/SWEEP.md`, "The switch to the engine spaces") |
++| L34 | in progress | P1 | The strategy space as data. The nightly sweep can run on the spaces of the engines: `--space engines` of the plan, or the input `space` of `sweep.yml`. Each name of the two spaces has the output hash of its strategy, and each router of the cover has a point (`docs/STRATEGY-SPACE.md`). Next: the queue of the first runs starts one night with this input (`docs/SITE.md`), then the switch (`docs/SWEEP.md`, "The switch to the engine spaces") |
+ | L52 | done 12-22 | P1 | Measure joint space coverage, with a weekly trend that rises. The page gives the coverage of the whole space and its weekly change. Next: a design night on the current engines |
+ | L81 | done | P2 | Memory gate over each family of the bench, then the dense-hubs peak (3.4-4.3 GB) |
+ | L82 | done | P2 | The bench scripts in TypeScript (rule typed-scripts of conventions 0.5.0). Each workflow names the `.ts` file. The two files `bench.mjs` and `sweep.mjs` are gone, and a test fails when a file `.mjs` comes back |
+diff --git a/docs/SITE.md b/docs/SITE.md
+index df278f7..1f70b2b 100644
+--- a/docs/SITE.md
++++ b/docs/SITE.md
+@@ -312,7 +312,7 @@ The button **Each stage** of the playground opens a second form of a side. `src/
+ - The worker makes the entry with `configEntry` or `routeConfigEntry`, the functions of the benchmark. The entry has the id `cfg-` and the config id.
+ - The address holds the config in `packStages` and `routeStages`.
+ 
+-The two forms stay side by side, because `routeSpace` of `highways` 0.24.0 has no point for 11 of the 181 routers of the page. The router `stress` is one of them.
++Since `highways` 0.25.0, each of the 181 routers of the page has a point. The two forms stay side by side, because the first form gives a router by its name.
+ 
+ The joint space is `jointSpace(pack, route)` of `@layout-contract/joint`, the function that also makes `JOINT_SPACE`. Thus the site and the benchmark have one joint space. Its named pairs are each pack entry of the site with each router of `ROUTERS`, then the joint pairs. The playground gives the current counts.
+ 
+diff --git a/docs/STRATEGY-SPACE.md b/docs/STRATEGY-SPACE.md
+index 2917325..aa563f1 100644
+--- a/docs/STRATEGY-SPACE.md
++++ b/docs/STRATEGY-SPACE.md
+@@ -40,40 +40,26 @@ Two joint entries have an id that is the name of another config. The entries `as
+ 
+ With `packing` 0.10.2, 13 of 855 cases differed: 11 of `side-anchors`, and 1 each of `near-rects` and `raster-nofit`.
+ 
+-The cover has 181 routers, and 96 of them are named points of `routeSpace` of `highways` 0.24.0. The test `route-points.test.ts` checks each of these points with `checkConfig`.
++The cover has 181 routers, and 107 of them are named points of `routeSpace` of `highways` 0.25.0. The test `route-points.test.ts` checks each of these points with `checkConfig`.
+ It also compares the hash of the routes of the router and of `routeConfig` on 8 inputs of `joint-v1`. These inputs give one input for each container kind and obstacle case, and each hash is equal.
+-Since `highways` 0.15.0, the cover takes its routers from `KEYED_STRATEGIES`. In `highways` 0.24.0, this list has 107 router and highway names.
++Since `highways` 0.15.0, the cover takes its routers from `KEYED_STRATEGIES`. In `highways` 0.25.0, this list has 107 router and highway names.
+ 
+-`routeSpace` does not name the other 85 routers. 74 of them are member forms of `MEMBER_FORMS`, for example `corners-side` and `w2a:shared-ways+stretch`. `configOfMember` of `highways` gives the point of each of these forms (L148 step 7). The test checks each of these points with `checkConfig`, and compares the hashes of their routes on the 8 inputs. Each hash is equal. Thus 170 of the 181 routers of the cover have a point.
++`routeSpace` does not name the other 74 routers. They are member forms of `MEMBER_FORMS`, for example `corners-side` and `w2a:shared-ways+stretch`. `configOfMember` of `highways` gives the point of each of these forms (L148 step 7). The test checks each of these points with `checkConfig`, and compares the hashes of their routes on the 8 inputs. Each hash is equal. Thus each of the 181 routers of the cover has a point.
+ 
+-### The named strategies with no equal point
++### The routers that a sweep does not draw
+ 
+-Each name of `packSpace` and each name of `routeSpace` has an equal output hash. The strategies of this table have no point, so there is no hash to compare. `ROUTE_SPACE_MISFITS` of `highways` gives each reason, and `route-points.test.ts` compares this table with it.
++Each name of `packSpace` and each name of `routeSpace` has an equal output hash, so the list of the strategies with no point is empty.
++Since `highways` 0.25.0, its last 11 routers and plans are named points with typed params. They are 3 controls and 8 routers or plans that wait for a screen in CI. `ROUTE_SPACE_NOT_DRAWN` gives each one with its reason.
++`engineJointSpace()` uses `routeDrawSpace` of `highways`, which does not have them. So a sweep on the engine spaces does not draw them, and the bench continues to race them by name.
+ 
+-| Engine | Strategy | Point | Reason |
+-|---|---|---|---|
+-| `highways` | `one-trunk` | None | It is a control: a screen compares a router with it, and no chooser offers it. |
+-| `highways` | `perimeter` | None | It is a control: a screen compares a router with it, and no chooser offers it. |
+-| `highways` | `border-walk` | None | It is a control: a screen compares a router with it, and no chooser offers it. |
+-| `highways` | `image` | None | It has no recorded screen. It gets a point after its screen. |
+-| `highways` | `rip-up` | None | It has no recorded screen. It gets a point after its screen. |
+-| `highways` | `angle-cross` | None | It has no recorded screen. It gets a point after its screen. |
+-| `highways` | `stress` | None | It has no recorded screen. It gets a point after its screen. |
+-| `highways` | `drainage` | None | It has no recorded screen. It gets a point after its screen. |
+-| `highways` | `branched` | None | It has no recorded screen. It gets a point after its screen. |
+-| `highways` | `vascular` | None | It has no recorded screen. It gets a point after its screen. |
+-| `highways` | `colonies` | None | It has no recorded screen. It gets a point after its screen. |
+-
+-These 11 strategies are entries of `KEYED_STRATEGIES` that are not member forms. `configOfMember` refuses them, and a closed list of the test holds them. The change belongs to `highways`. A sweep on the engine spaces does not draw them, and the bench continues to race them.
+-
+-No router of the table is in `OPT_IN_STRATEGIES`. `configOfMember` gives a point for each opt-in router, and `route-points.test.ts` reads the list from the engine.
++No router of that list is in `OPT_IN_STRATEGIES`. `configOfMember` gives a point for each opt-in router, and `route-points.test.ts` reads the list from the engine.
+ The catalog of the joint bench lists each opt-in router with its typed options (`packages/joint/strategy-catalog.json`).
+ The tests of the site compare the same list with the rows of the newest full run. They leave out a router that the engine of that run did not have.
+ On 2026-12-28 this is `rules`: it came in `highways` 0.21.0, and the newest full run used 0.20.0. So `rules` has no row, and the next full run gives its first one.
+ 
+ Two gaps of `highways` 0.20.0 are closed in 0.23.2. The router `portfolio` is a point of the stage `combine`, and the form `w3a:diffusion-l3` fits its schema.
+ 
+-So a joint space of `productSpace(packSpace, routeSpace)` reaches 170 routers of the cover. `engineJointSpace()` of the joint bench gives this space (`docs/SWEEP.md`). The packing engine has `configOfStrategy` for the same job.
++So a joint space of `productSpace(packSpace, routeSpace)` reaches the 181 routers of the cover. `engineJointSpace()` of the joint bench gives the part of this space that a sweep draws from (`docs/SWEEP.md`). The packing engine has `configOfStrategy` for the same job.
+ 
+ ## The prediction for the engine spaces (L34 part 2)
+ 
+diff --git a/docs/SWEEP.md b/docs/SWEEP.md
+index 6fc2b3c..6f962ac 100644
+--- a/docs/SWEEP.md
++++ b/docs/SWEEP.md
+@@ -69,7 +69,7 @@ The counts of version `bench-3`:
+ 
+ ### The switch to the engine spaces
+ 
+-The parts are local copies of the bench options. Both engines publish their spaces at this time, and a night can search them by name. After the switch, each night searches the product of `packSpace`, `routeSpace` and the lane part.
++The parts are local copies of the bench options. Both engines publish their spaces at this time, and a night can search them by name. After the switch, each night searches the product of `packSpace`, `routeDrawSpace` and the lane part. `routeDrawSpace` is `routeSpace` of `highways` without the controls and the routers that wait for a screen.
+ 
+ 1. Done: `engineJointSpace()` of `engine-space.ts` gives the joint space of the two engine spaces.
+ 2. Done: `engineAdapter()` gives the pack entry and the router of a config of this space.
+@@ -219,7 +219,7 @@ Each night prints the way of each stage to its floor in `night.md` (`floorReach`
+ - A stage that does not reach its floor reads families of options. The night gives the size of a family that has the floor at the end of the epoch.
+ - When two such families do not fit in the stage, the stage reads no comparison in this epoch.
+ 
+-The pin of `src/option-floor.test.ts` reads a routeSpace sample of 216 picks with the seed 20261105 and the walk draw, on `highways` 0.23.2:
++The pin of `src/option-floor.test.ts` reads a routeDrawSpace sample of 216 picks with the seed 20261105 and the walk draw, on `highways` 0.23.2:
+ 
+ | Stage | Floor | Smallest count, no stratum | Smallest count, stratum 0.25 |
+ | --- | --- | --- | --- |
+diff --git a/packages/joint/package.json b/packages/joint/package.json
+index fdb9648..f431e9e 100644
+--- a/packages/joint/package.json
++++ b/packages/joint/package.json
+@@ -31,7 +31,7 @@
+     "vitest": "^5.0.3"
+   },
+   "dependencies": {
+-    "@mark1russell7/highways": "^0.24.0",
++    "@mark1russell7/highways": "^0.25.0",
+     "@mark1russell7/layout-contract": "workspace:*",
+     "@mark1russell7/optional": "^1.6.0",
+     "@mark1russell7/packing": "^0.22.1",
+diff --git a/packages/joint/src/engine-space.test.ts b/packages/joint/src/engine-space.test.ts
+index 3b4040a..e754307 100644
+--- a/packages/joint/src/engine-space.test.ts
++++ b/packages/joint/src/engine-space.test.ts
+@@ -1,6 +1,6 @@
+ // The joint space of the published spaces of the two engines: its names, its adapter and its records.
+ import { checkConfig, checkSpace, enumerateSpace, type LayoutInput, type LayoutRecord, type StrategySpace } from "@mark1russell7/layout-contract";
+-import { routeSpace } from "@mark1russell7/highways";
++import { ROUTE_SPACE_NOT_DRAWN, routeDrawSpace } from "@mark1russell7/highways";
+ import { packSpace } from "@mark1russell7/packing";
+ import { describe, expect, it } from "vitest";
+ import { jointInput, jointSpecs, SET } from "./corpus.ts";
+@@ -10,7 +10,7 @@ import { configRun, type ConfigRun, entriesOfRuns, JOINT_SPACE, LANE_STAGE } fro
+ 
+ const SPACE = engineJointSpace();
+ const ADAPTER = engineAdapter();
+-const ROUTE_SPACE = routeSpace as unknown as StrategySpace;
++const ROUTE_SPACE = routeDrawSpace as unknown as StrategySpace;
+ 
+ /** This function gives the first input of `joint-v1` with 5 to 30 boxes, an edge or more and a rectangle container of fixed size. Most packers of `packSpace` refuse a container of free area. */
+ function smallInput(): LayoutInput {
+@@ -37,6 +37,13 @@ describe("the joint space of the two engine spaces", () => {
+     expect(SPACE.stages.map((stage) => stage.name)).toEqual([...parts, LANE_STAGE]);
+   });
+ 
++  it("has no control and no router that waits for a screen", () => {
++    const routing = SPACE.stages.find((stage) => stage.name.endsWith(".routing"))!.options.map((o) => o.id);
++    expect(routing).toContain("shared");
++    expect(Object.keys(ROUTE_SPACE_NOT_DRAWN)).toContain("one-trunk");
++    expect(routing.filter((id) => id in ROUTE_SPACE_NOT_DRAWN)).toEqual([]);
++  });
++
+   it("names each config of the bench, also the configs with the router portfolio", () => {
+     expect(Object.keys(benchPackPoints())).toEqual(PACK_ENTRIES.map((e) => e.id));
+     expect(ROUTERS.filter((r) => benchRoutePoints()[r] === undefined)).toEqual([]);
+diff --git a/packages/joint/src/engine-space.ts b/packages/joint/src/engine-space.ts
+index e020d1e..008c592 100644
+--- a/packages/joint/src/engine-space.ts
++++ b/packages/joint/src/engine-space.ts
+@@ -1,14 +1,17 @@
+ // The joint space of the published spaces of the two engines (roadmap items L34 and L148, `docs/SWEEP.md`): `packSpace` of `packing` and `routeSpace` of `highways`, with the lane options.
+ // The nights use `JOINT_SPACE` until the switch, and `sweep-space.ts` gives a night the space by its name. This module gives the space and the adapter of the switch, and names each config of the bench that has no point.
+ import { configId, splitConfig, type StrategyConfig, type StrategySpace } from "@mark1russell7/layout-contract";
+-import { configOfMember, MEMBER_FORMS, routeSpace } from "@mark1russell7/highways";
++import { configOfMember, MEMBER_FORMS, routeDrawSpace } from "@mark1russell7/highways";
+ import { configOfStrategy, packSpace } from "@mark1russell7/packing";
+ import { CONFIG_ID_PREFIX, configEntry, PACK_ENTRIES, routeConfigEntry, ROUTERS } from "./runner.ts";
+ import { JOINT_SPACE, type JointAdapter, jointSpace, PACK_ENGINE, ROUTE_ENGINE, withAdapter } from "./space.ts";
+ 
+-/** The two spaces of the engines, with the type of `layout-contract`. */
++/**
++ * The two spaces of the engines, with the type of `layout-contract`. A night draws from them.
++ * So the route space is `routeDrawSpace`: `routeSpace` without the controls and without the routers that wait for a screen.
++ */
+ const PACK_SPACE = packSpace as unknown as StrategySpace;
+-const ROUTE_SPACE = routeSpace as unknown as StrategySpace;
++const ROUTE_SPACE = routeDrawSpace as unknown as StrategySpace;
+ 
+ /** The points of the pack entries of the bench in `packSpace`, by the id of the entry. An entry with no point is not in the record. */
+ export function benchPackPoints(): Readonly<Record<string, StrategyConfig>> {
+diff --git a/packages/joint/src/option-floor.test.ts b/packages/joint/src/option-floor.test.ts
+index ce645c6..39cc34c 100644
+--- a/packages/joint/src/option-floor.test.ts
++++ b/packages/joint/src/option-floor.test.ts
+@@ -1,12 +1,12 @@
+ import { describe, expect, it } from "vitest";
+ import { configId, STRATEGY_SPACE_SCHEMA, type StrategyConfig, type StrategySpace } from "@mark1russell7/layout-contract";
+-import { routeSpace } from "@mark1russell7/highways";
++import { routeDrawSpace } from "@mark1russell7/highways";
+ import { optionFloor } from "@mark1russell7/rigor-statistics";
+ import { conditionText, FLOOR_DELTA, FLOOR_SIGMA, floorLines, floorReach, optionCounts, type OptionCount, rowConditions, STRATUM_SHARE, stageConditions, stageFloors, stratumTarget } from "./option-floor.ts";
+ import { JOINT_SPACE } from "./space.ts";
+ import { sampleConfigs } from "./sweep.ts";
+ 
+-const ROUTE = routeSpace as unknown as StrategySpace;
++const ROUTE = routeDrawSpace as unknown as StrategySpace;
+ 
+ /** A small space: a stage of 3 options, and an optional stage of 2 options. */
+ const SMALL: StrategySpace = {
+diff --git a/packages/joint/src/route-points.test.ts b/packages/joint/src/route-points.test.ts
+index e8bf9db..021580a 100644
+--- a/packages/joint/src/route-points.test.ts
++++ b/packages/joint/src/route-points.test.ts
+@@ -1,5 +1,4 @@
+ // The routers of the joint runner as points of `routeSpace` (roadmap item L34). Each point has the routes of its router on a small set of inputs of `joint-v1`.
+-import { readFileSync } from "node:fs";
+ import { configOfMember, inputGraph, MEMBER_FORMS, MEMBER_MISFITS, OPT_IN_STRATEGIES, type Result, ROUTE_SPACE_MISFITS, routeConfig, routeSpace } from "@mark1russell7/highways";
+ import { applyPack, checkConfig, type LayoutInput, type StrategyConfig, type StrategySpace } from "@mark1russell7/layout-contract";
+ import { packWith, UnsupportedCell } from "@mark1russell7/packing";
+@@ -11,13 +10,6 @@ import { PACK_ENTRIES, packInputOf, PORTFOLIO_ROUTER, routeHash, routerEntryOf,
+ /** The strategy space of `highways`, with the type of `layout-contract`. */
+ const SPACE = routeSpace as unknown as StrategySpace;
+ 
+-/**
+- * The router entries of `KEYED_STRATEGIES` that `routeSpace` of `highways` 0.24.0 does not name (L129, L163).
+- * The cover races them, but this test cannot compare a point with them. `ROUTE_SPACE_MISFITS` of `highways` gives the reason of each one.
+- * Since `highways` 0.15.1, `BASELINE_STRATEGIES` has the routers `one-trunk` and `perimeter`. `routeSpace` does not name them.
+- */
+-const UNNAMED_ROUTERS: readonly string[] = ["angle-cross", "border-walk", "branched", "colonies", "drainage", "image", "one-trunk", "perimeter", "rip-up", "stress", "vascular"];
+-
+ /** The largest count of boxes of an input of the set. */
+ const MAX_BOXES = 30;
+ 
+@@ -75,16 +67,16 @@ describe("the routers of the cover as points of routeSpace", () => {
+   const members = all.filter((id) => SPACE.named?.[id] === undefined && pointOfRouter(id) !== undefined);
+   const inputs = testInputs();
+ 
+-  it("has a point for each router, apart from the closed list of routers with no point", () => {
+-    // `configOfMember` of `highways` gives the point of a member form. `docs/STRATEGY-SPACE.md` gives the gap of the other routers.
++  it("has a point for each router", () => {
++    // `configOfMember` of `highways` gives the point of a member form. Each other router is a named point since `highways` 0.25.0.
+     const others = all.filter((id) => pointOfRouter(id) === undefined);
+-    // When `highways` names a router of the closed list, remove it from the list. The router `portfolio` is a named point since `highways` 0.23.2.
+-    expect(others.sort()).toEqual([...UNNAMED_ROUTERS].sort());
++    expect(others).toEqual([]);
++    expect(ROUTE_SPACE_MISFITS).toEqual({});
+     expect(routers).toContain(PORTFOLIO_ROUTER);
+     // The cover has each name of the space, so each named router gets a comparison of its routes.
+     expect(Object.keys(SPACE.named ?? {}).filter((id) => !routers.includes(id))).toEqual([]);
+     expect(MEMBER_MISFITS).toEqual({});
+-    expect([routers.length, members.length, others.length]).toEqual([96, 74, 11]);
++    expect([routers.length, members.length, others.length]).toEqual([107, 74, 0]);
+   });
+ 
+   it("has a point of configOfMember for each opt-in router, and the cover races each one", () => {
+@@ -95,14 +87,6 @@ describe("the routers of the cover as points of routeSpace", () => {
+     expect(optIn.filter((name) => !routers.includes(name))).toEqual([]);
+   });
+ 
+-  it("has a reason of the engine for each router with no point, and the table of the docs has a row for each one", () => {
+-    expect(Object.keys(ROUTE_SPACE_MISFITS).sort()).toEqual([...UNNAMED_ROUTERS].sort());
+-    const rows = readFileSync(new URL("../../../docs/STRATEGY-SPACE.md", import.meta.url), "utf8").split("\n").filter((line) => line.startsWith("|"));
+-    for (const [id, reason] of Object.entries(ROUTE_SPACE_MISFITS)) {
+-      expect(rows.filter((row) => row.includes(`\`${id}\``) && row.includes(reason.split(".")[0]!)), id).toHaveLength(1);
+-    }
+-  });
+-
+   it("gives points that pass the checks of routeSpace", () => {
+     for (const id of [...routers, ...members]) expect(checkConfig(SPACE, pointOfRouter(id)!), id).toEqual([]);
+   });
+diff --git a/packages/site/package.json b/packages/site/package.json
+index 00243ae..b80a9de 100644
+--- a/packages/site/package.json
++++ b/packages/site/package.json
+@@ -27,7 +27,7 @@
+   },
+   "dependencies": {
+     "@layout-contract/joint": "workspace:*",
+-    "@mark1russell7/highways": "^0.24.0",
++    "@mark1russell7/highways": "^0.25.0",
+     "@mark1russell7/layout-contract": "workspace:*",
+     "@mark1russell7/optional": "^1.6.0",
+     "@mark1russell7/packing": "^0.22.1",

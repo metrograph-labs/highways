@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
-import { routeSpace } from "../src/route-space.ts";
+import { routeDrawSpace } from "../src/route-space.ts";
 import { GRAMMAR_TIMES_SCHEMA, partsForBudget, planParts, pointCosts, pointKind, type GrammarTimes, type PointCost } from "./grammar-plan-rows.ts";
 import { grammarPoints, pointsFile, readShard, splitOf, withParts, type GrammarPart, type GrammarPoint } from "./grammar-points-rows.ts";
 import { GRAMMAR_COST_SCHEMA } from "./grammar-screen.ts";
@@ -60,7 +60,7 @@ describe("partsForBudget", () => {
 
 describe("the plan of the first grammar screen", () => {
   const times = JSON.parse(readFileSync(GRAMMAR_TIMES_PATH, "utf8")) as GrammarTimes;
-  const file = pointsFile(routeSpace, { n: 1000, seed: 1, shards: 7 });
+  const file = pointsFile(routeDrawSpace, { n: 1000, seed: 1, shards: 7 });
   const all = pointCosts(file.points, times);
   const seconds = all.map((c) => sum(c.seconds));
 
@@ -77,14 +77,14 @@ describe("the plan of the first grammar screen", () => {
     expect(Math.max(...parts.map((p) => p.seconds))).toBeLessThanOrEqual(1200);
     expect(parts.length).toBeLessThanOrEqual(16);
     const planned = withParts(file, parts);
-    const whole = parts.flatMap((_, k) => readShard(planned, routeSpace, k).filter((p) => !splitOf(planned, k).has(p.index)));
+    const whole = parts.flatMap((_, k) => readShard(planned, routeDrawSpace, k).filter((p) => !splitOf(planned, k).has(p.index)));
     const cut = new Set(parts.flatMap((p) => p.split.map((s) => s.point)));
     expect(whole.length + cut.size).toBe(1000);
   });
 });
 
 describe("pointCosts", () => {
-  const points = grammarPoints(routeSpace, 3, 1);
+  const points = grammarPoints(routeDrawSpace, 3, 1);
   const kind = pointKind(points[0]!.config);
   const time = (id: string, ms: number, over: object = {}) => ({ id, ...kind, ms: [ms, ms], ...over });
   const file = (rows: GrammarTimes["points"]): GrammarTimes => ({ schema: GRAMMAR_TIMES_SCHEMA, run: "1", set: "s", inputs: ["a", "b"], law: { perRecord: 1, perRouteSecond: 2 }, points: rows });
@@ -109,7 +109,7 @@ describe("pointCosts", () => {
 });
 
 describe("withParts", () => {
-  const file = pointsFile(routeSpace, { n: 2, seed: 1, shards: 1 });
+  const file = pointsFile(routeDrawSpace, { n: 2, seed: 1, shards: 1 });
   const part = (points: number[], split: GrammarPart["split"] = []): GrammarPart => ({ seconds: 1, points, split });
 
   it("refuses a plan that leaves out a point or gives it two times", () => {
@@ -121,7 +121,7 @@ describe("withParts", () => {
 });
 
 describe("grammarTimes", () => {
-  const points = grammarPoints(routeSpace, 3, 1);
+  const points = grammarPoints(routeDrawSpace, 3, 1);
   const configs = new Map(points.map((p) => [p.id, p.config]));
   const [slow, fast] = ["AMD EPYC 7763 64-Core Processor", "Intel(R) Xeon(R) 6975P-C"];
   const shard = (k: number, cpu: string, ms: number, seconds: number): FinishedShard => ({

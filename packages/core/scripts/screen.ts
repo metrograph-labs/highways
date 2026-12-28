@@ -19,7 +19,7 @@
 // `--activation` adds the activation report (ACTIVATION) to the summary. The inputs of these families are the decision inputs. The value `all` takes each family.
 // `--edits` runs each highway strategy over this number of seeded edits, with its plan before each edit (BUILD-W2A).
 // `--wrap` adds the router `<name>+<w>` for each router and each wrapper. `--shuffles` measures the order fragility (W3) over this number of random orders.
-// `--strategy` names strategies of the registry. `--module` loads a prototype file and screens each export that is a strategy of the step,
+// `--strategy` names strategies of the registry, or of a file of `--module`. `--module` loads a prototype file and screens each export that is a strategy of the step,
 // or only the exports of `--export`. An export can also be a list of strategies. The registry does not change. Without `--strategy` and `--module`, the screen runs the built-in strategies.
 // The screen also runs each built-in strategy of the step as the baseline. `--baselines` names the built-in strategies of the baseline in place of all (SCREEN-FILTER).
 // `--set exact-v1` screens the small boards with a known optimum (MEAS2). With that set, the screen reads the optima of `src/bench/exact/optima-exact-v1.json`,
@@ -89,7 +89,12 @@ for (const file of list("--module") ?? []) {
     .flatMap(([, value]) => (Array.isArray(value) ? (value as unknown[]) : [value]))
     .filter(isStrategy);
   if (found.length === 0) throw new Error(`The file "${file}" exports no strategy of the step "${step}".`);
-  for (const value of found) if (!strategies.includes(value)) strategies.push(value);
+  for (const value of found) {
+    // The promotion test of the workflow reads the names of `--strategy`. So a name of the call can be a strategy of a module, for example an opt-in router.
+    const named = strategies.indexOf(value.name);
+    if (named >= 0) strategies[named] = value;
+    else if (!strategies.includes(value)) strategies.push(value);
+  }
   if (typeof mod["moves"] === "function") counters.push(mod["moves"] as MoveCounter);
 }
 if (args.includes("--moves") && step === "highway") {
