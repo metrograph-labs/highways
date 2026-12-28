@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { gateLine, writeGateLine, type GateLine } from "@mark1russell7/rigor-bench";
 import { median } from "@mark1russell7/rigor-statistics";
 import { distinctCount, distinctness, type OutputHashes } from "@mark1russell7/strategy-space";
-import { routeSpace } from "../src/route-space.ts";
+import { routeDrawSpace } from "../src/route-space.ts";
 import type { GrammarCost } from "./grammar-screen.ts";
 import { readShard, type GrammarPointsFile } from "./grammar-points-rows.ts";
 import { spaceDigest } from "./space-size-rows.ts";
@@ -75,7 +75,7 @@ export interface MissingShard {
 /** This function gives each shard of the file that is not in `shards`, in the order of the numbers. */
 export function missingShards(file: GrammarPointsFile, shards: ReadonlyMap<number, unknown>): MissingShard[] {
   const numbers = Array.from({ length: file.shards }, (_, k) => k).filter((k) => !shards.has(k));
-  return numbers.map((shard) => ({ shard, points: readShard(file, routeSpace, shard).length }));
+  return numbers.map((shard) => ({ shard, points: readShard(file, routeDrawSpace, shard).length }));
 }
 
 const missingName = ({ shard, points }: MissingShard): string => `shard ${shard} (${points} ${points === 1 ? "point" : "points"})`;
@@ -106,7 +106,7 @@ export function joinShards(file: GrammarPointsFile, shards: ReadonlyMap<number, 
   const byPoint = new Map<string, ShardRecord[]>();
   for (let k = 0; k < file.shards; k++) {
     const shard = shards.get(k)!;
-    const own = readShard(file, routeSpace, k);
+    const own = readShard(file, routeDrawSpace, k);
     if (shard.cost.points !== own.length) throw new Error(`The shard ${k} screened ${shard.cost.points} points, and the file gives it ${own.length}.`);
     if (inputs !== undefined && shard.cost.inputs !== inputs) throw new Error(`The shard ${k} has ${shard.cost.inputs} inputs, and the shard 0 has ${inputs}.`);
     inputs = shard.cost.inputs;
@@ -138,7 +138,7 @@ export function joinShards(file: GrammarPointsFile, shards: ReadonlyMap<number, 
   return {
     schema: GRAMMAR_SCREEN_SCHEMA,
     space: file.space,
-    digest: spaceDigest(routeSpace),
+    digest: spaceDigest(routeDrawSpace),
     set: costs[0]?.set ?? "",
     n: file.n,
     shards: file.shards,

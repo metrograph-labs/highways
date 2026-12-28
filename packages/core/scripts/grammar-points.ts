@@ -1,4 +1,4 @@
-// The points of the first grammar screen (D23-POINTS): a seeded sample of `routeSpace`, written as one file for the jobs of the screen.
+// The points of the first grammar screen (D23-POINTS): a seeded sample of `routeDrawSpace`, written as one file for the jobs of the screen.
 // Write the file from the root of the repository: `node packages/core/scripts/grammar-points.ts <file> [n] [seed] [shards] [set]`.
 // The defaults are 1000 points, the seed 1 and 8 shards. Each job of the screen reads its shard with `readShard`.
 // The shards have a similar expected time, from the measured times in `data/grammar-screen/times.json` (D23-PARTS).
@@ -7,14 +7,14 @@
 // The last line of the output is the list of the shards as JSON, for the matrix of the workflow.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { routeSpace } from "../src/route-space.ts";
+import { routeDrawSpace } from "../src/route-space.ts";
 import { partsForBudget, planParts, pointCosts, type GrammarTimes } from "./grammar-plan-rows.ts";
 import { pointsFile, withParts } from "./grammar-points-rows.ts";
 import { GRAMMAR_TIMES_PATH } from "./grammar-times.ts";
 
 const [out = "out/grammar-points/points.json", n = "1000", seed = "1", shards = "8", set = "screen-v1"] = process.argv.slice(2);
 const budget = /^budget:(\d+)$/.exec(shards)?.[1];
-const drawn = pointsFile(routeSpace, { n: Number(n), seed: Number(seed), shards: budget === undefined ? Number(shards) : 1 });
+const drawn = pointsFile(routeDrawSpace, { n: Number(n), seed: Number(seed), shards: budget === undefined ? Number(shards) : 1 });
 const times = JSON.parse(readFileSync(GRAMMAR_TIMES_PATH, "utf8")) as GrammarTimes;
 const costs = pointCosts(drawn.points, times);
 if (times.set !== set && budget !== undefined) throw new Error(`The times are of the set ${times.set}, so a budget has no plan for the set ${set}. Give the count of the shards.`);
