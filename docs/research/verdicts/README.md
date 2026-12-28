@@ -105,7 +105,7 @@ The folder [`local/`](local/) holds the verdicts of screens on one computer, wit
 
 - The proof: on 2026-12-25, a local screen gave the same 616 values as the CI runs 51578020595 and 51251303323, bit for bit.
 - A local screen gives no verdict on time. The guards have no time measure.
-- The name of a file is `<set>-<guards>.json`. The guards are the step, `room` for the room strategies, or `links` for the level strategies.
+- The name of a file is `<set>-<guards>.json`. The guards are the step, `room` for the room strategies, or `links` for the level strategies. A second screen of the same guards adds a word: `<set>-router-rules.json` has the rule files, the image losses and `attraction`.
 - A room strategy runs in a screen as a whole strategy. A level strategy changes no route of an edge, so the guards of the router tell nothing about it. The guards `links` read the links between the levels.
 - Its `run` is `local-<date>`, and its records are in `records/local-<date>-<set>-<guards>.jsonl.gz`.
 - A snapshot has the rows of the strategies of `--strategies` only.

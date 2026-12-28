@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { allStrategyIdeas, committedVerdicts, ideaVerdicts, VERDICT_SETS, verdictFaults, verdictIndex } from "../../../scripts/idea-verdicts.ts";
 import { loadIdeas, type Idea } from "../../../scripts/ideas.ts";
 import { builders, strategyIdeas } from "../../../scripts/strategy-ideas.ts";
 import { STEPS, STRATEGIES, listStrategies } from "../../strategies/index.ts";
 import { spearman } from "@mark1russell7/rigor-statistics";
 import { UNSCREENED_STRATEGIES } from "../../strategies/opt-in.ts";
-import { type QueueRow, bootstrap, buildQueue, committedQueue, ENABLERS, gainOf, loadSnapshots, loadTaken, measuredGain, OPEN_STAGES, openIdeas, openTargets, optInFor, queueText, readQueue, refillText, unblocked, type QueueSnapshot, WEEK_SLOTS } from "../../../scripts/queue.ts";
+import { type QueueRow, bootstrap, buildQueue, committedQueue, ENABLERS, gainOf, loadOptIn, loadSnapshots, loadTaken, measuredGain, OPEN_STAGES, openIdeas, openTargets, optInFor, queueText, readQueue, refillText, unblocked, type QueueSnapshot, WEEK_SLOTS } from "../../../scripts/queue.ts";
 
 const ideas = loadIdeas();
 const old = committedQueue();
@@ -33,6 +34,26 @@ describe("the idea queue (IDEA-QUEUE)", () => {
   it("is current: the committed queue.json equals the output of the script", () => {
     expect(old !== undefined, "queue.json does not exist. Run `pnpm queue`.").toBe(true);
     expect(old?.text === queueText(queue), "queue.json is old. Run `pnpm queue`.").toBe(true);
+  });
+
+  // The measured gain reads only the newest set. So the text of the queue stays the same when a verdict of an older set goes away.
+  it("has a verdict on each of the three sets for each built idea, or a written reason", () => {
+    expect(verdictFaults(ideaVerdicts(allStrategyIdeas(), committedVerdicts()))).toEqual([]);
+  });
+
+  it.each([
+    ["EDA-010", "router", "rip-up"],
+    ["WILD-035", "highway", "cut-streets"],
+    ["EDA-032", "highway", "concave-convex"],
+    ["RULE-051", "highway", "currents"],
+    ["WILD-054", "whole", "moats"],
+    ["WILD-003", "plugs", "auction"],
+  ])("finds the set with no verdict of %s, the strategy %s/%s", (id, step, name) => {
+    const snapshots = [...loadSnapshots(), ...loadOptIn()].map((s) => s.snapshot);
+    for (const set of VERDICT_SETS) {
+      const cut = snapshots.map((s) => (s.set === set && s.step === step ? { ...s, rows: s.rows.filter((r) => r.strategy !== name) } : s));
+      expect(verdictFaults(ideaVerdicts(allStrategyIdeas(), verdictIndex(cut)))).toEqual([`${id} (${step}/${name}) has no verdict on ${set}.`]);
+    }
   });
 
   it("has exactly one row for each idea at the stage cataloged or prototyped", () => {
