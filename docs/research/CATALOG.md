@@ -825,66 +825,122 @@ On `packed-grid`, most routes of each strategy go through boxes. The next step i
 
 The opt-in router `seams` takes each box smaller by 1 and gives the corner graph the margin 1. Thus the corners of the graph are on the real corners, and two boxes that touch have a free line between them. An edge with a way in the plain corner graph keeps it. The other edges go from plug to plug along the sides of the boxes.
 
-| Seed | Edges | Pass-throughs of `corners` | Pass-throughs of `seams` | Other breaks of `seams` | Length against `corners` | Bends for each route |
-|---|---:|---:|---:|---:|---:|---:|
-| `s0` | 132 | 94 | 0 | 0 | 1.29 | 1.62 |
-| `s4` | 132 | 92 | 0 | 0 | 1.30 | 1.59 |
-| `s6` | 128 | 87 | 0 | 0 | 1.32 | 1.55 |
-| `s8` | 133 | 97 | 0 | 0 | 1.29 | 1.83 |
+| Seed | Edges | Pass-throughs of `corners` | From a closed plug | Pass-throughs of `seams` | Other breaks of `seams` |
+|---|---:|---:|---:|---:|---:|
+| `s0` | 132 | 83 | 83 | 0 | 0 |
+| `s1` | 130 | 77 | 77 | 0 | 0 |
+| `s2` | 132 | 79 | 79 | 0 | 0 |
+| `s3` | 133 | 72 | 72 | 0 | 0 |
+| `s4` | 132 | 75 | 75 | 0 | 0 |
+| `s5` | 131 | 73 | 73 | 0 | 0 |
+| `s6` | 128 | 76 | 76 | 0 | 0 |
+| `s7` | 137 | 85 | 85 | 0 | 0 |
+| `s8` | 133 | 82 | 82 | 0 | 0 |
+| `s9` | 135 | 81 | 81 | 0 | 0 |
+| Sum | 1323 | 783 | 783 | 0 | 0 |
 
-The test `routers/seams/index.test.ts` checks 0 pass-throughs on each of the 10 seeds. A count does not depend on the machine. These rows are a local check, not a verdict. A seam has no room for lanes, so routes can share one line, and only a screen gives the cost of that.
+These counts are of core 0.24.1. The base `shared` has the count of `corners` on each board. The first screen, on version 0.20.0, had 924 pass-throughs and not 783.
 
-The cost of this router is the shared length. A seam has no room for lanes, so routes on one seam lie on top of each other, and a reader cannot follow one route.
+### The cause of each pass-through
 
-| Measure on the 10 seeds | `corners` | `seams` |
+One cause gives all the 783 pass-throughs of `corners`: a closed plug.
+
+- The first point of a way is 5 units out of the plug. When a different box covers it, the way finder tries one half, one quarter and one sixteenth of that distance.
+- On these boards, the box next to the plug touches it. So each of the four points is in a box, at the two ends of each of the 1323 edges. The search has no start.
+- The router then draws the straight line from plug to plug. That line goes through the boxes between the two ends.
+- No pass-through comes from a way that the graph gave. No pass-through comes from two open plugs with no way between them.
+- `seams` repairs this cause: its graph starts at the plug itself, on the side of the box. The rule `no-pass-through` and its tolerance do not change.
+- A seam has no width. A way on it is on the sides of the two boxes, or at most 0.5 units inside one. The rule permits that depth.
+
+The test `scripts/seam-verdict.test.ts` counts the routes and the causes again on each of the 10 boards. A count does not depend on the machine.
+
+### The quality verdict on the boards with boxes that touch
+
+The verdict has the 10 boards of `packed-grid` in `screen-v2`, for `seams` against `corners`. A gain above 0 is better for `seams`. The interval is the bootstrap of 95% over the boards, and p is the paired permutation test.
+
+| Measure | `corners`, mean | `seams`, mean | Verdict | Gain (interval of 95%) | p |
+|---|---:|---:|---|---:|---:|
+| `route.through` | 78.3 | 0 | `better` | 78.3 (75.7 to 80.9) | 0.001953 |
+| `route.crossings` | 219 | 183 | `better` | 35.9 (13.3 to 55) | 0.01953 |
+| `route.crossings.pairs` | 221 | 220 | `no verdict` | 0.4 (-17.1 to 17.3) | 0.9727 |
+| `route.turn.mean` | 0.136 | 0.848 | `worse` | -0.712 (-0.741 to -0.681) | 0.001953 |
+| `route.detour.median` | 1 | 1.31 | `worse` | -0.31 (-0.33 to -0.293) | 0.001953 |
+| `route.detour.q95` | 1.22 | 2.29 | `worse` | -1.08 (-1.33 to -0.794) | 0.001953 |
+| `route.plug-spacing.min` | 0.124 | 0.113 | `no verdict` | -0.0109 (-0.0457 to 0.0109) | 1 |
+| `route.bundle.ink-saved` | 0.00819 | 0.11 | `better` | 0.101 (0.0781 to 0.119) | 0.001953 |
+| `route.ink` | 35870 | 36600 | `no verdict` | -732 (-1614 to 189) | 0.1602 |
+| `route.bundle.ambiguity` | 0.0366 | 0.468 | `worse` | -0.431 (-0.471 to -0.386) | 0.001953 |
+| `route.overlap.share` | 0.243 | 0.884 | `worse` | -0.641 (-0.713 to -0.573) | 0.001953 |
+| `route.overlap.peak` | 4.6 | 8.6 | `worse` | -4 (-4.9 to -3) | 0.001953 |
+
+- `seams` is better on the pass-throughs: 78 fewer on each board.
+- The gain on R1 is not a gain on the pairs of routes that cross. Routes on one seam cross as one line, so R1 counts them one time.
+- The price is a longer way: the median route is 1.31 times the shortest way, and `corners` has 1.
+- The shared length (B11) is the main cost. A seam has no room for lanes, so routes on one seam lie on top of each other.
+
+The record [`seam-share.jsonl`](bench/seam-share.jsonl), from `scripts/seam-share.ts`, gives the range of that cost over the 10 boards.
+
+| Measure on the 10 boards | `corners` | `seams` |
 |---|---:|---:|
-| Share of the length on a line with two or more routes | 0.2% to 6.9% | 83.6% to 92.0% |
-| Most routes on one piece of a line | 2 to 3 | 7 to 10 |
-| Total length against `corners` | 1 | 1.28 to 1.33 |
+| Share of the length on a line with two or more routes | 6.3% to 39.9% | 83.6% to 92.0% |
+| Most routes on one piece of a line | 3 to 7 | 7 to 10 |
+| Total length against `corners` | 1 | 1.02 to 1.23 |
 
-The record is [`seam-share.jsonl`](bench/seam-share.jsonl), from `scripts/seam-share.ts`. The screen can flatter this router. The ink measure B1 gives credit for shared length, and `crossings` counts each crossing of two shared stretches one time. Thus the verdict of this router has the limits of B11 in `limits`.
+The screen can flatter this router. The ink measure B1 gives credit for shared length, and `crossings` counts each crossing of two shared stretches one time. Thus the verdict of this router has the limits of B11 in `limits`.
 
 - Each limit is a rise over `corners` on one input: 0.10 of the share, and 2 routes of the peak.
+- The limit of the share breaks on 10 of 10 boards, and the limit of the peak on 8 of 10. The largest rise is 0.834 of the share and 6 routes of the peak.
 - An absolute limit does not work. On `hub-chain`, `corners` has a share of 60% and a peak of 10. On that board `seams` gives the same routes.
 - The limits apply only to a router with no lanes. The verdicts of the other strategies and the measure B1 do not change.
 
-The quality screen of 2026-12-22 has each board of `screen-v2` and `screen-v3`, on version 0.20.0. A quality measure does not depend on the machine. The command is `pnpm screen --set screen-v3 --step router --strategy corners,shared --module scripts/screens/seams.ts`.
+### The quality verdict over the families
 
-- `seams` differs from `corners` on one family, `packed-grid`. On the other 14 families, each measure is equal.
-- So a verdict over families reads one family, and each label comes from 10 boards. `screen-v2` and `screen-v3` have the same 10 boards.
+The next table has the guards of the step `router` over all the families: 6 in `screen-v2` and 15 in `screen-v3`. The two sets have the same 10 boards of `packed-grid`.
 
-| Guard of `screen-v3` | Against `corners` | Against `shared` |
-|---|---|---|
-| Crossings (R1) | `better`, 14 ties | `worse`, 4 of 15 families better, 7 ties |
-| Mean turn (R4) | `worse`, 14 ties | `no verdict`, 11 ties |
-| Detour spread (R5 q95) | `worse`, 14 ties | `worse`, 3 of 15 families better, 11 ties |
-| Plug spacing (R11) | `no verdict`, 15 ties | `no verdict`, 15 ties |
-| Ink saved (B1) | `better`, 14 ties | `worse`, 2 of 15 families better, 9 ties |
+| Set | Against | Guard | Verdict | Gain (interval of 95%) | p |
+|---|---|---|---|---:|---:|
+| `screen-v2` | `corners` | `route.crossings` | `better` | 5.98 (2.23 to 9.17) | 0.0198 |
+| `screen-v2` | `corners` | `route.turn.mean` | `worse` | -0.119 (-0.123 to -0.113) | 0.002 |
+| `screen-v2` | `corners` | `route.detour.q95` | `worse` | -0.179 (-0.222 to -0.134) | 0.002 |
+| `screen-v2` | `corners` | `route.plug-spacing.min` | `no verdict` | -0.00183 (-0.00762 to 0.00183) | 1 |
+| `screen-v2` | `corners` | `route.bundle.ink-saved` | `better` | 0.0169 (0.013 to 0.0198) | 0.002 |
+| `screen-v2` | `shared` | `route.crossings` | `worse` | -242 (-269 to -218) | 0.00005 |
+| `screen-v2` | `shared` | `route.turn.mean` | `no verdict` | -0.0254 (-0.0343 to -0.0159) | 0.5628 |
+| `screen-v2` | `shared` | `route.detour.q95` | `no verdict` | -0.118 (-0.161 to -0.0723) | 0.0574 |
+| `screen-v2` | `shared` | `route.plug-spacing.min` | `no verdict` | -0.00183 (-0.00762 to 0.00183) | 1 |
+| `screen-v2` | `shared` | `route.bundle.ink-saved` | `worse` | -0.0578 (-0.0632 to -0.053) | 0.00055 |
+| `screen-v3` | `corners` | `route.crossings` | `better` | 2.39 (0.913 to 3.65) | 0.01935 |
+| `screen-v3` | `corners` | `route.turn.mean` | `worse` | -0.0475 (-0.0494 to -0.0454) | 0.00125 |
+| `screen-v3` | `corners` | `route.detour.q95` | `worse` | -0.0717 (-0.0887 to -0.0529) | 0.00125 |
+| `screen-v3` | `corners` | `route.plug-spacing.min` | `no verdict` | -0.00073 (-0.00305 to 0.00073) | 1 |
+| `screen-v3` | `corners` | `route.bundle.ink-saved` | `better` | 0.00675 (0.00523 to 0.00788) | 0.00125 |
+| `screen-v3` | `shared` | `route.crossings` | `worse` | -96.6 (-107 to -87.3) | 0.00005 |
+| `screen-v3` | `shared` | `route.turn.mean` | `no verdict` | -0.0101 (-0.0137 to -0.00641) | 0.5629 |
+| `screen-v3` | `shared` | `route.detour.q95` | `no verdict` | -0.0474 (-0.0644 to -0.0286) | 0.0569 |
+| `screen-v3` | `shared` | `route.plug-spacing.min` | `no verdict` | -0.00073 (-0.00305 to 0.00073) | 1 |
+| `screen-v3` | `shared` | `route.bundle.ink-saved` | `worse` | -0.0231 (-0.0252 to -0.0212) | 0.0006 |
 
-The labels against `shared` are the labels of `corners` against `shared`, except on `packed-grid`. The next table has the 10 boards of that family, where `shared` gives the numbers of `corners`.
+- Against `corners`, only `packed-grid` is different. Each other family has equal measures, so this verdict reads one family.
+- Against `shared`, the losses on R1 and B1 are the losses of `corners`. They come from the families with room between the boxes.
 
-| Measure on `packed-grid` | `corners` | `seams` | Boards where `seams` is lower |
-|---|---:|---:|---:|
-| Pass-throughs, sum | 924 | 0 | 10 of 10 |
-| Crossings (R1), sum | 2694 | 825 | 10 of 10 |
-| Crossings between pairs of routes (R1.pairs), sum | 2693 | 2202 | 10 of 10 |
-| Routes with no way in the plain graph, sum | 1323 | 399 | 10 of 10 |
-| Median detour (R5), median | 1.000 | 1.312 | 0 of 10 |
-| Detour spread (R5 q95), median | 1.000 | 2.556 | 0 of 10 |
-| Mean turn (R4), median | 0 | 0.862 | 0 of 10 |
-| Ink, sum | 315401 | 365975 | 0 of 10 |
-| Ambiguity of the bundles, median | 0 | 0.458 | 0 of 10 |
-| Shared length (B11), median | 0.039 | 0.887 | 0 of 10 |
+### The time verdict
 
-- The partner `route.crossings.pairs` also falls in this screen, by 18%.
-- The screen is older than the rule of the shared runs. The old count missed most of the crossings that lie in a seam.
-- With that rule and the routes of today, the ten boards have 1830 crossings for `seams` and 2189 for `corners`. The gain is 16%, and the pairs are 2202 and 2206.
-- Both limits of B11 break on 10 of 10 boards. The largest rise is 0.884 of the share and 7 routes of the peak.
 - So `seams` stays opt-in, for a board with boxes that touch. No default uses it.
-- A first time comes from CI. The run [51529456763](https://github.com/metrograph-labs/highways/actions/runs/51529456763) of the workflow `Grammar screen` timed 7 drawn settings with `seams` and 7 with `shared`, on the 14 boards of `screen-v1`.
-- The middle setting with `seams` takes 373 ms for the 14 boards, and the middle setting with `shared` takes 559 ms. The ratio is 0.67.
-- The settings are not paired: the other steps of the drawings differ. So this ratio is an indication, and it is no verdict. The paired time waits for a run of the workflow `Screen`.
 - The router is on `OPT_IN_STRATEGIES` with these numbers, so the compare page shows it.
+
+The time comes from the nightly runs of the workflow `Bench`. Each night races `seams` and `shared` in turn on one computer, and a cell is the median of 3 times. The two nights are the runs [51936732681](https://github.com/metrograph-labs/highways/actions/runs/51936732681) and [52098023855](https://github.com/metrograph-labs/highways/actions/runs/52098023855), on two processors.
+
+| Board | Boxes | Time against `shared` | Interval of 95% over 2 nights | Verdict |
+|---|---:|---:|---:|---|
+| `tiny-uniform` | 10 | 1.73 | 1.66 to 1.80 | `slower` |
+| `small-clustered` | 100 | 1.16 | 0.87 to 1.55 | `no verdict` |
+| `grid-400` | 400 | 0.76 | 0.72 to 0.80 | `faster` |
+
+- Thus `seams` takes more time on a small board, and less time on a board of 400 boxes. One ratio for all boards does not exist.
+- The unit of the interval is one night. With 2 nights, the t factor is 12.7, so the interval is wide.
+- These three boards have no boxes that touch. The paired time on `packed-grid` waits for a run of the workflow `Screen`.
+- An older ratio of 0.67 came from drawn settings that were not paired. The page does not show it.
+- The record is [`seam-verdict/record.json`](../../packages/core/scripts/data/seam-verdict/record.json), from `scripts/seam-verdict.ts`. The option `--night` adds one night.
 
 ## The verdict over families of the screens (SCREEN-WEIGHT)
 
