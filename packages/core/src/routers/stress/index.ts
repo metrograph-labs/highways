@@ -1,11 +1,12 @@
 /**
  * The router strategy `stress` (RULE-008): stress majorization of the bends of `shared`.
  */
-import { inflate, segmentHitsBox, type Point } from "../../geom.ts";
-import { Grid, nodeGrid } from "../../grid.ts";
-import { nodeIndex, outerGraph, type Graph, type Node, type Result, type Route } from "../../model.ts";
+import type { Point } from "../../geom.ts";
+import { Grid } from "../../grid.ts";
+import { outerGraph, type Graph, type Result, type Route } from "../../model.ts";
 import { defineStrategy, type Strategy } from "../../strategies/model.ts";
 import type { OptionSchema } from "../../strategies/options.ts";
+import { bendsOf, freeBends, legGuard, routesOf, type Bend, type Bends } from "../bends.ts";
 import { keepRules, simplify } from "../physics.ts";
 import { sharedRouter } from "../shared.ts";
 import { byCollection } from "../trunks.ts";
@@ -45,9 +46,6 @@ const REACH = 8;
 /** The number of times that a refused move becomes half as long. */
 const HALVES = 3;
 
-/** The depth in a box up to which a leg does not go through it, as in the rule `no-pass-through` of `checkProperties`. */
-const TOLERANCE = 0.5;
-
 /** The largest distance in units of the board between a bend of a route and the polyline that the router gives. */
 const SIMPLIFY = 0.25;
 
@@ -58,25 +56,14 @@ interface Pair {
   weight: number;
 }
 
-/** A leg from a bend to its neighbor on a route. `own` has the nodes that are an end of each edge on the leg. */
-interface Leg {
-  readonly to: number;
-  own: Set<Node>;
-}
-
-/** A vertex of the stress model. An end of a route does not move. */
-interface Vertex {
-  x: number;
-  y: number;
-  readonly free: boolean;
+/** A vertex of the stress model: a bend with its pairs. */
+interface Vertex extends Bend {
   readonly pairs: Map<string, Pair>;
-  readonly legs: Map<number, Leg>;
 }
 
-/** The stress model of some routes: its vertices, and the indices of the vertices of each route. */
-interface Model {
-  readonly vertices: readonly Vertex[];
-  readonly routes: readonly (readonly number[])[];
+/** The stress model of some routes: the bends of the routes, each with its pairs. */
+interface Model extends Bends {
+  readonly bends: readonly Vertex[];
 }
 
 /** This function gives `target^exponent`. The whole exponents use no `Math.pow`, so their weights are the same in each engine. */
@@ -87,19 +74,8 @@ const distance = (a: Point, b: Point): number => Math.sqrt((a.x - b.x) ** 2 + (a
 
 /** This function makes the stress model. The bends of all routes at one point are one vertex, so a shared way stays shared. */
 function modelOf(graph: Graph, start: readonly Route[], exponent: number): Model {
-  const byId = nodeIndex(graph);
-  const ends = new Map(graph.edges.map((e) => [e.id, new Set([byId.get(e.source.node), byId.get(e.target.node)].filter((n) => n !== undefined))] as const));
-  const vertices: Vertex[] = [];
-  const known = new Map<string, number>();
-  const vertexOf = (p: Point, free: boolean): number => {
-    const key = `${free} ${p.x} ${p.y}`;
-    let i = known.get(key);
-    if (i === undefined) {
-      known.set(key, (i = vertices.length));
-      vertices.push({ x: p.x, y: p.y, free, pairs: new Map(), legs: new Map() });
-    }
-    return i;
-  };
+  const { bends, routes } = bendsOf(graph, start);
+  const vertices: Vertex[] = bends.map((b) => ({ ...b, pairs: new Map() }));
   const pair = (a: number, b: number, target: number): void => {
     if (a === b || !(target > 1e-9)) return;
     for (const [from, to] of [[a, b], [b, a]] as const) {
@@ -110,14 +86,8 @@ function modelOf(graph: Graph, start: readonly Route[], exponent: number): Model
       else vertices[from]!.pairs.set(key, { to, distance: target, weight });
     }
   };
-  const leg = (from: number, to: number, own: ReadonlySet<Node>): void => {
-    const old = vertices[from]!.legs.get(to);
-    if (old) old.own = new Set([...old.own].filter((n) => own.has(n)));
-    else vertices[from]!.legs.set(to, { to, own: new Set(own) });
-  };
-  const routes = start.map(({ edge, points }) => {
-    const ids = points.map((p, i) => vertexOf(p, i > 0 && i < points.length - 1));
-    const own = ends.get(edge) ?? new Set<Node>();
+  start.forEach(({ points }, k) => {
+    const ids = routes[k]!;
     const legs = points.slice(1).map((p, i) => distance(points[i]!, p));
     const total = legs.reduce((s, l) => s + l, 0);
     // The targets are parts of the straight line between the two ends. Thus a route with no box in its way becomes straight.
@@ -125,12 +95,9 @@ function modelOf(graph: Graph, start: readonly Route[], exponent: number): Model
     for (let i = 1; i < ids.length; i++) {
       pair(ids[i - 1]!, ids[i]!, scale * legs[i - 1]!);
       if (i > 1) pair(ids[i - 2]!, ids[i]!, scale * (legs[i - 2]! + legs[i - 1]!));
-      leg(ids[i - 1]!, ids[i]!, own);
-      leg(ids[i]!, ids[i - 1]!, own);
     }
-    return ids;
   });
-  return { vertices, routes };
+  return { bends: vertices, routes };
 }
 
 /** The result of `stressBends`: the routes, and the stress of the model before the first pass and after each pass. */
@@ -152,19 +119,10 @@ export interface StressResult {
  */
 export function stressBends(graph: Graph, start: readonly Route[], options: Partial<StressOptions> = {}): StressResult {
   const { passes, exponent, gap, clearance } = { ...STRESS_DEFAULTS, ...options };
-  const { vertices, routes } = modelOf(graph, start, exponent);
-  const free = vertices.flatMap((v, i) => (v.free ? [i] : [])).sort((a, b) => vertices[a]!.x - vertices[b]!.x || vertices[a]!.y - vertices[b]!.y);
-  const boxes = nodeGrid(graph.nodes);
-
-  /** This function tells if a box is nearer to the leg from `q` to `p` than to the leg from `q` to `old`. */
-  const blocked = (old: Point, p: Point, q: Point, own: ReadonlySet<Node>): boolean =>
-    boxes.someSegment(p, q, clearance, (n) => {
-      if (own.has(n)) return false;
-      const near = inflate(n.box, clearance);
-      if (!segmentHitsBox(p, q, near)) return false;
-      const core = inflate(n.box, -TOLERANCE);
-      return !segmentHitsBox(old, q, near) || (segmentHitsBox(p, q, core) && !segmentHitsBox(old, q, core));
-    });
+  const model = modelOf(graph, start, exponent);
+  const vertices = model.bends;
+  const free = freeBends(vertices);
+  const blocked = legGuard(graph, clearance);
 
   const gapWeight = gap > 0 ? weightOf(gap, exponent) : 0;
   /** This function gives the part of the stress that the vertex `v` has at the place `p`. */
@@ -241,7 +199,7 @@ export function stressBends(graph: Graph, start: readonly Route[], options: Part
     stress.push(total(nearOf()));
     if (!moved) break;
   }
-  return { routes: start.map((r, k) => ({ edge: r.edge, points: routes[k]!.map((i) => ({ x: vertices[i]!.x, y: vertices[i]!.y })) })), stress };
+  return { routes: routesOf(model, start), stress };
 }
 
 /** The base router of `stress`: `shared` with the rule `byCollection`. */
