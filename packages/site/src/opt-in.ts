@@ -64,8 +64,8 @@ export const OPT_IN_NOTES: Readonly<Record<string, OptInNote>> = {
   },
   rules: {
     source: "docs/research/CATALOG.md",
-    stage: "built",
-    text: "No screen record yet for this router. A rule file as data compiles to one energy. The file `adam` gives the routes of the router `adam`, so its time is 7.17 times `shared`.",
+    stage: "screened",
+    text: "A rule file as data compiles to one energy. On `screen-v3`, a local screen gives 0.1% fewer crossings (R1) and 0.4% more turn (R4) than `shared`. The file `adam` gives the routes of the router `adam`, so its time is 7.17 times `shared`.",
   },
   seams: {
     source: "docs/research/CATALOG.md",

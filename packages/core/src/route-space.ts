@@ -477,7 +477,7 @@ export const ROUTE_SPACE_LEFT_OUT: Readonly<Record<string, string>> = Object.fre
 });
 
 const CONTROL = "It is a control: a screen compares a router with it, and no chooser offers it.";
-const NO_SCREEN = "It has no recorded screen. It gets a point when its screen gives it a place in OPT_IN_STRATEGIES.";
+const NO_SCREEN = "It has a local screen of its quality and no time from CI. It gets a point when that time gives it a place in OPT_IN_STRATEGIES.";
 const PLAN_NO_SCREEN = "It has no recorded screen. It gets a point when its screen gives it a place in highwayStrategies.";
 
 /**

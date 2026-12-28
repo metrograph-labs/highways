@@ -63,7 +63,52 @@
     "wave": 6,
     "rules": "Short routes, smooth routes, a clearance d0 from each box.",
     "hardRules": "project. The push grows near a box, and a projection step moves each point with φ < d0 out along ∇φ. The plug ends are fixed.",
-    "zoom": "warm and anchor. Each level starts from the route of its parent level."
+    "zoom": "warm and anchor. Each level starts from the route of its parent level.",
+    "result": {
+      "date": "2026-12-28",
+      "records": [
+        "screen-v1/*/shared@db53c1a",
+        "screen-v1/*/rules-elastic@db53c1a",
+        "screen-v2/*/shared@db53c1a",
+        "screen-v2/*/rules-elastic@db53c1a",
+        "screen-v3/*/shared@db53c1a",
+        "screen-v3/*/rules-elastic@db53c1a"
+      ],
+      "measures": {
+        "R8 against shared, median": {
+          "base": {
+            "small-clustered": 14.428,
+            "dense-groups": 13.441
+          },
+          "new": {
+            "small-clustered": 14.391,
+            "dense-groups": 13.276
+          }
+        },
+        "R1 against shared, median": {
+          "base": {
+            "small-clustered": 684.5,
+            "dense-groups": 1131
+          },
+          "new": {
+            "small-clustered": 684.5,
+            "dense-groups": 1129
+          }
+        },
+        "R4 against shared, median": {
+          "base": {
+            "small-clustered": 0.8164,
+            "dense-groups": 0.87155
+          },
+          "new": {
+            "small-clustered": 0.69709,
+            "dense-groups": 0.73214
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The preset `elastic` on the points of the routes, with the guard `routes`. The keep rule asks for a median R8 that is 30% higher, and it does not hold. On `screen-v3`, the median R8 falls by 0.3% on small-clustered and by 1.2% on dense-groups. The gain is in other measures. On `screen-v3` the verdict is better on R1, R4, R5 and B1, with 12% less turn, and no guard is worse on a set. The base is `shared`, the base of the step, and not `corner`. This is a local screen of quality, and it gives no time."
+    }
   },
   {
     "id": "RULE-002",
@@ -1494,7 +1539,13 @@
       "date": "2026-12-25",
       "records": [
         "screen-v2/*/rules-elastic@09beb02",
-        "screen-v2/*/rules-energy@09beb02"
+        "screen-v2/*/rules-energy@09beb02",
+        "screen-v1/*/shared@db53c1a",
+        "screen-v1/*/rules-energy@db53c1a",
+        "screen-v2/*/shared@db53c1a",
+        "screen-v2/*/rules-energy@db53c1a",
+        "screen-v3/*/shared@db53c1a",
+        "screen-v3/*/rules-energy@db53c1a"
       ],
       "measures": {
         "R1 against rules-elastic": {
@@ -1531,7 +1582,7 @@
         }
       },
       "verdict": "screened",
-      "note": "The preset `energy` on points with plain gradient descent, against the elastic band of RULE-001 on the same routes of `shared`. On the 10 boards of small-clustered, the means of R1 are 672.0 and 672.3, so the elastic band does not dominate the energy. The keep rule holds by its form only: the gain is 0.05% of the crossings, and R2 rises by 0.6%. This is a local screen of quality, and it gives no time."
+      "note": "The preset `energy` on points with plain gradient descent, against the elastic band of RULE-001 on the same routes of `shared`. On the 10 boards of small-clustered, the means of R1 are 672.0 and 672.3, so the elastic band does not dominate the energy. The keep rule holds by its form only: the gain is 0.05% of the crossings, and R2 rises by 0.6%. This is a local screen of quality, and it gives no time. On 2026-12-28, a local screen gave a verdict on the three sets against `shared`. On `screen-v3`, R1, R4, R5 and B1 are better, with 12% less turn. No guard is worse on a set."
     }
   },
   {
@@ -2197,7 +2248,13 @@
         "screen-v2/*/rules-image@09beb02",
         "screen-v3/*/shared@09beb02",
         "screen-v3/*/rules-image@09beb02",
-        "packages/core/scripts/data/image-read/record.json"
+        "packages/core/scripts/data/image-read/record.json",
+        "screen-v1/*/shared@db53c1a",
+        "screen-v1/*/image@db53c1a",
+        "screen-v2/*/shared@db53c1a",
+        "screen-v2/*/image@db53c1a",
+        "screen-v3/*/shared@db53c1a",
+        "screen-v3/*/image@db53c1a"
       ],
       "measures": {
         "R1 against shared": {
@@ -2256,7 +2313,7 @@
         }
       },
       "verdict": "screened",
-      "note": "The preset `image` of the router `rules`. On small-clustered and dense-groups, the peak ink falls by 1.1% and R6 rises by 1.2%. The keep rule asks for a fall of 30%, so it does not hold. The first record of the image loss on `screen-v3` gives the same answer: its best family is `local-mesh` with a fall of 13%. This is a local screen of quality, and it gives no time."
+      "note": "The preset `image` of the router `rules`. On small-clustered and dense-groups, the peak ink falls by 1.1% and R6 rises by 1.2%. The keep rule asks for a fall of 30%, so it does not hold. The first record of the image loss on `screen-v3` gives the same answer: its best family is `local-mesh` with a fall of 13%. This is a local screen of quality, and it gives no time. On 2026-12-28, the router `image` got a verdict on the three sets. R1 is better and R4 and R5 are worse on each set."
     }
   },
   {
@@ -2515,7 +2572,13 @@
     "result": {
       "date": "2026-12-25",
       "records": [
-        "packages/core/scripts/data/image-read/record.json"
+        "packages/core/scripts/data/image-read/record.json",
+        "screen-v1/*/shared@db53c1a",
+        "screen-v1/*/image-clutter@db53c1a",
+        "screen-v2/*/shared@db53c1a",
+        "screen-v2/*/image-clutter@db53c1a",
+        "screen-v3/*/shared@db53c1a",
+        "screen-v3/*/image-clutter@db53c1a"
       ],
       "measures": {
         "clutter, a share of shared": {
@@ -2592,7 +2655,7 @@
         }
       },
       "verdict": "screened",
-      "note": "The option `clutter` of the router `image`, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The keep rule asks for a clutter that is 20% lower. With the symmetry 2, the best family is `pipeline` with 19%. With the symmetry 4, `pipeline` has 23% and `local-mesh` has 92%, and 13 families do not reach 20%. The record has no R2. The keep rule names two larger families, and they are not in this set. This is a local read. No gain test ran."
+      "note": "The option `clutter` of the router `image`, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The keep rule asks for a clutter that is 20% lower. With the symmetry 2, the best family is `pipeline` with 19%. With the symmetry 4, `pipeline` has 23% and `local-mesh` has 92%, and 13 families do not reach 20%. The record has no R2. The keep rule names two larger families, and they are not in this set. This is a local read. No gain test ran. On 2026-12-28, a local screen gave a verdict on the three sets. On `screen-v2` and `screen-v3`, R1 is better, and R4, R5 and B1 are worse. The mean crossing angle (R2) of small-clustered falls from 0.6607 to 0.6593, so the second part of the keep rule does not hold."
     }
   },
   {
@@ -2752,7 +2815,13 @@
     "result": {
       "date": "2026-12-25",
       "records": [
-        "packages/core/scripts/data/image-read/record.json"
+        "packages/core/scripts/data/image-read/record.json",
+        "screen-v1/*/shared@db53c1a",
+        "screen-v1/*/image-zoom@db53c1a",
+        "screen-v2/*/shared@db53c1a",
+        "screen-v2/*/image-zoom@db53c1a",
+        "screen-v3/*/shared@db53c1a",
+        "screen-v3/*/image-zoom@db53c1a"
       ],
       "measures": {
         "mean loss over the zoom levels, a share of shared": {
@@ -2793,7 +2862,7 @@
         }
       },
       "verdict": "screened",
-      "note": "The option `levels` of the router `image`, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The solver uses the mean of the loss over the zoom levels. The keep rule asks for a worst level that is 20% better. The mean falls by 17% on `sparse-long`, the best family. The record has no loss of the worst level and no Z10. The routes move, and the links of the levels do not. This is a local read. No gain test ran."
+      "note": "The option `levels` of the router `image`, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The solver uses the mean of the loss over the zoom levels. The keep rule asks for a worst level that is 20% better. The mean falls by 17% on `sparse-long`, the best family. The record has no loss of the worst level and no Z10. The routes move, and the links of the levels do not. This is a local read. No gain test ran. On 2026-12-28, a local screen gave a verdict on the three sets. R1 is better and R4 is worse on each set. On `screen-v3`, the crossings fall by 3.0% and the turn rises by 5.3%."
     }
   },
   {
@@ -3067,7 +3136,7 @@
     "placementDependent": true,
     "screen": "Write RULE-001, RULE-003 and RULE-049 as rule files: keep it if each compiled run matches the hand-written run within 1% on 3 boards.",
     "prototype": "L",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "RULE-019",
       "RULE-022",
@@ -3077,7 +3146,43 @@
     "wave": 7,
     "rules": "Each term of the library. A user adds rules without code.",
     "hardRules": "Hard rules compile to constraints, then RULE-046.",
-    "zoom": "The rule set applies at each level. A rule can name a level."
+    "zoom": "The rule set applies at each level. A rule can name a level.",
+    "result": {
+      "date": "2026-12-28",
+      "records": [
+        "screen-v1/*/shared@db53c1a",
+        "screen-v1/*/rules@db53c1a",
+        "screen-v2/*/shared@db53c1a",
+        "screen-v2/*/rules@db53c1a",
+        "screen-v3/*/shared@db53c1a",
+        "screen-v3/*/rules@db53c1a",
+        "packages/core/src/routers/rules/index.test.ts"
+      ],
+      "measures": {
+        "R1 against shared, median": {
+          "base": {
+            "small-clustered": 684.5,
+            "dense-groups": 1131
+          },
+          "new": {
+            "small-clustered": 681,
+            "dense-groups": 1131
+          }
+        },
+        "R4 against shared, median": {
+          "base": {
+            "small-clustered": 0.8164,
+            "dense-groups": 0.87155
+          },
+          "new": {
+            "small-clustered": 0.81911,
+            "dense-groups": 0.87342
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The router `rules` with its defaults. The keep rule asks for a match with a router that a person wrote by hand, on 3 boards. The rule file `adam` gives the bytes of the hand-written `adam` on the 150 boards of `screen-v3`, and a test holds the digest. RULE-001, RULE-003 and RULE-049 have no hand-written router, so there is no such read for them. R1 is better on each set and R4 is worse on each set, by less than 1%. This is a local screen of quality, and it gives no time."
+    }
   },
   {
     "id": "RULE-037",
