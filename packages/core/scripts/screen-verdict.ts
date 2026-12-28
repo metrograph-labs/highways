@@ -12,6 +12,7 @@
 // The header of a snapshot has the run of the artifact (`--run`), the commit of the records (`--commit`), the date (`--date`) and the core version (`--core`).
 // The option `--local` writes a snapshot of a screen on a computer that is not CI: `docs/research/verdicts/local/<set>-<step>.json`, with the run `local-<date>` (LOCAL-VERDICT).
 // A local snapshot has the strategies of `--strategies`, a comma list. The option `--guards room` takes the guards of the step `room`, whose operators run in a screen as the step `whole`. `--guards links` takes the guards of the level links, for the step `levels`.
+// The option `--part <word>` adds a word to the name of a second local snapshot of the same guards, and to the name of its records: `<set>-<step>-<word>.json`.
 // A local screen gives no verdict on a time, because a time depends on the computer. A quality measure does not.
 // With no option, the run and the commit come from the path of the artifact, `<run>/screen-<set>-<step>-...-<sha>/screen.jsonl`.
 import { execFileSync } from "node:child_process";
@@ -262,6 +263,8 @@ export interface StoredSnapshot {
   readonly run: number | string;
   /** The step that gives the guards, when it is not the step of the records. */
   readonly guards?: string;
+  /** The word in the file name of a second local snapshot of the same guards, for example `rules`. */
+  readonly part?: string;
   readonly rows: readonly CheckRow[];
 }
 
@@ -289,6 +292,8 @@ interface SnapshotHeader {
   readonly level: number;
   /** The step that gives the guards, when it is not the step of the records. */
   readonly guards?: string;
+  /** The word in the file name of a second local snapshot of the same guards, for example `rules`. */
+  readonly part?: string;
   /** The id of the run of the workflow `Screen` that gave the records, or `local-<date>`. */
   readonly run: number | string | null;
   /** The commit of the records. */
@@ -342,7 +347,7 @@ function main(): void {
   const file = args[0];
   if (file === undefined || file.startsWith("--")) {
     console.error(
-      "Usage: node scripts/screen-verdict.ts <screen.jsonl> [--default <base>] [--json <out.json>] [--all-json <out.json>] [--snapshot] [--check <snapshot>] [--measures <names>] [--local --strategies <names> [--guards <step>]] [--run <id>] [--commit <sha>] [--date <YYYY-MM-DD>] [--core <version>]",
+      "Usage: node scripts/screen-verdict.ts <screen.jsonl> [--default <base>] [--json <out.json>] [--all-json <out.json>] [--snapshot] [--check <snapshot>] [--measures <names>] [--local --strategies <names> [--guards <step>] [--part <word>]] [--run <id>] [--commit <sha>] [--date <YYYY-MM-DD>] [--core <version>]",
     );
     process.exit(2);
   }
@@ -358,6 +363,8 @@ function main(): void {
   const guardsOf = opt("--guards") ?? stored?.guards;
   const local = args.includes("--local");
   const picked = opt("--strategies")?.split(",").filter((s) => s.length > 0);
+  const part = opt("--part");
+  if (part !== undefined && (!local || !/^[a-z]+$/.test(part))) throw new Error("The option --part needs --local and one word of small letters.");
   // A local snapshot names its strategies, because no list tells which built-in strategies a local screen read.
   if (local && picked === undefined) throw new Error("The option --local needs --strategies, a comma list of the strategies of the snapshot.");
   const absent = (picked ?? []).filter((s) => !inRecords.includes(s));
@@ -391,6 +398,7 @@ function main(): void {
     base,
     level: LEVEL,
     ...(guardsOf === undefined ? {} : { guards: guardsOf }),
+    ...(part === undefined ? {} : { part }),
     run: local ? `local-${date}` : run === undefined ? path.run : Number(run),
     commit: opt("--commit") ?? path.commit ?? headCommit(),
     date,
@@ -398,7 +406,7 @@ function main(): void {
     script: headCommit(),
     ...(ways === undefined ? {} : { baseWays: ways }),
   };
-  const snapshot = args.includes("--snapshot") ? fileURLToPath(new URL(`../../../docs/research/verdicts/${local ? "local/" : ""}${set}-${guardsOf ?? step}.json`, import.meta.url)) : undefined;
+  const snapshot = args.includes("--snapshot") ? fileURLToPath(new URL(`../../../docs/research/verdicts/${local ? "local/" : ""}${set}-${guardsOf ?? step}${part === undefined ? "" : `-${part}`}.json`, import.meta.url)) : undefined;
   if (snapshot !== undefined) mkdirSync(dirname(snapshot), { recursive: true });
   for (const out of [opt("--json"), snapshot]) if (out !== undefined) writeFileSync(out, snapshotText(header, rows, limits));
   const allOut = opt("--all-json");

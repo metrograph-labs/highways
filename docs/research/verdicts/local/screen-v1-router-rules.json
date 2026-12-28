@@ -3,6 +3,7 @@
   "step": "router",
   "base": "shared",
   "level": 0.05,
+  "part": "rules",
   "run": "local-2026-12-28",
   "commit": "db53c1ab4ba4b6bab72fa250db2a607865eaf170",
   "date": "2026-12-28",

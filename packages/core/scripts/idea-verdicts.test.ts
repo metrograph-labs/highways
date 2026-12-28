@@ -56,8 +56,8 @@ describe("the verdicts of the built ideas", () => {
     const lines = ideaTable(ideas, ideaVerdicts(map, index, { "RULE-902": "router/a-mode" }), index).split("\n");
     const said = "better: R1. mix: R5. worse: B1";
     expect(lines.slice(2)).toEqual([
-      `| [RULE-901](#rule-901) | \`router/a\`, \`highway/b\` | \`router/a\` | ${said} | ${said} | ${said} | no |`,
-      "| [RULE-902](#rule-902) | `router/a.mode` | `router/a-mode` | no verdict | no screen | no screen | no |",
+      `| [RULE-901](#rule-901) | \`router/a\`, \`highway/b\` | \`router/a\` | ${said} | ${said} | ${said} | none |`,
+      "| [RULE-902](#rule-902) | `router/a.mode` | `router/a-mode` | no verdict | no screen | no screen | none |",
       "| [RULE-903](#rule-903) | [none](#the-ideas-with-no-strategy) | | | | | |",
     ]);
     const cells = lines.map((l) => l.split("|").length);

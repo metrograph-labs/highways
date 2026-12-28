@@ -1385,21 +1385,21 @@ A script makes this table from the lists of the strategies and from [the verdict
 
 - A cell has the guards with a verdict against the base of the step. "No verdict" means that no guard moved. A guard that does not move is not in the cell.
 - The row of the screen is the strategy, or the rule file, or the setting of one option. An idea of an option gets the row of its setting.
-- The last column tells if the demo and the compare page show the strategy. A strategy with "no" has no time from CI, and the note of each opt-in strategy on the compare page needs one.
+- The last column has the strategies of the row that the demo and the compare page show. The strategies of a row with "none" have no time from CI. The note of each opt-in strategy on the compare page needs one.
 - An idea with no strategy has its reason in [the next section](#the-ideas-with-no-strategy).
 
 <!-- idea-verdicts start: `node scripts/idea-verdicts.ts` in packages/core writes this block -->
 
 | Idea | Built by | Row of the screen | `screen-v1` | `screen-v2` | `screen-v3` | On the pages |
 |---|---|---|---|---|---|---|
-| [RULE-001](#rule-001) | `router/rules.preset` | `router/rules-elastic` | better: R5 q0.95, B1 | better: R1, R5 q0.95, B1 | better: R1, R4, R5 q0.95, B1 | yes |
-| [RULE-002](#rule-002) | `highway/fdeb` | `highway/fdeb` | mix: B3 q0.95. worse: B6 max | worse: R1, B6 max | better: B1. worse: B3 q0.95, B6 max | yes |
-| [RULE-003](#rule-003) | `router/rules.preset` | `router/rules-repulsion` | worse: R4, B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | yes |
-| [RULE-004](#rule-004) | `router/rules.preset` | `router/rules-magnetic` | worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | yes |
+| [RULE-001](#rule-001) | `router/rules.preset` | `router/rules-elastic` | better: R5 q0.95, B1 | better: R1, R5 q0.95, B1 | better: R1, R4, R5 q0.95, B1 | `router/rules` |
+| [RULE-002](#rule-002) | `highway/fdeb` | `highway/fdeb` | mix: B3 q0.95. worse: B6 max | worse: R1, B6 max | better: B1. worse: B3 q0.95, B6 max | `highway/fdeb` |
+| [RULE-003](#rule-003) | `router/rules.preset` | `router/rules-repulsion` | worse: R4, B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | `router/rules` |
+| [RULE-004](#rule-004) | `router/rules.preset` | `router/rules-magnetic` | worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | `router/rules` |
 | [RULE-005](#rule-005) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-006](#rule-006) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-007](#rule-007) | `curve/rod` | `curve/rod` | worse: C3, C5 | worse: C3, C5, C8 max | worse: C3, C5 | no |
-| [RULE-008](#rule-008) | `router/stress` | `router/stress` | better: R4, R5 q0.95. worse: B1 | better: R4, R5 q0.95. worse: R1, B1 | better: R4, R5 q0.95. worse: B1 | no |
+| [RULE-007](#rule-007) | `curve/rod` | `curve/rod` | worse: C3, C5 | worse: C3, C5, C8 max | worse: C3, C5 | none |
+| [RULE-008](#rule-008) | `router/stress` | `router/stress` | better: R4, R5 q0.95. worse: B1 | better: R4, R5 q0.95. worse: R1, B1 | better: R4, R5 q0.95. worse: B1 | none |
 | [RULE-009](#rule-009) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-010](#rule-010) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-011](#rule-011) | [none](#the-ideas-with-no-strategy) | | | | | |
@@ -1408,45 +1408,45 @@ A script makes this table from the lists of the strategies and from [the verdict
 | [RULE-014](#rule-014) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-015](#rule-015) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-016](#rule-016) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-017](#rule-017) | `whole/layers` | `whole/layers` | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | yes |
+| [RULE-017](#rule-017) | `whole/layers` | `whole/layers` | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | `whole/layers` |
 | [RULE-018](#rule-018) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-019](#rule-019) | `router/rules.preset` | `router/rules-energy` | better: R5 q0.95, B1 | better: R1, R5 q0.95, B1 | better: R1, R4, R5 q0.95, B1 | yes |
-| [RULE-020](#rule-020) | `router/adam` | `router/adam` | no verdict | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | yes |
-| [RULE-021](#rule-021) | `router/annealing` | `router/annealing` | better: R5 q0.95. worse: B1 | better: R4, R5 q0.95. worse: R1, B1 | worse: R4, B1 | yes |
+| [RULE-019](#rule-019) | `router/rules.preset` | `router/rules-energy` | better: R5 q0.95, B1 | better: R1, R5 q0.95, B1 | better: R1, R4, R5 q0.95, B1 | `router/rules` |
+| [RULE-020](#rule-020) | `router/adam` | `router/adam` | no verdict | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | `router/adam` |
+| [RULE-021](#rule-021) | `router/annealing` | `router/annealing` | better: R5 q0.95. worse: B1 | better: R4, R5 q0.95. worse: R1, B1 | worse: R4, B1 | `router/annealing` |
 | [RULE-022](#rule-022) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-023](#rule-023) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-024](#rule-024) | `levels/follow` | `levels/follow` | no verdict | better: Z9 | better: Z9 | no |
+| [RULE-024](#rule-024) | `levels/follow` | `levels/follow` | no verdict | better: Z9 | better: Z9 | none |
 | [RULE-025](#rule-025) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-026](#rule-026) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-027](#rule-027) | `router/image`, `router/rules.preset` | `router/image` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95 | yes |
-| [RULE-028](#rule-028) | `highway/kdeeb` | `highway/kdeeb` | better: R1, B1. worse: B6 max | better: R1, B1. worse: B3 q0.95, B6 max | better: R1, B1. worse: B3 q0.95, B6 max | yes |
-| [RULE-029](#rule-029) | `router/image.clutter` | `router/image-clutter` | worse: B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | no |
+| [RULE-027](#rule-027) | `router/image`, `router/rules.preset` | `router/image` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95 | `router/rules` |
+| [RULE-028](#rule-028) | `highway/kdeeb` | `highway/kdeeb` | better: R1, B1. worse: B6 max | better: R1, B1. worse: B3 q0.95, B6 max | better: R1, B1. worse: B3 q0.95, B6 max | `highway/kdeeb` |
+| [RULE-029](#rule-029) | `router/image.clutter` | `router/image-clutter` | worse: B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | none |
 | [RULE-030](#rule-030) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-031](#rule-031) | `router/image.levels` | `router/image-zoom` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4 | better: R1. worse: R4, R5 q0.95 | no |
+| [RULE-031](#rule-031) | `router/image.levels` | `router/image-zoom` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4 | better: R1. worse: R4, R5 q0.95 | none |
 | [RULE-032](#rule-032) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-033](#rule-033) | `room/sandpile` | `room/sandpile` | worse: R1 | worse: R1 | worse: R1, R12 | no |
+| [RULE-033](#rule-033) | `room/sandpile` | `room/sandpile` | worse: R1 | worse: R1 | worse: R1, R12 | none |
 | [RULE-034](#rule-034) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-035](#rule-035) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-036](#rule-036) | `router/rules` | `router/rules` | better: R1. worse: R4 | better: R1. worse: R4, B1 | better: R1, R5 q0.95, B1. worse: R4 | yes |
+| [RULE-036](#rule-036) | `router/rules` | `router/rules` | better: R1. worse: R4 | better: R1. worse: R4, B1 | better: R1, R5 q0.95, B1. worse: R4 | `router/rules` |
 | [RULE-037](#rule-037) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-038](#rule-038) | `whole/preferences` | `whole/preferences` | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | yes |
+| [RULE-038](#rule-038) | `whole/preferences` | `whole/preferences` | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | `whole/preferences` |
 | [RULE-039](#rule-039) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-040](#rule-040) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-041](#rule-041) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-042](#rule-042) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-043](#rule-043) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-044](#rule-044) | `router/reroute` | `router/reroute` | mix: R5 q0.95. worse: R1, R4, B1 | worse: R1, R4, B1 | worse: R1, R4, R5 q0.95, B1 | yes |
-| [RULE-045](#rule-045) | `levels/anchor` | `levels/anchor` | no verdict | no verdict | better: Z9 | no |
+| [RULE-044](#rule-044) | `router/reroute` | `router/reroute` | mix: R5 q0.95. worse: R1, R4, B1 | worse: R1, R4, B1 | worse: R1, R4, R5 q0.95, B1 | `router/reroute` |
+| [RULE-045](#rule-045) | `levels/anchor` | `levels/anchor` | no verdict | no verdict | better: Z9 | none |
 | [RULE-046](#rule-046) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-047](#rule-047) | `highway/slots` | `highway/slots` | better: R1, B1, B3 q0.95 | better: R1, B1, B3 q0.95 | better: R1, B1, B3 q0.95 | yes |
-| [RULE-048](#rule-048) | `whole/curriculum` | `whole/curriculum` | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | yes |
-| [RULE-049](#rule-049) | `router/rules.preset` | `router/rules-torque` | worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | yes |
+| [RULE-047](#rule-047) | `highway/slots` | `highway/slots` | better: R1, B1, B3 q0.95 | better: R1, B1, B3 q0.95 | better: R1, B1, B3 q0.95 | `highway/slots` |
+| [RULE-048](#rule-048) | `whole/curriculum` | `whole/curriculum` | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | better: R1, B1. worse: R4, R5 q0.95 | `whole/curriculum` |
+| [RULE-049](#rule-049) | `router/rules.preset` | `router/rules-torque` | worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | `router/rules` |
 | [RULE-050](#rule-050) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-051](#rule-051) | `highway/currents` | `highway/currents` | mix: R1, B6 max | better: B1, B3 q0.95. worse: B6 max | better: R1, B1. worse: B3 q0.95, B6 max | yes |
+| [RULE-051](#rule-051) | `highway/currents` | `highway/currents` | mix: R1, B6 max | better: B1, B3 q0.95. worse: B6 max | better: R1, B1. worse: B3 q0.95, B6 max | `highway/currents` |
 | [RULE-052](#rule-052) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-053](#rule-053) | `levels/gate` | `levels/gate` | no verdict | no verdict | no verdict | no |
-| [RULE-054](#rule-054) | `plugs/charges` | `plugs/charges` | better: R5 q0.95, R11 min. worse: R1, B1 | better: R5 q0.95, R11 min. worse: R1, R4, B1 | better: R5 q0.95, R11 min. worse: R1, R4, B1 | yes |
-| [RULE-055](#rule-055) | `room/springs` | `room/springs` | worse: R1 | worse: R1 | worse: R1 | no |
+| [RULE-053](#rule-053) | `levels/gate` | `levels/gate` | no verdict | no verdict | no verdict | none |
+| [RULE-054](#rule-054) | `plugs/charges` | `plugs/charges` | better: R5 q0.95, R11 min. worse: R1, B1 | better: R5 q0.95, R11 min. worse: R1, R4, B1 | better: R5 q0.95, R11 min. worse: R1, R4, B1 | `plugs/charges` |
+| [RULE-055](#rule-055) | `room/springs` | `room/springs` | worse: R1 | worse: R1 | worse: R1 | none |
 
 <!-- idea-verdicts end -->
 

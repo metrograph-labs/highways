@@ -39,6 +39,7 @@ describe("recordsName", () => {
   it("has the run, the set and the step, or the step of the guards", () => {
     expect(recordsName({ run: 7, set: "screen-v1", step: "router" })).toBe("7-screen-v1-router.jsonl.gz");
     expect(recordsName({ run: "local-2026-12-25", set: "screen-v1", step: "whole", guards: "room" })).toBe("local-2026-12-25-screen-v1-room.jsonl.gz");
+    expect(recordsName({ run: "local-2026-12-25", set: "screen-v1", step: "router", part: "rules" })).toBe("local-2026-12-25-screen-v1-router-rules.jsonl.gz");
   });
 });
 

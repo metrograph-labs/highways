@@ -24979,6 +24979,14 @@
               "local-mesh": 0.0821,
               "bipartite": 0.9419
             }
+          },
+          "R2 against shared, mean": {
+            "base": {
+              "small-clustered": 0.6607
+            },
+            "new": {
+              "small-clustered": 0.6593
+            }
           }
         },
         "verdict": "screened",

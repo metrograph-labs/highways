@@ -1,7 +1,7 @@
-// The verdict of each built idea on the three screen sets, and the table of the rules in `docs/research/RULES.md`: `node scripts/idea-verdicts.ts [--check]`.
+// The verdict of each built idea on the three screen sets, and the table of the rules in `docs/research/RULES.md`: `node scripts/idea-verdicts.ts`.
 // The script reads the lists of the strategies, the links to the ideas and the verdict snapshots. A person writes only the names in `OPTION_ROWS` and the reasons in `NO_VERDICT`.
-// It writes the block between the two marks of `RULES.md`. With `--check`, it writes nothing, and it stops with an error when the block is old or a verdict is missing.
-// The tests `src/bench/screen/queue.test.ts` and `scripts/idea-verdicts.test.ts` use the same functions.
+// It writes the block between the two marks of `RULES.md`, and it stops with an error when a verdict is missing.
+// The tests `src/bench/screen/queue.test.ts` and `scripts/idea-verdicts.test.ts` use the same functions. They fail when a verdict is missing or the block is old.
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { BUILT_IN_STRATEGIES } from "../src/strategies/builtins.ts";
@@ -158,7 +158,9 @@ export function ideaTable(ideas: readonly Idea[], verdicts: readonly IdeaVerdict
     const v = byId.get(id);
     if (v === undefined) return `| ${link} | [none](#the-ideas-with-no-strategy) | | | | | |`;
     const labels = v.row === undefined ? undefined : index.get(v.row);
-    const page = v.builders.some((b) => shown.has(b.replace(/\..*$/, ""))) ? "yes" : "no";
+    // The cell names the strategy, because the row of the screen can be of another builder that is not on the pages.
+    const pages = [...new Set(v.builders.map((b) => b.replace(/\..*$/, "")))].filter((key) => shown.has(key));
+    const page = pages.length === 0 ? "none" : pages.map((key) => `\`${key}\``).join(", ");
     return `| ${link} | ${v.builders.map((b) => `\`${b}\``).join(", ")} | ${v.row === undefined ? "" : `\`${v.row}\``} | ${VERDICT_SETS.map((set) => cell(labels?.get(set))).join(" | ")} | ${page} |`;
   });
   return ["| Idea | Built by | Row of the screen | `screen-v1` | `screen-v2` | `screen-v3` | On the pages |", "|---|---|---|---|---|---|---|", ...rows].join("\n");
@@ -181,12 +183,10 @@ function main(): void {
   const faults = verdictFaults(ideaVerdicts(allStrategyIdeas(), committedVerdicts()));
   const old = readFileSync(RULES_URL, "utf8").replace(/\r\n/g, "\n");
   const text = rulesNote(old);
-  const check = process.argv.includes("--check");
-  if (check && old !== text) faults.push("The table of RULES.md is old. Run `node scripts/idea-verdicts.ts` in packages/core.");
-  if (!check) writeFileSync(RULES_URL, text);
+  writeFileSync(RULES_URL, text);
   for (const fault of faults) console.error(fault);
   if (faults.length > 0) process.exit(1);
-  console.log(check ? "Each built idea has its verdicts or its reason, and the table is current." : "The table of RULES.md is current.");
+  console.log("Each built idea has its verdicts or its reason, and the table of RULES.md is current.");
 }
 
 if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) main();

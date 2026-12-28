@@ -14,7 +14,7 @@ import { checkRules, compileRules, ELASTIC_RULES, RULE_PRESETS, RULES_DEFAULTS, 
 
 /**
  * This constant is the digest of the routes of the hand-written `adam` on the 150 boards of `screen-v3`.
- * That router is the last one before its rule file, in the parent of commit 35566b35. The `adam` of now reads `ADAM_RULES`, so it is no reference for that file.
+ * `node scripts/adam-reference.ts` calculates it again from the git history. That router is the last one before its rule file, in the parent of commit 35566b35. The `adam` of now reads `ADAM_RULES`, so it is no reference for that file.
  */
 const HAND_WRITTEN_ADAM = "33d8c7fb8c3d9521";
 

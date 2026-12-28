@@ -3198,6 +3198,7 @@ The baseline of the table is `shared`, and `sections-termites` builds on `sectio
 - `rules` is the same elastic band on the free legs, with its default options. On `screen-v3`, it has 0.1% fewer crossings and 0.4% more turn.
 - The image losses pay for fewer crossings with turn. On `screen-v3`, `image-zoom` has 3.0% fewer crossings and 5.3% more turn. `image` has 1.9% fewer crossings and 6.4% more turn.
 - The crossings of `attraction` fall, but its crossings between pairs of routes rise on each set. So its label on R1 is no win.
+- The small records keep the measures of the guards only. For the other numbers, start the screen again in `packages/core`: `node scripts/screen.ts --set screen-v3 --step router --baselines shared --module src/routers/index.ts,scripts/screens/rules.ts,scripts/screens/image.ts --export rulesStrategy,attractionStrategy,rulesElastic,rulesEnergy,imageDefault,imageClutter,imageZoom --out <screen.jsonl>`.
 - `angle-cross` has 26% fewer crossings than `shared` on `screen-v3`, and its mean crossing angle rises from 51 to 56 degrees. It pays with 22% more turn.
 - `stress` has 32% less turn and 6% less detour on `screen-v3`. It loses 3% of the saved ink, and R1 gets worse on `screen-v2` only.
 - The four rule files move the routes of `shared` by small steps. `rules-image`, `rules-repulsion`, `rules-magnetic` and `rules-torque` change R1 by less than 1%, and they get worse on R4 and B1.
