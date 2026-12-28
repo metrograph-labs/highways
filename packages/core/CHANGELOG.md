@@ -1,5 +1,14 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.24.2
+
+### Patch Changes
+
+- c642377: The search of a way through the free cells ends on cells of almost no width. The rounding of a sum gave a step a cost below zero. The links of the way then made a ring that filled the heap.
+- 049319b: The reasons of `ROUTE_SPACE_MISFITS` for `image`, `rip-up`, `angle-cross` and `stress` are correct again. Each of these routers has a local screen of its quality, and it has no time from CI.
+  
+  This version is a PATCH: one text changes, and no name, signature or route changes.
+
 ## 0.24.1
 
 ### Patch Changes
