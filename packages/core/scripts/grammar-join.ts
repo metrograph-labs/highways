@@ -1,9 +1,11 @@
 // The join of the grammar screen (D23 step 4): the files of each shard of `grammar-screen.ts` become one record of the cost and of each point.
 // Start it from `packages/core`: `node scripts/grammar-join.ts --points <file> --in <dir> --out <file>`.
 // The join refuses a missing shard, a shard with another count of points, and a point with no record of an input (FAIL-CLOSED).
+// With missing shards, it names each one with its count of points, as an error line of the check and in the step summary, and it writes no record.
 // A point that the plan cuts by input has its records in more than one shard, so the join examines the records of a point over all shards.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { gateLine, writeGateLine, type GateLine } from "@mark1russell7/rigor-bench";
 import { median } from "@mark1russell7/rigor-statistics";
 import { distinctCount, distinctness, type OutputHashes } from "@mark1russell7/strategy-space";
 import { routeSpace } from "../src/route-space.ts";
@@ -64,21 +66,46 @@ export interface GrammarScreen {
   readonly points: readonly JoinedPoint[];
 }
 
+/** One shard with no files: its number and the count of its points. A point that the plan cuts by input counts in each of its shards. */
+export interface MissingShard {
+  readonly shard: number;
+  readonly points: number;
+}
+
+/** This function gives each shard of the file that is not in `shards`, in the order of the numbers. */
+export function missingShards(file: GrammarPointsFile, shards: ReadonlyMap<number, unknown>): MissingShard[] {
+  const numbers = Array.from({ length: file.shards }, (_, k) => k).filter((k) => !shards.has(k));
+  return numbers.map((shard) => ({ shard, points: readShard(file, routeSpace, shard).length }));
+}
+
+const missingName = ({ shard, points }: MissingShard): string => `shard ${shard} (${points} ${points === 1 ? "point" : "points"})`;
+
+/** This function gives the check line of the missing shards. Each one is a no-read, so the line is an error. With no missing shard, there is no line. */
+export function missingLine(file: GrammarPointsFile, missing: readonly MissingShard[]): GateLine | undefined {
+  const gone = new Map(missing.map((m) => [m.shard, m]));
+  const reads = Array.from({ length: file.shards }, (_, k) => {
+    const m = gone.get(k);
+    return m === undefined ? { case: `shard ${k}`, outcome: "pass" } : { case: missingName(m), outcome: "no read" };
+  });
+  return gateLine(reads, { title: "Grammar screen", enforced: true, reason: "A shard with no files gives no record, so the join writes no screen" });
+}
+
 /**
  * This function joins the shards of a grammar screen into one record, in the order of the points.
  *
  * @param file - The file of the points that each shard read.
  * @param shards - The cost and the records of each shard, by the number of the shard.
- * @throws Error when a shard is missing or has another count of points. A point with a missing record also gives an error.
+ * @throws Error when shards are missing, with the name of each one, or when a shard has another count of points. A point with a missing record also gives an error.
  */
 export function joinShards(file: GrammarPointsFile, shards: ReadonlyMap<number, { readonly cost: GrammarCost; readonly records: readonly ShardRecord[] }>): GrammarScreen {
+  const missing = missingShards(file, shards);
+  if (missing.length > 0) throw new Error(`${missing.length} of ${file.shards} shards ${missing.length === 1 ? "has" : "have"} no files: ${missing.map(missingName).join(", ")}.`);
   const points: JoinedPoint[] = [];
   const costs: GrammarCost[] = [];
   let inputs: number | undefined;
   const byPoint = new Map<string, ShardRecord[]>();
   for (let k = 0; k < file.shards; k++) {
-    const shard = shards.get(k);
-    if (shard === undefined) throw new Error(`The shard ${k} of ${file.shards} has no files.`);
+    const shard = shards.get(k)!;
     const own = readShard(file, routeSpace, k);
     if (shard.cost.points !== own.length) throw new Error(`The shard ${k} screened ${shard.cost.points} points, and the file gives it ${own.length}.`);
     if (inputs !== undefined && shard.cost.inputs !== inputs) throw new Error(`The shard ${k} has ${shard.cost.inputs} inputs, and the shard 0 has ${inputs}.`);
@@ -150,6 +177,7 @@ if (process.argv[1]?.endsWith("grammar-join.ts")) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
   }
+  writeGateLine(missingLine(file, missingShards(file, shards)), { log: (l) => console.error(l) });
   const joined = joinShards(file, shards);
   writeFileSync(opt("--out") ?? "grammar-screen.json", `${JSON.stringify(joined)}\n`);
   console.log(

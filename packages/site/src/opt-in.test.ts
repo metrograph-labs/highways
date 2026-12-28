@@ -34,15 +34,28 @@ describe("the opt-in routers on the compare page (PHYSICAL-VISIBLE)", () => {
     expect(OPT_IN_NOTES["repel"]!.text).toContain("52.1 times `shared`");
   });
 
-  it("calculates the time of `seams` again from the recorded times of the CI screen", () => {
-    const times = JSON.parse(repoFile("packages/core/scripts/data/grammar-screen/times.json")) as { points: { option: string; ms: (number | null)[] }[] };
-    const middle = (option: string): number => {
-      const sums = times.points.filter((p) => p.option === option).map((p) => p.ms.reduce<number>((sum, ms) => sum + (ms ?? 0), 0));
-      expect(sums, option).toHaveLength(7);
-      return sums.sort((a, b) => a - b)[3]!;
+  it("states the numbers of the last record of `seams`: the routes through a box, the detour and each paired time with its verdict", () => {
+    const record = JSON.parse(repoFile("packages/core/scripts/data/seam-verdict/record.json")) as {
+      boards: { routers: Record<string, { routes: number }> }[];
+      quality: { measure: string; mean: number }[];
+      nights: { times: { nodes: number; ms: number; baseMs: number }[] }[];
+      time: { nodes: number; ratio: number; label: string }[];
     };
-    expect([middle("seams"), middle("shared")]).toEqual([373, 559]);
-    expect(OPT_IN_NOTES["seams"]!.text).toContain(`time is ${(middle("seams") / middle("shared")).toFixed(2)} times \`shared\``);
+    const text = OPT_IN_NOTES["seams"]!.text;
+    const through = (name: string): number => record.boards.reduce((n, b) => n + b.routers[name]!.routes, 0);
+    expect(text).toContain(`Recorded on the ${record.boards.length} boards of `);
+    expect(text).toContain(`${through("seams")} routes go through a box, against ${through("shared")} for \`shared\``);
+    expect(text).toContain(`The median detour (R5) is ${record.quality.find((q) => q.measure === "route.detour.median")!.mean.toFixed(2)} there.`);
+    // The ratio of a graph is the geometric mean of the nights. The test calculates it again from the two times of each night.
+    const ratios = record.time.map((row) => {
+      const logs = record.nights.map((night) => night.times.find((t) => t.nodes === row.nodes)!).map((t) => Math.log(t.ms / t.baseMs));
+      const ratio = Math.exp(logs.reduce((s, x) => s + x, 0) / logs.length);
+      expect(ratio, String(row.nodes)).toBeCloseTo(row.ratio, 2);
+      return `${ratio.toFixed(2)} times`;
+    });
+    expect(text).toContain(`In ${record.nights.length} nightly runs of CI`);
+    expect(text.match(/[\d.]+ times/g)).toEqual(ratios);
+    expect([...text.matchAll(/on (\d+) boxes \(([a-z ]+)\)/g)].map(([, nodes, label]) => [Number(nodes), label])).toEqual(record.time.map((r) => [r.nodes, r.label]));
   });
 
   it("has the panels of the default routers first, in the order of `STRATEGIES`", () => {
