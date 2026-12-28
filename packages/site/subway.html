@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>highways: the New York subway in nine steps of zoom</title>
+    <meta name="description" content="Each station and each line of the New York subway at its true place, from the full system as one shape to each street entrance." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2300684a'/%3E%3Cpath d='M6 24 C12 24 12 8 26 8' stroke='%23fff' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='8' r='3' fill='%23f2c230'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,600;0,800;0,900;1,400&display=swap" rel="stylesheet" />
+  </head>
+  <body class="subway">
+    <a class="skip" href="#map">Skip to the map</a>
+    <header class="top">
+      <div class="sign">
+        <div class="sign-face">
+          <p class="wordmark wordmark-small"><a href="./">highways</a></p>
+          <h1 class="tagline">The New York subway in nine steps of zoom</h1>
+        </div>
+        <nav class="sign-links" aria-label="Links">
+          <a href="./">Live demo</a>
+          <a href="examples.html">Examples</a>
+          <a href="compare.html">Compare</a>
+          <a href="./#bench">Benchmark</a>
+          <a href="results.html">Results</a>
+          <a href="strategies.html">Strategies</a>
+          <a href="atlas.html">Atlas</a>
+          <a href="explorer.html">Explorer</a>
+          <a href="subway.html" aria-current="page">Subway map</a>
+          <a href="https://mark1russell7.github.io/layout-contract/">Joint bench with packing</a>
+          <a href="status/">Status</a>
+          <a href="releases/">Releases</a>
+          <a href="https://github.com/metrograph-labs/highways">Source</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <p class="sub-intro">Zoom from the full system as one shape to each street entrance. Each station and each line stays at its true place.</p>
+      <section class="sub-stage" aria-label="The map">
+        <div class="sub-bar">
+          <div class="sub-steps" id="steps" role="group" aria-label="The nine steps of the zoom"></div>
+          <form class="sub-find" id="find">
+            <label class="sub-hidden" for="station">Find a station</label>
+            <input type="search" id="station" list="stations" placeholder="Find a station" autocomplete="off" />
+            <datalist id="stations"></datalist>
+            <button type="submit">Go</button>
+          </form>
+        </div>
+        <p class="sub-step" id="step" role="status" aria-live="polite">The map loads its data.</p>
+        <div class="sub-map" id="map-box">
+          <canvas id="map" tabindex="0" role="img" aria-label="The map of the subway" aria-describedby="names"></canvas>
+          <p class="sub-hidden" id="names"></p>
+          <div class="sub-zoom" role="group" aria-label="Zoom">
+            <button type="button" id="in" aria-label="Zoom in">+</button>
+            <button type="button" id="out" aria-label="Zoom out">&minus;</button>
+          </div>
+          <div class="sub-scale" id="scale" aria-hidden="true"><i></i><span></span></div>
+          <p class="sub-older" id="older" hidden></p>
+        </div>
+        <p class="hint">Drag to move. Use the wheel, two fingers or the keys + and &minus; to zoom. The keys 1 to 9 go to a step.</p>
+        <p class="hint" id="credit"></p>
+      </section>
+
+      <section class="prose wide" id="mark" aria-labelledby="mark-title">
+        <h2 id="mark-title">Does something look wrong?</h2>
+        <p>Mark the moment and the place. A mark keeps the view as a test, so the same fault cannot come back.</p>
+        <form class="sub-form" id="mark-form">
+          <p class="sub-place"><button type="button" id="pick">Choose the place on the map</button> <span id="picked" role="status">No place yet.</span></p>
+          <p class="sub-place"><button type="button" id="home" hidden>Choose where the station belongs</button></p>
+          <div class="field">
+            <label for="kind">What looks wrong</label>
+            <select id="kind"></select>
+          </div>
+          <div class="field">
+            <label for="note">A note (optional)</label>
+            <input type="text" id="note" maxlength="300" autocomplete="off" />
+          </div>
+          <button type="submit" id="save" disabled>Save the mark</button>
+        </form>
+        <p class="hint">A saved mark stays in this browser. To make it a test of the project, send its file as an issue.</p>
+        <ul class="sub-marks" id="own"></ul>
+        <h3>The marks that run as tests</h3>
+        <p>Each mark must be good with the rule of this page, and it must fail with the older rule.</p>
+        <ul class="sub-marks" id="tests"></ul>
+      </section>
+
+      <section class="prose wide" id="check" aria-labelledby="check-title">
+        <h2 id="check-title">Check the full zoom</h2>
+        <p>The check records a zoom from step 1 to step 9 and back, at the middle of the map. It looks for an empty step, a label over a label, and a way back that is different.</p>
+        <p><button type="button" id="play">Play and check the zoom</button></p>
+        <p id="checked" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="prose wide" id="data" aria-labelledby="data-title">
+        <h2 id="data-title">The data</h2>
+        <dl class="res-tiles" id="facts"></dl>
+        <ul id="sources"></ul>
+        <h3>What this map does not know</h3>
+        <ul>
+          <li>The source gives one place for a station. The two platform markers stand 9 metres from it, by a rule of the drawing.</li>
+          <li>The shore has few points. The map does not show the narrow rivers, for example the East River. A station near the water can look as if it is in the water.</li>
+          <li>The lines are the regular lines of a weekday. A dashed track has no regular train on a weekday.</li>
+          <li>The map does not show live trains, and it does not plan a trip.</li>
+        </ul>
+        <p>The transit data comes from the Metropolitan Transportation Authority (MTA), as is and with no warranty. The MTA did not approve this map. The line tags are our own drawing, not the symbols of the MTA.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        <a href="https://github.com/metrograph-labs/highways">metrograph-labs/highways</a> on GitHub.
+      </p>
+      <p class="data-line"><!--data-line--></p>
+    </footer>
+    <script type="module" src="/src/subway-map.ts"></script>
+  </body>
+</html>

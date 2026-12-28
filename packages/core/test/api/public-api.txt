@@ -368,6 +368,7 @@ type FollowLevelOptions: build/index.d.ts#FollowLevelOptions
 type FollowOptions: build/index.d.ts#FollowOptions
 type FollowPass: build/index.d.ts#FollowPass
 type FrameItem: build/index.d.ts#FrameItem
+type FrameLabel: build/index.d.ts#FrameLabel
 type FrameOptions: build/index.d.ts#FrameOptions
 type FrechetBundle: build/index.d.ts#FrechetBundle
 type FrechetOptions: build/index.d.ts#FrechetOptions
@@ -520,6 +521,8 @@ type KeysOptions: build/index.d.ts#KeysOptions
 type KneeOptions: build/index.d.ts#KneeOptions
 type KneeRule: build/index.d.ts#KneeRule
 type KneeTree: build/index.d.ts#KneeTree
+LABEL_GAP: build/index.d.ts#LABEL_GAP
+LABEL_LINE: build/index.d.ts#LABEL_LINE
 LADDER_DEFAULTS: build/index.d.ts#LADDER_DEFAULTS
 LANES_DEFAULTS: build/index.d.ts#LANES_DEFAULTS
 LANE_CLEAR: build/index.d.ts#LANE_CLEAR
@@ -544,6 +547,8 @@ LINE_GROUP_DEFAULTS: build/index.d.ts#LINE_GROUP_DEFAULTS
 LINKAGES: build/index.d.ts#LINKAGES
 LINK_COMMUNITY_DEFAULTS: build/index.d.ts#LINK_COMMUNITY_DEFAULTS
 LOCAL_MESH: build/index.d.ts#LOCAL_MESH
+type LabelInput: build/index.d.ts#LabelInput
+type LabelObstacle: build/index.d.ts#LabelObstacle
 type LadderOptions: build/index.d.ts#LadderOptions
 LaneBoard: build/index.d.ts#LaneBoard
 LaneBound: build/index.d.ts#LaneBound
@@ -677,6 +682,7 @@ NetworkLoops: build/index.d.ts#NetworkLoops
 Node: build/index.d.ts#Node
 type NodeKey: build/index.d.ts#NodeKey
 type NodeLinks: build/index.d.ts#NodeLinks
+NodeRule: build/index.d.ts#NodeRule
 type NudgeOptions: build/index.d.ts#NudgeOptions
 type NumberOption: @mark1russell7/layout-contract#NumberOption (external)
 OD_CELL_DEFAULTS: build/index.d.ts#OD_CELL_DEFAULTS
@@ -755,6 +761,7 @@ type PickSpec: @mark1russell7/layout-contract#PickSpec (external)
 type PickStrategyOptions: build/index.d.ts#PickStrategyOptions
 type PickType: build/index.d.ts#PickType
 PipelineOptions: build/index.d.ts#PipelineOptions
+type PlacedZoomLabel: build/index.d.ts#PlacedZoomLabel
 Plug: build/index.d.ts#Plug
 PlugInput: build/index.d.ts#PlugInput
 PlugPair: build/index.d.ts#PlugPair
@@ -890,6 +897,7 @@ type RunEnv: @mark1russell7/layout-contract#RunEnv (external)
 RunOrder: build/index.d.ts#RunOrder
 RunProfile: build/index.d.ts#RunProfile
 type Rung: build/index.d.ts#Rung
+type RungSpan: build/index.d.ts#RungSpan
 SAME_HIGHWAY: build/index.d.ts#SAME_HIGHWAY
 SANDPILE_DEFAULTS: build/index.d.ts#SANDPILE_DEFAULTS
 SAVINGS_DEFAULTS: build/index.d.ts#SAVINGS_DEFAULTS
@@ -1105,6 +1113,7 @@ type StreetSource: build/index.d.ts#StreetSource
 type StressOptions: build/index.d.ts#StressOptions
 type StressResult: build/index.d.ts#StressResult
 type StretchOptions: build/index.d.ts#StretchOptions
+StrokeRule: build/index.d.ts#StrokeRule
 type StubEnds: build/index.d.ts#StubEnds
 type StubOptions: build/index.d.ts#StubOptions
 SuiteFront: build/index.d.ts#SuiteFront
@@ -1148,6 +1157,7 @@ type TermiteOptions: build/index.d.ts#TermiteOptions
 type TermitePeak: build/index.d.ts#TermitePeak
 type TerritoryOptions: build/index.d.ts#TerritoryOptions
 type TerritoryPoints: build/index.d.ts#TerritoryPoints
+type TextWidth: build/index.d.ts#TextWidth
 ThinLaneOptions: build/index.d.ts#ThinLaneOptions
 type TightFirst: build/index.d.ts#TightFirst
 type TightOptions: build/index.d.ts#TightOptions
@@ -1164,6 +1174,9 @@ TrackArm: build/index.d.ts#TrackArm
 TrackBenchRow: build/index.d.ts#TrackBenchRow
 type TraclusOptions: build/index.d.ts#TraclusOptions
 type TrafficRule: build/index.d.ts#TrafficRule
+type Trail: build/index.d.ts#Trail
+type TrailRef: build/index.d.ts#TrailRef
+type Trunk: build/index.d.ts#Trunk
 type TrunkFan: build/index.d.ts#TrunkFan
 type TrunkSplit: build/index.d.ts#TrunkSplit
 type TrunksOptions: build/index.d.ts#TrunksOptions
@@ -1208,9 +1221,33 @@ WholeOutput: build/index.d.ts#WholeOutput
 WidthScale: build/index.d.ts#WidthScale
 type WspdOptions: build/index.d.ts#WspdOptions
 ZIPPER_DEFAULTS: build/index.d.ts#ZIPPER_DEFAULTS
+ZOOM_LADDER_FORMAT: build/index.d.ts#ZOOM_LADDER_FORMAT
+ZOOM_MARK_CONTROLS: build/index.d.ts#ZOOM_MARK_CONTROLS
+ZOOM_MARK_KINDS: build/index.d.ts#ZOOM_MARK_KINDS
+ZOOM_MARK_REACH: build/index.d.ts#ZOOM_MARK_REACH
+ZOOM_RULES: build/index.d.ts#ZOOM_RULES
 type Zip: build/index.d.ts#Zip
 type ZipLimits: build/index.d.ts#ZipLimits
 type ZipperOptions: build/index.d.ts#ZipperOptions
+type ZoomFault: build/index.d.ts#ZoomFault
+type ZoomFrame: build/index.d.ts#ZoomFrame
+ZoomGraph: build/index.d.ts#ZoomGraph
+type ZoomLabel: build/index.d.ts#ZoomLabel
+ZoomLadder: build/index.d.ts#ZoomLadder
+type ZoomLayer: build/index.d.ts#ZoomLayer
+ZoomLine: build/index.d.ts#ZoomLine
+ZoomMark: build/index.d.ts#ZoomMark
+ZoomMarkKind: build/index.d.ts#ZoomMarkKind
+ZoomMarkVerdict: build/index.d.ts#ZoomMarkVerdict
+type ZoomMarker: build/index.d.ts#ZoomMarker
+ZoomNode: build/index.d.ts#ZoomNode
+type ZoomPath: build/index.d.ts#ZoomPath
+type ZoomPlan: build/index.d.ts#ZoomPlan
+ZoomRules: build/index.d.ts#ZoomRules
+ZoomRung: build/index.d.ts#ZoomRung
+type ZoomStroke: build/index.d.ts#ZoomStroke
+ZoomTrack: build/index.d.ts#ZoomTrack
+type ZoomView: build/index.d.ts#ZoomView
 activationBase: build/index.d.ts#activationBase
 activationReport: build/index.d.ts#activationReport
 activeMeasures: build/index.d.ts#activeMeasures
@@ -1349,6 +1386,9 @@ checkRules: build/index.d.ts#checkRules
 checkSchema: @mark1russell7/layout-contract#checkSchema (external)
 checkSections: build/index.d.ts#checkSections
 checkSplitOptions: build/index.d.ts#checkSplitOptions
+checkZoom: build/index.d.ts#checkZoom
+checkZoomLadder: build/index.d.ts#checkZoomLadder
+checkZoomMark: build/index.d.ts#checkZoomMark
 choice: build/index.d.ts#choice
 choiceCrossings: build/index.d.ts#choiceCrossings
 clampOptions: @mark1russell7/layout-contract#clampOptions (external)
@@ -1536,6 +1576,7 @@ frechetBundles: build/index.d.ts#frechetBundles
 frechetPlan: build/index.d.ts#frechetPlan
 freeLines: build/index.d.ts#freeLines
 freeVariables: build/index.d.ts#freeVariables
+fromScreen: build/index.d.ts#fromScreen
 frontierLevels: build/index.d.ts#frontierLevels
 g1Defect: build/index.d.ts#g1Defect
 g2Defect: build/index.d.ts#g2Defect
@@ -1655,6 +1696,9 @@ keysPlan: build/index.d.ts#keysPlan
 kneeOf: build/index.d.ts#kneeOf
 kneePlan: build/index.d.ts#kneePlan
 labelGroups: build/index.d.ts#labelGroups
+labelOverlaps: build/index.d.ts#labelOverlaps
+labelRanges: build/index.d.ts#labelRanges
+labelWidth: build/index.d.ts#labelWidth
 ladderLevels: build/index.d.ts#ladderLevels
 laneArea: build/index.d.ts#laneArea
 laneBound: build/index.d.ts#laneBound
@@ -1888,6 +1932,7 @@ readEntry: build/index.d.ts#readEntry
 recordEnv: build/index.d.ts#recordEnv
 recordLines: build/index.d.ts#recordLines
 recordMoves: build/index.d.ts#recordMoves
+recordZoom: build/index.d.ts#recordZoom
 rectScattered: build/index.d.ts#rectScattered
 regionBounds: build/index.d.ts#regionBounds
 register: build/index.d.ts#register
@@ -2090,6 +2135,7 @@ stretchPlan: build/index.d.ts#stretchPlan
 stretchSettings: build/index.d.ts#stretchSettings
 strokeGaps: build/index.d.ts#strokeGaps
 strokeLanes: build/index.d.ts#strokeLanes
+strokeShare: build/index.d.ts#strokeShare
 stubPlan: build/index.d.ts#stubPlan
 suiteFronts: build/index.d.ts#suiteFronts
 sumFaults: build/index.d.ts#sumFaults
@@ -2105,12 +2151,14 @@ sweepRoom: build/index.d.ts#sweepRoom
 sweepSections: build/index.d.ts#sweepSections
 sweepValues: @mark1russell7/layout-contract#sweepValues (external)
 symmetricEigen: build/index.d.ts#symmetricEigen
+tagWidth: build/index.d.ts#tagWidth
 termiteGroups: build/index.d.ts#termiteGroups
 termitePeaks: build/index.d.ts#termitePeaks
 territoryPlan: build/index.d.ts#territoryPlan
 thinLanes: build/index.d.ts#thinLanes
 tightRouter: build/index.d.ts#tightRouter
 tightStrategy: build/index.d.ts#tightStrategy
+toScreen: build/index.d.ts#toScreen
 toSvgPath: build/index.d.ts#toSvgPath
 totalTurn: build/index.d.ts#totalTurn
 tracePlan: build/index.d.ts#tracePlan
@@ -2118,8 +2166,10 @@ tracing: build/index.d.ts#tracing
 tracingLoads: build/index.d.ts#tracingLoads
 tracingValue: build/index.d.ts#tracingValue
 traclusPlan: build/index.d.ts#traclusPlan
+trailsOf: build/index.d.ts#trailsOf
 treeCost: build/index.d.ts#treeCost
 treeDepth: build/index.d.ts#treeDepth
+trunksOf: build/index.d.ts#trunksOf
 trunksRouter: build/index.d.ts#trunksRouter
 turns: build/index.d.ts#turns
 turnsOf: build/index.d.ts#turnsOf
@@ -2153,6 +2203,10 @@ wspdGroups: build/index.d.ts#wspdGroups
 wspdPlan: build/index.d.ts#wspdPlan
 zipLegs: build/index.d.ts#zipLegs
 zipperPlan: build/index.d.ts#zipperPlan
+zoomFrame: build/index.d.ts#zoomFrame
+zoomMarkControl: build/index.d.ts#zoomMarkControl
+zoomPlan: build/index.d.ts#zoomPlan
+zoomViews: build/index.d.ts#zoomViews
 
 ## ./strategy-catalog.json: no declaration file for ./build/strategy-catalog.json
 
@@ -4063,6 +4117,12 @@ interface FrameItem extends InnerEdge {
   readonly wall?: Plug;
 }
 
+### build/index.d.ts#FrameLabel
+interface FrameLabel {
+  readonly label: ZoomLabel;
+  readonly box: Box;
+}
+
 ### build/index.d.ts#FrameOptions
 interface FrameOptions extends WayOptions {
   readonly outside?: Outside;
@@ -4915,6 +4975,12 @@ interface KneeTree {
   readonly fan: Fan;
 }
 
+### build/index.d.ts#LABEL_GAP
+export declare const LABEL_GAP = 2;
+
+### build/index.d.ts#LABEL_LINE
+export declare const LABEL_LINE = 1.25;
+
 ### build/index.d.ts#LADDER_DEFAULTS
 export declare const LADDER_DEFAULTS: Readonly<LadderOptions>;
 
@@ -4986,6 +5052,26 @@ export declare const LINK_COMMUNITY_DEFAULTS: Readonly<LinkCommunityOptions>;
 
 ### build/index.d.ts#LOCAL_MESH
 export declare const LOCAL_MESH: HighwaysFamily;
+
+### build/index.d.ts#LabelInput
+interface LabelInput {
+  readonly id: string;
+  readonly anchors: readonly Point[];
+  readonly level: number;
+  readonly radius: number;
+  readonly w: number;
+  readonly h: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+### build/index.d.ts#LabelObstacle
+interface LabelObstacle extends Point {
+  readonly level: number;
+  readonly radius: number;
+  readonly from: number;
+  readonly to: number;
+}
 
 ### build/index.d.ts#LadderOptions
 interface LadderOptions {
@@ -5840,6 +5926,15 @@ interface NodeLinks {
   readonly links: Map<string, Map<string, string[]>>;
 }
 
+### build/index.d.ts#NodeRule
+export interface NodeRule {
+  readonly kind: string;
+  readonly leastRank?: number;
+  readonly radius: number;
+  readonly label: "none" | "name" | "full";
+  readonly text: number;
+}
+
 ### build/index.d.ts#NudgeOptions
 interface NudgeOptions {
   readonly reach: number;
@@ -6188,6 +6283,20 @@ export interface PipelineOptions {
   readonly levelOptions?: object;
   readonly room?: Strategy<"room">;
   readonly roomOptions?: object;
+}
+
+### build/index.d.ts#PlacedZoomLabel
+interface PlacedZoomLabel {
+  readonly id: string;
+  readonly anchor: number;
+  readonly x: number;
+  readonly y: number;
+  readonly ox: number;
+  readonly oy: number;
+  readonly w: number;
+  readonly h: number;
+  readonly from: number;
+  readonly to: number;
 }
 
 ### build/index.d.ts#Plug
@@ -6950,6 +7059,13 @@ export interface RunProfile {
 interface Rung {
   readonly items: number;
   readonly links: number;
+}
+
+### build/index.d.ts#RungSpan
+interface RungSpan {
+  readonly rung: ZoomRung;
+  readonly from: number;
+  readonly to: number;
 }
 
 ### build/index.d.ts#SAME_HIGHWAY
@@ -8133,6 +8249,25 @@ interface StretchOptions {
   readonly pad: number;
 }
 
+### build/index.d.ts#StrokeRule
+export type StrokeRule = {
+  readonly rule: "area";
+  readonly one?: true;
+  readonly width: number;
+  readonly link: number;
+} | {
+  readonly rule: "merge";
+  readonly tolerance: number;
+  readonly width: number;
+  readonly most: number;
+} | {
+  readonly rule: "lanes";
+  readonly by: string;
+  readonly width: number;
+  readonly gap: number;
+  readonly minor?: true;
+};
+
 ### build/index.d.ts#StubEnds
 type StubEnds = "source" | "target" | "both";
 
@@ -8381,6 +8516,9 @@ interface TerritoryOptions {
 ### build/index.d.ts#TerritoryPoints
 type TerritoryPoints = "plugs" | "bends" | "both";
 
+### build/index.d.ts#TextWidth
+type TextWidth = (text: string, size: number) => number;
+
 ### build/index.d.ts#ThinLaneOptions
 export interface ThinLaneOptions extends Partial<PickOptions> {
   readonly width?: number;
@@ -8492,6 +8630,24 @@ interface TraclusOptions extends Pick<WayOptions, "margin" | "k"> {
 
 ### build/index.d.ts#TrafficRule
 type TrafficRule = "right" | "left";
+
+### build/index.d.ts#Trail
+interface Trail {
+  readonly refs: readonly TrailRef[];
+  readonly points: readonly Point[];
+}
+
+### build/index.d.ts#TrailRef
+interface TrailRef {
+  readonly track: number;
+  readonly reverse: boolean;
+}
+
+### build/index.d.ts#Trunk
+interface Trunk {
+  readonly points: readonly Point[];
+  readonly lines: readonly string[];
+}
 
 ### build/index.d.ts#TrunkFan
 type TrunkFan = "split" | "tree";
@@ -8730,6 +8886,21 @@ interface WspdOptions {
 ### build/index.d.ts#ZIPPER_DEFAULTS
 export declare const ZIPPER_DEFAULTS: Readonly<ZipperOptions>;
 
+### build/index.d.ts#ZOOM_LADDER_FORMAT
+export declare const ZOOM_LADDER_FORMAT = "zoom-ladder/1";
+
+### build/index.d.ts#ZOOM_MARK_CONTROLS
+export declare const ZOOM_MARK_CONTROLS: Readonly<Record<ZoomMarkKind, Partial<ZoomRules>>>;
+
+### build/index.d.ts#ZOOM_MARK_KINDS
+export declare const ZOOM_MARK_KINDS: readonly ZoomMarkKind[];
+
+### build/index.d.ts#ZOOM_MARK_REACH
+export declare const ZOOM_MARK_REACH = 60;
+
+### build/index.d.ts#ZOOM_RULES
+export declare const ZOOM_RULES: ZoomRules;
+
 ### build/index.d.ts#Zip
 interface Zip {
   readonly gain: number;
@@ -8754,6 +8925,163 @@ interface ZipperOptions {
   readonly adhesion: number;
   readonly minOverlap: number;
   readonly passes: number;
+}
+
+### build/index.d.ts#ZoomFault
+interface ZoomFault {
+  readonly kind: "empty" | "labels-overlap" | "rung-missing" | "way-back";
+  readonly frame: number;
+  readonly scale: number;
+  readonly text: string;
+}
+
+### build/index.d.ts#ZoomFrame
+interface ZoomFrame {
+  readonly view: ZoomView;
+  readonly rung: number;
+  readonly layers: readonly ZoomLayer[];
+  readonly labels: readonly FrameLabel[];
+}
+
+### build/index.d.ts#ZoomGraph
+export interface ZoomGraph {
+  readonly nodes: readonly ZoomNode[];
+  readonly lines: readonly ZoomLine[];
+  readonly tracks: readonly ZoomTrack[];
+}
+
+### build/index.d.ts#ZoomLabel
+interface ZoomLabel extends PlacedZoomLabel {
+  readonly node: string;
+  readonly kind: string;
+  readonly text: string;
+  readonly tags: readonly string[];
+  readonly size: number;
+}
+
+### build/index.d.ts#ZoomLadder
+export interface ZoomLadder {
+  readonly format: typeof ZOOM_LADDER_FORMAT;
+  readonly itemAt: number;
+  readonly blend: number;
+  readonly scales: readonly [least: number, largest: number];
+  readonly rungs: readonly ZoomRung[];
+}
+
+### build/index.d.ts#ZoomLayer
+interface ZoomLayer {
+  readonly rung: number;
+  readonly share: number;
+  readonly strokes: readonly ZoomStroke[];
+  readonly markers: readonly ZoomMarker[];
+}
+
+### build/index.d.ts#ZoomLine
+export interface ZoomLine {
+  readonly id: string;
+  readonly groups: Readonly<Record<string, string>>;
+}
+
+### build/index.d.ts#ZoomMark
+export interface ZoomMark {
+  readonly kind: ZoomMarkKind;
+  readonly view: ZoomView;
+  readonly at: Point;
+  readonly node?: string;
+}
+
+### build/index.d.ts#ZoomMarkKind
+export type ZoomMarkKind = "labels-overlap" | "empty" | "name-missing" | "name-flickers" | "wrong-place";
+
+### build/index.d.ts#ZoomMarkVerdict
+export interface ZoomMarkVerdict {
+  readonly good: boolean;
+  readonly text: string;
+}
+
+### build/index.d.ts#ZoomMarker
+interface ZoomMarker extends Point {
+  readonly id: string;
+  readonly kind: string;
+  readonly radius: number;
+}
+
+### build/index.d.ts#ZoomNode
+export interface ZoomNode extends Point {
+  readonly id: string;
+  readonly kind: string;
+  readonly rank: number;
+  readonly name: string;
+  readonly tags?: readonly string[];
+  readonly group?: string;
+}
+
+### build/index.d.ts#ZoomPath
+interface ZoomPath {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly from: number;
+  readonly to: number;
+  readonly steps: number;
+}
+
+### build/index.d.ts#ZoomPlan
+interface ZoomPlan {
+  readonly ladder: ZoomLadder;
+  readonly rules: ZoomRules;
+  readonly spans: readonly RungSpan[];
+  readonly nodes: readonly ZoomNode[];
+  rungAt(scale: number): number;
+  layersAt(scale: number): readonly {
+    readonly rung: number;
+    readonly share: number;
+  }[];
+  strokes(rung: number, scale: number): readonly ZoomStroke[];
+  markers(rung: number): readonly ZoomMarker[];
+  labels(scale: number): readonly ZoomLabel[];
+}
+
+### build/index.d.ts#ZoomRules
+export interface ZoomRules {
+  readonly labels: "ranges" | "all" | "unranked" | "each-scale";
+  readonly blend: "share" | "gap";
+  readonly places: "true" | "merged";
+}
+
+### build/index.d.ts#ZoomRung
+export interface ZoomRung {
+  readonly id: string;
+  readonly title: string;
+  readonly size: number;
+  readonly strokes: StrokeRule;
+  readonly nodes: readonly NodeRule[];
+}
+
+### build/index.d.ts#ZoomStroke
+interface ZoomStroke {
+  readonly key: string;
+  readonly points: readonly Point[];
+  readonly width: number;
+  readonly count: number;
+  readonly minor?: true;
+}
+
+### build/index.d.ts#ZoomTrack
+export interface ZoomTrack {
+  readonly id: string;
+  readonly points: readonly Point[];
+  readonly lines: readonly string[];
+  readonly area?: string;
+  readonly minor?: true;
+}
+
+### build/index.d.ts#ZoomView
+interface ZoomView extends Point {
+  readonly scale: number;
+  readonly width: number;
+  readonly height: number;
 }
 
 ### build/index.d.ts#activationBase
@@ -9251,6 +9579,15 @@ export declare function checkSections(root: Section, count: number): void;
 
 ### build/index.d.ts#checkSplitOptions
 export declare function checkSplitOptions(o: SplitOptions): void;
+
+### build/index.d.ts#checkZoom
+export declare function checkZoom(plan: ZoomPlan, frames: readonly ZoomFrame[]): ZoomFault[];
+
+### build/index.d.ts#checkZoomLadder
+export declare function checkZoomLadder(ladder: ZoomLadder): string[];
+
+### build/index.d.ts#checkZoomMark
+export declare function checkZoomMark(plan: ZoomPlan, mark: ZoomMark): ZoomMarkVerdict;
 
 ### build/index.d.ts#choice
 export declare function choice(graph: Graph, list: readonly PortfolioSetting[], options?: Partial<ChoiceOptions>, table?: readonly ChoiceRow[]): ChoiceRun;
@@ -9816,6 +10153,9 @@ export declare function freeLines(graph: Graph, finder: WayFinder, source: Stree
 ### build/index.d.ts#freeVariables
 export declare function freeVariables(input: Graph, result: Result, set: RuleSet, clearance: number): readonly Variable[];
 
+### build/index.d.ts#fromScreen
+export declare function fromScreen(view: ZoomView, p: Point): Point;
+
 ### build/index.d.ts#frontierLevels
 export declare function frontierLevels(input: LevelInput, options?: Partial<FrontierOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
 
@@ -10288,6 +10628,15 @@ export declare function kneePlan(input: HighwayInput, o: Readonly<KneeOptions>):
 
 ### build/index.d.ts#labelGroups
 export declare function labelGroups(ends: readonly EdgeEnds[], labels: Int32Array, prefix: string, groups: Map<string, EdgeGroup>): void;
+
+### build/index.d.ts#labelOverlaps
+export declare function labelOverlaps(frame: ZoomFrame): (readonly [FrameLabel, FrameLabel])[];
+
+### build/index.d.ts#labelRanges
+export declare function labelRanges(labels: readonly LabelInput[], obstacles?: readonly LabelObstacle[]): PlacedZoomLabel[];
+
+### build/index.d.ts#labelWidth
+export declare function labelWidth(text: string, tags: readonly string[], size: number, width: TextWidth): number;
 
 ### build/index.d.ts#ladderLevels
 export declare function ladderLevels(input: LevelInput, options?: Partial<LadderOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
@@ -11012,6 +11361,9 @@ export declare function recordLines(records: readonly LayoutRecord[]): string;
 ### build/index.d.ts#recordMoves
 export declare function recordMoves(record: LayoutRecord): Record<string, number>;
 
+### build/index.d.ts#recordZoom
+export declare function recordZoom(plan: ZoomPlan, path: ZoomPath): ZoomFrame[];
+
 ### build/index.d.ts#rectScattered
 export declare function rectScattered(seed: number, params: RectScatteredParams, set?: string): LayoutInput;
 
@@ -11691,6 +12043,9 @@ export declare function strokeGaps(items: readonly Boxed[], result: Result, opti
 ### build/index.d.ts#strokeLanes
 export declare function strokeLanes(count: number, exponent?: number): number;
 
+### build/index.d.ts#strokeShare
+export declare function strokeShare(frame: ZoomFrame): number;
+
 ### build/index.d.ts#stubPlan
 export declare function stubPlan(input: HighwayInput, o: Readonly<StubOptions>): HighwayPlan;
 
@@ -11735,6 +12090,9 @@ export declare function symmetricEigen(n: number, a: Float64Array): {
   vectors: Float64Array;
 };
 
+### build/index.d.ts#tagWidth
+export declare const tagWidth: (tag: string, size: number, width: TextWidth) => number;
+
 ### build/index.d.ts#termiteGroups
 export declare function termiteGroups(graph: Graph, options?: TermiteOptions): Section;
 
@@ -11757,6 +12115,9 @@ export declare function tightRouter(options: Partial<TightOptions> & {
 ### build/index.d.ts#tightStrategy
 export declare const tightStrategy: Strategy<"router", TightOptions>;
 
+### build/index.d.ts#toScreen
+export declare function toScreen(view: ZoomView, p: Point): Point;
+
 ### build/index.d.ts#toSvgPath
 export declare function toSvgPath(segments: readonly CurveSegment[], digits?: number): string;
 
@@ -11778,11 +12139,17 @@ export declare function tracingValue(loads: Iterable<number>, quantile: TracingQ
 ### build/index.d.ts#traclusPlan
 export declare function traclusPlan(input: HighwayInput, o: Readonly<TraclusOptions>): HighwayPlan;
 
+### build/index.d.ts#trailsOf
+export declare function trailsOf(tracks: readonly (readonly Point[])[]): Trail[];
+
 ### build/index.d.ts#treeCost
 export declare function treeCost(graph: Graph, levels: readonly Level[]): number;
 
 ### build/index.d.ts#treeDepth
 export declare function treeDepth(root: Section): number;
+
+### build/index.d.ts#trunksOf
+export declare function trunksOf(tracks: readonly Pick<ZoomTrack, "points" | "lines">[], tolerance: number): Trunk[];
 
 ### build/index.d.ts#trunksRouter
 export declare function trunksRouter(options: TrunksOptions): Router;
@@ -11897,3 +12264,15 @@ export declare function zipLegs(a0: Point, a1: Point, b0: Point, b1: Point, o: Z
 
 ### build/index.d.ts#zipperPlan
 export declare function zipperPlan(input: HighwayInput, o: Readonly<ZipperOptions>): HighwayPlan;
+
+### build/index.d.ts#zoomFrame
+export declare function zoomFrame(plan: ZoomPlan, view: ZoomView): ZoomFrame;
+
+### build/index.d.ts#zoomMarkControl
+export declare const zoomMarkControl: (kind: ZoomMarkKind) => ZoomRules;
+
+### build/index.d.ts#zoomPlan
+export declare function zoomPlan(graph: ZoomGraph, ladder: ZoomLadder, width: TextWidth, rules?: Partial<ZoomRules>): ZoomPlan;
+
+### build/index.d.ts#zoomViews
+export declare function zoomViews(path: ZoomPath): ZoomView[];

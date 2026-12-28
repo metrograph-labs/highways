@@ -1,0 +1,19 @@
+{
+  "format": "zoom-mark/1",
+  "id": "labels-overlap-lower-manhattan",
+  "made": "sample",
+  "date": "2026-12-28",
+  "note": "This is a made-up sample. Names of transfer hubs in Lower Manhattan are one over the other.",
+  "kind": "labels-overlap",
+  "view": {
+    "lon": -74.004131,
+    "lat": 40.713065,
+    "scale": 0.115,
+    "width": 390,
+    "height": 844
+  },
+  "at": {
+    "lon": -74.004131,
+    "lat": 40.713065
+  }
+}

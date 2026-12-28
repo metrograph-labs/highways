@@ -678,6 +678,51 @@ A level link through a far box gets a second way. That way can go through boxes,
 
 The second way does not change the number of links through a box. It moves them from far boxes to the boxes next to their ends.
 
+## A zoom ladder
+
+A zoom ladder is a list of steps, from the full graph as one shape to each small part. The ladder is data. The function `zoomPlan` reads a graph and a ladder, and it gives the strokes, the markers and the labels of each scale. It knows no topic.
+
+Each step (a rung) has a rule for the strokes:
+
+| Rule | What the rung shows |
+|---|---|
+| `area` | One wide shape for each area of the graph, or one shape for all. |
+| `merge` | One trunk for the tracks that run side by side. The trunk is wider when it has more lines. |
+| `lanes` | One lane for each group of lines, side by side on each track. |
+
+- A track keeps its true place. Only the lanes move from the middle of the track, by some pixels.
+- `pickLevel` finds the rung of a scale. Near a change of rungs, the two rungs share the picture, and the shares add to 1.
+- Each label has one range of scales. It stays from its first scale to its last scale, at one side of its node. Thus no label goes over another label at any scale, and the way back shows the same frames.
+- `ZOOM_RULES` has the rules of a plan. Each older rule is still there as a control for a test.
+
+```ts
+import { checkZoom, recordZoom, zoomPlan, type ZoomGraph, type ZoomLadder } from "@mark1russell7/highways";
+
+const graph: ZoomGraph = {
+  nodes: [
+    { id: "a", kind: "stop", rank: 1, name: "A", x: 0, y: 0 },
+    { id: "b", kind: "stop", rank: 2, name: "B", x: 1000, y: 0 },
+  ],
+  lines: [{ id: "red", groups: { line: "red" } }],
+  tracks: [{ id: "a-b", points: [{ x: 0, y: 0 }, { x: 1000, y: 0 }], lines: ["red"] }],
+};
+const ladder: ZoomLadder = {
+  format: "zoom-ladder/1",
+  itemAt: 120,
+  blend: 0.1,
+  scales: [0.05, 4],
+  rungs: [
+    { id: "shape", title: "One shape", size: 1000, strokes: { rule: "area", one: true, width: 20, link: 4 }, nodes: [] },
+    { id: "lines", title: "Each line", size: 200, strokes: { rule: "lanes", by: "line", width: 3, gap: 1 }, nodes: [{ kind: "stop", radius: 4, label: "name", text: 12 }] },
+  ],
+};
+const plan = zoomPlan(graph, ladder, (text, size) => text.length * size * 0.6);
+const frames = recordZoom(plan, { x: 500, y: 0, width: 390, height: 844, from: 0.05, to: 4, steps: 100 });
+console.log(checkZoom(plan, frames)); // []
+```
+
+`checkZoom` finds an empty frame, a label over another label, a rung that no frame shows, and a way back that is different. A `ZoomMark` is a moment and a place that looked wrong. `checkZoomMark` tells if the fault is there. `zoomMarkControl` gives the older rule that has the fault, so a test can show that the mark fails when the rule changes back.
+
 ## Strategies
 
 The steps of the pipeline that vary have strategies. Each step has one interface, so a consumer chooses a strategy by its name or adds its own.

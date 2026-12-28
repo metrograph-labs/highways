@@ -1,0 +1,19 @@
+{
+  "format": "zoom-mark/1",
+  "id": "empty-step-at-stations",
+  "made": "sample",
+  "date": "2026-12-28",
+  "note": "This is a made-up sample. The map is empty for a moment between the hubs and all stations.",
+  "kind": "empty",
+  "view": {
+    "lon": -74.000495,
+    "lat": 40.732338,
+    "scale": 0.2,
+    "width": 1280,
+    "height": 800
+  },
+  "at": {
+    "lon": -74.000495,
+    "lat": 40.732338
+  }
+}
