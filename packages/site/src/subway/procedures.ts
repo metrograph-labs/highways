@@ -1,10 +1,9 @@
-import { checkZoom, checkZoomMark, recordZoom, zoomFrame, zoomMarkControl, zoomPlan, type ZoomGraph, type ZoomLadder, type ZoomPlan, type ZoomRules } from "@mark1russell7/highways";
+import { checkZoom, checkZoomMark, recordZoom, zoomFrame, type ZoomGraph, type ZoomLadder, type ZoomPlan } from "@mark1russell7/highways";
 import { createProcedure, type ProcedureModule } from "@procedures/client/browser";
 import { createProcedureTelemetry } from "@procedures/client/observed";
 import * as z from "zod";
 import { checkSubway, type SubwayFile } from "./file.ts";
-import { textRoom } from "./graph.ts";
-import { markOnPlane, markSchema } from "./mark-file.ts";
+import { markOnPlane, markSchema, type MarkFile } from "./mark-file.ts";
 import type { SubwayPlane } from "./plane.ts";
 import { log, SUBWAY_SCOPE } from "./telemetry.ts";
 
@@ -23,6 +22,8 @@ export interface SubwayMap {
   readonly graph: ZoomGraph;
   readonly ladder: ZoomLadder;
   readonly plan: ZoomPlan;
+  /** The plan that had the fault of a mark. */
+  readonly older: (mark: MarkFile) => ZoomPlan;
 }
 
 const place = { lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90) };
@@ -39,11 +40,6 @@ const verdict = z.object({ good: z.boolean(), text: z.string() });
  */
 export function subwayModule(map: SubwayMap): ProcedureModule {
   const { file, plane, plan } = map;
-  const older = new Map<string, ZoomPlan>();
-  const planWith = (rules: ZoomRules): ZoomPlan => {
-    const key = JSON.stringify(rules);
-    return older.get(key) ?? older.set(key, zoomPlan(map.graph, map.ladder, textRoom, rules)).get(key)!;
-  };
   const facts = createProcedure()
     .path(["subway", "facts"])
     .input(z.object({}))
@@ -82,7 +78,7 @@ export function subwayModule(map: SubwayMap): ProcedureModule {
     .output(z.object({ now: verdict, older: verdict }))
     .handler((value) => observed("subway.mark", () => {
       const on = markOnPlane(value, plane);
-      const answer = { now: checkZoomMark(plan, on), older: checkZoomMark(planWith(zoomMarkControl(value.kind)), on) };
+      const answer = { now: checkZoomMark(plan, on), older: checkZoomMark(map.older(value), on) };
       if (!answer.now.good) log.warn(`The mark "${value.id}" finds its fault. ${answer.now.text}`, { "subway.mark.kind": value.kind });
       return answer;
     }))

@@ -36,6 +36,13 @@ export function rungScale(plan: ZoomPlan, rung: number): number {
   return Math.sqrt(low * high);
 }
 
+/** This function gives the length of a scale bar in metres. It is the longest length with room that is 1, 2 or 5 times a power of ten. The least length is 1. */
+export function barMetres(scale: number, room: number): number {
+  let best = 1;
+  for (let ten = 1; ten * scale <= room; ten *= 10) for (const factor of [1, 2, 5]) if (factor * ten * scale <= room) best = factor * ten;
+  return best;
+}
+
 /** This function writes the place and the scale of a camera as the hash of the address. */
 export function viewHash(view: ZoomView, plane: SubwayPlane): string {
   const [lon, lat] = plane.toEarth(view);

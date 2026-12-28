@@ -1,4 +1,4 @@
-import { ZOOM_MARK_KINDS, type ZoomMark, type ZoomMarkKind } from "@mark1russell7/highways";
+import { ZOOM_MARK_KINDS, type Point, type ZoomMark, type ZoomMarkKind } from "@mark1russell7/highways";
 import * as z from "zod";
 import type { SubwayPlane } from "./plane.ts";
 
@@ -20,6 +20,10 @@ export const markSchema = z.object({
   view: z.object({ ...place, scale: z.number().positive(), width: z.number().positive(), height: z.number().positive() }),
   at: z.object(place),
   node: z.string().optional(),
+  /** For the kind `wrong-place`: where the map had the node when the person made the mark. The test puts the node there again, and the mark must fail. */
+  was: z.object(place).optional(),
+  /** The rule that had the fault. With no value, it is the older rule of the kind. The repair of a fault gives it, when the fault has another rule. */
+  older: z.strictObject({ labels: z.enum(["ranges", "all", "unranked", "each-scale"]).exactOptional(), blend: z.enum(["share", "gap"]).exactOptional(), places: z.enum(["true", "merged"]).exactOptional() }).optional(),
 });
 /** A mark as a file. */
 export type MarkFile = z.infer<typeof markSchema>;
@@ -32,11 +36,24 @@ export function markOnPlane(file: MarkFile, plane: SubwayPlane): ZoomMark {
 
 const degrees = (value: number): number => Math.round(value * 1e6) / 1e6;
 
-/** This function gives the file of a mark. Six decimals of a degree are approximately 10 centimetres. */
-export function markToFile(mark: ZoomMark, plane: SubwayPlane, about: Pick<MarkFile, "id" | "made" | "date" | "note">): MarkFile {
+/** This function gives the file of a mark. `was` is the place that the map gives to the node. Six decimals of a degree are approximately 10 centimetres. */
+export function markToFile(mark: ZoomMark, plane: SubwayPlane, about: Pick<MarkFile, "id" | "made" | "date" | "note">, was?: Point): MarkFile {
   const { x, y, ...size } = mark.view;
-  const [[lon, lat], [atLon, atLat]] = [plane.toEarth({ x, y }), plane.toEarth(mark.at)];
-  return { format: MARK_FORMAT, ...about, kind: mark.kind, view: { lon: degrees(lon), lat: degrees(lat), ...size }, at: { lon: degrees(atLon), lat: degrees(atLat) }, ...(mark.node === undefined ? {} : { node: mark.node }) };
+  const earth = (p: Point): { lon: number; lat: number } => {
+    const [lon, lat] = plane.toEarth(p);
+    return { lon: degrees(lon), lat: degrees(lat) };
+  };
+  return { format: MARK_FORMAT, ...about, kind: mark.kind, view: { ...earth({ x, y }), ...size }, at: earth(mark.at), ...(mark.node === undefined ? {} : { node: mark.node }), ...(was === undefined ? {} : { was: earth(was) }) };
+}
+
+/** This function gives the list in a stored text. A text that is no JSON or no list gives no list. */
+export function listOf(text: string): unknown[] | undefined {
+  try {
+    const value: unknown = JSON.parse(text);
+    return Array.isArray(value) ? value : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** This function splits stored records into the marks that this version reads and the other records. */

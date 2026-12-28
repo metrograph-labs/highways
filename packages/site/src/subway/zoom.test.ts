@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { checkZoom, checkZoomMark, recordZoom, zoomFrame, zoomMarkControl, zoomPlan, ZOOM_MARK_KINDS, type ZoomRules } from "@mark1russell7/highways";
+import { checkZoom, checkZoomMark, recordZoom, zoomFrame, zoomPlan, ZOOM_MARK_KINDS, type ZoomRules } from "@mark1russell7/highways";
 import { describe, expect, it } from "vitest";
 import type { LandFile, SubwayFile } from "./file.ts";
 import { textRoom } from "./graph.ts";
 import land from "./land.json";
 import { subwayMap, SUBWAY_LADDER } from "./map.ts";
-import { markOnPlane, markSchema, markToFile, splitMarks } from "./mark-file.ts";
+import { listOf, markOnPlane, markSchema, markToFile, splitMarks } from "./mark-file.ts";
 import json from "./subway.json";
 
 const map = subwayMap(json as unknown as SubwayFile);
@@ -121,13 +121,35 @@ describe("the marks", () => {
   it.each(marks)("$name is good with the rule of the page, and it fails when the rule changes back", ({ name, mark }) => {
     expect(name).toBe(`${mark.id}.json`);
     expect(checkZoomMark(plan, markOnPlane(mark, plane))).toMatchObject({ good: true });
-    expect(checkZoomMark(older(zoomMarkControl(mark.kind)), markOnPlane(mark, plane))).toMatchObject({ good: false });
+    expect(checkZoomMark(map.older(mark), markOnPlane(mark, plane))).toMatchObject({ good: false });
   });
 
   it("find a station that a person says belongs at another place", () => {
     const node = graph.nodes.find((n) => n.id === "station/411")!;
     const view = { x: node.x, y: node.y, scale: 0.5, width: 390, height: 844 };
     expect(checkZoomMark(plan, { kind: "wrong-place", view, at: { x: node.x + 60, y: node.y }, node: node.id })).toMatchObject({ good: false, text: expect.stringMatching(/30 pixels/) });
+  });
+
+  it("of a station that was at a wrong place fail when the station goes back, also for a station with one stop", () => {
+    const alone = graph.nodes.filter((n) => n.kind === "station" && graph.nodes.filter((o) => o.kind === "station" && o.group === n.group).length === 1);
+    expect(alone.length).toBeGreaterThan(300);
+    for (const node of [alone[0]!, alone[150]!, alone.at(-1)!]) {
+      const view = { x: node.x, y: node.y, scale: 0.5, width: 390, height: 844 };
+      const file = markToFile({ kind: "wrong-place", view, at: node, node: node.id }, plane, { id: "a", made: "person", date: "2026-01-01", note: "" }, { x: node.x + 60, y: node.y });
+      const mark = markOnPlane(markSchema.parse(file), plane);
+      expect(checkZoomMark(plan, mark), node.name).toMatchObject({ good: true });
+      expect(checkZoomMark(map.older(file), mark), node.name).toMatchObject({ good: false, text: expect.stringMatching(/30 pixels/) });
+    }
+  });
+
+  it("use the older rule that the file gives", () => {
+    const empty = marks.find((m) => m.mark.kind === "empty")!.mark;
+    const mark = markSchema.parse({ ...empty, older: { labels: "all" } });
+    expect(checkZoomMark(map.older(mark), markOnPlane(mark, plane))).toMatchObject({ good: true });
+  });
+
+  it("have no list in a bad text", () => {
+    expect([listOf("[1]"), listOf("{}"), listOf("{bad")]).toEqual([[1], undefined, undefined]);
   });
 
   it("of another version stay in the list of the other records", () => {

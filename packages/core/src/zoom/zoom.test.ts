@@ -180,6 +180,31 @@ describe("a recorded zoom", () => {
   });
 });
 
+describe("the border of a view", () => {
+  it("keeps a part while its width is in the view", () => {
+    const scale = 0.05;
+    const { rung } = plan.layersAt(scale)[0]!;
+    const stroke = plan.strokes(rung, scale).reduce((a, b) => (Math.min(...a.points.map((p) => p.y)) <= Math.min(...b.points.map((p) => p.y)) ? a : b));
+    const top = Math.min(...stroke.points.map((p) => p.y));
+    const x = stroke.points.find((p) => p.y === top)!.x;
+    // The view stops above the center of the stroke by a part of its width.
+    const shown = (part: number): boolean => {
+      const height = 400;
+      return zoomFrame(plan, { x, y: top - (height / 2 + part * stroke.width) / scale, scale, width: 390, height }).layers.some((l) => l.strokes.includes(stroke));
+    };
+    expect([shown(-0.2), shown(0.4), shown(0.6)]).toEqual([true, true, false]);
+  });
+
+  it("keeps a marker while its radius is in the view", () => {
+    const [scale, marker] = [0.05, 0.1, 0.2, 0.5, 1, 2].flatMap((s) => {
+      const found = plan.markers(plan.rungAt(s)).find((m) => m.radius > 0);
+      return found === undefined ? [] : [[s, found] as const];
+    })[0]!;
+    const shown = (part: number): boolean => zoomFrame(plan, { x: marker.x - (195 + part * marker.radius) / scale, y: marker.y, scale, width: 390, height: 400 }).layers.some((l) => l.markers.includes(marker));
+    expect([shown(0.9), shown(1.1)]).toEqual([true, false]);
+  });
+});
+
 describe("a mark", () => {
   const at = (id: string, scale: number, kind: ZoomMark["kind"]): ZoomMark => {
     const node = graph.nodes.find((n) => n.id === id)!;

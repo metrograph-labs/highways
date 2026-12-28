@@ -19,7 +19,7 @@ export interface ZoomState {
 export const ZOOM_REST_MS = 250;
 
 /**
- * One span for each zoom. The span starts at the first change of the scale, and it ends when the scale rests.
+ * One span for each zoom of a person. The span starts at the first change of the scale, and it ends when the scale rests.
  * It has the scale and the rung of the start and of the end, the number of frames and the slowest frame. Each new rung is an event.
  */
 export class ZoomTrace {
@@ -32,7 +32,7 @@ export class ZoomTrace {
   /** This method records one frame of a zoom. `ms` is the time to draw the frame. `by` tells what started the zoom, for example `wheel`. */
   frame(before: ZoomState, after: ZoomState, ms: number, by: string): void {
     if (this.#open === undefined) {
-      const span = tracer().startSpan("subway.zoom", { attributes: { "subway.zoom.by": by, "subway.scale.from": before.scale, "subway.rung.from": before.rung } });
+      const span = tracer().startSpan("subway.zoom.gesture", { attributes: { "subway.zoom.by": by, "subway.scale.from": before.scale, "subway.rung.from": before.rung } });
       this.#open = { span, from: before, last: before, frames: 0, slowest: 0, at: this.#now() };
     }
     const open = this.#open;

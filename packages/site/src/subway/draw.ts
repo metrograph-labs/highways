@@ -115,12 +115,30 @@ function drawLabel(ctx: CanvasRenderingContext2D, { label, box }: FrameLabel, sc
   });
 }
 
-/** A canvas of the size of the picture. It holds one layer while two layers share the picture. */
+/** An empty canvas of the size of the picture. */
 function layerCanvas(canvas: HTMLCanvasElement): HTMLCanvasElement {
   const own = document.createElement("canvas");
   own.width = canvas.width;
   own.height = canvas.height;
   return own;
+}
+
+/**
+ * This function draws layers that share the picture. It adds the layers by their shares, so a stroke that is in each layer keeps its full color.
+ * Two layers one over the other are pale: with the shares 0.5 and 0.5, a stroke in the two layers has 0.75 of its color.
+ */
+export function blendLayers(ctx: CanvasRenderingContext2D, shares: readonly number[], empty: () => HTMLCanvasElement, draw: (on: CanvasRenderingContext2D, index: number) => void): void {
+  const sum = empty();
+  const all = sum.getContext("2d")!;
+  all.globalCompositeOperation = "lighter";
+  shares.forEach((share, i) => {
+    // Each layer goes to its own canvas first. So two strokes of one layer do not show through each other.
+    const own = empty();
+    draw(own.getContext("2d")!, i);
+    all.globalAlpha = share;
+    all.drawImage(own, 0, 0);
+  });
+  ctx.drawImage(sum, 0, 0);
 }
 
 /** This function draws one view and gives its frame. `ratio` is the number of device pixels for each pixel. */
@@ -139,22 +157,14 @@ export function drawMap(canvas: HTMLCanvasElement, plan: ZoomPlan, view: ZoomVie
   ctx.fill(scene.land, "evenodd");
   ctx.stroke(scene.land);
 
-  for (const layer of frame.layers) {
-    const rule = plan.spans[layer.rung]!.rung.strokes;
-    if (layer.share === 1) {
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      drawLayer(ctx, layer, rule, view, scene, paint);
-      continue;
-    }
-    // A layer with a share goes to its own canvas first. So two strokes of one layer do not show through each other.
-    const own = layerCanvas(canvas);
-    const on = own.getContext("2d")!;
+  const put = (on: CanvasRenderingContext2D, layer: ZoomLayer): void => {
     on.setTransform(ratio, 0, 0, ratio, 0, 0);
-    drawLayer(on, layer, rule, view, scene, paint);
+    drawLayer(on, layer, plan.spans[layer.rung]!.rung.strokes, view, scene, paint);
+  };
+  if (frame.layers.every((l) => l.share === 1)) for (const layer of frame.layers) put(ctx, layer);
+  else {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = layer.share;
-    ctx.drawImage(own, 0, 0);
-    ctx.globalAlpha = 1;
+    blendLayers(ctx, frame.layers.map((l) => l.share), () => layerCanvas(canvas), (on, i) => put(on, frame.layers[i]!));
   }
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   for (const label of frame.labels) drawLabel(ctx, label, scene, paint);

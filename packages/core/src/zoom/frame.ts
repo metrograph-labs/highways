@@ -1,4 +1,4 @@
-import type { Box, Point } from "../geom.ts";
+import { segmentHitsRect, type Box, type Point } from "../geom.ts";
 import type { ZoomLabel, ZoomMarker, ZoomPlan, ZoomStroke } from "./plan.ts";
 
 /** A camera: the point of the plane in the middle of the view, the scale, and the size of the view in pixels. The scale is in pixels for each unit. */
@@ -45,33 +45,23 @@ export function fromScreen(view: ZoomView, p: Point): Point {
   return { x: (p.x - view.width / 2) / view.scale + view.x, y: (p.y - view.height / 2) / view.scale + view.y };
 }
 
-/** This function tells if a part of the line is in the box. */
-function lineInBox(points: readonly Point[], x0: number, y0: number, x1: number, y1: number): boolean {
-  for (let i = 1; i < points.length; i++) {
-    const [a, b] = [points[i - 1]!, points[i]!];
-    // This is the clip of Liang and Barsky: the part of the leg from `low` to `high` is in the box.
-    let [low, high] = [0, 1];
-    const [dx, dy] = [b.x - a.x, b.y - a.y];
-    for (const [p, q] of [[-dx, a.x - x0], [dx, x1 - a.x], [-dy, a.y - y0], [dy, y1 - a.y]] as const) {
-      if (p === 0) {
-        if (q < 0) low = 2;
-      } else if (p < 0) low = Math.max(low, q / p);
-      else high = Math.min(high, q / p);
-    }
-    if (low <= high) return true;
-  }
-  return false;
-}
-
-/** This function gives the frame of a view: only the strokes, the markers and the labels that the view shows. */
+/** This function gives the frame of a view: only the strokes, the markers and the labels that the view shows. A part with its center outside the view stays while its width is in the view. */
 export function zoomFrame(plan: ZoomPlan, view: ZoomView): ZoomFrame {
   const [halfW, halfH] = [view.width / 2 / view.scale, view.height / 2 / view.scale];
   const [x0, y0, x1, y1] = [view.x - halfW, view.y - halfH, view.x + halfW, view.y + halfH];
+  /** The border of the view, larger by a width in pixels. */
+  const grown = (pixels: number) => [x0 - pixels / view.scale, y0 - pixels / view.scale, x1 + pixels / view.scale, y1 + pixels / view.scale] as const;
   const layers = plan.layersAt(view.scale).map(({ rung, share }): ZoomLayer => ({
     rung,
     share,
-    strokes: plan.strokes(rung, view.scale).filter((s) => lineInBox(s.points, x0, y0, x1, y1)),
-    markers: plan.markers(rung).filter((m) => m.x >= x0 && m.x <= x1 && m.y >= y0 && m.y <= y1),
+    strokes: plan.strokes(rung, view.scale).filter((s) => {
+      const border = grown(s.width / 2);
+      return s.points.some((p, i) => i > 0 && segmentHitsRect(s.points[i - 1]!, p, ...border));
+    }),
+    markers: plan.markers(rung).filter((m) => {
+      const [left, top, right, bottom] = grown(m.radius);
+      return m.x >= left && m.x <= right && m.y >= top && m.y <= bottom;
+    }),
   }));
   const labels = plan.labels(view.scale).flatMap((label): FrameLabel[] => {
     const at = toScreen(view, label);

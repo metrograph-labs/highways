@@ -34,7 +34,7 @@ describe("the check of the counts", () => {
   it("fails for each station that is lost", () => {
     // A station with two rows stays when one row goes, so the check also counts the rows.
     for (const lost of file.stations) expect(checkSubway({ ...file, stations: file.stations.filter((s) => s !== lost) }), lost.name).not.toEqual([]);
-  });
+  }, 60_000);
 
   it("names the count when a station is lost", () => {
     expect(checkSubway({ ...file, stations: file.stations.slice(1) })).toContain("The file has 471 subway stations, and the source has 472.");

@@ -218,6 +218,7 @@ The page `subway.html` is a test map for the zoom. It shows the New York subway 
 - To make the data again, start `node packages/site/scripts/subway-fetch.ts <folder>`. Then start `node packages/site/scripts/subway-data.ts <folder>`.
 - The test `zoom.test.ts` records a zoom from step 1 to step 9 and back at 390 and 1280 pixels. It finds an empty step and a label over a label.
 - A mark is a moment and a place that looked wrong. To make it a test, put its file in `packages/site/src/subway/marks/`. The first marks are made-up samples.
+- Each mark must be good with the rule of the page, and it must fail with the rule that had the fault. A station at a wrong place keeps its old place in the field `was`. For another fault, the repair gives the older rule in the field `older`.
 
 ### The explorer page
 

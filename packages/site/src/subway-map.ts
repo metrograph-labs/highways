@@ -1,15 +1,14 @@
 // The page of the subway map: one canvas, a camera, and the zoom ladder of the package. The page holds no zoom rule.
 import { frameAttribution } from "@mark1russell7/cartography";
-import { dist, fromScreen, zoomMarkControl, zoomPlan, zoomViews, ZOOM_MARK_KINDS, type Point, type ZoomMarkKind, type ZoomPlan, type ZoomView } from "@mark1russell7/highways";
+import { dist, fromScreen, zoomViews, ZOOM_MARK_KINDS, type Point, type ZoomMarkKind, type ZoomPlan, type ZoomView } from "@mark1russell7/highways";
 import { errorView } from "@mark1russell7/otel-ts/error-view";
 import { tracedFetch } from "@mark1russell7/otel-ts/spans";
 import { callerOf } from "@procedures/client/browser";
-import { keepView, nodeNear, readHash, rungScale, towards, viewHash, zoomAt } from "./subway/camera.ts";
+import { barMetres, keepView, nodeNear, readHash, rungScale, towards, viewHash, zoomAt } from "./subway/camera.ts";
 import { drawMap, mapScene, type MapPaint } from "./subway/draw.ts";
 import type { LandFile, SubwayFile } from "./subway/file.ts";
-import { textRoom } from "./subway/graph.ts";
 import land from "./subway/land.json";
-import { markOnPlane, markSchema, markToFile, splitMarks, type MarkFile } from "./subway/mark-file.ts";
+import { listOf, markOnPlane, markSchema, markToFile, splitMarks, type MarkFile } from "./subway/mark-file.ts";
 import { subwayMap } from "./subway/map.ts";
 import { SUBWAY_FRAME } from "./subway/plane.ts";
 import { subwayModule } from "./subway/procedures.ts";
@@ -56,7 +55,7 @@ const night = matchMedia("(prefers-color-scheme: dark)");
 type Verdict = { readonly now: { readonly good: boolean; readonly text: string }; readonly older: { readonly good: boolean; readonly text: string } };
 
 /** This function shows an error with its record, and writes the record to the log. */
-const fail = (at: HTMLElement, text: string, error: unknown): void => at.replaceChildren(errorView(log.error(text, error)));
+const fail = (at: HTMLElement, text: string, error: unknown): void => at.replaceChildren(errorView(log.error(text, error), { summary: text }));
 
 async function start(): Promise<void> {
   const reply = await tracedFetch(url);
@@ -173,9 +172,7 @@ async function start(): Promise<void> {
   });
   let told = -1;
   function tellRung(rung: number): void {
-    // A length of the scale bar is 1, 2 or 5 times a power of ten metres.
-    let metres = 1;
-    for (const factor of [2, 2.5, 2, 2, 2.5, 2, 2, 2.5, 2, 2, 2.5, 2, 2, 2.5, 2]) if (metres * factor * view.scale <= 110) metres *= factor;
+    const metres = barMetres(view.scale, 110);
     $("scale").querySelector("i")!.style.width = `${metres * view.scale}px`;
     $("scale").querySelector("span")!.textContent = metres >= 1000 ? `${metres / 1000} km` : `${metres} m`;
     if (rung === told) return;
@@ -257,14 +254,13 @@ async function start(): Promise<void> {
   $("station").addEventListener("input", (e) => (e.target as HTMLInputElement).setCustomValidity(""));
 
   // ----- The marks -----
-  const older = new Map<ZoomMarkKind, ZoomPlan>();
-  function useRule(kind?: ZoomMarkKind): void {
-    plan = kind === undefined ? map.plan : (older.get(kind) ?? older.set(kind, zoomPlan(graph, ladder, textRoom, zoomMarkControl(kind))).get(kind)!);
-    $("older").hidden = kind === undefined;
-    if (kind !== undefined) $("older").replaceChildren("This picture has the older rule. ", button("Back to the rule of the page", () => useRule()));
+  function useRule(mark?: MarkFile): void {
+    plan = mark === undefined ? map.plan : map.older(mark);
+    $("older").hidden = mark === undefined;
+    if (mark !== undefined) $("older").replaceChildren("This picture has the older rule. ", button("Back to the rule of the page", () => useRule()));
     draw();
   }
-  function look(mark: MarkFile, rule?: ZoomMarkKind): void {
+  function look(mark: MarkFile, rule?: MarkFile): void {
     const on = markOnPlane(mark, plane);
     spot = on.at;
     useRule(rule);
@@ -277,24 +273,29 @@ async function start(): Promise<void> {
       const { now, older: then } = (await call(["subway", "mark"], mark)) as Verdict;
       const verdict = make("p", now.good ? "Good now. " : "Fault now. ", make("span", now.text));
       verdict.className = now.good ? "sub-good" : "sub-bad";
-      item.append(make("strong", KIND_TEXT[mark.kind]), make("p", mark.note), verdict, make("p", `With the older rule: ${then.text}`),
-        make("div", "", button("Show the place", () => look(mark)), button("Show it with the older rule", () => look(mark, mark.kind)), ...actions));
+      item.append(make("strong", KIND_TEXT[mark.kind]), make("p", mark.note), verdict, make("p", then.good ? "The older rule does not have this fault here. The repair must name the rule that had it." : `With the older rule: ${then.text}`),
+        make("div", "", button("Show the place", () => look(mark)), button("Show it with the older rule", () => look(mark, mark)), ...actions));
     } catch (error) {
       fail(item, `The check of the mark "${mark.id}" failed.`, error);
     }
     return item;
   }
+  /** The records of this visit, when the browser refuses its store. */
+  let visit: unknown[] | undefined;
   /** This function gives all records of the store. A store that is no list goes to a second key, so a new mark does not erase it. */
   function stored(): unknown[] {
-    const text = localStorage.getItem(STORE);
-    if (text === null) return [];
+    if (visit !== undefined) return visit;
     try {
-      const value: unknown = JSON.parse(text);
-      if (Array.isArray(value)) return value;
+      const text = localStorage.getItem(STORE);
+      if (text === null) return [];
+      const value = listOf(text);
+      if (value !== undefined) return value;
+      log.warn("This browser has no readable list of marks.");
+      localStorage.setItem(`${STORE}-unread`, text);
     } catch (error) {
-      log.warn(`This browser has no readable list of marks: ${error instanceof Error ? error.name : "unknown"}.`);
+      visit = [];
+      log.warn(`This browser refuses its store: ${error instanceof Error ? error.name : "unknown"}.`);
     }
-    localStorage.setItem(`${STORE}-unread`, text);
     return [];
   }
   const readOwn = (): MarkFile[] => splitMarks(stored()).marks;
@@ -313,10 +314,12 @@ async function start(): Promise<void> {
     $("own").replaceChildren(...(await Promise.all(items)), ...(others > 0 ? [make("li", `This version of the page cannot read ${others} of your older marks. They stay in this browser.`)] : []));
   }
   function keep(marks: readonly MarkFile[]): Promise<void> {
+    // A record that this version cannot read stays in the store.
+    const records = [...marks, ...splitMarks(stored()).others];
     try {
-      // A record that this version cannot read stays in the store.
-      localStorage.setItem(STORE, JSON.stringify([...marks, ...splitMarks(stored()).others]));
+      localStorage.setItem(STORE, JSON.stringify(records));
     } catch (error) {
+      visit = records;
       fail($("picked"), "This browser did not keep the mark. Save its file.", error);
     }
     return showOwn(marks);
@@ -377,7 +380,7 @@ async function start(): Promise<void> {
     if (at === undefined) return;
     const mark = markToFile({ kind: about, view: chosen.view, at, ...(NEEDS_NODE.includes(about) && chosen.node !== undefined ? { node: chosen.node } : {}) }, plane, {
       id: `${about}-${now.slice(0, 19).toLowerCase().replaceAll(/[^0-9a-z]/g, "-")}`, made: "person", date: now.slice(0, 10), note: $<HTMLInputElement>("note").value.trim() || KIND_TEXT[about],
-    });
+    }, about === "wrong-place" ? graph.nodes.find((n) => n.id === chosen?.node) : undefined);
     $<HTMLInputElement>("note").value = "";
     chosen = undefined;
     belongs = undefined;

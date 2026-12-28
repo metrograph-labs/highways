@@ -80,7 +80,7 @@ describe("the span of a zoom", () => {
     zooms.rest();
     const [span, ...others] = await telemetry.spans();
     expect(others).toEqual([]);
-    expect(span).toMatchObject({ name: "subway.zoom", attributes: { "subway.zoom.by": "wheel", "subway.scale.from": 0.1, "subway.scale.to": 0.21, "subway.rung.from": "hubs", "subway.rung.to": "stations", "subway.zoom.frames": 2, "subway.frame.slowest": 9 } });
+    expect(span).toMatchObject({ name: "subway.zoom.gesture", attributes: { "subway.zoom.by": "wheel", "subway.scale.from": 0.1, "subway.scale.to": 0.21, "subway.rung.from": "hubs", "subway.rung.to": "stations", "subway.zoom.frames": 2, "subway.frame.slowest": 9 } });
     expect(span!.events.map((e) => e.name)).toEqual(["subway.rung"]);
     const metrics = await telemetry.metricPoints();
     expect(metrics.map((m) => m.name).sort()).toEqual(expect.arrayContaining(["subway.frame.duration", "subway.zooms"]));

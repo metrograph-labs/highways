@@ -1,8 +1,8 @@
 import { fromScreen, toScreen, type ZoomView } from "@mark1russell7/highways";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { keepView, nodeNear, readHash, rungScale, towards, viewHash, zoomAt } from "./camera.ts";
-import { lineColor, strokeColor, textOn } from "./draw.ts";
+import { barMetres, keepView, nodeNear, readHash, rungScale, towards, viewHash, zoomAt } from "./camera.ts";
+import { blendLayers, lineColor, strokeColor, textOn } from "./draw.ts";
 import type { SubwayFile } from "./file.ts";
 import { subwayMap, SUBWAY_LADDER } from "./map.ts";
 import json from "./subway.json";
@@ -53,6 +53,11 @@ describe("the camera", () => {
     for (const bad of ["", "#", "#at=1", "#at=x,y&scale=1", "#at=99,0&scale=1", "#at=40,-73&scale=0", "#mark"]) expect(readHash(bad, plane), bad).toBeUndefined();
   });
 
+  it("gives the scale bar the longest length of 1, 2 or 5 times a power of ten", () => {
+    expect([2.5, 1, 0.025, 0.01, 200].map((scale) => barMetres(scale, 110))).toEqual([20, 100, 2000, 10_000, 1]);
+    expect(barMetres(0.2, 110)).toBe(500);
+  });
+
   it("finds the station near a place, and none when all are far", () => {
     const node = graph.nodes.find((n) => n.name === "Roosevelt Island" && n.kind === "station")!;
     const view = { x: node.x, y: node.y, scale: 0.6, width: 390, height: 844 };
@@ -79,5 +84,44 @@ describe("the colors", () => {
     expect(lineColor("#000000", true)).toBe("rgb(64 64 64)");
     expect(lineColor("#0062cf", false)).toBe("#0062cf");
     expect([textOn("#0062cf"), textOn("#f6bc26")]).toEqual(["#ffffff", "#111111"]);
+  });
+});
+
+/** A canvas of one pixel. It keeps the color times the opacity, and the opacity, as a browser does. */
+class Pixel {
+  color = 0;
+  opacity = 0;
+  globalAlpha = 1;
+  globalCompositeOperation = "source-over";
+  getContext(): this {
+    return this;
+  }
+  put(color: number, opacity: number): void {
+    const under = this.globalCompositeOperation === "lighter" ? 1 : 1 - opacity;
+    this.color = Math.min(1, color * opacity + this.color * under);
+    this.opacity = Math.min(1, opacity + this.opacity * under);
+  }
+  drawImage(from: Pixel): void {
+    if (from.opacity > 0) this.put(from.color / from.opacity, from.opacity * this.globalAlpha);
+  }
+}
+
+describe("two steps that share the picture", () => {
+  const shown = (shares: readonly number[], colors: readonly (number | undefined)[]): number => {
+    const page = new Pixel();
+    page.put(0, 1);
+    blendLayers(page as unknown as CanvasRenderingContext2D, shares, () => new Pixel() as unknown as HTMLCanvasElement, (on, i) => {
+      if (colors[i] !== undefined) (on as unknown as Pixel).put(colors[i], 1);
+    });
+    return page.color;
+  };
+
+  it("keep the full color of a stroke that is in the two steps", () => {
+    for (const share of [0.1, 0.5, 0.8]) expect(shown([share, 1 - share], [1, 1])).toBeCloseTo(1, 9);
+  });
+
+  it("show a stroke of one step with the share of that step", () => {
+    expect(shown([0.3, 0.7], [1, undefined])).toBeCloseTo(0.3, 9);
+    expect(shown([0.3, 0.7], [undefined, 1])).toBeCloseTo(0.7, 9);
   });
 });
