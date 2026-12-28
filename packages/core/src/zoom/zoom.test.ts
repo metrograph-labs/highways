@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Point } from "../geom.ts";
 import { labelRanges, labelsAtScale, LABEL_GAP, type LabelInput, type PlacedZoomLabel } from "./labels.ts";
 import { checkZoomMark, zoomMarkControl, ZOOM_MARK_KINDS, type ZoomMark } from "./mark.ts";
-import { mergeTracks } from "./merge.ts";
+import { trunksOf } from "./merge.ts";
 import { checkZoomLadder, ZOOM_LADDER_FORMAT, type ZoomGraph, type ZoomLadder, type ZoomNode, type ZoomRules, type ZoomTrack } from "./model.ts";
 import { fromScreen, toScreen, zoomFrame } from "./frame.ts";
 import { zoomPlan, type ZoomPlan } from "./plan.ts";
@@ -102,9 +102,9 @@ describe("the tracks", () => {
 
   it("merge to one trunk with all lines when they run side by side", () => {
     const line = (y: number): Point[] => [{ x: 0, y }, { x: 5000, y }];
-    const merged = mergeTracks([{ points: line(0), lines: ["a"] }, { points: line(100), lines: ["b"] }], 300);
+    const merged = trunksOf([{ points: line(0), lines: ["a"] }, { points: line(100), lines: ["b"] }], 300);
     expect(merged.some((t) => t.lines.length === 2)).toBe(true);
-    const far = mergeTracks([{ points: line(0), lines: ["a"] }, { points: line(1000), lines: ["b"] }], 300);
+    const far = trunksOf([{ points: line(0), lines: ["a"] }, { points: line(1000), lines: ["b"] }], 300);
     expect(far.every((t) => t.lines.length === 1)).toBe(true);
   });
 });

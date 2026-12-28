@@ -81,7 +81,7 @@ function dropShort(flags: boolean[], value: boolean, least: number): void {
  * The trail with the most lines and length comes first and keeps its place. A later trail gives its lines to a trunk where it goes along it.
  * Where the trail leaves the trunk, it is a trunk of its own, and it starts on the trunk. So the parts of the map stay joined.
  */
-export function mergeTracks(tracks: readonly Pick<ZoomTrack, "points" | "lines">[], tolerance: number): Trunk[] {
+export function trunksOf(tracks: readonly Pick<ZoomTrack, "points" | "lines">[], tolerance: number): Trunk[] {
   const step = tolerance / SAMPLES;
   const trails = trailsOf(tracks.map((t) => t.points)).map((t) => {
     const samples = sampled(t.refs.map((r) => ({ lines: tracks[r.track]!.lines, points: r.reverse ? [...tracks[r.track]!.points].reverse() : tracks[r.track]!.points })), step);

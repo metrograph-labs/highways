@@ -135,7 +135,7 @@ export default defineConfig({
   build: {
     target: "es2022",
     rolldownOptions: {
-      input: { main: page("./index.html"), examples: page("./examples.html"), compare: page("./compare.html"), results: page("./results.html"), strategies: page("./strategies.html"), atlas: page("./atlas.html"), explorer: page("./explorer.html") },
+      input: { main: page("./index.html"), examples: page("./examples.html"), compare: page("./compare.html"), results: page("./results.html"), strategies: page("./strategies.html"), atlas: page("./atlas.html"), explorer: page("./explorer.html"), subway: page("./subway.html") },
     },
   },
 });

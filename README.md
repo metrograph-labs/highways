@@ -8,6 +8,8 @@ The site [metrograph-labs.github.io/highways](https://metrograph-labs.github.io/
 
 The [results page](https://metrograph-labs.github.io/highways/results.html) shows the committed verdicts of the screens, the ideas and the newest items of the roadmap. Each merge to `main` builds it again.
 
+The [subway map](https://metrograph-labs.github.io/highways/subway.html) shows the New York subway in nine steps of zoom, with each station at its true place.
+
 The [strategies page](https://metrograph-labs.github.io/highways/strategies.html) has a card for each strategy of the registry. A card shows the ideas that the strategy builds, with their papers, math and cost. It also shows the options, the verdicts and the time in the benchmark. The map [`strategy-ideas.ts`](packages/core/scripts/strategy-ideas.ts) links each strategy and its options to their idea records. It reads the ids in the text `describe`, and a test checks each id.
 
 ## The idea
@@ -206,6 +208,16 @@ The generator has 37 families. The 9 families of CORPUS-FAMILIES add cards with 
 The 22 families of FAMILIES-WEEKLY add worst cases. They are one narrow door in a long wall, many edges between the same two boxes, and a closed maze. The next 3 are a channel between two rows, two combs that reach into each other, and a square spiral of wall. The last 3 are pins around a box, a grid of pads in a ring of terminals, and closed walls with one door each. The tenth is a maze with one tiny knot of nodes. Batch 5 adds layers of a directed graph, edges on the diagonals of a grid, and one long row of nodes. Batch 6 adds frames in frames, a tidy tree, and nodes joined to their nearest nodes. Batch 7 adds pinwheels of boxes, the network of a fast Fourier transform, and a process in lanes. Batch 8 adds the tables of a database, one long bar with an edge to each service, and a brick wall. These 22 families are in no screen set.
 
 The compare page and the live demo have the choice "Generated", with the same controls and the same keys of the URL. The screen sets make their boards with the same families.
+
+### The subway map
+
+The page `subway.html` is a test map for the zoom. It shows the New York subway in nine steps, from the full system as one shape to each street entrance.
+
+- The zoom rule is in the core (`packages/core/src/zoom/`), and it knows no subway. The steps are data: `packages/site/src/subway/ladder.json`.
+- The data file `subway.json` has the source, the date, the terms and the hash of each file. The test `file.test.ts` fails when a station is lost.
+- To make the data again, start `node packages/site/scripts/subway-fetch.ts <folder>`. Then start `node packages/site/scripts/subway-data.ts <folder>`.
+- The test `zoom.test.ts` records a zoom from step 1 to step 9 and back at 390 and 1280 pixels. It finds an empty step and a label over a label.
+- A mark is a moment and a place that looked wrong. To make it a test, put its file in `packages/site/src/subway/marks/`. The first marks are made-up samples.
 
 ### The explorer page
 

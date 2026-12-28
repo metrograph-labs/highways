@@ -5,7 +5,7 @@ import { morphShare } from "../morph.ts";
 import { pickLevel } from "../pick.ts";
 import { laneRoutes, orderLanes, runKey, type Segment, type SegmentGraph } from "../segments.ts";
 import { labelRanges, labelsAtScale, type LabelInput, type LabelObstacle, type PlacedZoomLabel } from "./labels.ts";
-import { mergeTracks } from "./merge.ts";
+import { trunksOf } from "./merge.ts";
 import { checkZoomLadder, ZOOM_RULES, type NodeRule, type ZoomGraph, type ZoomLadder, type ZoomNode, type ZoomRules, type ZoomRung, type ZoomTrack } from "./model.ts";
 import { trailsOf } from "./trails.ts";
 
@@ -133,7 +133,7 @@ function strokesOf(graph: ZoomGraph, rung: ZoomRung, from: number): (scale: numb
     return () => strokes;
   }
   if (rule.rule === "merge") {
-    const strokes = mergeTracks(graph.tracks, rule.tolerance / from).map((t): ZoomStroke => ({ key: "trunk", points: t.points, width: Math.min(rule.most, detailWidth(t.lines.length, { w0: rule.width, widthScale: "log" })), count: t.lines.length }));
+    const strokes = trunksOf(graph.tracks, rule.tolerance / from).map((t): ZoomStroke => ({ key: "trunk", points: t.points, width: Math.min(rule.most, detailWidth(t.lines.length, { w0: rule.width, widthScale: "log" })), count: t.lines.length }));
     return () => strokes;
   }
   const groupOf = new Map(graph.lines.map((l) => [l.id, l.groups[rule.by] ?? l.id]));
