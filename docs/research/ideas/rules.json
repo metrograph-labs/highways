@@ -5042,5 +5042,292 @@
       "verdict": "screened",
       "note": "The operator `springs` of the step `room`. It takes 21% more area, and no lane goes through a box with either operator. The keep rule asks for fewer such lanes at the same area, so it has no value on this set. This is a local read on one set of 14 boards. No gain test ran."
     }
+  },
+  {
+    "id": "RULE-056",
+    "family": "rules",
+    "name": "Springs and repulsion on the hubs of the sections",
+    "kind": "ours",
+    "sources": [
+      {
+        "title": "Graph drawing by force-directed placement",
+        "authors": "T. M. J. Fruchterman, E. M. Reingold",
+        "year": 1991,
+        "url": "https://doi.org/10.1002/spe.4380211102"
+      }
+    ],
+    "step": "group",
+    "mechanism": "Each section has one hub, and the routes between sections go through the hubs. A spring pulls the hub to the middle of its boxes. A second spring pulls it to the far ends of the edges that leave the section. The hubs of one depth push each other apart. The hub then stands on the side where the traffic leaves.",
+    "math": "min sum_s |h_s - m_s|^2 + pull |h_s - f_s|^2 + sum_(s,t) spacing^3 / |h_s - h_t|, with m_s the mean of the centers and f_s the mean of the far ends. A Jacobi step moves all hubs together.",
+    "cost": "O(N + E) for each depth of the tree, and O(rounds H) for H hubs in a grid.",
+    "guarantee": {
+      "kind": "none",
+      "text": "Each hub stays in the cell of its section. It says nothing on the routes."
+    },
+    "params": [
+      "pull 0 to 2, default 0.25",
+      "spacing 0 to 16 mean box sizes, default 4",
+      "rounds 0 to 200, default 30"
+    ],
+    "wins": [
+      "R5"
+    ],
+    "risks": [
+      "R1",
+      "R8"
+    ],
+    "placementDependent": true,
+    "screen": "On the router `sections` with these hubs, against `sections`: keep it if the mean of R5 falls by 3% and R1 rises by 5% or less.",
+    "prototype": "S",
+    "stage": "cataloged",
+    "related": [
+      "NAT-010",
+      "NAT-040",
+      "RULE-055"
+    ],
+    "wave": 7,
+    "rules": "Short ways, and space between the hubs.",
+    "hardRules": "The router takes the free corner nearest to the hub, so no route goes through a box.",
+    "zoom": "Native. Each depth of the tree has its own hubs."
+  },
+  {
+    "id": "RULE-057",
+    "family": "rules",
+    "name": "Two halves of a side for the two directions of the traffic",
+    "kind": "ours",
+    "sources": [
+      {
+        "title": "Divided edge bundling for directional network data",
+        "authors": "D. Selassie, B. Heller, J. Heer",
+        "year": 2011,
+        "url": "https://doi.org/10.1109/TVCG.2011.190"
+      }
+    ],
+    "step": "plugs",
+    "mechanism": "The plugs of the edges that leave a box go on one half of a side, and the plugs of the edges that come in go on the other half. The traffic keeps to the right. The two directions then have a clear gap at the box. Each plug moves the least distance from the place where it faces its far end.",
+    "math": "min sum (x_i - ideal_i)^2 with x_(i+1) - x_i >= gap, and >= gap + median between the two directions. An isotonic fit gives the exact least.",
+    "cost": "O(P log P) for the P plugs of a side.",
+    "guarantee": {
+      "kind": "none",
+      "text": "The moves are the least for the given order. It says nothing on the routes."
+    },
+    "params": [
+      "gap 0 to 32, default 8",
+      "median 0 to 48, default 12",
+      "inset 0 to 24, default 6",
+      "most 2 to 1024, default 256"
+    ],
+    "wins": [
+      "R11"
+    ],
+    "risks": [
+      "R1",
+      "R10"
+    ],
+    "placementDependent": true,
+    "screen": "On the plug screen against `facing`: keep it if R11.q05 rises by 20% with R1 up by 5% or less.",
+    "prototype": "S",
+    "stage": "cataloged",
+    "related": [
+      "RULE-054",
+      "WILD-002"
+    ],
+    "wave": 7,
+    "rules": "The two directions of the traffic stay apart.",
+    "hardRules": "Each plug stays on its side and in the range of its port.",
+    "zoom": "Not native. The plugs of the last level only."
+  },
+  {
+    "id": "RULE-058",
+    "family": "rules",
+    "name": "Forces on the routes from coarse legs to fine legs",
+    "kind": "ours",
+    "sources": [
+      {
+        "title": "Force-directed edge bundling for graph visualization",
+        "authors": "D. Holten, J. J. van Wijk",
+        "year": 2009,
+        "url": "https://doi.org/10.1111/j.1467-8659.2009.01450.x"
+      },
+      {
+        "title": "A multigrid tutorial, second edition",
+        "authors": "Briggs, Henson and McCormick",
+        "year": 2000,
+        "url": "https://doi.org/10.1137/1.9780898719505"
+      }
+    ],
+    "step": "router",
+    "mechanism": "The forces of `repel` first move routes with few long legs. The legs then become half as long, and the forces refine the routes. A coarse step moves a far part of a route in one round, so few rounds are necessary at the fine legs.",
+    "math": "For k = levels - 1 down to 0: legs of leg 2^k, then rounds steps of x <- x + F_box(x) + F_edge(x) + spring (mean(neighbors) - x).",
+    "cost": "O(rounds sum_k P / 2^k), at most 2 rounds P for P points, against 60 P of `repel`.",
+    "guarantee": {
+      "kind": "none",
+      "text": "A route that goes through a box gets its route of `corners`."
+    },
+    "params": [
+      "levels 1 to 6, default 3",
+      "rounds 0 to 100, default 15",
+      "moves: the largest number of point moves, default 4,000,000"
+    ],
+    "wins": [
+      "R5"
+    ],
+    "risks": [
+      "R1",
+      "R9"
+    ],
+    "placementDependent": true,
+    "screen": "On the router screen against `repel`: keep it if R1, R5.q95 and R8.tight stay within 5% and the time falls by 40%. The time comes from CI only.",
+    "prototype": "S",
+    "stage": "cataloged",
+    "related": [
+      "WILD-027",
+      "RULE-024"
+    ],
+    "wave": 7,
+    "rules": "The same rules as `repel`, with less work.",
+    "hardRules": "No route goes through a box (`keepRules`).",
+    "zoom": "Not native. It moves the routes of the edges."
+  },
+  {
+    "id": "RULE-059",
+    "family": "rules",
+    "name": "Bends on the skeleton of the free space",
+    "kind": "ours",
+    "sources": [
+      {
+        "title": "Skeleton-based edge bundling for graph visualization",
+        "authors": "O. Ersoy, C. Hurter, F. V. Paulovich, G. Cantareiro, A. Telea",
+        "year": 2011,
+        "url": "https://doi.org/10.1109/TVCG.2011.233"
+      }
+    ],
+    "step": "router",
+    "mechanism": "Each free bend of `shared` moves away from its nearest box until a second box is equally near. That point is on the skeleton of the free space, the middle line between the boxes. The bends of all routes at one point move as one, so a shared way stays shared.",
+    "math": "Find t >= 0 with d_1 + t = min_(j != 1) d_j(p + t u), u the unit vector away from box 1. The difference grows with t, so a bisection finds the point.",
+    "cost": "O(B log N) for B bends and N boxes in a grid.",
+    "guarantee": {
+      "kind": "none",
+      "text": "A move that brings a leg too near to a box becomes half as long, up to 3 times."
+    },
+    "params": [
+      "reach 0 to 128, default 48",
+      "share 0 to 1, default 1",
+      "clearance 0 to 16, default 2",
+      "moves: the largest number of tries, default 100,000"
+    ],
+    "wins": [
+      "R8"
+    ],
+    "risks": [
+      "R5",
+      "R14"
+    ],
+    "placementDependent": true,
+    "screen": "On the router screen against `shared`: keep it if R8.clearance rises by 20% with R1 up by 5% or less and R5.length up by 3% or less.",
+    "prototype": "S",
+    "stage": "cataloged",
+    "related": [
+      "RULE-008",
+      "HWY-052"
+    ],
+    "wave": 7,
+    "rules": "Space to the boxes.",
+    "hardRules": "No moved leg goes through a box.",
+    "zoom": "Not native. It moves the routes of the edges."
+  },
+  {
+    "id": "RULE-060",
+    "family": "rules",
+    "name": "Forces on the links of the zoom levels",
+    "kind": "ours",
+    "sources": [
+      {
+        "title": "Force-directed edge bundling for graph visualization",
+        "authors": "D. Holten, J. J. van Wijk",
+        "year": 2009,
+        "url": "https://doi.org/10.1111/j.1467-8659.2009.01450.x"
+      }
+    ],
+    "step": "levels",
+    "mechanism": "The groups of a level push the links near them, and two near links push each other. A spring keeps each link smooth. The two ends of a link stay. A link that then goes through a group keeps its own way.",
+    "math": "x <- x + F_box(x) + F_link(x) + spring (mean(neighbors) - x) for the inner points of each link of each level but the last.",
+    "cost": "O(iterations P) for the P points of the links of a level.",
+    "guarantee": {
+      "kind": "none",
+      "text": "No link goes through one more group. It says nothing on the agreement with the routes."
+    },
+    "params": [
+      "iterations 0 to 200, default 30",
+      "clearance 2 to 64, default 16",
+      "gap 1 to 64, default 12",
+      "moves: the largest number of point moves, default 1,000,000"
+    ],
+    "wins": [
+      "R12"
+    ],
+    "risks": [
+      "Z9",
+      "Z3"
+    ],
+    "placementDependent": true,
+    "screen": "On the level links against `depths`: keep it if R12 of the links falls by 20% with Z3 not up and Z9 up by 3% or less.",
+    "prototype": "S",
+    "stage": "cataloged",
+    "related": [
+      "RULE-045",
+      "RULE-058"
+    ],
+    "wave": 7,
+    "rules": "Space between the links of a far view.",
+    "hardRules": "The ends of a link stay on the boundary of its groups.",
+    "zoom": "Native. It moves the links of each level."
+  },
+  {
+    "id": "RULE-061",
+    "family": "rules",
+    "name": "Even gaps between the parallel links of a zoom level",
+    "kind": "ours",
+    "sources": [
+      {
+        "title": "Orthogonal connector routing",
+        "authors": "M. Wybrow, K. Marriott, P. J. Stuckey",
+        "year": 2009,
+        "url": "https://doi.org/10.1007/978-3-642-11805-0_22"
+      }
+    ],
+    "step": "levels",
+    "mechanism": "The parallel legs of the links of a level push each other to even gaps, as `nudge` does for the routes. A leg at an end of a link stays. A link that then goes through a group keeps its own way.",
+    "math": "For the tracks c_1 <= ... <= c_n of a group of neighbors: equal free gaps, each >= spacing, with the same middle.",
+    "cost": "O(L log L) for the L legs of a level.",
+    "guarantee": {
+      "kind": "none",
+      "text": "No link goes through one more group. It says nothing on the agreement with the routes."
+    },
+    "params": [
+      "reach 4 to 96, default 32",
+      "lane 0 to 16, default 4",
+      "spacing 0 to 32, default 4",
+      "most: the largest number of links of a level, default 2,000"
+    ],
+    "wins": [
+      "R12"
+    ],
+    "risks": [
+      "Z9",
+      "Z3"
+    ],
+    "placementDependent": true,
+    "screen": "On the level links against `depths`: keep it if R12 of the links falls by 20% with Z3 not up and Z9 up by 1% or less.",
+    "prototype": "S",
+    "stage": "cataloged",
+    "related": [
+      "RULE-060",
+      "RULE-045"
+    ],
+    "wave": 7,
+    "rules": "Space between the links of a far view.",
+    "hardRules": "The ends of a link stay on the boundary of its groups.",
+    "zoom": "Native. It moves the links of each level."
   }
 ]
