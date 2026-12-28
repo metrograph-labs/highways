@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { rng } from "./fixtures.ts";
 import { freeSpace, holdsBox } from "./free-space.ts";
@@ -99,6 +100,31 @@ describe("the way of freeSpace", () => {
     const bends = (way: readonly Point[]): number => way.filter((p, i) => i > 0 && i < way.length - 1 && (way[i - 1]!.x === p.x) !== (p.x === way[i + 1]!.x)).length;
     const space = freeSpace(boxes, 20);
     expect(bends(space.way(inner, outer, 1000)!)).toBeLessThanOrEqual(bends(space.way(inner, outer)!));
+  });
+
+  it("ends on cells of almost no width", () => {
+    // The rounding of a sum gave a step between two such cells a cost below zero. The links of the way then made a ring, and the points filled the heap.
+    // The numbers are exact: with 6 decimals or fewer, the ring does not come. A test cannot stop a loop in its own process, so a process with a small heap makes the search.
+    const boxes: Box[] = [
+      { x: 675.7620000000001, y: 503.908, w: 37.444, h: 35.757 },
+      { x: 299.762, y: 72.363, w: 36.977000000000004, h: 36.132999999999996 },
+      { x: 149.502, y: 36.212, w: 37.583, h: 36.153999999999996 },
+      { x: 1159.8099999999997, y: 503.9079999999999, w: 37.701, h: 35.757 },
+      { x: 748.3929999999999, y: 36.197, w: 37.146, h: 36.168 },
+      { x: 860.918, y: 468.125, w: 36.976, h: 35.786 },
+      { x: 1197.5109999999997, y: 503.90800000000013, w: 37.461, h: 35.756 },
+      { x: 149.487, y: 539.6650000000001, w: 37.89, h: 35.706 },
+      { x: 1009.901, y: 539.6569999999999, w: 37.248000000000005, h: 35.723 },
+      { x: 1158.14, y: 930.645, w: 37.659, h: 35.346000000000004 },
+    ];
+    const code = `import { freeSpace } from ${JSON.stringify(new URL("free-space.ts", import.meta.url).href)};
+      const boxes = ${JSON.stringify(boxes)};
+      console.log(JSON.stringify(freeSpace(boxes, 10).way(boxes[2], boxes[9], 5)));`;
+    const text = execFileSync(process.execPath, ["--max-old-space-size=64", "--input-type=module", "-e", code], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    const way = JSON.parse(text) as Point[];
+    expect(crossed(way, boxes)).toEqual([]);
+    expect(onEdge(way[0]!, boxes[2]!)).toBe(true);
+    expect(onEdge(way.at(-1)!, boxes[9]!)).toBe(true);
   });
 
   it("agrees with the regions on 200 made-up boards, and goes through no box", () => {
