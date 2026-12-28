@@ -881,10 +881,21 @@ The labels against `shared` are the labels of `corners` against `shared`, except
 - With that rule and the routes of today, the ten boards have 1830 crossings for `seams` and 2189 for `corners`. The gain is 16%, and the pairs are 2202 and 2206.
 - Both limits of B11 break on 10 of 10 boards. The largest rise is 0.884 of the share and 7 routes of the peak.
 - So `seams` stays opt-in, for a board with boxes that touch. No default uses it.
-- A first time comes from CI. The run [51529456763](https://github.com/metrograph-labs/highways/actions/runs/51529456763) of the workflow `Grammar screen` timed 7 drawn settings with `seams` and 7 with `shared`, on the 14 boards of `screen-v1`.
-- The middle setting with `seams` takes 373 ms for the 14 boards, and the middle setting with `shared` takes 559 ms. The ratio is 0.67.
-- The settings are not paired: the other steps of the drawings differ. So this ratio is an indication, and it is no verdict. The paired time waits for a run of the workflow `Screen`.
 - The router is on `OPT_IN_STRATEGIES` with these numbers, so the compare page shows it.
+
+The time comes from the nightly runs of the workflow `Bench`. Each night races `seams` and `shared` in turn on one computer, and a cell is the median of 3 times. The two nights are the runs [51936732681](https://github.com/metrograph-labs/highways/actions/runs/51936732681) and [52098023855](https://github.com/metrograph-labs/highways/actions/runs/52098023855), on two processors.
+
+| Board | Boxes | Time against `shared` | Interval of 95% over 2 nights | Verdict |
+|---|---:|---:|---:|---|
+| `tiny-uniform` | 10 | 1.73 | 1.66 to 1.80 | `slower` |
+| `small-clustered` | 100 | 1.16 | 0.87 to 1.55 | `no verdict` |
+| `grid-400` | 400 | 0.76 | 0.72 to 0.80 | `faster` |
+
+- Thus `seams` takes more time on a small board, and less time on a board of 400 boxes. One ratio for all boards does not exist.
+- The unit of the interval is one night. With 2 nights, the t factor is 12.7, so the interval is wide.
+- These three boards have no boxes that touch. The paired time on `packed-grid` waits for a run of the workflow `Screen`.
+- An older ratio of 0.67 came from drawn settings that were not paired. The page does not show it.
+- The record is [`seam-verdict/record.json`](../../packages/core/scripts/data/seam-verdict/record.json), from `scripts/seam-verdict.ts`. The option `--night` adds one night.
 
 ## The verdict over families of the screens (SCREEN-WEIGHT)
 
