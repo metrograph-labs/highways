@@ -19,7 +19,7 @@
 // `--activation` adds the activation report (ACTIVATION) to the summary. The inputs of these families are the decision inputs. The value `all` takes each family.
 // `--edits` runs each highway strategy over this number of seeded edits, with its plan before each edit (BUILD-W2A).
 // `--wrap` adds the router `<name>+<w>` for each router and each wrapper. `--shuffles` measures the order fragility (W3) over this number of random orders.
-// `--strategy` names strategies of the registry. `--module` loads a prototype file and screens each export that is a strategy of the step,
+// `--strategy` names strategies with a key: a built-in, an opt-in or an unscreened strategy of the step (`KEYED_STRATEGIES`). `--module` loads a prototype file and screens each export that is a strategy of the step,
 // or only the exports of `--export`. An export can also be a list of strategies. The registry does not change. Without `--strategy` and `--module`, the screen runs the built-in strategies.
 // The screen also runs each built-in strategy of the step as the baseline. `--baselines` names the built-in strategies of the baseline in place of all (SCREEN-FILTER).
 // `--set exact-v1` screens the small boards with a known optimum (MEAS2). With that set, the screen reads the optima of `src/bench/exact/optima-exact-v1.json`,
@@ -55,7 +55,8 @@ import { graphInput, HIGHWAY_BASE_ROUTERS, inputGraph, inputId, screenInputs } f
 import { corpusInputs, screenSet } from "./corpus-files.ts";
 import type { Graph, Router } from "../src/model.ts";
 import { highwayStrategies, STRATEGIES } from "../src/strategies/builtins.ts";
-import { asRouter, getStrategy, type Strategy } from "../src/strategies/model.ts";
+import { asRouter, findStrategy, getStrategy, type Strategy } from "../src/strategies/model.ts";
+import { KEYED_STRATEGIES } from "../src/strategies/opt-in.ts";
 import { requireGrid } from "./gates/inputs.ts";
 import { envOf, measureIsolated, pairedEnv, runChild, type Arm, type Mode } from "./gates/paired.ts";
 import { pairedTable } from "./gates/time-gate.ts";
@@ -78,7 +79,8 @@ if (!SCREEN_STEPS.includes(step)) throw new Error(`The screen has no step "${ste
 const isStrategy = (x: unknown): x is Strategy<ScreenStep> =>
   typeof x === "object" && x !== null && (x as { step?: unknown }).step === step && typeof (x as { name?: unknown }).name === "string" && typeof (x as { run?: unknown }).run === "function";
 
-const strategies: (Strategy<ScreenStep> | string)[] = [...(list("--strategy") ?? [])];
+// An opt-in strategy is not in the registry of the screen, so its name becomes the strategy itself. A name with no strategy stays a name, and the screen refuses it.
+const strategies: (Strategy<ScreenStep> | string)[] = (list("--strategy") ?? []).map((name) => (findStrategy(KEYED_STRATEGIES, step, name) as Strategy<ScreenStep> | undefined) ?? name);
 const only = list("--export");
 const counters: MoveCounter[] = [];
 for (const file of list("--module") ?? []) {

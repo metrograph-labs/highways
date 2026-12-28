@@ -58,6 +58,12 @@ describe("the quality verdict of the router `seams`", () => {
     expect(qualityRows(records, SCREEN_V2.id, "corners", PACKED_MEASURES)).toEqual(record.quality);
   });
 
+  it("has each row of the record in the catalog", () => {
+    const { boards: counts, quality, families } = catalogRows(record);
+    expect(counts).toHaveLength(11);
+    for (const row of [...counts, ...quality, ...families]) expect(catalog).toContain(row);
+  });
+
   it("differs from `corners` on no other family", () => {
     for (const row of record.families.filter((r) => r.base === "corners")) expect(row.families.filter((f) => f !== PACKED), `${row.set} ${row.measure}`).toEqual([]);
   });
