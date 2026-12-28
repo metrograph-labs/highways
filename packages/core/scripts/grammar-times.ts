@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { leastSquares } from "@mark1russell7/rigor-statistics";
 import { grammarPoints } from "./grammar-points-rows.ts";
-import { routeSpace } from "../src/route-space.ts";
+import { routeDrawSpace } from "../src/route-space.ts";
 import type { ShardRecord } from "./grammar-join.ts";
 import type { GrammarCost } from "./grammar-screen.ts";
 import { GRAMMAR_TIMES_SCHEMA, pointKind, type GrammarTimes, type PointTime } from "./grammar-plan-rows.ts";
@@ -94,7 +94,7 @@ if (process.argv[1]?.endsWith("grammar-times.ts")) {
       cost: JSON.parse(readFileSync(join(dir, name), "utf8")) as GrammarCost,
       records: readFileSync(join(dir, `${name}l`), "utf8").split("\n").filter((l) => l.trim().length > 0).map((l) => JSON.parse(l) as ShardRecord),
     }));
-  const configs = new Map(grammarPoints(routeSpace, Number(opt("--n") ?? "1000"), Number(opt("--seed") ?? "1")).map((p) => [p.id, p.config]));
+  const configs = new Map(grammarPoints(routeDrawSpace, Number(opt("--n") ?? "1000"), Number(opt("--seed") ?? "1")).map((p) => [p.id, p.config]));
   const times = grammarTimes(shards, configs, run);
   const out = opt("--out") ?? GRAMMAR_TIMES_PATH;
   mkdirSync(dirname(out), { recursive: true });

@@ -31,11 +31,29 @@ import { CANDIDATE_SOURCES } from "./highways/select/index.ts";
 import type { Graph, Result, Router } from "./model.ts";
 import { MEMBER_FORMS, type MemberForm } from "./portfolio/members.ts";
 import { portfolioStrategy } from "./portfolio/router.ts";
-import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, rulesStrategy, springsStrategy, tightStrategy } from "./routers/index.ts";
+import { borderWalkStrategy } from "./routers/border-walk/index.ts";
+import { imageStrategy } from "./routers/image/index.ts";
+import {
+  adamStrategy,
+  angleCrossStrategy,
+  annealingStrategy,
+  attractionStrategy,
+  canalStrategy,
+  nudgeStrategy,
+  repelStrategy,
+  rerouteStrategy,
+  ripUpStrategy,
+  rulesStrategy,
+  springsStrategy,
+  tightStrategy,
+} from "./routers/index.ts";
+import { oneTrunkStrategy } from "./routers/one-trunk/index.ts";
+import { perimeterStrategy } from "./routers/perimeter/index.ts";
 import { seamsStrategy } from "./routers/seams/index.ts";
 import { byCollection } from "./routers/trunks.ts";
 import { groupStrategies, highwayStrategies, levelStrategies, plugStrategies, routerStrategies } from "./strategies/builtins.ts";
 import type { Step, Strategy } from "./strategies/model.ts";
+import { catalogOperators } from "./strategies/unscreened.ts";
 import { optionDefaults, type AnyOption, type NumberOption } from "./strategies/options.ts";
 
 /** The engine name of `routeSpace`. Each config of the space has it in `space`. */
@@ -232,12 +250,37 @@ const left: string[] = [];
 /** The opt-in routers with their own point: each router of `OPT_IN_STRATEGIES` but `portfolio` and `shared-stretch`. The router `seams` is last, so the order of the points does not change. */
 const OPT_IN_ROUTERS = [adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, rulesStrategy, springsStrategy, tightStrategy, seamsStrategy] as const;
 
-/** The routers of the stage `routing`: the routers of `routerStrategies` without a preset, then the opt-in routers, then each highway plan without a gate. */
+const CONTROL = "It is a control: a screen compares a router with it, and no chooser offers it.";
+const NO_TIME = "It has a local screen of its quality and no time from CI.";
+const NO_SCREEN = "It has no recorded screen.";
+
+/**
+ * The routers and the plans with a point that a draw leaves out, each with its reason. They are the controls, and the routers and the plans that wait for a screen.
+ * They are the last options of the stage `routing`, in this order. So each older option keeps its place and each older config keeps its id.
+ */
+const NOT_DRAWN: readonly (readonly [strategy: Strategy<"router", object> | Strategy<"highway", object>, reason: string])[] = [
+  [oneTrunkStrategy, CONTROL],
+  [perimeterStrategy, CONTROL],
+  [borderWalkStrategy, CONTROL],
+  [imageStrategy, NO_TIME],
+  [ripUpStrategy, NO_TIME],
+  [angleCrossStrategy, NO_TIME],
+  [catalogOperators.stress, NO_TIME],
+  [catalogOperators.drainage, NO_SCREEN],
+  [catalogOperators.branched, NO_SCREEN],
+  [catalogOperators.vascular, NO_SCREEN],
+  [catalogOperators.colonies, NO_SCREEN],
+] as (readonly [Strategy<"router", object> | Strategy<"highway", object>, string])[];
+
+/**
+ * The routers of the stage `routing`: the routers of `routerStrategies` without a preset, then the opt-in routers, then each highway plan without a gate.
+ * The rows of `NOT_DRAWN` are last.
+ */
 const ROUTING: ReadonlyMap<string, RoutingEntry> = (() => {
   const out = new Map<string, RoutingEntry>();
   const routers = [routerStrategies.straight, routerStrategies.plugs, routerStrategies.corners, routerStrategies.trunks, routerStrategies.shared, routerStrategies.sections, ...OPT_IN_ROUTERS];
   const plans = Object.values(highwayStrategies).filter((s) => !s.name.includes("+"));
-  for (const s of [...routers, ...plans] as (Strategy<"router", object> | Strategy<"highway", object>)[]) {
+  for (const s of [...routers, ...plans, ...NOT_DRAWN.map(([s]) => s)] as (Strategy<"router", object> | Strategy<"highway", object>)[]) {
     const reads = readsOf(s);
     const skip = new Set([...reads].flatMap((stage) => STAGE_KEYS[stage] ?? []));
     out.set(s.name, { strategy: s, coded: codecsOf(s, skip, left), reads });
@@ -405,7 +448,7 @@ function pointOf(id: string, routing: Readonly<Record<string, ParamValue>> = {},
 }
 
 /**
- * The named points of `routeSpace`: each row of the router table of today, then the opt-in routers with `portfolio`, and the control `shared-ways-all`.
+ * The named points of `routeSpace`: each row of the router table of today, then the opt-in routers with `portfolio`, and the control `shared-ways-all`. The rows of `NOT_DRAWN` are last.
  * The rows are the routers of `routerStrategies`, then each highway strategy of `highwayStrategies`.
  * `shared-stretch` is `shared` with the lane order `stretch`, and `shared-ways-all` is `shared-ways` with the key `all`.
  */
@@ -429,6 +472,7 @@ const NAMED: Readonly<Record<string, StrategyConfig>> = (() => {
   out["portfolio"] = { space: ENGINE, stages: { combine: { option: "portfolio", members: [] } } };
   for (const s of OPT_IN_ROUTERS) out[s.name] = pointOf(s.name);
   out["shared-ways-all"] = pointOf("shared-ways", {}, { grouping: choice("edge-key", { rule: "all" }) });
+  for (const [s] of NOT_DRAWN) out[s.name] = pointOf(s.name);
   return out;
 })();
 
@@ -437,6 +481,7 @@ const NAMED: Readonly<Record<string, StrategyConfig>> = (() => {
  * Each row of the router table is a named point, and `routeConfig` of the point gives the routes of that router.
  *
  * - `routing` holds the 6 routers without a preset, 11 opt-in routers and the 67 highway plans without a gate. Each option of a router is a param, or a param of another stage.
+ *   It also holds the 11 routers and plans of `ROUTE_SPACE_NOT_DRAWN`. A sample for a screen or a search uses `routeDrawSpace`, which does not have them.
  * - `grouping` holds the key of the edges of `trunks`, `shared`, `keys`, `shared-ways` and `soft-keys`. It also holds the tree of sections of `sections`.
  * - `plugs` holds the plugs of `corners`: the places `facing` and `side`, and each plug strategy as `rule-<name>`.
  * - `gate` holds a gate after a highway plan. A gate goes with each plan whose options do not have the keys of the gate.
@@ -476,27 +521,31 @@ export const ROUTE_SPACE_LEFT_OUT: Readonly<Record<string, string>> = Object.fre
   ...Object.fromEntries(Object.entries(PORTFOLIO_LEFT_OUT).map(([key, reason]) => [`portfolio.${key}`, reason])),
 });
 
-const CONTROL = "It is a control: a screen compares a router with it, and no chooser offers it.";
-const NO_SCREEN = "It has a local screen of its quality and no time from CI. It gets a point when that time gives it a place in OPT_IN_STRATEGIES.";
-const PLAN_NO_SCREEN = "It has no recorded screen. It gets a point when its screen gives it a place in highwayStrategies.";
+/**
+ * The routers and the plans of `routeSpace` that `routeDrawSpace` does not have, with the reason of each. Each one is a named point with typed params.
+ * A caller races one by its name. A row leaves this list when a screen in CI gives its strategy a place in `OPT_IN_STRATEGIES` or `highwayStrategies`.
+ */
+export const ROUTE_SPACE_NOT_DRAWN: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries(NOT_DRAWN.map(([s, reason]) => [s.name, reason])));
+
+/** This function tells if a name is a row of `ROUTE_SPACE_NOT_DRAWN`. */
+const notDrawn = (name: string): boolean => Object.hasOwn(ROUTE_SPACE_NOT_DRAWN, name);
+
+/**
+ * The part of `routeSpace` for a sample, a sweep or a search. It has no option of `ROUTE_SPACE_NOT_DRAWN`, and no constraint or named point of such an option.
+ * A config of this space is a config of `routeSpace` with the same id, so `routeConfig` routes it.
+ */
+export const routeDrawSpace: StrategySpace = Object.freeze({
+  ...routeSpace,
+  stages: STAGES.map((s) => (s.name === "routing" ? { ...s, options: s.options.filter((o) => !notDrawn(o.id)) } : s)),
+  constraints: CONSTRAINTS.filter((c) => !("option" in c.if && c.if.stage === "routing" && notDrawn(String(c.if.option)))),
+  named: Object.fromEntries(Object.entries(NAMED).filter(([name]) => !notDrawn(name))),
+} satisfies StrategySpace);
 
 /**
  * The keyed routers and the keyed plans that are not a named point of `routeSpace`, with the reason of each.
- * A test reads the names of `KEYED_STRATEGIES`, so a new router or plan needs a named point or a row of this list.
+ * A test reads the names of `KEYED_STRATEGIES`, so a new router or plan needs a named point or a row of this list. The list is empty.
  */
-export const ROUTE_SPACE_MISFITS: Readonly<Record<string, string>> = Object.freeze({
-  "one-trunk": CONTROL,
-  perimeter: CONTROL,
-  "border-walk": CONTROL,
-  image: NO_SCREEN,
-  "rip-up": NO_SCREEN,
-  "angle-cross": NO_SCREEN,
-  stress: NO_SCREEN,
-  drainage: PLAN_NO_SCREEN,
-  branched: PLAN_NO_SCREEN,
-  vascular: PLAN_NO_SCREEN,
-  colonies: PLAN_NO_SCREEN,
-});
+export const ROUTE_SPACE_MISFITS: Readonly<Record<string, string>> = Object.freeze({});
 
 /** This function gives the params of a canonical choice, or an empty record. */
 const paramsOf = (c: StageChoice | null | undefined): Readonly<Record<string, ParamValue>> => c?.params ?? {};

@@ -1,4 +1,4 @@
-// The points of the grammar for a screen (D23-POINTS): a seeded sample of `routeSpace`, with one id for each point and a shard for each job.
+// The points of the grammar for a screen (D23-POINTS): a seeded sample of `routeDrawSpace`, with one id for each point and a shard for each job.
 // `enumerateSpace` of `layout-contract` draws the sample. This file adds the unique ids, the shards and the check of a file.
 import { configId, enumerateSpace, type StrategyConfig, type StrategySpace } from "@mark1russell7/layout-contract";
 import { spaceDigest } from "./space-size-rows.ts";
@@ -10,7 +10,7 @@ export const GRAMMAR_POINTS_SCHEMA = "grammar-points/1";
 const MAX_ROUNDS = 8;
 
 /**
- * The note of each file. The constraints of `routeSpace` remove most draws of a uniform sample, so the sample uses the walk draw.
+ * The note of each file. The constraints of `routeDrawSpace` remove most draws of a uniform sample, so the sample uses the walk draw.
  * The walk gives each option of the largest stage an equal share. Thus a mean over the points is not a mean of the space.
  */
 export const GRAMMAR_POINTS_NOTE =

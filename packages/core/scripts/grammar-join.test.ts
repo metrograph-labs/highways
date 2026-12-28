@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { routeSpace } from "../src/route-space.ts";
+import { routeDrawSpace } from "../src/route-space.ts";
 import { distinctness } from "@mark1russell7/strategy-space";
 import { SCREEN_SETS, screenInputs } from "../src/bench/screen/index.ts";
 import { GRAMMAR_SCREEN_SCHEMA, GRAMMAR_STAGE, joinShards, missingLine, missingShards, type ShardRecord } from "./grammar-join.ts";
@@ -14,7 +14,7 @@ import { pointsFile, readShard, shardOf, splitOf, withParts } from "./grammar-po
 import { GRAMMAR_COST_SCHEMA, pointStrategy, type GrammarCost } from "./grammar-screen.ts";
 import { GRAMMAR_TIMES_PATH } from "./grammar-times.ts";
 
-const file = pointsFile(routeSpace, { n: 4, seed: 1, shards: 2 });
+const file = pointsFile(routeDrawSpace, { n: 4, seed: 1, shards: 2 });
 const INPUTS = ["in/a", "in/b", "in/c"];
 const cost = (shard: number, points: number, seconds: number, inputs = INPUTS.length): GrammarCost => ({
   schema: GRAMMAR_COST_SCHEMA,
@@ -108,12 +108,12 @@ describe("the join of the grammar screen", () => {
 // The plan of a start of the workflow with its defaults: 1,000 points, the seed 1, the set `screen-v1` and a budget of 20 minutes for each shard.
 describe("the join of the first grammar screen", () => {
   const times = JSON.parse(readFileSync(GRAMMAR_TIMES_PATH, "utf8")) as GrammarTimes;
-  const drawn = pointsFile(routeSpace, { n: 1000, seed: 1, shards: 1 });
+  const drawn = pointsFile(routeDrawSpace, { n: 1000, seed: 1, shards: 1 });
   const planned = withParts(drawn, partsForBudget(pointCosts(drawn.points, times), times.inputs, 1200));
   const inputs = screenInputs(SCREEN_SETS["screen-v1"]!).map((i) => i.id);
   const part = (k: number) => {
     const split = splitOf(planned, k);
-    const own = readShard(planned, routeSpace, k);
+    const own = readShard(planned, routeDrawSpace, k);
     const records = own.flatMap((p) => (split.get(p.index) ?? inputs).map((input) => record(p.id, input, inputs.indexOf(input))));
     return { cost: { ...cost(k, own.length, planned.parts![k]!.seconds, inputs.length), set: "screen-v1", records: records.length }, records };
   };
@@ -139,7 +139,7 @@ describe("the join of the first grammar screen", () => {
 
   it("names each missing shard with its points, and not only the first", () => {
     const some = new Map([...all].filter(([k]) => k !== 3 && k !== 9));
-    const [three, nine] = [3, 9].map((k) => readShard(planned, routeSpace, k).length);
+    const [three, nine] = [3, 9].map((k) => readShard(planned, routeDrawSpace, k).length);
     expect(missingShards(planned, some)).toEqual([{ shard: 3, points: three }, { shard: 9, points: nine }]);
     expect(() => joinShards(planned, some)).toThrow(`2 of ${planned.shards} shards have no files: shard 3 (${three} points), shard 9 (${nine} points).`);
   });
