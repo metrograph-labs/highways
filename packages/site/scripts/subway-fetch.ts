@@ -16,9 +16,9 @@ if (folder === undefined) {
 }
 mkdirSync(folder, { recursive: true });
 const recordPath = join(folder, "fetched.json");
-const records: FetchRecord[] = existsSync(recordPath) ? (JSON.parse(readFileSync(recordPath, "utf8")) as FetchRecord[]) : [];
+let records: FetchRecord[] = existsSync(recordPath) ? (JSON.parse(readFileSync(recordPath, "utf8")) as FetchRecord[]) : [];
 const pace = { scheduler: new HostScheduler(realClock, 1), now: realClock.now };
-const transport = fetchTransport({ userAgent: "highways-map-data/1.0 (+https://github.com/metrograph-labs/highways)", timeoutMs: 180_000, maxBytes: 200_000_000 });
+const transport = fetchTransport({ userAgent: "map-data-script/1.0", timeoutMs: 180_000, maxBytes: 200_000_000 });
 for (const s of SUBWAY_SOURCES) {
   const path = join(folder, s.file);
   if (existsSync(path) && records.some((r) => r.id === s.id)) {
@@ -30,7 +30,8 @@ for (const s of SUBWAY_SOURCES) {
   if (answer.reply.status !== 200 || bytes === undefined) throw new Error(`${s.title}: the server gave the status ${answer.reply.status}.`);
   writeFileSync(path, bytes);
   const modified = answer.reply.headers["last-modified"];
-  records.push({ id: s.id, url: s.url, at: new Date().toISOString(), modified: modified === undefined ? null : new Date(modified).toISOString(), bytes: bytes.length, sha256: sha256Of(bytes) });
+  // A new read takes the place of the old record.
+  records = [...records.filter((r) => r.id !== s.id), { id: s.id, url: s.url, at: new Date().toISOString(), modified: modified === undefined ? null : new Date(modified).toISOString(), bytes: bytes.length, sha256: sha256Of(bytes) }];
   writeFileSync(recordPath, `${JSON.stringify(records, null, 2)}\n`);
   console.log(`${s.id}: ${bytes.length} bytes.`);
 }

@@ -51,7 +51,8 @@
         </div>
         <p class="sub-step" id="step" role="status" aria-live="polite">The map loads its data.</p>
         <div class="sub-map" id="map-box">
-          <canvas id="map" tabindex="0" role="img" aria-label="The map of the subway"></canvas>
+          <canvas id="map" tabindex="0" role="img" aria-label="The map of the subway" aria-describedby="names"></canvas>
+          <p class="sub-hidden" id="names"></p>
           <div class="sub-zoom" role="group" aria-label="Zoom">
             <button type="button" id="in" aria-label="Zoom in">+</button>
             <button type="button" id="out" aria-label="Zoom out">&minus;</button>
@@ -68,6 +69,7 @@
         <p>Mark the moment and the place. A mark keeps the view as a test, so the same fault cannot come back.</p>
         <form class="sub-form" id="mark-form">
           <p class="sub-place"><button type="button" id="pick">Choose the place on the map</button> <span id="picked" role="status">No place yet.</span></p>
+          <p class="sub-place"><button type="button" id="home" hidden>Choose where the station belongs</button></p>
           <div class="field">
             <label for="kind">What looks wrong</label>
             <select id="kind"></select>

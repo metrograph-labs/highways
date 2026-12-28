@@ -50,8 +50,11 @@ function directionAt(file: SubwayFile, plane: SubwayPlane): (s: SubwayStation) =
 /** This function makes the graph of the zoom from the file of the map. It knows the subway, and the zoom rule does not. */
 export function subwayGraph(file: SubwayFile, plane: SubwayPlane): ZoomGraph {
   const lineOf = new Map(file.lines.map((l) => [l.id, l]));
-  /** A variant shares the lane of its line, for example 6X and 6. */
-  const laneOf = (id: string): string => file.lines.find((l) => l.sign === lineOf.get(id)!.base)?.id ?? id;
+  /** A variant shares the lane of its line, for example 6X and 6. Each shuttle has the sign S, and it keeps its own lane. */
+  const laneOf = (id: string): string => {
+    const { sign, base } = lineOf.get(id)!;
+    return sign === base ? id : (file.lines.find((l) => l.sign === base)?.id ?? id);
+  };
   const place = new Map(file.stations.map((s) => [s.id, plane.toPlane(s.at)]));
   const ends = boroughsOfEnds(file);
   const direction = directionAt(file, plane);

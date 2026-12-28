@@ -30,10 +30,10 @@ const size = { width: z.number().positive(), height: z.number().positive() };
 const verdict = z.object({ good: z.boolean(), text: z.string() });
 
 /**
- * This function gives the operations of a map as typed calls. Each input and each output is JSON, so a page, a test and a command use the same calls.
+ * This function gives the operations of a map as typed calls. Each input and each output is JSON, so the page and the tests use the same calls.
  *
  * - `subway.facts`: the counts of the sources, and the faults of the check of the file.
- * - `subway.frame`: what a view shows: the rung, the strokes and the names.
+ * - `subway.frame`: what a view shows: the rung, the strokes and the names. The page gives the names to a screen reader.
  * - `subway.zoom`: a recorded zoom from the first rung to the last rung and back, with each fault.
  * - `subway.mark`: the verdict on a mark, with the rule of the page and with the older rule.
  */

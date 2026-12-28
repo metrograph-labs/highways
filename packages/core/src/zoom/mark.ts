@@ -24,7 +24,7 @@ export interface ZoomMark {
   readonly kind: ZoomMarkKind;
   /** The camera at that moment. */
   readonly view: ZoomView;
-  /** The place that looked wrong, in units of the plane. */
+  /** The place that looked wrong, in units of the plane. For the kind `wrong-place`, it is the place where the node belongs. */
   readonly at: Point;
   /** The id of the node that the mark is about. The kinds `name-missing`, `name-flickers` and `wrong-place` need it. */
   readonly node?: string;
@@ -40,9 +40,9 @@ export interface ZoomMarkVerdict {
 
 /** The distance on the screen, in pixels, in which a fault belongs to the place of a mark. */
 export const ZOOM_MARK_REACH = 60;
-/** A node is at its place when it is nearer than this distance, in pixels. */
-const PLACE_REACH = 2;
-/** The check of `name-flickers` looks at this number of larger scales, up to twice the scale of the mark. */
+/** A node is at its place when it is nearer than this distance, in pixels. A person points with a finger, so the distance is the radius of a marker. */
+const PLACE_REACH = 6;
+/** The check of `name-flickers` looks at this number of larger scales, up to twice the scale of the mark. It stops at the next rung, because a rung can name other nodes. */
 const FLICKER_STEPS = 24;
 
 /** This function examines the view of a mark with a plan, and it tells if the fault of the mark is there. */
@@ -79,7 +79,7 @@ export function checkZoomMark(plan: ZoomPlan, mark: ZoomMark): ZoomMarkVerdict {
     const then = named(scale);
     if (then !== now) return { good: false, text: `The name "${node.name}" ${then === undefined ? "goes away" : "moves to another side"} while the view zooms in.` };
   }
-  return { good: true, text: `The name "${node.name}" stays while the view zooms in.` };
+  return { good: true, text: `The name "${node.name}" stays while the view zooms in, up to the next step.` };
 }
 
 /** This function gives the rules that turn the rule of a mark back to its older rule. */

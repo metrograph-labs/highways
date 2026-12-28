@@ -5,7 +5,7 @@ import type { LandFile, SubwayFile } from "./file.ts";
 import { textRoom } from "./graph.ts";
 import land from "./land.json";
 import { subwayMap, SUBWAY_LADDER } from "./map.ts";
-import { markOnPlane, markSchema, markToFile } from "./mark-file.ts";
+import { markOnPlane, markSchema, markToFile, splitMarks } from "./mark-file.ts";
 import json from "./subway.json";
 
 const map = subwayMap(json as unknown as SubwayFile);
@@ -49,6 +49,11 @@ describe("the true places of the map", () => {
       // A lane is up to 20 metres from the middle of its track at this scale, so its length is a little different.
       expect(Math.abs(have / want - 1), line.id).toBeLessThan(0.03);
     }
+  });
+
+  it("gives each line its own lane, and only a variant shares the lane of its line", () => {
+    const keys = new Set(plan.strokes(6, 0.6).map((s) => s.key));
+    for (const line of file.lines) expect(keys.has(line.id), line.id).toBe(line.sign === line.base);
   });
 
   it("has land under the stations", () => {
@@ -117,6 +122,17 @@ describe("the marks", () => {
     expect(name).toBe(`${mark.id}.json`);
     expect(checkZoomMark(plan, markOnPlane(mark, plane))).toMatchObject({ good: true });
     expect(checkZoomMark(older(zoomMarkControl(mark.kind)), markOnPlane(mark, plane))).toMatchObject({ good: false });
+  });
+
+  it("find a station that a person says belongs at another place", () => {
+    const node = graph.nodes.find((n) => n.id === "station/411")!;
+    const view = { x: node.x, y: node.y, scale: 0.5, width: 390, height: 844 };
+    expect(checkZoomMark(plan, { kind: "wrong-place", view, at: { x: node.x + 60, y: node.y }, node: node.id })).toMatchObject({ good: false, text: expect.stringMatching(/30 pixels/) });
+  });
+
+  it("of another version stay in the list of the other records", () => {
+    const later = { ...marks[0]!.mark, format: "zoom-mark/2" };
+    expect(splitMarks([marks[0]!.mark, later, 7])).toEqual({ marks: [marks[0]!.mark], others: [later, 7] });
   });
 
   it("keep their place when they go to a file and back", () => {

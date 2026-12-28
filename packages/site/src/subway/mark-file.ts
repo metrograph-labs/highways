@@ -38,3 +38,15 @@ export function markToFile(mark: ZoomMark, plane: SubwayPlane, about: Pick<MarkF
   const [[lon, lat], [atLon, atLat]] = [plane.toEarth({ x, y }), plane.toEarth(mark.at)];
   return { format: MARK_FORMAT, ...about, kind: mark.kind, view: { lon: degrees(lon), lat: degrees(lat), ...size }, at: { lon: degrees(atLon), lat: degrees(atLat) }, ...(mark.node === undefined ? {} : { node: mark.node }) };
 }
+
+/** This function splits stored records into the marks that this version reads and the other records. */
+export function splitMarks(records: readonly unknown[]): { readonly marks: MarkFile[]; readonly others: unknown[] } {
+  const marks: MarkFile[] = [];
+  const others: unknown[] = [];
+  for (const record of records) {
+    const mark = markSchema.safeParse(record);
+    if (mark.success) marks.push(mark.data);
+    else others.push(record);
+  }
+  return { marks, others };
+}

@@ -9,7 +9,7 @@ import { drawMap, mapScene, type MapPaint } from "./subway/draw.ts";
 import type { LandFile, SubwayFile } from "./subway/file.ts";
 import { textRoom } from "./subway/graph.ts";
 import land from "./subway/land.json";
-import { markOnPlane, markSchema, markToFile, type MarkFile } from "./subway/mark-file.ts";
+import { markOnPlane, markSchema, markToFile, splitMarks, type MarkFile } from "./subway/mark-file.ts";
 import { subwayMap } from "./subway/map.ts";
 import { SUBWAY_FRAME } from "./subway/plane.ts";
 import { subwayModule } from "./subway/procedures.ts";
@@ -80,7 +80,7 @@ async function start(): Promise<void> {
   let last = 0;
   let rest: ReturnType<typeof setTimeout> | undefined;
   let spot: Point | undefined;
-  let picking = false;
+  let picking: "place" | "home" | undefined;
 
   function readPaint(): MapPaint {
     const css = getComputedStyle(document.documentElement);
@@ -142,7 +142,20 @@ async function start(): Promise<void> {
   let hashTimer: ReturnType<typeof setTimeout> | undefined;
   function writeHash(): void {
     clearTimeout(hashTimer);
-    hashTimer = setTimeout(() => history.replaceState(null, "", viewHash(view, plane)), 200);
+    hashTimer = setTimeout(() => {
+      history.replaceState(null, "", viewHash(view, plane));
+      void tellNames();
+    }, 200);
+  }
+  /** This function gives the names of the view as text, because a screen reader cannot read a canvas. */
+  async function tellNames(): Promise<void> {
+    const [lon, lat] = plane.toEarth(view);
+    try {
+      const { names } = (await call(["subway", "frame"], { lon, lat, scale: view.scale, width: view.width, height: view.height })) as { names: string[] };
+      $("names").textContent = names.length === 0 ? "No name is in the view." : `Names in the view: ${names.join(", ")}.`;
+    } catch (error) {
+      log.error("The names of the view did not load.", error);
+    }
   }
   const openHash = (): void => {
     const at = readHash(location.hash, plane);
@@ -211,7 +224,7 @@ async function start(): Promise<void> {
   const lift = (e: PointerEvent): void => {
     if (!fingers.delete(e.pointerId) || fingers.size > 0) return;
     writeHash();
-    if (picking && e.type === "pointerup" && moved < 6) pick(place(e));
+    if (picking !== undefined && e.type === "pointerup" && moved < 6) pick(place(e));
   };
   canvas.addEventListener("pointerup", lift);
   canvas.addEventListener("pointercancel", lift);
@@ -222,7 +235,7 @@ async function start(): Promise<void> {
       "+": () => zoomBy(1.6), "=": () => zoomBy(1.6), "-": () => zoomBy(1 / 1.6),
       ArrowLeft: () => go({ x: (target ?? view).x - step }, "key"), ArrowRight: () => go({ x: (target ?? view).x + step }, "key"),
       ArrowUp: () => go({ y: (target ?? view).y - step }, "key"), ArrowDown: () => go({ y: (target ?? view).y + step }, "key"),
-      Enter: () => { if (picking) pick(middle()); },
+      Enter: () => { if (picking !== undefined) pick(middle()); },
     };
     const run = keys[e.key] ?? (/^[1-9]$/.test(e.key) && steps[Number(e.key) - 1] ? () => go({ scale: rungScale(plan, Number(e.key) - 1) }, "key") : undefined);
     if (run === undefined) return;
@@ -271,15 +284,20 @@ async function start(): Promise<void> {
     }
     return item;
   }
-  const readOwn = (): MarkFile[] => {
+  /** This function gives all records of the store. A store that is no list goes to a second key, so a new mark does not erase it. */
+  function stored(): unknown[] {
+    const text = localStorage.getItem(STORE);
+    if (text === null) return [];
     try {
-      const stored: unknown = JSON.parse(localStorage.getItem(STORE) ?? "[]");
-      return Array.isArray(stored) ? stored.flatMap((m) => markSchema.safeParse(m).data ?? []) : [];
+      const value: unknown = JSON.parse(text);
+      if (Array.isArray(value)) return value;
     } catch (error) {
-      log.warn(`This browser has no readable marks: ${error instanceof Error ? error.name : "unknown"}.`);
-      return [];
+      log.warn(`This browser has no readable list of marks: ${error instanceof Error ? error.name : "unknown"}.`);
     }
-  };
+    localStorage.setItem(`${STORE}-unread`, text);
+    return [];
+  }
+  const readOwn = (): MarkFile[] => splitMarks(stored()).marks;
   async function showOwn(marks: readonly MarkFile[]): Promise<void> {
     const items = marks.map((mark) => {
       const text = `${JSON.stringify(mark, null, 2)}\n`;
@@ -290,58 +308,79 @@ async function start(): Promise<void> {
       send.href = `${ISSUES}?${new URLSearchParams({ title: `Subway map: ${KIND_TEXT[mark.kind]}`, body: `${mark.note}\n\n\`\`\`json\n${text}\`\`\`\n` })}`;
       return markItem(mark, save, send, button("Remove", () => void keep(readOwn().filter((m) => m.id !== mark.id))));
     });
-    $("own").replaceChildren(...(await Promise.all(items)));
+    const others = splitMarks(stored()).others.length;
+    if (others > 0) log.warn(`This version cannot read ${others} marks of this browser.`, { "subway.marks.unread": others });
+    $("own").replaceChildren(...(await Promise.all(items)), ...(others > 0 ? [make("li", `This version of the page cannot read ${others} of your older marks. They stay in this browser.`)] : []));
   }
   function keep(marks: readonly MarkFile[]): Promise<void> {
     try {
-      localStorage.setItem(STORE, JSON.stringify(marks));
+      // A record that this version cannot read stays in the store.
+      localStorage.setItem(STORE, JSON.stringify([...marks, ...splitMarks(stored()).others]));
     } catch (error) {
       fail($("picked"), "This browser did not keep the mark. Save its file.", error);
     }
     return showOwn(marks);
   }
 
-  let node: string | undefined;
-  let moment: ZoomView | undefined;
+  /** The place that the person chose for the open form. The marks of the lists do not change it. */
+  let chosen: { readonly view: ZoomView; readonly at: Point; readonly node?: string } | undefined;
+  /** For a station at the wrong place: the place where it belongs. */
+  let belongs: Point | undefined;
   const kind = $<HTMLSelectElement>("kind");
   kind.append(...ZOOM_MARK_KINDS.map((k) => new Option(KIND_TEXT[k], k)));
+  const kindNow = (): ZoomMarkKind => kind.value as ZoomMarkKind;
+  const smooth = (): ScrollBehavior => (calm.matches ? "auto" : "smooth");
   function tellPick(): void {
-    const name = node === undefined ? undefined : graph.nodes.find((n) => n.id === node)?.name;
-    const lacks = spot !== undefined && node === undefined && NEEDS_NODE.includes(kind.value as ZoomMarkKind);
-    $("picked").textContent = moment === undefined ? "No place yet." : lacks ? "No station is near this place. Choose a place on a station." : `The place is set${name === undefined ? "" : ` at ${name}`}.`;
-    $<HTMLButtonElement>("save").disabled = moment === undefined || lacks;
+    const name = graph.nodes.find((n) => n.id === chosen?.node)?.name;
+    const lacksNode = chosen !== undefined && chosen.node === undefined && NEEDS_NODE.includes(kindNow());
+    const asksHome = chosen !== undefined && !lacksNode && kindNow() === "wrong-place";
+    $("home").hidden = !asksHome;
+    $("picked").textContent = chosen === undefined ? "No place yet."
+      : lacksNode ? "No station is near this place. Choose a place on a station."
+      : asksHome && belongs === undefined ? `The station is ${name}. Now choose the place where it belongs.`
+      : `The place is set${name === undefined ? "" : ` at ${name}`}.`;
+    $<HTMLButtonElement>("save").disabled = chosen === undefined || lacksNode || (asksHome && belongs === undefined);
   }
   kind.addEventListener("change", tellPick);
-  $("pick").addEventListener("click", () => {
-    picking = true;
+  function askPlace(what: "place" | "home", text: string): void {
+    useRule();
+    picking = what;
     box.classList.add("sub-picking");
-    $("step").textContent = "Click or touch the place that looks wrong.";
+    $("step").textContent = text;
     told = -1;
     canvas.focus({ preventScroll: true });
-    box.scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" });
-  });
+    box.scrollIntoView({ block: "center", behavior: smooth() });
+  }
+  $("pick").addEventListener("click", () => askPlace("place", "Click or touch the place that looks wrong."));
+  $("home").addEventListener("click", () => askPlace("home", "Click or touch the place where the station belongs."));
   function pick(at: Point): void {
-    picking = false;
+    const what = picking;
+    picking = undefined;
     box.classList.remove("sub-picking");
     spot = fromScreen(view, at);
-    moment = view;
-    node = nodeNear(plan, view, at, 40);
+    if (what === "home") belongs = spot;
+    else {
+      const node = nodeNear(plan, view, at, 40);
+      chosen = { view, at: spot, ...(node === undefined ? {} : { node }) };
+      belongs = undefined;
+    }
     draw();
     tellPick();
-    $("mark").scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
+    $("mark").scrollIntoView({ block: "start", behavior: smooth() });
   }
   $("mark-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    if (moment === undefined || spot === undefined) return;
+    if (chosen === undefined) return;
     const now = new Date().toISOString();
-    const chosen = kind.value as ZoomMarkKind;
-    // A mark that needs one node keeps the true place of the node. So the check finds a node that the picture moved.
-    const true_ = NEEDS_NODE.includes(chosen) ? graph.nodes.find((n) => n.id === node) : undefined;
-    const mark = markToFile({ kind: chosen, view: moment, at: true_ ?? spot, ...(true_ === undefined ? {} : { node: true_.id }) }, plane, {
-      id: `${chosen}-${now.slice(0, 19).toLowerCase().replaceAll(/[^0-9a-z]/g, "-")}`, made: "person", date: now.slice(0, 10), note: $<HTMLInputElement>("note").value.trim() || KIND_TEXT[chosen],
+    const about = kindNow();
+    const at = about === "wrong-place" ? belongs : chosen.at;
+    if (at === undefined) return;
+    const mark = markToFile({ kind: about, view: chosen.view, at, ...(NEEDS_NODE.includes(about) && chosen.node !== undefined ? { node: chosen.node } : {}) }, plane, {
+      id: `${about}-${now.slice(0, 19).toLowerCase().replaceAll(/[^0-9a-z]/g, "-")}`, made: "person", date: now.slice(0, 10), note: $<HTMLInputElement>("note").value.trim() || KIND_TEXT[about],
     });
     $<HTMLInputElement>("note").value = "";
-    moment = undefined;
+    chosen = undefined;
+    belongs = undefined;
     tellPick();
     void keep([mark, ...readOwn()]);
   });
@@ -387,6 +426,7 @@ async function start(): Promise<void> {
   view = keepView({ ...view, x: home.x, y: home.y, scale: rungScale(plan, 4), ...readHash(location.hash, plane) }, ladder);
   new ResizeObserver(fit).observe(box);
   fit();
+  void tellNames();
   void document.fonts.ready.then(repaint);
 
   $("credit").textContent = frameAttribution(SUBWAY_FRAME, [
@@ -405,7 +445,17 @@ async function start(): Promise<void> {
     return make("li", "", page, new Text(` (${s.fetched.slice(0, 10)}, `), terms, new Text(")"));
   }));
   await showOwn(readOwn());
-  $("tests").replaceChildren(...(await Promise.all(TEST_MARKS.map((m) => markItem(m)))));
+  // Each older rule makes a full plan. So the page checks the marks when a person comes near them, one after the other.
+  new IntersectionObserver((entries, watch) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    watch.disconnect();
+    void (async () => {
+      for (const mark of TEST_MARKS) {
+        $("tests").append(await markItem(mark));
+        await new Promise((next) => setTimeout(next));
+      }
+    })();
+  }, { rootMargin: "200px" }).observe($("tests"));
 }
 
 start().catch((error: unknown) => fail($("step"), "The map did not load.", error));
