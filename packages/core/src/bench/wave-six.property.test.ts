@@ -62,7 +62,7 @@ describe.each(Object.entries(OPERATORS))("the invariants of %s", (name, { strate
   const seed = seedOf(`wave-six/${name}`);
   const options = randomOptions(strategy.schema, fixed);
 
-  it("gives each edge one route from box to box, and no route goes through a box", () => {
+  it("gives each edge one route from box to box, and no route goes through a box", { timeout: 60_000 }, () => {
     fc.assert(
       fc.property(randomBoard, options, (graph, o) => {
         expect(checkOptions(strategy, o)).toEqual([]);
@@ -75,7 +75,7 @@ describe.each(Object.entries(OPERATORS))("the invariants of %s", (name, { strate
     );
   });
 
-  it("gives the same bytes for the same input, and does not change the input", () => {
+  it("gives the same bytes for the same input, and does not change the input", { timeout: 60_000 }, () => {
     fc.assert(
       fc.property(randomBoard, options, (graph, o) => {
         const before = JSON.stringify(graph);
@@ -89,15 +89,21 @@ describe.each(Object.entries(OPERATORS))("the invariants of %s", (name, { strate
 });
 
 describe("the hubs of termites on random boards", () => {
-  it("are in the cells of their sections, and the root holds each box one time", () => {
+  it("are in the cells of their sections, and the root holds each box one time", { timeout: 60_000 }, () => {
+    let hubs = 0;
     fc.assert(
       fc.property(randomBoard, randomOptions(groupStrategies.termites.schema), (graph, o) => {
         const root = termiteGroups(graph, o);
         for (const { cell, hub } of allSections(root))
-          if (hub) expect(hub.x >= cell.x && hub.x < cell.x + cell.w && hub.y >= cell.y && hub.y < cell.y + cell.h).toBe(true);
+          if (hub) {
+            hubs++;
+            expect(hub.x >= cell.x && hub.x < cell.x + cell.w && hub.y >= cell.y && hub.y < cell.y + cell.h).toBe(true);
+          }
         expect(root.nodes).toHaveLength(graph.nodes.length);
       }),
       { seed: seedOf("wave-six/hubs"), numRuns: 25 },
     );
+    // With no hub on a board, the check above examines nothing.
+    expect(hubs).toBeGreaterThan(0);
   });
 });

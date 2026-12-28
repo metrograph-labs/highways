@@ -35,14 +35,19 @@ export const randomBoard: fc.Arbitrary<Graph> = fc
     edges: edges.map(({ from, step, key }, i) => ({ id: `e${i}`, source: { node: `n${from}` }, target: { node: `n${(from + step) % boxes.length}` }, data: { collection: key } })),
   }));
 
-/** This function gives an arbitrary of the values of one option, in the range and on the step of its declaration. An option of another type gives `undefined`. */
+/**
+ * This function gives an arbitrary of the values of one option. A number is a whole number or one of 101 places of its range, or a special value.
+ * An option of another type gives `undefined`.
+ */
 function valueOf(d: AnyOption): fc.Arbitrary<unknown> | undefined {
   if (d.type === "boolean") return fc.boolean();
   if (d.type === "enum") return fc.constantFrom(...(d.values as readonly unknown[]));
   if (d.type !== "number" && d.type !== "integer") return undefined;
   const { min, max } = d;
   const step = d.type === "integer" ? 1 : (max - min) / 100;
-  return fc.nat(Math.floor((max - min) / step + 1e-9)).map((k) => Math.min(max, Number((min + k * step).toFixed(9))));
+  const inRange = fc.nat(Math.floor((max - min) / step + 1e-9)).map((k) => Math.min(max, Number((min + k * step).toFixed(9))));
+  const special: readonly number[] = d.special ?? [];
+  return special.length === 0 ? inRange : fc.oneof({ weight: 4, arbitrary: inRange }, { weight: 1, arbitrary: fc.constantFrom(...special) });
 }
 
 /**

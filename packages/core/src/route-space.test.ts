@@ -18,7 +18,7 @@ import { seamsStrategy } from "./routers/seams/index.ts";
 import { laneRoutes, runKey, segmentsOf } from "./segments.ts";
 import { highwayStrategies } from "./strategies/builtins.ts";
 import { asRouter, findStrategy, listStrategies, type Strategy } from "./strategies/model.ts";
-import { KEYED_STRATEGIES } from "./strategies/opt-in.ts";
+import { BASELINE_STRATEGIES, KEYED_STRATEGIES, OPT_IN_STRATEGIES, UNSCREENED_STRATEGIES } from "./strategies/opt-in.ts";
 
 // STAGE-DATA: the routers of today as named points of `routeSpace`. Made-up boards only.
 
@@ -92,6 +92,16 @@ describe("routeSpace (STAGE-DATA)", () => {
       expect(routing.find((o) => o.id === name)!.params.map((p) => p.name), name).toEqual(Object.keys(keyedRouter(name).schema ?? {}));
       expect(ROUTE_SPACE_NOT_DRAWN[name]!.length, name).toBeGreaterThan(20);
     }
+  });
+
+  // A router that gets a time from CI moves to `OPT_IN_STRATEGIES`. Then its row must leave the list, or no draw has it.
+  it("leaves out of a draw the baselines and the strategies with no time from CI, and no other one", () => {
+    const names = (list: readonly { step: string; name: string }[]): string[] => list.filter((s) => s.step === "router" || s.step === "highway").map((s) => s.name);
+    const left = [...names(BASELINE_STRATEGIES), ...names(UNSCREENED_STRATEGIES)];
+    // The control `shared-ways-all` is `shared-ways` with the key `all`, and it has no option of its own.
+    expect(Object.keys(ROUTE_SPACE_NOT_DRAWN).sort()).toEqual(left.filter((n) => n !== "shared-ways-all").sort());
+    expect(names(OPT_IN_STRATEGIES).filter((n) => n in ROUTE_SPACE_NOT_DRAWN)).toEqual([]);
+    expect(names(OPT_IN_STRATEGIES).filter((n) => n !== "portfolio" && !(n in routeDrawSpace.named!))).toEqual([]);
   });
 
   it("gives each param of these points to its router", { timeout: 60_000 }, () => {

@@ -48,6 +48,12 @@ describe("the idea queue (IDEA-QUEUE)", () => {
     ["RULE-051", "highway", "currents"],
     ["WILD-054", "whole", "moats"],
     ["WILD-003", "plugs", "auction"],
+    ["WILD-033", "highway", "savings"],
+    ["NAT-037", "highway", "current-corridors"],
+    ["NAT-034", "highway", "grassfire"],
+    ["NAT-010", "group", "termites"],
+    ["WILD-025", "router", "angle-cross"],
+    ["RULE-017", "whole", "layers"],
   ])("finds the set with no verdict of %s, the strategy %s/%s", (id, step, name) => {
     const snapshots = [...loadSnapshots(), ...loadOptIn()].map((s) => s.snapshot);
     for (const set of VERDICT_SETS) {
