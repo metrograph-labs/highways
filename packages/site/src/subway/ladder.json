@@ -1,0 +1,17 @@
+{
+  "format": "zoom-ladder/1",
+  "itemAt": 120,
+  "blend": 0.12,
+  "scales": [0.005, 10],
+  "rungs": [
+    { "id": "system", "title": "The whole system as one shape", "size": 45000, "strokes": { "rule": "area", "one": true, "width": 18, "link": 18 }, "nodes": [{ "kind": "system", "radius": 0, "label": "name", "text": 15 }] },
+    { "id": "boroughs", "title": "The boroughs and the ways between them", "size": 5000, "strokes": { "rule": "area", "width": 15, "link": 4 }, "nodes": [{ "kind": "borough", "radius": 0, "label": "name", "text": 15 }] },
+    { "id": "trunks", "title": "The merged trunks", "size": 3000, "strokes": { "rule": "merge", "tolerance": 14, "width": 2, "most": 9 }, "nodes": [{ "kind": "borough", "radius": 0, "label": "name", "text": 15 }] },
+    { "id": "colors", "title": "The trunks by color, with the largest hubs", "size": 1850, "strokes": { "rule": "lanes", "by": "trunk", "width": 3, "gap": 3.6 }, "nodes": [{ "kind": "hub", "leastRank": 506, "radius": 4, "label": "name", "text": 12 }] },
+    { "id": "hubs", "title": "All transfer hubs", "size": 1100, "strokes": { "rule": "lanes", "by": "trunk", "width": 3.5, "gap": 4.2 }, "nodes": [{ "kind": "hub", "radius": 4.5, "label": "name", "text": 12 }] },
+    { "id": "stations", "title": "All stations, with the names that fit", "size": 600, "strokes": { "rule": "lanes", "by": "trunk", "width": 4, "gap": 5 }, "nodes": [{ "kind": "station", "radius": 3.5, "label": "name", "text": 12 }] },
+    { "id": "lines", "title": "Each line in its own lane, with all names", "size": 240, "strokes": { "rule": "lanes", "by": "line", "width": 4, "gap": 5, "minor": true }, "nodes": [{ "kind": "station", "radius": 5, "label": "full", "text": 13 }] },
+    { "id": "platforms", "title": "The platforms of each direction", "size": 80, "strokes": { "rule": "lanes", "by": "line", "width": 5, "gap": 6.5, "minor": true }, "nodes": [{ "kind": "station", "radius": 6, "label": "full", "text": 13 }, { "kind": "platform", "radius": 4, "label": "name", "text": 11 }] },
+    { "id": "entrances", "title": "Each street entrance", "size": 30, "strokes": { "rule": "lanes", "by": "line", "width": 6, "gap": 8, "minor": true }, "nodes": [{ "kind": "station", "radius": 6, "label": "full", "text": 13 }, { "kind": "platform", "radius": 4, "label": "name", "text": 11 }, { "kind": "entrance", "radius": 4, "label": "name", "text": 11 }] }
+  ]
+}
