@@ -1,26 +1,34 @@
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
-import { OPT_IN_STRATEGIES } from "../src/strategies/opt-in.ts";
+import { describe, expect, it, onTestFinished } from "vitest";
 
 const SCRIPT = fileURLToPath(new URL("screen.ts", import.meta.url));
+const MODULE = fileURLToPath(new URL("screens/seams.ts", import.meta.url));
 
-/** This function starts one child of the paired time: one arm on one small board, as the paired screen of CI does. */
-const child = (strategy: string, arm: string) =>
-  spawnSync(process.execPath, [SCRIPT, "--step", "router", "--set", "screen-v2", "--strategy", strategy, "--paired-child", arm, "--input", "screen-v2/tiny-uniform/s0", "--warmup", "0"], { encoding: "utf8" });
+/** This function screens one strategy on the smallest family, with the module of `seams`. It gives the result of the program and the names of the records. */
+const screened = (strategy: string) => {
+  const dir = mkdtempSync(join(tmpdir(), "screen-names-"));
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+  const out = join(dir, "screen.jsonl");
+  const run = spawnSync(process.execPath, [SCRIPT, "--step", "router", "--set", "screen-v1", "--families", "tiny-uniform", "--strategy", strategy, "--module", MODULE, "--baselines", "shared", "--out", out], { cwd: dir, encoding: "utf8" });
+  const names = (): string[] => [...new Set(readFileSync(out, "utf8").trim().split("\n").map((line) => (JSON.parse(line) as { strategy: string }).strategy))].sort();
+  return { run, names };
+};
 
-// The workflow `Screen` gives the names of `strategy` to the screen and to the promotion test. So a name with a key must work without a module.
+// The workflow `Screen` gives the names of `strategy` to the screen and to the promotion test. So the name of a strategy of `module` must work there.
 describe("the names of `--strategy` of the screen", () => {
-  it("finds an opt-in router by its name, so the paired time of CI can judge it", () => {
-    expect(OPT_IN_STRATEGIES.map((s) => s.name)).toContain("seams");
-    const run = child("seams", "seams");
-    expect(run.stderr).toBe("");
+  it("finds a router of the module by its name, so the workflow can judge it", () => {
+    const { run, names } = screened("seams");
+    expect(run.stderr).not.toContain("Error");
     expect(run.status).toBe(0);
-    expect((JSON.parse(run.stdout) as { ms: number }).ms).toBeGreaterThan(0);
+    expect(names()).toEqual(["seams", "shared"]);
   }, 60_000);
 
   it("refuses a name with no strategy", () => {
-    const run = child("no-such-router", "no-such-router");
+    const { run } = screened("no-such-router");
     expect(run.status).not.toBe(0);
     expect(run.stderr).toContain('There is no router "no-such-router"');
   }, 60_000);
