@@ -127,6 +127,14 @@ The core registers its generators as families of the shared registry of `@mark1r
 | `schema` | `tables`, `columns`, `keys`, `row`, `gap` | `mulberry32` of the seed | `exact` |
 | `bus` | `services`, `rows`, `bar`, `stub`, `gap`, `across` | `mulberry32` of the seed | `exact` |
 | `bricks` | `cols`, `courses`, `width`, `height`, `joint`, `shift`, `edges`, `reach` | `mulberry32` of the seed | `exact` |
+| `snare` | `cols`, `rows`, `width`, `height`, `gapX`, `gapY`, `shift`, `holes`, `edges`, `reach` | `mulberry32` of the seed | `exact` |
+| `tile-ladder` | `tiles`, `links`, `gap` | `mulberry32` of the seed | `exact` |
+| `carpet` | `depth`, `unit`, `fill`, `edges`, `reach` | `mulberry32` of the seed | `exact` |
+| `staircase` | `stairs`, `steps`, `tread`, `rise`, `lane`, `edges` | `mulberry32` of the seed | `exact` |
+| `task-plan` | `tasks`, `days`, `needs`, `window`, `day`, `gap` | `mulberry32` of the seed | `exact` |
+| `commit-graph` | `commits`, `lanes`, `branch`, `merge`, `lane`, `row` | `mulberry32` of the seed | `exact` |
+| `small-world` | `side`, `near`, `rewire`, `gap` | `mulberry32` of the seed | `exact` |
+| `reversal` | `lines`, `block`, `width`, `gap` | `mulberry32` of the seed | `exact` |
 
 - The name `kind` is reserved, so the dimension of the fixture kind is `layout`. The record keeps it as `params.kind`.
 - Each family of a screen set has the defaults of its screen family. Thus `generate(name, seed)` with no dimension gives the board of the screen set for that seed.
@@ -168,6 +176,16 @@ The core registers its generators as families of the shared registry of `@mark1r
   - `schema`: the tables of a database. Each row has a fixed plug on its two sides, and many edges end at the first row of one table.
   - `bus`: one long bar with an edge to each service. A few edges join two services on different sides, and each one goes around an end of the bar.
   - `bricks`: a brick wall. Free lines go from left to right, and none goes from the top to the bottom. The shift 0 gives a grid of the same bricks.
+  - `snare`: a field of boxes with holes. A genetic search over its dimensions chose its defaults, and the record `family-hard/1` has each evaluation. The board has tall thin boxes in two columns.
+  - `tile-ladder`: a ladder of size. The same tile of six boxes comes again and again, with edges only to the tiles next to it. Thus a sweep of `tiles` changes only the size.
+  - `carpet`: a ladder of sizes. A box is in the middle, and eight smaller copies of the board are around it. Each step of `depth` gives approximately eight times as many boxes.
+  - `staircase`: staircases of boxes that touch at their corners. Each free lane is diagonal, so a route with right angles turns at each step.
+  - `task-plan`: the plan of a project. Each task is a bar on its own row. An edge goes from the end of a bar to the start of a later bar.
+  - `commit-graph`: the history of a repository. Each commit has its own row, and each open branch has its own lane.
+  - `small-world`: the graph of Watts and Strogatz (Nature 393, 1998) on a square ring. A few edges get a random other end, so they cross the empty middle.
+  - `reversal`: two columns of boxes in reverse order. Each two edges of a block cross in each drawing, so the least count of crossings is known.
+- The record `packages/core/scripts/data/family-order/record.json` tells why a family of batch 9 went in. It has the order of the routers on each family, and the distance of two orders.
+  A candidate goes in when its distance to the nearest family is above the median of the families before it. Six of the 14 candidates stayed out: five below the limit, and one above the size of a batch.
 - A new weekly family goes at the end of `WEEKLY_FAMILIES`. A new screen set is a separate item.
 
 The manifest of a corpus is `corpus.json`. `corpusManifest` writes it.
@@ -361,19 +379,19 @@ An inner route marks `through` against the boxes of its room: the children of it
 
 The class `spike` reads the shape of a route, not a contact. The first leg goes in, and the next leg comes back by more than a right angle. `spikeEnds` reads the legs, so the test holds on both axes and at each wall. A curve of small legs reads no spike, so the row of `corners-smooth` is outside that claim. The gate fails at 1 inner route with the shape. The outer routes have the shape too, from a plug that faces away from the way. That cause is separate, so the record holds those rows with no claim.
 
-The record [`outer-hook.json`](research/outer-hook.json) gives the cause of each outer route with the shape, on 111 boards of the registry. The script is `packages/core/scripts/outer-hook.ts`.
+The record [`outer-hook.json`](research/outer-hook.json) gives the cause of each outer route with the shape, on 135 boards of the registry. The script is `packages/core/scripts/outer-hook.ts`.
 
 | Router | Routes | Hooks | Fixed plug | Close boxes | Shared way | Blocked |
 |---|---:|---:|---:|---:|---:|---:|
-| `corners` | 7087 | 37 | 7 | 29 | 0 | 1 |
-| `trunks` | 7143 | 35 | 5 | 28 | 1 | 1 |
-| `shared` | 7143 | 49 | 5 | 29 | 14 | 1 |
-| `sections` | 7143 | 122 | 5 | 20 | 96 | 1 |
-| `sections-tree` | 7143 | 234 | 4 | 18 | 211 | 1 |
-| `corners` with `turnHooks` | 7087 | 2 | 2 | 0 | 0 | 0 |
+| `corners` | 7945 | 37 | 7 | 29 | 0 | 1 |
+| `trunks` | 8001 | 35 | 5 | 28 | 1 | 1 |
+| `shared` | 8001 | 49 | 5 | 29 | 14 | 1 |
+| `sections` | 8001 | 132 | 5 | 20 | 106 | 1 |
+| `sections-tree` | 8001 | 246 | 4 | 18 | 223 | 1 |
+| `corners` with `turnHooks` | 7945 | 2 | 2 | 0 | 0 | 0 |
 
 - **Close boxes.** Two plugs face each other, with less than two margins between the walls. Each first step goes past the other plug, so the way comes back.
-- **Shared way.** The plug faces the far end, but the shared way starts on another side of the box. On `sections-tree` this cause gives 211 of the 234 hooks.
+- **Shared way.** The plug faces the far end, but the shared way starts on another side of the box. On `sections-tree` this cause gives 223 of the 246 hooks.
 - **Fixed plug.** The graph fixes the side, so a router cannot turn the plug. This limit stays.
 - **Blocked.** A box closes the front of the plug, so the shortest way goes back around its own box.
 

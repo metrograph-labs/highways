@@ -3,11 +3,11 @@
   "measures": 146,
   "strategies": 199,
   "options": 1225,
-  "inputs": 201,
-  "cells": 237250,
+  "inputs": 245,
+  "cells": 243674,
   "fitted": 1127,
   "tested": 138,
   "expectedFalse": 1.021484375,
-  "value": 0.004750263435194942,
+  "value": 0.004625031804788364,
   "fits": "docs/research/space-coverage/fits.json"
 }
