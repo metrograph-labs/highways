@@ -69,6 +69,12 @@ export interface Node {
    * A ring gives way to a box: when the rings of near boxes close each way, they shrink until a lane fits (`routeRings`).
    */
   readonly margin?: Margin;
+  /**
+   * The orbit: a soft ring around the box that stays mostly clear, one distance or a distance for each side, as in the contract.
+   * It is a cost and not a rule. The router `around` reads it: a way of another edge goes into the ring only when the way around costs more.
+   * Each other router ignores it.
+   */
+  readonly orbit?: Margin;
 }
 
 /** One end of an edge: a node, and optionally one plug of that node. */

@@ -23,6 +23,8 @@ ARC_ROW: .#ARC_ROW
 ARC_SOURCES: .#ARC_SOURCES
 AREA_DEFAULTS: .#AREA_DEFAULTS
 AREA_WIDTHS: .#AREA_WIDTHS
+AROUND_DEFAULTS: .#AROUND_DEFAULTS
+AROUND_SCHEMA: .#AROUND_SCHEMA
 ARRIVAL_EIGHTHS: .#ARRIVAL_EIGHTHS
 ASSIGN_DEFAULTS: .#ASSIGN_DEFAULTS
 ATTRACTION_DEFAULTS: .#ATTRACTION_DEFAULTS
@@ -52,6 +54,8 @@ ArcSegment: .#ArcSegment
 type ArcSource: .#ArcSource
 type AreaOptions: .#AreaOptions
 type AreaWidth: .#AreaWidth
+type AroundCosts: .#AroundCosts
+type AroundOptions: .#AroundOptions
 AssignOptions: .#AssignOptions
 type AttractionOptions: .#AttractionOptions
 AuctionOptions: .#AuctionOptions
@@ -1294,6 +1298,9 @@ arcCurve: .#arcCurve
 arcsin: .#arcsin
 areaPlan: .#areaPlan
 aroundBox: .#aroundBox
+aroundRouter: .#aroundRouter
+aroundRoutes: .#aroundRoutes
+aroundStrategy: .#aroundStrategy
 arrivalBoard: .#arrivalBoard
 arrivalFamilies: .#arrivalFamilies
 arrivalFamily: .#arrivalFamily
@@ -1523,6 +1530,9 @@ edgeResistance: .#edgeResistance
 edgesToReroute: .#edgesToReroute
 edgesWithNoWay: .#edgesWithNoWay
 elasticCurve: .#elasticCurve
+elbowRouter: .#elbowRouter
+elbowRoutes: .#elbowRoutes
+elbowStrategy: .#elbowStrategy
 emptyBands: .#emptyBands
 enumDimension: .#enumDimension
 escapeEnds: .#escapeEnds
@@ -1803,6 +1813,7 @@ meshPlan: .#meshPlan
 meshWaypoints: .#meshWaypoints
 metricNodes: .#metricNodes
 metricVariant: .#metricVariant
+middleOfSide: .#middleOfSide
 minEffectOf: @mark1russell7/layout-contract#minEffectOf (external)
 minHash: .#minHash
 mingleBundles: .#mingleBundles
@@ -2147,6 +2158,7 @@ stepRouters: .#stepRouters
 stepSeed: .#stepSeed
 straightCurve: .#straightCurve
 straightRouter: .#straightRouter
+straightRoutes: .#straightRoutes
 strategyCatalog: .#strategyCatalog
 strategyKey: .#strategyKey
 strategyOfKey: .#strategyOfKey
@@ -2236,6 +2248,21 @@ zoomMarkControl: .#zoomMarkControl
 zoomPlan: .#zoomPlan
 zoomViews: .#zoomViews
 
+## ./simple (build/simple.d.ts): names
+
+type AroundCosts: .#AroundCosts
+type Edge: .#Edge
+type End: .#End
+type Graph: .#Graph
+type Node: .#Node
+type Port: .#Port
+type Result: .#Result
+type Route: .#Route
+type Side: .#Side
+aroundRoutes: .#aroundRoutes
+elbowRoutes: .#elbowRoutes
+straightRoutes: .#straightRoutes
+
 ## ./strategy-catalog.json: no declaration file for ./build/strategy-catalog.json
 
 file ./strategy-catalog.json: build/strategy-catalog.json
@@ -2292,6 +2319,12 @@ export declare const AREA_DEFAULTS: Readonly<Required<Omit<AreaOptions, "margin"
 
 ### .#AREA_WIDTHS
 export declare const AREA_WIDTHS: readonly AreaWidth[];
+
+### .#AROUND_DEFAULTS
+export declare const AROUND_DEFAULTS: Readonly<AroundOptions>;
+
+### .#AROUND_SCHEMA
+export declare const AROUND_SCHEMA: OptionSchema<AroundOptions>;
 
 ### .#ARRIVAL_EIGHTHS
 export declare const ARRIVAL_EIGHTHS: readonly number[];
@@ -2471,6 +2504,20 @@ interface AreaOptions extends Pick<WayOptions, "margin" | "k"> {
 
 ### .#AreaWidth
 type AreaWidth = "spread" | "count";
+
+### .#AroundCosts
+export interface AroundCosts {
+  readonly margin: number;
+  readonly bendCost: number;
+}
+
+### .#AroundOptions
+interface AroundOptions {
+  readonly margin: number;
+  readonly bendCost: number;
+  readonly nearest: number;
+  readonly orbitCost: number;
+}
 
 ### .#AssignOptions
 export interface AssignOptions {
@@ -5239,6 +5286,7 @@ export interface LayoutBox {
   readonly ports?: readonly LayoutPort[];
   readonly shape?: Region;
   readonly margin?: Margin;
+  readonly orbit?: Margin;
   readonly turnable?: boolean;
   readonly data?: Readonly<Record<string, unknown>>;
 }
@@ -5970,8 +6018,9 @@ export interface Node {
   readonly ports?: readonly Port[];
   readonly data?: Readonly<Record<string, unknown>>;
   readonly parent?: string;
-  readonly shape?: Region$1;
+  readonly shape?: Region;
   readonly margin?: Margin;
+  readonly orbit?: Margin;
 }
 
 ### .#NodeKey
@@ -9258,6 +9307,15 @@ export declare function areaPlan(input: HighwayInput, o: Readonly<AreaOptions>):
 ### .#aroundBox
 export declare function aroundBox(b: Box, m: number, a: Point, c: Point): Point[];
 
+### .#aroundRouter
+export declare function aroundRouter(options?: Partial<AroundOptions>): Router;
+
+### .#aroundRoutes
+export declare function aroundRoutes(graph: Graph, costs?: Partial<AroundCosts>): Result;
+
+### .#aroundStrategy
+export declare const aroundStrategy: Strategy<"router", AroundOptions>;
+
 ### .#arrivalBoard
 export declare function arrivalBoard(graph: Graph, step: number, seed: number): Graph;
 
@@ -10021,6 +10079,15 @@ export declare function edgesWithNoWay(input: Graph): ReadonlySet<string>;
 
 ### .#elasticCurve
 export declare function elasticCurve(points: readonly Point[], options?: ElasticOptions): CurveSegment[];
+
+### .#elbowRouter
+export declare const elbowRouter: Router;
+
+### .#elbowRoutes
+export declare function elbowRoutes(graph: Graph): Result;
+
+### .#elbowStrategy
+export declare const elbowStrategy: Strategy<"router", object>;
 
 ### .#emptyBands
 export declare function emptyBands(probes: readonly FingerprintProbe[]): string[];
@@ -10989,6 +11056,9 @@ export declare function metricNodes(nodes: readonly Node[], metric: VariantMetri
 
 ### .#metricVariant
 export declare function metricVariant(strategy: Strategy<"group">, metric: VariantMetric): AnyStrategy;
+
+### .#middleOfSide
+export declare function middleOfSide(box: Box, side: Side): Point;
 
 ### .#minHash
 export declare function minHash(keys: Iterable<string>, count: number): number[];
@@ -12101,6 +12171,9 @@ export declare function straightCurve(points: readonly Point[]): CurveSegment[];
 
 ### .#straightRouter
 export declare const straightRouter: Router;
+
+### .#straightRoutes
+export declare function straightRoutes(graph: Graph): Result;
 
 ### .#strategyCatalog
 export declare const strategyCatalog: StrategyCatalogSource;

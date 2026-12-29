@@ -1,7 +1,7 @@
 import { sharedWaysAll } from "../highways/shared-ways-all/index.ts";
 import { sharedStretchStrategy } from "../lane-orders/stretch/router.ts";
 import { portfolioStrategy } from "../portfolio/router.ts";
-import { adamStrategy, angleCrossStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ripUpStrategy, rulesStrategy, springsStrategy, tightStrategy } from "../routers/index.ts";
+import { adamStrategy, angleCrossStrategy, annealingStrategy, aroundStrategy, attractionStrategy, canalStrategy, elbowStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ripUpStrategy, rulesStrategy, springsStrategy, tightStrategy } from "../routers/index.ts";
 import { imageStrategy } from "../routers/image/index.ts";
 import { oneTrunkStrategy } from "../routers/one-trunk/index.ts";
 import { borderWalkStrategy } from "../routers/border-walk/index.ts";
@@ -38,7 +38,7 @@ export const ALL_STRATEGIES: Registry = register(STRATEGIES, ...OPT_IN_STRATEGIE
 export const BASELINE_STRATEGIES: readonly AnyStrategy[] = [sharedWaysAll, oneTrunkStrategy, perimeterStrategy, borderWalkStrategy];
 
 /** The opt-in strategies with no time from CI. The local screens give the quality of most of them. Each one moves to `OPT_IN_STRATEGIES`, with its note on the compare page, after a screen in CI. */
-export const UNSCREENED_STRATEGIES: readonly AnyStrategy[] = [imageStrategy, ripUpStrategy, angleCrossStrategy, ...CATALOG_OPERATORS];
+export const UNSCREENED_STRATEGIES: readonly AnyStrategy[] = [imageStrategy, ripUpStrategy, angleCrossStrategy, ...CATALOG_OPERATORS, elbowStrategy, aroundStrategy];
 
 /** The registry of each strategy that has a key: `ALL_STRATEGIES`, `BASELINE_STRATEGIES` and `UNSCREENED_STRATEGIES`. A test holds that no strategy of the source is outside it. */
 export const KEYED_STRATEGIES: Registry = register(ALL_STRATEGIES, ...BASELINE_STRATEGIES, ...UNSCREENED_STRATEGIES);

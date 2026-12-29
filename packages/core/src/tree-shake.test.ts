@@ -14,11 +14,14 @@ const REGISTRY_TEXT = "A group with fewer edges stays unbundled.";
 const packageDir = fileURLToPath(new URL("..", import.meta.url));
 let outDir = "";
 
-/** This function bundles a user that exports `names`, and gives the path of the output. */
-async function bundleOf(...names: string[]): Promise<string> {
+/** This function bundles a user that exports `names` of the root entry, and gives the path of the output. */
+const bundleOf = (...names: string[]): Promise<string> => bundleFrom("index", names);
+
+/** This function bundles a user that exports `names` of the entry `entry`, and gives the path of the output. */
+async function bundleFrom(entry: string, names: readonly string[]): Promise<string> {
   const id = names.join("-");
   const user = join(outDir, `use-${id}.js`);
-  writeFileSync(user, `export { ${names.join(", ")} } from "./index.js";\n`);
+  writeFileSync(user, `export { ${names.join(", ")} } from "./${entry}.js";\n`);
   await build({ config: false, cwd: outDir, entry: [user], outDir: join(outDir, id), clean: false, format: "esm", platform: "neutral", minify: true, dts: false, deps: { alwaysBundle: [/./] }, logLevel: "silent" });
   return join(outDir, id, `use-${id}.js`);
 }
@@ -46,6 +49,13 @@ describe("the bundle of a user of this package", () => {
   ])("%s stays below %i bytes and has no registry", async (name, limit) => {
     const text = readFileSync(await bundleOf(name), "utf8");
     expect(Buffer.byteLength(text)).toBeLessThan(limit);
+    expect(text).not.toContain(REGISTRY_TEXT);
+  }, 60_000);
+
+  it("the three routers of the entry `/simple` stay below 7000 bytes, with no marks and no registry", async () => {
+    const text = readFileSync(await bundleFrom("simple", ["straightRoutes", "elbowRoutes", "aroundRoutes"]), "utf8");
+    expect(Buffer.byteLength(text)).toBeLessThan(7_000);
+    expect(text).not.toContain("through");
     expect(text).not.toContain(REGISTRY_TEXT);
   }, 60_000);
 

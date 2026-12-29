@@ -20,6 +20,14 @@ export const SIDE_NORMAL: Readonly<Record<Side, Point>> = {
   west: { x: -1, y: 0 },
 };
 
+/** This function gives the point in the middle of a side of the box. */
+export function middleOfSide(box: Box, side: Side): Point {
+  const { x, y } = center(box);
+  if (side === "north") return { x, y: box.y };
+  if (side === "south") return { x, y: box.y + box.h };
+  return { x: side === "east" ? box.x + box.w : box.x, y };
+}
+
 /** This function gives the side of the box that is nearest to the point. */
 export function nearestSide(box: Box, p: Point): Side {
   const d: [Side, number][] = [
