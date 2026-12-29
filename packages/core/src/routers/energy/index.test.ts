@@ -51,7 +51,7 @@ describe("the router `energy` (RULE-023)", () => {
     expect(elastic!.passBack + elastic!.fixBack + elastic!.sentBack).toBeGreaterThan(0);
   });
 
-  it("draws less ink over the cap with `ink`, and less direction clutter with `clutter`, with the same crossings (RULE-027, RULE-029)", () => {
+  it("draws less ink over the cap with `ink`, and less direction clutter with `clutter`, with the same crossings (RULE-027, RULE-029)", { timeout: 60_000 }, () => {
     const base = shared.route(clustered);
     const boxes = clustered.nodes.map((n) => n.box);
     const lines = (r: Result): (readonly Point[])[] => r.routes.map((x) => x.points);

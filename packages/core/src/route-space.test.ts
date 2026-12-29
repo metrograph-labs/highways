@@ -144,6 +144,15 @@ describe("routeSpace (STAGE-DATA)", () => {
     }
   });
 
+  it("draws no value of a param that waits for a time from CI, and `routeSpace` keeps the value", () => {
+    const guards = (space: StrategySpace): unknown => {
+      const guard = space.stages.find((s) => s.name === "routing")!.options.find((o) => o.id === "rules")!.params.find((p) => p.name === "guard")!;
+      return guard.kind === "enum" ? guard.values : undefined;
+    };
+    expect(guards(routeSpace)).toEqual(["board", "routes", "moves"]);
+    expect(guards(routeDrawSpace)).toEqual(["board", "routes"]);
+  });
+
   // The 3 numbers of layout-stack: the base size, the rows that share a configId and the misfits.
   it("has no two rows with one configId", () => {
     const ids = new Set(Object.values(named).map((c) => configId(routeSpace, c)));
