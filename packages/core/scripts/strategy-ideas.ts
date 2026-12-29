@@ -18,6 +18,8 @@ export interface StrategyIdeas {
 export const EXTRA_LINKS: Readonly<Record<string, readonly string[]>> = {
   // CATALOG.md: "HWY-STEP (#67) added the strategy `corridors`, which is the prototype of `HWY-031`". The TSDoc of `corridors` in `builtins.ts` names it too.
   "highway:corridors": ["HWY-031"],
+  // `ideas/rules.json`: "The operator `grassfire` of the step `highway` builds this idea and NAT-034", in the result of `RULE-030`.
+  "highway:grassfire": ["RULE-030"],
 };
 
 /**

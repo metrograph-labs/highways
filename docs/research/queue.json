@@ -1,7 +1,7 @@
 {
   "formula": "queue/2",
   "date": "2026-12-29",
-  "commit": "d8d2e22bfd6fecc0366b5d8eacb1b413ce250c43",
+  "commit": "3043aba3ebbdc6461a2e9816caef94a745a04619",
   "inputs": [
     "docs/research/ideas/highway.json",
     "docs/research/ideas/wild.json",
@@ -45,6 +45,7 @@
     "docs/research/verdicts/local/screen-v1-plugs.json",
     "docs/research/verdicts/local/screen-v1-room-physical.json",
     "docs/research/verdicts/local/screen-v1-room.json",
+    "docs/research/verdicts/local/screen-v1-router-images.json",
     "docs/research/verdicts/local/screen-v1-router-physical.json",
     "docs/research/verdicts/local/screen-v1-router-rules.json",
     "docs/research/verdicts/local/screen-v1-router-solvers.json",
@@ -58,6 +59,7 @@
     "docs/research/verdicts/local/screen-v2-plugs.json",
     "docs/research/verdicts/local/screen-v2-room-physical.json",
     "docs/research/verdicts/local/screen-v2-room.json",
+    "docs/research/verdicts/local/screen-v2-router-images.json",
     "docs/research/verdicts/local/screen-v2-router-physical.json",
     "docs/research/verdicts/local/screen-v2-router-rules.json",
     "docs/research/verdicts/local/screen-v2-router-solvers.json",
@@ -71,6 +73,7 @@
     "docs/research/verdicts/local/screen-v3-plugs.json",
     "docs/research/verdicts/local/screen-v3-room-physical.json",
     "docs/research/verdicts/local/screen-v3-room.json",
+    "docs/research/verdicts/local/screen-v3-router-images.json",
     "docs/research/verdicts/local/screen-v3-router-physical.json",
     "docs/research/verdicts/local/screen-v3-router-rules.json",
     "docs/research/verdicts/local/screen-v3-router-solvers.json",
