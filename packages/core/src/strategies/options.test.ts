@@ -6,6 +6,7 @@ import { curveSpace } from "../curves/index.ts";
 import { FIXTURES, makeFixture } from "../fixtures.ts";
 import type { Graph } from "../model.ts";
 import { roomLinks } from "../room/index.ts";
+import { exactBoard } from "../bench/screen/exact-set.ts";
 import { resultHash } from "../bench/screen/exercise.ts";
 import { keysPlan } from "../highways/keys/index.ts";
 import { sharedWaysPlan } from "../highways/shared-ways/index.ts";
@@ -34,6 +35,11 @@ import {
 
 const tiny = makeFixture(FIXTURES.find((f) => f.name === "tiny-uniform")!);
 const board = (name: string): Graph => CASES.find((c) => c.name === name)!.make();
+/**
+ * The board of each step that routes edges. A changed value of 402 of the 696 options of those steps changes an output on it.
+ * The boards `tiny-uniform` and `case-hub-chain` together show 371 of them, in two times the time.
+ */
+const dense: readonly Graph[] = [exactBoard("clustered", 40, 1)];
 
 /** This function runs a built-in strategy on a small input of its step, with the options. */
 function runOn(s: AnyStrategy, options?: object): unknown[] {
@@ -41,9 +47,9 @@ function runOn(s: AnyStrategy, options?: object): unknown[] {
     case "group":
       return [tiny, board("case-many-groups")].map((g) => s.run(g, options));
     case "router":
-      return [tiny, board("case-hub-chain")].map((g) => s.run(g, options));
+      return dense.map((g) => s.run(g, options));
     case "highway":
-      return [tiny, board("case-hub-chain")].map((graph) => s.run({ graph }, options));
+      return dense.map((graph) => s.run({ graph }, options));
     case "curve": {
       const space = curveSpace(tiny.nodes.map((n) => n.box));
       const routes = ROUTERS.find((r) => r.name === "corners")!.route(tiny).routes;
@@ -54,14 +60,14 @@ function runOn(s: AnyStrategy, options?: object): unknown[] {
       return [s.run({ items: grid.nodes, links: roomLinks(grid) }, options)];
     }
     case "plugs":
-      return [tiny, board("case-hub-chain")].map((graph) => s.run({ graph }, options));
+      return dense.map((graph) => s.run({ graph }, options));
     case "levels":
-      return [tiny, board("case-hub-chain")].map((graph) => {
+      return dense.map((graph) => {
         const routes = ROUTERS.find((r) => r.name === "corners")!.route(graph).routes;
         return s.run({ graph, root: buildSections(graph.nodes), routes }, options);
       });
     case "whole":
-      return [tiny, board("case-hub-chain")].map((g) => s.run(g, options));
+      return dense.map((g) => s.run(g, options));
   }
 }
 
@@ -221,7 +227,7 @@ describe("the named rules of the edges (SCHEMA-GAPS)", () => {
   });
 
   it("keep the default output of the old path, with the rule byCollection", () => {
-    for (const graph of [tiny, board("case-hub-chain")]) {
+    for (const graph of dense) {
       for (const name of ["trunks", "shared", "shared-all"] as const) {
         const old = ROUTERS.find((r) => r.name === name)!;
         expect(resultHash(routerStrategies[name].run(graph)), name).toBe(resultHash(old.route(graph)));

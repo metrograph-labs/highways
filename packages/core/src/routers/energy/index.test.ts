@@ -58,9 +58,10 @@ describe("the router `energy` (RULE-023)", () => {
     const lossOf = (r: Result): ImageLoss => imageLoss(boxes, lines(r), { clutter: 1 }, imageBounds(boxes, lines(base)));
     const run = (options: Partial<EnergyOptions>): Result => energyRoutes(clustered, base, options);
     const plain = lossOf(run({}));
-    expect(lossOf(run({ ink: 3 })).density).toBeLessThan(0.99 * plain.density);
-    expect(lossOf(run({ clutter: 0.5 })).clutter).toBeLessThan(0.99 * plain.clutter);
-    for (const options of [{ ink: 3 }, { clutter: 0.5 }, { ink: 3, levels: 3 }]) expect(drawnCrossings(lines(run(options)))).toBe(drawnCrossings(lines(base)));
+    const [ink, clutter, zoom] = [run({ ink: 3 }), run({ clutter: 0.5 }), run({ ink: 3, levels: 3 })];
+    expect(lossOf(ink).density).toBeLessThan(0.99 * plain.density);
+    expect(lossOf(clutter).clutter).toBeLessThan(0.99 * plain.clutter);
+    for (const result of [ink, clutter, zoom]) expect(drawnCrossings(lines(result))).toBe(drawnCrossings(lines(base)));
   });
 
   it("moves a way of two routes as it moves the same way of one route, because the way draws one line", () => {

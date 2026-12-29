@@ -4,7 +4,8 @@ import { checkCatalog, parseStrategyCatalog, writeStrategyCatalog, type CatalogC
 import * as contract from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
 import * as core from "../src/index.ts";
-import { census, CENSUS } from "../src/census.test-util.ts";
+import { exactBoard } from "../src/bench/screen/exact-set.ts";
+import { CENSUS } from "../src/census.test-util.ts";
 import { routeSpace } from "../src/route-space.ts";
 import { strategyCatalog } from "../src/strategies/catalog.ts";
 import type { AnyStrategy, Strategy } from "../src/strategies/model.ts";
@@ -81,16 +82,19 @@ function routesOfSpace(): Record<string, ParamRoute> {
   return routes;
 }
 
+/** The steps whose input is a graph with edges to route. */
+const ROUTED: readonly string[] = ["router", "whole", "plugs", "highway", "levels"];
+
 /**
  * This function runs `owner` with `choice` in its option. A rule of a group or of a level goes to a router that reads it.
- * The main check uses the small board of the step, and the census job uses each board.
+ * A choice is a name and not a size, so a board of 12 boxes shows a refusal.
  */
 function refusesChoice(owner: string, option: string, choice: string): boolean {
   const s = strategyOf(owner) as Strategy;
   const value = strategyOf(choice);
   const router = option === "group" || option === "levels" ? { router: strategyOf("router/sections") } : {};
   try {
-    for (const graph of boardsOf(s.step).slice(0, census(Infinity, 1))) runOnBoard(s as AnyStrategy, graph, { ...(s.step === "whole" ? router : {}), [option]: value });
+    for (const graph of ROUTED.includes(s.step) ? [exactBoard("clustered", 12, 1)] : boardsOf(s.step)) runOnBoard(s as AnyStrategy, graph, { ...(s.step === "whole" ? router : {}), [option]: value });
     return false;
   } catch {
     return true;

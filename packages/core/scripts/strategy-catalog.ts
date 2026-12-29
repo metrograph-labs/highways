@@ -1,9 +1,10 @@
-// The runs behind the claims of `strategyCatalog`: each strategy on two small inputs of its step, at its defaults.
+// The runs behind the claims of `strategyCatalog`: each strategy on small inputs of its step, at its defaults.
 // Run from `packages/core`: `node scripts/strategy-catalog.ts` gives one JSON line `{ "<key>": "<hash>" }`. Two processes with the same line show the claim `deterministic`.
 import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { CASES, packedGridBoard } from "../src/cases.ts";
+import { exactBoard } from "../src/bench/screen/exact-set.ts";
 import { curveSpace } from "../src/curves/index.ts";
 import { FIXTURES, makeFixture } from "../src/fixtures.ts";
 import type { Graph } from "../src/model.ts";
@@ -20,11 +21,14 @@ const tiny = (): Graph => makeFixture(FIXTURES.find((f) => f.name === "tiny-unif
 const board = (name: string): Graph => CASES.find((c) => c.name === name)!.make();
 const corners = (graph: Graph) => ROUTERS.find((r) => r.name === "corners")!.route(graph).routes;
 
-/** The boards of a step. The step `room` gets a packed grid, because its strategies open the gaps between near boxes. */
+/**
+ * The boards of a step. The step `room` gets a packed grid, because its strategies open the gaps between near boxes.
+ * A step that routes edges gets a board of 40 boxes in clusters. It shows more changes of an option than `tiny-uniform` and `case-hub-chain` together, in half of the time.
+ */
 export function boardsOf(step: AnyStrategy["step"]): Graph[] {
   if (step === "room") return [packedGridBoard()];
   if (step === "curve") return [tiny()];
-  return [tiny(), board(step === "group" ? "case-many-groups" : "case-hub-chain")];
+  return step === "group" ? [tiny(), board("case-many-groups")] : [exactBoard("clustered", 40, 1)];
 }
 
 /** This function runs a strategy on one board of its step. */

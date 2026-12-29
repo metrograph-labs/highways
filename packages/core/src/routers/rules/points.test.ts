@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { checkProperties } from "../../bench/properties.ts";
 import { measureQuality } from "../../bench/quality.ts";
 import type { Box, Point } from "../../geom.ts";
+import { exactBoard } from "../../bench/screen/exact-set.ts";
+import { census } from "../../census.test-util.ts";
 import { clustered, hub } from "../../highways/fixtures.test-util.ts";
 import { sharedRouter } from "../shared.ts";
 import { byCollection } from "../trunks.ts";
@@ -110,7 +112,9 @@ describe("the variable points (RULE-POINTS)", () => {
 
   it("gives the same routes for the same seed, with no break of a hard rule and no added crossing", () => {
     const options = { ...RULES_DEFAULTS, preset: "energy", descent: "gradient", variable: "points" } as const;
-    for (const graph of [hub, clustered]) {
+    // The solver adds a crossing on the first small board, so the guard keeps the first routes. It adds no crossing on the second one, so the new routes stay.
+    const small = [exactBoard("clustered", 24, 1), exactBoard("hubs", 24, 1)];
+    for (const graph of census([hub, clustered, ...small], small)) {
       const first = rulesStrategy.run(graph, options);
       expect(rulesStrategy.run(graph, options)).toEqual(first);
       expect(checkProperties(graph, first, 1_000_000)).toEqual([]);
