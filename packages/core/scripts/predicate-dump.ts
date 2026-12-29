@@ -1,7 +1,9 @@
 // The dump of the near inputs of the geometric predicates (PREDICATE-CASES), for the exact predicates of the algebra role.
-// The command line: `pnpm predicate:dump --set <set> --out <file.jsonl[.gz]> [--steps <a,b>] [--families <a,b>] [--max-lines <n>] [--no-opt-in] [--strategies <key,key> | --cell <i>/<n>] [--deadline-minutes <m>] [--summary <file.md>]`.
+// The command line: `pnpm predicate:dump --set <set> --out <file.jsonl[.gz]> [--steps <a,b>] [--families <a,b>] [--max-lines <n>] [--no-opt-in] [--strategies <key,key> | --cell <i>/<n>] [--deadline-minutes <m>] [--part-minutes <m>] [--summary <file.md>]`.
 // A file name with `.gz` gets the lines with gzip. After `--deadline-minutes`, the script stops, also in the work of a board, and it exits with the code 1.
 // The file keeps the lines of the stopped board up to the stop, and its total line has `"stopped": true`.
+// During the work of a board, the script writes the lines that it has (DENSE-DUMP): after each `--part-minutes` (default `PART_MINUTES`), and before each named strategy.
+// That part has `"stopped": true` too, and the full board replaces it. So a job that dies keeps the last part. With named strategies, `stoppedAt` gives the strategy in work.
 // The file of `--summary` gets a Markdown table of the sums of the total lines. The workflow adds it to the summary of the job.
 // With `--cell 2/8`, the script runs the strategies of the cell 2 of 8. Each strategy is in one cell, so the cells together have each near line of the full dump.
 // The measures of a strategy read the routes of `corners` on the board, and each strategy makes them again. So the counts of the cells are larger than the counts of the full dump.
@@ -29,10 +31,10 @@
 // A line of a call site with a rule in `CALL_SITE_RULES` (`src/predicate-sink.ts`) gets the key of the rule as `rule`. The other lines have no `rule`.
 // A side test in the body of a function gives the caller of that function as `via`.
 // A board with more than `--max-lines` lines (default 200 000) gets no more new lines. Its counts continue, and its total line gets `"truncated": true`.
-import { closeSync, mkdirSync, openSync, readFileSync, realpathSync, writeFileSync, writeSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { gunzipSync } from "node:zlib";
 import { CASES } from "../src/cases.ts";
 import { FIXTURES, makeFixture } from "../src/fixtures.ts";
 import type { Point } from "../src/geom.ts";
@@ -43,6 +45,7 @@ import { STRATEGIES } from "../src/strategies/builtins.ts";
 import { listStrategies, type Strategy } from "../src/strategies/model.ts";
 import { graphInput, screen, SCREEN_SETS, SCREEN_STEPS, type LayoutInput, type ScreenSet, type ScreenStep } from "../src/bench/screen/index.ts";
 import { setInputs } from "./corpus-files.ts";
+import { DumpFile, writeWhole, type DumpLine } from "./predicate-dump-file.ts";
 
 const SCRIPT = fileURLToPath(import.meta.url);
 /** The dense board of ROUTE-SCALE: 1 000 boxes and 4 000 edges (`data/scale/README.md`). */
@@ -388,6 +391,17 @@ export interface DumpSet {
   readonly optIn: boolean;
 }
 
+/** The counts of the edges of the smaller dense boards. Each one is a share of the 4 000 edges of the dense board. */
+export const DENSE_EDGES = [500, 1000, 2000] as const;
+
+/** This function gives the dense board. With `edges`, it takes that count of its edges at equal steps through the list, so each part of the board loses the same share. */
+function denseGraph(edges?: number): Graph {
+  const { graph } = JSON.parse(gunzipSync(readFileSync(DENSE_BOARD)).toString("utf8")) as { graph: Graph };
+  if (edges === undefined) return graph;
+  const step = graph.edges.length / edges;
+  return { ...graph, edges: graph.edges.filter((_, i) => i % step === 0) };
+}
+
 /** This function gives a screen input of a board that is in no screen set. */
 function boardInput(set: string, name: string, graph: Graph): LayoutInput {
   return graphInput(graph, { id: `${set}/${name}`, set, family: name, seed: 0, generator: null });
@@ -398,7 +412,8 @@ function boardInput(set: string, name: string, graph: Graph): LayoutInput {
  * The set `fixtures` has the fixtures of the benchmark up to 1 000 nodes (seed 0) and its 3 case boards.
  * The set `fixtures-large` has the fixture of 10 000 nodes, with the steps `router` and `group`, as the large parts of the workflow `Bench`. The screen set `counts-10k-v1` has the same steps.
  * The set `dense-board` has the dense board of ROUTE-SCALE, with the steps `router` and `highway`.
- * The step `router` of each set except `fixtures-large`, `counts-10k-v1` and `dense-board` also runs `OPT_IN_ROUTERS`.
+ * The sets of `DENSE_EDGES` have the same boxes with fewer edges, for the time of the dump as a law over the edges (DENSE-DUMP).
+ * The step `router` of each set except `fixtures-large`, `counts-10k-v1` and the dense boards also runs `OPT_IN_ROUTERS`.
  */
 export const DUMP_SETS: Readonly<Record<string, DumpSet>> = Object.fromEntries(
   ([
@@ -413,12 +428,8 @@ export const DUMP_SETS: Readonly<Record<string, DumpSet>> = Object.fromEntries(
       optIn: true,
     },
     { id: "fixtures-large", inputs: () => FIXTURES.filter((f) => f.nodes === 10_000).map((f) => boardInput("fixtures-large", f.name, makeFixture(f))), steps: ["router", "group"], optIn: false },
-    {
-      id: "dense-board",
-      inputs: () => [boardInput("dense-board", "route-scale", (JSON.parse(gunzipSync(readFileSync(DENSE_BOARD)).toString("utf8")) as { graph: Graph }).graph)],
-      steps: ["router", "highway"],
-      optIn: false,
-    },
+    { id: "dense-board", inputs: () => [boardInput("dense-board", "route-scale", denseGraph())], steps: ["router", "highway"], optIn: false },
+    ...DENSE_EDGES.map((edges): DumpSet => ({ id: `dense-board-${edges}`, inputs: () => [boardInput(`dense-board-${edges}`, "route-scale", denseGraph(edges))], steps: ["router", "highway"], optIn: false })),
   ] satisfies DumpSet[]).map((s) => [s.id, s] as const),
 );
 
@@ -434,17 +445,50 @@ export class DumpStopped extends Error {
 /** The count of the predicate tests between two questions to `stop` in the work of a board. */
 export const STOP_EVERY = 100_000;
 
+/** The minutes between two parts of a board in work. A part of the largest board has `MAX_LINES` lines, so its write takes little of that time. */
+export const PART_MINUTES = 5;
+
+/** The error of a part that the disk did not take. The sink throws it in the work of a router, and it is not an error of the router. */
+export class PartFailed extends Error {
+  /** This constructor keeps the error of the write as the cause. */
+  constructor(board: string, cause: unknown) {
+    super(`The dump cannot write a part of the board ${board}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+    this.name = "PartFailed";
+  }
+}
+
+/** The writer of the parts of a board in work. */
+export interface DumpParts {
+  /** This function tells if the time of the next part is here. The sink asks it after each `stopEvery` tests. */
+  readonly due: () => boolean;
+  /** This function gets the lines that the board has at this time. Its total line has `"stopped": true`. */
+  readonly write: (lines: readonly DumpLine[]) => void;
+}
+
+/** This function gives parts with `every` milliseconds between two writes. A write before a strategy also starts the time again. */
+export function timedParts(every: number, write: DumpParts["write"], now: () => number = Date.now): DumpParts {
+  let last = now();
+  return {
+    due: () => now() - last >= every,
+    write: (lines) => {
+      write(lines);
+      last = now();
+    },
+  };
+}
+
 /**
  * This function gives a sink that sends each test to `recorder` and asks `stop` after each `every` tests.
- * When `stop` gives `true`, the sink throws `DumpStopped`.
+ * When `stop` gives `true`, the sink throws `DumpStopped`. If not, it calls `pulse`, which writes a part when one is due.
  * Thus a board that runs for hours stops at the deadline: the set dense-board has 1 board (run 46730410439 of 12-01 hit the job limit of 4 h).
  */
-function stoppingSink(recorder: PredicateRecorder, board: string, stop: () => boolean, every: number): PredicateSink {
+function stoppingSink(recorder: PredicateRecorder, board: string, stop: () => boolean, every: number, pulse: () => void): PredicateSink {
   let left = every;
   const tick = (): void => {
     if (--left > 0) return;
     left = every;
     if (stop()) throw new DumpStopped(board);
+    pulse();
   };
   return {
     cross: (...a) => { recorder.cross(...a); tick(); },
@@ -471,8 +515,8 @@ export function screenBoard(input: LayoutInput, steps: readonly ScreenStep[], op
       // The step `highway` runs without its base routers, because the step `router` runs them.
       screen(step, chosen, { set, inputs: [input], baseline: names === undefined, ...(step === "highway" ? { baseRouters: [] } : {}) });
     } catch (e) {
-      // The stop of the deadline ends the board. It is not an error of the step.
-      if (e instanceof DumpStopped) throw e;
+      // The stop of the deadline ends the board, and a failed write ends the dump. They are not errors of the step.
+      if (e instanceof DumpStopped || e instanceof PartFailed) throw e;
       errors.push(`${step}: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
@@ -483,9 +527,11 @@ export function screenBoard(input: LayoutInput, steps: readonly ScreenStep[], op
  * This function runs `screenBoard` for each strategy of `only`, one after the other, and gives the time of each one to `note`.
  * Each strategy makes the routes of `corners` again for its measures, so the counts of the tests are larger than those of one call. The near lines are the same.
  * A stop ends the list. The strategy of the stop gets `stopped`, so the log names the strategy that needs more time.
+ * Before each strategy, the function calls `begin`. The time of a strategy does not have the time of that call.
  */
-export function screenEach(input: LayoutInput, steps: readonly ScreenStep[], optIn: boolean, only: readonly StrategyKey[], note: (time: StrategyTime) => void): string[] {
+export function screenEach(input: LayoutInput, steps: readonly ScreenStep[], optIn: boolean, only: readonly StrategyKey[], note: (time: StrategyTime) => void, begin: (strategy: StrategyKey) => void = () => {}): string[] {
   return only.flatMap((strategy) => {
+    begin(strategy);
     const start = performance.now();
     let stopped = true;
     try {
@@ -517,13 +563,15 @@ export function timesText(times: readonly StrategyTime[], planned: number): stri
  * It gives the lines of each board to `write`, and one summary line of each board to `log`. The sink is `null` again at the end.
  * Before each board, and after each `stopEvery` tests (`STOP_EVERY`) in a board, it asks `stop`. When `stop` gives `true`, the function starts no more boards.
  * A board that the stop ended gives its lines up to the stop, and its total line gets `"stopped": true`.
+ * With `parts`, the function also gives the lines of the board in work when `due` tells it, and each time that `run` calls `begin`.
+ * The key of the last `begin` is `stoppedAt` in the total line of a part and of a stop.
  * The function gives the count of the boards that it dumped in full.
  */
 export function dumpBoards(
   inputs: readonly LayoutInput[],
-  run: (input: LayoutInput) => readonly string[],
-  write: (lines: readonly Record<string, unknown>[]) => void,
-  options: { readonly maxLines?: number; readonly log?: (line: string) => void; readonly stop?: () => boolean; readonly stopEvery?: number } = {},
+  run: (input: LayoutInput, begin: (strategy: StrategyKey) => void) => readonly string[],
+  write: (lines: readonly DumpLine[]) => void,
+  options: { readonly maxLines?: number; readonly log?: (line: string) => void; readonly stop?: () => boolean; readonly stopEvery?: number; readonly parts?: DumpParts } = {},
 ): number {
   const recorder = new PredicateRecorder(options.maxLines ?? MAX_LINES);
   let done = 0;
@@ -533,9 +581,29 @@ export function dumpBoards(
     const start = Date.now();
     let errors: readonly string[] = [];
     let stopped = false;
-    setPredicateSink(options.stop ? stoppingSink(recorder, input.id, options.stop, options.stopEvery ?? STOP_EVERY) : recorder);
+    let at: StrategyKey | undefined;
+    const mark = (total: DumpLine): void => {
+      total["stopped"] = true;
+      if (at !== undefined) total["stoppedAt"] = at;
+    };
+    const part = (): void => {
+      const lines = recorder.end();
+      mark(lines[lines.length - 1]!);
+      try {
+        options.parts?.write(lines);
+      } catch (e) {
+        throw new PartFailed(input.id, e);
+      }
+    };
+    const pulse = (): void => {
+      if (options.parts?.due() === true) part();
+    };
+    setPredicateSink(options.stop || options.parts ? stoppingSink(recorder, input.id, options.stop ?? (() => false), options.stopEvery ?? STOP_EVERY, pulse) : recorder);
     try {
-      errors = run(input);
+      errors = run(input, (strategy) => {
+        at = strategy;
+        part();
+      });
     } catch (e) {
       if (!(e instanceof DumpStopped)) throw e;
       stopped = true;
@@ -545,7 +613,7 @@ export function dumpBoards(
     const lines = recorder.end();
     const total = lines[lines.length - 1]!;
     if (errors.length > 0) total["errors"] = errors;
-    if (stopped) total["stopped"] = true;
+    if (stopped) mark(total);
     write(lines);
     options.log?.(
       `${input.id}: ${String(total["totalSegmentPairs"])} pairs (${String(total["nearSegmentPairs"])} near), ${String(total["totalBoxTests"])} box tests (${String(total["nearBoxTests"])} near), ` +
@@ -576,11 +644,13 @@ export function summaryText(set: string, totals: readonly Record<string, unknown
       }
   const truncated = totals.filter((t) => t["truncated"] === true).map((t) => String(t["case"]));
   const failed = totals.filter((t) => t["errors"] !== undefined).map((t) => String(t["case"]));
+  const cut = totals.filter((t) => t["stopped"] === true);
+  const at = cut.map((t) => `${String(t["case"])}${t["stoppedAt"] === undefined ? "" : ` in ${String(t["stoppedAt"])}`}`);
   const names = (list: readonly string[]): string => (list.length === 0 ? "none" : list.slice(0, 10).join(", ") + (list.length > 10 ? `, and ${list.length - 10} more` : ""));
   return [
     `## Predicate dump of ${set}`,
     "",
-    `${totals.length} of ${boards} boards in ${seconds.toFixed(0)} s.`,
+    `${totals.length - cut.length} of ${boards} boards in ${seconds.toFixed(0)} s.${cut.length > 0 ? ` The counts also have the part of ${at.join(", ")}, up to its stop.` : ""}`,
     "",
     "| count | tests | near | near with a common end |",
     "|---|---:|---:|---:|",
@@ -634,39 +704,41 @@ if (main) {
   if (!Number.isInteger(maxLines) || maxLines < 0) throw new Error(`--max-lines needs an integer of 0 or more, not "${opt("--max-lines")}".`);
   const deadline = Number(opt("--deadline-minutes") ?? Infinity);
   if (!(deadline > 0)) throw new Error(`--deadline-minutes needs a number above 0, not "${opt("--deadline-minutes")}".`);
+  const partMinutes = Number(opt("--part-minutes") ?? PART_MINUTES);
+  if (!(partMinutes > 0)) throw new Error(`--part-minutes needs a number above 0, not "${opt("--part-minutes")}".`);
   const inputs = set.inputs().filter((i) => families?.includes(i.family) ?? true);
-  const file = resolve(out);
-  mkdirSync(dirname(file), { recursive: true });
-  // A file name with `.gz` gets one gzip member for each board. The members of the file give one stream of lines.
-  const gz = file.endsWith(".gz");
-  const fd = openSync(file, "w");
+  const file = new DumpFile(out);
   const start = Date.now();
-  let done = 0;
-  const totals: Record<string, unknown>[] = [];
+  const totals: DumpLine[] = [];
   const times: StrategyTime[] = [];
+  const summary = opt("--summary");
+  const summarize = (lines: readonly DumpLine[]): void => {
+    if (summary !== undefined) writeWhole(resolve(summary), summaryText(set.id, lines, inputs.length, (Date.now() - start) / 1000) + (only === undefined ? "" : `\n${timesText(times, only.length)}`));
+  };
   const note = (time: StrategyTime): void => {
     times.push(time);
     process.stderr.write(`${time.strategy}: ${time.seconds.toFixed(1)} s${time.stopped ? ", stopped" : ""}\n`);
   };
   if (only !== undefined) process.stderr.write(`${only.length} of ${known.length} strategies: ${only.join(", ")}\n`);
-  try {
-    done = dumpBoards(
-      inputs,
-      (input) => (only === undefined ? screenBoard(input, steps, optIn) : screenEach(input, steps, optIn, only, note)),
-      (lines) => {
-        totals.push(lines[lines.length - 1]!);
-        const text = lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
-        if (gz) writeSync(fd, gzipSync(text));
-        else writeSync(fd, text);
-      },
-      { maxLines, log: (line) => process.stderr.write(line + "\n"), stop: () => Date.now() - start > deadline * 60_000 },
-    );
-  } finally {
-    closeSync(fd);
-  }
-  console.log(`${done} of ${inputs.length} boards of ${set.id}, steps ${steps.join(", ")}, in ${((Date.now() - start) / 1000).toFixed(1)} s: ${file}`);
-  const summary = opt("--summary");
-  if (summary !== undefined) writeFileSync(resolve(summary), summaryText(set.id, totals, inputs.length, (Date.now() - start) / 1000) + (only === undefined ? "" : `\n${timesText(times, only.length)}`));
+  const done = dumpBoards(
+    inputs,
+    (input, begin) => (only === undefined ? screenBoard(input, steps, optIn) : screenEach(input, steps, optIn, only, note, begin)),
+    (lines) => {
+      totals.push(lines[lines.length - 1]!);
+      file.board(lines);
+    },
+    {
+      maxLines,
+      log: (line) => process.stderr.write(line + "\n"),
+      stop: () => Date.now() - start > deadline * 60_000,
+      parts: timedParts(partMinutes * 60_000, (lines) => {
+        file.part(lines);
+        summarize([...totals, lines[lines.length - 1]!]);
+      }),
+    },
+  );
+  console.log(`${done} of ${inputs.length} boards of ${set.id}, steps ${steps.join(", ")}, in ${((Date.now() - start) / 1000).toFixed(1)} s: ${file.path}`);
+  summarize(totals);
   // A dump that stopped at its deadline is not complete, so the script fails. Its file keeps the boards that it dumped.
   if (done < inputs.length) {
     const partial = totals.length > done ? ` The file has the lines of ${inputs[done]!.id} up to the stop, with "stopped": true in its total line.` : "";
