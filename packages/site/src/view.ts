@@ -1,12 +1,9 @@
 import {
   curveSpace,
-  findStrategy,
-  highwayCurves,
   laneOffset,
   laneRoutes,
   polylineLength,
   runKey,
-  STRATEGIES,
   type Box,
   type CurveSegment,
   type CurveSpace,
@@ -19,7 +16,9 @@ import {
   type Route,
   type Segment,
   type SegmentGraph,
+  type Strategy,
 } from "@mark1russell7/highways";
+import type * as CurveCode from "./curve-code.ts";
 import { itemSizes, pickLevel, type PickOptions } from "./levels.ts";
 import { endsOnOutlines, groupShapes, type GroupShape } from "./outlines.ts";
 
@@ -56,6 +55,8 @@ export interface Scene {
   readonly curve?: string;
   /** The options of the curve type. Without them, the curve has its defaults. */
   readonly curveOptions?: Readonly<Record<string, number | boolean | string>>;
+  /** The code of the curves (`curve-code.ts`). Without it, each curve is a polyline. */
+  readonly curveCode?: typeof CurveCode | undefined;
   /**
    * The keys (`runKey`) of the open runs. With this set, the "unpack" view puts a count badge on each shared run.
    * An open run shows one lane for each edge.
@@ -111,6 +112,11 @@ const LANE_PX = 5;
 const LANE_MAX = 30;
 /** The height of a count badge, in pixels on the screen. */
 const BADGE_H = 22;
+
+/** This function gives the curve strategy with a name, or `undefined` for an unknown name and for a page with no code of the curves. */
+function curveOfName(code: typeof CurveCode | undefined, name: string): Strategy<"curve", object> | undefined {
+  return code && Object.hasOwn(code.curveStrategies, name) ? code.curveStrategies[name as keyof typeof code.curveStrategies] : undefined;
+}
 
 /** A canvas map of a graph and its routes, with pan, zoom and a click on a node. */
 export class MapView {
@@ -181,7 +187,7 @@ export class MapView {
   set(scene: Scene): void {
     const newGraph = this.scene?.graph !== scene.graph;
     if (this.scene?.done !== scene.done) this.sizes = scene.done?.result.levels ? itemSizes(scene.done.result.levels) : [];
-    if (newGraph || this.scene?.curve !== scene.curve || this.scene?.curveOptions !== scene.curveOptions) {
+    if (newGraph || this.scene?.curve !== scene.curve || this.scene?.curveOptions !== scene.curveOptions || this.scene?.curveCode !== scene.curveCode) {
       this.curves = new WeakMap();
       this.lanes = undefined;
     }
@@ -415,7 +421,7 @@ export class MapView {
     const { ctx } = this;
     if (points.length < 2) return;
     const type = this.scene?.curve ?? "straight";
-    const curve = curved && type !== "straight" ? findStrategy(STRATEGIES, "curve", type) : undefined;
+    const curve = curved && type !== "straight" ? curveOfName(this.scene?.curveCode, type) : undefined;
     if (curve) {
       let segments = this.curves.get(points);
       if (!segments) {
@@ -543,8 +549,9 @@ export class MapView {
       this.lanes = { graph, open, width, routes: laneRoutes(graph, open, width, LANE_MAX) };
     // The curve `highway` bends the lanes of a bundle as one. So it gives the curves of all the lanes together.
     const first = this.lanes.routes[0];
-    if (this.scene?.curve === "highway" && first && !this.curves.has(first.points)) {
-      const curves = highwayCurves(graph, open, width, { ...(this.scene?.curveOptions as HighwayOptions | undefined), maxWidth: LANE_MAX, ...(this.space ? { space: this.space } : {}) });
+    const code = this.scene?.curveCode;
+    if (code && this.scene?.curve === "highway" && first && !this.curves.has(first.points)) {
+      const curves = code.highwayCurves(graph, open, width, { ...(this.scene?.curveOptions as HighwayOptions | undefined), maxWidth: LANE_MAX, ...(this.space ? { space: this.space } : {}) });
       this.lanes.routes.forEach((r, i) => this.curves.set(r.points, curves[i]!.segments));
     }
     const inOpen = new Set<string>();

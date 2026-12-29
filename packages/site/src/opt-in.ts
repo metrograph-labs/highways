@@ -1,5 +1,3 @@
-import { OPT_IN_STRATEGIES, register, STRATEGIES, type AnyStrategy, type Registry } from "@mark1russell7/highways";
-
 /** The tag of an opt-in router on the demo and on the compare page. */
 export const OPT_IN_TAG = "Opt-in, not promoted";
 
@@ -89,15 +87,3 @@ export const OPT_IN_NOTES: Readonly<Record<string, OptInNote>> = {
     text: "Recorded on `screen-v2`: the detour spread (R5 q95) is `better` with 0 families against, and 4 of 6 families tie. The time is 1.21 times `shared`. This note does not state the partner `route.through`, so it is no win.",
   },
 };
-
-/** This function gives the router with the limit of its note, so the page gives a skipped panel past that limit. */
-function limited(router: AnyStrategy): AnyStrategy {
-  const limit = OPT_IN_NOTES[router.name]?.limit;
-  return limit === undefined ? router : { ...router, maxNodes: limit };
-}
-
-/**
- * The registry of the demo and of the compare page: `STRATEGIES`, then the opt-in routers with the limits of their notes.
- * The built-in strategies come first and the picks of the demo stay the same, so its first drawing does not change.
- */
-export const COMPARE_STRATEGIES: Registry = register(STRATEGIES, ...OPT_IN_STRATEGIES.map(limited));

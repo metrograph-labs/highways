@@ -60,6 +60,17 @@ const atStart = pixels().sum;
 click("#zoom-in");
 check("a zoom changes the map", await until(() => pixels().sum !== atStart), pixels().sum);
 
+// The code of the curves loads at the first curve that is not straight. Then the map draws again.
+const straightCurves = pixels().sum;
+const curve = $("#pick-curve") as HTMLSelectElement;
+const pickCurve = (name: string): void => {
+  curve.value = name;
+  curve.dispatchEvent(new Event("change", { bubbles: true }));
+};
+pickCurve("spline");
+check("a curve loads and changes the map", await until(() => pixels().sum !== straightCurves), text("#status"));
+pickCurve("straight");
+
 // Another router gives other measures on the same board.
 const sharedInk = stat("Ink");
 click('[data-router="straight"]');

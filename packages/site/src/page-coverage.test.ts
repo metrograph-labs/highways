@@ -2,7 +2,7 @@ import * as core from "@mark1russell7/highways";
 import { BASELINE_STRATEGIES, keyOfStrategy, OPT_IN_STRATEGIES, register, STRATEGIES, UNSCREENED_STRATEGIES, listStrategies, KEYED_STRATEGIES, type AnyStrategy, type Registry } from "@mark1russell7/highways";
 import { describe, expect, it } from "vitest";
 import { demoComplete, demoPickers, pageCoverage } from "./demo-data.ts";
-import { COMPARE_STRATEGIES } from "./opt-in.ts";
+import { COMPARE_STRATEGIES } from "./compare-registry.ts";
 
 describe("the strategies and options that the pages show", () => {
   const coverage = pageCoverage();

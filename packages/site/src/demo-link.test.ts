@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { demoPickers, demoRoute } from "./demo-data.ts";
 import { cleanDemoOptions, DEMO_FIXTURES, formatSettings, GENERATED, hasSettings, parseSettings, pickOfSettings, startSettings, type DemoSettings } from "./demo-link.ts";
 import { START_GEN } from "./generated.ts";
-import { COMPARE_STRATEGIES } from "./opt-in.ts";
+import { COMPARE_STRATEGIES } from "./compare-registry.ts";
 import { sliderPlace, sliderRange } from "./option-control.ts";
 import { controlOptions, type ControlOption } from "./options.ts";
 import { makeFixture } from "@mark1russell7/highways";

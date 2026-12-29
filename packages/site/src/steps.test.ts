@@ -19,7 +19,7 @@ import {
 } from "@mark1russell7/highways";
 import { describe, expect, it } from "vitest";
 import { COLUMNS, computePanels, PAGE_STEPS, STEP_NAMES } from "./compare-data.ts";
-import { COMPARE_STRATEGIES } from "./opt-in.ts";
+import { COMPARE_STRATEGIES } from "./compare-registry.ts";
 import { demoPickers, demoRoute } from "./demo-data.ts";
 import { controlOptions, isControl, textOptions } from "./options.ts";
 

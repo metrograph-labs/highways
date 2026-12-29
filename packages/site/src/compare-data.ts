@@ -25,7 +25,7 @@ import {
 } from "@mark1russell7/highways";
 import { BOARDS } from "./boards.ts";
 import { cleanGen, genGraph, readGen, START_GEN, writeGen, type GenSpec } from "./generated.ts";
-import { COMPARE_STRATEGIES } from "./opt-in.ts";
+import { COMPARE_STRATEGIES } from "./compare-registry.ts";
 import { controlOptions, readValue } from "./options.ts";
 
 export { controlOptions, type ControlOption } from "./options.ts";
