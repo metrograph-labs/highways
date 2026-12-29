@@ -1,0 +1,22 @@
+{
+  "about": "The seconds of the predicate dump of each board, from the job logs of the workflow Predicate dump. Each size is the count of the boxes and the count of the edges.",
+  "sizes": {
+    "dense-board/route-scale": [1000, 4000],
+    "fixtures/tiny-uniform": [10, 15],
+    "fixtures/small-clustered": [100, 200],
+    "fixtures/grid-400": [400, 800],
+    "fixtures/mid-uniform": [1000, 2000],
+    "fixtures/mid-clustered": [1000, 3000],
+    "fixtures/mid-hubs": [1000, 2000],
+    "fixtures/mid-fanout": [1000, 2000],
+    "fixtures/case-dense-groups": [150, 300],
+    "fixtures/case-hub-chain": [96, 119],
+    "fixtures/case-many-groups": [128, 187]
+  },
+  "runs": [
+    {"run":"41470089660","date":"2026-11-02","boards":[["fixtures/tiny-uniform",3],["fixtures/small-clustered",58.2],["fixtures/grid-400",320.6],["fixtures/mid-uniform",2176.1],["fixtures/mid-clustered",4905.2],["fixtures/mid-hubs",2200.4],["fixtures/mid-fanout",5994.6],["fixtures/case-dense-groups",95.9],["fixtures/case-hub-chain",27.2],["fixtures/case-many-groups",55.6]],"cutAfter":14444},
+    {"run":"41647717024","date":"2026-11-03","boards":[["fixtures/tiny-uniform",1.8],["fixtures/small-clustered",37.4],["fixtures/grid-400",216.6],["fixtures/mid-uniform",1457],["fixtures/mid-clustered",3199.1],["fixtures/mid-hubs",1450.9],["fixtures/mid-fanout",4000],["fixtures/case-dense-groups",64.4],["fixtures/case-hub-chain",17.9],["fixtures/case-many-groups",37.9]]},
+    {"run":"46574703251","date":"2026-12-01","boards":[["fixtures/tiny-uniform",2.2],["fixtures/small-clustered",41],["fixtures/grid-400",219.5],["fixtures/mid-uniform",1473.1],["fixtures/mid-clustered",3469.5],["fixtures/mid-hubs",1616.6],["fixtures/mid-fanout",4552.3],["fixtures/case-dense-groups",73.5],["fixtures/case-hub-chain",21],["fixtures/case-many-groups",40.3]],"cutAfter":14398},
+    {"run":"46730410439","date":"2026-12-01","boards":[["fixtures/tiny-uniform",2.2],["fixtures/small-clustered",40.6],["fixtures/grid-400",218.6],["fixtures/mid-uniform",1610.3],["fixtures/mid-clustered",3670.2],["fixtures/mid-hubs",1611.5],["fixtures/mid-fanout",4510],["fixtures/case-dense-groups",69.8],["fixtures/case-hub-chain",19.6],["fixtures/case-many-groups",39.2]],"cutAfter":14393}
+  ]
+}

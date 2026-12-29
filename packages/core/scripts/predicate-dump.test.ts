@@ -5,7 +5,7 @@ import { nearestCentre } from "../src/highways/territories/index.ts";
 import type { Graph } from "../src/model.ts";
 import { CALL_SITE_RULES, predicateSink } from "../src/predicate-sink.ts";
 import { graphInput, type LayoutInput } from "../src/bench/screen/index.ts";
-import { boxIsNear, clipLength, crossIsNear, DUMP_SETS, dumpBoards, dumpCells, dumpCosts, DumpStopped, PredicateRecorder, readCell, screenBoard, screenEach, segmentDepth, sideIsNear, STOPPED_SECONDS, strategyKeys, summaryText, timesText, type StrategyKey, type StrategyTime } from "./predicate-dump.ts";
+import { boxIsNear, clipLength, crossIsNear, DENSE_EDGES, DUMP_SETS, dumpBoards, dumpCells, dumpCosts, DumpStopped, PredicateRecorder, readCell, screenBoard, screenEach, segmentDepth, sideIsNear, STOPPED_SECONDS, strategyKeys, summaryText, timesText, type StrategyKey, type StrategyTime } from "./predicate-dump.ts";
 
 // Made-up tiny boards only. The predicates of the tests take made-up points.
 const P = (x: number, y: number): { x: number; y: number } => ({ x, y });
@@ -215,6 +215,55 @@ describe("predicate dump", () => {
     expect(Number(total["totalSegmentPairs"])).toBe(tests + 1);
     expect(out.some((l) => l["case"] === "test/next")).toBe(false);
     expect(predicateSink).toBe(null);
+  });
+
+  it("gives the lines of a board in work when a part is due, and before each strategy, as a named stop (DENSE-DUMP)", () => {
+    // The dumps of 12-01 held the lines of the one dense board in memory to its end, so a cut job left an empty file (run 46574703251).
+    const input = { id: "test/long", set: "test", family: "board", seed: 0 } as LayoutInput;
+    const parts: (readonly Record<string, unknown>[])[] = [];
+    const out: Record<string, unknown>[] = [];
+    let tests = 0;
+    const done = dumpBoards(
+      [input],
+      (_, begin) => {
+        for (const strategy of ["router/one", "router/two"] as const) {
+          begin(strategy);
+          for (let i = 0; i < 6; i++) {
+            segmentsCross(P(i, 0), P(i + 2, 0), P(i + 1, 0), P(i + 3, 0));
+            tests++;
+          }
+        }
+        return [];
+      },
+      (lines) => out.push(...lines),
+      { stopEvery: 2, parts: { due: () => tests === 3, write: (lines) => parts.push(structuredClone(lines)) } },
+    );
+    const totals = parts.map((p) => p[p.length - 1]!);
+    // One part is due after the test 4, and the other two come before a strategy.
+    expect(totals.map((t) => [t["stoppedAt"], t["stopped"], t["totalSegmentPairs"]])).toEqual([["router/one", true, 0], ["router/one", true, 4], ["router/two", true, 6]]);
+    // Each part has its near lines too, and not only the counts.
+    expect(parts.map((p) => p.length - 1)).toEqual([0, 4, 6]);
+    expect(done).toBe(1);
+    expect(out[out.length - 1]).toMatchObject({ totalSegmentPairs: 12 });
+    expect(out[out.length - 1]!["stopped"]).toBeUndefined();
+    expect(out[out.length - 1]!["stoppedAt"]).toBeUndefined();
+  });
+
+  it("does not count a stopped board as a full board in the summary, and names its strategy", () => {
+    const total = { ...dumpOne(() => segmentsCross(P(0, 0), P(2, 0), P(1, 0), P(3, 0)))[1]!, stopped: true, stoppedAt: "highway/meet" };
+    expect(summaryText("test", [total], 1, 60)).toContain("0 of 1 boards in 60 s. The counts also have the part of test/board in highway/meet, up to its stop.");
+  });
+
+  it("has the dense board with fewer edges on the same boxes, for the law over the edges", () => {
+    const board = (id: string): LayoutInput => DUMP_SETS[id]!.inputs()[0]!;
+    const full = board("dense-board");
+    const ids = new Set(full.edges.map((e) => e.id));
+    for (const edges of DENSE_EDGES) {
+      const small = board(`dense-board-${edges}`);
+      expect(small.boxes).toEqual(full.boxes);
+      expect(small.edges).toHaveLength(edges);
+      expect(small.edges.every((e) => ids.has(e.id))).toBe(true);
+    }
   });
 
   it("does not take the stop of a board as an error of a step", () => {

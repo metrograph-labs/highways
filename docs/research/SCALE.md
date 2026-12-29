@@ -166,6 +166,39 @@ After the repair, `measureQuality` keeps the near boxes only for a segment that 
 
 The least heap is the smallest heap cap that the cell passes, to 5%. The gate `scripts/bench-heap.ts` holds the least heap of each router of the nightly board ([its caps](../../packages/core/scripts/data/bench-heap/README.md)).
 
+### The time of the predicate dump (DENSE-DUMP)
+
+The workflow `Predicate dump` records each test of the predicates on the dense board. Three jobs hit their limit of 4 hours, and each left an empty file.
+
+- The runs: [41470089660](https://github.com/metrograph-labs/highways/actions/runs/41470089660) after 14444 s, [46574703251](https://github.com/metrograph-labs/highways/actions/runs/46574703251) after 14398 s, [46730410439](https://github.com/metrograph-labs/highways/actions/runs/46730410439) after 14393 s. The full time is larger than each of these times.
+- After those runs, the script got a deadline and the job got 8 cells. No later run has read the dense board.
+- The script writes the part of the board in work: before each strategy, and after each 5 minutes. A job that dies keeps the last part, and the total line names the strategy in work.
+
+The table has the time of all seven steps on each board of the set `fixtures`, from the four runs of the workflow in CI. A law over the edges fits the medians.
+
+| Board | Boxes | Edges | Median seconds | Least to most | Measured over the law without the board |
+|---|---:|---:|---:|---:|---:|
+| `tiny-uniform` | 10 | 15 | 2.2 | 1.8 to 3.0 | 4.14 |
+| `case-hub-chain` | 96 | 119 | 20.3 | 17.9 to 27.2 | 0.77 |
+| `case-many-groups` | 128 | 187 | 39.8 | 37.9 to 55.6 | 0.78 |
+| `small-clustered` | 100 | 200 | 40.8 | 37.4 to 58.2 | 0.72 |
+| `case-dense-groups` | 150 | 300 | 71.7 | 64.4 to 95.9 | 0.69 |
+| `grid-400` | 400 | 800 | 219 | 217 to 321 | 0.47 |
+| `mid-fanout` | 1000 | 2000 | 4531 | 4000 to 5995 | 3.45 |
+| `mid-hubs` | 1000 | 2000 | 1614 | 1451 to 2200 | 0.97 |
+| `mid-uniform` | 1000 | 2000 | 1542 | 1457 to 2176 | 0.92 |
+| `mid-clustered` | 1000 | 3000 | 3570 | 3199 to 4905 | 1.25 |
+
+The law is `seconds = 0.0211 * edges ^ 1.48`. At 4000 edges it gives 4621 s, with a 95 % prediction interval of 1184 to 18037 s.
+
+- The law does not hold for the dense board. The three cut jobs took more than 3 times its value, and they had only the two steps `router` and `highway`.
+- The count of the edges is not enough. Three boards have 2000 edges and 1000 boxes, and `mid-fanout` takes 2.9 times as long as `mid-uniform`.
+- The 8 cells have 153 600 s together. That is 8.5 times the high end of the interval, so the plan has room. Only a full run can show it.
+- For a law of the dense board, the sets `dense-board-500`, `dense-board-1000` and `dense-board-2000` keep the boxes and take fewer edges.
+- The workflow does not have these sets yet. The patch `notes/dense-dump-ladder.patch` adds them. A run of them needs its name, because the monthly run does not take them.
+
+To add a run to the record, start `node packages/core/scripts/predicate-dump-time.ts --record <run>=<job log>`. Give one log for each cell.
+
 ## The route time at each size (ROUTER-BUDGET step 1)
 
 An earlier run of the layout cover took 4 to 38 minutes for one route at 1000 nodes on six routers. This run times the same six routers on the released core at five sizes. It also times one packed board of 1000 nodes.
