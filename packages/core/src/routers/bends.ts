@@ -71,7 +71,7 @@ export function routesOf({ bends, routes }: Bends, start: readonly Route[]): Rou
   return start.map((r, k) => ({ edge: r.edge, points: routes[k]!.map((i) => ({ x: bends[i]!.x, y: bends[i]!.y })) }));
 }
 
-/** This type is a test of a move: it tells if a leg from `q` gets too near to a box when its other end goes from `old` to `p`. */
+/** This type is a test of a move of one end of a leg from `old` to `p`. The other end is `q`. It tells if the leg gets too near to a box. */
 export type LegGuard = (old: Point, p: Point, q: Point, own: ReadonlySet<Node>) => boolean;
 
 /** This function gives a test of a move. A leg is too near when a box is nearer than `clearance` to it, and it was not so near before the move. */

@@ -25,7 +25,8 @@ export const LINK_NUDGE_SCHEMA: OptionSchema<LinkNudgeOptions> = {
 };
 
 /**
- * This function gives the zoom levels of the level strategy `nudge`: the levels of `depths`, with even gaps between the parallel legs of the links (RULE-061).
+ * This function gives the zoom levels of the level strategy `nudge` (RULE-061).
+ * They are the levels of `depths`, with even gaps between the parallel legs of the links.
  * The items, the ends of the links and the last level do not change. A link that then goes through one more group keeps its own way (`moveLinks`).
  */
 export function nudgeLevels(input: LevelInput, options: Partial<LinkNudgeOptions> & Omit<LevelLinkOptions, "smooth"> = {}): Level[] {

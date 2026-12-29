@@ -1,5 +1,6 @@
 /**
- * The plug strategy `divided` (RULE-057): the edges that leave a box and the edges that come in use two halves of a side, as the two directions of a road.
+ * The plug strategy `divided` (RULE-057): a side has two halves, as the two directions of a road.
+ * The edges that leave a box use one half, and the edges that come in use the other half.
  */
 import { TRAFFIC_RULES, type TrafficRule } from "../../highways/divided/index.ts";
 import type { Side } from "../../model.ts";
@@ -37,7 +38,8 @@ export const DIVIDED_PLUG_SCHEMA: OptionSchema<DividedPlugOptions> = {
 
 /**
  * This function tells if the edges that leave a box have the first half of a side, the half with the small coordinates.
- * The y axis points down, so the right of a driver to the west is the top of the side, and the right of a driver to the south is its left end.
+ * The y axis points down. So the right of a driver to the west is the top of the side.
+ * The right of a driver to the south is its left end.
  */
 export function leavesFirst(side: Side, rule: TrafficRule): boolean {
   return (side === "west" || side === "south") === (rule === "right");

@@ -1,6 +1,7 @@
 /**
  * The group strategy `hub-springs` (RULE-056): the hubs of the sections stand where springs and repulsion balance.
- * One spring pulls a hub to the middle of its boxes, one spring pulls it to the far ends of the edges that leave its section, and the hubs of one depth push each other apart.
+ * One spring pulls a hub to the middle of its boxes. A second spring pulls it to the far ends of the edges that leave its section.
+ * The hubs of one depth push each other apart.
  */
 import { center, type Point } from "../../geom.ts";
 import { Grid } from "../../grid.ts";
@@ -11,7 +12,7 @@ import { SECTION_SCHEMA } from "../../strategies/schemas.ts";
 
 /** The options of the group strategy `hub-springs`, next to the options of the tree of sections. */
 export interface HubSpringOptions extends SectionOptions {
-  /** The weight of the spring to the far ends of the edges that leave the section, against the weight 1 of the spring to its boxes. The default is 0.25. */
+  /** The weight of the spring to the far ends of the edges that leave the section. The spring to its boxes has the weight 1. The default is 0.25. */
   readonly pull?: number;
   /** The distance at which two hubs with one ideal place come to rest, in mean box sizes. The value 0 turns the repulsion off. The default is 4. */
   readonly spacing?: number;
@@ -56,10 +57,11 @@ function meanOf(points: Point[]): Point {
 
 /**
  * This function moves some points from their ideal places `want` until the springs and the repulsion balance.
- * A spring of the weight 1 pulls each point to its ideal place. Two points push each other with the force `q / d^2` at the distance `d`, with `q = spacing^3 / 2`.
+ * A spring of the weight 1 pulls each point to its ideal place.
+ * Two points push each other with the force `q / d^2` at the distance `d`. The value of `q` is `spacing^3 / 2`.
  * Thus two points with one ideal place rest at `spacing` apart.
  *
- * Each step divides the force on a point by the curvature of the energy at that point (a Jacobi step), and a step is at most `spacing / 2` long.
+ * Each step divides the force on a point by the curvature of the energy at that point (a Jacobi step). A step is at most `spacing / 2` long.
  * All the points move together, and `keep` then puts each point back in its region.
  */
 export function pushApart(want: readonly Point[], spacing: number, rounds: number, keep: (p: Point, i: number) => Point = (p) => p): Point[] {
@@ -109,7 +111,8 @@ export function pushApart(want: readonly Point[], spacing: number, rounds: numbe
 
 /**
  * This function gives the tree of sections of `quadtree`, with a hub for each section of two nodes or more (RULE-056).
- * The ideal place of a hub is the balance of its two springs: the mean of the centers of its boxes, and the mean of the far ends of the edges that leave the section.
+ * The ideal place of a hub is the balance of its two springs. One spring goes to the mean of the centers of its boxes.
+ * The other spring goes to the mean of the far ends of the edges that leave the section.
  * The hubs of one depth then push each other apart (`pushApart`). A hub stays in the cell of its section.
  * The order of the edges does not change the result.
  */

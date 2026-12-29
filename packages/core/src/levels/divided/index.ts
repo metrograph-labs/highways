@@ -16,7 +16,7 @@ export interface LinkDividedOptions {
   readonly rule: TrafficRule;
   /** The distance between the two directions, in units of the board. The value 0 keeps the links of `depths`. The default is 12. */
   readonly median: number;
-  /** The length at each end of a link on which it goes from its end to its side of the road, or a third of a short link. The default is 12. */
+  /** The length at each end of a link on which it goes to its side of the road. A short link uses a third of its length. The default is 12. */
   readonly taper: number;
   /** The work limit: a level with more links keeps the links of `depths`. The default is 2,000. */
   readonly most: number;
@@ -49,7 +49,7 @@ function shorten(line: readonly Point[], cut: number): Point[] {
 }
 
 /**
- * This function gives one side of a two-way link: a line at the distance `offset` on the right of `line`, with the two ends of `line`.
+ * This function gives one side of a two-way link: a line at the distance `offset` on the right of `line`. The two ends stay.
  * The new line leaves each end on a slant of the length `taper` along the link, or on a third of a short link. A negative `offset` is on the left.
  */
 export function sideOfRoad(line: readonly Point[], offset: number, taper: number): Point[] {
@@ -62,7 +62,8 @@ export function sideOfRoad(line: readonly Point[], offset: number, taper: number
 }
 
 /**
- * This function gives the zoom levels of the level strategy `divided`: the levels of `depths`, with two sides for each pair of links in opposite directions (RULE-062).
+ * This function gives the zoom levels of the level strategy `divided` (RULE-062).
+ * They are the levels of `depths`, with two sides for each pair of links in opposite directions.
  * In `depths`, most of these pairs lie on one line, so the reader sees one link. A link with no partner keeps its way.
  * A side of the road that goes through one more group comes nearer to the way: one half, and then one quarter of the offset.
  * The items, the ends of the links and the last level do not change. A link that then goes through one more group keeps its own way (`moveLinks`).
