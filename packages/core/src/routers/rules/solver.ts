@@ -4,10 +4,30 @@ import { SwapCrossings, drawnCrossings, routePairCrossings } from "../../bench/q
 import { rng } from "../../fixtures.ts";
 import { segmentsCross, type Box, type Point } from "../../geom.ts";
 import { Grid, pointCell } from "../../grid.ts";
-import { outerGraph, type Graph, type Result, type Route } from "../../model.ts";
+import { withLaneRoom } from "../../lane-room.ts";
+import { outerGraph, type Graph, type Result, type Route, type SharedRun } from "../../model.ts";
+import { meanSide } from "../../room/bends.ts";
+import { Obstacles } from "../../visibility.ts";
 import type { RuleSet } from "./language.ts";
+import { moveField, moveLimits, type Drawing } from "./moves.ts";
 import { imageBounds, imageLoss, type ImageLossOptions } from "../image/loss.ts";
+import { projector } from "./project.ts";
+import { spreadSlopes } from "./spread.ts";
 import { compileRules, reachOf, type LegRef, type Sample, type TermContext, type Variable, type VariableView } from "./terms.ts";
+
+/** The methods that lower the energy of a rule file. */
+export type Descent = "adam" | "gradient" | "covariant" | "projection";
+
+/** The terms that the method `projection` can move its points onto. */
+const PROJECTED: readonly string[] = ["hold", "spring", "gap"];
+
+/** This function gives one text for each reason that a method cannot take a rule file. */
+export function descentFaults(set: RuleSet, descent: Descent): string[] {
+  if (descent !== "covariant" && descent !== "projection") return [];
+  const faults = set.variable === "points" || set.variable === "bends" ? [] : [`The method "${descent}" needs the variable "points" or "bends".`];
+  if (descent === "projection") for (const [i, r] of set.rules.entries()) if (!PROJECTED.includes(r.term)) faults.push(`Rule ${i}: the method "projection" has no term "${r.term}".`);
+  return faults;
+}
 
 /** The options of the solver of a rule file. */
 export interface SolverOptions {
@@ -21,12 +41,20 @@ export interface SolverOptions {
   readonly seed: number;
   /** The length that makes the energy a pure number, and the default distance of a term `gap`. */
   readonly clearance: number;
-  /** The method: `adam` with a sample of legs (RULE-020), or `gradient`, plain steps over all near legs (RULE-019). The default is `adam`. */
-  readonly descent?: "adam" | "gradient";
+  /**
+   * The method. The default is `adam`, with a sample of legs (RULE-020). The method `gradient` takes plain steps over all near legs (RULE-019).
+   * `covariant` is `gradient` with a slope that spreads along the route (RULE-026). `projection` moves the points onto one rule at a time (RULE-022).
+   * The methods `covariant` and `projection` need the variable `points` or `bends`.
+   */
+  readonly descent?: Descent;
+  /** The spread of the slope along the route for the method `covariant`. The value 0 is the method `gradient`. The default is 4. */
+  readonly smooth?: number;
   /** The count of the crossings that the guards read: the drawn crossings, or the pairs of routes that cross. The default is `drawn`. */
   readonly crossingCount?: CrossingCountKind;
   /** This function gets the outcome of the guards of one board. A record uses it, and the routes do not depend on it. */
   readonly report?: ((outcome: SolverOutcome) => void) | undefined;
+  /** This function gets the points of each route after each step, before the guards of the whole board. A test uses it, and the routes do not depend on it. */
+  readonly watch?: ((routes: readonly (readonly Point[])[]) => void) | undefined;
 }
 
 /** What the guards did on one board. */
@@ -166,6 +194,54 @@ function pointVariables(pts: readonly Point[], route: number, pinned: (p: Point)
   return out;
 }
 
+/**
+ * This function gives two variables for each free bend of the drawing (`bends`). A bend is one place of the board, and each route through it is a copy.
+ * An end of a route stays, and so does a point of the trunk of a bundle.
+ */
+function bendVariables(first: readonly (readonly Point[])[], trunks: ReadonlySet<string>, boxes: readonly Box[], reach: number): Variable[] {
+  const places = new Map<string, LegRef[]>();
+  const fixed = new Set(trunks);
+  first.forEach((pts, route) =>
+    pts.forEach((p, k) => {
+      const key = `${p.x},${p.y}`;
+      if (k === 0 || k === pts.length - 1) fixed.add(key);
+      const list = places.get(key);
+      if (list === undefined) places.set(key, [{ route, k }]);
+      else list.push({ route, k });
+    }),
+  );
+  const out: Variable[] = [];
+  for (const [key, [head, ...copies]] of places) {
+    if (fixed.has(key)) continue;
+    const around = ({ route, k }: LegRef): string => {
+      const [p, q] = [first[route]![k - 1]!, first[route]![k + 1]!];
+      return p.x < q.x || (p.x === q.x && p.y < q.y) ? `${p.x},${p.y},${q.x},${q.y}` : `${q.x},${q.y},${p.x},${p.y}`;
+    };
+    const seen = new Set([around(head!)]);
+    const views = copies.filter((c) => !seen.has(around(c)) && seen.add(around(c)));
+    const near = boxesNear(boxes, [head!, ...views].flatMap(({ route, k }) => first[route]!.slice(k - 1, k + 2)), reach);
+    const at = { ...head!, last: head!.k, boxes: near, copies, views };
+    out.push({ ...at, nx: 1, ny: 0 }, { ...at, nx: 0, ny: 1 });
+  }
+  return out;
+}
+
+/** This function gives the runs after the bends moved from `first` to `now`. A run takes the new place of each of its points, and its free room again when the router gave it. */
+function movedRuns(input: Graph, first: readonly (readonly Point[])[], now: readonly (readonly Point[])[], runs: readonly SharedRun[]): readonly SharedRun[] {
+  const places = new Map<string, Point>();
+  first.forEach((pts, route) =>
+    pts.forEach((p, k) => {
+      const q = now[route]![k]!;
+      if (q.x !== p.x || q.y !== p.y) places.set(`${p.x},${p.y}`, q);
+    }),
+  );
+  if (places.size === 0) return runs;
+  const moved = runs.map((run) => ({ ...run, points: run.points.map((p) => places.get(`${p.x},${p.y}`) ?? p) }));
+  if (runs.every((run) => run.room === undefined)) return moved;
+  const { nodes } = outerGraph(input);
+  return withLaneRoom(moved, new Obstacles(nodes, Math.max(20, meanSide(nodes))));
+}
+
 /** The bounds of each polyline, once for each polyline object. */
 const BOUNDS = new WeakMap<readonly Point[], readonly [number, number, number, number]>();
 
@@ -203,14 +279,23 @@ function samplesOf(v: Variable, a: Point, b: Point, mid: Point, pointOf: (route:
   ];
 }
 
-/** This function gives a function that makes the grid of each leg of `routes` one time, at its first use. */
-function lazyGrid(routes: readonly (readonly Point[])[], cell: number): () => Grid<LegRef> {
+/** This function gives a function that makes the grid of each leg of `routes` one time, at its first use. With `once`, a leg that several routes draw is in the grid one time. */
+function lazyGrid(routes: readonly (readonly Point[])[], cell: number, once: boolean): () => Grid<LegRef> {
   let grid: Grid<LegRef> | undefined;
   return () => {
     if (grid === undefined) {
       const made = new Grid<LegRef>(pointCell(routes.flat(), Math.max(1, 4 * cell)));
+      const seen = new Set<string>();
       routes.forEach((pts, route) => {
-        for (let k = 0; k + 1 < pts.length; k++) made.addSegment({ route, k }, pts[k]!, pts[k + 1]!);
+        for (let k = 0; k + 1 < pts.length; k++) {
+          if (once) {
+            const [a, b] = [`${pts[k]!.x},${pts[k]!.y}`, `${pts[k + 1]!.x},${pts[k + 1]!.y}`];
+            const key = a < b ? `${a},${b}` : `${b},${a}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+          }
+          made.addSegment({ route, k }, pts[k]!, pts[k + 1]!);
+        }
       });
       grid = made;
     }
@@ -221,6 +306,10 @@ function lazyGrid(routes: readonly (readonly Point[])[], cell: number): () => Gr
 /** This function gives the variables that the rule file `set` moves on the routes of `result`. */
 export function freeVariables(input: Graph, result: Result, set: RuleSet, clearance: number): readonly Variable[] {
   const first = result.routes.map((r) => r.points);
+  if (set.variable === "bends") {
+    const trunks = new Set((result.bundles ?? []).flatMap((b) => b.trunk.map((p) => `${p.x},${p.y}`)));
+    return bendVariables(first, trunks, outerGraph(input).nodes.map((n) => n.box), 3 * reachOf(set, clearance));
+  }
   const pinned = new Set<string>();
   const keyOf = (p: Point): string => `${p.x},${p.y}`;
   for (const run of result.runs ?? []) for (const p of run.points) pinned.add(keyOf(p));
@@ -243,11 +332,41 @@ export function freeVariables(input: Graph, result: Result, set: RuleSet, cleara
 }
 
 /**
+ * This function gives each place of one bend the sum of the slopes at all its places.
+ * A leg of `m` routes draws one line, and each route has the part `1 / m` of its ink. So one route has only a part of the slope of a shared bend.
+ */
+function shareSlope(gradient: readonly Float64Array[], places: readonly Int32Array[]): void {
+  const sums = new Map<number, [number, number]>();
+  places.forEach((ids, route) =>
+    ids.forEach((id, k) => {
+      const sum = sums.get(id) ?? [0, 0];
+      sum[0] += gradient[route]![2 * k]!;
+      sum[1] += gradient[route]![2 * k + 1]!;
+      sums.set(id, sum);
+    }),
+  );
+  places.forEach((ids, route) => ids.forEach((id, k) => gradient[route]!.set(sums.get(id)!, 2 * k)));
+}
+
+/**
  * This function moves the variables of `result` down the energy of the rule file `set` (RULE-036).
  * The rule file names the variable. A hard rule is not a term. A route that breaks one goes back to its first points, and so does a route with more crossings.
  */
 export function solveRules(input: Graph, result: Result, set: RuleSet, o: Readonly<SolverOptions>): Result {
   const terms = compileRules(set);
+  const descent = o.descent ?? "adam";
+  const faults = descentFaults(set, descent);
+  if (faults.length > 0) throw new Error(faults.join(" "));
+  if (set.variable === "bends") {
+    // One bend has the terms of several routes, so the order of the sums counts. The order of the ids makes the output the same for each order of the edges.
+    const order = result.routes.map((_, i) => i).sort((a, b) => (result.routes[a]!.edge < result.routes[b]!.edge ? -1 : 1));
+    if (order.some((from, i) => from !== i)) {
+      const sorted = solveRules(input, { ...result, routes: order.map((i) => result.routes[i]!) }, set, o);
+      const routes: Route[] = [];
+      order.forEach((from, i) => (routes[from] = sorted.routes[i]!));
+      return { ...sorted, routes };
+    }
+  }
   const c = Math.max(1e-6, o.clearance);
   const first = result.routes.map((r) => r.points);
   const variables = freeVariables(input, result, set, c);
@@ -263,19 +382,25 @@ export function solveRules(input: Graph, result: Result, set: RuleSet, o: Readon
   variables.forEach((v, i) => {
     const at = movers[v.route]!;
     for (let k = v.k; k <= v.last; k++) (at[k] ??= []).push(i);
+    for (const { route, k } of v.copies ?? []) (movers[route]![k] ??= []).push(i);
   });
-  const pointOf = (route: number, k: number): Point => {
-    const p = first[route]![k]!;
-    const list = movers[route]![k];
-    if (!list) return p;
-    let x = p.x;
-    let y = p.y;
-    for (const i of list) {
-      x += shift[i]! * variables[i]!.nx;
-      y += shift[i]! * variables[i]!.ny;
-    }
-    return { x, y };
+  const bends = set.variable === "bends";
+  // The points at this step. All slopes of a step read the same shifts, so one pass for each step gives each point one time.
+  const now: Point[][] = first.map((pts) => [...pts]);
+  const refresh = (): void => {
+    movers.forEach((points, route) =>
+      points.forEach((list, k) => {
+        if (list === undefined) return;
+        let { x, y } = first[route]![k]!;
+        for (const i of list) {
+          x += shift[i]! * variables[i]!.nx;
+          y += shift[i]! * variables[i]!.ny;
+        }
+        now[route]![k] = { x, y };
+      }),
+    );
   };
+  const pointOf = (route: number, k: number): Point => now[route]![k]!;
   // Each leg of each route, as the pairs of the sample: the free legs and the fixed legs.
   const all: { route: number; k: number }[] = [];
   first.forEach((pts, route) => {
@@ -283,10 +408,10 @@ export function solveRules(input: Graph, result: Result, set: RuleSet, o: Readon
   });
   const random = rng(Math.max(0, Math.floor(o.seed)));
   const steps = Math.max(1, Math.floor(o.steps));
-  const gradient = o.descent === "gradient";
+  const gradient = descent !== "adam";
   // A leg moves by 2 c at most, and a point moves with two legs. So two legs farther apart than this distance stay out of reach at each step.
   const reach = reachOf(set, c) + 8 * c;
-  const legGrid = lazyGrid(first, c);
+  const legGrid = lazyGrid(first, c, bends);
   const nearLegs = new Map<string, readonly LegRef[]>();
   const nearOf = (route: number, k: number): readonly LegRef[] => {
     const key = `${route}:${k}`;
@@ -309,28 +434,103 @@ export function solveRules(input: Graph, result: Result, set: RuleSet, o: Readon
     let gradient = drawn.get(options);
     if (gradient === undefined) {
       gradient = imageLoss(boxes, first.map((pts, route) => pts.map((_, k) => pointOf(route, k))), options, bounds).gradient;
+      if (bends) shareSlope(gradient, places);
       drawn.set(options, gradient);
     }
     return gradient;
   };
   const context: TermContext = { clearance: c, samples: gradient ? 0 : Math.max(1, Math.floor(o.samples)), random, all, pointOf, countOf: (route) => first[route]!.length, nearOf, imageOf };
+  // The guard `moves` limits each step. A point has two variables at most, and each one stays in 2 c, so no point leaves its first place by more than 4 c.
+  // The points of the drawing: the routes at one place that stay, or that move as one bend, have one point there.
+  const places = first.map((pts) => new Int32Array(pts.length));
+  const drawing = (): Drawing => {
+    const points: Point[] = [];
+    const free: boolean[] = [];
+    const legs: [number, number][] = [];
+    const ids = new Map<string, number>();
+    const drawnLegs = new Set<string>();
+    first.forEach((pts, route) =>
+      pts.forEach((p, k) => {
+        const moves = movers[route]![k] !== undefined;
+        const key = moves && !bends ? `${route}:${k}` : `${p.x},${p.y}`;
+        let id = ids.get(key);
+        if (id === undefined) {
+          id = points.length;
+          ids.set(key, id);
+          points.push(p);
+          free.push(moves);
+        }
+        places[route]![k] = id;
+        const from = places[route]![k - 1];
+        if (from === undefined || from === id) return;
+        const leg = from < id ? `${from},${id}` : `${id},${from}`;
+        if (drawnLegs.has(leg)) return;
+        drawnLegs.add(leg);
+        legs.push([from, id]);
+      }),
+    );
+    return { points, free, legs };
+  };
+  const field = set.guard === "moves" ? moveField(drawing(), boxes.length > 0 ? boxes : outerGraph(input).nodes.map((n) => n.box), 4 * c, c / 2) : undefined;
+  /** This function shortens the step from `before` to `shift`, so no point of it goes over its limit. The points of `now` are those of `before`. */
+  const keepTopology = (before: Float64Array): void => {
+    if (field === undefined) return;
+    movers.forEach((points, route) =>
+      points.forEach((list, k) => {
+        if (list === undefined) return;
+        field.x[places[route]![k]!] = now[route]![k]!.x;
+        field.y[places[route]![k]!] = now[route]![k]!.y;
+      }),
+    );
+    const limits = moveLimits(field);
+    const share = new Float64Array(variables.length).fill(1);
+    movers.forEach((points, route) =>
+      points.forEach((list, k) => {
+        if (list === undefined) return;
+        let length = 0;
+        for (const i of list) length += Math.abs(shift[i]! - before[i]!);
+        const limit = limits[places[route]![k]!]!;
+        if (length <= limit) return;
+        for (const i of list) share[i] = Math.min(share[i]!, limit / length);
+      }),
+    );
+    for (let i = 0; i < variables.length; i++) if (share[i]! < 1) shift[i] = before[i]! + share[i]! * (shift[i]! - before[i]!);
+  };
+  const project = descent === "projection" ? projector({ routes: first, variables, clearance: c, nearOf }, set) : undefined;
   let b1 = 1;
   let b2 = 1;
   for (let t = 0; t < steps; t++) {
+    if (project !== undefined) {
+      const before = shift.slice();
+      project(shift);
+      for (let i = 0; i < shift.length; i++) shift[i] = Math.max(-2 * c, Math.min(2 * c, shift[i]!));
+      keepTopology(before);
+      refresh();
+      o.watch?.(now);
+      continue;
+    }
     drawn.clear();
     b1 *= BETA1;
     b2 *= BETA2;
     const eta = (o.eta * c) / (1 + (9 * t) / Math.max(1, steps - 1));
     const grads = new Float64Array(variables.length);
-    variables.forEach((variable, i) => {
+    const slopeAt = (variable: Variable, shiftOf: number): number => {
       const a = pointOf(variable.route, variable.k);
       const b = pointOf(variable.route, variable.last);
       const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      const view: VariableView = { variable, shift: shift[i]!, a, b, mid, samples: samplesOf(variable, a, b, mid, pointOf) };
+      const view: VariableView = { variable, shift: shiftOf, a, b, mid, samples: samplesOf(variable, a, b, mid, pointOf) };
       let g = 0;
       for (const term of terms) g = term(view, context, g);
-      grads[i] = g;
+      return g;
+    };
+    variables.forEach((variable, i) => {
+      let g = slopeAt(variable, shift[i]!);
+      const views = variable.views ?? [];
+      for (const { route, k } of views) g += slopeAt({ ...variable, route, k, last: k }, shift[i]!);
+      grads[i] = views.length === 0 ? g : g / (views.length + 1);
     });
+    if (descent === "covariant") spreadSlopes(grads, variables, Math.max(0, o.smooth ?? 4));
+    const before = field === undefined ? shift : shift.slice();
     for (let i = 0; i < variables.length; i++) {
       const g = grads[i]!;
       if (gradient) {
@@ -343,13 +543,17 @@ export function solveRules(input: Graph, result: Result, set: RuleSet, o: Readon
       const vh = m2[i]! / (1 - b2);
       shift[i] = Math.max(-2 * c, Math.min(2 * c, shift[i]! - (eta * mh) / (Math.sqrt(vh) + EPS)));
     }
+    keepTopology(before);
+    refresh();
+    o.watch?.(now);
   }
-  const moved = new Set(variables.map((v) => v.route));
+  const moved = new Set(variables.flatMap((v) => [v.route, ...(v.copies ?? []).map((copy) => copy.route)]));
   const points = first.map((pts, route) => (moved.has(route) ? pts.map((_, k) => pointOf(route, k)) : pts));
   // A moved route with more crossings than its first points, against the other routes as they are, goes back to its first points.
+  // The guard `moves` keeps the crossings of the whole board, so one route back among moved routes could add a crossing. It has no such pass.
   let capped = false;
   let passBack = 0;
-  for (let round = 0; round < PASS_ROUNDS; round++) {
+  for (let round = 0; round < (field === undefined ? PASS_ROUNDS : 0); round++) {
     let back = 0;
     for (const route of moved) {
       if (points[route] === first[route] || crossingsOf(points[route]!, points, route) <= crossingsOf(first[route]!, points, route)) continue;
@@ -361,10 +565,12 @@ export function solveRules(input: Graph, result: Result, set: RuleSet, o: Readon
     capped = round === PASS_ROUNDS - 1;
   }
   const afterPass = [...points];
-  const build = (pts: readonly (readonly Point[])[]): Result => ({ ...result, routes: result.routes.map((r, i): Route => (pts[i] === r.points ? r : { ...r, points: pts[i]! })) });
+  const runs = bends && result.runs !== undefined ? { runs: movedRuns(input, first, now, result.runs) } : {};
+  const build = (pts: readonly (readonly Point[])[]): Result => ({ ...result, ...runs, routes: result.routes.map((r, i): Route => (pts[i] === r.points ? r : { ...r, points: pts[i]! })) });
   let out = build(points);
   let fixBack = 0;
-  for (let round = 0; round < 3; round++) {
+  // With `bends`, a route back alone would leave its shared way. The last guard then reads the whole board.
+  for (let round = 0; round < (bends ? 0 : 3); round++) {
     const faulty = new Set(checkProperties(input, out, 1_000_000).map((v) => v.edge));
     const fix = result.routes.map((r, i) => (faulty.has(r.edge) && points[i] !== first[i] ? i : -1)).filter((i) => i >= 0);
     if (fix.length === 0) break;

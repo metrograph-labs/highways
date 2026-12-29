@@ -50,15 +50,15 @@ describe("the idea queue (IDEA-QUEUE)", () => {
     ["WILD-003", "plugs", "auction"],
     ["WILD-033", "highway", "savings"],
     ["NAT-037", "highway", "current-corridors"],
-    ["NAT-034", "highway", "grassfire"],
+    ["NAT-034, RULE-030", "highway", "grassfire"],
     ["NAT-010", "group", "termites"],
     ["WILD-025", "router", "angle-cross"],
     ["RULE-017", "whole", "layers"],
-  ])("finds the set with no verdict of %s, the strategy %s/%s", (id, step, name) => {
+  ])("finds the set with no verdict of %s, the strategy %s/%s", (ids, step, name) => {
     const snapshots = [...loadSnapshots(), ...loadOptIn()].map((s) => s.snapshot);
     for (const set of VERDICT_SETS) {
       const cut = snapshots.map((s) => (s.set === set && s.step === step ? { ...s, rows: s.rows.filter((r) => r.strategy !== name) } : s));
-      expect(verdictFaults(ideaVerdicts(allStrategyIdeas(), verdictIndex(cut)))).toEqual([`${id} (${step}/${name}) has no verdict on ${set}.`]);
+      expect(verdictFaults(ideaVerdicts(allStrategyIdeas(), verdictIndex(cut)))).toEqual(ids.split(", ").map((id) => `${id} (${step}/${name}) has no verdict on ${set}.`));
     }
   });
 

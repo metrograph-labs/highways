@@ -33,6 +33,7 @@ import { DIVIDED_PLUG_DEFAULTS, DIVIDED_PLUG_SCHEMA, dividedEnds, type DividedPl
 import { dividedLevels, LINK_DIVIDED_DEFAULTS, LINK_DIVIDED_SCHEMA, type LinkDividedOptions } from "../levels/divided/index.ts";
 import { LINK_NUDGE_DEFAULTS, LINK_NUDGE_SCHEMA, nudgeLevels, type LinkNudgeOptions } from "../levels/nudge/index.ts";
 import { LINK_REPEL_DEFAULTS, LINK_REPEL_SCHEMA, repelLevels, type LinkRepelOptions } from "../levels/repel/index.ts";
+import { energyStrategy, type EnergyOptions } from "../routers/energy/index.ts";
 import { multilevelStrategy, type MultilevelOptions } from "../routers/multilevel/index.ts";
 import { skeletonStrategy, type SkeletonOptions } from "../routers/skeleton/index.ts";
 import { DIAGONAL_DEFAULTS, DIAGONAL_SCHEMA, diagonalEnds, type DiagonalOptions } from "../plugs/diagonal/index.ts";
@@ -52,6 +53,7 @@ import { DISPLACE_DEFAULTS, DISPLACE_OWN_SCHEMA, displaceRoom, type DisplaceOpti
 import { SEAM_ROOM_DEFAULTS, SEAM_OWN_SCHEMA, seamRoom, type SeamRoomOptions } from "../room/seams/index.ts";
 import { GUSSET_DEFAULTS, GUSSET_OWN_SCHEMA, gussetRoom, type GussetOptions } from "../room/gusset/index.ts";
 import { stressStrategy, type StressOptions } from "../routers/stress/index.ts";
+import { xpbdStrategy, type XpbdOptions } from "../routers/xpbd/index.ts";
 import { defineStrategy, type AnyStrategy, type CurveInput, type Strategy } from "./model.ts";
 import { ROOM_SCHEMA } from "./schemas.ts";
 
@@ -114,6 +116,8 @@ export const catalogOperators: {
   readonly repel: Strategy<"levels", LinkRepelOptions>;
   readonly nudge: Strategy<"levels", LinkNudgeOptions>;
   readonly dividedLinks: Strategy<"levels", LinkDividedOptions>;
+  readonly energy: Strategy<"router", EnergyOptions>;
+  readonly xpbd: Strategy<"router", XpbdOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -514,6 +518,8 @@ export const catalogOperators: {
     schema: LINK_DIVIDED_SCHEMA,
     run: (input, o) => dividedLevels(input, o),
   }),
+  energy: energyStrategy,
+  xpbd: xpbdStrategy,
 });
 
 /** The operators of `catalogOperators`, as a list in the order of the steps. */

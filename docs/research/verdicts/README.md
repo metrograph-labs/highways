@@ -55,9 +55,9 @@ One run can read all 15 snapshots (SCREEN-MATRIX). Give `set` and `step` as JSON
 - Each set and step gets its own job and its own artifact. The matrix runs 3 jobs at one time.
 - The job `stamps` of that run reads each committed snapshot against its verdict (STAMP-ON-RELEASE). Its artifact `stamps-<sha>` holds the snapshots with the same rows and their new stamps.
 - On `main`, the job `land` pushes the stamps to the branch `verdict-data`. The site and the test of CI count them there, with no commit.
-- The job `stamps-pr` puts the stamps on the branch `stamps/verdicts` and opens a draft pull request. A later read updates the open one.
-- That job is not in the workflow yet. `notes/stamps-pull-request.patch` adds it. Its scripts are `stamps-land.ts` and `stamps-request.ts`.
-- To apply the stamps of a run on another branch, start `gh run download <run> -n stamps-<sha> -D docs/research/verdicts` on a branch. Then open a pull request.
+- The job `stamps-pr` lands the read on the branch `stamps/verdicts` and opens a draft pull request. A later read updates the open one.
+- The job `notice` tells the owner when a job of the read failed. It opens one issue, and each later failed run adds one comment. The variable `NOTICE_ASSIGNEE` gives the login of the owner.
+- These two jobs are not in the workflow yet. `notes/stamps-pull-request.patch` adds them. Their scripts are `snapshots-land.ts`, `stamps-request.ts` and `read-notice.ts`.
 - A row that differs, or a snapshot with no read, fails the job `stamps`. The job does not stamp that snapshot.
 - The input `minutes` is the time limit of each job. On 2026-11-07, the job of `highway` on `screen-v3` took 33 minutes. Give 60 or more.
 - A paired screen takes one set and one step. A paired screen of a list fails in its first step.
@@ -72,6 +72,19 @@ One run can read all 15 snapshots (SCREEN-MATRIX). Give `set` and `step` as JSON
 - The test also counts the later stamps of the branch `verdict-data`, with the rule of the Pages build (STAMP-PR). Thus no person commits a stamp.
 - A stamp counts only for a snapshot with the same rows. With no such branch in the checkout, the committed stamps stay, and the log tells it.
 - The field `core` of a snapshot names the core of its first run. It tells the source of the rows, and no measure reads it.
+
+## How to land a finished run
+
+One command writes each record that a full read changes. Start it on a branch, from the root:
+
+1. `gh run download <run> -D <folder>`, with a new empty folder.
+2. `node packages/site/scripts/snapshots-land.ts <folder>`
+
+- A snapshot with the same rows gets the stamp of the run. A snapshot with a row that differs is new, with its record file.
+- The command also writes the record of the route pairs (`claims.json`) and `queue.json`. It adds an empty change note, because `claims.json` is in the core package.
+- It changes no file when a snapshot has no read or a later committed read. It also changes no file when the records do not give the new rows.
+- Its report has each row that moved. Find the commit that moved the rows, and write the cause into [CATALOG.md](../CATALOG.md).
+- When a label moves, the counts of the labels in the prose and the folder `key-split` can also be old. The tests of the site and of the core tell which.
 
 ## The branch `verdict-data`
 

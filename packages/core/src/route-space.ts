@@ -274,6 +274,8 @@ const NOT_DRAWN: readonly (readonly [strategy: Strategy<"router", object> | Stra
   [catalogOperators.colonies, NO_SCREEN],
   [catalogOperators.multilevel, NO_TIME],
   [catalogOperators.skeleton, NO_TIME],
+  [catalogOperators.energy, NO_TIME],
+  [catalogOperators.xpbd, NO_TIME],
   [elbowStrategy, NO_SCREEN],
   [aroundStrategy, NO_SCREEN],
 ] as (readonly [Strategy<"router", object> | Strategy<"highway", object>, string])[];
@@ -537,12 +539,28 @@ export const ROUTE_SPACE_NOT_DRAWN: Readonly<Record<string, string>> = Object.fr
 const notDrawn = (name: string): boolean => Object.hasOwn(ROUTE_SPACE_NOT_DRAWN, name);
 
 /**
+ * The values of a param that a draw leaves out, by `<strategy>.<option>`. Each value has a local screen of its quality and no time from CI, as the routers of `NO_TIME`.
+ * A new value in a draw changes each seeded sample, so the measured times of a grammar screen no longer fit its points. A row leaves this list with the time from CI.
+ */
+const VALUES_NOT_DRAWN: Readonly<Record<string, readonly string[]>> = { "rules.guard": ["moves"] };
+
+/** This function gives an option of the stage `routing` without the values of `VALUES_NOT_DRAWN`. */
+const drawnOption = (o: (typeof STAGES)[number]["options"][number]): (typeof STAGES)[number]["options"][number] => ({
+  ...o,
+  params: o.params.map((p) => {
+    const out = VALUES_NOT_DRAWN[`${o.id}.${p.name}`];
+    return out === undefined || p.values === undefined ? p : { ...p, values: p.values.filter((v) => !out.includes(String(v))) };
+  }),
+});
+
+/**
  * The part of `routeSpace` for a sample, a sweep or a search. It has no option of `ROUTE_SPACE_NOT_DRAWN`, and no constraint or named point of such an option.
+ * It also has no value `moves` of the param `guard` of `rules`, because no run in CI has its time.
  * A config of this space is a config of `routeSpace` with the same id, so `routeConfig` routes it.
  */
 export const routeDrawSpace: StrategySpace = Object.freeze({
   ...routeSpace,
-  stages: STAGES.map((s) => (s.name === "routing" ? { ...s, options: s.options.filter((o) => !notDrawn(o.id)) } : s)),
+  stages: STAGES.map((s) => (s.name === "routing" ? { ...s, options: s.options.filter((o) => !notDrawn(o.id)).map(drawnOption) } : s)),
   constraints: CONSTRAINTS.filter((c) => !("option" in c.if && c.if.stage === "routing" && notDrawn(String(c.if.option)))),
   named: Object.fromEntries(Object.entries(NAMED).filter(([name]) => !notDrawn(name))),
 } satisfies StrategySpace);

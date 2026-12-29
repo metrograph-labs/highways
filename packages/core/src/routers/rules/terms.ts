@@ -18,6 +18,10 @@ export interface Variable {
   readonly ny: number;
   /** The boxes near the points that it moves. */
   readonly boxes: readonly Box[];
+  /** The other places of the same bend, for a variable of `bends`. They move with it. */
+  readonly copies?: readonly LegRef[];
+  /** The part of `copies` with other legs. The slope of the variable is the mean over the first place and these places. So a way of many routes counts as one drawn way. */
+  readonly views?: readonly LegRef[];
 }
 
 /** One leg of a route, as a sample of a pair. */
@@ -70,7 +74,7 @@ export interface VariableView {
 export type CompiledTerm = (view: VariableView, context: TermContext, g: number) => number;
 
 /** This function gives the point of a box nearest to `p`. A point in the box gives the nearest point of its border. */
-function nearestOfBox(p: Point, b: Box): Point {
+export function nearestOfBox(p: Point, b: Box): Point {
   const qx = Math.max(b.x, Math.min(b.x + b.w, p.x));
   const qy = Math.max(b.y, Math.min(b.y + b.h, p.y));
   if (qx !== p.x || qy !== p.y) return { x: qx, y: qy };
@@ -136,6 +140,33 @@ function boxGapTerm(w: number, distance: number | undefined): CompiledTerm {
         const d = inside ? -d0 : d0;
         if (d >= D) continue;
         sum += w * part * (((-2 * (1 - d / D)) / D) * ((v.nx * dx + v.ny * dy) / d0));
+      }
+    }
+    return sum;
+  };
+}
+
+/** The least part of the distance that a barrier reads, so its slope has a limit. */
+const BARRIER_FLOOR = 0.05;
+
+/**
+ * This function compiles the barrier `w (1 - u)² / u` with `u = d / D`, over the near boxes at each sample of the variable (RULE-023). Its push has a limit: below a twentieth of the distance `D`, the slope stays the same.
+ * It takes the place of the logarithm of IPC (Li and others 2020), because it needs only `+`, `*` and `/`. A point in a box is in a frame, and it stays away from the side of the frame.
+ */
+function barrierTerm(w: number, distance: number | undefined): CompiledTerm {
+  return ({ variable: v, samples }, context, g) => {
+    const D = distance ?? context.clearance;
+    let sum = g;
+    for (const bx of v.boxes) {
+      for (const { point: p, part } of samples) {
+        const q = nearestOfBox(p, bx);
+        const dx = p.x - q.x;
+        const dy = p.y - q.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d >= D || d <= 1e-9) continue;
+        const u = Math.max(BARRIER_FLOOR, d / D);
+        // E = (1 - u)² / u, so dE/du = -(1 - u²) / u².
+        sum += w * part * ((-(1 - u * u) / (u * u) / D) * ((v.nx * dx + v.ny * dy) / d));
       }
     }
     return sum;
@@ -234,6 +265,7 @@ function compileRule(rule: Rule): CompiledTerm {
   if (rule.term === "angle") return angleTerm(rule.weight, rule.window ?? 1);
   if (rule.term === "direction") return directionTerm(rule.weight, rule.directions ?? 8);
   if (rule.term === "image") return imageTerm(rule.weight, rule.image ?? {});
+  if (rule.term === "barrier") return barrierTerm(rule.weight, rule.distance);
   return rule.select === "free-pairs" ? pairGapTerm(rule.weight, rule.distance) : boxGapTerm(rule.weight, rule.distance);
 }
 

@@ -18,6 +18,8 @@ export interface StrategyIdeas {
 export const EXTRA_LINKS: Readonly<Record<string, readonly string[]>> = {
   // CATALOG.md: "HWY-STEP (#67) added the strategy `corridors`, which is the prototype of `HWY-031`". The TSDoc of `corridors` in `builtins.ts` names it too.
   "highway:corridors": ["HWY-031"],
+  // `ideas/rules.json`: "The operator `grassfire` of the step `highway` builds this idea and NAT-034", in the result of `RULE-030`.
+  "highway:grassfire": ["RULE-030"],
 };
 
 /**
@@ -30,7 +32,8 @@ export const OPTION_LINKS: Readonly<Record<string, Readonly<Record<string, reado
   "router:shared-all": { order: ["WILD-022"] },
   "highway:shared-ways": { order: ["WILD-022"] },
   // `routers/rules/language.ts`: the doc comment of each rule file names its idea. The files `elastic`, `repulsion`, `magnetic`, `energy`, `image` and `torque` build these six, in this order.
-  "router:rules": { preset: ["RULE-001", "RULE-003", "RULE-004", "RULE-019", "RULE-027", "RULE-049"] },
+  // The value `moves` of the option `guard` is the limit of `routers/rules/moves.ts`, which builds `RULE-011`.
+  "router:rules": { preset: ["RULE-001", "RULE-003", "RULE-004", "RULE-019", "RULE-027", "RULE-049"], guard: ["RULE-011"] },
 };
 
 /** The pattern of an idea id in a text. */

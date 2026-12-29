@@ -843,6 +843,8 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `levels/repel` pushes the links of a level away from each other and from the groups.
 - `levels/nudge` gives the parallel links of a level even gaps.
 - `levels/divided` puts the two links of a pair of groups on two sides of a road, one for each direction.
+- `router/energy` moves the bends of `shared` down one energy. The routes turn less, each crossing stays, and no step takes a route into a box.
+- `router/xpbd` moves the same bends one rule at a time, with no slopes. The option `least` asks for a gap between two routes with no compliance. The limits of a step can leave a smaller gap.
 - `router/elbow` gives each edge at most two bends, and it does not read the other boxes. Import `elbowStrategy` or `elbowRouter`.
 - `router/around` gives horizontal and vertical ways around the other boxes with few bends. Import `aroundStrategy` or `aroundRouter`. The search of an edge reads only its 32 nearest boxes (`nearest`), and it keeps the full `margin`. An edge with no such way gets its elbow.
 

@@ -3,7 +3,7 @@ import { callerOf } from "@procedures/client/browser";
 import type { Exchange, Reply } from "polite-crawler/api";
 import { HostScheduler, type Clock } from "polite-crawler/politeness";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { readOfRun, requestText, STAMPS_BRANCH, stampsModule, type StampRead } from "./stamps-request.ts";
+import { NOTICE_TITLE, readOfRun, requestText, STAMPS_BRANCH, stampsModule, type StampRead } from "./stamps-request.ts";
 
 const { capture: telemetry, stop } = startCapture();
 beforeEach(() => telemetry.reset());
@@ -77,6 +77,83 @@ describe("the read of a run", () => {
     ];
     expect(readOfRun(files, 300)).toEqual({ run: 300, core: "0.25.0", date: "2026-12-30", names: ["a.json"], total: 3 });
     expect(readOfRun(files, 999)).toBeUndefined();
+  });
+});
+
+describe("the read of a run with new snapshots", () => {
+  it("names a snapshot whose rows come from the run, also when no snapshot has only its stamp", () => {
+    const files = [{ name: "a.json", text: snapshot() }, { name: "b.json", text: snapshot(300) }];
+    expect(readOfRun(files, 100)).toEqual({ run: 100, core: "0.18.0", date: "2026-11-13", names: [], fresh: ["a.json", "b.json"], total: 2 });
+    expect(readOfRun(files, 300)).toEqual({ run: 300, core: "0.25.0", date: "2026-12-30", names: ["b.json"], total: 2 });
+  });
+
+  it("gives a draft whose text names the new snapshots and the work of the person", async () => {
+    const github = fakeGitHub();
+    await github.request({ ...READ, names: ["screen-v1-router.json"], fresh: ["screen-v1-highway.json"] });
+    expect(github.pulls[0]).toMatchObject({ draft: true });
+    for (const text of ["1 of 2 snapshots are new", "- `screen-v1-highway.json`", "docs/research/CATALOG.md"]) expect(github.pulls[0]!.body).toContain(text);
+    await expect(github.request({ ...READ, names: [] })).rejects.toThrow();
+  });
+});
+
+/** This function makes the issues of a GitHub in memory, and the typed call of the notice. */
+function fakeIssues() {
+  const issues: { number: number; html_url: string; title: string; body: string; state: string; assignees?: string[]; comments: { body: string }[]; pull_request?: object }[] = [];
+  const pageOf = <T>(url: URL, all: readonly T[]): T[] => {
+    const [size, page] = [Number(url.searchParams.get("per_page") ?? 30), Number(url.searchParams.get("page") ?? 1)];
+    return all.slice(size * (page - 1), size * page);
+  };
+  const transport = (e: Exchange): Promise<Reply> => {
+    const url = new URL(e.url);
+    const at = /\/issues\/(\d+)\/comments$/u.exec(url.pathname)?.[1];
+    const input = JSON.parse(e.body ?? "{}") as { title: string; body: string; assignees?: string[] };
+    let body: unknown;
+    if (at !== undefined) {
+      const { comments } = issues.find((i) => i.number === Number(at))!;
+      if (e.method === "POST") comments.push(input);
+      body = e.method === "POST" ? input : pageOf(url, comments);
+    } else if (e.method === "POST") {
+      const number = issues.length + 1;
+      body = { ...input, number, html_url: `https://github.com/${REPO}/issues/${number}`, state: "open", comments: [] };
+      issues.push(body as (typeof issues)[number]);
+    } else body = pageOf(url, issues.filter((i) => i.state === url.searchParams.get("state")));
+    return Promise.resolve({ status: 200, statusText: "", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  };
+  const call = callerOf(stampsModule({ pace: { scheduler: new HostScheduler(clock, 1), now: clock.now }, transport, api: "https://api.example", token: TOKEN }));
+  return { issues, notice: (run: number, assignee?: string) => call(["stamps", "notice"], { repo: REPO, run, jobs: ["stamps", "land"], ...(assignee === undefined ? {} : { assignee }) }) as Promise<{ action: string; number: number }> };
+}
+
+describe("the notice of a failed read", () => {
+  it("opens one issue, gives each later run one comment, and tells no run two times", async () => {
+    const github = fakeIssues();
+    github.issues.push({ number: 1, html_url: "", title: NOTICE_TITLE, body: "", state: "open", comments: [], pull_request: {} });
+    expect(await github.notice(300, "an-owner")).toMatchObject({ action: "opened", number: 2 });
+    expect(await github.notice(300)).toMatchObject({ action: "known", number: 2 });
+    expect(await github.notice(400)).toMatchObject({ action: "added", number: 2 });
+    expect(await github.notice(400)).toMatchObject({ action: "known", number: 2 });
+    // The id 30 is the start of the id 300, and it is another run.
+    expect(await github.notice(30)).toMatchObject({ action: "added", number: 2 });
+    const [, issue] = github.issues;
+    expect(issue).toMatchObject({ title: NOTICE_TITLE, assignees: ["an-owner"] });
+    expect(issue!.body).toContain("`stamps`, `land`");
+    expect(issue!.comments).toHaveLength(2);
+    issue!.state = "closed";
+    expect(await github.notice(500)).toMatchObject({ action: "opened", number: 3 });
+    const spans = await telemetry.spans();
+    expect(spans.filter((s) => s.name === "stamps.notice")).toHaveLength(6);
+    expect((await telemetry.logRecords()).filter((l) => l.attributes["stamps.action"] === "opened")).toHaveLength(2);
+  });
+});
+
+describe("the notice of a failed read on a large list", () => {
+  it("finds the open issue and its comment behind the first page", async () => {
+    const github = fakeIssues();
+    for (let number = 1; number <= 130; number++) github.issues.push({ number, html_url: "", title: `Request ${number}`, body: "", state: "open", comments: [], pull_request: {} });
+    expect(await github.notice(300)).toMatchObject({ action: "opened", number: 131 });
+    expect(await github.notice(301)).toMatchObject({ action: "added", number: 131 });
+    github.issues[130]!.comments.unshift(...Array.from({ length: 120 }, () => ({ body: "a note" })));
+    expect(await github.notice(301)).toMatchObject({ action: "known", number: 131 });
+    expect(github.issues).toHaveLength(131);
   });
 });
 

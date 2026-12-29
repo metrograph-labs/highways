@@ -234,8 +234,8 @@ export function imageRouter(options: Partial<ImageOptions> & { readonly name: st
 }
 
 /**
- * The router strategy `image` (RULE-027, RULE-029 and RULE-031), with the rule `byCollection` of `shared`. It is not a built-in router, and it has no screen yet.
- * A screen module or a consumer adds it to a registry.
+ * The router strategy `image` (RULE-027, RULE-029 and RULE-031), with the rule `byCollection` of `shared`. It is not a built-in router.
+ * Its verdict is better on the crossings, and worse on the turn. The option `ink` of the router `energy` has the same loss with less turn.
  */
 export const imageStrategy: Strategy<"router", ImageOptions> = defineStrategy({
   step: "router",

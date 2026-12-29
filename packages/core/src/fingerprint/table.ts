@@ -94,6 +94,7 @@ export const ENTRY_FINGERPRINTS: Readonly<Record<string, string>> = Object.freez
   "router/corners": "3312464da3e65aaf",
   "router/corners-smooth": "c0b7e6e4bb7861ff",
   "router/elbow": "716785844a09fa4c",
+  "router/energy": "f8eaf1e342ef0cba",
   "router/image": "73844b4f83b351b8",
   "router/multilevel": "99fa96bcc26d6c32",
   "router/nudge": "2a1cf7be83c9f96b",
@@ -117,4 +118,5 @@ export const ENTRY_FINGERPRINTS: Readonly<Record<string, string>> = Object.freez
   "router/stress": "8a921b573d7e98d0",
   "router/tight": "f51746bce9998563",
   "router/trunks": "57336eafdbacdec2",
+  "router/xpbd": "0d59b49f490d0623",
 });

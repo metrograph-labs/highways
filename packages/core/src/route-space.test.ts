@@ -25,7 +25,7 @@ import { BASELINE_STRATEGIES, KEYED_STRATEGIES, OPT_IN_STRATEGIES, UNSCREENED_ST
 const named = routeSpace.named!;
 
 /** The routers and the plans that a draw leaves out, in the order of their points. */
-const NOT_DRAWN = ["one-trunk", "perimeter", "border-walk", "image", "rip-up", "angle-cross", "stress", "drainage", "branched", "vascular", "colonies", "multilevel", "skeleton", "elbow", "around"] as const;
+const NOT_DRAWN = ["one-trunk", "perimeter", "border-walk", "image", "rip-up", "angle-cross", "stress", "drainage", "branched", "vascular", "colonies", "multilevel", "skeleton", "energy", "xpbd", "elbow", "around"] as const;
 
 /** This function gives a keyed router, or a keyed plan as its router through `follow`. */
 function keyedRouter(name: string): Strategy<"router", object> {
@@ -142,6 +142,15 @@ describe("routeSpace (STAGE-DATA)", () => {
       expect(checkConfig(routeSpace, c)).toEqual([]);
       expect(configId(routeSpace, c)).toBe(configId(routeDrawSpace, c));
     }
+  });
+
+  it("draws no value of a param that waits for a time from CI, and `routeSpace` keeps the value", () => {
+    const guards = (space: StrategySpace): unknown => {
+      const guard = space.stages.find((s) => s.name === "routing")!.options.find((o) => o.id === "rules")!.params.find((p) => p.name === "guard")!;
+      return guard.kind === "enum" ? guard.values : undefined;
+    };
+    expect(guards(routeSpace)).toEqual(["board", "routes", "moves"]);
+    expect(guards(routeDrawSpace)).toEqual(["board", "routes"]);
   });
 
   // The 3 numbers of layout-stack: the base size, the rows that share a configId and the misfits.

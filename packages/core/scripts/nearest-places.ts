@@ -39,12 +39,13 @@ export const NEAREST_PLACES: readonly NearestPlace[] = Object.freeze([
   { name: "nearestOnLine", file: `${CORE}/geom.ts`, uses: "nearestOnSegment", move: "same", was: "The function `nearestOn` of `anchor` was a second copy of the loop." },
   { name: "shapeSkeleton", file: `${CORE}/highways/sbeb/index.ts`, uses: "pointSegmentDistance", move: "last-bits", was: "The function `segDist` subtracted the start of the segment first." },
   { name: "legGap", file: "packages/site/src/outlines.ts", uses: "pointSegmentDistance", move: "same", was: "The function had the formula of the home." },
+  { name: "gapOf", file: `${CORE}/routers/rules/moves.ts`, uses: "nearestShare", move: "same", was: "The divisor was the sum of two squares." },
   { name: "drawLeg", file: `${CORE}/routers/image/loss.ts`, uses: "nearestShare", move: "same", was: "The divisor was the sum of two squares. A leg shorter than 1e-9 had the share 0." },
   { name: "levelLoss", file: `${CORE}/routers/image/loss.ts`, uses: "nearestShare", move: "same", was: "The divisor was the sum of two squares. A leg shorter than 1e-9 had the share 0." },
 ]);
 
-/** The share of the nearest point of a segment: a quotient that is held in the range 0 to 1. The two orders of `Math.min` and `Math.max` count. */
-const CLAMPED_SHARE = /Math\.(?:max\(0, ?Math\.min\(1|min\(1, ?Math\.max\(0), ?\(\(/g;
+/** The share of the nearest point of a segment: a quotient that is held in the range 0 to 1. The two orders of `Math.min` and `Math.max` count. The quotient starts with a sum of two products, so a share of a length is another formula. */
+const CLAMPED_SHARE = /Math\.(?:max\(0, ?Math\.min\(1|min\(1, ?Math\.max\(0), ?\(+[^;/]*\*[^;/]*\+[^;/]*\*[^;/]*\) ?\//g;
 
 /** This function gives the number of the clamped shares in a source text. */
 export const clampedShares = (source: string): number => source.match(CLAMPED_SHARE)?.length ?? 0;

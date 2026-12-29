@@ -280,6 +280,7 @@ type DensityImage: .#DensityImage
 type DensityKernel: .#DensityKernel
 type DensitySource: .#DensitySource
 DepthLevelOptions: .#DepthLevelOptions
+type Descent: .#Descent
 type DesireOptions: .#DesireOptions
 type DesireWeight: .#DesireWeight
 DetailOptions: .#DetailOptions
@@ -300,6 +301,7 @@ EDGE_ORDERS: .#EDGE_ORDERS
 EDGE_PATH_DEFAULTS: .#EDGE_PATH_DEFAULTS
 ELASTIC_DEFAULTS: .#ELASTIC_DEFAULTS
 ELASTIC_RULES: .#ELASTIC_RULES
+ENERGY_DEFAULTS: .#ENERGY_DEFAULTS
 ENERGY_RULES: .#ENERGY_RULES
 ENTRY_FINGERPRINTS: .#ENTRY_FINGERPRINTS
 EPS_STEPS: .#EPS_STEPS
@@ -324,6 +326,7 @@ type EdgePlugs: .#EdgePlugs
 type ElasticOptions: .#ElasticOptions
 type ElasticStrategyOptions: .#ElasticStrategyOptions
 End: .#End
+type EnergyOptions: .#EnergyOptions
 EntryRead: .#EntryRead
 type EnumOption: @mark1russell7/layout-contract#EnumOption (external)
 EscapeMethod: .#EscapeMethod
@@ -1249,6 +1252,8 @@ type WeiszfeldOptions: .#WeiszfeldOptions
 WholeOutput: .#WholeOutput
 WidthScale: .#WidthScale
 type WspdOptions: .#WspdOptions
+XPBD_DEFAULTS: .#XPBD_DEFAULTS
+type XpbdOptions: .#XpbdOptions
 ZIPPER_DEFAULTS: .#ZIPPER_DEFAULTS
 ZOOM_LADDER_FORMAT: .#ZOOM_LADDER_FORMAT
 ZOOM_MARK_CONTROLS: .#ZOOM_MARK_CONTROLS
@@ -1496,6 +1501,7 @@ densityPlan: .#densityPlan
 densityRidges: .#densityRidges
 depositPeaks: .#depositPeaks
 depthLevels: .#depthLevels
+descentFaults: .#descentFaults
 desireRoom: .#desireRoom
 detailLevels: .#detailLevels
 detailWidth: .#detailWidth
@@ -1542,6 +1548,9 @@ elbowRouter: .#elbowRouter
 elbowRoutes: .#elbowRoutes
 elbowStrategy: .#elbowStrategy
 emptyBands: .#emptyBands
+energyRoutes: .#energyRoutes
+energyRules: .#energyRules
+energyStrategy: .#energyStrategy
 enumDimension: .#enumDimension
 escapeEnds: .#escapeEnds
 exactBoard: .#exactBoard
@@ -2249,6 +2258,9 @@ withStableOrder: .#withStableOrder
 withoutMixedKinds: .#withoutMixedKinds
 wspdGroups: .#wspdGroups
 wspdPlan: .#wspdPlan
+xpbdRoutes: .#xpbdRoutes
+xpbdRules: .#xpbdRules
+xpbdStrategy: .#xpbdStrategy
 zipLegs: .#zipLegs
 zipperPlan: .#zipperPlan
 zoomFrame: .#zoomFrame
@@ -3688,6 +3700,9 @@ export interface DepthLevelOptions extends Omit<LevelLinkOptions, "smooth" | "li
   readonly levels?: readonly number[];
 }
 
+### .#Descent
+type Descent = "adam" | "gradient" | "covariant" | "projection";
+
 ### .#DesireOptions
 interface DesireOptions extends Pick<RoomOptions, "gutter" | "spacing" | "router" | "snap"> {
   readonly weight?: DesireWeight;
@@ -3802,6 +3817,9 @@ export declare const ELASTIC_DEFAULTS: Readonly<Required<ElasticStrategyOptions>
 ### .#ELASTIC_RULES
 export declare const ELASTIC_RULES: RuleSet;
 
+### .#ENERGY_DEFAULTS
+export declare const ENERGY_DEFAULTS: Readonly<EnergyOptions>;
+
 ### .#ENERGY_RULES
 export declare const ENERGY_RULES: RuleSet;
 
@@ -3906,6 +3924,21 @@ type ElasticStrategyOptions = Pick<ElasticOptions, "step" | "rounds" | "clearanc
 export interface End {
   readonly node: string;
   readonly port?: string;
+}
+
+### .#EnergyOptions
+interface EnergyOptions {
+  readonly steps: number;
+  readonly eta: number;
+  readonly clearance: number;
+  readonly pull: number;
+  readonly apart: number;
+  readonly barrier: number;
+  readonly angle: number;
+  readonly spread: number;
+  readonly ink: number;
+  readonly clutter: number;
+  readonly levels: number;
 }
 
 ### .#EntryRead
@@ -7119,6 +7152,7 @@ export interface Rule {
   readonly select: RuleSelect;
   readonly term: RuleTerm;
   readonly weight: number;
+  readonly hard?: boolean;
   readonly distance?: number;
   readonly window?: number;
   readonly directions?: number;
@@ -7134,7 +7168,7 @@ export interface RuleCount {
 }
 
 ### .#RuleGuard
-export type RuleGuard = "board" | "routes";
+export type RuleGuard = "board" | "routes" | "moves";
 
 ### .#RulePreset
 export type RulePreset = "elastic" | "repulsion" | "adam" | "energy" | "torque" | "image" | "magnetic";
@@ -7150,16 +7184,16 @@ export interface RuleSet {
 }
 
 ### .#RuleTerm
-export type RuleTerm = "hold" | "spring" | "gap" | "angle" | "direction" | "image";
+export type RuleTerm = "hold" | "spring" | "gap" | "angle" | "direction" | "image" | "barrier";
 
 ### .#RuleVariable
-export type RuleVariable = "legs" | "points";
+export type RuleVariable = "legs" | "points" | "bends";
 
 ### .#RulesOptions
-export interface RulesOptions extends Omit<SolverOptions, "report"> {
+export interface RulesOptions extends Omit<SolverOptions, "report" | "watch" | "smooth" | "descent"> {
   readonly preset: RulePreset;
   readonly descent: "adam" | "gradient";
-  readonly variable: RuleVariable;
+  readonly variable: Exclude<RuleVariable, "bends">;
   readonly guard: RuleGuard;
 }
 
@@ -8024,9 +8058,11 @@ interface SolverOptions {
   readonly steps: number;
   readonly seed: number;
   readonly clearance: number;
-  readonly descent?: "adam" | "gradient";
+  readonly descent?: Descent;
+  readonly smooth?: number;
   readonly crossingCount?: CrossingCountKind;
   readonly report?: ((outcome: SolverOutcome) => void) | undefined;
+  readonly watch?: ((routes: readonly (readonly Point[])[]) => void) | undefined;
 }
 
 ### .#SolverOutcome
@@ -8868,6 +8904,8 @@ interface Variable {
   readonly nx: number;
   readonly ny: number;
   readonly boxes: readonly Box[];
+  readonly copies?: readonly LegRef[];
+  readonly views?: readonly LegRef[];
 }
 
 ### .#VariableView
@@ -9034,6 +9072,18 @@ interface WspdOptions {
   readonly separation: number;
   readonly minSize: number;
   readonly spine: GroupSpine;
+}
+
+### .#XPBD_DEFAULTS
+export declare const XPBD_DEFAULTS: Readonly<XpbdOptions>;
+
+### .#XpbdOptions
+interface XpbdOptions {
+  readonly steps: number;
+  readonly clearance: number;
+  readonly pull: number;
+  readonly apart: number;
+  readonly least: number;
 }
 
 ### .#ZIPPER_DEFAULTS
@@ -9670,6 +9720,8 @@ export declare const catalogOperators: {
   readonly repel: Strategy<"levels", LinkRepelOptions>;
   readonly nudge: Strategy<"levels", LinkNudgeOptions>;
   readonly dividedLinks: Strategy<"levels", LinkDividedOptions>;
+  readonly energy: Strategy<"router", EnergyOptions>;
+  readonly xpbd: Strategy<"router", XpbdOptions>;
 };
 
 ### .#cellCoverage
@@ -9989,6 +10041,9 @@ export declare function depositPeaks(image: DensityImage, deposit: Float64Array,
 ### .#depthLevels
 export declare function depthLevels(input: LevelInput, options?: DepthLevelOptions): Level[];
 
+### .#descentFaults
+export declare function descentFaults(set: RuleSet, descent: Descent): string[];
+
 ### .#desireRoom
 export declare function desireRoom(items: readonly Boxed[], links: readonly RoomLink[], options?: DesireOptions): Gap[];
 
@@ -10123,6 +10178,15 @@ export declare const elbowStrategy: Strategy<"router", object>;
 
 ### .#emptyBands
 export declare function emptyBands(probes: readonly FingerprintProbe[]): string[];
+
+### .#energyRoutes
+export declare function energyRoutes(input: Graph, result: Result, options?: Partial<EnergyOptions>): Result;
+
+### .#energyRules
+export declare function energyRules({ pull, apart, barrier, angle, ink, clutter, levels }: Pick<EnergyOptions, "pull" | "apart" | "barrier" | "angle"> & Partial<Pick<EnergyOptions, "ink" | "clutter" | "levels">>): RuleSet;
+
+### .#energyStrategy
+export declare const energyStrategy: Strategy<"router", EnergyOptions>;
 
 ### .#enumDimension
 export declare function enumDimension(name: string, values: readonly string[], value: string, meaning: string): CorpusDimension$1;
@@ -11790,7 +11854,7 @@ export declare function ruleCounts(rows: readonly SuiteRow[]): RuleCount[];
 export declare function ruleLanes(rule: LaneRule, h: Highway, bundle: readonly string[]): string[];
 
 ### .#rulesRouter
-export declare function rulesRouter(options: Partial<RulesOptions> & {
+export declare function rulesRouter(options: Partial<Omit<RulesOptions, "descent">> & Pick<SolverOptions, "descent" | "smooth"> & {
   readonly name: string;
   readonly rules?: RuleSet;
   readonly rule?: GroupRule;
@@ -12472,6 +12536,15 @@ export declare function wspdGroups(input: HighwayInput, o: Readonly<WspdOptions>
 
 ### .#wspdPlan
 export declare function wspdPlan(input: HighwayInput, o: Readonly<WspdOptions>): HighwayPlan;
+
+### .#xpbdRoutes
+export declare function xpbdRoutes(input: Graph, result: Result, options?: Partial<XpbdOptions>): Result;
+
+### .#xpbdRules
+export declare function xpbdRules({ clearance, pull, apart, least }: Pick<XpbdOptions, "clearance" | "pull" | "apart" | "least">): RuleSet;
+
+### .#xpbdStrategy
+export declare const xpbdStrategy: Strategy<"router", XpbdOptions>;
 
 ### .#zipLegs
 export declare function zipLegs(a0: Point, a1: Point, b0: Point, b1: Point, o: ZipLimits): Zip | undefined;
