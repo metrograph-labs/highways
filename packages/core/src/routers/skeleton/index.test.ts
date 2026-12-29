@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkProperties } from "../../bench/properties.ts";
+import { SCREEN_SETS } from "../../bench/screen/index.ts";
 import type { Box, Point } from "../../geom.ts";
 import { clustered, hub } from "../../highways/fixtures.test-util.ts";
 import type { Graph, Route } from "../../model.ts";
@@ -49,16 +50,17 @@ describe("skeletonPoint (RULE-059)", () => {
 
 describe("the router skeleton (RULE-059)", () => {
   it("moves the bends of a street to its middle line, and the ends stay", () => {
-    const { routes, tried } = skeletonBends(street, hugs);
+    const { routes, tried, free, reached, stopped } = skeletonBends(street, hugs);
     const p = routes[0]!.points;
     expect(tried).toBe(2);
+    expect({ free, reached, stopped }).toEqual({ free: 2, reached: 2, stopped: 0 });
     expect([p[0], p.at(-1)]).toEqual([hugs[0]!.points[0], hugs[0]!.points.at(-1)]);
     for (const q of p.slice(1, -1)) expect(q.y).toBeCloseTo(40, 6);
   });
 
   it("moves a bend a part of the way with a share, and not at all with the share 0", () => {
     for (const q of skeletonBends(street, hugs, { share: 0.5 }).routes[0]!.points.slice(1, -1)) expect(q.y).toBeCloseTo(31, 6);
-    expect(skeletonBends(street, hugs, { share: 0 })).toEqual({ routes: hugs, tried: 0 });
+    expect(skeletonBends(street, hugs, { share: 0 })).toEqual({ routes: hugs, tried: 0, free: 2, reached: 0, stopped: 0 });
   });
 
   it("refuses a move that brings a leg to a box", () => {
@@ -71,7 +73,7 @@ describe("the router skeleton (RULE-059)", () => {
 
   it("stops at the work limit", () => {
     expect(skeletonBends(street, hugs, { moves: 1 }).tried).toBe(1);
-    expect(skeletonBends(street, hugs, { moves: 0 })).toEqual({ routes: hugs, tried: 0 });
+    expect(skeletonBends(street, hugs, { moves: 0 })).toEqual({ routes: hugs, tried: 0, free: 2, reached: 0, stopped: 0 });
   });
 
   it("gives the same routes each time, with no break of a hard rule", { timeout: 30_000 }, () => {
@@ -90,4 +92,20 @@ describe("the router skeleton (RULE-059)", () => {
     expect(checkOptions(skeletonStrategy, SKELETON_DEFAULTS)).toEqual([]);
     expect(Object.keys(SKELETON_SCHEMA).sort()).toEqual(Object.keys(SKELETON_DEFAULTS).sort());
   });
+});
+
+describe("the bends of the first screen set", () => {
+  it("come to the skeleton for 77%, and the guard of the boxes stops 1%", () => {
+    const sum = { free: 0, reached: 0, stopped: 0 };
+    for (const family of SCREEN_SETS["screen-v1"]!.families) {
+      for (let seed = 0; seed < family.seeds; seed++) {
+        const graph = family.make(seed);
+        const { free, reached, stopped } = skeletonBends(graph, sharedRouter({ name: "shared", rule: byCollection }).route(graph).routes);
+        sum.free += free;
+        sum.reached += reached;
+        sum.stopped += stopped;
+      }
+    }
+    expect(sum).toEqual({ free: 5077, reached: 3933, stopped: 58 });
+  }, 60_000);
 });

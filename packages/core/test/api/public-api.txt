@@ -7851,6 +7851,9 @@ interface SkeletonOptions {
 interface SkeletonResult {
   readonly routes: readonly Route[];
   readonly tried: number;
+  readonly free: number;
+  readonly reached: number;
+  readonly stopped: number;
 }
 
 ### .#SkeletonTarget

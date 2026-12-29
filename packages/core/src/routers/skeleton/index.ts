@@ -90,10 +90,16 @@ export function skeletonPoint(boxes: readonly Box[], p: Point, reach: number): P
   return at(hi);
 }
 
-/** The result of `skeletonBends`: the routes, and the number of the moves that the function tried. */
+/** The result of `skeletonBends`: the routes, the number of the moves that the function tried, and the counts of the bends. */
 export interface SkeletonResult {
   readonly routes: readonly Route[];
   readonly tried: number;
+  /** The bends that a move can change: each bend of a route that is not an end. */
+  readonly free: number;
+  /** The free bends that went the full way. With the share 1, these bends are on the skeleton. */
+  readonly reached: number;
+  /** The free bends with a point of the skeleton in reach, where the guard of the boxes refused each move. */
+  readonly stopped: number;
 }
 
 /**
@@ -107,8 +113,9 @@ export function skeletonBends(graph: Graph, start: readonly Route[], options: Pa
   const model = bendsOf(graph, start);
   const boxes = nodeGrid(graph.nodes);
   const blocked = legGuard(graph, clearance);
-  let tried = 0;
-  for (const i of reach > 0 && share > 0 ? freeBends(model.bends) : []) {
+  const free = freeBends(model.bends);
+  let [tried, reached, stopped] = [0, 0, 0];
+  for (const i of reach > 0 && share > 0 ? free : []) {
     if (tried >= moves) break;
     const v = model.bends[i]!;
     // The nearest box is at most `reach` away, and the move is at most `reach`. So the second box is at most `3 * reach` from the bend.
@@ -123,17 +130,23 @@ export function skeletonBends(graph: Graph, start: readonly Route[], options: Pa
     const to = skeletonPoint(near, v, reach);
     if (to === undefined) continue;
     let part = Math.min(1, share);
+    let refused = 0;
     for (let h = 0; h <= HALVES && tried < moves; h++, part /= 2) {
       const p = { x: v.x + part * (to.x - v.x), y: v.y + part * (to.y - v.y) };
       if ((p.x - v.x) ** 2 + (p.y - v.y) ** 2 < NEAR * NEAR) break;
       tried++;
-      if ([...v.legs.values()].some((l) => blocked(v, p, model.bends[l.to]!, l.own))) continue;
+      if ([...v.legs.values()].some((l) => blocked(v, p, model.bends[l.to]!, l.own))) {
+        refused++;
+        continue;
+      }
+      if (h === 0) reached++;
       v.x = p.x;
       v.y = p.y;
       break;
     }
+    if (refused > HALVES) stopped++;
   }
-  return { routes: routesOf(model, start), tried };
+  return { routes: routesOf(model, start), tried, free: free.length, reached, stopped };
 }
 
 /** The base router of `skeleton`: `shared` with the rule `byCollection`. */

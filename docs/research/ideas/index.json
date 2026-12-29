@@ -28260,10 +28260,34 @@
             "new": {
               "all": 94
             }
+          },
+          "Links in the lane of the link of the other direction, screen-v1, against depths": {
+            "base": {
+              "all": 706
+            },
+            "new": {
+              "all": 42
+            }
+          },
+          "Links in the lane of the link of the other direction, screen-v2, against depths": {
+            "base": {
+              "all": 2414
+            },
+            "new": {
+              "all": 114
+            }
+          },
+          "Links in the lane of the link of the other direction, screen-v3, against depths": {
+            "base": {
+              "all": 3892
+            },
+            "new": {
+              "all": 114
+            }
           }
         },
         "verdict": "screened",
-        "note": "The operator `divided` of the step `levels`. The keep rule is met on each of the three sets. The links that lie on the link of the other direction fall by 95%, 96% and 98%, and the rule asks for 80%. The links through a box stay the same, and the distance of the links from their routes (Z9) falls by 0.2% or less. This is a local read, and no gain test ran."
+        "note": "The operator `divided` of the step `levels`. The keep rule is met on each of the three sets. The links that lie on the link of the other direction fall by 95%, 96% and 98%, and the rule asks for 80%. The links that stay within a lane width of that link fall by 94%, 95% and 97%, so a reader sees the change. The mean of R12 over all the links falls by 1%, 7% and 7% only. The links through a box stay the same, and the distance of the links from their routes (Z9) falls by 0.2% or less. This is a local read, and no gain test ran."
       }
     },
     {

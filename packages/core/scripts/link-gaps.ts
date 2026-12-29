@@ -1,11 +1,13 @@
 // The space between the links of the zoom levels but the last, for `depths` and the level strategies that move links.
 // The first value is R12 over the links. The second value is the count of the links that lie on the line of the link in the other direction, so a reader sees one link.
+// The third value is the count of the links that stay within a lane width of the link in the other direction. A shift that no reader sees does not lower it.
 // The screen of the step `levels` has no such values, and the keep rules of RULE-060, RULE-061 and RULE-062 ask for them.
 // Start: `node scripts/link-gaps.ts [--set screen-v1] [--out <file>]`. The numbers come from the boards only, so a run on each computer gives the same file.
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { routeSeparation } from "../src/bench/measures/lanes.ts";
+import { MEASURE_LANE_WIDTH, routeSeparation } from "../src/bench/measures/lanes.ts";
 import { SCREEN_SETS } from "../src/bench/screen/index.ts";
+import { dist, nearestOnLine, type Point } from "../src/geom.ts";
 import type { Graph, Level, Route } from "../src/model.ts";
 import { sectionsRouter } from "../src/routers/sections.ts";
 import type { Strategy } from "../src/strategies/model.ts";
@@ -23,6 +25,19 @@ export function hiddenLinks({ links }: Level): number {
   return links.filter((l) => lines.has(JSON.stringify([l.source, l.target, l.points]))).length;
 }
 
+/** This function gives the largest distance from a point of one line to the other line, over the points of the two lines. */
+const apart = (a: readonly Point[], b: readonly Point[]): number => Math.max(...a.map((p) => dist(p, nearestOnLine(b, p))), ...b.map((p) => dist(p, nearestOnLine(a, p))));
+
+/** This function gives the count of the links of a level near to the link in the other direction. A near link stays nearer than `width` from end to end. */
+export function nearLinks({ links }: Level, width: number = MEASURE_LANE_WIDTH): number {
+  const key = (source: string, target: string): string => JSON.stringify([source, target]);
+  const ways = new Map(links.map((l) => [key(l.source, l.target), l.points]));
+  return links.filter((l) => {
+    const back = ways.get(key(l.target, l.source));
+    return back !== undefined && apart(l.points, back) < width;
+  }).length;
+}
+
 /** The space between the links of one board. */
 export interface LinkGaps {
   /** The sum of R12 over the levels. */
@@ -32,6 +47,10 @@ export interface LinkGaps {
   readonly links: number;
   /** The links that lie on the line of the link in the other direction. */
   readonly hidden: number;
+  /** The links that stay nearer than a lane width to the link in the other direction. */
+  readonly near: number;
+  /** The way of each link, as text. Two strategies with the same text at an index give the same way. */
+  readonly ways: readonly string[];
 }
 
 /** This function gives the space between the links of a board, over the levels but the last. */
@@ -39,7 +58,7 @@ export function linkGaps(graph: Graph, level?: Strategy<"levels">): LinkGaps {
   const { levels = [] } = sectionsRouter({ name: "sections", ...(level ? { level } : {}) }).route(graph);
   const read = levels.slice(0, -1).filter((l) => l.links.length > 1);
   const sum = (value: (l: Level) => number): number => read.reduce((n, l) => n + value(l), 0);
-  return { separation: sum((l) => routeSeparation(linkRoutes(l))), levels: read.length, links: sum((l) => l.links.length), hidden: sum(hiddenLinks) };
+  return { separation: sum((l) => routeSeparation(linkRoutes(l))), levels: read.length, links: sum((l) => l.links.length), hidden: sum(hiddenLinks), near: sum((l) => nearLinks(l)), ways: read.flatMap((l) => l.links.map((k) => JSON.stringify([k.source, k.target, k.points]))) };
 }
 
 /** One row of the table: a strategy on a screen set. */
@@ -53,6 +72,10 @@ export interface LinkGapRow {
   readonly links: number;
   /** The links that lie on the line of the link in the other direction. */
   readonly hidden: number;
+  /** The links that stay nearer than a lane width to the link in the other direction. */
+  readonly near: number;
+  /** The links with another way than that of `depths`. */
+  readonly moved: number;
   /** The boards on which the sum of R12 is lower than that of `depths`, and the boards on which it is higher. */
   readonly better: number;
   readonly worse: number;
@@ -66,7 +89,7 @@ export function linkGapRows(set: string): LinkGapRow[] {
   const base = boards.map((b) => linkGaps(b));
   return Object.entries(STRATEGIES).map(([strategy, level]) => {
     const own = level ? boards.map((b) => linkGaps(b, level)) : base;
-    const total = (key: keyof LinkGaps): number => own.reduce((n, r) => n + r[key], 0);
+    const total = (key: Exclude<keyof LinkGaps, "ways">): number => own.reduce((n, r) => n + r[key], 0);
     const levels = total("levels");
     const change = own.map((r, i) => r.separation - base[i]!.separation);
     return {
@@ -77,6 +100,8 @@ export function linkGapRows(set: string): LinkGapRow[] {
       separation: Number((total("separation") / Math.max(1, levels)).toFixed(4)),
       links: total("links"),
       hidden: total("hidden"),
+      near: total("near"),
+      moved: own.reduce((n, r, i) => n + r.ways.filter((w, k) => w !== base[i]!.ways[k]).length, 0),
       better: change.filter((d) => d < -1e-9).length,
       worse: change.filter((d) => d > 1e-9).length,
     };

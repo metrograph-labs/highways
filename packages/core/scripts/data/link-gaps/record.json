@@ -7,6 +7,8 @@
     "separation": 0.6008,
     "links": 2677,
     "hidden": 692,
+    "near": 706,
+    "moved": 0,
     "better": 0,
     "worse": 0
   },
@@ -18,6 +20,8 @@
     "separation": 0.5285,
     "links": 2677,
     "hidden": 582,
+    "near": 704,
+    "moved": 1358,
     "better": 9,
     "worse": 3
   },
@@ -29,6 +33,8 @@
     "separation": 0.6014,
     "links": 2677,
     "hidden": 692,
+    "near": 706,
+    "moved": 303,
     "better": 5,
     "worse": 4
   },
@@ -40,6 +46,8 @@
     "separation": 0.5947,
     "links": 2677,
     "hidden": 36,
+    "near": 42,
+    "moved": 774,
     "better": 5,
     "worse": 6
   },
@@ -51,6 +59,8 @@
     "separation": 0.5485,
     "links": 9551,
     "hidden": 2336,
+    "near": 2414,
+    "moved": 0,
     "better": 0,
     "worse": 0
   },
@@ -62,6 +72,8 @@
     "separation": 0.4496,
     "links": 9551,
     "hidden": 1988,
+    "near": 2406,
+    "moved": 4730,
     "better": 43,
     "worse": 13
   },
@@ -73,6 +85,8 @@
     "separation": 0.546,
     "links": 9551,
     "hidden": 2336,
+    "near": 2408,
+    "moved": 1439,
     "better": 27,
     "worse": 18
   },
@@ -84,6 +98,8 @@
     "separation": 0.511,
     "links": 9551,
     "hidden": 94,
+    "near": 114,
+    "moved": 2799,
     "better": 30,
     "worse": 16
   },
@@ -95,6 +111,8 @@
     "separation": 0.4226,
     "links": 17641,
     "hidden": 3792,
+    "near": 3892,
+    "moved": 0,
     "better": 0,
     "worse": 0
   },
@@ -106,6 +124,8 @@
     "separation": 0.3607,
     "links": 17641,
     "hidden": 3218,
+    "near": 3880,
+    "moved": 8360,
     "better": 98,
     "worse": 43
   },
@@ -117,6 +137,8 @@
     "separation": 0.4155,
     "links": 17641,
     "hidden": 3792,
+    "near": 3874,
+    "moved": 2790,
     "better": 74,
     "worse": 42
   },
@@ -128,6 +150,8 @@
     "separation": 0.3926,
     "links": 17641,
     "hidden": 94,
+    "near": 114,
+    "moved": 4557,
     "better": 86,
     "worse": 35
   }
