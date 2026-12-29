@@ -1,7 +1,7 @@
 import { COMPARE_STEPS, createRegistry, getStrategy, listStrategies, STRATEGIES, type AnyStrategy, type Registry, type Step, type Strategy } from "@mark1russell7/highways";
 import { describe, expect, it } from "vitest";
 import { COMPARE_BOARDS, computePanels, controlOptions, CURVE_ROUTER, PACKED_BOARD, type ControlOption, type OptionValues, type Panel } from "./compare-data.ts";
-import { COMPARE_STRATEGIES } from "./opt-in.ts";
+import { COMPARE_STRATEGIES } from "./compare-registry.ts";
 
 /** The boards of the test, in the order of the page. A control is live when it changes the output on one of them. */
 const BOARDS = COMPARE_BOARDS.map((b) => b.id);

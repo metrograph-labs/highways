@@ -1,7 +1,7 @@
 import { BUILT_IN_STRATEGIES, createRegistry, defineStrategy, listStrategies, STRATEGIES, straightRouter, type Graph } from "@mark1russell7/highways";
 import { describe, expect, it } from "vitest";
 import { bestValues, COLUMNS, COMPARE_BOARDS, computePanels, formatHash, parseHash, pickFirst, readPick, type ComparePanels } from "./compare-data.ts";
-import { COMPARE_STRATEGIES } from "./opt-in.ts";
+import { COMPARE_STRATEGIES } from "./compare-registry.ts";
 
 /** The board of 100 nodes: the fixture `small-clustered`, with made-up data. */
 const BOARD = "small-clustered";
