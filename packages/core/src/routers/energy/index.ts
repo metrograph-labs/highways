@@ -28,10 +28,16 @@ export interface EnergyOptions {
   readonly angle: number;
   /** The spread of a step along its route (RULE-026), as in the motion planner CHOMP. The value 0 moves each bend alone. The default is 0. */
   readonly spread: number;
+  /** The weight of the ink of the drawn image: the ink over a cap, and the ink over the boxes (RULE-027). The value 0 turns the term off. The default is 0. */
+  readonly ink: number;
+  /** The weight of the direction clutter of the drawn image (RULE-029): near legs then turn parallel. The value 0 turns the term off. The default is 0. */
+  readonly clutter: number;
+  /** The number of zoom levels of the drawn image (RULE-031). The options `ink` and `clutter` read it. The default is 1. */
+  readonly levels: number;
 }
 
 /** The default options of the router `energy`. On `screen-v1`, 60 steps with the step size 0.3 give only 1% less turn. */
-export const ENERGY_DEFAULTS: Readonly<EnergyOptions> = Object.freeze({ steps: 30, eta: 0.5, clearance: 8, pull: 1, apart: 1, barrier: 1, angle: 1, spread: 0 });
+export const ENERGY_DEFAULTS: Readonly<EnergyOptions> = Object.freeze({ steps: 30, eta: 0.5, clearance: 8, pull: 1, apart: 1, barrier: 1, angle: 1, spread: 0, ink: 0, clutter: 0, levels: 1 });
 
 /** The declarations of the options of the router `energy` (RULE-023). */
 export const ENERGY_SCHEMA: OptionSchema<EnergyOptions> = {
@@ -43,16 +49,20 @@ export const ENERGY_SCHEMA: OptionSchema<EnergyOptions> = {
   barrier: { type: "number", min: 0, max: 8, step: 0.25, marks: [0, 1, 4], default: 1, describe: "The weight of the barrier at the sides of the boxes." },
   angle: { type: "number", min: 0, max: 8, step: 0.25, marks: [0, 1, 4], default: 1, describe: "The weight of the turn of each crossing toward a right angle." },
   spread: { type: "number", min: 0, max: 32, step: 1, marks: [0, 4, 16], default: 0, describe: "The spread of a step along its route (RULE-026). The value 0 moves each bend alone." },
+  ink: { type: "number", min: 0, max: 8, step: 0.25, marks: [0, 1, 4], default: 0, describe: "The weight of the ink of the drawn image, over a cap and over the boxes (RULE-027)." },
+  clutter: { type: "number", min: 0, max: 8, step: 0.25, marks: [0, 0.5, 2], default: 0, describe: "The weight of the direction clutter of the drawn image (RULE-029)." },
+  levels: { type: "integer", min: 1, max: 4, step: 1, marks: [1, 2, 3], default: 1, describe: "The number of zoom levels of the drawn image (RULE-031). Only `ink` and `clutter` read it." },
 };
 
 /** This function gives the rule file of the router `energy`. A term with the weight 0 is not in the file. */
-export function energyRules({ pull, apart, barrier, angle }: Pick<EnergyOptions, "pull" | "apart" | "barrier" | "angle">): RuleSet {
+export function energyRules({ pull, apart, barrier, angle, ink = 0, clutter = 0, levels = 1 }: Pick<EnergyOptions, "pull" | "apart" | "barrier" | "angle"> & Partial<Pick<EnergyOptions, "ink" | "clutter" | "levels">>): RuleSet {
   const rules: readonly Rule[] = [
     { select: "free", term: "hold", weight: 0.05 },
     { select: "free", term: "spring", weight: pull },
     { select: "free-pairs", term: "gap", weight: apart },
     { select: "free-boxes", term: "barrier", weight: barrier },
     { select: "free-crossings", term: "angle", weight: angle },
+    { select: "free-image", term: "image", weight: ink + clutter > 0 ? 1 : 0, image: { density: ink, boxInk: ink, clutter, levels } },
   ];
   return { variable: "bends", guard: "moves", rules: rules.filter((r) => r.weight > 0) };
 }

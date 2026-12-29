@@ -330,6 +330,23 @@ export function freeVariables(input: Graph, result: Result, set: RuleSet, cleara
 }
 
 /**
+ * This function gives each place of one bend the sum of the slopes at all its places.
+ * A leg of `m` routes draws one line, and each route has the part `1 / m` of its ink. So one route has only a part of the slope of a shared bend.
+ */
+function shareSlope(gradient: readonly Float64Array[], places: readonly Int32Array[]): void {
+  const sums = new Map<number, [number, number]>();
+  places.forEach((ids, route) =>
+    ids.forEach((id, k) => {
+      const sum = sums.get(id) ?? [0, 0];
+      sum[0] += gradient[route]![2 * k]!;
+      sum[1] += gradient[route]![2 * k + 1]!;
+      sums.set(id, sum);
+    }),
+  );
+  places.forEach((ids, route) => ids.forEach((id, k) => gradient[route]!.set(sums.get(id)!, 2 * k)));
+}
+
+/**
  * This function moves the variables of `result` down the energy of the rule file `set` (RULE-036).
  * The rule file names the variable. A hard rule is not a term. A route that breaks one goes back to its first points, and so does a route with more crossings.
  */
@@ -415,6 +432,7 @@ export function solveRules(input: Graph, result: Result, set: RuleSet, o: Readon
     let gradient = drawn.get(options);
     if (gradient === undefined) {
       gradient = imageLoss(boxes, first.map((pts, route) => pts.map((_, k) => pointOf(route, k))), options, bounds).gradient;
+      if (bends) shareSlope(gradient, places);
       drawn.set(options, gradient);
     }
     return gradient;

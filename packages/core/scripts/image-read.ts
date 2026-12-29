@@ -1,5 +1,5 @@
 /**
- * This script writes the record `image-read/1`: what the router `image` does to the routes of `shared` on the boards of `screen-v3`.
+ * This script writes the record `image-read/1`: what the router `image`, and the router `energy` with an image loss, do to the routes of `shared` on the boards of `screen-v3`.
  * It reads counts only and no time, so each computer gives the same record. A screen in CI gives the verdict.
  * Usage: `node packages/core/scripts/image-read.ts <out.json>`.
  */
@@ -8,9 +8,11 @@ import { dirname } from "node:path";
 import { median } from "@mark1russell7/rigor-statistics";
 import { checkProperties } from "../src/bench/properties.ts";
 import { measureQuality } from "../src/bench/quality.ts";
+import { outerGraph, type Graph, type Result } from "../src/model.ts";
 import { inputGraph } from "../src/bench/screen/forms.ts";
 import { SCREEN_SETS } from "../src/bench/screen/index.ts";
-import { imageRoutes, type ImageLossOptions } from "../src/routers/image/index.ts";
+import { energyRoutes, type EnergyOptions } from "../src/routers/energy/index.ts";
+import { IMAGE_LOSS_DEFAULTS, imageBounds, imageLoss, imageRoutes, type ImageLossOptions } from "../src/routers/image/index.ts";
 import { sharedRouter } from "../src/routers/shared.ts";
 import { byCollection } from "../src/routers/trunks.ts";
 import { setInputs } from "./corpus-files.ts";
@@ -23,7 +25,38 @@ export const IMAGE_SETTINGS: Readonly<Record<string, Partial<ImageLossOptions>>>
   zoom: { levels: 3 },
 };
 
-/** One row of the record: the medians over the seeds of one family. Each ratio compares the router `image` with `shared`. */
+/** The settings of the router `energy` of the same read. The first one has no image loss, so it shows what the other rules of `energy` give. The other three are the rows of `screens/rule-solvers.ts`. */
+export const ENERGY_SETTINGS: Readonly<Record<string, { readonly options: Partial<EnergyOptions>; readonly loss: Partial<ImageLossOptions> }>> = {
+  energy: { options: {}, loss: {} },
+  "energy-ink": { options: { ink: 3 }, loss: {} },
+  "energy-clutter": { options: { clutter: 0.5 }, loss: { density: 0, clutter: 1 } },
+  "energy-zoom": { options: { ink: 3, levels: 3 }, loss: { levels: 3 } },
+};
+
+/** The number of zoom levels of the read of the worst level. It is the count of the setting `zoom`. */
+const LEVELS = 3;
+
+/** This function gives the ink loss of a drawing at each zoom level alone (RULE-031). */
+function levelLosses(graph: Graph, first: Result, result: Result): number[] {
+  const boxes = outerGraph(graph).nodes.map((n) => n.box);
+  const bounds = imageBounds(boxes, first.routes.map((r) => r.points));
+  return Array.from({ length: LEVELS }, (_, level) => imageLoss(boxes, result.routes.map((r) => r.points), { side: IMAGE_LOSS_DEFAULTS.side / 2 ** level }, bounds).total);
+}
+
+/** This function moves the routes of `from` with one setting, and gives the loss of the image before and after. */
+function moved(graph: Graph, from: Result, setting: string): { readonly result: Result; readonly free: number; readonly moved: number; readonly before: ReturnType<typeof imageLoss>; readonly after: ReturnType<typeof imageLoss> } {
+  const energy = ENERGY_SETTINGS[setting];
+  if (energy === undefined) return imageRoutes(graph, from, IMAGE_SETTINGS[setting]!);
+  const boxes = outerGraph(graph).nodes.map((n) => n.box);
+  const bounds = imageBounds(boxes, from.routes.map((r) => r.points));
+  const lossOf = (r: Result): ReturnType<typeof imageLoss> => imageLoss(boxes, r.routes.map((x) => x.points), energy.loss, bounds);
+  const result = energyRoutes(graph, from, energy.options);
+  // The router `energy` moves each bend, and the ends stay.
+  const free = from.routes.reduce((n, r) => n + Math.max(0, r.points.length - 2), 0);
+  return { result, free, moved: result.routes.filter((r, i) => r.points !== from.routes[i]!.points).length, before: lossOf(from), after: lossOf(result) };
+}
+
+/** One row of the record: the medians over the seeds of one family. Each ratio compares the router of the setting with `shared`. */
 export interface ImageRow {
   readonly family: string;
   readonly setting: string;
@@ -37,9 +70,11 @@ export interface ImageRow {
   readonly peak: number;
   readonly density: number;
   readonly clutter: number;
+  /** The ratio of the ink loss at the zoom level with the least gain, of 3 levels (RULE-031). */
+  readonly worst: number;
   readonly crossings: number;
   readonly detour: number;
-  /** The breaks of the hard rules that `image` adds, over all the boards. */
+  /** The breaks of the hard rules that the router adds, over all the boards. */
   readonly addedBreaks: number;
 }
 
@@ -59,11 +94,12 @@ export function imageRows(keep: (family: string) => boolean = () => true, log: (
     const boards = inputs.map((i) => {
       const graph = inputGraph(i);
       const from = base.route(graph);
-      return { graph, from, quality: measureQuality(graph, from), breaks: checkProperties(graph, from, 1_000_000).length };
+      return { graph, from, levels: levelLosses(graph, from, from), quality: measureQuality(graph, from), breaks: checkProperties(graph, from, 1_000_000).length };
     });
-    for (const [setting, options] of Object.entries(IMAGE_SETTINGS)) {
+    for (const setting of [...Object.keys(IMAGE_SETTINGS), ...Object.keys(ENERGY_SETTINGS)]) {
       const reads = boards.map((b) => {
-        const report = imageRoutes(b.graph, b.from, options);
+        const report = moved(b.graph, b.from, setting);
+        const levels = levelLosses(b.graph, b.from, report.result);
         const quality = measureQuality(b.graph, report.result);
         return {
           moved: report.moved,
@@ -73,6 +109,7 @@ export function imageRows(keep: (family: string) => boolean = () => true, log: (
           peak: ratio(report.after.peak, report.before.peak),
           density: ratio(report.after.density, report.before.density),
           clutter: ratio(report.after.clutter, report.before.clutter),
+          worst: Math.max(...levels.map((v, i) => ratio(v, b.levels[i]!))),
           crossings: ratio(quality.crossings, b.quality.crossings),
           detour: ratio(quality.detour, b.quality.detour),
           added: checkProperties(b.graph, report.result, 1_000_000).length - b.breaks,
@@ -89,6 +126,7 @@ export function imageRows(keep: (family: string) => boolean = () => true, log: (
         peak: mid((r) => r.peak),
         density: mid((r) => r.density),
         clutter: mid((r) => r.clutter),
+        worst: mid((r) => r.worst),
         crossings: mid((r) => r.crossings),
         detour: mid((r) => r.detour),
         addedBreaks: reads.reduce((n, r) => n + r.added, 0),

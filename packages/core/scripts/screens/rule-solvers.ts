@@ -28,6 +28,11 @@ export const rulesMovesRepulsion = limited("rules-moves-repulsion", "The rule fi
 export const energy = catalogOperators.energy;
 export const energySpread = option(energy, "energy-spread", { spread: 4 });
 
+// The energy with the losses of the drawn image: the ink (RULE-027), the direction clutter (RULE-029) and the ink over three zoom levels (RULE-031). The keep rules read them beside the rows of `image.ts`.
+export const energyInk = option(energy, "energy-ink", { ink: 3 });
+export const energyClutter = option(energy, "energy-clutter", { clutter: 0.5 });
+export const energyZoom = option(energy, "energy-zoom", { ink: 3, levels: 3 });
+
 // The projection of the rules (RULE-022), and the same with a hard least gap between two routes (RULE-009).
 export const xpbd = catalogOperators.xpbd;
 export const xpbdLeast = option(xpbd, "xpbd-least", { least: 4 });
