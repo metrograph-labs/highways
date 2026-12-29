@@ -313,6 +313,9 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@mark1russell7/capacity':
+        specifier: ^0.3.1
+        version: 0.3.1(esbuild@0.28.2)(zod@4.6.7)
       '@mark1russell7/cartography':
         specifier: ^0.2.14
         version: 0.2.14(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(zod@4.6.7)
@@ -728,6 +731,15 @@ packages:
       dependency-cruiser:
         optional: true
 
+  '@mark1russell7/capacity@0.3.1':
+    resolution: {integrity: sha512-asHuICDU8cbBrUgu+VEAOkcvD1HwvBn9ZkpXUTFsR9nByQTxo5SN10ONvQYsJ/pcL/MqBTWe+/McxaA9ar0kCg==}
+    engines: {node: '>=22.12'}
+    peerDependencies:
+      zod: ^4.1.0
+    peerDependenciesMeta:
+      zod:
+        optional: true
+
   '@mark1russell7/cartography@0.2.14':
     resolution: {integrity: sha512-tvXWVfvTvePgoYOHqwmH5thi9rMSGGNEtOu7uq+uzJMauJCiyq705PdaHW6X5W0ICcJob4foBcp7sXWd8co6Zg==}
     engines: {node: '>=22.12'}
@@ -736,8 +748,15 @@ packages:
     resolution: {integrity: sha512-z/YDqwiJeAsVWqDOlhBEPninUC7k1veZsQwA0YNGIJ0JW4oywzL9fHAsmUzbCmEc8Ym8/AwJYH/MlhBTQaL/Iw==}
     engines: {node: '>=22'}
 
+  '@mark1russell7/coeval@0.34.0':
+    resolution: {integrity: sha512-RBffEYCcXuHYuEWUzQw6ebrT86aCsfp3SGvUiKlZ/cfZE7RVNbWLITtUtnPDorD+radOYxDZNSo3kS1LsqBfkg==}
+
   '@mark1russell7/coeval@0.38.3':
     resolution: {integrity: sha512-m81ApYCVR2FPxQ1rdfHYOvLyL+rfgE3HpIVVUfj3pqJKGRTr52MaUQV0jEzLRecNSsM3CRz3v4xI775g0fV6+Q==}
+
+  '@mark1russell7/collections@0.10.2':
+    resolution: {integrity: sha512-uOqrK6ZYqgbG8DLchTU2FO8DcNeeeLbNAqR8E3YTe/HKK3rk4ZpR0M0GlYG/7ApiWfrFkVhW1rCF6opaeiL16g==}
+    engines: {node: '>=22.12'}
 
   '@mark1russell7/collections@0.11.6':
     resolution: {integrity: sha512-7vYnlTkNTuPia5GXimxVildlFreRrbpZBqNEq92sNzd9e4pNRQ1r+BbAAH8x/uLzBLA3nr5oNJNp64tDs5zA8A==}
@@ -925,6 +944,16 @@ packages:
     resolution: {integrity: sha512-gZi/dKLnrGs/kjP7uLLwq+RUq8rHMcQ+N6aBU581bwGPopWCYtoSrGVTdaunnfC4VkzbOiCXVOaSCBltoREfFQ==}
     engines: {node: '>=22'}
 
+  '@mark1russell7/rigor-bench@0.3.38':
+    resolution: {integrity: sha512-7M1kI0NAVXRaWTKIykzqiqRKRpShr+BhNKKo56xOWoDO1RhgU72lfqGO/4OhHEeR/DQIFfZkzYcVu4Xr9mgcZw==}
+    engines: {node: '>=22'}
+    hasBin: true
+    peerDependencies:
+      esbuild: ^0.28.2
+    peerDependenciesMeta:
+      esbuild:
+        optional: true
+
   '@mark1russell7/rigor-bench@0.5.7':
     resolution: {integrity: sha512-opwpmv0x7YqO5xT7S5hxBxcta8r6gq7wgkmGupcdOYB/Fz+L9k4Tp6IuP/3P1OL1yCVEtRYNKraU5G5BFo3flw==}
     engines: {node: '>=22'}
@@ -941,6 +970,10 @@ packages:
 
   '@mark1russell7/rigor-generators@0.2.13':
     resolution: {integrity: sha512-X6C3JyB5rLbHlFy8rWfAHAqBny2xswvcNf2jtEEgQ5MBads1Wpf/GRxfTkwk+LsvsBaJn6kJD8tOWmNuFhQYYQ==}
+    engines: {node: '>=22'}
+
+  '@mark1russell7/rigor-statistics@0.1.29':
+    resolution: {integrity: sha512-Wh91NJIwxIRN3+a5V2bqUkMhdPcjHI+gVZBCnohf12ZegdSTNqGlpqS2WXYmrRVjasF9EBgm1lC8GQNYpBSg7Q==}
     engines: {node: '>=22'}
 
   '@mark1russell7/rigor-statistics@0.2.51':
@@ -1127,6 +1160,15 @@ packages:
   '@mark1russell7/typeset@0.8.5':
     resolution: {integrity: sha512-j2WC2JIIC9jF26H8Y/T+WZMubMcG/DcZ2mCdJwI75bePuAv9Tql9yd8vapmtYf8zNYz2gyAIQJGfwK4DnNDWxg==}
     engines: {node: '>=22.12'}
+
+  '@mark1russell7/vex-compiler@0.20.5':
+    resolution: {integrity: sha512-UcYk8iBxwTpeYvEu9BegcJd/LmVR9g03GuLQj6Yhw0RokgLXltyxcphqjcvwsWVOzOIsNwEzZC4g2FocrdlrlQ==}
+
+  '@mark1russell7/vex-domains@0.20.5':
+    resolution: {integrity: sha512-9cXMFsKOwk3hFhm2PEODEkx151aJPlSN/0Mj0Lj9blDV6+mplifKjVlVzxtXTaj7JXayaVMSqwzSW4ZCX1y9NQ==}
+
+  '@mark1russell7/vex@0.20.5':
+    resolution: {integrity: sha512-h169Iqyfh78/X06KQH+D8Nh9yl2O5aegjSku44lI3bOntZDXiBAIVy5JYWlty1CkYIIa3zfV/e+11B0aw2DwSw==}
 
   '@mozilla/readability@0.6.0':
     resolution: {integrity: sha512-juG5VWh4qAivzTAeMzvY9xs9HY5rAcr2E4I7tiSSCokRFi7XIZCAu92ZkSTsIj1OPceCifL3cpfteP3pDT9/QQ==}
@@ -1684,6 +1726,10 @@ packages:
 
   ast-v8-to-istanbul@1.1.1:
     resolution: {integrity: sha512-QmzOa8xpnVjk2botMMjRTxzL7EpsIvZ7sViopWNNJRDrBD5M+ayjPn7zkqwlY5YF7Wrn1nBHZIhZh2AaeEPeXg==}
+
+  astring@1.9.0:
+    resolution: {integrity: sha512-LElXdjswlqjWrPpJFg1Fx4wpkOCxj1TDHlSV4PlaRxHGWko024xICaa97ZkMfs6DRKlCguiAI+rbXv5GWwXIkg==}
+    hasBin: true
 
   boolbase@2.0.0:
     resolution: {integrity: sha512-DkVaaQHymRhpYEYo9x1oo7Q7B0Y6KJUsjm3c9eTyFDby4MHLBTwZ6ZDWBel5zrYxj1WsZgC5oLpiz+93MluXeA==}
@@ -2870,6 +2916,20 @@ snapshots:
       '@swc/core': 1.16.32
       dependency-cruiser: 18.9.1
 
+  '@mark1russell7/capacity@0.3.1(esbuild@0.28.2)(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/optional': 1.10.1
+      '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
+      '@mark1russell7/rigor-bench': 0.3.38(esbuild@0.28.2)
+      '@mark1russell7/rigor-statistics': 0.2.51
+      '@mark1russell7/vex': 0.20.5(zod@4.6.7)
+      '@mark1russell7/vex-compiler': 0.20.5(zod@4.6.7)
+      '@mark1russell7/vex-domains': 0.20.5(zod@4.6.7)
+    optionalDependencies:
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - esbuild
+
   '@mark1russell7/cartography@0.2.14(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(zod@4.6.7)':
     dependencies:
       '@mark1russell7/geo': 0.5.32(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(zod@4.6.7)
@@ -2903,10 +2963,25 @@ snapshots:
 
   '@mark1russell7/code-shape@0.0.4': {}
 
+  '@mark1russell7/coeval@0.34.0(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/collections': 0.10.2(zod@4.6.7)
+      '@mark1russell7/rigor-generators': 0.1.19
+    transitivePeerDependencies:
+      - zod
+
   '@mark1russell7/coeval@0.38.3(zod@4.6.7)':
     dependencies:
       '@mark1russell7/collections': 0.11.6(zod@4.6.7)
       '@mark1russell7/rigor-generators': 0.2.13
+    transitivePeerDependencies:
+      - zod
+
+  '@mark1russell7/collections@0.10.2(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/algebra': 0.8.10(zod@4.6.7)
+      '@mark1russell7/optional': 1.10.1
+      '@mark1russell7/rigor-statistics': 0.1.29
     transitivePeerDependencies:
       - zod
 
@@ -3222,6 +3297,14 @@ snapshots:
     dependencies:
       '@mark1russell7/integer': 0.1.3
 
+  '@mark1russell7/rigor-bench@0.3.38(esbuild@0.28.2)':
+    dependencies:
+      '@mark1russell7/rigor-generators': 0.2.13
+      '@mark1russell7/rigor-statistics': 0.2.51
+      '@mark1russell7/text': 0.0.40
+    optionalDependencies:
+      esbuild: 0.28.2
+
   '@mark1russell7/rigor-bench@0.5.7(esbuild@0.28.2)':
     dependencies:
       '@mark1russell7/optional': 1.10.1
@@ -3234,6 +3317,10 @@ snapshots:
   '@mark1russell7/rigor-generators@0.1.19': {}
 
   '@mark1russell7/rigor-generators@0.2.13': {}
+
+  '@mark1russell7/rigor-statistics@0.1.29':
+    dependencies:
+      '@mark1russell7/rigor-generators': 0.1.19
 
   '@mark1russell7/rigor-statistics@0.2.51':
     dependencies:
@@ -3358,6 +3445,28 @@ snapshots:
       - '@opentelemetry/semantic-conventions'
       - async-browser-context
       - page-lifecycle-tracker
+      - zod
+
+  '@mark1russell7/vex-compiler@0.20.5(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/coeval': 0.34.0(zod@4.6.7)
+      '@mark1russell7/vex': 0.20.5(zod@4.6.7)
+      acorn: 8.19.2
+      astring: 1.9.0
+    transitivePeerDependencies:
+      - zod
+
+  '@mark1russell7/vex-domains@0.20.5(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
+      '@mark1russell7/vex': 0.20.5(zod@4.6.7)
+    transitivePeerDependencies:
+      - zod
+
+  '@mark1russell7/vex@0.20.5(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/coeval': 0.34.0(zod@4.6.7)
+    transitivePeerDependencies:
       - zod
 
   '@mozilla/readability@0.6.0': {}
@@ -3885,6 +3994,8 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       estree-walker: 3.0.3
       js-tokens: 10.0.3
+
+  astring@1.9.0: {}
 
   boolbase@2.0.0: {}
 

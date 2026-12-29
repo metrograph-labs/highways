@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { siteKpi, siteStamps } from "@mark1russell7/site-pages/vite";
 import { defineConfig, type Plugin } from "vite";
+import { COMPARE_STRATEGIES } from "./src/compare-registry.ts";
+import { REGISTRY_MODULE, registrySource } from "./src/page-registry.ts";
 import { boundOf } from "./src/atlas-bounds.ts";
 import { atlasData, type AtlasPage } from "./src/atlas-data.ts";
 import { atlasBounds, ATLAS_FILES } from "./src/atlas-files.ts";
@@ -126,11 +128,26 @@ function committedResults(): Plugin {
   };
 }
 
+/**
+ * This plugin puts the texts of the registry in place of its code in the build of the pages. The build of a worker has its own plugins, so it keeps the code.
+ * The development server has one build for the pages and the workers, so it keeps the code in the two.
+ */
+function pageRegistry(): Plugin {
+  const id = "\0virtual:page-registry";
+  return {
+    name: "highways-page-registry",
+    apply: "build",
+    enforce: "pre",
+    resolveId: (source) => (source.endsWith(REGISTRY_MODULE) ? id : undefined),
+    load: (source) => (source === id ? registrySource(COMPARE_STRATEGIES) : undefined),
+  };
+}
+
 // The site has seven pages: the live demo, the examples, the compare page, the results, the strategy cards, the atlas and the explorer.
 export default defineConfig({
   base,
   // The freshness gate of the Pages workflow reads the stamps of the verdicts (VERDICT-STAMPS) and of the benchmark snapshot (HOME-STAMPS).
-  plugins: [committedResults(), siteKpi(kpiInput, env), siteStamps(() => siteDataStamps(snapshotFiles(root).map((f) => JSON.parse(f.text) as VerdictHeader), benchMeta(), "metrograph-labs/highways"))],
+  plugins: [pageRegistry(), committedResults(), siteKpi(kpiInput, env), siteStamps(() => siteDataStamps(snapshotFiles(root).map((f) => JSON.parse(f.text) as VerdictHeader), benchMeta(), "metrograph-labs/highways"))],
   worker: { format: "es" },
   build: {
     target: "es2022",
