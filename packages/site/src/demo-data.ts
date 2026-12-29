@@ -17,7 +17,7 @@ import {
   type Step,
   type Strategy,
 } from "@mark1russell7/highways";
-import { COMPARE_STRATEGIES } from "./opt-in.ts";
+import { COMPARE_STRATEGIES } from "./compare-registry.ts";
 import { controlOptions, textOptions } from "./options.ts";
 
 /** The option values of the demo, by step, then by the name of the strategy, then by the key of the option. */

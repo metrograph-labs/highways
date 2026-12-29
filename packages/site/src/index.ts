@@ -5,9 +5,11 @@ import levelsText from "../content/levels.md?raw";
 import noBenchText from "../content/nobench.md?raw";
 import readme from "../../../README.md?raw";
 import { benchLabel } from "./bench-label.ts";
+import type * as CurveCode from "./curve-code.ts";
 import type { PageBenchRow } from "./bench-rows.ts";
 import { html, inline, README, sectionOf } from "./content.ts";
-import { COMPARE_STRATEGIES, OPT_IN_NOTES, OPT_IN_TAG } from "./opt-in.ts";
+import { COMPARE_STRATEGIES } from "./compare-registry.ts";
+import { OPT_IN_NOTES, OPT_IN_TAG } from "./opt-in.ts";
 import { demoPickers, groupKey, PICK_LABELS, type DemoPick, type DemoPicker } from "./demo-data.ts";
 import { cleanDemoOptions, DEMO_FIXTURES, formatSettings, GENERATED, hasSettings, parseSettings, pickOfSettings, type DemoSettings, type RuleStep } from "./demo-link.ts";
 import { measureRows, shortMeasures } from "./demo-measures.ts";
@@ -19,7 +21,7 @@ import type { RouteDone, RouteReply } from "./protocol.ts";
 import { RouteQueue } from "./route-queue.ts";
 import "./style.css";
 import { MapView, type BundleView } from "./view.ts";
-import { escapeAttribute as esc } from "@mark1russell7/text";
+import { errorMessage, escapeAttribute as esc } from "@mark1russell7/text";
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
@@ -466,7 +468,27 @@ function prefetch(graph: Graph): void {
   for (const r of ROUTERS) if (OPT_IN_NOTES[r.name] === undefined) void route(pickOf(r.name, ""), false);
 }
 
+/** The code of the curves. It loads at the first curve that is not straight, because the first drawing has straight curves. */
+let curveCode: typeof CurveCode | undefined;
+let curveLoad: Promise<void> | undefined;
+
+/** This function loads the code of the curves one time, then it draws the map again. The page shows a load that fails, and the next drawing tries again. */
+function loadCurves(): void {
+  curveLoad ??= import("./curve-code.ts").then(
+    (code) => {
+      curveCode = code;
+      render();
+    },
+    (error: unknown) => {
+      curveLoad = undefined;
+      $("status").hidden = false;
+      $("status").textContent = `The curve did not load: ${errorMessage(error)}`;
+    },
+  );
+}
+
 function render(): void {
+  if (state.picks.curve !== "straight" && curveCode === undefined) loadCurves();
   const done = current;
   const graph = boardOf(done);
   const shared = done?.segments !== undefined;
@@ -481,7 +503,7 @@ function render(): void {
   follow.disabled = !levels;
   if (levels && !state.follow) levelInput.value = String(state.level);
   const curveOptions = state.options.curve?.[state.picks.curve];
-  view.set({ graph, done, bundles: state.bundles, curve: state.picks.curve, ...(curveOptions ? { curveOptions } : {}), level: state.follow ? "auto" : state.level, selected: state.selected });
+  view.set({ graph, done, bundles: state.bundles, curve: state.picks.curve, curveCode, ...(curveOptions ? { curveOptions } : {}), level: state.follow ? "auto" : state.level, selected: state.selected });
   if (!levels) {
     $("level-name").textContent = "This router gives no zoom levels.";
     $("level-badge").hidden = true;

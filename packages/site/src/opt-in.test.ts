@@ -3,7 +3,8 @@ import { BUILT_IN_STRATEGIES, listStrategies, OPT_IN_STRATEGIES, STRATEGIES, typ
 import { describe, expect, it } from "vitest";
 import { compareBoardOf, computePanels, parseHash, START } from "./compare-data.ts";
 import { demoPickers } from "./demo-data.ts";
-import { COMPARE_STRATEGIES, OPT_IN_NOTES } from "./opt-in.ts";
+import { COMPARE_STRATEGIES } from "./compare-registry.ts";
+import { OPT_IN_NOTES } from "./opt-in.ts";
 
 /** This function reads a file of the repository. */
 const repoFile = (path: string): string => readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
