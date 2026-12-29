@@ -79,6 +79,14 @@ describe("the first load of a built page", () => {
     expect(staticImports('const text="from \\"./no.js\\"";x.import("./no.js")')).toEqual([]);
     expect(namedFiles('<link rel="icon" href="/i.svg"><script>let a</script>')).toEqual([]);
   });
+
+  it("reads no tag of a comment, and makes no tag from the text around a comment", () => {
+    const script = '<script src="/a.js"></script>';
+    const a = [{ kind: "script", url: "/a.js" }];
+    expect(namedFiles(`<!-- ${script} --><!-- b <!-- ${script} -->${script}`)).toEqual(a);
+    expect(namedFiles(`${script}<!-- ${script}`)).toEqual(a);
+    expect(namedFiles('<scr<!-- b -->ipt src="/a.js"></script>')).toEqual([]);
+  });
 });
 
 describe("the budget of a page", () => {

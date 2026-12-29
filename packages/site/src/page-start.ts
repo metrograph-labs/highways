@@ -78,10 +78,24 @@ export interface PageFile {
 /** This function reads the attributes of one HTML tag. */
 const attributesOf = (tag: string): Map<string, string> => new Map([...tag.matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)].map((m) => [m[1]!.toLowerCase(), m[2]!]));
 
+/**
+ * This function gives the HTML without its comments. A comment with no end goes to the end of the text, as in a browser.
+ * A space stays in the place of each comment, so the text around it cannot join into a new tag.
+ */
+const withoutComments = (html: string): string =>
+  html
+    .split("<!--")
+    .map((part, at) => {
+      if (at === 0) return part;
+      const end = part.indexOf("-->");
+      return end === -1 ? "" : part.slice(end + 3);
+    })
+    .join(" ");
+
 /** This function gives the scripts and the style sheets that the HTML names. */
 export function namedFiles(html: string): { readonly kind: "script" | "style"; readonly url: string }[] {
   const out: { kind: "script" | "style"; url: string }[] = [];
-  for (const [tag, name] of html.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<(script|link)\b[^>]*>/gi)) {
+  for (const [tag, name] of withoutComments(html).matchAll(/<(script|link)\b[^>]*>/gi)) {
     const at = attributesOf(tag);
     const rel = at.get("rel")?.split(/\s+/) ?? [];
     if (name!.toLowerCase() === "script") {
