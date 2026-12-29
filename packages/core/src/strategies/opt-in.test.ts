@@ -45,7 +45,7 @@ describe("the keys of the strategies (CATALOG-LOOKUP)", () => {
     const builtIn = STEPS.flatMap((step) => listStrategies(STRATEGIES, step) as readonly AnyStrategy[]);
     expect(builtIn).toHaveLength(127);
     const listed = [...builtIn, ...OPT_IN_STRATEGIES, ...BASELINE_STRATEGIES, ...UNSCREENED_STRATEGIES];
-    expect(listed).toHaveLength(190);
+    expect(listed).toHaveLength(197);
     expect(new Set(every)).toEqual(new Set(listed));
     expect(BASELINE_STRATEGIES.map(keyOfStrategy)).toEqual(["highway/shared-ways-all", "router/one-trunk", "router/perimeter", "router/border-walk"]);
     expect(UNSCREENED_STRATEGIES.map(keyOfStrategy)).toEqual([
@@ -95,6 +95,13 @@ describe("the keys of the strategies (CATALOG-LOOKUP)", () => {
       "room/market",
       "room/badges",
       "curve/river",
+      "router/multilevel",
+      "router/skeleton",
+      "group/hub-springs",
+      "plugs/divided",
+      "levels/repel",
+      "levels/nudge",
+      "levels/divided",
     ]);
   });
 

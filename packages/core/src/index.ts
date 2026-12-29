@@ -37,6 +37,9 @@ export { MARKET_DEFAULTS, capPrices, marketRoom, runMarket, type MarketOptions, 
 export { GUSSET_DEFAULTS, GUSSET_FADES, gussetRoom, type GussetFade, type GussetOptions } from "./room/gusset/index.ts";
 export type { MoveOptions } from "./room/moves.ts";
 export { STRESS_DEFAULTS, stressBends, stressStrategy, type StressOptions, type StressResult } from "./routers/stress/index.ts";
+export { MULTILEVEL_DEFAULTS, multilevelRoutes, multilevelStrategy, type MultilevelOptions, type MultilevelResult } from "./routers/multilevel/index.ts";
+export { SKELETON_DEFAULTS, skeletonBends, skeletonPoint, skeletonStrategy, type SkeletonOptions, type SkeletonResult } from "./routers/skeleton/index.ts";
+export { HUB_SPRING_DEFAULTS, hubSpringGroups, type HubSpringOptions } from "./groups/hub-springs/index.ts";
 export { REMODEL_DEFAULTS, remodelRoom, type RemodelOptions } from "./room/remodel/index.ts";
 export { RUDY_DEFAULTS, RUDY_READS, rudyRoom, type RudyOptions, type RudyRead } from "./room/rudy/index.ts";
 export { DESIRE_DEFAULTS, DESIRE_WEIGHTS, desireRoom, type DesireOptions, type DesireWeight } from "./room/desire/index.ts";
@@ -50,6 +53,7 @@ export * from "./plugs/escape/index.ts";
 export * from "./plugs/charges/index.ts";
 export { GOLDEN_DEFAULTS, GOLDEN_ORDERS, goldenEnds, goldenSlots, type GoldenOptions, type GoldenOrder } from "./plugs/golden/index.ts";
 export { SPILL_DEFAULTS, SPILL_TO, spillEnds, type SpillOptions, type SpillTo } from "./plugs/spill/index.ts";
+export { DIVIDED_PLUG_DEFAULTS, dividedEnds, type DividedPlugOptions } from "./plugs/divided/index.ts";
 export { DIAGONAL_DEFAULTS, diagonalEnds, type DiagonalOptions } from "./plugs/diagonal/index.ts";
 export * from "./plugs/auction/index.ts";
 export * from "./plugs/fix.ts";
@@ -61,6 +65,9 @@ export { FRONTIER_DEFAULTS, frontierLevels, type FrontierOptions } from "./level
 export { LADDER_DEFAULTS, ladderLevels, pickRungs, type LadderOptions, type Rung } from "./levels/ladder/index.ts";
 export { SIMPLIFY_DEFAULTS, SIMPLIFY_METHODS, simplifyLevels, simplifyLine, type SafeRemoval, type SimplifyMethod, type SimplifyOptions } from "./levels/simplify/index.ts";
 export { ANCHOR_DEFAULTS, anchorLevels, type AnchorOptions } from "./levels/anchor/index.ts";
+export { LINK_REPEL_DEFAULTS, repelLevels, type LinkRepelOptions } from "./levels/repel/index.ts";
+export { LINK_NUDGE_DEFAULTS, nudgeLevels, type LinkNudgeOptions } from "./levels/nudge/index.ts";
+export { dividedLevels, LINK_DIVIDED_DEFAULTS, type LinkDividedOptions } from "./levels/divided/index.ts";
 export { corridorPrice, FOLLOW_DEFAULTS, FOLLOW_PASSES, followLevels, type FollowLevelOptions, type FollowPass } from "./levels/follow/index.ts";
 export { GATE_DEFAULTS, gateLevels, sideFlips, sidesOfLinks, type GateOptions, type GateSettings, type LinkSides, type SideFlips } from "./levels/gate/index.ts";
 export { MEDOID_DEFAULTS, medoidLevels, medoidOf, type MedoidOptions } from "./levels/medoid/index.ts";
