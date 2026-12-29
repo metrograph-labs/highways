@@ -130,6 +130,7 @@ CANAL_DEFAULTS: .#CANAL_DEFAULTS
 CANAL_SCHEMA: .#CANAL_SCHEMA
 CANDIDATE_SOURCES: .#CANDIDATE_SOURCES
 CAP_SWEEP: .#CAP_SWEEP
+CARPET: .#CARPET
 CASES: .#CASES
 CATALOG_OPERATORS: .#CATALOG_OPERATORS
 CELLS: .#CELLS
@@ -154,6 +155,7 @@ CHOICE_TRIES: .#CHOICE_TRIES
 CLEARANCE_CAP: .#CLEARANCE_CAP
 COLONY_DEFAULTS: .#COLONY_DEFAULTS
 COMB: .#COMB
+COMMIT_GRAPH: .#COMMIT_GRAPH
 COMPARE_ALL_STEPS: .#COMPARE_ALL_STEPS
 COMPARE_STEPS: .#COMPARE_STEPS
 CONCAVE_DEFAULTS: .#CONCAVE_DEFAULTS
@@ -827,6 +829,7 @@ REPULSION_RULES: .#REPULSION_RULES
 REROUTE_DEFAULTS: .#REROUTE_DEFAULTS
 REROUTE_SCHEMA: .#REROUTE_SCHEMA
 RESISTANCE_DEFAULTS: .#RESISTANCE_DEFAULTS
+REVERSAL: .#REVERSAL
 RIDGE_DEFAULTS: .#RIDGE_DEFAULTS
 RINGS: .#RINGS
 RIP_UP_DEFAULTS: .#RIP_UP_DEFAULTS
@@ -970,6 +973,8 @@ SLACK_SWEEP: .#SLACK_SWEEP
 SLOT_DEFAULTS: .#SLOT_DEFAULTS
 SLOT_KEYS: .#SLOT_KEYS
 SMALL_CLUSTERED: .#SMALL_CLUSTERED
+SMALL_WORLD: .#SMALL_WORLD
+SNARE: .#SNARE
 SOFT_KEY_DEFAULTS: .#SOFT_KEY_DEFAULTS
 SORTING_DEFAULTS: .#SORTING_DEFAULTS
 SPACING_LIMIT: .#SPACING_LIMIT
@@ -989,6 +994,7 @@ SPRINGS_DEFAULTS: .#SPRINGS_DEFAULTS
 SPRINGS_SCHEMA: .#SPRINGS_SCHEMA
 SQUEEZE_DEFAULTS: .#SQUEEZE_DEFAULTS
 STABLE_ID_DEFAULTS: .#STABLE_ID_DEFAULTS
+STAIRCASE: .#STAIRCASE
 STEINER_DEFAULTS: .#STEINER_DEFAULTS
 STEINER_GROUPS: .#STEINER_GROUPS
 STEINER_METHODS: .#STEINER_METHODS
@@ -1153,6 +1159,7 @@ SwarmRun: .#SwarmRun
 SwarmSearch: .#SwarmSearch
 SwarmSetting: .#SwarmSetting
 type SweepOptions: @mark1russell7/layout-contract#SweepOptions (external)
+TASK_PLAN: .#TASK_PLAN
 TERMITE_DEFAULTS: .#TERMITE_DEFAULTS
 TERRITORY_DEFAULTS: .#TERRITORY_DEFAULTS
 TERRITORY_POINTS: .#TERRITORY_POINTS
@@ -1161,6 +1168,7 @@ TIGHT_DEFAULTS: .#TIGHT_DEFAULTS
 TIGHT_FIRSTS: .#TIGHT_FIRSTS
 TIGHT_SCHEMA: .#TIGHT_SCHEMA
 TIGHT_TIES: .#TIGHT_TIES
+TILE_LADDER: .#TILE_LADDER
 TINY_UNIFORM: .#TINY_UNIFORM
 TOLERANCE: .#TOLERANCE
 TORQUE_RULES: .#TORQUE_RULES
@@ -2889,6 +2897,9 @@ export declare const CANDIDATE_SOURCES: readonly CandidateSource[];
 ### .#CAP_SWEEP
 export declare const CAP_SWEEP: readonly number[];
 
+### .#CARPET
+export declare const CARPET: HighwaysFamily;
+
 ### .#CASES
 export declare const CASES: readonly CaseBoard[];
 
@@ -2960,6 +2971,9 @@ export declare const COLONY_DEFAULTS: Readonly<ColonyOptions>;
 
 ### .#COMB
 export declare const COMB: HighwaysFamily;
+
+### .#COMMIT_GRAPH
+export declare const COMMIT_GRAPH: HighwaysFamily;
 
 ### .#COMPARE_ALL_STEPS
 export declare const COMPARE_ALL_STEPS: readonly Step[];
@@ -3997,7 +4011,7 @@ export declare const FILL_WEIGHTS: readonly FillWeight[];
 export declare const FINGERPRINT_HASH: HashOptions$1;
 
 ### .#FINGERPRINT_SOURCE
-export declare const FINGERPRINT_SOURCE = "37 corpus families at their defaults, seed 1: 37 probes";
+export declare const FINGERPRINT_SOURCE = "45 corpus families at their defaults, seed 1: 45 probes";
 
 ### .#FIREFLY_DEFAULTS
 export declare const FIREFLY_DEFAULTS: Readonly<FireflyOptions>;
@@ -6667,6 +6681,9 @@ export declare const REROUTE_SCHEMA: OptionSchema<RerouteOptions>;
 ### .#RESISTANCE_DEFAULTS
 export declare const RESISTANCE_DEFAULTS: Readonly<ResistanceOptions>;
 
+### .#REVERSAL
+export declare const REVERSAL: HighwaysFamily;
+
 ### .#RIDGE_DEFAULTS
 export declare const RIDGE_DEFAULTS: Readonly<Required<Omit<RidgeOptions, "margin" | "k">>>;
 
@@ -7359,6 +7376,12 @@ export declare const SLOT_KEYS: readonly SlotKeys[];
 ### .#SMALL_CLUSTERED
 export declare const SMALL_CLUSTERED: HighwaysFamily;
 
+### .#SMALL_WORLD
+export declare const SMALL_WORLD: HighwaysFamily;
+
+### .#SNARE
+export declare const SNARE: HighwaysFamily;
+
 ### .#SOFT_KEY_DEFAULTS
 export declare const SOFT_KEY_DEFAULTS: Readonly<SoftKeyOptions>;
 
@@ -7415,6 +7438,9 @@ export declare const SQUEEZE_DEFAULTS: Readonly<Required<Pick<SqueezeOptions, "f
 
 ### .#STABLE_ID_DEFAULTS
 export declare const STABLE_ID_DEFAULTS: Readonly<StableIdOptions>;
+
+### .#STAIRCASE
+export declare const STAIRCASE: HighwaysFamily;
 
 ### .#STEINER_DEFAULTS
 export declare const STEINER_DEFAULTS: Readonly<SteinerOptions>;
@@ -8563,6 +8589,9 @@ export interface SwarmSetting {
   readonly margin: number;
 }
 
+### .#TASK_PLAN
+export declare const TASK_PLAN: HighwaysFamily;
+
 ### .#TERMITE_DEFAULTS
 export declare const TERMITE_DEFAULTS: Readonly<Required<TermiteOptions>>;
 
@@ -8586,6 +8615,9 @@ export declare const TIGHT_SCHEMA: OptionSchema<TightOptions>;
 
 ### .#TIGHT_TIES
 export declare const TIGHT_TIES: readonly TightTies[];
+
+### .#TILE_LADDER
+export declare const TILE_LADDER: HighwaysFamily;
 
 ### .#TINY_UNIFORM
 export declare const TINY_UNIFORM: HighwaysFamily;

@@ -31,15 +31,16 @@ const SITE_LANES = { band: 1, corner: 1, "plug-seam": 53, wall: 15 };
  * The tie rule of the search (ROUTE-TIE) then moved the two routers that share ways in the search: `shared` by -28 points and -20 pairs, and `shared-all` by 234 points and 13 pairs.
  * The families `pinwheel`, `butterfly` and `swimlanes` then came to the list, so each count went up by 437 to 612 points.
  * The families `schema`, `bus` and `bricks` then came to the list. The crossing points of each router went up by 665 to 1458.
+ * The 8 families of batch 9 then came to the list. The crossing points of each router went up by 724 to 1305.
  */
 const PAINTED: Record<string, readonly number[]> = {
-  "corners": [34304, 32165, 0, 0, 0, 0],
-  "trunks": [35027, 32660, 0, 0, 0, 1],
-  "shared": [36835, 33398, 274, 42, 1, 496],
-  "sections": [55494, 41600, 843, 507, 149, 2075],
-  "sections-site": [85395, 48371, 121, 83, 436, 2376],
-  "sections-site-no-ladder": [84665, 47976, 128, 136, 430, 2445],
-  "shared-all": [44558, 37112, 1478, 470, 0, 12012],
+  "corners": [35028, 32857, 0, 0, 0, 0],
+  "trunks": [35751, 33352, 0, 0, 0, 1],
+  "shared": [37559, 34090, 274, 42, 1, 496],
+  "sections": [56421, 42339, 846, 507, 151, 2085],
+  "sections-site": [86700, 49290, 121, 83, 443, 2396],
+  "sections-site-no-ladder": [85936, 48877, 128, 136, 437, 2465],
+  "shared-all": [45332, 37847, 1483, 471, 0, 12043],
 };
 const keyOf = (r: Row): string => `${r.router} | ${r.family} | ${r.view}`;
 
