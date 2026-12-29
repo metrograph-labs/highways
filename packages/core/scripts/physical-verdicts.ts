@@ -16,7 +16,7 @@ export interface PhysicalVerdict {
   readonly step: string;
   readonly base: string;
   readonly strategies: readonly string[];
-  /** The word in the name of the file. It keeps two bases of one screen apart. */
+  /** The word in the name of the file. It keeps the file apart from the other verdicts of the same step. */
   readonly part: string;
   /** The guards of the file, when they are not the guards of the step. */
   readonly guards?: string;
@@ -24,8 +24,7 @@ export interface PhysicalVerdict {
 
 /** The verdict files of the screens. The step `group` has no read of a hub, so the router `sections-springs` gives the verdict of `hub-springs`. */
 export const PHYSICAL_VERDICTS: readonly PhysicalVerdict[] = [
-  { step: "router", base: "shared", strategies: ["multilevel", "skeleton"], part: "physical" },
-  { step: "router", base: "sections", strategies: ["sections-springs"], part: "hubs" },
+  { step: "router", base: "shared", strategies: ["multilevel", "skeleton", "sections-springs"], part: "physical" },
   { step: "group", base: "quadtree", strategies: ["hub-springs"], part: "physical" },
   { step: "plugs", base: "facing", strategies: ["divided"], part: "physical" },
   { step: "levels", base: "depths", strategies: ["repel", "nudge", "divided"], part: "physical", guards: "links" },

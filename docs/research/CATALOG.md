@@ -3311,6 +3311,7 @@ This read is from one shared computer on 2026-12-29. It has no times, because a 
 - `levels/nudge` moves 303 of the 2,677 links of `screen-v1`.
 - `router/multilevel` has nearly the crossings of `repel`. Its gain is the time, and only a run of CI gives that number.
 - `router/sections-springs` has fewer crossings than `sections` on each set. Its rule asks for less detour, and the detour stays the same.
+- Against `shared`, `sections-springs` saves more ink (B1) on each set, and it is worse on R4 and R5. `sections` is its base, and `sections-termites` has the same trade.
 - The links with the hubs of `hub-springs` are farther from their routes than those of `quadtree`, on each set (Z9).
 - `room/levels` is a built-in operator with no screen before this read. Against the pipeline with no room step, it is worse on R1 on each set.
 

@@ -1,7 +1,7 @@
 {
   "formula": "queue/2",
   "date": "2026-12-29",
-  "commit": "af37842a3b34ed0ed0aa2e556e435f3d510f7fcb",
+  "commit": "7722d1b9c842cf35bbe0906a3009893473032588",
   "inputs": [
     "docs/research/ideas/highway.json",
     "docs/research/ideas/wild.json",
@@ -45,7 +45,6 @@
     "docs/research/verdicts/local/screen-v1-plugs.json",
     "docs/research/verdicts/local/screen-v1-room-physical.json",
     "docs/research/verdicts/local/screen-v1-room.json",
-    "docs/research/verdicts/local/screen-v1-router-hubs.json",
     "docs/research/verdicts/local/screen-v1-router-physical.json",
     "docs/research/verdicts/local/screen-v1-router-rules.json",
     "docs/research/verdicts/local/screen-v1-router.json",
@@ -58,7 +57,6 @@
     "docs/research/verdicts/local/screen-v2-plugs.json",
     "docs/research/verdicts/local/screen-v2-room-physical.json",
     "docs/research/verdicts/local/screen-v2-room.json",
-    "docs/research/verdicts/local/screen-v2-router-hubs.json",
     "docs/research/verdicts/local/screen-v2-router-physical.json",
     "docs/research/verdicts/local/screen-v2-router-rules.json",
     "docs/research/verdicts/local/screen-v2-router.json",
@@ -71,7 +69,6 @@
     "docs/research/verdicts/local/screen-v3-plugs.json",
     "docs/research/verdicts/local/screen-v3-room-physical.json",
     "docs/research/verdicts/local/screen-v3-room.json",
-    "docs/research/verdicts/local/screen-v3-router-hubs.json",
     "docs/research/verdicts/local/screen-v3-router-physical.json",
     "docs/research/verdicts/local/screen-v3-router-rules.json",
     "docs/research/verdicts/local/screen-v3-router.json",
