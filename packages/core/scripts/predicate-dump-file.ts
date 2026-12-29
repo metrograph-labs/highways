@@ -10,6 +10,16 @@ import { gzipSync } from "node:zlib";
 /** One line of the dump. */
 export type DumpLine = Record<string, unknown>;
 
+/**
+ * This function writes a file in one step, so a reader does not see half of it, also when the script dies.
+ * The name of the temporary file starts with a dot, so the upload of the job does not take it.
+ */
+export function writeWhole(path: string, bytes: string | Buffer): void {
+  const temp = join(dirname(path), `.${basename(path)}.tmp`);
+  writeFileSync(temp, bytes);
+  renameSync(temp, path);
+}
+
 /** The file of the lines. A name with `.gz` gets one gzip member for each board. The members give one stream of lines. */
 export class DumpFile {
   readonly path: string;
@@ -31,15 +41,9 @@ export class DumpFile {
     return this.gz ? gzipSync(text) : Buffer.from(text);
   }
 
-  /**
-   * This function puts `bytes` after the full boards, in place of the part before it.
-   * The rename changes the file in one step, so a reader does not see half of a part.
-   * The name of the temporary file starts with a dot, so the upload of the job does not take it.
-   */
+  /** This function puts `bytes` after the full boards, in place of the part before it. */
   private replace(bytes: Buffer): void {
-    const temp = join(dirname(this.path), `.${basename(this.path)}.tmp`);
-    writeFileSync(temp, Buffer.concat([readFileSync(this.path).subarray(0, this.full), bytes]));
-    renameSync(temp, this.path);
+    writeWhole(this.path, Buffer.concat([readFileSync(this.path).subarray(0, this.full), bytes]));
   }
 
   /** This function writes the lines of the board in work. The next part, or the full board, replaces it. */

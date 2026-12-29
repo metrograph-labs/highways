@@ -43,14 +43,16 @@ describe("the file of a dump (DENSE-DUMP)", () => {
     const [out, summary] = [join(folder, "dump.jsonl.gz"), join(folder, "dump.md")];
     const script = fileURLToPath(new URL("./predicate-dump.ts", import.meta.url));
     // The strategy takes minutes on this board, so the kill comes in its work.
-    const child = spawn(process.execPath, [script, "--set", "dense-board", "--strategies", "highway/meet", "--out", out, "--summary", summary], { stdio: "ignore" });
+    const child = spawn(process.execPath, [script, "--set", "dense-board", "--strategies", "highway/meet", "--part-minutes", "0.002", "--out", out, "--summary", summary], { stdio: "ignore" });
     const exit = once(child, "exit");
     try {
-      await expect.poll(() => readdirSync(folder).includes("dump.md"), { timeout: 45_000, interval: 50 }).toBe(true);
+      // The first part comes before the strategy and has no test. A later part has the tests up to its time.
+      await expect.poll(() => readdirSync(folder).includes("dump.md") && Number(linesOf(out).at(-1)?.["totalBoxTests"] ?? 0) > 0, { timeout: 45_000, interval: 50 }).toBe(true);
     } finally {
       child.kill("SIGKILL");
       await exit;
     }
+    expect(linesOf(out).length).toBeGreaterThan(1);
     expect(linesOf(out).at(-1)).toMatchObject({ case: "dense-board/route-scale", stopped: true, stoppedAt: "highway/meet" });
     expect(readFileSync(summary, "utf8")).toContain("0 of 1 boards");
   }, 60_000);

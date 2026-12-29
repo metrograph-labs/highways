@@ -11,15 +11,19 @@ const board = (name: string, rest: string): string => `2026-12-01T05:10:00.00000
 describe("the time of a full dump as a law over the edges (DENSE-DUMP)", () => {
   it("reads the boards that ended, and the seconds to the cut of the job", () => {
     const log = [START, board("made/a", "2.2 s"), board("made/b", "9.9 s, stopped"), "2026-12-01T06:00:00.0000000Z ##[error]The operation was canceled."].join("\n");
-    expect(readDumpRun("7", [log])).toEqual({ run: "7", date: "2026-12-01", boards: [["made/a", 2.2]], cutAfter: 3600 });
+    expect(readDumpRun("7", [log])).toEqual({ run: "7", date: "2026-12-01", boards: [["made/a", 2.2]], cutAfter: 3600, atLeast: [["made/b", 9.9]] });
     expect(() => readDumpRun("7", ["no dump"])).toThrow("run 7 has no step of the dump");
-    expect(() => readDumpRun("7", [START])).toThrow("run 7 has no board that ended, and no cut");
+    expect(() => readDumpRun("7", [START])).toThrow("run 7 has no line of a board, and no cut");
   });
 
-  it("adds the cells of one board, and refuses a run with a missing cell", () => {
-    const cell = (count: number, seconds: string): string => [START, `2026-12-01T05:00:01.0000000Z ${count} of 3 strategies: router/x`, board("made/a", `${seconds} s`)].join("\n");
+  it("adds the cells of one board, and gives only a low end when a cell stopped, threw or is missing", () => {
+    const cell = (count: number, seconds: string, rest = ""): string => [START, `2026-12-01T05:00:01.0000000Z ${count} of 3 strategies: router/x`, board("made/a", `${seconds} s${rest}`)].join("\n");
     expect(readDumpRun("7", [cell(2, "10.5"), cell(1, "4.5")]).boards).toEqual([["made/a", 15]]);
-    expect(() => readDumpRun("7", [cell(2, "10.5")])).toThrow("run 7 has 2 of the 3 strategies of made/a");
+    // The whole boards of the same run stay in the record.
+    const whole = [START, board("made/b", "2.0 s")].join("\n");
+    for (const rest of [", stopped", ", errors: router: made up"]) expect(readDumpRun("7", [whole, cell(2, "10.5"), cell(1, "4.5", rest)])).toMatchObject({ boards: [["made/b", 2]], atLeast: [["made/a", 15]] });
+    expect(readDumpRun("7", [whole, cell(2, "10.5")])).toMatchObject({ boards: [["made/b", 2]], atLeast: [["made/a", 10.5]] });
+    expect(() => readDumpRun("7", [whole, whole])).toThrow("run 7 has made/b two times");
   });
 
   it("finds the scale and the power of made-up times that follow a law", () => {

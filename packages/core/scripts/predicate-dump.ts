@@ -1,8 +1,8 @@
 // The dump of the near inputs of the geometric predicates (PREDICATE-CASES), for the exact predicates of the algebra role.
-// The command line: `pnpm predicate:dump --set <set> --out <file.jsonl[.gz]> [--steps <a,b>] [--families <a,b>] [--max-lines <n>] [--no-opt-in] [--strategies <key,key> | --cell <i>/<n>] [--deadline-minutes <m>] [--summary <file.md>]`.
+// The command line: `pnpm predicate:dump --set <set> --out <file.jsonl[.gz]> [--steps <a,b>] [--families <a,b>] [--max-lines <n>] [--no-opt-in] [--strategies <key,key> | --cell <i>/<n>] [--deadline-minutes <m>] [--part-minutes <m>] [--summary <file.md>]`.
 // A file name with `.gz` gets the lines with gzip. After `--deadline-minutes`, the script stops, also in the work of a board, and it exits with the code 1.
 // The file keeps the lines of the stopped board up to the stop, and its total line has `"stopped": true`.
-// During the work of a board, the script writes the lines that it has (DENSE-DUMP): after each `PART_MINUTES`, and before each named strategy.
+// During the work of a board, the script writes the lines that it has (DENSE-DUMP): after each `--part-minutes` (default `PART_MINUTES`), and before each named strategy.
 // That part has `"stopped": true` too, and the full board replaces it. So a job that dies keeps the last part. With named strategies, `stoppedAt` gives the strategy in work.
 // The file of `--summary` gets a Markdown table of the sums of the total lines. The workflow adds it to the summary of the job.
 // With `--cell 2/8`, the script runs the strategies of the cell 2 of 8. Each strategy is in one cell, so the cells together have each near line of the full dump.
@@ -31,7 +31,7 @@
 // A line of a call site with a rule in `CALL_SITE_RULES` (`src/predicate-sink.ts`) gets the key of the rule as `rule`. The other lines have no `rule`.
 // A side test in the body of a function gives the caller of that function as `via`.
 // A board with more than `--max-lines` lines (default 200 000) gets no more new lines. Its counts continue, and its total line gets `"truncated": true`.
-import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
@@ -45,7 +45,7 @@ import { STRATEGIES } from "../src/strategies/builtins.ts";
 import { listStrategies, type Strategy } from "../src/strategies/model.ts";
 import { graphInput, screen, SCREEN_SETS, SCREEN_STEPS, type LayoutInput, type ScreenSet, type ScreenStep } from "../src/bench/screen/index.ts";
 import { setInputs } from "./corpus-files.ts";
-import { DumpFile, type DumpLine } from "./predicate-dump-file.ts";
+import { DumpFile, writeWhole, type DumpLine } from "./predicate-dump-file.ts";
 
 const SCRIPT = fileURLToPath(import.meta.url);
 /** The dense board of ROUTE-SCALE: 1 000 boxes and 4 000 edges (`data/scale/README.md`). */
@@ -448,12 +448,33 @@ export const STOP_EVERY = 100_000;
 /** The minutes between two parts of a board in work. A part of the largest board has `MAX_LINES` lines, so its write takes little of that time. */
 export const PART_MINUTES = 5;
 
+/** The error of a part that the disk did not take. The sink throws it in the work of a router, and it is not an error of the router. */
+export class PartFailed extends Error {
+  /** This constructor keeps the error of the write as the cause. */
+  constructor(board: string, cause: unknown) {
+    super(`The dump cannot write a part of the board ${board}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+    this.name = "PartFailed";
+  }
+}
+
 /** The writer of the parts of a board in work. */
 export interface DumpParts {
   /** This function tells if the time of the next part is here. The sink asks it after each `stopEvery` tests. */
   readonly due: () => boolean;
   /** This function gets the lines that the board has at this time. Its total line has `"stopped": true`. */
   readonly write: (lines: readonly DumpLine[]) => void;
+}
+
+/** This function gives parts with `every` milliseconds between two writes. A write before a strategy also starts the time again. */
+export function timedParts(every: number, write: DumpParts["write"], now: () => number = Date.now): DumpParts {
+  let last = now();
+  return {
+    due: () => now() - last >= every,
+    write: (lines) => {
+      write(lines);
+      last = now();
+    },
+  };
 }
 
 /**
@@ -494,8 +515,8 @@ export function screenBoard(input: LayoutInput, steps: readonly ScreenStep[], op
       // The step `highway` runs without its base routers, because the step `router` runs them.
       screen(step, chosen, { set, inputs: [input], baseline: names === undefined, ...(step === "highway" ? { baseRouters: [] } : {}) });
     } catch (e) {
-      // The stop of the deadline ends the board. It is not an error of the step.
-      if (e instanceof DumpStopped) throw e;
+      // The stop of the deadline ends the board, and a failed write ends the dump. They are not errors of the step.
+      if (e instanceof DumpStopped || e instanceof PartFailed) throw e;
       errors.push(`${step}: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
@@ -568,7 +589,11 @@ export function dumpBoards(
     const part = (): void => {
       const lines = recorder.end();
       mark(lines[lines.length - 1]!);
-      options.parts?.write(lines);
+      try {
+        options.parts?.write(lines);
+      } catch (e) {
+        throw new PartFailed(input.id, e);
+      }
     };
     const pulse = (): void => {
       if (options.parts?.due() === true) part();
@@ -679,6 +704,8 @@ if (main) {
   if (!Number.isInteger(maxLines) || maxLines < 0) throw new Error(`--max-lines needs an integer of 0 or more, not "${opt("--max-lines")}".`);
   const deadline = Number(opt("--deadline-minutes") ?? Infinity);
   if (!(deadline > 0)) throw new Error(`--deadline-minutes needs a number above 0, not "${opt("--deadline-minutes")}".`);
+  const partMinutes = Number(opt("--part-minutes") ?? PART_MINUTES);
+  if (!(partMinutes > 0)) throw new Error(`--part-minutes needs a number above 0, not "${opt("--part-minutes")}".`);
   const inputs = set.inputs().filter((i) => families?.includes(i.family) ?? true);
   const file = new DumpFile(out);
   const start = Date.now();
@@ -686,9 +713,8 @@ if (main) {
   const times: StrategyTime[] = [];
   const summary = opt("--summary");
   const summarize = (lines: readonly DumpLine[]): void => {
-    if (summary !== undefined) writeFileSync(resolve(summary), summaryText(set.id, lines, inputs.length, (Date.now() - start) / 1000) + (only === undefined ? "" : `\n${timesText(times, only.length)}`));
+    if (summary !== undefined) writeWhole(resolve(summary), summaryText(set.id, lines, inputs.length, (Date.now() - start) / 1000) + (only === undefined ? "" : `\n${timesText(times, only.length)}`));
   };
-  let partAt = start;
   const note = (time: StrategyTime): void => {
     times.push(time);
     process.stderr.write(`${time.strategy}: ${time.seconds.toFixed(1)} s${time.stopped ? ", stopped" : ""}\n`);
@@ -705,14 +731,10 @@ if (main) {
       maxLines,
       log: (line) => process.stderr.write(line + "\n"),
       stop: () => Date.now() - start > deadline * 60_000,
-      parts: {
-        due: () => Date.now() - partAt > PART_MINUTES * 60_000,
-        write: (lines) => {
-          file.part(lines);
-          summarize([...totals, lines[lines.length - 1]!]);
-          partAt = Date.now();
-        },
-      },
+      parts: timedParts(partMinutes * 60_000, (lines) => {
+        file.part(lines);
+        summarize([...totals, lines[lines.length - 1]!]);
+      }),
     },
   );
   console.log(`${done} of ${inputs.length} boards of ${set.id}, steps ${steps.join(", ")}, in ${((Date.now() - start) / 1000).toFixed(1)} s: ${file.path}`);

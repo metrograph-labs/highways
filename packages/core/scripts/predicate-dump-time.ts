@@ -21,6 +21,8 @@ export interface DumpRun {
   readonly boards: readonly (readonly [string, number])[];
   /** The seconds from the start of the script to the cut of the job, for a dump that did not end. The full time is larger. */
   readonly cutAfter?: number;
+  /** The boards that did not do all their work: a deadline stopped them, a step threw, or a cell has no log. The full time is larger than these seconds. */
+  readonly atLeast?: readonly (readonly [string, number])[];
 }
 
 /** The record: the boxes and the edges of each board, and the runs. */
@@ -29,8 +31,13 @@ export interface DumpTimes {
   readonly runs: readonly DumpRun[];
 }
 
-/** One job log. A job of one cell has `cell`: the count of its strategies, and the count of all of them. */
-interface DumpJob extends DumpRun {
+/** One job log. */
+interface DumpJob {
+  readonly date: string;
+  /** The boards of the log. A board is whole when its line has no word after its seconds. The words are `stopped` and `errors`. */
+  readonly boards: readonly { readonly board: string; readonly seconds: number; readonly whole: boolean }[];
+  readonly cutAfter?: number;
+  /** A job of one cell has the count of its strategies, and the count of all of them. */
   readonly cell?: readonly [number, number];
 }
 
@@ -41,13 +48,11 @@ function readJob(run: string, text: string): DumpJob {
   };
   const start = at(/^(\S+Z) ##\[group\]Run # The script exits with the code 1 at its deadline/mu);
   if (start === undefined) throw new Error(`run ${run} has no step of the dump`);
-  // A board that the deadline stopped has more text after its seconds, so the pattern does not take it.
-  const boards = [...text.matchAll(/^\S+Z (\S+\/\S+): \d+ pairs .* lines, ([\d.]+) s\s*$/gmu)].map(([, board, seconds]) => [board!, Number(seconds)] as const);
+  const boards = [...text.matchAll(/^\S+Z (\S+\/\S+): \d+ pairs .*? lines, ([\d.]+) s(.*)$/gmu)].map(([, board, seconds, rest]) => ({ board: board!, seconds: Number(seconds), whole: rest!.trim() === "" }));
   const cut = at(/^(\S+Z) ##\[error\]The operation was canceled/mu);
-  if (boards.length === 0 && cut === undefined) throw new Error(`run ${run} has no board that ended, and no cut`);
+  if (boards.length === 0 && cut === undefined) throw new Error(`run ${run} has no line of a board, and no cut`);
   const cell = /^\S+Z (\d+) of (\d+) strategies: /mu.exec(text);
   return {
-    run,
     date: new Date(start).toISOString().slice(0, 10),
     boards,
     ...(cut === undefined ? {} : { cutAfter: Math.round((cut - start) / 1000) }),
@@ -57,21 +62,24 @@ function readJob(run: string, text: string): DumpJob {
 
 /**
  * This function reads the job logs of one run: the time of each board that ended, and the time of the cut.
- * The cells of a board have a part of its strategies each, so the time of the board is the sum of its cells. The function throws when a cell is missing.
+ * The cells of a board have a part of its strategies each, so the time of the board is the sum of its cells.
+ * A board with a cell that is missing or stopped goes to `atLeast`, so the law does not take its time.
  */
 export function readDumpRun(run: string, logs: readonly string[]): DumpRun {
   const jobs = logs.map((text) => readJob(run, text));
   if (jobs.length === 0) throw new Error(`run ${run} has no job log`);
-  const boards = new Map<string, { seconds: number; strategies: number; all: number }>();
-  for (const { boards: ended, cell } of jobs)
-    for (const [board, seconds] of ended) {
+  const boards = new Map<string, { seconds: number; strategies: number; all: number; whole: boolean }>();
+  for (const { boards: lines, cell } of jobs)
+    for (const { board, seconds, whole } of lines) {
       const [strategies, all] = cell ?? [1, 1];
-      const old = boards.get(board) ?? { seconds: 0, strategies: 0, all };
-      boards.set(board, { seconds: old.seconds + seconds, strategies: old.strategies + strategies, all });
+      const old = boards.get(board) ?? { seconds: 0, strategies: 0, all, whole: true };
+      if (old.strategies + strategies > all) throw new Error(`run ${run} has ${board} two times`);
+      boards.set(board, { seconds: old.seconds + seconds, strategies: old.strategies + strategies, all, whole: old.whole && whole });
     }
-  for (const [board, b] of boards) if (b.strategies !== b.all) throw new Error(`run ${run} has ${b.strategies} of the ${b.all} strategies of ${board}`);
+  const times = (whole: boolean): (readonly [string, number])[] => [...boards].filter(([, b]) => (b.whole && b.strategies === b.all) === whole).map(([board, b]) => [board, b.seconds]);
+  const atLeast = times(false);
   const cuts = jobs.flatMap((j) => j.cutAfter ?? []);
-  return { run, date: jobs.map((j) => j.date).sort()[0]!, boards: [...boards].map(([board, b]) => [board, b.seconds] as const), ...(cuts.length === 0 ? {} : { cutAfter: Math.max(...cuts) }) };
+  return { run, date: jobs.map((j) => j.date).sort()[0]!, boards: times(true), ...(cuts.length === 0 ? {} : { cutAfter: Math.max(...cuts) }), ...(atLeast.length === 0 ? {} : { atLeast }) };
 }
 
 /** The law `seconds = scale * edges ** power`, from the median time of each board over the runs. */
@@ -154,7 +162,7 @@ if (import.meta.main) {
     }
     // A run that is not in the arguments stays in the record.
     const runs = [...dumpTimes().runs.filter((r) => !logs.has(r.run)), ...[...logs].map(([run, texts]) => readDumpRun(run, texts))].sort((a, b) => a.run.localeCompare(b.run));
-    const seen = new Set([DENSE, ...runs.flatMap((r) => r.boards.map(([board]) => board))]);
+    const seen = new Set([DENSE, ...runs.flatMap((r) => [...r.boards, ...(r.atLeast ?? [])].map(([board]) => board))]);
     const sizes = [...new Set([...seen].map((board) => board.split("/")[0]!))]
       .flatMap((set) => DUMP_SETS[set]!.inputs())
       .filter((input) => seen.has(input.id))

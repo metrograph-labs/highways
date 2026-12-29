@@ -5,7 +5,7 @@ import { nearestCentre } from "../src/highways/territories/index.ts";
 import type { Graph } from "../src/model.ts";
 import { CALL_SITE_RULES, predicateSink } from "../src/predicate-sink.ts";
 import { graphInput, type LayoutInput } from "../src/bench/screen/index.ts";
-import { boxIsNear, clipLength, crossIsNear, DENSE_EDGES, DUMP_SETS, dumpBoards, dumpCells, dumpCosts, DumpStopped, PredicateRecorder, readCell, screenBoard, screenEach, segmentDepth, sideIsNear, STOPPED_SECONDS, strategyKeys, summaryText, timesText, type StrategyKey, type StrategyTime } from "./predicate-dump.ts";
+import { boxIsNear, clipLength, crossIsNear, DENSE_EDGES, DUMP_SETS, dumpBoards, dumpCells, dumpCosts, DumpStopped, PredicateRecorder, readCell, screenBoard, screenEach, segmentDepth, sideIsNear, STOPPED_SECONDS, strategyKeys, summaryText, timedParts, timesText, type StrategyKey, type StrategyTime } from "./predicate-dump.ts";
 
 // Made-up tiny boards only. The predicates of the tests take made-up points.
 const P = (x: number, y: number): { x: number; y: number } => ({ x, y });
@@ -247,6 +247,31 @@ describe("predicate dump", () => {
     expect(out[out.length - 1]).toMatchObject({ totalSegmentPairs: 12 });
     expect(out[out.length - 1]!["stopped"]).toBeUndefined();
     expect(out[out.length - 1]!["stoppedAt"]).toBeUndefined();
+  });
+
+  it("starts the time of the next part again at each write", () => {
+    let now = 0;
+    let written = 0;
+    const parts = timedParts(100, () => written++, () => now);
+    now = 99;
+    expect(parts.due()).toBe(false);
+    parts.write([]);
+    now = 198;
+    expect(parts.due()).toBe(false);
+    now = 199;
+    expect(parts.due()).toBe(true);
+    expect(written).toBe(1);
+  });
+
+  it("fails the dump when the disk does not take a part, and gives no error of a router for it", () => {
+    const input = graphInput({ nodes: ["a", "b"].map((id, i) => ({ id, box: { x: i * 200, y: 0, w: 40, h: 20 } })), edges: [{ id: "ab", source: { node: "a" }, target: { node: "b" } }] }, { id: "test/disk", set: "test", family: "disk", seed: 0, generator: null });
+    const out: Record<string, unknown>[] = [];
+    const full = (): never => {
+      throw new Error("ENOSPC, made up");
+    };
+    expect(() => dumpBoards([input], (i) => screenBoard(i, ["router"]), (lines) => out.push(...lines), { stopEvery: 1, parts: { due: () => true, write: full } })).toThrow("The dump cannot write a part of the board test/disk: ENOSPC, made up");
+    expect(out).toEqual([]);
+    expect(predicateSink).toBe(null);
   });
 
   it("does not count a stopped board as a full board in the summary, and names its strategy", () => {
