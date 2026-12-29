@@ -4,15 +4,27 @@ import { checkCatalog, parseStrategyCatalog, writeStrategyCatalog, type CatalogC
 import * as contract from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
 import * as core from "../src/index.ts";
+import { census, CENSUS } from "../src/census.test-util.ts";
 import { routeSpace } from "../src/route-space.ts";
 import { strategyCatalog } from "../src/strategies/catalog.ts";
 import type { AnyStrategy, Strategy } from "../src/strategies/model.ts";
 import { BASELINE_STRATEGIES, KEYED_STRATEGIES, keyOfStrategy, OPT_IN_STRATEGIES, strategyOfKey, UNSCREENED_STRATEGIES } from "../src/strategies/opt-in.ts";
 import { findStrategy } from "../src/strategies/model.ts";
-import { boardsOf, CATALOG_STRATEGIES, movesNodes, outputsHash, runOnBoard } from "./strategy-catalog.ts";
+import { boardsOf, CATALOG_STRATEGIES, runFacts, runOnBoard, type RunFacts } from "./strategy-catalog.ts";
 
 /** The count of the params of the space that set no option of their own entry: each switch of an option, and the gap of the plugs of the stage option `facing`. */
 const SPACE_ONLY = 10;
+
+/** The facts of the last run of each strategy. The probes and the case of the two processes read them, so they start no run of their own. */
+const lastRun = new Map<AnyStrategy, RunFacts>();
+
+/** This function runs a strategy and keeps the facts of the run. */
+const runNow = (s: AnyStrategy): RunFacts => {
+  const facts = runFacts(s);
+  lastRun.set(s, facts);
+  return facts;
+};
+const factsOf = (s: AnyStrategy): RunFacts => lastRun.get(s) ?? runNow(s);
 
 const optIn = new Set<AnyStrategy>([...OPT_IN_STRATEGIES, ...UNSCREENED_STRATEGIES, ...BASELINE_STRATEGIES]);
 const registry: readonly RegistryEntry[] = CATALOG_STRATEGIES.map((s) => ({
@@ -21,7 +33,7 @@ const registry: readonly RegistryEntry[] = CATALOG_STRATEGIES.map((s) => ({
   optIn: optIn.has(s),
   baseline: BASELINE_STRATEGIES.includes(s),
   ...(s.maxNodes === undefined ? {} : { limits: { nodes: { max: s.maxNodes } } }),
-  run: () => outputsHash(s),
+  run: () => runNow(s).hash,
 }));
 
 const strategyOf = (key: string): AnyStrategy => {
@@ -69,13 +81,16 @@ function routesOfSpace(): Record<string, ParamRoute> {
   return routes;
 }
 
-/** This function runs `owner` with `choice` in its option. A rule of a group or of a level goes to a router that reads it. */
+/**
+ * This function runs `owner` with `choice` in its option. A rule of a group or of a level goes to a router that reads it.
+ * The main check uses the small board of the step, and the census job uses each board.
+ */
 function refusesChoice(owner: string, option: string, choice: string): boolean {
   const s = strategyOf(owner) as Strategy;
   const value = strategyOf(choice);
   const router = option === "group" || option === "levels" ? { router: strategyOf("router/sections") } : {};
   try {
-    for (const graph of boardsOf(s.step)) runOnBoard(s as AnyStrategy, graph, { ...(s.step === "whole" ? router : {}), [option]: value });
+    for (const graph of boardsOf(s.step).slice(0, census(Infinity, 1))) runOnBoard(s as AnyStrategy, graph, { ...(s.step === "whole" ? router : {}), [option]: value });
     return false;
   } catch {
     return true;
@@ -86,8 +101,8 @@ const options: CatalogCheckOptions = {
   spaces: [routeSpace],
   paramRoutes: routesOfSpace(),
   probes: [
-    { field: "nodePositions", value: "host", refuses: (key) => movesNodes(strategyOf(key)) },
-    { field: "nodePositions", value: "engine", refuses: (key) => { const moves = movesNodes(strategyOf(key)); return moves === undefined ? undefined : !moves; } },
+    { field: "nodePositions", value: "host", refuses: (key) => factsOf(strategyOf(key)).moves },
+    { field: "nodePositions", value: "engine", refuses: (key) => { const { moves } = factsOf(strategyOf(key)); return moves === undefined ? undefined : !moves; } },
   ],
   refusesChoice,
 };
@@ -103,7 +118,7 @@ describe("the strategy catalog", () => {
     expect(check.notRun.every((line) => line.startsWith("curve/"))).toBe(true);
     expect(check.notMatched).toEqual([]);
     expect(check.spaceOnly).toHaveLength(SPACE_ONLY);
-    // The test runs each strategy two times, each choice of a strategy option one time and each probe one time.
+    // The test runs each strategy two times and each choice of a strategy option one time. The probes read the facts of those runs.
   }, 300_000);
 
   it("gives the same outputs in two separate processes and in this one", () => {
@@ -113,9 +128,10 @@ describe("the strategy catalog", () => {
       return run.stdout;
     };
     const first = line();
-    expect(line()).toBe(first);
+    // The test program is a process of its own, so one other process is enough for the main check. The census job starts two.
+    if (CENSUS) expect(line()).toBe(first);
     const hashes = JSON.parse(first) as Record<string, string>;
-    expect(hashes).toEqual(Object.fromEntries(CATALOG_STRATEGIES.map((s) => [keyOfStrategy(s), outputsHash(s)])));
+    expect(hashes).toEqual(Object.fromEntries(CATALOG_STRATEGIES.map((s) => [keyOfStrategy(s), factsOf(s).hash])));
     for (const entry of strategyCatalog.strategies) expect(entry.deterministic, entry.key).toBe(hashes[entry.key] !== undefined);
   }, 120_000);
 

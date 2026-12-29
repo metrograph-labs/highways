@@ -58,26 +58,34 @@ function textOfOutput(output: unknown): string {
   });
 }
 
-/** This function gives the hash of the outputs of a strategy on the boards of its step. It keeps each bit of each number. */
-export function outputsHash(s: AnyStrategy, options?: object): string {
-  const hash = createHash("sha256");
-  for (const graph of boardsOf(s.step)) hash.update(textOfOutput(runOnBoard(s, graph, options))).update("\n");
-  return hash.digest("hex").slice(0, 16);
+/** The facts of one run of a strategy on the boards of its step. */
+export interface RunFacts {
+  /** The hash of the outputs. It keeps each bit of each number. */
+  readonly hash: string;
+  /**
+   * It is true when the strategy moves the boxes of a board. It is `undefined` for a curve strategy, because its input has no node.
+   * A room strategy gives gaps, and each gap moves the boxes behind it. The board of the step `whole` is in its output.
+   */
+  readonly moves: boolean | undefined;
 }
 
-/**
- * This function tells if a strategy moves the boxes of its board, from a run at the defaults. It gives `undefined` for a curve strategy, because its input has no node.
- * A room strategy gives gaps, and each gap moves the boxes behind it. The board of the step `whole` is in its output.
- */
-export function movesNodes(s: AnyStrategy): boolean | undefined {
-  if (s.step === "curve") return undefined;
-  return boardsOf(s.step).some((graph) => {
+/** This function runs a strategy one time on each board of its step, and reads the hash and the owner of the positions from the same outputs. */
+export function runFacts(s: AnyStrategy, options?: object): RunFacts {
+  const hash = createHash("sha256");
+  let moves = false;
+  for (const graph of boardsOf(s.step)) {
     const before = JSON.stringify(graph.nodes);
-    const output = runOnBoard(s, graph);
-    if (s.step === "room") return (output as readonly unknown[]).length > 0;
-    const after = s.step === "whole" ? (output as WholeOutput).graph.nodes : graph.nodes;
-    return JSON.stringify(after) !== before;
-  });
+    const output = runOnBoard(s, graph, options);
+    hash.update(textOfOutput(output)).update("\n");
+    if (s.step === "room") moves ||= (output as readonly unknown[]).length > 0;
+    else moves ||= JSON.stringify(s.step === "whole" ? (output as WholeOutput).graph.nodes : graph.nodes) !== before;
+  }
+  return { hash: hash.digest("hex").slice(0, 16), moves: s.step === "curve" ? undefined : moves };
+}
+
+/** This function gives the hash of the outputs of a strategy on the boards of its step. It keeps each bit of each number. */
+export function outputsHash(s: AnyStrategy, options?: object): string {
+  return runFacts(s, options).hash;
 }
 
 if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
