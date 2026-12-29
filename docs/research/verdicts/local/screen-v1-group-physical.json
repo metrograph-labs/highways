@@ -1,0 +1,17 @@
+{
+  "set": "screen-v1",
+  "step": "group",
+  "base": "quadtree",
+  "level": 0.05,
+  "part": "physical",
+  "run": "local-2026-12-29",
+  "commit": "af37842a3b34ed0ed0aa2e556e435f3d510f7fcb",
+  "date": "2026-12-29",
+  "core": "0.24.2",
+  "script": "af37842a3b34ed0ed0aa2e556e435f3d510f7fcb",
+  "rows": [
+    {"strategy":"hub-springs","guard":"Z4","measure":"route.level.far-items","label":"no verdict","old":"tie","stratified":0,"pooled":0,"p":1,"families":[{"family":"dense-groups","n":3,"mean":0,"sign":0},{"family":"hub-chain","n":1,"mean":0,"sign":0},{"family":"many-groups","n":1,"mean":0,"sign":0},{"family":"packed-grid","n":3,"mean":0,"sign":0},{"family":"small-clustered","n":3,"mean":0,"sign":0},{"family":"tiny-uniform","n":3,"mean":0,"sign":0}],"breadth":{"against":0,"of":6,"ties":6},"through":0,"baseThrough":0},
+    {"strategy":"hub-springs","guard":"Z5","measure":"route.level.ratio.max","label":"no verdict","old":"tie","stratified":0,"pooled":0,"p":1,"families":[{"family":"dense-groups","n":3,"mean":0,"sign":0},{"family":"hub-chain","n":1,"mean":0,"sign":0},{"family":"many-groups","n":1,"mean":0,"sign":0},{"family":"packed-grid","n":3,"mean":0,"sign":0},{"family":"small-clustered","n":3,"mean":0,"sign":0},{"family":"tiny-uniform","n":3,"mean":0,"sign":0}],"breadth":{"against":0,"of":6,"ties":6},"through":0,"baseThrough":0},
+    {"strategy":"hub-springs","guard":"Z9","measure":"route.level.link-agreement","label":"worse","old":"worse","stratified":-0.23009843040999078,"pooled":-0.1275713971950063,"p":0.0400390625,"families":[{"family":"dense-groups","n":3,"mean":-0.1365096638254233,"sign":-1},{"family":"hub-chain","n":1,"mean":-0.10404294324734664,"sign":-1},{"family":"many-groups","n":1,"mean":-1.0738431500775265,"sign":-1},{"family":"packed-grid","n":3,"mean":0.025779634670689333,"sign":1},{"family":"small-clustered","n":3,"mean":-0.0850081902022642,"sign":-1},{"family":"tiny-uniform","n":3,"mean":-0.006966269778073464,"sign":-1}],"breadth":{"against":1,"of":6,"ties":0},"through":0,"baseThrough":0}
+  ]
+}

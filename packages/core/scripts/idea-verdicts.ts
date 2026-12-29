@@ -14,8 +14,9 @@ import { strategyIdeas, type StrategyIdeas } from "./strategy-ideas.ts";
 export const VERDICT_SETS: readonly string[] = ["screen-v1", "screen-v2", "screen-v3"];
 
 /**
- * The key of the screened row of each idea that only an option of a strategy builds.
- * The row of the strategy itself has the default options, so it tells nothing about the option. The modules `screens/rules.ts` and `screens/image.ts` give these rows.
+ * The key of the screened row of each idea whose own strategy has no row that tells about it.
+ * An option of a strategy is such an idea: the row of the strategy has the default options. The modules `screens/rules.ts` and `screens/image.ts` give these rows.
+ * The grouping rule `hub-springs` is the other one: no guard of the step `group` reads a hub. The module `screens/physical-operators.ts` gives the row of the router that reads the hubs.
  */
 export const OPTION_ROWS: Readonly<Record<string, string>> = {
   "RULE-001": "router/rules-elastic",
@@ -25,6 +26,7 @@ export const OPTION_ROWS: Readonly<Record<string, string>> = {
   "RULE-029": "router/image-clutter",
   "RULE-031": "router/image-zoom",
   "RULE-049": "router/rules-torque",
+  "RULE-056": "router/sections-springs",
 };
 
 const OLD_SETTING = "It is an option of `shared`, the base of the step. The screens of its settings are older than the snapshots, and its idea record has their numbers.";
@@ -99,7 +101,7 @@ export function ideaVerdicts(map: readonly StrategyIdeas[], index: VerdictIndex,
   }
   const missingOf = (key: string): string[] => VERDICT_SETS.filter((set) => !index.get(key)?.has(set));
   return [...new Set([...own.keys(), ...options.keys()])].sort().map((id) => {
-    const keys = own.get(id) ?? (optionRows[id] === undefined ? [] : [optionRows[id]]);
+    const keys = optionRows[id] === undefined ? (own.get(id) ?? []) : [optionRows[id]];
     // The builder with the most sets gives the verdict. The sort keeps the order of the registry for equal counts.
     const row = [...keys].sort((a, b) => missingOf(a).length - missingOf(b).length)[0];
     const missing = row === undefined ? [...VERDICT_SETS] : missingOf(row);

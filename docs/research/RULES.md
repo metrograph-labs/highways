@@ -1447,6 +1447,13 @@ A script makes this table from the lists of the strategies and from [the verdict
 | [RULE-053](#rule-053) | `levels/gate` | `levels/gate` | no verdict | no verdict | no verdict | none |
 | [RULE-054](#rule-054) | `plugs/charges` | `plugs/charges` | better: R5 q0.95, R11 min. worse: R1, B1 | better: R5 q0.95, R11 min. worse: R1, R4, B1 | better: R5 q0.95, R11 min. worse: R1, R4, B1 | `plugs/charges` |
 | [RULE-055](#rule-055) | `room/springs` | `room/springs` | worse: R1 | worse: R1 | worse: R1 | none |
+| [RULE-056](#rule-056) | `group/hub-springs` | `router/sections-springs` | no verdict | better: R1. worse: R4 | better: R1 | none |
+| [RULE-057](#rule-057) | `plugs/divided` | `plugs/divided` | better: R11 min. worse: R1 | better: R11 min. worse: R1, R4, B1 | better: R5 q0.95, R11 min. worse: R1, R4, B1 | none |
+| [RULE-058](#rule-058) | `router/multilevel` | `router/multilevel` | better: R4. worse: R1, B1 | better: R4, R5 q0.95. worse: R1, B1 | better: R4, R5 q0.95. worse: R1, B1 | none |
+| [RULE-059](#rule-059) | `router/skeleton` | `router/skeleton` | worse: R1, R4, R5 q0.95 | better: B1. worse: R1, R4, R5 q0.95 | better: B1. worse: R1, R4, R5 q0.95 | none |
+| [RULE-060](#rule-060) | `levels/repel` | `levels/repel` | better: Z9 | better: Z9 | better: Z9 | none |
+| [RULE-061](#rule-061) | `levels/nudge` | `levels/nudge` | no verdict | worse: Z9 | no verdict | none |
+| [RULE-062](#rule-062) | `levels/divided` | `levels/divided` | no verdict | better: Z9 | better: Z9 | none |
 
 <!-- idea-verdicts end -->
 

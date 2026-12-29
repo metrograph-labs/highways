@@ -28,6 +28,8 @@ describe("the verdicts of the built ideas", () => {
       { id: "RULE-901", builders: ["router/a", "highway/b"], row: "router/a", missing: [] },
       { id: "RULE-902", builders: ["router/a.mode"], row: "router/a-mode", missing: ["screen-v2", "screen-v3"] },
     ]);
+    // A row by hand wins over the row of the own strategy, because it is there when that row does not tell about the idea.
+    expect(ideaVerdicts(map, index, { "RULE-901": "router/a-mode" })[0]).toMatchObject({ row: "router/a-mode", missing: ["screen-v2", "screen-v3"] });
     // With no row of its own, an option gets no verdict from the default of its strategy.
     expect(ideaVerdicts(map, index, {})[1]).toEqual({ id: "RULE-902", builders: ["router/a.mode"], missing: [...VERDICT_SETS] });
   });
