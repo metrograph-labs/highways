@@ -19,9 +19,9 @@ if (!Number.isInteger(run) || run <= 0 || token === "" || repo === "") {
   process.exit(2);
 }
 const read = readOfRun(snapshotFiles("."), run);
-if (read === undefined) throw new Error(`No snapshot has a stamp of run ${run}. Start stamps-land.ts first.`);
+if (read === undefined) throw new Error(`No snapshot has a stamp of run ${run}. Start snapshots-land.ts first.`);
 const call = callerOf(stampsModule({ pace: { scheduler: new HostScheduler(realClock, 1), now: realClock.now }, transport: fetchTransport({ userAgent: "verdict-stamps/1.0" }), api, token }));
 const answer = (await call(["stamps", "request"], { repo, read })) as { action: string; number: number; url: string };
-const line = `The pull request ${answer.url} is ${answer.action} with ${read.names.length} stamps of run ${run}.`;
+const line = `The pull request ${answer.url} is ${answer.action} with ${read.names.length} stamps${(read.fresh ?? []).length === 0 ? "" : ` and ${read.fresh!.length} new snapshots`} of run ${run}.`;
 printer.line(line);
 if (summary !== undefined && summary !== "") appendFileSync(summary, `${line}\n`);

@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/screen.yml b/.github/workflows/screen.yml
-index b8fbcdf3..489d58de 100644
+index b8fbcdf3..c1c16287 100644
 --- a/.github/workflows/screen.yml
 +++ b/.github/workflows/screen.yml
 @@ -166,8 +166,7 @@ jobs:
@@ -12,18 +12,19 @@ index b8fbcdf3..489d58de 100644
    stamps:
      needs: screen
      if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && startsWith(inputs.set, '[') && startsWith(inputs.step, '[') && !inputs.strategy && !inputs.module && !inputs.members && !inputs.families && !inputs.paired && !inputs.wrap && !inputs.activation && (inputs.shuffles || '0') == '0' && (inputs.edits || '0') == '0' && !inputs.exact && !inputs.time && !inputs.report }}
-@@ -198,6 +197,61 @@ jobs:
+@@ -198,6 +197,92 @@ jobs:
            path: docs/research/verdicts/*.json
            if-no-files-found: error
  
-+  # The pull request of the stamps (STAMP-PR), so no person copies them. It runs only when each snapshot has its stamp.
-+  # `stamps-land.ts` stops when a line that is not the stamp differs from main. `stamps-request.ts` opens a draft, or it writes the new read into the open one.
++  # The pull request of the read (STAMP-PR), so no person copies a file. It also runs when a row differs and the job `stamps` fails.
++  # `snapshots-land.ts` writes the stamps, the new snapshots with their records, the record of the route pairs and the queue. It writes nothing when a snapshot has no read.
++  # `stamps-request.ts` opens a draft, or it writes the new read into the open one. A person merges it.
 +  # The repository does not let the workflow token open a pull request. So the version App opens it, and its push starts the checks.
 +  stamps-pr:
-+    needs: stamps
-+    if: ${{ !cancelled() && needs.stamps.result == 'success' && github.ref == 'refs/heads/main' }}
++    needs: [screen, stamps]
++    if: ${{ !cancelled() && needs.screen.result == 'success' && needs.stamps.result != 'skipped' && github.ref == 'refs/heads/main' }}
 +    runs-on: ubuntu-latest
-+    timeout-minutes: 10
++    timeout-minutes: 20
 +    concurrency:
 +      group: stamps-pr
 +      cancel-in-progress: false
@@ -31,7 +32,7 @@ index b8fbcdf3..489d58de 100644
 +    permissions:
 +      contents: read
 +    steps:
-+      # The newest main, and not the commit of the run: a snapshot whose rows changed since then stops the job.
++      # The newest main, and not the commit of the run: a committed read of a later run stops the job.
 +      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 +        with:
 +          ref: main
@@ -44,13 +45,15 @@ index b8fbcdf3..489d58de 100644
 +      - uses: mark1russell7/template/.github/actions/pnpm-install@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
 +      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
 +        with:
-+          name: stamps-${{ github.sha }}
-+          path: ${{ runner.temp }}/stamps
-+      - name: Write the stamps into the committed snapshots
++          pattern: screen-*-none-0-0-${{ github.sha }}
++          path: ${{ runner.temp }}/reads
++      - name: Write the snapshots, the route pairs and the queue
 +        id: land
 +        run: |
 +          set -o pipefail
-+          node packages/site/scripts/stamps-land.ts "$RUNNER_TEMP/stamps" | tee -a "$GITHUB_STEP_SUMMARY"
++          node packages/site/scripts/snapshots-land.ts "$RUNNER_TEMP/reads" | tee -a "$GITHUB_STEP_SUMMARY"
++          git add docs/research .changeset packages/core/scripts/data/route-pairs
++          echo "changed=$(git diff --cached --name-only | wc -l)" >> "$GITHUB_OUTPUT"
 +      - name: The token of the version App
 +        id: app
 +        if: ${{ steps.land.outputs.changed != '0' }}
@@ -67,9 +70,37 @@ index b8fbcdf3..489d58de 100644
 +        run: |
 +          git config user.name "github-actions[bot]"
 +          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-+          git commit -q -m "docs(research): the verdict stamps of run $GITHUB_RUN_ID" -- docs/research/verdicts
++          git commit -q -m "docs(research): the verdict snapshots of run $GITHUB_RUN_ID"
 +          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/stamps/verdicts
 +          node packages/site/scripts/stamps-request.ts "$GITHUB_RUN_ID"
++
++  # The notice of a failed read. Each failed run on main gives one issue, or one comment in the open issue.
++  # The weekly read starts from `Read on release`, so its run is also a dispatch. The job runs only for a read of all sets and steps.
++  notice:
++    needs: [screen, stamps, stamps-pr, land]
++    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.stamps.result != 'skipped' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    # Only this job writes issues.
++    permissions:
++      contents: read
++      issues: write
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++      - uses: mark1russell7/template/.github/actions/setup-pnpm@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
++      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
++        with:
++          node-version: ${{ inputs.node || '26' }}
++          cache: pnpm
++      - uses: mark1russell7/template/.github/actions/pnpm-install@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
++      - name: Tell the owner of the repository
++        env:
++          GH_TOKEN: ${{ github.token }}
++          NOTICE_ASSIGNEE: ${{ vars.NOTICE_ASSIGNEE }}
++          RESULTS: ${{ toJSON(needs) }}
++        run: node packages/site/scripts/read-notice.ts "$GITHUB_RUN_ID" "$RESULTS" | tee -a "$GITHUB_STEP_SUMMARY"
 +
    # The landing of a full read, so no person copies the stamps. It runs only when each snapshot has its stamp.
    # The rules of main stop a direct push, and a pull request of the token of GitHub Actions starts no workflow. So the stamps have their own branch.
