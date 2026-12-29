@@ -58,24 +58,24 @@ The profile does not name the time to parse the scripts. The profiler puts that 
 
 | First load | Before | After | Change |
 | --- | ---: | ---: | ---: |
-| `index.html` | 374,070 | 170,962 | -54% |
-| `compare.html` | 362,311 | 142,185 | -61% |
-| `examples.html` | 290,289 | 133,757 | -54% |
+| `index.html` | 374,070 | 170,984 | -54% |
+| `compare.html` | 362,311 | 142,186 | -61% |
+| `examples.html` | 290,289 | 133,758 | -54% |
 
 The code of the curves is 148 kB with gzip, because it holds the code of the other strategies too. A visitor waits for it one time, at the first pick of a curve.
 
 ## The budget and its gate
 
-The law of a page start is `pageStart` of `@mark1russell7/capacity`. The classes of device and their limits are in `page-start.ts`, with the source of each number. The time of the start in this table is the time of the network.
+The law of a page start is `pageStart` of `@mark1russell7/capacity`. The classes of device and their limits are in `page-start.ts`, with the source of each number. The table has no measured time. The start is the time of the network from the law. The longest task is an estimate: 0.25 ms for each KiB of text, times the slow-down of the class.
 
-| Page | Class | Bytes | Limit | Start | Limit | Longest task | Limit |
+| Page | Class | Bytes | Limit | Start (law) | Limit | Longest task (estimate) | Limit |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `index.html` | slow computer | 170,962 | 307,200 | 7,419 ms | 10,000 ms | 860 ms | 1,500 ms |
-| `index.html` | phone | 170,962 | 307,200 | 2,075 ms | 3,000 ms | 573 ms | 1,000 ms |
-| `index.html` | headset | 170,962 | 614,400 | 499 ms | 1,500 ms | 573 ms | 1,000 ms |
-| `compare.html` | slow computer | 142,185 | 307,200 | 6,844 ms | 10,000 ms | 746 ms | 1,500 ms |
-| `compare.html` | phone | 142,185 | 307,200 | 1,915 ms | 3,000 ms | 497 ms | 1,000 ms |
-| `compare.html` | headset | 142,185 | 614,400 | 470 ms | 1,500 ms | 497 ms | 1,000 ms |
+| `index.html` | slow computer | 170,984 | 307,200 | 7,420 ms | 10,000 ms | 860 ms | 1,500 ms |
+| `index.html` | phone | 170,984 | 307,200 | 2,075 ms | 3,000 ms | 573 ms | 1,000 ms |
+| `index.html` | headset | 170,984 | 614,400 | 499 ms | 1,500 ms | 573 ms | 1,000 ms |
+| `compare.html` | slow computer | 142,186 | 307,200 | 6,844 ms | 10,000 ms | 746 ms | 1,500 ms |
+| `compare.html` | phone | 142,186 | 307,200 | 1,915 ms | 3,000 ms | 497 ms | 1,000 ms |
+| `compare.html` | headset | 142,186 | 614,400 | 470 ms | 1,500 ms | 497 ms | 1,000 ms |
 
 - `pnpm run build` of the site starts `scripts/page-start.ts`. It counts the HTML, the scripts and the style sheets of each page, with no browser. A page over a limit stops the build.
 - The gate stops the build of commit `725c919e` with 14 measures over their limits.

@@ -22,6 +22,8 @@ export class CurveLoader {
   code: Curves | undefined;
   #load: Promise<void> | undefined;
   #fault: string | undefined;
+  /** The curve of the last drawing. A load that fails has no text to show when the map has straight curves again. */
+  #curve = "straight";
   readonly #page: CurvePage;
   constructor(page: CurvePage) {
     this.#page = page;
@@ -29,6 +31,7 @@ export class CurveLoader {
 
   /** This method tells the loader which curve the next drawing has. After a load that fails, the next call tries again. */
   want(curve: string): Promise<void> | undefined {
+    this.#curve = curve;
     if (curve === "straight") {
       this.#clear();
       return undefined;
@@ -42,6 +45,7 @@ export class CurveLoader {
       },
       (error: unknown) => {
         this.#load = undefined;
+        if (this.#curve === "straight") return;
         this.#fault = `The curve did not load: ${errorMessage(error)}`;
         this.#page.show(this.#fault);
       },

@@ -53,4 +53,14 @@ describe("the loader of the curves", () => {
     loader.want("straight");
     expect(steps.slice(2)).toEqual([`clear ${FAULT}`]);
   });
+
+  it("shows no fault when the curve is straight again before the load fails, and the next curve tries again", async () => {
+    const { loader, steps } = loaderOf([new Error("no network"), code]);
+    const first = loader.want("spline");
+    loader.want("straight");
+    await first;
+    expect(steps).toEqual(["load"]);
+    await loader.want("spline");
+    expect(steps).toEqual(["load", "load", "draw"]);
+  });
 });
