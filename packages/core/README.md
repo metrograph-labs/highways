@@ -23,6 +23,16 @@ The package has one output file for each source file, and `package.json` has `si
 
 The test `src/tree-shake.test.ts` holds a limit of bytes for the first three.
 
+### The small routers
+
+The entry `@mark1russell7/highways/simple` has three functions for a caller that counts its bytes. Each one takes a `Graph` and gives a `Result`.
+
+- `straightRoutes(graph)` gives one straight line for each edge.
+- `elbowRoutes(graph)` gives horizontal and vertical segments with at most two bends.
+- `aroundRoutes(graph, { margin, bendCost })` gives horizontal and vertical ways around the other boxes.
+
+They give no marks (`through`, `near`), and they read no frames, no `along` and no `orbit`. The routers `straight`, `elbow` and `around` of the root entry do. The three functions are less than 7,000 minified bytes together.
+
 ## Route a graph
 
 ```ts
@@ -42,6 +52,27 @@ const result = cornersRouter({ name: "corners" }).route(graph);
 ### Margins of the boxes
 
 A node can have a `margin`: a number, or one number for each side. No other route comes nearer to the box than its margin, if there is a way. See [LAYOUT-RECORDS.md](../../docs/LAYOUT-RECORDS.md) for the case with no way.
+
+### The orbit of a box
+
+A node can also have an `orbit`: the space around the box that the lines of other edges keep clear when that is cheap. It has the form of `margin`, but it is a cost and not a rule.
+Only the router `around` reads it. A length in an orbit costs `orbitCost` times more, and the default is 4. The orbits of the two ends of an edge are free for that edge.
+
+```ts
+import { aroundRouter, type Graph } from "@mark1russell7/highways";
+
+const graph: Graph = {
+  nodes: [
+    { id: "a", box: { x: 0, y: 0, w: 80, h: 40 } },
+    { id: "b", box: { x: 400, y: 0, w: 80, h: 40 } },
+    { id: "quiet", box: { x: 200, y: -60, w: 80, h: 40 }, orbit: 60 },
+  ],
+  edges: [{ id: "ab", source: { node: "a" }, target: { node: "b" } }],
+};
+const result = aroundRouter().route(graph); // The way goes below the orbit of `quiet`.
+```
+
+A graph with no orbit gets the same routes as with `orbitCost: 0`.
 
 ### Plugs
 
@@ -759,7 +790,7 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 
 ### Operators by key
 
-These 50 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+These 52 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives the first 50 with their typed options, and `CATALOG_OPERATORS` lists them.
 They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has the first numbers of them.
 
 - `router/stress` pulls the bends of `shared` straight, up to a distance from each box. Its routes turn less and cross as often.
@@ -812,6 +843,8 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `levels/repel` pushes the links of a level away from each other and from the groups.
 - `levels/nudge` gives the parallel links of a level even gaps.
 - `levels/divided` puts the two links of a pair of groups on two sides of a road, one for each direction.
+- `router/elbow` gives each edge at most two bends, and it does not read the other boxes. Import `elbowStrategy` or `elbowRouter`.
+- `router/around` gives horizontal and vertical ways around the other boxes with few bends. Import `aroundStrategy` or `aroundRouter`. The search of an edge reads only its 32 nearest boxes (`nearest`), and it keeps the full `margin`. An edge with no such way gets its elbow.
 
 ```ts
 import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";
@@ -1293,7 +1326,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 |---|---|---|
 | `grouping` | `edge-key`, `quadtree`, `kd`, `cut`, `agglomerative`, `leiden`, `pack`, `data-keys` | `edge-key`: `trunks`, `shared`, `keys`, `shared-ways`, `soft-keys`. The other options: `sections`. |
 | `plugs` | `facing`, `side`, and `rule-<name>` for each plug strategy | `corners` |
-| `routing` | 6 routers, 11 opt-in routers, 67 highway plans, and the 11 routers and plans of `ROUTE_SPACE_NOT_DRAWN` | Each config |
+| `routing` | 6 routers, 11 opt-in routers, 67 highway plans, and the 15 routers and plans of `ROUTE_SPACE_NOT_DRAWN` | Each config |
 | `gate` | `breakeven`, `stretch`, `ambiguity`, `hysteresis`, `ids` | Each highway plan without the keys of the gate |
 | `lane-order` | `bundle`, `run`, `stretch` | `trunks`, `shared`, `sections`, `keys`, `shared-ways`. Only `shared` and `shared-ways` take `stretch`. |
 | `smoothing` | `smooth` | Each router with the option `smooth` |

@@ -16,6 +16,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./simple": "./src/simple.ts",
     "./strategy-ideas": "./scripts/strategy-ideas.ts",
     "./tune": "./scripts/tune-rows.ts",
     "./package.json": "./package.json"
@@ -33,6 +34,10 @@
       ".": {
         "types": "./build/index.d.ts",
         "default": "./build/index.js"
+      },
+      "./simple": {
+        "types": "./build/simple.d.ts",
+        "default": "./build/simple.js"
       },
       "./strategy-catalog.json": "./build/strategy-catalog.json",
       "./package.json": "./package.json"

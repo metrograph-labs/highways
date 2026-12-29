@@ -41,7 +41,7 @@ Each row gives a type of `model.ts`, its fields and its definition. A type that 
 | Type | Fields | Definition |
 |---|---|---|
 | `Graph` | `nodes`, `edges` | A board: the full input of a router. |
-| `Node` | `id`, `box`, `ports`, `data`, `parent`, `shape`, `margin` | A placed box. It is an end of its edges and an obstacle for the other edges. |
+| `Node` | `id`, `box`, `ports`, `data`, `parent`, `shape`, `margin`, `orbit` | A placed box. It is an end of its edges and an obstacle for the other edges. |
 | `Edge` | `id`, `source`, `target`, `data` | A link between two ends, with free data for the grouping rules. |
 | `End` | `node`, `port` | One end of an edge: a node, and optionally one port of that node. |
 

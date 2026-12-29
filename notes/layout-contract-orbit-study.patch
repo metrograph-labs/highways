@@ -1,0 +1,145 @@
+diff --git a/docs/OBJECTIVE-FAMILIES.md b/docs/OBJECTIVE-FAMILIES.md
+index c7a26d8..8bf4d54 100644
+--- a/docs/OBJECTIVE-FAMILIES.md
++++ b/docs/OBJECTIVE-FAMILIES.md
+@@ -62,7 +62,8 @@ The box field `orbit` holds the ring, as one number or as four sides. `withOrbit
+ - `withOrbitCost(objective, weight)` adds the two measures to the last tier of an objective. The weight tells how much another gain must be worth.
+ - A line enters the orbits of its own two boxes for free, because it must reach them.
+ - A drawing with no orbit does not have the two measures.
+-- An engine that does not know the field ignores it. The engines do not read it yet.
++- Two engines read the field as a soft cost: the packer `maxrects` of `packing` and the router `around` of `highways`. Their option `orbitCost` sets the cost, and 0 ignores the orbits.
++- Each other engine ignores the field.
+ 
+ ## A pressed node
+ 
+@@ -111,11 +112,32 @@ The claims come from 2026-10-29, before the code. The claims B1 to B3 come from
+ | B1: with a group rule of the weight 9, the median purity of a bundling router goes up by 0.05 or more | 0.6 | Does not hold: the median change is 0 for each router |
+ | B2: that rule makes the drawn line of a bundling router less than 10% longer in the median | 0.65 | Holds, but it tells little: the median change is 0, because most drawings stay the same |
+ | B3: that rule pays on `clarity` for 2 or more of the 4 bundling routers | 0.35 | Does not hold: 0 of 4 |
+-| O1: an orbit of half the median gap costs less than 15% area and cuts the intrusion by 80% or more | 0.7 | Does not hold: 20% more area. The cut holds: on each of the 13 inputs with a line in an orbit, the cut is 100% |
++| O1: an orbit of half the median gap costs less than 15% area and cuts the intrusion by 80% or more | 0.7 | With more margin, it does not hold: 20% more area. With engines that read the orbit, the area holds at 0% more, and the cut has no value, because nothing enters. For an orbit of the full gap, the two hold: 0% more area and a cut of 87% (the section "The claim O1") |
+ 
+ - The two families are thus not one. In 9 or more of 21 regions, the neatest layout is far from the best one to press a node in.
+-- In O1, each margin grows by a quarter of the gap. No box was in an orbit before, so only the lines count. More room clears the orbits, but it costs too much area. A router that reads the field has a chance to clear them with less.
++- In the first run of O1, each margin grows by a quarter of the gap, and no engine reads the field. No box was in an orbit before, so only the lines count. More room clears the orbits, but it costs too much area.
+ - The ablation of the group rule with the weight 1 gives no gain on `clarity`: 26 inputs are better, and 34 are worse. The rule does not pay as a default. It is for a reader who asks for groups.
+ - In B1 to B3, the rule changes few drawings. For `hdbscan`, 57 of 63 drawings are equal on `clarity`, and for `spectral` 49 of 63 are equal. A pack of 18 boxes gives few long parallel lines, so there are few bundles of two groups.
+ - The term itself works. On a board with one bundle of two groups, each of the 4 routers splits the bundle, and the purity goes to 1 (`ablation.test.ts`).
+ - So the rule in the bundles is also not a default.
++
++## The claim O1
++
++`node packages/joint/scripts/orbit-study.ts` prints this table. It has the 63 inputs of the study, the packer `maxrects` with its default rule `bssf`, and the router `around`. The numbers are of 2026-12-29.
++
++- The arm "soft cost" lets the two engines read the orbit. The arm "more margin" gives each margin a half of the orbit more, and no engine reads the orbit.
++- Each arm is against the same engines with the cost 0. The gap is the median gap of that drawing.
++
++| Orbit | Arm | Area, median | Boxes in the orbits | Lines in the orbits | Length of the lines, median |
++| --- | --- | ---: | ---: | ---: | ---: |
++| 0.5 of the gap | soft cost | 0.0% | 0.0% to 0.0% | 0.0% to 0.0% | 0.0% |
++| 0.5 of the gap | more margin | +11.8% | 0.0% to 0.0% | 0.0% to 0.0% | +22.9% |
++| 1 of the gap | soft cost | 0.0% | 0.0% to 0.0% | 80.2% to 10.3%, a cut of 87.1% | +64.2% |
++| 1 of the gap | more margin | +32.4% | 0.0% to 0.0% | 80.2% to 57.3%, a cut of 28.5% | +43.1% |
++| 1.5 of the gap | soft cost | +3.8% | 16.6% to 1.5%, a cut of 91.2% | 85.3% to 10.6%, a cut of 87.5% | +82.2% |
++| 1.5 of the gap | more margin | +54.6% | 16.6% to 0.0%, a cut of 100% | 85.3% to 64.4%, a cut of 24.5% | +47.3% |
++
++- For an orbit of half the gap, the lines of `around` already go through the middle of the gaps. Thus nothing enters an orbit, and the claim gives no value for the cut. The other rules of `maxrects` give the same result.
++- For a larger orbit, the soft cost cuts more of the lines than more margin does, with less area.
++- The price is the length of the lines. With an orbit of the full gap, a line goes around the group of boxes and becomes 64% longer in the median.
++- Thus an orbit of more than half the gap is for a few boxes, not for each box.
+diff --git a/packages/joint/package.json b/packages/joint/package.json
+index 55fa2b1..a97fba6 100644
+--- a/packages/joint/package.json
++++ b/packages/joint/package.json
+@@ -31,10 +31,10 @@
+     "vitest": "^5.0.3"
+   },
+   "dependencies": {
+-    "@mark1russell7/highways": "^0.24.0",
++    "@mark1russell7/highways": "^0.25.0",
+     "@mark1russell7/layout-contract": "workspace:*",
+     "@mark1russell7/optional": "^1.6.0",
+-    "@mark1russell7/packing": "^0.22.1",
++    "@mark1russell7/packing": "^0.22.3",
+     "@mark1russell7/rigor-bench": "^0.5.1",
+     "@mark1russell7/rigor-generators": "^0.2.10",
+     "@mark1russell7/rigor-statistics": "^0.2.47",
+diff --git a/packages/joint/scripts/orbit-study.ts b/packages/joint/scripts/orbit-study.ts
+new file mode 100644
+index 0000000..f279b54
+--- /dev/null
++++ b/packages/joint/scripts/orbit-study.ts
+@@ -0,0 +1,73 @@
++// The study of the claim O1 with engines that read the orbit: `node scripts/orbit-study.ts` prints the table of `docs/OBJECTIVE-FAMILIES.md`, "The claim O1".
++// It measures no time, so the same code gives the same numbers on each machine. The inputs are those of `objective-study.ts`.
++import { aroundRouter, inputGraph } from "@mark1russell7/highways";
++import { edgeStep, type LayoutInput, type PackOutput, stepRandom, withOrbits } from "@mark1russell7/layout-contract";
++import { medianGap } from "@mark1russell7/layout-contract/drawing-measures";
++import { MAXRECTS_RULES, type MaxRectsRule, packWith } from "@mark1russell7/packing";
++import { median } from "@mark1russell7/rigor-statistics";
++import { EDGE_DIMENSIONS } from "../src/corpus.ts";
++import { readerMeasures } from "../src/reader-measures.ts";
++import { packedInput, packInputOf } from "../src/runner.ts";
++
++const MARGIN = 10;
++
++/** This function gives one input: 18 boxes of mixed sizes and the edges of one shape and density. */
++function inputOf(edgeShape: string, edgeDensity: string, seed: number): LayoutInput {
++  const random = stepRandom(seed, "objective-study");
++  const boxes = Array.from({ length: 18 }, (_, i) => ({ id: `b${i}`, w: 60 + Math.floor(random() * 80), h: 40 + Math.floor(random() * 50), margin: MARGIN }));
++  const base: LayoutInput = { schema: "layout-input/1", id: `${edgeShape}-${edgeDensity}-${seed}`, seed, container: { fixed: "none" }, boxes };
++  return edgeStep(base, { edgeShape, edgeDensity, groups: "flat" } as Parameters<typeof edgeStep>[1], seed);
++}
++
++/** What one drawing gives: its area, the length of its lines, and what enters the orbits. */
++interface Reading {
++  readonly area: number;
++  readonly ink: number;
++  readonly boxes: number;
++  readonly lines: number;
++}
++
++/** This function packs and routes an input. With `reads`, the packer and the router read the orbits. The measures always read the orbits of `measured`. */
++function draw(input: LayoutInput, measured: LayoutInput, rule: MaxRectsRule, reads: boolean): Reading {
++  const cost = reads ? {} : { orbitCost: 0 };
++  const output: PackOutput = packWith("maxrects", packInputOf(input), { rule, ...cost }, input.seed ?? 0);
++  const packed = packedInput(measured, output, "orbit");
++  const result = aroundRouter(cost).route(inputGraph(packed.input as unknown as Parameters<typeof inputGraph>[0]));
++  const m = readerMeasures({ packed, result });
++  return { area: output.size.w * output.size.h, ink: m["route.ink"]!, boxes: m["structure.orbit.boxes"]!, lines: m["structure.orbit.lines"]! };
++}
++
++const inputs = EDGE_DIMENSIONS["edgeShape"]!.flatMap((shape) => EDGE_DIMENSIONS["edgeDensity"]!.flatMap((density) => [1, 2, 3].map((seed) => inputOf(shape, density, seed))));
++const sum = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0);
++const percent = (share: number): string => `${(100 * share).toFixed(1)}%`;
++
++/** This function gives the cut of the intrusion over all the inputs, or a dash when nothing enters an orbit. */
++const cutOf = (before: readonly number[], after: readonly number[]): string => (sum(before) === 0 ? "nothing enters" : percent(1 - sum(after) / sum(before)));
++
++console.log("| Orbit | Rule | Arm | Area, median | Area, mean | Boxes in the orbits | Cut | Lines in the orbits | Cut | Length of the lines, median |");
++console.log("| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
++for (const factor of [0.5, 1, 1.5]) {
++  for (const rule of factor === 0.5 ? MAXRECTS_RULES : (["bssf"] as const)) {
++    const plain: Reading[] = [];
++    const arms: Record<"cost" | "margin", Reading[]> = { cost: [], margin: [] };
++    for (const input of inputs) {
++      const output = packWith("maxrects", packInputOf(input), { rule }, input.seed ?? 0);
++      const orbit = factor * medianGap(packedInput(input, output, "gap").input.boxes.map((b) => ({ x: b.x!, y: b.y!, w: b.w, h: b.h })));
++      const ringed = withOrbits(input, orbit);
++      const roomy = { ...ringed, boxes: ringed.boxes.map((b) => ({ ...b, margin: MARGIN + orbit / 2 })) };
++      plain.push(draw(ringed, ringed, rule, false));
++      arms.cost.push(draw(ringed, ringed, rule, true));
++      arms.margin.push(draw(roomy, roomy, rule, false));
++    }
++    for (const [arm, readings] of Object.entries(arms)) {
++      const areas = readings.map((r, i) => r.area / plain[i]!.area - 1);
++      const inks = readings.filter((_, i) => plain[i]!.ink > 0).map((r, i) => r.ink / plain.filter((p) => p.ink > 0)[i]!.ink - 1);
++      const of = (key: "boxes" | "lines"): string => {
++        const [before, after] = [plain.map((r) => r[key]), readings.map((r) => r[key])];
++        return `${percent(sum(before) / inputs.length)} to ${percent(sum(after) / inputs.length)} | ${cutOf(before, after)}`;
++      };
++      console.log(`| ${factor} of the gap | \`${rule}\` | ${arm === "cost" ? "soft cost" : "more margin"} | ${percent(median(areas))} | ${percent(sum(areas) / areas.length)} | ${of("boxes")} | ${of("lines")} | ${percent(median(inks))} |`);
++    }
++  }
++}
++console.log(`${inputs.length} inputs`);

@@ -36,6 +36,8 @@ import { imageStrategy } from "./routers/image/index.ts";
 import {
   adamStrategy,
   angleCrossStrategy,
+  aroundStrategy,
+  elbowStrategy,
   annealingStrategy,
   attractionStrategy,
   canalStrategy,
@@ -272,6 +274,8 @@ const NOT_DRAWN: readonly (readonly [strategy: Strategy<"router", object> | Stra
   [catalogOperators.colonies, NO_SCREEN],
   [catalogOperators.multilevel, NO_TIME],
   [catalogOperators.skeleton, NO_TIME],
+  [elbowStrategy, NO_SCREEN],
+  [aroundStrategy, NO_SCREEN],
 ] as (readonly [Strategy<"router", object> | Strategy<"highway", object>, string])[];
 
 /**

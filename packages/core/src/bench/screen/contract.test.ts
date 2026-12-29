@@ -90,6 +90,8 @@ holds<Fits<C.LayoutRecord["ms"], LayoutRecord["ms"]>>();
 // G7 is closed: a box has `margin` and `turnable`, and a container has `inset` and `aspectWeight`, with the types of the contract.
 holds<Fits<C.LayoutBox["margin"], LayoutBox["margin"]>>();
 holds<Fits<LayoutBox["margin"], C.LayoutBox["margin"]>>();
+holds<Fits<C.LayoutBox["orbit"], LayoutBox["orbit"]>>();
+holds<Fits<LayoutBox["orbit"], C.LayoutBox["orbit"]>>();
 holds<Has<LayoutBox, "turnable">>();
 holds<Has<LayoutContainer, "inset">>();
 holds<Has<LayoutContainer, "aspectWeight">>();

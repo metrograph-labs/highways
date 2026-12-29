@@ -13,7 +13,7 @@ const catalogFile = {
 };
 
 /** The settings of the two builds. */
-const shared = { entry: ["src/index.ts"], outDir: "build", format: "esm", platform: "neutral" } satisfies UserConfig;
+const shared = { entry: ["src/index.ts", "src/simple.ts"], outDir: "build", format: "esm", platform: "neutral" } satisfies UserConfig;
 
 // The build of the package for npm: ES modules and their declarations in build/. The workspace uses the source.
 // The first build has one file for each source file. With `sideEffects: false`, a bundler drops each file that a user does not import.
