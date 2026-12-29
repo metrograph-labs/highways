@@ -33,7 +33,7 @@ export const XPBD_SCHEMA: OptionSchema<XpbdOptions> = {
   clearance: { type: "number", min: 4, max: 32, step: 1, marks: [4, 8, 16], default: 8, describe: "The distance that each leg keeps from a box." },
   pull: { type: "number", min: 0, max: 8, step: 0.25, marks: [0, 1, 4], default: 1, describe: "The weight of the length." },
   apart: { type: "number", min: 0, max: 8, step: 0.25, marks: [0, 1, 4], default: 1, describe: "The weight of the gap between two routes." },
-  least: { type: "number", min: 0, max: 16, step: 1, marks: [0, 4, 8], default: 0, describe: "The least gap between two routes, as a hard rule." },
+  least: { type: "number", min: 0, max: 16, step: 1, marks: [0, 4, 8], default: 0, describe: "The least gap between two routes, as a hard rule (RULE-009)." },
 };
 
 /** This function gives the rule file of the router `xpbd`. The hard rules are last, so each pass ends with them. */

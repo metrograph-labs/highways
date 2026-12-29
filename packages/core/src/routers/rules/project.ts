@@ -1,5 +1,5 @@
 /**
- * The projection of a rule file (RULE-022, after Müller et al. 2007 and Macklin et al. 2016): one rule at a time moves its points to the place where the rule holds.
+ * The projection of a rule file (RULE-022, after Müller and others 2007, and Macklin and others 2016). One rule at a time moves its points to the place where the rule holds.
  * Each rule has a compliance. A rule with the compliance 0 is hard, and it moves its points all the way.
  * The points have no speed, and a rule keeps no multiplier between two steps. So more steps make a soft rule firmer, as in the first form of the method.
  */

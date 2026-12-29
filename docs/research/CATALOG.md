@@ -3321,6 +3321,52 @@ This read is from one shared computer on 2026-12-29. It has no times, because a 
 
 R12 of the links, the links under an opposite link and the count of the moved links are not measures of the screen. `packages/core/scripts/link-gaps.ts` gives them, and its record is in `packages/core/scripts/data/link-gaps/`.
 
+## Two solvers of the rule files, and a limit for each step
+
+The rule files had one solver, and its guard read only the final routes. The guard sent back each route with a new box crossing or a new route crossing. On `screen-v3` it sent back 28% of the moved routes of `elastic`, and these routes kept the shape of the base.
+
+The guard `moves` limits each step in place of that. A point moves at most half of the distance to the nearest box edge or leg. So no step crosses a box or a route. Three builds use it: the option `guard` of `router/rules`, and the two new routers `energy` and `xpbd`.
+
+| Idea | Row | What it does | How it differs from a near row |
+|---|---|---|---|
+| RULE-011 | `router/rules` with `guard: "moves"` | Each step of a point is limited, so the topology stays | The guard `routes` sends a whole route back at the end |
+| RULE-023 | `router/energy` | Newton steps on the rules plus a barrier at the boxes | The rule file `energy` takes gradient steps with no barrier |
+| RULE-026 | `router/energy` with `spread` | Each step spreads along its route, as in the planner CHOMP | `energy` moves each point alone |
+| RULE-022 | `router/xpbd` | One projection for each rule in turn, with a compliance | The rule files move all rules at the same time |
+| RULE-009 | `router/xpbd` with `least` | The least gap between two routes is a hard rule | `nudge` moves parallel legs to even gaps |
+
+### The read of the solvers on the three sets
+
+This read is from one shared computer on 2026-12-29. It has no times, because a time comes only from CI. The options of `energy` and `xpbd` were set on `screen-v1` only. Each value is the mean over the boards.
+
+| Row | Turn (R4) v1 | v2 | v3 | Mean clearance (R8) v3 | Tight share (R8) v3 |
+|---|---:|---:|---:|---:|---:|
+| `shared` | 0.566 | 0.571 | 0.603 | 17.33 | 0.091 |
+| `rules-elastic` | 0.491 | 0.534 | 0.528 | 17.26 | 0.133 |
+| `rules-energy` | 0.490 | 0.534 | 0.531 | 17.21 | 0.137 |
+| `rules-moves` | 0.481 | 0.484 | 0.502 | 17.23 | 0.076 |
+| `energy` | 0.460 | 0.468 | 0.470 | 17.12 | 0.074 |
+| `energy-spread` | 0.488 | 0.501 | 0.498 | 17.03 | 0.082 |
+| `xpbd` | 0.526 | 0.533 | 0.550 | 17.10 | 0.077 |
+
+| Idea | Keep rule | Result |
+|---|---|---|
+| RULE-011 | No box crossing and no new route crossing, at 2 times the time or less | The quality part is met. The time needs CI |
+| RULE-022 | The clearance of `rules-elastic` in half the time, with no box crossing | The quality part is met. The time needs CI |
+| RULE-023 | No box crossing at each step, at 2 times the time or less | The quality part is met. The time needs CI |
+| RULE-026 | 20% less bending energy than `rules-elastic` | Not met: 6% less turn on `screen-v3` |
+| RULE-009 | No narrow gap where the channel has room | Not met: 2,400 stay on `screen-v3` |
+
+- `energy` is the best row. On `screen-v3` it has less turn than `shared` on 138 of 150 boards, and more on 6. Its verdict is better on R4, R5 and B1, and no guard is worse.
+- The tight share is the share of the legs that are nearer to a box than the limit, so less is better. On `screen-v3`, each row that limits its steps has less than `shared`.
+- `energy` also has a cost. The mean clearance falls by 1%, and the alignment (P3) gets worse on 97 of 150 boards.
+- No board of the three sets has a new crossing, for each row of the table.
+- `xpbd` has a better R4 and a worse R5 on each set. So `energy` is the better choice for the same rules.
+- The preset `repulsion` with the guard `moves` is worse than `shared` on R4 and B1. The guard does not make each rule file better.
+- `packages/core/scripts/leg-gaps.ts` counts the gaps under 4 px between parallel legs. On `screen-v3`, `shared` has 2,504 with room for more, `nudge` has 3,081 and `xpbd` has 2,407. The hard gap of `least` lowers this to 2,400 only.
+- So `nudge` does not give the gaps that RULE-009 asks for, and the old reason of that idea was wrong.
+- An equal constraint for the alignment (RULE-052) had a build, and it is not in the package. It gave 4% to 5% more leg coordinates, and its rule asks for 30% fewer.
+
 ## Gaps
 
 - The screen does not have `G5` and the 12 ids of waves 4 to 7 yet.

@@ -17,10 +17,10 @@
   "screen-v1/packed-grid/s2"
  ],
  "total": {
-  "variants": 689,
-  "distinct": 273,
+  "variants": 697,
+  "distinct": 275,
   "duplicates": 16,
-  "same": 400,
+  "same": 406,
   "noRead": 0
  },
  "steps": [
@@ -44,11 +44,11 @@
   },
   {
    "step": "router",
-   "operators": 31,
-   "variants": 152,
-   "distinct": 60,
+   "operators": 33,
+   "variants": 160,
+   "distinct": 62,
    "duplicates": 4,
-   "same": 88,
+   "same": 94,
    "noRead": 0
   },
   {
@@ -98,16 +98,16 @@
   },
   {
    "kind": "edge-order",
-   "variants": 486,
+   "variants": 492,
    "distinct": 98,
    "duplicates": 1,
-   "same": 387,
+   "same": 393,
    "noRead": 0
   },
   {
    "kind": "repair",
-   "variants": 41,
-   "distinct": 37,
+   "variants": 43,
+   "distinct": 39,
    "duplicates": 2,
    "same": 2,
    "noRead": 0
@@ -303,6 +303,10 @@
   {"step":"router","id":"corners-smooth+repair","operator":"corners-smooth","kind":"repair","verdict":"distinct","boards":3},
   {"step":"router","id":"corners-smooth+short","operator":"corners-smooth","kind":"edge-order","verdict":"same","boards":0,"canonical":"corners-smooth+long"},
   {"step":"router","id":"corners-smooth+stable","operator":"corners-smooth","kind":"edge-order","verdict":"same","boards":0,"canonical":"corners-smooth+long"},
+  {"step":"router","id":"energy+long","operator":"energy","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"router","id":"energy+repair","operator":"energy","kind":"repair","verdict":"distinct","boards":3},
+  {"step":"router","id":"energy+short","operator":"energy","kind":"edge-order","verdict":"same","boards":0,"canonical":"energy+long"},
+  {"step":"router","id":"energy+stable","operator":"energy","kind":"edge-order","verdict":"same","boards":0,"canonical":"energy+long"},
   {"step":"router","id":"image+long","operator":"image","kind":"edge-order","verdict":"same","boards":0},
   {"step":"router","id":"image+repair","operator":"image","kind":"repair","verdict":"distinct","boards":3},
   {"step":"router","id":"image+short","operator":"image","kind":"edge-order","verdict":"same","boards":0,"canonical":"image+long"},
@@ -415,6 +419,10 @@
   {"step":"router","id":"trunks+repair","operator":"trunks","kind":"repair","verdict":"distinct","boards":3},
   {"step":"router","id":"trunks+short","operator":"trunks","kind":"edge-order","verdict":"same","boards":0,"canonical":"trunks+long"},
   {"step":"router","id":"trunks+stable","operator":"trunks","kind":"edge-order","verdict":"same","boards":0,"canonical":"trunks+long"},
+  {"step":"router","id":"xpbd+long","operator":"xpbd","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"router","id":"xpbd+repair","operator":"xpbd","kind":"repair","verdict":"distinct","boards":3},
+  {"step":"router","id":"xpbd+short","operator":"xpbd","kind":"edge-order","verdict":"same","boards":0,"canonical":"xpbd+long"},
+  {"step":"router","id":"xpbd+stable","operator":"xpbd","kind":"edge-order","verdict":"same","boards":0,"canonical":"xpbd+long"},
   {"step":"highway","id":"approval+k16","operator":"approval","kind":"neighbors","verdict":"distinct","boards":10},
   {"step":"highway","id":"approval+k4","operator":"approval","kind":"neighbors","verdict":"distinct","boards":11},
   {"step":"highway","id":"approval+long","operator":"approval","kind":"edge-order","verdict":"same","boards":0},

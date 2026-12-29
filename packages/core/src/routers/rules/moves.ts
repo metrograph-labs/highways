@@ -1,5 +1,5 @@
 /**
- * The guard `moves` of a rule file (RULE-011, RULE-023): each step of the solver is so short that no point of a route can cross a leg or a side of a box.
+ * The guard `moves` of a rule file (RULE-011, RULE-023). It limits each step of the solver, so no point of a route can cross a leg or a side of a box.
  */
 import type { Box, Point } from "../../geom.ts";
 import { Grid, pointCell } from "../../grid.ts";
@@ -10,13 +10,13 @@ const SHARE = 0.45;
 /** The least gap in units of the board that a step leaves between a point and a leg of two routes. Without it, a point can rest on a leg, and the drawing shows a touch. A pair that starts nearer keeps half of its first gap. */
 const LEAST_GAP = 1;
 
-/** A pair that starts nearer than this value keeps its whole gap: the drawing shows a touch, and a step can turn it into a crossing by rounding. */
+/** A pair that starts nearer than this value keeps its whole gap. The drawing shows a touch there, and a step can turn it into a crossing by rounding. */
 const NEAR = 0.1;
 
 /** A point and a leg nearer than this distance touch. A point that touches an end of a leg can only turn about it. */
 const TOUCH = 1e-6;
 
-/** One point and one leg that can meet. The numbers are places in the list of all points. A corner or a side of a box has points that never move. */
+/** One point and one leg that can meet. The numbers are places in the list of all points. A corner or a side of a box has points that do not move. */
 export interface MeetingPair {
   readonly point: number;
   readonly from: number;
@@ -42,7 +42,7 @@ export interface MoveField {
   readonly pairs: readonly MeetingPair[];
 }
 
-/** This function gives the distance from the point `p` to the segment from `a` to `b`, by the places of the points in `x` and `y`. */
+/** This function gives the distance from the point `p` to the segment from `a` to `b`. The lists `x` and `y` hold the places of the points. */
 function gapOf(x: Float64Array, y: Float64Array, { point, from, to }: Omit<MeetingPair, "least">): number {
   const ax = x[from]!;
   const ay = y[from]!;
@@ -58,7 +58,7 @@ function gapOf(x: Float64Array, y: Float64Array, { point, from, to }: Omit<Meeti
 }
 
 /**
- * This function gives the points of the drawing and the boxes, and the pairs that can meet when no point moves farther than `span` from its first place.
+ * This function gives the points of the drawing and the boxes, and the pairs that can meet. A pair can meet when no point moves farther than `span` from its first place.
  * A polyline changes its topology only when a point meets a leg. So the pairs of a point and a leg are sufficient, and no pair of two legs is necessary.
  * A pair of a route and a box keeps the gap `boxGap`, and a pair of two routes keeps 1 unit. A pair that starts nearer keeps half of its first gap, so it can still move.
  * A pair without a free point is not in the list. A point on an end of the leg is not in the list too, because the two can only turn about that point.

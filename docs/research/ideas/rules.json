@@ -920,6 +920,9 @@
     "mechanism": "The router keeps the order of the parallel segments in a channel. A quadratic program then places them. It keeps each segment near the channel middle and each pair at least a gap apart. VPSC solves each axis. The fixed order makes the problem convex.",
     "math": "min Σ w_i (x_i - c_i)² subject to x_j - x_i ≥ g for each ordered pair, lo ≤ x_i ≤ hi. VPSC in O(s log s) for each axis",
     "cost": "O(s log s) for each channel of s segments. 100 nodes: 3 ms. 1000 nodes: 40 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "gap 2 to 12 px",
       "weight of the middle against the plug side 0 to 1",
@@ -938,7 +941,7 @@
     "placementDependent": true,
     "screen": "On `mid-hubs` and `case-dense-groups`: keep it if each channel wide enough has each gap at `g` or more, with R1 unchanged.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "RULE-050",
       "RULE-052",
@@ -947,7 +950,134 @@
     "wave": 7,
     "rules": "A gap between lanes, centered lanes, the bounds of a channel, alignment by equal constraints.",
     "hardRules": "Exact. The channel bounds are the box walls minus the clearance. A channel too narrow for its lanes keeps the base route.",
-    "zoom": "convex. The same order gives a small move for a small change."
+    "zoom": "convex. The same order gives a small move for a small change.",
+    "result": {
+      "date": "2026-12-29",
+      "records": [
+        "screen-v1/*/shared@d8d2e22b",
+        "screen-v1/*/xpbd-least@d8d2e22b",
+        "screen-v2/*/shared@d8d2e22b",
+        "screen-v2/*/xpbd-least@d8d2e22b",
+        "screen-v3/*/shared@d8d2e22b",
+        "screen-v3/*/xpbd-least@d8d2e22b"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against shared": {
+          "base": {
+            "all": 7242
+          },
+          "new": {
+            "all": 7242
+          }
+        },
+        "R4 turn, sum over screen-v1, against shared": {
+          "base": {
+            "all": 7.921
+          },
+          "new": {
+            "all": 7.365
+          }
+        },
+        "R8 clearance, sum over screen-v1, against shared": {
+          "base": {
+            "all": 217.721
+          },
+          "new": {
+            "all": 216.223
+          }
+        },
+        "R8 tight share, sum over screen-v1, against shared": {
+          "base": {
+            "all": 2.782
+          },
+          "new": {
+            "all": 2.665
+          }
+        },
+        "R1, sum over screen-v2, against shared": {
+          "base": {
+            "all": 30815
+          },
+          "new": {
+            "all": 30815
+          }
+        },
+        "R4 turn, sum over screen-v2, against shared": {
+          "base": {
+            "all": 34.276
+          },
+          "new": {
+            "all": 31.97
+          }
+        },
+        "R8 clearance, sum over screen-v2, against shared": {
+          "base": {
+            "all": 1029.886
+          },
+          "new": {
+            "all": 1021.418
+          }
+        },
+        "R8 tight share, sum over screen-v2, against shared": {
+          "base": {
+            "all": 9.869
+          },
+          "new": {
+            "all": 9.142
+          }
+        },
+        "R1, sum over screen-v3, against shared": {
+          "base": {
+            "all": 56232
+          },
+          "new": {
+            "all": 56232
+          }
+        },
+        "R4 turn, sum over screen-v3, against shared": {
+          "base": {
+            "all": 90.489
+          },
+          "new": {
+            "all": 82.575
+          }
+        },
+        "R8 clearance, sum over screen-v3, against shared": {
+          "base": {
+            "all": 2599.677
+          },
+          "new": {
+            "all": 2564.945
+          }
+        },
+        "R8 tight share, sum over screen-v3, against shared": {
+          "base": {
+            "all": 13.625
+          },
+          "new": {
+            "all": 11.538
+          }
+        },
+        "narrow gaps with room, sum over screen-v1, shared against xpbd with least 4": {
+          "base": {
+            "all": 220
+          },
+          "new": {
+            "all": 195
+          }
+        },
+        "narrow gaps with room, sum over screen-v3, shared against xpbd with least 4": {
+          "base": {
+            "all": 2504
+          },
+          "new": {
+            "all": 2400
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The option `least` of the router `xpbd`, with the value 4. It is a hard rule of the projection, and not the quadratic program of the card. The keep rule asks that no narrow gap stays where the channel has room, and it does not hold. `scripts/leg-gaps.ts` counts the gaps under 4 px between parallel legs that have room for 4 px. On `screen-v3`, `shared` has 2504 of them, `nudge` has 3081 and `xpbd` with `least` has 2400. With no `least`, `xpbd` has 2407. So nearly all of the gain comes from the other rules of the router. The crossings stay the same on all three sets. This is a local screen of quality, and the time needs a run in CI."
+    }
   },
   {
     "id": "RULE-010",
@@ -1025,6 +1155,9 @@
     "mechanism": "PrEd and ImPrEd move the points with any forces, but they limit each move so that no point crosses a segment. A route then keeps its way around the boxes and its crossings. Any force rule becomes safe: no move adds a box crossing or a route crossing.",
     "math": "For each point and each of 8 direction sectors: max move = ½ · distance to the nearest segment in that sector. Move = force clipped to that bound",
     "cost": "O(I·V·k). 100 nodes: 15 ms. 1000 nodes: 250 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "sectors 8",
       "steps 20 to 200",
@@ -1042,7 +1175,7 @@
     "placementDependent": true,
     "screen": "As a wrapper of RULE-001 and RULE-003: keep it if R9 and the new crossings are 0 in each run, at 2 times the time or less.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "RULE-001",
       "RULE-003",
@@ -1052,7 +1185,126 @@
     "wave": 7,
     "rules": "Any force rule. The limit keeps the crossing count and the side of each box.",
     "hardRules": "guard by construction. A point does not cross a box edge at any time.",
-    "zoom": "The warm start fixes the topology, so the order of the routes does not change between levels."
+    "zoom": "The warm start fixes the topology, so the order of the routes does not change between levels.",
+    "result": {
+      "date": "2026-12-29",
+      "records": [
+        "screen-v1/*/shared@d8d2e22b",
+        "screen-v1/*/rules-moves@d8d2e22b",
+        "screen-v2/*/shared@d8d2e22b",
+        "screen-v2/*/rules-moves@d8d2e22b",
+        "screen-v3/*/shared@d8d2e22b",
+        "screen-v3/*/rules-moves@d8d2e22b"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against shared": {
+          "base": {
+            "all": 7242
+          },
+          "new": {
+            "all": 7242
+          }
+        },
+        "R4 turn, sum over screen-v1, against shared": {
+          "base": {
+            "all": 7.921
+          },
+          "new": {
+            "all": 6.733
+          }
+        },
+        "R8 clearance, sum over screen-v1, against shared": {
+          "base": {
+            "all": 217.721
+          },
+          "new": {
+            "all": 217.155
+          }
+        },
+        "R8 tight share, sum over screen-v1, against shared": {
+          "base": {
+            "all": 2.782
+          },
+          "new": {
+            "all": 2.653
+          }
+        },
+        "R1, sum over screen-v2, against shared": {
+          "base": {
+            "all": 30815
+          },
+          "new": {
+            "all": 30815
+          }
+        },
+        "R4 turn, sum over screen-v2, against shared": {
+          "base": {
+            "all": 34.276
+          },
+          "new": {
+            "all": 29.03
+          }
+        },
+        "R8 clearance, sum over screen-v2, against shared": {
+          "base": {
+            "all": 1029.886
+          },
+          "new": {
+            "all": 1025.191
+          }
+        },
+        "R8 tight share, sum over screen-v2, against shared": {
+          "base": {
+            "all": 9.869
+          },
+          "new": {
+            "all": 9.041
+          }
+        },
+        "R1, sum over screen-v3, against shared": {
+          "base": {
+            "all": 56232
+          },
+          "new": {
+            "all": 56232
+          }
+        },
+        "R4 turn, sum over screen-v3, against shared": {
+          "base": {
+            "all": 90.489
+          },
+          "new": {
+            "all": 75.359
+          }
+        },
+        "R8 clearance, sum over screen-v3, against shared": {
+          "base": {
+            "all": 2599.677
+          },
+          "new": {
+            "all": 2584.22
+          }
+        },
+        "R8 tight share, sum over screen-v3, against shared": {
+          "base": {
+            "all": 13.625
+          },
+          "new": {
+            "all": 11.325
+          }
+        },
+        "share of the moved routes that the last guard sends back, elastic on screen-v3, guard routes against guard moves": {
+          "base": {
+            "all": 0.28
+          },
+          "new": {
+            "all": 0
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The guard `moves` of the rule files. It limits each step of a point to half of the distance to the nearest box edge or leg. The quality part of the keep rule holds. No board of the three sets has a new crossing, and the last guard sends back no route. With the guard `routes`, it sends back 28% of the moved routes of `elastic` on `screen-v3`. On that set the verdict is better on R4, R5 and B1, with 16% less turn, and no guard is worse. The preset `repulsion` with the same guard is worse on R4 by 0.3%, and on B1. This is a local screen of quality, and the time needs a run in CI."
+    }
   },
   {
     "id": "RULE-012",
@@ -1899,6 +2151,9 @@
     "mechanism": "Position-based dynamics treats each rule as a constraint. Gauss-Seidel moves the points onto one constraint at a time. XPBD gives each rule a compliance, so a soft rule gives way and a hard rule does not. Games use it because it is stable at any step size.",
     "math": "Δλ = (-C(x) - α̃ λ) / (∇C M⁻¹ ∇Cᵀ + α̃), Δx = M⁻¹ ∇Cᵀ Δλ, α̃ = α / Δt². Constraints: segment length, φ(x) ≥ d0 with α = 0, bend angle, lane gap",
     "cost": "O(I·C) for C constraints. 100 nodes: 10 ms. 1000 nodes: 150 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "iterations 5 to 50",
       "substeps 1 to 8",
@@ -1918,7 +2173,7 @@
     "placementDependent": true,
     "screen": "On `mid-clustered` and `case-dense-groups`, against RULE-001: keep it if it gets the same R8 in half the time, with R9 = 0.",
     "prototype": "S",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "RULE-001",
       "RULE-023",
@@ -1928,7 +2183,118 @@
     "wave": 7,
     "rules": "Lengths, distances, angles, alignment: each local rule.",
     "hardRules": "Compliance 0 for the boxes, a final pass, then RULE-046. The plugs have infinite mass.",
-    "zoom": "anchor as a soft constraint to the place at the parent level."
+    "zoom": "anchor as a soft constraint to the place at the parent level.",
+    "result": {
+      "date": "2026-12-29",
+      "records": [
+        "screen-v1/*/shared@d8d2e22b",
+        "screen-v1/*/xpbd@d8d2e22b",
+        "screen-v2/*/shared@d8d2e22b",
+        "screen-v2/*/xpbd@d8d2e22b",
+        "screen-v3/*/shared@d8d2e22b",
+        "screen-v3/*/xpbd@d8d2e22b"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against shared": {
+          "base": {
+            "all": 7242
+          },
+          "new": {
+            "all": 7241
+          }
+        },
+        "R4 turn, sum over screen-v1, against shared": {
+          "base": {
+            "all": 7.921
+          },
+          "new": {
+            "all": 7.361
+          }
+        },
+        "R8 clearance, sum over screen-v1, against shared": {
+          "base": {
+            "all": 217.721
+          },
+          "new": {
+            "all": 216.182
+          }
+        },
+        "R8 tight share, sum over screen-v1, against shared": {
+          "base": {
+            "all": 2.782
+          },
+          "new": {
+            "all": 2.662
+          }
+        },
+        "R1, sum over screen-v2, against shared": {
+          "base": {
+            "all": 30815
+          },
+          "new": {
+            "all": 30814
+          }
+        },
+        "R4 turn, sum over screen-v2, against shared": {
+          "base": {
+            "all": 34.276
+          },
+          "new": {
+            "all": 31.957
+          }
+        },
+        "R8 clearance, sum over screen-v2, against shared": {
+          "base": {
+            "all": 1029.886
+          },
+          "new": {
+            "all": 1021.366
+          }
+        },
+        "R8 tight share, sum over screen-v2, against shared": {
+          "base": {
+            "all": 9.869
+          },
+          "new": {
+            "all": 9.13
+          }
+        },
+        "R1, sum over screen-v3, against shared": {
+          "base": {
+            "all": 56232
+          },
+          "new": {
+            "all": 56231
+          }
+        },
+        "R4 turn, sum over screen-v3, against shared": {
+          "base": {
+            "all": 90.489
+          },
+          "new": {
+            "all": 82.563
+          }
+        },
+        "R8 clearance, sum over screen-v3, against shared": {
+          "base": {
+            "all": 2599.677
+          },
+          "new": {
+            "all": 2565.04
+          }
+        },
+        "R8 tight share, sum over screen-v3, against shared": {
+          "base": {
+            "all": 13.625
+          },
+          "new": {
+            "all": 11.534
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The router `xpbd` solves the rules by projections, with a compliance for each rule. The keep rule compares it with `rules-elastic`: the same clearance in half the time, with no box crossing. The clearance R8 is 1% under `rules-elastic` on `screen-v3`, and no route crosses a box that `shared` does not cross. Against `shared`, the verdict on `screen-v3` is better on R4 and B1, and worse on the detour R5. So the router `energy` is the better choice for the same rules. This is a local screen of quality, and the time needs a run in CI."
+    }
   },
   {
     "id": "RULE-023",
@@ -1947,6 +2313,9 @@
     "mechanism": "Incremental potential contact adds a log barrier that goes to infinity when a route point nears a box. A continuous collision check limits each line search. So each step stays free of boxes, not only the last step.",
     "math": "b(d) = -(d - d̂)² ln(d / d̂) for d < d̂, else 0. Step ≤ 0.8 · the time of first contact from the collision check",
     "cost": "O(I·V·k) plus the collision checks. 100 nodes: 40 ms. 1000 nodes: 800 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "d̂ 1 to 8 px",
       "barrier weight κ",
@@ -1963,7 +2332,7 @@
     "placementDependent": true,
     "screen": "With the energy of RULE-019 on `mid-clustered`: keep it if R9 = 0 at each step, at 2 times the time of RULE-019 or less.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "RULE-019",
       "RULE-022",
@@ -1972,7 +2341,118 @@
     "wave": 7,
     "rules": "Clearance as a barrier, with any smooth energy.",
     "hardRules": "barrier. Each step is legal.",
-    "zoom": "anchor."
+    "zoom": "anchor.",
+    "result": {
+      "date": "2026-12-29",
+      "records": [
+        "screen-v1/*/shared@d8d2e22b",
+        "screen-v1/*/energy@d8d2e22b",
+        "screen-v2/*/shared@d8d2e22b",
+        "screen-v2/*/energy@d8d2e22b",
+        "screen-v3/*/shared@d8d2e22b",
+        "screen-v3/*/energy@d8d2e22b"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against shared": {
+          "base": {
+            "all": 7242
+          },
+          "new": {
+            "all": 7242
+          }
+        },
+        "R4 turn, sum over screen-v1, against shared": {
+          "base": {
+            "all": 7.921
+          },
+          "new": {
+            "all": 6.438
+          }
+        },
+        "R8 clearance, sum over screen-v1, against shared": {
+          "base": {
+            "all": 217.721
+          },
+          "new": {
+            "all": 215.577
+          }
+        },
+        "R8 tight share, sum over screen-v1, against shared": {
+          "base": {
+            "all": 2.782
+          },
+          "new": {
+            "all": 2.672
+          }
+        },
+        "R1, sum over screen-v2, against shared": {
+          "base": {
+            "all": 30815
+          },
+          "new": {
+            "all": 30815
+          }
+        },
+        "R4 turn, sum over screen-v2, against shared": {
+          "base": {
+            "all": 34.276
+          },
+          "new": {
+            "all": 28.096
+          }
+        },
+        "R8 clearance, sum over screen-v2, against shared": {
+          "base": {
+            "all": 1029.886
+          },
+          "new": {
+            "all": 1018.875
+          }
+        },
+        "R8 tight share, sum over screen-v2, against shared": {
+          "base": {
+            "all": 9.869
+          },
+          "new": {
+            "all": 9.028
+          }
+        },
+        "R1, sum over screen-v3, against shared": {
+          "base": {
+            "all": 56232
+          },
+          "new": {
+            "all": 56232
+          }
+        },
+        "R4 turn, sum over screen-v3, against shared": {
+          "base": {
+            "all": 90.489
+          },
+          "new": {
+            "all": 70.458
+          }
+        },
+        "R8 clearance, sum over screen-v3, against shared": {
+          "base": {
+            "all": 2599.677
+          },
+          "new": {
+            "all": 2567.419
+          }
+        },
+        "R8 tight share, sum over screen-v3, against shared": {
+          "base": {
+            "all": 13.625
+          },
+          "new": {
+            "all": 11.094
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The router `energy` takes Newton steps on the rules plus a barrier, and the filter of `moves` limits each step. A property test holds that the energy falls at each step and that no step crosses a box edge. So the first part of the keep rule holds. On `screen-v3` the verdict is better on R4, R5 and B1, with 19% less turn on the median board, and no guard is worse. The crossings stay the same on all three sets. The mean clearance falls by 1% and the alignment gets worse on 97 of 150 boards. This is a local screen of quality, and the time needs a run in CI."
+    }
   },
   {
     "id": "RULE-024",
@@ -2160,6 +2640,9 @@
     "mechanism": "Robot motion planners treat a path as one vector. CHOMP descends a smoothness term and an obstacle term with a gradient that spreads each update along the path. TrajOpt solves a series of convex programs with a hinge on the signed distance.",
     "math": "CHOMP: x ← x - η A⁻¹ ∇U, A = KᵀK the finite difference metric. TrajOpt: Σ max(0, d0 - sd(x_i)) inside a trust region",
     "cost": "CHOMP O(I·V) with a banded solve. 100 nodes: 30 ms. 1000 nodes: 500 ms.",
+    "guarantee": {
+      "kind": "none"
+    },
     "params": [
       "η",
       "smoothness weight",
@@ -2178,7 +2661,7 @@
     "placementDependent": true,
     "screen": "Against RULE-001 on the same boards: keep it if C3 is 20% lower at the same R8.",
     "prototype": "M",
-    "stage": "cataloged",
+    "stage": "screened",
     "related": [
       "RULE-001",
       "RULE-007",
@@ -2187,7 +2670,118 @@
     "wave": 7,
     "rules": "Smoothness, clearance, length.",
     "hardRules": "The TrajOpt penalty rises until each point is legal, then RULE-046.",
-    "zoom": "anchor."
+    "zoom": "anchor.",
+    "result": {
+      "date": "2026-12-29",
+      "records": [
+        "screen-v1/*/shared@d8d2e22b",
+        "screen-v1/*/energy-spread@d8d2e22b",
+        "screen-v2/*/shared@d8d2e22b",
+        "screen-v2/*/energy-spread@d8d2e22b",
+        "screen-v3/*/shared@d8d2e22b",
+        "screen-v3/*/energy-spread@d8d2e22b"
+      ],
+      "measures": {
+        "R1, sum over screen-v1, against shared": {
+          "base": {
+            "all": 7242
+          },
+          "new": {
+            "all": 7242
+          }
+        },
+        "R4 turn, sum over screen-v1, against shared": {
+          "base": {
+            "all": 7.921
+          },
+          "new": {
+            "all": 6.832
+          }
+        },
+        "R8 clearance, sum over screen-v1, against shared": {
+          "base": {
+            "all": 217.721
+          },
+          "new": {
+            "all": 214.971
+          }
+        },
+        "R8 tight share, sum over screen-v1, against shared": {
+          "base": {
+            "all": 2.782
+          },
+          "new": {
+            "all": 2.702
+          }
+        },
+        "R1, sum over screen-v2, against shared": {
+          "base": {
+            "all": 30815
+          },
+          "new": {
+            "all": 30815
+          }
+        },
+        "R4 turn, sum over screen-v2, against shared": {
+          "base": {
+            "all": 34.276
+          },
+          "new": {
+            "all": 30.081
+          }
+        },
+        "R8 clearance, sum over screen-v2, against shared": {
+          "base": {
+            "all": 1029.886
+          },
+          "new": {
+            "all": 1017.51
+          }
+        },
+        "R8 tight share, sum over screen-v2, against shared": {
+          "base": {
+            "all": 9.869
+          },
+          "new": {
+            "all": 9.483
+          }
+        },
+        "R1, sum over screen-v3, against shared": {
+          "base": {
+            "all": 56232
+          },
+          "new": {
+            "all": 56232
+          }
+        },
+        "R4 turn, sum over screen-v3, against shared": {
+          "base": {
+            "all": 90.489
+          },
+          "new": {
+            "all": 74.703
+          }
+        },
+        "R8 clearance, sum over screen-v3, against shared": {
+          "base": {
+            "all": 2599.677
+          },
+          "new": {
+            "all": 2554.138
+          }
+        },
+        "R8 tight share, sum over screen-v3, against shared": {
+          "base": {
+            "all": 13.625
+          },
+          "new": {
+            "all": 12.343
+          }
+        }
+      },
+      "verdict": "screened",
+      "note": "The option `spread` of the router `energy`, with the value 4. It spreads each step along the route, as CHOMP does. The router screen has no read of the bending energy C3, so the turn R4 stands in its place. The keep rule asks for a value that is 20% lower than with `rules-elastic`. The mean turn on `screen-v3` is 0.498 against 0.528, which is 6% lower, so the rule does not hold. With no spread the turn is 0.470, so the spread also loses against the same router without it. A copy with four points for each leg gave more bends and more turn. This is a local screen of quality, and the time needs a run in CI."
+    }
   },
   {
     "id": "RULE-027",

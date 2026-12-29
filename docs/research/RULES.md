@@ -1400,9 +1400,9 @@ A script makes this table from the lists of the strategies and from [the verdict
 | [RULE-006](#rule-006) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-007](#rule-007) | `curve/rod` | `curve/rod` | worse: C3, C5 | worse: C3, C5, C8 max | worse: C3, C5 | none |
 | [RULE-008](#rule-008) | `router/stress` | `router/stress` | better: R4, R5 q0.95. worse: B1 | better: R4, R5 q0.95. worse: R1, B1 | better: R4, R5 q0.95. worse: B1 | none |
-| [RULE-009](#rule-009) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-009](#rule-009) | `router/xpbd.least` | `router/xpbd-least` | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | none |
 | [RULE-010](#rule-010) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-011](#rule-011) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-011](#rule-011) | `router/rules.guard` | `router/rules-moves` | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | `router/rules` |
 | [RULE-012](#rule-012) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-013](#rule-013) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-014](#rule-014) | [none](#the-ideas-with-no-strategy) | | | | | |
@@ -1413,11 +1413,11 @@ A script makes this table from the lists of the strategies and from [the verdict
 | [RULE-019](#rule-019) | `router/rules.preset` | `router/rules-energy` | better: R5 q0.95, B1 | better: R1, R5 q0.95, B1 | better: R1, R4, R5 q0.95, B1 | `router/rules` |
 | [RULE-020](#rule-020) | `router/adam` | `router/adam` | no verdict | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | `router/adam` |
 | [RULE-021](#rule-021) | `router/annealing` | `router/annealing` | better: R5 q0.95. worse: B1 | better: R4, R5 q0.95. worse: R1, B1 | worse: R4, B1 | `router/annealing` |
-| [RULE-022](#rule-022) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-023](#rule-023) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-022](#rule-022) | `router/xpbd` | `router/xpbd` | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | none |
+| [RULE-023](#rule-023) | `router/energy` | `router/energy` | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | none |
 | [RULE-024](#rule-024) | `levels/follow` | `levels/follow` | no verdict | better: Z9 | better: Z9 | none |
 | [RULE-025](#rule-025) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-026](#rule-026) | [none](#the-ideas-with-no-strategy) | | | | | |
+| [RULE-026](#rule-026) | `router/energy.spread` | `router/energy-spread` | better: R4, B1 | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | none |
 | [RULE-027](#rule-027) | `router/image`, `router/rules.preset` | `router/image` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95 | `router/rules` |
 | [RULE-028](#rule-028) | `highway/kdeeb` | `highway/kdeeb` | better: R1, B1. worse: B6 max | better: R1, B1. worse: B3 q0.95, B6 max | better: R1, B1. worse: B3 q0.95, B6 max | `highway/kdeeb` |
 | [RULE-029](#rule-029) | `router/image.clutter` | `router/image-clutter` | worse: B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | none |
@@ -1467,19 +1467,14 @@ A test of `ideas.test.ts` reads this table. It fails when an idea has no strateg
 |---|---|---|
 | [RULE-005](#rule-005) | Its twin NAT-023 has no strategy too. The record gives 30 s for 1000 nodes, with one solve for each target box. The corner graph finds a way around the boxes with no grid, and `highway/flow-field` already merges the ways to one target. | A solve that several targets share, in one second or less for 1000 nodes. |
 | [RULE-006](#rule-006) | The record gives 30 s for 1000 nodes. The corner graph gives the shortest way with no grid. The rule files push the legs away from the boxes after that. | A board where the push of the rule files does not reach the clearance. |
-| [RULE-009](#rule-009) | `router/nudge` has this goal: it moves the parallel tracks to even gaps, with a least gap. It has no quadratic program. | A channel with room where `nudge` leaves a gap under its option `spacing`. |
 | [RULE-010](#rule-010) | `highway/weiszfeld` moves the free junctions of a highway, for the least ink. The distances of Kamada-Kawai do not lower a measure that Weiszfeld does not read. | A measure of the distances between hubs. |
-| [RULE-011](#rule-011) | The solver of the rule files gives the result of this rule in another way. It sends back each route with a hard break or with more crossings. | A read that shows many routes sent back, where a shorter move is good. |
 | [RULE-012](#rule-012) | The routes have legs of any direction, and Cassowary needs axis-parallel legs with one coordinate each. `whole/layers` gives the priority of the rules (RULE-017). | A router with orthogonal routes only. |
 | [RULE-013](#rule-013) | An integer program is too slow for a router. The exact reference exists for the ink: `scripts/exact.ts` solves small boards with HiGHS in CI (HWY-040). A program for bends and crossings of orthogonal routes has no router to compare with. | A router with orthogonal routes only. |
 | [RULE-014](#rule-014) | Tamassia gives the bends of an orthogonal drawing of a planar graph. The routes here are not orthogonal, they cross, and they share trunks. | A router with orthogonal routes only. |
 | [RULE-015](#rule-015) | It needs a SAT solver, and the package has no solver at run time. A board of 20 edges takes seconds. | The planned adapters of the external solvers, for a reference in CI. |
 | [RULE-016](#rule-016) | The program takes minutes for a skeleton of 100 edges. The rule file `magnetic` pulls the routes to the same eight directions in one pass (RULE-004). | A verdict that readers prefer eight directions, and a reference in CI. |
 | [RULE-018](#rule-018) | The tiles have one cell for each lane, so a trunk of many lanes needs many cells. The method needs restarts, and it can end with no answer. A router must give a way to each edge. | A host that draws on a grid of tiles. |
-| [RULE-022](#rule-022) | It is a second solver for the same rule files. It changes the speed and not the rules. | A verdict that keeps a rule file. Then the time of its solver counts. |
-| [RULE-023](#rule-023) | It keeps each step of the solver out of the boxes. No reader sees a step, and the last guard already checks the final routes. | A host that draws the steps of the solver. |
 | [RULE-025](#rule-025) | Its twin EDA-012 has no strategy too. `router/rip-up` and `router/reroute` already search the ways again with prices, in a few rounds. | A hard capacity for a gap. Today a gap has no such limit. |
-| [RULE-026](#rule-026) | It is a second solver for the same rule files, with a smoother step. `router/springs` smooths the routes. | A verdict that keeps a rule file, as for RULE-022. |
 | [RULE-030](#rule-030) | `highway/grassfire` builds its twin NAT-034: the highways run on the medial axis. Its screen is worse than `shared`, so a pull to the same axis is not a new test. | A better verdict of `grassfire` on another set. |
 | [RULE-032](#rule-032) | Its twin EDA-001 has no strategy too. The record gives 5 s for 1000 nodes. The corner graph searches the same ways with the same kinds of prices (RULE-044). | A cost that changes inside the free space. The corner graph has prices only on its links. |
 | [RULE-034](#rule-034) | The repair step already has the rewrites that a hard rule needs, and `levels/simplify` removes small steps. `router/nudge` and the rule files move whole legs, so they add no jog. | A read of R3 that shows jogs in the routes of `shared`. |
@@ -1492,7 +1487,7 @@ A test of `ideas.test.ts` reads this table. It fails when an idea has no strateg
 | [RULE-043](#rule-043) | It learns from the routes of RULE-013, and that program does not exist. | RULE-013. |
 | [RULE-046](#rule-046) | It is not a strategy of a step. It is the repair step `src/repair`, and a variant of each router can add it. Its stage is `kept`. | Nothing: it is built. |
 | [RULE-050](#rule-050) | It has the variables and the goal of `router/stress` (RULE-008), with another solver. The verdict of `stress` is better on R4 and R5 and worse on B1, on each set. | A use that pays the loss of B1, with gaps that stay too small. |
-| [RULE-052](#rule-052) | A term of the rule files had a build, and it is not in the package. It pulled a leg onto the line of a parallel leg. On `screen-v1` the alignment P3 got worse on 8 of 14 boards and better on 1. A soft pull to two lines leaves a leg between them. | A solver with equal constraints, as in RULE-009 or RULE-012. |
+| [RULE-052](#rule-052) | Two builds exist, and none is in the package. The first was a soft term that pulled a leg onto the line of a parallel leg. On `screen-v1` the alignment P3 got worse on 8 of 14 boards and better on 1. The second was an equal constraint in the projection of `router/xpbd`. The keep rule asks for 30% fewer leg coordinates. The constraint gave 4% to 5% more with the other rules on, and nearly the same count alone. | A grid of lines that the placement and the routes share. |
 
 ## Combinations with the other families
 

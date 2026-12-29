@@ -1,0 +1,12 @@
+---
+"@mark1russell7/highways": patch
+---
+
+Two new opt-in routers solve the rules of a drawing, and the rule files have a new guard. No default changes.
+
+- `energyStrategy` takes Newton steps on the rules plus a barrier at the boxes. Its option `spread` spreads each step along the route.
+- `xpbdStrategy` moves the routes onto one rule at a time. Its option `least` makes the least gap between two routes a hard rule.
+- The guard `moves` of a rule file limits each step to half of the distance to the nearest box edge or leg. So a step adds no crossing.
+- The variable `bends` of a rule file moves each bend together with all routes that share it, so a shared way stays shared. The term `barrier` is new.
+
+`descentFaults` tells whether the method of a solver can take a rule set.

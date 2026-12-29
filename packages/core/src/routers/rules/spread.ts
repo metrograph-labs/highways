@@ -1,5 +1,5 @@
 /**
- * The step of CHOMP (RULE-026, after Ratliff et al. 2009): the slope of each point spreads along its route, so near points move together.
+ * The step of CHOMP (RULE-026, after Ratliff and others 2009). The slope of each point spreads along its route, so near points move together.
  */
 import type { Variable } from "./terms.ts";
 

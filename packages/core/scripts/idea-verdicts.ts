@@ -15,14 +15,17 @@ export const VERDICT_SETS: readonly string[] = ["screen-v1", "screen-v2", "scree
 
 /**
  * The key of the screened row of each idea whose own strategy has no row that tells about it.
- * An option of a strategy is such an idea: the row of the strategy has the default options. The modules `screens/rules.ts` and `screens/image.ts` give these rows.
+ * An option of a strategy is such an idea: the row of the strategy has the default options. The modules `screens/rules.ts`, `screens/rule-solvers.ts` and `screens/image.ts` give these rows.
  * The grouping rule `hub-springs` is the other one: no guard of the step `group` reads a hub. The module `screens/physical-operators.ts` gives the row of the router that reads the hubs.
  */
 export const OPTION_ROWS: Readonly<Record<string, string>> = {
   "RULE-001": "router/rules-elastic",
   "RULE-003": "router/rules-repulsion",
   "RULE-004": "router/rules-magnetic",
+  "RULE-009": "router/xpbd-least",
+  "RULE-011": "router/rules-moves",
   "RULE-019": "router/rules-energy",
+  "RULE-026": "router/energy-spread",
   "RULE-029": "router/image-clutter",
   "RULE-031": "router/image-zoom",
   "RULE-049": "router/rules-torque",

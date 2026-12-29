@@ -20,7 +20,7 @@ export interface Variable {
   readonly boxes: readonly Box[];
   /** The other places of the same bend, for a variable of `bends`. They move with it. */
   readonly copies?: readonly LegRef[];
-  /** The part of `copies` with other legs. The slope of the variable is the mean over the first place and these places, so a way of many routes counts as one drawn way. */
+  /** The part of `copies` with other legs. The slope of the variable is the mean over the first place and these places. So a way of many routes counts as one drawn way. */
   readonly views?: readonly LegRef[];
 }
 
@@ -151,7 +151,7 @@ const BARRIER_FLOOR = 0.05;
 
 /**
  * This function compiles the barrier `w (1 - u)² / u` with `u = d / D`, over the near boxes at each sample of the variable (RULE-023). It goes to infinity at the side of a box.
- * It takes the place of the logarithm of IPC (Li et al. 2020), because it needs only `+`, `*` and `/`. A point in a box is in a frame, and it stays away from the side of the frame.
+ * It takes the place of the logarithm of IPC (Li and others 2020), because it needs only `+`, `*` and `/`. A point in a box is in a frame, and it stays away from the side of the frame.
  */
 function barrierTerm(w: number, distance: number | undefined): CompiledTerm {
   return ({ variable: v, samples }, context, g) => {

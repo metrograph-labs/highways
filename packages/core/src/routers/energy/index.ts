@@ -1,5 +1,5 @@
 /**
- * The router strategy `energy` (RULE-023): the bends of `shared` move down one energy, and no step can take a route into a box or over another route.
+ * The router strategy `energy` (RULE-023): the bends of `shared` move down one energy. No step can take a route into a box or over another route.
  */
 import type { Graph, Result } from "../../model.ts";
 import { defineStrategy, type Strategy } from "../../strategies/model.ts";
@@ -30,7 +30,7 @@ export interface EnergyOptions {
   readonly spread: number;
 }
 
-/** The default options of the router `energy`. On `screen-v1`, 60 steps with the step size 0.3 give 1% less turn in about 1.7 times the time. */
+/** The default options of the router `energy`. On `screen-v1`, 60 steps with the step size 0.3 give only 1% less turn. */
 export const ENERGY_DEFAULTS: Readonly<EnergyOptions> = Object.freeze({ steps: 30, eta: 0.5, clearance: 8, pull: 1, apart: 1, barrier: 1, angle: 1, spread: 0 });
 
 /** The declarations of the options of the router `energy` (RULE-023). */
@@ -42,7 +42,7 @@ export const ENERGY_SCHEMA: OptionSchema<EnergyOptions> = {
   apart: { type: "number", min: 0, max: 8, step: 0.25, marks: [0, 1, 4], default: 1, describe: "The weight of the push between two routes." },
   barrier: { type: "number", min: 0, max: 8, step: 0.25, marks: [0, 1, 4], default: 1, describe: "The weight of the barrier at the sides of the boxes." },
   angle: { type: "number", min: 0, max: 8, step: 0.25, marks: [0, 1, 4], default: 1, describe: "The weight of the turn of each crossing toward a right angle." },
-  spread: { type: "number", min: 0, max: 32, step: 1, marks: [0, 4, 16], default: 0, describe: "The spread of a step along its route. The value 0 moves each bend alone." },
+  spread: { type: "number", min: 0, max: 32, step: 1, marks: [0, 4, 16], default: 0, describe: "The spread of a step along its route (RULE-026). The value 0 moves each bend alone." },
 };
 
 /** This function gives the rule file of the router `energy`. A term with the weight 0 is not in the file. */
