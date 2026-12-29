@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { checkProperties } from "../../bench/properties.ts";
 import { drawnCrossings } from "../../bench/quality.ts";
 import { randomBoard } from "../../bench/random-boards.test-util.ts";
-import type { Point } from "../../geom.ts";
+import { pointSegmentDistance, type Box, type Point } from "../../geom.ts";
 import { clustered, hub } from "../../highways/fixtures.test-util.ts";
 import type { Graph, Result } from "../../model.ts";
 import { ADAM_DEFAULTS } from "../adam/index.ts";
@@ -35,7 +35,50 @@ const FILES: Readonly<Record<string, readonly [RuleSet, Partial<SolverOptions>]>
   "the energy with long steps": [{ ...ENERGY_RULES, variable: "bends", guard: "moves" }, { descent: "gradient", steps: 30, eta: 1 }],
 };
 
+type Lines = readonly (readonly Point[])[];
+
+/** This function gives the points that meet a leg of a route or a side of a box during one step, in which each point goes on a straight line. A point that starts on a leg is not in the list. */
+function meetings(from: Lines, to: Lines, boxes: readonly Box[]): string[] {
+  type Way = readonly [Point, Point];
+  const still = (p: Point): Way => [p, p];
+  const lines: Way[][] = from.map((line, r) => line.map((p, k): Way => [p, to[r]![k]!]));
+  for (const b of boxes) {
+    const [x, y, X, Y] = [b.x, b.y, b.x + b.w, b.y + b.h];
+    lines.push([{ x, y }, { x: X, y }, { x: X, y: Y }, { x, y: Y }, { x, y }].map(still));
+  }
+  const at = ([p, q]: Way, t: number): Point => ({ x: p.x + t * (q.x - p.x), y: p.y + t * (q.y - p.y) });
+  const met: string[] = [];
+  lines.forEach((line, r) => line.forEach((p, k) => {
+    lines.forEach((other, s) => {
+      for (let m = 1; m < other.length; m++) {
+        const [a, b] = [other[m - 1]!, other[m]!];
+        if (pointSegmentDistance(p[0], a[0], b[0]) < 0.1) continue;
+        // The side of the point is a polynomial of the second degree in the time of the step. The point can meet the leg only at a root of it.
+        const side = (t: number): number => {
+          const [u, v, w] = [at(a, t), at(b, t), at(p, t)];
+          return (v.x - u.x) * (w.y - u.y) - (v.y - u.y) * (w.x - u.x);
+        };
+        const [c, half, end] = [side(0), side(0.5), side(1)];
+        const [q2, q1] = [2 * (c + end - 2 * half), 4 * half - end - 3 * c];
+        const root = Math.sqrt(q1 * q1 - 4 * q2 * c);
+        const roots = Math.abs(q2) < 1e-12 ? [-c / q1] : [(-q1 - root) / (2 * q2), (-q1 + root) / (2 * q2)];
+        for (const t of [...roots.filter((v) => v >= 0 && v <= 1), 1]) if (pointSegmentDistance(at(p, t), at(a, t), at(b, t)) < 1e-6) met.push(`point ${k} of line ${r}, leg ${m} of line ${s}`);
+      }
+    });
+  }));
+  return met;
+}
+
 describe("the guard `moves` (RULE-011, RULE-023)", () => {
+  it("finds a point that jumps over a leg and one that goes round its end", () => {
+    const leg = [{ x: 0, y: 0 }, { x: 100, y: 0 }];
+    const step = (a: Point, b: Point, boxes: readonly Box[] = []): number => meetings([leg, [a]], [leg, [b]], boxes).length;
+    expect(step({ x: 50, y: 10 }, { x: 50, y: -10 })).toBe(1);
+    expect(step({ x: 50, y: 10 }, { x: 50, y: 1 })).toBe(0);
+    expect(step({ x: 120, y: 10 }, { x: 120, y: -10 })).toBe(0);
+    expect(step({ x: 50, y: 60 }, { x: 50, y: 40 }, [{ x: 0, y: 20, w: 100, h: 30 }])).toBe(1);
+  });
+
   it.each(Object.entries(FILES))("keeps each crossing and sends no route back: %s", { timeout: 120_000 }, (name, [set, options]) => {
     let moved = 0;
     fc.assert(
@@ -54,6 +97,7 @@ describe("the guard `moves` (RULE-011, RULE-023)", () => {
 
   it.each(Object.entries(FILES))("crosses no box side and no leg at each step, not only at the last one: %s", { timeout: 120_000 }, (name, [set, options]) => {
     let steps = 0;
+    let checked = 0;
     fc.assert(
       fc.property(randomBoard, (graph) => {
         const routed = shared.route(graph);
@@ -61,8 +105,17 @@ describe("the guard `moves` (RULE-011, RULE-023)", () => {
         const base: Result = { ...routed, routes: [...routed.routes].sort((a, b) => (a.edge < b.edge ? -1 : 1)) };
         const crossings = drawnCrossings(base.routes.map((r) => r.points));
         const breaks = checkProperties(graph, { routes: base.routes });
-        const watch = (points: readonly (readonly Point[])[]): void => {
+        const boxes = graph.nodes.map((n) => n.box);
+        let last: Lines | undefined;
+        const watch = (points: Lines): void => {
           steps++;
+          // A solver can cut the first legs, so the first watched step has more points than the routes. The crossings of that step stand for it.
+          const before = last ?? base.routes.map((r) => r.points);
+          if (before.every((line, i) => line.length === points[i]!.length)) {
+            checked++;
+            expect(meetings(before, points, boxes)).toEqual([]);
+          }
+          last = points.map((line) => line.map((p) => ({ ...p })));
           expect(drawnCrossings(points)).toBe(crossings);
           expect(checkProperties(graph, { routes: base.routes.map((r, i) => ({ ...r, points: points[i]! })) })).toEqual(breaks);
         };
@@ -71,6 +124,7 @@ describe("the guard `moves` (RULE-011, RULE-023)", () => {
       { seed: seedOf(`rules/moves/steps/${name}`), numRuns: 10 },
     );
     expect(steps).toBeGreaterThanOrEqual(50);
+    expect(checked).toBeGreaterThanOrEqual(0.9 * steps);
   });
 
   it("limits a point to a part of the room before the leg", () => {

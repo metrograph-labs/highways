@@ -47,7 +47,8 @@ try {
   // The record of the route pairs is a file of the core package, so a change of it needs an empty change note.
   const claims = keep("packages/core/scripts/data/route-pairs/claims.json");
   core("route-pairs-claims.ts", claims);
-  if (!readFileSync(claims).equals(before.get(claims)!)) writeFileSync(keep(`.changeset/snapshots-of-run-${plan.run}.md`), "---\n---\n\nThe record of the route pairs reads the new snapshots. No published file changes.\n");
+  const first = before.get(claims);
+  if (first === undefined || !readFileSync(claims).equals(first)) writeFileSync(keep(`.changeset/snapshots-of-run-${plan.run}.md`), "---\n---\n\nThe record of the route pairs reads the new snapshots. No published file changes.\n");
   keep(RESULT_FILES.queue);
   const queue = core("queue.ts").trimEnd();
   printer.line(landingText(plan));

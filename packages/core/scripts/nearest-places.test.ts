@@ -167,6 +167,9 @@ describe("the nearest point of a segment comes from the home (NEAREST-COPIES)", 
   it("finds each form of the formula that the repository had", () => {
     expect(clampedShares("const u = len > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;")).toBe(1);
     expect(clampedShares("const t = l > 0 ? Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0;")).toBe(1);
+    expect(clampedShares("const t = len === 0 ? 0 : Math.max(0, Math.min(1, (px * dx + py * dy) / len));")).toBe(1);
     expect(clampedShares("const t = nearestShare(p, a, b);")).toBe(0);
+    // A share of a length along a line is no nearest point.
+    expect(clampedShares("const u = len > 0 ? Math.max(0, Math.min(1, (s - at[j - 1]!) / len)) : 0;")).toBe(0);
   });
 });

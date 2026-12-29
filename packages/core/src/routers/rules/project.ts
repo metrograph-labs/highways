@@ -3,7 +3,7 @@
  * Each rule has a compliance. A rule with the compliance 0 is hard, and it moves its points all the way.
  * The points have no speed, and a rule keeps no multiplier between two steps. So more steps make a soft rule firmer, as in the first form of the method.
  */
-import { nearestOnSegment } from "@mark1russell7/layout-contract";
+import { nearestShare } from "@mark1russell7/layout-contract";
 import type { Box, Point } from "../../geom.ts";
 import type { Rule, RuleSet } from "./language.ts";
 import { nearestOfBox, type LegRef, type Variable } from "./terms.ts";
@@ -43,14 +43,6 @@ function push(a: Body, b: Body, t: number, ux: number, uy: number, size: number)
 
 /** This function gives the weight of a place at the share `t` of a leg. */
 const weightAt = (a: Body, b: Body, t: number): number => a.free * (1 - t) * (1 - t) + b.free * t * t;
-
-/** This function gives the share of the leg from `a` to `b` at which the point `q` of the leg is. */
-function shareOf(a: Point, b: Point, q: Point): number {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const len = dx * dx + dy * dy;
-  return len === 0 ? 0 : ((q.x - a.x) * dx + (q.y - a.y) * dy) / len;
-}
 
 /** This function tells if a point is in a box. */
 const holds = (b: Box, p: Point): boolean => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
@@ -133,12 +125,11 @@ export function projector({ routes, variables, clearance: c, nearOf }: Projectio
         const e = bodies[other.route]![other.k]!;
         const f = bodies[other.route]![other.k + 1]!;
         const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        const q = nearestOnSegment(mid, e, f);
-        const dx = mid.x - q.x;
-        const dy = mid.y - q.y;
+        const t = nearestShare(mid, e, f);
+        const dx = mid.x - (e.x + t * (f.x - e.x));
+        const dy = mid.y - (e.y + t * (f.y - e.y));
         const d = Math.sqrt(dx * dx + dy * dy);
         if (d >= D || d <= 1e-9) continue;
-        const t = shareOf(e, f, q);
         const size = (D - d) / (weightAt(a, b, 0.5) + weightAt(e, f, t) + alpha);
         push(a, b, 0.5, dx / d, dy / d, size);
         push(e, f, t, -dx / d, -dy / d, size);

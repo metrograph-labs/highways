@@ -1,6 +1,7 @@
 /**
  * The guard `moves` of a rule file (RULE-011, RULE-023). It limits each step of the solver, so no point of a route can cross a leg or a side of a box.
  */
+import { nearestShare } from "@mark1russell7/layout-contract";
 import type { Box, Point } from "../../geom.ts";
 import { Grid, pointCell } from "../../grid.ts";
 
@@ -44,16 +45,12 @@ export interface MoveField {
 
 /** This function gives the distance from the point `p` to the segment from `a` to `b`. The lists `x` and `y` hold the places of the points. */
 function gapOf(x: Float64Array, y: Float64Array, { point, from, to }: Omit<MeetingPair, "least">): number {
-  const ax = x[from]!;
-  const ay = y[from]!;
-  const dx = x[to]! - ax;
-  const dy = y[to]! - ay;
-  const px = x[point]! - ax;
-  const py = y[point]! - ay;
-  const len = dx * dx + dy * dy;
-  const t = len === 0 ? 0 : Math.max(0, Math.min(1, (px * dx + py * dy) / len));
-  const ex = px - t * dx;
-  const ey = py - t * dy;
+  const a = { x: x[from]!, y: y[from]! };
+  const b = { x: x[to]!, y: y[to]! };
+  const p = { x: x[point]!, y: y[point]! };
+  const t = nearestShare(p, a, b);
+  const ex = p.x - a.x - t * (b.x - a.x);
+  const ey = p.y - a.y - t * (b.y - a.y);
   return Math.sqrt(ex * ex + ey * ey);
 }
 
