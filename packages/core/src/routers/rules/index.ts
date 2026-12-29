@@ -13,7 +13,7 @@ export { dropCauses, type BoardCounts, type DropCauses } from "./drop-causes.ts"
 export { descentFaults, freeVariables, sendBack, solveRules, type Descent, type SolverOptions, type SolverOutcome } from "./solver.ts";
 
 /** The options of the router `rules` (RULE-036: a rule language that compiles to energy). */
-export interface RulesOptions extends Omit<SolverOptions, "report" | "smooth" | "descent"> {
+export interface RulesOptions extends Omit<SolverOptions, "report" | "watch" | "smooth" | "descent"> {
   /** The rule file. The default is `elastic`. */
   readonly preset: RulePreset;
   /** The method. The default is `adam`. */

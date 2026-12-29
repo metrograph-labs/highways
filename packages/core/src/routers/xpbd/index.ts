@@ -20,7 +20,7 @@ export interface XpbdOptions {
   readonly pull: number;
   /** The weight of the gap `clearance` between the legs of two routes. The value 0 turns the rule off. The default is 1. */
   readonly apart: number;
-  /** The least gap in units of the board between the legs of two routes, as a hard rule (RULE-009). The value 0 turns the rule off. The default is 0. */
+  /** The least gap in units of the board between the legs of two routes, with no compliance (RULE-009). The limits of a step win over it, so a smaller gap can stay. The value 0 turns the rule off. The default is 0. */
   readonly least: number;
 }
 
@@ -33,7 +33,7 @@ export const XPBD_SCHEMA: OptionSchema<XpbdOptions> = {
   clearance: { type: "number", min: 4, max: 32, step: 1, marks: [4, 8, 16], default: 8, describe: "The distance that each leg keeps from a box." },
   pull: { type: "number", min: 0, max: 8, step: 0.25, marks: [0, 1, 4], default: 1, describe: "The weight of the length." },
   apart: { type: "number", min: 0, max: 8, step: 0.25, marks: [0, 1, 4], default: 1, describe: "The weight of the gap between two routes." },
-  least: { type: "number", min: 0, max: 16, step: 1, marks: [0, 4, 8], default: 0, describe: "The least gap between two routes, as a hard rule (RULE-009)." },
+  least: { type: "number", min: 0, max: 16, step: 1, marks: [0, 4, 8], default: 0, describe: "The least gap between two routes, with no compliance (RULE-009). A smaller gap can stay." },
 };
 
 /** This function gives the rule file of the router `xpbd`. The hard rules are last, so each pass ends with them. */

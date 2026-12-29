@@ -3341,7 +3341,7 @@ The guard `moves` limits each step in place of that. A point moves at most half 
 | RULE-023 | `router/energy` | Newton steps on the rules plus a barrier at the boxes | The rule file `energy` takes gradient steps with no barrier |
 | RULE-026 | `router/energy` with `spread` | Each step spreads along its route, as in the planner CHOMP | `energy` moves each point alone |
 | RULE-022 | `router/xpbd` | One projection for each rule in turn, with a compliance | The rule files move all rules at the same time |
-| RULE-009 | `router/xpbd` with `least` | The least gap between two routes is a hard rule | `nudge` moves parallel legs to even gaps |
+| RULE-009 | `router/xpbd` with `least` | The least gap between two routes has no compliance | `nudge` moves parallel legs to even gaps |
 
 ### The read of the solvers on the three sets
 
@@ -3359,19 +3359,20 @@ This read is from one shared computer on 2026-12-29. It has no times, because a 
 
 | Idea | Keep rule | Result |
 |---|---|---|
-| RULE-011 | No box crossing and no new route crossing, at 2 times the time or less | The quality part is met. The time needs CI |
-| RULE-022 | The clearance of `rules-elastic` in half the time, with no box crossing | The quality part is met. The time needs CI |
-| RULE-023 | No box crossing at each step, at 2 times the time or less | The quality part is met. The time needs CI |
+| RULE-011 | No box crossing and no new route crossing, at 2 times the time or less | The quality part is met. The time is not read |
+| RULE-022 | The clearance of `rules-elastic` in half the time, with no box crossing | Not met: the mean clearance on `screen-v3` is 17.10, and `rules-elastic` has 17.26. No box crossing. The time is not read |
+| RULE-023 | No box crossing at each step, at 2 times the time or less | The quality part is met. The time is not read |
 | RULE-026 | 20% less bending energy than `rules-elastic` | Not met: 6% less turn on `screen-v3` |
 | RULE-009 | No narrow gap where the channel has room | Not met: 2,400 stay on `screen-v3` |
 
+- The module `packages/core/scripts/screens/rule-times.ts` has the five rows of the time parts. Its header gives the inputs of the paired run of `Screen`, which reads the three times in CI.
 - `energy` is the best row. On `screen-v3` it has less turn than `shared` on 138 of 150 boards, and more on 6. Its verdict is better on R4, R5 and B1, and no guard is worse.
 - The tight share is the share of the legs that are nearer to a box than the limit, so less is better. On `screen-v3`, each row that limits its steps has less than `shared`.
 - `energy` also has a cost. The mean clearance falls by 1%, and the alignment (P3) gets worse on 97 of 150 boards.
 - No board of the three sets has a new crossing, for each row of the table.
 - `xpbd` has a better R4 and a worse R5 on each set. So `energy` is the better choice for the same rules.
 - The preset `repulsion` with the guard `moves` is worse than `shared` on R4 and B1. The guard does not make each rule file better.
-- `packages/core/scripts/leg-gaps.ts` counts the gaps under 4 px between parallel legs. On `screen-v3`, `shared` has 2,504 with room for more, `nudge` has 3,081 and `xpbd` has 2,407. The hard gap of `least` lowers this to 2,400 only.
+- `packages/core/scripts/leg-gaps.ts` counts the gaps under 4 px between parallel legs. On `screen-v3`, `shared` has 2,504 with room for more, `nudge` has 3,081 and `xpbd` has 2,407. The option `least` lowers this to 2,400 only, because the limits of a step win over the gap.
 - So `nudge` does not give the gaps that RULE-009 asks for, and the old reason of that idea was wrong.
 - An equal constraint for the alignment (RULE-052) had a build, and it is not in the package. It gave 4% to 5% more leg coordinates, and its rule asks for 30% fewer.
 

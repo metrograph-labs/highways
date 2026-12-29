@@ -21,7 +21,7 @@ export type RuleGuard = "board" | "routes" | "moves";
 /**
  * What a rule measures at each thing that it selects.
  * `hold` keeps a leg near its first place. `spring` shortens the two legs next to a leg. `gap` pushes a leg away from a thing nearer than a distance.
- * `barrier` is a push from the boxes that has no limit at the side of a box (RULE-023).
+ * `barrier` is a push from the boxes that grows fast near the side of a box (RULE-023). Its slope has a limit, so only the guard `moves` keeps a point out of a box.
  * `angle` turns a crossing toward a right angle. `direction` turns a leg toward the nearest direction of a field (RULE-004).
  * `image` lowers the loss of the drawn image (RULE-027, RULE-029, RULE-031).
  */

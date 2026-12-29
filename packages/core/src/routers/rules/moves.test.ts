@@ -52,6 +52,27 @@ describe("the guard `moves` (RULE-011, RULE-023)", () => {
     expect(moved).toBeGreaterThan(40);
   });
 
+  it.each(Object.entries(FILES))("crosses no box side and no leg at each step, not only at the last one: %s", { timeout: 120_000 }, (name, [set, options]) => {
+    let steps = 0;
+    fc.assert(
+      fc.property(randomBoard, (graph) => {
+        const routed = shared.route(graph);
+        // The solver reads the routes in the order of their ids, so the watched points have the same order.
+        const base: Result = { ...routed, routes: [...routed.routes].sort((a, b) => (a.edge < b.edge ? -1 : 1)) };
+        const crossings = drawnCrossings(base.routes.map((r) => r.points));
+        const breaks = checkProperties(graph, { routes: base.routes });
+        const watch = (points: readonly (readonly Point[])[]): void => {
+          steps++;
+          expect(drawnCrossings(points)).toBe(crossings);
+          expect(checkProperties(graph, { routes: base.routes.map((r, i) => ({ ...r, points: points[i]! })) })).toEqual(breaks);
+        };
+        solveRules(graph, base, set, { ...ADAM_DEFAULTS, ...options, watch });
+      }),
+      { seed: seedOf(`rules/moves/steps/${name}`), numRuns: 10 },
+    );
+    expect(steps).toBeGreaterThanOrEqual(50);
+  });
+
   it("limits a point to a part of the room before the leg", () => {
     // The point 2 is 10 units over the leg from 0 to 1, and only it moves.
     const points = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 50, y: 10 }];

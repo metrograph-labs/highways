@@ -150,7 +150,7 @@ function boxGapTerm(w: number, distance: number | undefined): CompiledTerm {
 const BARRIER_FLOOR = 0.05;
 
 /**
- * This function compiles the barrier `w (1 - u)² / u` with `u = d / D`, over the near boxes at each sample of the variable (RULE-023). It goes to infinity at the side of a box.
+ * This function compiles the barrier `w (1 - u)² / u` with `u = d / D`, over the near boxes at each sample of the variable (RULE-023). Its push has a limit: below a twentieth of the distance `D`, the slope stays the same.
  * It takes the place of the logarithm of IPC (Li and others 2020), because it needs only `+`, `*` and `/`. A point in a box is in a frame, and it stays away from the side of the frame.
  */
 function barrierTerm(w: number, distance: number | undefined): CompiledTerm {

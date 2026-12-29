@@ -69,7 +69,7 @@ export function energyRules({ pull, apart, barrier, angle, ink = 0, clutter = 0,
 
 /**
  * This function moves the bends of the routes of `result` down the energy of `energyRules`. The ends of the routes and the trunks stay, and a shared way stays shared.
- * The barrier has no limit at the side of a box. The guard `moves` makes each step so short that no bend meets a leg or a box.
+ * The barrier grows fast near the side of a box, and its slope has a limit there. The guard `moves` keeps the bends out of the boxes: it makes each step so short that no bend meets a leg or a box.
  * So the output has the crossings of the input at each step, and no route goes back.
  */
 export function energyRoutes(input: Graph, result: Result, options: Partial<EnergyOptions> = {}): Result {

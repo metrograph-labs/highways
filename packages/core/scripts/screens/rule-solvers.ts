@@ -1,5 +1,6 @@
-// The routers of the screen of the solvers of the rule files: the guard `moves` (RULE-011), the projection (RULE-022), the barrier (RULE-023), the step that spreads along the route (RULE-026) and the hard least gap (RULE-009).
+// The routers of the screen of the solvers of the rule files: the guard `moves` (RULE-011), the projection (RULE-022), the barrier (RULE-023), the step that spreads along the route (RULE-026) and the least gap with no compliance (RULE-009).
 // Start: `pnpm screen --step router --strategy shared --module scripts/screens/rule-solvers.ts`. The baseline is `shared`. The module `rules.ts` has the rows `rules-elastic` and `rules-repulsion`, which the keep rules of RULE-011 and RULE-022 read.
+import { ENERGY_SETTINGS } from "../image-read.ts";
 import type { Graph, Result } from "../../src/model.ts";
 import { ELASTIC_RULES, REPULSION_RULES, rulesRouter, type RuleSet } from "../../src/routers/rules/index.ts";
 import { byCollection } from "../../src/routers/trunks.ts";
@@ -29,10 +30,10 @@ export const energy = catalogOperators.energy;
 export const energySpread = option(energy, "energy-spread", { spread: 4 });
 
 // The energy with the losses of the drawn image: the ink (RULE-027), the direction clutter (RULE-029) and the ink over three zoom levels (RULE-031). The keep rules read them beside the rows of `image.ts`.
-export const energyInk = option(energy, "energy-ink", { ink: 3 });
-export const energyClutter = option(energy, "energy-clutter", { clutter: 0.5 });
-export const energyZoom = option(energy, "energy-zoom", { ink: 3, levels: 3 });
+export const energyInk = option(energy, "energy-ink", ENERGY_SETTINGS["energy-ink"]!.options);
+export const energyClutter = option(energy, "energy-clutter", ENERGY_SETTINGS["energy-clutter"]!.options);
+export const energyZoom = option(energy, "energy-zoom", ENERGY_SETTINGS["energy-zoom"]!.options);
 
-// The projection of the rules (RULE-022), and the same with a hard least gap between two routes (RULE-009).
+// The projection of the rules (RULE-022), and the same with a least gap between two routes that has no compliance (RULE-009).
 export const xpbd = catalogOperators.xpbd;
 export const xpbdLeast = option(xpbd, "xpbd-least", { least: 4 });

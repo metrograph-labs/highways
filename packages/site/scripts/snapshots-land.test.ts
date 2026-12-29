@@ -108,6 +108,15 @@ describe("the landing of a finished run", () => {
       expect(state()).toEqual(before);
       writeFileSync(lines, records);
     }
+    // A step after the snapshots fails, so the command puts each file back.
+    for (const script of ["route-pairs-claims.ts", "queue.ts"]) {
+      const file = join(work, "packages/core/scripts", script);
+      const source = readFileSync(file, "utf8");
+      writeFileSync(file, 'throw new Error("no record");\n');
+      expect(land().status, script).toBe(1);
+      expect(state(), script).toEqual(before);
+      writeFileSync(file, source);
+    }
     const last = committed.at(-1)!;
     rmSync(folderOf(last.name), { recursive: true });
     const unread = land();

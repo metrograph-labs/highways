@@ -53,6 +53,8 @@ export interface SolverOptions {
   readonly crossingCount?: CrossingCountKind;
   /** This function gets the outcome of the guards of one board. A record uses it, and the routes do not depend on it. */
   readonly report?: ((outcome: SolverOutcome) => void) | undefined;
+  /** This function gets the points of each route after each step, before the guards of the whole board. A test uses it, and the routes do not depend on it. */
+  readonly watch?: ((routes: readonly (readonly Point[])[]) => void) | undefined;
 }
 
 /** What the guards did on one board. */
@@ -504,6 +506,7 @@ export function solveRules(input: Graph, result: Result, set: RuleSet, o: Readon
       for (let i = 0; i < shift.length; i++) shift[i] = Math.max(-2 * c, Math.min(2 * c, shift[i]!));
       keepTopology(before);
       refresh();
+      o.watch?.(now);
       continue;
     }
     drawn.clear();
@@ -542,6 +545,7 @@ export function solveRules(input: Graph, result: Result, set: RuleSet, o: Readon
     }
     keepTopology(before);
     refresh();
+    o.watch?.(now);
   }
   const moved = new Set(variables.flatMap((v) => [v.route, ...(v.copies ?? []).map((copy) => copy.route)]));
   const points = first.map((pts, route) => (moved.has(route) ? pts.map((_, k) => pointOf(route, k)) : pts));

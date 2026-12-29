@@ -23403,7 +23403,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The option `least` of the router `xpbd`, with the value 4. It is a hard rule of the projection, and not the quadratic program of the card. The keep rule asks that no narrow gap stays where the channel has room, and it does not hold. `scripts/leg-gaps.ts` counts the gaps under 4 px between parallel legs that have room for 4 px. On `screen-v3`, `shared` has 2504 of them, `nudge` has 3081 and `xpbd` with `least` has 2400. With no `least`, `xpbd` has 2407. So nearly all of the gain comes from the other rules of the router. The crossings stay the same on all three sets. This is a local screen of quality, and the time needs a run in CI."
+        "note": "The option `least` of the router `xpbd`, with the value 4. It is a rule of the projection with no compliance, and not the quadratic program of the card. The keep rule asks that no narrow gap stays where the channel has room, and it does not hold. `scripts/leg-gaps.ts` counts the gaps under 4 px between parallel legs that have room for 4 px. On `screen-v3`, `shared` has 2504 of them, `nudge` has 3081 and `xpbd` with `least` has 2400. With no `least`, `xpbd` has 2407. So nearly all of the gain comes from the other rules of the router. The crossings stay the same on all three sets. This is a local screen of quality, and the time needs a run in CI."
       }
     },
     {
@@ -24620,7 +24620,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The router `xpbd` solves the rules by projections, with a compliance for each rule. The keep rule compares it with `rules-elastic`: the same clearance in half the time, with no box crossing. The clearance R8 is 1% under `rules-elastic` on `screen-v3`, and no route crosses a box that `shared` does not cross. Against `shared`, the verdict on `screen-v3` is better on R4 and B1, and worse on the detour R5. So the router `energy` is the better choice for the same rules. This is a local screen of quality, and the time needs a run in CI."
+        "note": "The router `xpbd` solves the rules by projections, with a compliance for each rule. The keep rule compares it with `rules-elastic`: the same clearance in half the time, with no box crossing. The clearance R8 is 1% under `rules-elastic` on `screen-v3`, so the first part of the keep rule is not met. No route crosses a box that `shared` does not cross. Against `shared`, the verdict on `screen-v3` is better on R4 and B1, and worse on the detour R5. So the router `energy` is the better choice for the same rules. This is a local screen of quality, and the time needs a run in CI."
       }
     },
     {
@@ -24778,7 +24778,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The router `energy` takes Newton steps on the rules plus a barrier, and the filter of `moves` limits each step. A property test holds that the energy falls at each step and that no step crosses a box edge. So the first part of the keep rule holds. On `screen-v3` the verdict is better on R4, R5 and B1, with 19% less turn on the median board, and no guard is worse. The crossings stay the same on all three sets. The mean clearance falls by 1% and the alignment gets worse on 97 of 150 boards. This is a local screen of quality, and the time needs a run in CI."
+        "note": "The router `energy` takes Newton steps on the rules plus a barrier, and the filter of `moves` limits each step. A property test reads the routes after each step: no step crosses a box side or a leg. So the first part of the keep rule holds. On `screen-v3` the verdict is better on R4, R5 and B1, with 19% less turn on the median board, and no guard is worse. The crossings stay the same on all three sets. The mean clearance falls by 1% and the alignment gets worse on 97 of 150 boards. This is a local screen of quality, and the time needs a run in CI."
       }
     },
     {

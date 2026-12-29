@@ -96,30 +96,34 @@ describe("the read of a run with new snapshots", () => {
   });
 });
 
-describe("the notice of a failed read", () => {
-  /** This function makes the issues of a GitHub in memory, and the typed call of the notice. */
-  function fakeIssues() {
-    const issues: { number: number; html_url: string; title: string; body: string; state: string; assignees?: string[]; comments: { body: string }[]; pull_request?: object }[] = [];
-    const transport = (e: Exchange): Promise<Reply> => {
-      const url = new URL(e.url);
-      const at = /\/issues\/(\d+)\/comments$/u.exec(url.pathname)?.[1];
-      const input = JSON.parse(e.body ?? "{}") as { title: string; body: string; assignees?: string[] };
-      let body: unknown;
-      if (at !== undefined) {
-        const { comments } = issues.find((i) => i.number === Number(at))!;
-        if (e.method === "POST") comments.push(input);
-        body = e.method === "POST" ? input : comments;
-      } else if (e.method === "POST") {
-        const number = issues.length + 1;
-        body = { ...input, number, html_url: `https://github.com/${REPO}/issues/${number}`, state: "open", comments: [] };
-        issues.push(body as (typeof issues)[number]);
-      } else body = issues.filter((i) => i.state === url.searchParams.get("state"));
-      return Promise.resolve({ status: 200, statusText: "", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    };
-    const call = callerOf(stampsModule({ pace: { scheduler: new HostScheduler(clock, 1), now: clock.now }, transport, api: "https://api.example", token: TOKEN }));
-    return { issues, notice: (run: number, assignee?: string) => call(["stamps", "notice"], { repo: REPO, run, jobs: ["stamps", "land"], ...(assignee === undefined ? {} : { assignee }) }) as Promise<{ action: string; number: number }> };
-  }
+/** This function makes the issues of a GitHub in memory, and the typed call of the notice. */
+function fakeIssues() {
+  const issues: { number: number; html_url: string; title: string; body: string; state: string; assignees?: string[]; comments: { body: string }[]; pull_request?: object }[] = [];
+  const pageOf = <T>(url: URL, all: readonly T[]): T[] => {
+    const [size, page] = [Number(url.searchParams.get("per_page") ?? 30), Number(url.searchParams.get("page") ?? 1)];
+    return all.slice(size * (page - 1), size * page);
+  };
+  const transport = (e: Exchange): Promise<Reply> => {
+    const url = new URL(e.url);
+    const at = /\/issues\/(\d+)\/comments$/u.exec(url.pathname)?.[1];
+    const input = JSON.parse(e.body ?? "{}") as { title: string; body: string; assignees?: string[] };
+    let body: unknown;
+    if (at !== undefined) {
+      const { comments } = issues.find((i) => i.number === Number(at))!;
+      if (e.method === "POST") comments.push(input);
+      body = e.method === "POST" ? input : pageOf(url, comments);
+    } else if (e.method === "POST") {
+      const number = issues.length + 1;
+      body = { ...input, number, html_url: `https://github.com/${REPO}/issues/${number}`, state: "open", comments: [] };
+      issues.push(body as (typeof issues)[number]);
+    } else body = pageOf(url, issues.filter((i) => i.state === url.searchParams.get("state")));
+    return Promise.resolve({ status: 200, statusText: "", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  };
+  const call = callerOf(stampsModule({ pace: { scheduler: new HostScheduler(clock, 1), now: clock.now }, transport, api: "https://api.example", token: TOKEN }));
+  return { issues, notice: (run: number, assignee?: string) => call(["stamps", "notice"], { repo: REPO, run, jobs: ["stamps", "land"], ...(assignee === undefined ? {} : { assignee }) }) as Promise<{ action: string; number: number }> };
+}
 
+describe("the notice of a failed read", () => {
   it("opens one issue, gives each later run one comment, and tells no run two times", async () => {
     const github = fakeIssues();
     github.issues.push({ number: 1, html_url: "", title: NOTICE_TITLE, body: "", state: "open", comments: [], pull_request: {} });
@@ -138,6 +142,18 @@ describe("the notice of a failed read", () => {
     const spans = await telemetry.spans();
     expect(spans.filter((s) => s.name === "stamps.notice")).toHaveLength(6);
     expect((await telemetry.logRecords()).filter((l) => l.attributes["stamps.action"] === "opened")).toHaveLength(2);
+  });
+});
+
+describe("the notice of a failed read on a large list", () => {
+  it("finds the open issue and its comment behind the first page", async () => {
+    const github = fakeIssues();
+    for (let number = 1; number <= 130; number++) github.issues.push({ number, html_url: "", title: `Request ${number}`, body: "", state: "open", comments: [], pull_request: {} });
+    expect(await github.notice(300)).toMatchObject({ action: "opened", number: 131 });
+    expect(await github.notice(301)).toMatchObject({ action: "added", number: 131 });
+    github.issues[130]!.comments.unshift(...Array.from({ length: 120 }, () => ({ body: "a note" })));
+    expect(await github.notice(301)).toMatchObject({ action: "known", number: 131 });
+    expect(github.issues).toHaveLength(131);
   });
 });
 

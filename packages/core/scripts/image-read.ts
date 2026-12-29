@@ -12,8 +12,9 @@ import { measureQuality } from "../src/bench/quality.ts";
 import { outerGraph, type Graph, type Result } from "../src/model.ts";
 import { inputGraph } from "../src/bench/screen/forms.ts";
 import { SCREEN_SETS } from "../src/bench/screen/index.ts";
-import { energyRoutes, type EnergyOptions } from "../src/routers/energy/index.ts";
+import { ENERGY_DEFAULTS, energyRoutes, energyRules, type EnergyOptions } from "../src/routers/energy/index.ts";
 import { IMAGE_LOSS_DEFAULTS, imageBounds, imageLoss, imageRoutes, type ImageLossOptions } from "../src/routers/image/index.ts";
+import { freeVariables } from "../src/routers/rules/solver.ts";
 import { sharedRouter } from "../src/routers/shared.ts";
 import { byCollection } from "../src/routers/trunks.ts";
 import { setInputs } from "./corpus-files.ts";
@@ -26,7 +27,7 @@ export const IMAGE_SETTINGS: Readonly<Record<string, Partial<ImageLossOptions>>>
   zoom: { levels: 3 },
 };
 
-/** The settings of the router `energy` of the same read. The first one has no image loss, so it shows what the other rules of `energy` give. The other three are the rows of `screens/rule-solvers.ts`. */
+/** The settings of the router `energy` of the same read. The first one has no image loss, so it shows what the other rules of `energy` give. The other three are the rows of `screens/rule-solvers.ts`, which reads their options from here. */
 export const ENERGY_SETTINGS: Readonly<Record<string, { readonly options: Partial<EnergyOptions>; readonly loss: Partial<ImageLossOptions> }>> = {
   energy: { options: {}, loss: {} },
   "energy-ink": { options: { ink: 3 }, loss: {} },
@@ -52,8 +53,9 @@ function moved(graph: Graph, from: Result, setting: string): { readonly result: 
   const bounds = imageBounds(boxes, from.routes.map((r) => r.points));
   const lossOf = (r: Result): ReturnType<typeof imageLoss> => imageLoss(boxes, r.routes.map((x) => x.points), energy.loss, bounds);
   const result = energyRoutes(graph, from, energy.options);
-  // The router `energy` moves each bend, and the ends stay.
-  const free = from.routes.reduce((n, r) => n + Math.max(0, r.points.length - 2), 0);
+  // A bend has two variables, and each route through it has one of its inner points. The ends and the trunks stay.
+  const { pull, apart, barrier, angle, clearance } = ENERGY_DEFAULTS;
+  const free = freeVariables(graph, from, energyRules({ pull, apart, barrier, angle, ...energy.options }), clearance).reduce((n, v) => n + (1 + (v.copies?.length ?? 0)) / 2, 0);
   return { result, free, moved: result.routes.filter((r, i) => r.points !== from.routes[i]!.points).length, before: lossOf(from), after: lossOf(result) };
 }
 

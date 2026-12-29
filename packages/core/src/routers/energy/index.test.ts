@@ -6,7 +6,7 @@ import { clustered, hub } from "../../highways/fixtures.test-util.ts";
 import { checkOptions } from "../../strategies/options.ts";
 import { ADAM_DEFAULTS } from "../adam/index.ts";
 import { imageBounds, imageLoss, type ImageLoss } from "../image/index.ts";
-import { checkRules, rulesRouter, solveRules, ELASTIC_RULES, type RuleSet } from "../rules/index.ts";
+import { checkRules, rulesRouter, solveRules, ELASTIC_RULES, type RuleSet, type SolverOutcome } from "../rules/index.ts";
 import { sharedRouter } from "../shared.ts";
 import { byCollection } from "../trunks.ts";
 import { meanTurn } from "../turn.test-util.ts";
@@ -39,12 +39,16 @@ describe("the router `energy` (RULE-023)", () => {
     expect(meanTurn(energyStrategy.run(clustered, { ...ENERGY_DEFAULTS, spread: 4 }))).toBeLessThan(0.95 * meanTurn(shared.route(clustered)));
   });
 
-  it("sends no route back, and the elastic band with the guard `routes` sends some back", () => {
-    const sent = { energy: 0, elastic: 0 };
-    rulesRouter({ name: "x", rule: byCollection, rules: energyRules(ENERGY_DEFAULTS), descent: "gradient", steps: 30, eta: 0.5, report: (o) => (sent.energy += o.passBack + o.fixBack + o.sentBack) }).route(clustered);
-    rulesRouter({ name: "x", rule: byCollection, rules: { ...ELASTIC_RULES, variable: "points", guard: "routes" }, report: (o) => (sent.elastic += o.passBack + o.fixBack + o.sentBack) }).route(clustered);
-    expect(sent.energy).toBe(0);
-    expect(sent.elastic).toBeGreaterThan(0);
+  it("keeps the moves of the whole board, and the elastic band with the guard `routes` sends some routes back", () => {
+    const outcomes: SolverOutcome[] = [];
+    const report = (o: SolverOutcome): void => void outcomes.push(o);
+    rulesRouter({ name: "x", rule: byCollection, rules: energyRules(ENERGY_DEFAULTS), descent: "gradient", steps: 30, eta: 0.5, report }).route(clustered);
+    rulesRouter({ name: "x", rule: byCollection, rules: { ...ELASTIC_RULES, variable: "points", guard: "routes" }, report }).route(clustered);
+    const [energy, elastic] = outcomes;
+    // A file on `bends` sends no single route back. A step over a leg or a box drops the whole board, so the test reads that field.
+    expect(energy!.dropped).toBe("none");
+    expect(energy!.routes).toBeGreaterThan(0);
+    expect(elastic!.passBack + elastic!.fixBack + elastic!.sentBack).toBeGreaterThan(0);
   });
 
   it("draws less ink over the cap with `ink`, and less direction clutter with `clutter`, with the same crossings (RULE-027, RULE-029)", () => {

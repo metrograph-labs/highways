@@ -7173,7 +7173,7 @@ export type RuleTerm = "hold" | "spring" | "gap" | "angle" | "direction" | "imag
 export type RuleVariable = "legs" | "points" | "bends";
 
 ### .#RulesOptions
-export interface RulesOptions extends Omit<SolverOptions, "report" | "smooth" | "descent"> {
+export interface RulesOptions extends Omit<SolverOptions, "report" | "watch" | "smooth" | "descent"> {
   readonly preset: RulePreset;
   readonly descent: "adam" | "gradient";
   readonly variable: Exclude<RuleVariable, "bends">;
@@ -8036,6 +8036,7 @@ interface SolverOptions {
   readonly smooth?: number;
   readonly crossingCount?: CrossingCountKind;
   readonly report?: ((outcome: SolverOutcome) => void) | undefined;
+  readonly watch?: ((routes: readonly (readonly Point[])[]) => void) | undefined;
 }
 
 ### .#SolverOutcome

@@ -98,6 +98,9 @@ export function noticeText(repo: string, run: number, jobs: readonly string[]): 
 const issueSchema = z.object({ number: z.number().int(), html_url: z.string(), title: z.string(), body: z.string().nullable(), pull_request: z.unknown().optional() });
 const commentSchema = z.object({ body: z.string().nullable().optional() });
 
+/** The largest number of entries of one page of a list of GitHub. */
+const PAGE = 100;
+
 /**
  * This function gives the operations on the pull request of the stamps as typed calls.
  *
@@ -124,6 +127,16 @@ export function stampsModule(access: StampsAccess): ProcedureModule {
       throw new Error(`${what}: the status ${reply.status}.${reasonOf(reply)}`);
     }
     return JSON.parse(reply.body);
+  };
+
+  /** This function gives each entry of a list of GitHub, from all its pages. */
+  const listed = async <T>(what: string, path: string, entry: z.ZodType<T>): Promise<T[]> => {
+    const entries: T[] = [];
+    for (let page = 1; ; page++) {
+      const part = z.array(entry).parse(await github(what, "GET", `${path}${path.includes("?") ? "&" : "?"}per_page=${PAGE}&page=${page}`));
+      entries.push(...part);
+      if (part.length < PAGE) return entries;
+    }
   };
 
   const request = createProcedure()
@@ -153,13 +166,13 @@ export function stampsModule(access: StampsAccess): ProcedureModule {
       const issues = `/repos/${repo}/issues`;
       const body = noticeText(repo, run, jobs);
       const link = `/actions/runs/${run})`;
-      // The list also has the pull requests. The newest 100 open ones are enough, because the notice of a run comes some days after the last one.
-      const open = z.array(issueSchema).parse(await github("The list of the open issues", "GET", `${issues}?state=open&per_page=100`)).find((i) => i.title === NOTICE_TITLE && i.pull_request === undefined);
+      // The list also has the pull requests.
+      const open = (await listed("The list of the open issues", `${issues}?state=open`, issueSchema)).find((i) => i.title === NOTICE_TITLE && i.pull_request === undefined);
       let action: "opened" | "added" | "known" = "opened";
       let issue = open;
       if (issue === undefined) issue = issueSchema.parse(await github("The new issue", "POST", issues, { title: NOTICE_TITLE, body, ...(assignee === undefined ? {} : { assignees: [assignee] }) }));
       else {
-        const comments = z.array(commentSchema).parse(await github(`The comments of the issue ${issue.number}`, "GET", `${issues}/${issue.number}/comments?per_page=100`));
+        const comments = await listed(`The comments of the issue ${issue.number}`, `${issues}/${issue.number}/comments`, commentSchema);
         action = [issue, ...comments].some((c) => c.body?.includes(link)) ? "known" : "added";
         if (action === "added") await github(`The new comment of the issue ${issue.number}`, "POST", `${issues}/${issue.number}/comments`, { body });
       }
