@@ -1,5 +1,6 @@
 import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
+import { census, CENSUS } from "./census.test-util.ts";
 import { highwaysRegistry } from "./families/index.ts";
 import { makeFixture, type FixtureKind } from "./fixtures.ts";
 import { segmentHitsBox } from "./geom.ts";
@@ -113,18 +114,18 @@ const FRAMES: Graph = {
 describe("routerSession with the router corners", () => {
   it("gives the result of the plain route for each set of edges of one session (property, 10 routers × 5 kinds × 7 sets)", () => {
     let routes = 0;
-    for (const kind of KINDS) {
-      for (let seed = 1; seed <= 2; seed++) {
+    for (const [k, kind] of KINDS.entries()) {
+      for (let seed = 1; seed <= census(2, 1); seed++) {
         const graph = makeFixture({ name: "t", kind, nodes: 40, edgesPerNode: 2, seed, fixedPorts: 0.3 });
         CORNERS.forEach((options, i) => {
-          // Each router gets one of the two graphs of each kind.
-          if ((i + seed) % 2 !== 0) return;
+          // Each router gets one of the two graphs of each kind. In the main check, it gets each second kind.
+          if ((i + seed + (CENSUS ? 0 : k)) % 2 !== 0) return;
           const sets = edgeSets(graph, mulberry32(1000 * seed + i));
           routes += sameAsPlain(cornersRouter(options), graph, sets, `${options.name} ${kind} ${seed}`);
         });
       }
     }
-    expect(routes).toBeGreaterThan(4000);
+    expect(routes).toBeGreaterThan(census(4000, 2000));
   }, 60_000);
 
   it("gives the result of the plain route with inner edges, sibling edges and plugs with along", () => {
@@ -386,8 +387,11 @@ describe("update of a session", () => {
   it("gives the result of a new session on the new nodes, after each of some updates (property, 4 routers × 5 kinds)", () => {
     const routers: readonly Router[] = [cornersRouter({ name: "corners" }), cornersRouter({ name: "corners-side", plugs: "side", plugGap: 6 }), straightRouter, trunksRouter({ name: "trunks", rule: byCollection })];
     let different = 0;
-    for (const router of routers) {
+    let steps = 0;
+    for (const [r, router] of routers.entries()) {
       KINDS.forEach((kind, i) => {
+        // In the main check, each router gets each second kind.
+        if (!CENSUS && (r + i) % 2 !== 0) return;
         const graph = makeFixture({ name: "t", kind, nodes: 40, edgesPerNode: 2, seed: i + 1, fixedPorts: 0.3 });
         const random = mulberry32(50 + i);
         const session = routerSession(router, graph);
@@ -401,12 +405,14 @@ describe("update of a session", () => {
           const got = JSON.stringify(session.route(edges));
           expect(got, `${router.name} ${kind} ${step}`).toBe(JSON.stringify(router.route({ ...now, edges })));
           if (got !== first) different++;
+          steps++;
         }
         session.update(graph.nodes);
         expect(JSON.stringify(session.route(graph.edges)), `${router.name} ${kind}: back`).toBe(first);
       });
     }
-    expect(different).toBe(60);
+    expect(different).toBe(steps);
+    expect(steps).toBe(census(60, 30));
   });
 
   it("keeps the nodes of before when the new nodes are bad, and it is an error after dispose", () => {

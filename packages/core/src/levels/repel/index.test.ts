@@ -20,9 +20,11 @@ const tight = (levels: readonly Level[]): number => levels.slice(0, -1).reduce((
 
 describe("the level strategy repel (RULE-060)", () => {
   it("puts space between the parallel links, and less space with a weaker push", () => {
-    expect(tight(base)).toBeGreaterThan(0);
-    expect(tight(repelLevels(input))).toBeLessThan(0.9 * tight(base));
-    expect(tight(repelLevels(input))).toBeLessThan(tight(repelLevels(input, { edgePush: 0 })));
+    const before = tight(base);
+    const after = tight(repelLevels(input));
+    expect(before).toBeGreaterThan(0);
+    expect(after).toBeLessThan(0.9 * before);
+    expect(after).toBeLessThan(tight(repelLevels(input, { edgePush: 0 })));
   });
 
   it("keeps the items, the ends of the links and the last level", () => {

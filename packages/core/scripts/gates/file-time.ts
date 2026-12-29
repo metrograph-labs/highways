@@ -61,9 +61,12 @@ export interface FileTimeOptions {
 export class FileTimeReporter implements Reporter {
   #vitest: Vitest | undefined;
   readonly #options: FileTimeOptions;
+  /** With true, a file over the limit fails the run. */
+  readonly enforce: boolean;
 
   constructor(options: FileTimeOptions) {
     this.#options = options;
+    this.enforce = options.enforce;
   }
 
   onInit(vitest: Vitest): void {
@@ -71,12 +74,12 @@ export class FileTimeReporter implements Reporter {
   }
 
   onTestRunEnd(modules: readonly TestModule[]): void {
-    const { enforce, limit = FILE_LIMIT_S, summary } = this.#options;
+    const { limit = FILE_LIMIT_S, summary } = this.#options;
     const read = readFileTimes(modules.map((m) => ({ file: m.relativeModuleId, cases: [...m.children.allTests()].length, seconds: m.diagnostic().duration / 1000 })), limit);
     const table = fileTimeTable(read, limit);
     this.#vitest?.logger.log(`\n${table}`);
     if (summary !== undefined && summary !== "") appendFileSync(summary, `${table}\n`);
-    if (!enforce || this.#vitest?.config.coverage.enabled === true) return;
+    if (!this.enforce || this.#vitest?.config.coverage.enabled === true) return;
     for (const f of read.over) this.#vitest?.logger.error(`::error file=packages/core/${f.file}::${overLine(f, limit)}`);
     if (read.over.length > 0) process.exitCode = 1;
   }

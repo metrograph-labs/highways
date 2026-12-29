@@ -131,12 +131,14 @@ describe("the router image (RULE-027, RULE-029 and RULE-031)", () => {
     let moved = 0;
     for (const graph of [hub, clustered, flows, parallel, crowd]) {
       const from = base.route(graph);
+      const crossings = measureQuality(graph, from).crossings;
+      const breaks = checkProperties(graph, from, 1_000_000).length;
       for (const options of settings) {
         const report = imageRoutes(graph, from, options);
         moved += report.moved;
         expect(report.after.total).toBeLessThanOrEqual(report.before.total);
-        expect(measureQuality(graph, report.result).crossings).toBeLessThanOrEqual(measureQuality(graph, from).crossings);
-        expect(checkProperties(graph, report.result, 1_000_000).length).toBeLessThanOrEqual(checkProperties(graph, from, 1_000_000).length);
+        expect(measureQuality(graph, report.result).crossings).toBeLessThanOrEqual(crossings);
+        expect(checkProperties(graph, report.result, 1_000_000).length).toBeLessThanOrEqual(breaks);
         expect(report.result.runs).toBe(from.runs);
       }
     }

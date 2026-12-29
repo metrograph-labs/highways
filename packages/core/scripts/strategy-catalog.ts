@@ -73,7 +73,7 @@ export interface RunFacts {
   readonly moves: boolean | undefined;
 }
 
-/** This function runs a strategy one time on each board of its step, and reads the hash and the owner of the positions from the same outputs. */
+/** This function starts a strategy one time on each board of its step. The hash and the owner of the positions come from the same outputs. */
 export function runFacts(s: AnyStrategy, options?: object): RunFacts {
   const hash = createHash("sha256");
   let moves = false;

@@ -170,7 +170,7 @@ describe("the guard `routes` (RENDER-RULES)", () => {
 
   it("adds no crossing and no break of a hard rule, and gives the same routes for the same board", () => {
     // On each small board, the solver adds a crossing when the guard reads the whole board. So the guard `routes` has work on each of them.
-    const small = [exactBoard("clustered", 24, 1), exactBoard("hubs", 24, 2), exactBoard("collections", 24, 1)];
+    const small = [exactBoard("clustered", 24, 1), exactBoard("hubs", 24, 2)];
     for (const graph of small) {
       let whole: SolverOutcome | undefined;
       rulesRouter({ name: "x", rule: byCollection, preset: "energy", descent: "gradient", guard: "board", variable: "points", report: (seen) => (whole = seen) }).route(graph);

@@ -52,8 +52,8 @@ function changed(fresh: readonly Row[], saved: readonly Row[]): string[] {
   return [...new Set([...a.keys(), ...b.keys()])].filter((key) => a.get(key) !== b.get(key));
 }
 
-/** The 12 families that take the most time: 80% of the time of the 45 families. The families `comb`, `thin-bars` and `packed-grid` stay in the main check, because the tests below name them. */
-const LARGE: readonly string[] = ["dense-groups", "uneven-sizes", "small-clustered", "many-groups", "parallel-edges", "bottleneck", "two-hubs", "fan-out", "hub-chain", "local-mesh", "escape", "sparse-long"];
+/** The 22 families that the census job alone makes: they take about 87% of the time of the list. The families `comb`, `thin-bars` and `packed-grid` stay in the main check, because the tests below name them. */
+const LARGE: readonly string[] = ["dense-groups", "uneven-sizes", "small-clustered", "many-groups", "parallel-edges", "bottleneck", "two-hubs", "fan-out", "hub-chain", "local-mesh", "escape", "sparse-long", "bricks", "bipartite", "spiral", "walled-level", "maze", "tile-ladder", "pinwheel", "bus", "arc-row", "rings"];
 
 describe("the gate through-check/8", () => {
   let fresh: ReturnType<typeof throughRecord>;
