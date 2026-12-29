@@ -1,6 +1,7 @@
 // The families of FAMILIES-WEEKLY. Each batch adds worst cases that the families of the screen sets do not cover.
 // Only `walled-level` is in a screen set (`screen-v8`). Each family uses only the stream of the registry, whole numbers, `Math.floor` and `Math.min`. Thus each family is `exact`.
 import type { CorpusDimension } from "@mark1russell7/layout-contract";
+import { BATCH_9 } from "./batch-9.ts";
 import type { Graph, Port, Side } from "../model.ts";
 import { caseFamily, count } from "./cases.ts";
 import { Builder, ceilSqrt, choose, int, SEEDING, shuffle } from "./coverage.ts";
@@ -1189,5 +1190,5 @@ export const BRICKS: HighwaysFamily = caseFamily({
   },
 });
 
-/** The families of FAMILIES-WEEKLY, in the order of their batches. */
-export const WEEKLY_FAMILIES: readonly HighwaysFamily[] = Object.freeze([BOTTLENECK, PARALLEL_EDGES, MAZE, CHANNEL, COMB, SPIRAL, SWITCHBOX, ESCAPE, RINGS, WALLED_LEVEL, LAYERED, LATTICE_X, ARC_ROW, NESTED, TREE, GEOMETRIC, PINWHEEL, BUTTERFLY, SWIMLANES, SCHEMA, BUS, BRICKS]);
+/** The weekly families, in the order of their batches. The families of batch 9 are in their own file. */
+export const WEEKLY_FAMILIES: readonly HighwaysFamily[] = Object.freeze([BOTTLENECK, PARALLEL_EDGES, MAZE, CHANNEL, COMB, SPIRAL, SWITCHBOX, ESCAPE, RINGS, WALLED_LEVEL, LAYERED, LATTICE_X, ARC_ROW, NESTED, TREE, GEOMETRIC, PINWHEEL, BUTTERFLY, SWIMLANES, SCHEMA, BUS, BRICKS, ...BATCH_9]);

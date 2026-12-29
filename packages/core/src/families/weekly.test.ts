@@ -35,6 +35,14 @@ const DIGESTS: Readonly<Record<string, readonly [string, number, number]>> = {
   schema: ["0024cd0c85a39f5f", 16, 20],
   bus: ["f189bdd05ce3f485", 25, 28],
   bricks: ["cc432abb90d6dd49", 56, 39],
+  snare: ["8a1da0f95afab41c", 6, 11],
+  "tile-ladder": ["6dfe2770413e8e86", 54, 85],
+  carpet: ["f4398b6519f244f7", 73, 26],
+  staircase: ["5462dec7e27534db", 45, 19],
+  "task-plan": ["db8e3514219df8ef", 24, 19],
+  "commit-graph": ["fe7254f87b13debc", 48, 55],
+  "small-world": ["66d494d5c1c3be25", 28, 55],
+  reversal: ["3022cfbc33cb8dd7", 24, 12],
 };
 
 const overlap = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -82,9 +90,9 @@ function reached(table: readonly (readonly boolean[])[]): number {
 }
 
 describe("the families of FAMILIES-WEEKLY", () => {
-  it("has 22 families at the end of HIGHWAYS_FAMILIES, each exact, of version 1 and owned by highways", () => {
+  it("has 30 families at the end of HIGHWAYS_FAMILIES, each exact, of version 1 and owned by highways", () => {
     expect(WEEKLY_FAMILIES.map((f) => f.name)).toEqual(Object.keys(DIGESTS));
-    expect(HIGHWAYS_FAMILIES.slice(-22)).toEqual(WEEKLY_FAMILIES);
+    expect(HIGHWAYS_FAMILIES.slice(-30)).toEqual(WEEKLY_FAMILIES);
     for (const f of WEEKLY_FAMILIES) expect([f.version, f.owner, f.crossEngine], f.name).toEqual([1, "highways", "exact"]);
   });
 
