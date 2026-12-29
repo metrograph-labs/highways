@@ -244,13 +244,23 @@ const meanOf = (values: readonly number[]): number => (values.length > 0 ? mean(
 export function greedyMembers(train: readonly SelectBoard[], rule: PortfolioRule, k: number): number[] {
   const set: number[] = [];
   const best = train.map((b) => b.base);
-  const count = train[0]?.b1[rule].length ?? 0;
+  const rows = train.map((b) => b.b1[rule]);
+  const count = rows[0]?.length ?? 0;
+  const gains = new Float64Array(count);
   while (set.length < k) {
+    // The report calls this loop some thousand times, so it is a plain loop over the boards. Each sum adds the boards in their order.
+    gains.fill(0);
+    rows.forEach((row, j) => {
+      const now = best[j]!;
+      for (let i = 0; i < count; i++) {
+        const value = row[i];
+        if (value != null && value > now) gains[i]! += value - now;
+      }
+    });
     let top = { i: -1, gain: 1e-9 };
-    for (let i = 0; i < count; i++) {
-      const gain = train.reduce((a, b, j) => a + Math.max(0, (b.b1[rule][i] ?? -Infinity) - best[j]!), 0);
+    gains.forEach((gain, i) => {
       if (gain > top.gain) top = { i, gain };
-    }
+    });
     if (top.i < 0) break;
     set.push(top.i);
     train.forEach((b, j) => (best[j] = Math.max(best[j]!, b.b1[rule][top.i] ?? -Infinity)));

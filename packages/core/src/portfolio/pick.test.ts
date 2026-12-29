@@ -6,19 +6,23 @@ import { readShortRuns, runTableOf } from "../../scripts/portfolio-sets.ts";
 import { EXACT_V1, EXACT_V1_BOUNDS } from "../bench/screen/exact-set.ts";
 import { inputGraph } from "../bench/screen/forms.ts";
 import { screenInputs } from "../bench/screen/set.ts";
+import { census } from "../census.test-util.ts";
 import { PORTFOLIO_CAPS, PORTFOLIO_RULES } from "./bands.ts";
 import { routePortfolio, type PortfolioRouterOptions } from "./router.ts";
 
 describe("the pick of the portfolio router", () => {
   it("is the offline choice of the same members on the records of exact-v1 and a part of exact-v1-bounds", () => {
     const table = runTableOf(readShortRuns());
-    const inputs = [
+    const all = [
       ...screenInputs(EXACT_V1).map((input) => ({ input, k: 8 as const })),
       ...screenInputs(EXACT_V1_BOUNDS)
         .filter((i) => i.boxes.length === 18 && (i.seed ?? 0) < 2)
         .map((input) => ({ input, k: 5 as const })),
     ].filter(({ input }) => table.has(input.id));
-    expect(inputs.length).toBeGreaterThanOrEqual(40);
+    expect(all.length).toBeGreaterThanOrEqual(40);
+    // The main check reads one input in four, over the two sets. The census job reads each input.
+    const inputs = all.filter((_, i) => i % census(1, 4) === 0);
+    expect(new Set(inputs.map(({ k }) => k)).size).toBe(2);
     const differ: string[] = [];
     for (const rule of PORTFOLIO_RULES) {
       const rt = ruleTable(table, rule);

@@ -333,7 +333,7 @@ export function winFlip(dir: string): FlipArm[] {
     const [records, times] = [join(dir, `win-${id}.jsonl`), join(dir, `win-${id}-times.jsonl`)];
     writeFileSync(records, winRecords(id));
     writeFileSync(times, winTimes(id));
-    const read = runNode([here("../promotion.ts"), "--candidate", WIN_PAIR.candidate, "--baseline", WIN_PAIR.base, "--step", "router", "--corpus", records, "--time", times, "--out", join(dir, `win-${id}.md`), "--decide"], QUIET);
+    const read = runNode([here("../promotion.ts"), "--candidate", WIN_PAIR.candidate, "--baseline", WIN_PAIR.base, "--step", "router", "--corpus", records, "--time", times, "--out", join(dir, `win-${id}.md`), "--json", join(dir, `win-${id}.json`), "--decide"], QUIET);
     return judge({ id, fault: WIN_ARMS[id], ...read }, WIN_WANT[id]);
   });
 }

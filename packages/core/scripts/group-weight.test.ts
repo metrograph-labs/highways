@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { GROUP_WEIGHT_STRATEGIES, groupWeightRecord, type GroupWeightRecord } from "./group-weight-rows.ts";
+import { census } from "../src/census.test-util.ts";
+import { GROUP_WEIGHTS, GROUP_WEIGHT_STRATEGIES, groupWeightRecord, type GroupWeightRecord } from "./group-weight-rows.ts";
 
 /** The record on disk. */
 const record = JSON.parse(readFileSync(new URL("./data/group-weight/record.json", import.meta.url), "utf8")) as GroupWeightRecord;
@@ -9,7 +10,10 @@ const at = (strategy: string, weight: number) => record.rows.find((r) => r.strat
 
 describe("the record of the group term", () => {
   it("is the record that this commit gives", { timeout: 120_000 }, () => {
-    expect(groupWeightRecord(), STALE).toEqual(record);
+    // The main check reads the two ends of the sweep for each strategy, over each input.
+    const weights: readonly number[] = census(GROUP_WEIGHTS, [0, 1]);
+    expect(groupWeightRecord(undefined, weights), STALE).toEqual({ ...record, rows: record.rows.filter((r) => weights.includes(r.weight)) });
+    expect(() => groupWeightRecord([], [1])).toThrow(RangeError);
   });
 
   it("has a higher purity with a weight of 1 than with a weight of 0, for each strategy", () => {

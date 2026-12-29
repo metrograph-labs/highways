@@ -5,6 +5,7 @@ import { resultHash } from "../../bench/screen/exercise.ts";
 import { inputGraph } from "../../bench/screen/forms.ts";
 import { sha256Hex } from "../../bench/screen/hash.ts";
 import { SCREEN_SETS, screenInputs } from "../../bench/screen/index.ts";
+import { census } from "../../census.test-util.ts";
 import { clustered, hub } from "../../highways/fixtures.test-util.ts";
 import { checkOptions } from "../../strategies/options.ts";
 import { ADAM_DEFAULTS, adamStrategy } from "../adam/index.ts";
@@ -17,6 +18,9 @@ import { checkRules, compileRules, ELASTIC_RULES, RULE_PRESETS, RULES_DEFAULTS, 
  * `node scripts/adam-reference.ts` calculates it again from the git history. That router is the last one before its rule file, in the parent of commit 35566b35. The `adam` of now reads `ADAM_RULES`, so it is no reference for that file.
  */
 const HAND_WRITTEN_ADAM = "33d8c7fb8c3d9521";
+
+/** The same digest over the first board of each family. The main check reads these 15 boards, and the census job reads the 150. */
+const HAND_WRITTEN_PART = "b3e4aa9f3305b424";
 
 describe("the rule language (RULE-036)", () => {
   it("takes each rule file of the package", () => {
@@ -59,7 +63,9 @@ describe("the router rules (RULE-036)", () => {
     const inputs = screenInputs(SCREEN_SETS["screen-v3"]!);
     expect(inputs).toHaveLength(150);
     const hashes: string[] = [];
-    const other = inputs.filter((input) => {
+    const part = inputs.filter((input) => input.seed < census(Infinity, 1));
+    expect(part).toHaveLength(census(150, 15));
+    const other = part.filter((input) => {
       const graph = inputGraph(input);
       const compiled = rulesStrategy.run(graph, { ...RULES_DEFAULTS, preset: "adam" });
       hashes.push(resultHash(compiled));
@@ -67,7 +73,7 @@ describe("the router rules (RULE-036)", () => {
     });
     expect(other.map((input) => input.id)).toEqual([]);
     // `adam` reads the same rule file. Only this digest fails when a rule of the file changes.
-    expect(sha256Hex(hashes.join("\n")).slice(0, 16)).toBe(HAND_WRITTEN_ADAM);
+    expect(sha256Hex(hashes.join("\n")).slice(0, 16)).toBe(census(HAND_WRITTEN_ADAM, HAND_WRITTEN_PART));
   }, 240_000);
 
   it("gives the same routes for the same seed, with no break of a hard rule and no added crossing", () => {
