@@ -270,6 +270,8 @@ const NOT_DRAWN: readonly (readonly [strategy: Strategy<"router", object> | Stra
   [catalogOperators.branched, NO_SCREEN],
   [catalogOperators.vascular, NO_SCREEN],
   [catalogOperators.colonies, NO_SCREEN],
+  [catalogOperators.multilevel, NO_TIME],
+  [catalogOperators.skeleton, NO_TIME],
 ] as (readonly [Strategy<"router", object> | Strategy<"highway", object>, string])[];
 
 /**
@@ -481,7 +483,7 @@ const NAMED: Readonly<Record<string, StrategyConfig>> = (() => {
  * Each row of the router table is a named point, and `routeConfig` of the point gives the routes of that router.
  *
  * - `routing` holds the 6 routers without a preset, 11 opt-in routers and the 67 highway plans without a gate. Each option of a router is a param, or a param of another stage.
- *   It also holds the 11 routers and plans of `ROUTE_SPACE_NOT_DRAWN`. A sample for a screen or a search uses `routeDrawSpace`, which does not have them.
+ *   It also holds the 13 routers and plans of `ROUTE_SPACE_NOT_DRAWN`. A sample for a screen or a search uses `routeDrawSpace`, which does not have them.
  * - `grouping` holds the key of the edges of `trunks`, `shared`, `keys`, `shared-ways` and `soft-keys`. It also holds the tree of sections of `sections`.
  * - `plugs` holds the plugs of `corners`: the places `facing` and `side`, and each plug strategy as `rule-<name>`.
  * - `gate` holds a gate after a highway plan. A gate goes with each plan whose options do not have the keys of the gate.

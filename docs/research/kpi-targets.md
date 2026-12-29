@@ -18,6 +18,6 @@ Each measure of the file `kpi.json` of the site has a target with its date, or t
 
 A date of 2026-12-31 is for a measure that must hold its value at each build. A date of 2027-01-31 is for a gap that a read or a sweep closes. A date of 2027-03-31 is for the next power of ten, or for a share of the registry.
 
-The measures `cards-with-curves`, `operators`, `operators-<step>`, `grammar-strategies`, `grammar-points-distinct`, `views-generated` and `solved-share` have no target. Each one gives its reason in the field `noTarget`. The published file shows the reason. The build stops for a measure with no target and no reason.
+The measures `cards-with-curves`, `operators`, `operators-<step>`, `keyed-operators`, `keyed-operators-<step>`, `physical-operators`, `physical-operators-<step>`, `grammar-strategies`, `grammar-points-distinct`, `views-generated` and `solved-share` have no target. Each one gives its reason in the field `noTarget`. The published file shows the reason. The build stops for a measure with no target and no reason.
 
 A target only gets stricter. A missed date stays in the list, so the gap stays in view.

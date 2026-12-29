@@ -759,7 +759,7 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 
 ### Operators by key
 
-These 43 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
+These 50 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives them with their typed options, and `CATALOG_OPERATORS` lists them.
 They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has the first numbers of them.
 
 - `router/stress` pulls the bends of `shared` straight, up to a distance from each box. Its routes turn less and cross as often.
@@ -805,6 +805,13 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `levels/follow` searches each link again over all sides of its two items. The link of the level next to it sets a corridor, and a way outside the corridor costs more. The option `pass` gives the direction.
 - `group/spots` puts the hubs on the spots of a reaction-diffusion pattern. The spots keep an even spacing.
 - `group/incumbent` keeps the groups of the drawing before an edit. Give it the old board and its tree in the option `previous`.
+- `router/multilevel` moves the routes with the forces of `repel`, first on long legs and then on short legs.
+- `router/skeleton` moves the bends of `shared` to the middle line between the boxes. The routes get longer.
+- `group/hub-springs` puts the hub of each section between its boxes and the far ends of its edges. The router `sections` reads the hubs.
+- `plugs/divided` puts the edges that leave a box and the edges that come in on two halves of a side.
+- `levels/repel` pushes the links of a level away from each other and from the groups.
+- `levels/nudge` gives the parallel links of a level even gaps.
+- `levels/divided` puts the two links of a pair of groups on two sides of a road, one for each direction.
 
 ```ts
 import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";

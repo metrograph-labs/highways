@@ -1,0 +1,18 @@
+{
+  "set": "screen-v2",
+  "step": "whole",
+  "base": "pipeline",
+  "level": 0.05,
+  "guards": "room",
+  "part": "physical",
+  "run": "local-2026-12-29",
+  "commit": "af37842a3b34ed0ed0aa2e556e435f3d510f7fcb",
+  "date": "2026-12-29",
+  "core": "0.24.2",
+  "script": "af37842a3b34ed0ed0aa2e556e435f3d510f7fcb",
+  "baseWays": {"ways":0,"boards":0,"of":60,"families":{"tiny-uniform":0,"small-clustered":0,"dense-groups":0,"hub-chain":0,"many-groups":0,"packed-grid":0}},
+  "rows": [
+    {"strategy":"room-levels","guard":"R1","measure":"route.crossings","label":"worse","old":"worse","stratified":-107,"pooled":-107,"p":0.00004999750012499375,"families":[{"family":"dense-groups","n":10,"mean":-316.1,"sign":-1},{"family":"hub-chain","n":10,"mean":0,"sign":0},{"family":"many-groups","n":10,"mean":9,"sign":1},{"family":"packed-grid","n":10,"mean":-266.6,"sign":-1},{"family":"small-clustered","n":10,"mean":-68,"sign":-1},{"family":"tiny-uniform","n":10,"mean":-0.3,"sign":-1}],"breadth":{"against":1,"of":6,"ties":1},"through":0,"baseThrough":783},
+    {"strategy":"room-levels","guard":"R12","measure":"route.lane.separation","label":"worse","old":"worse","stratified":-0.06415019775285437,"pooled":-0.06415019775285433,"p":0.006949652517374131,"families":[{"family":"dense-groups","n":10,"mean":0.017002989807788322,"sign":1},{"family":"hub-chain","n":10,"mean":0,"sign":0},{"family":"many-groups","n":10,"mean":0.0017195910453860486,"sign":1},{"family":"packed-grid","n":10,"mean":-0.4561370917113849,"sign":-1},{"family":"small-clustered","n":10,"mean":0.03151587149659515,"sign":1},{"family":"tiny-uniform","n":10,"mean":0.020997452844489194,"sign":1}],"breadth":{"against":4,"of":6,"ties":1},"through":0,"baseThrough":783}
+  ]
+}

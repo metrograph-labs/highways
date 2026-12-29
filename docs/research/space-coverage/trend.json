@@ -58,5 +58,13 @@
     "fitted": 1127,
     "value": 0.00491354429165613,
     "reason": "The space has one new strategy, levels/follow, and the new option most of levels/medoid. The three families schema, bus and bricks add 19 dimensions of the input. No fit reads their cells yet."
+  },
+  {
+    "date": "2026-12-29",
+    "core": "0.24.2",
+    "cells": 236374,
+    "fitted": 1127,
+    "value": 0.004767867870408759,
+    "reason": "The space has seven new strategies for the physical methods of the steps: two routers, one grouping rule, one plug rule and three level strategies. They have 41 options. No fit reads their cells yet."
   }
 ]

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import { KpiError, kpiFile, kpiProblems } from "@mark1russell7/site-pages";
-import { BUILT_IN_STRATEGIES, HIGHWAYS_FAMILIES, SCREEN_SETS } from "@mark1russell7/highways";
+import { BUILT_IN_STRATEGIES, HIGHWAYS_FAMILIES, OPT_IN_STRATEGIES, SCREEN_SETS, STEPS, UNSCREENED_STRATEGIES } from "@mark1russell7/highways";
 import { spaceFacts } from "./kpi-files.ts";
 import { siteKpiInput } from "./kpi.ts";
 import { TARGET_DATES } from "./kpi-targets.ts";
-import { distinctVariantsOf, fullCorpusSets, grammarScreenOf, operatorsByStep, screenedStrategies, SPACE_NOT_COUNTED, spaceMeasures, spaceSizeOf, type SpaceFacts } from "./space-kpi.ts";
+import { distinctVariantsOf, fullCorpusSets, grammarScreenOf, operatorsByStep, physicalOperatorsOf, screenedStrategies, SPACE_NOT_COUNTED, spaceMeasures, spaceSizeOf, type SpaceFacts } from "./space-kpi.ts";
 
 const FACTS: SpaceFacts = { operators: { router: 3, highway: 21, plugs: 1 }, grammar: { points: 1000, levels: 3, date: "2026-11-07T10:00:00Z" }, screened: 40, measuredFull: 0, inputFamilies: 28, fittedShare: 2.5 };
 const value = (id: string, facts = FACTS): number | undefined => spaceMeasures(facts).find((m) => m.id === id)?.value;
@@ -63,6 +63,19 @@ describe("spaceMeasures", () => {
     expect(value("operators-highway")).toBe(21);
     expect(value("operators-plugs")).toBe(1);
     expect(value("steps-with-20-operators")).toBe(1);
+  });
+
+  it("counts the operators by key and the physical operators beside the built-in operators", () => {
+    const facts: SpaceFacts = { ...FACTS, keyed: { router: 5, group: 2 }, physical: { router: 4, group: 3 } };
+    expect(value("operators", facts)).toBe(25);
+    expect(["keyed-operators", "keyed-operators-group", "keyed-operators-router", "keyed-operators-plugs"].map((id) => value(id, facts))).toEqual([7, 2, 5, 0]);
+    expect(["physical-operators", "physical-operators-group", "physical-operators-router", "physical-operators-plugs"].map((id) => value(id, facts))).toEqual([7, 3, 4, 0]);
+    expect(spaceMeasures(FACTS).filter((m) => /^(keyed|physical)-/.test(m.id))).toEqual([]);
+  });
+
+  it("reads the physical operators from the record of the table, and refuses another form", () => {
+    expect(physicalOperatorsOf({ schema: "physical-fits/1", operators: { group: 3 } })).toEqual({ group: 3 });
+    for (const bad of [undefined, null, {}, { schema: "physical-fits/2", operators: { group: 1 } }, { schema: "physical-fits/1", operators: {} }, { schema: "physical-fits/1", operators: { group: "1" } }]) expect(physicalOperatorsOf(bad)).toBeUndefined();
   });
 
   it("gives the facts of the grammar, the screens and the corpus", () => {
@@ -164,6 +177,15 @@ describe("the layout space facts of the repository (SPACE-KPI)", () => {
   it("counts each built-in strategy of the registry once, by its step", () => {
     expect(Object.values(facts.operators).reduce((a, b) => a + b, 0)).toBe(BUILT_IN_STRATEGIES.length);
     for (const s of BUILT_IN_STRATEGIES) expect(facts.operators[s.step]).toBeGreaterThan(0);
+  });
+
+  it("counts each operator by key once, without the baselines", () => {
+    expect(Object.values(facts.keyed!).reduce((a, b) => a + b, 0)).toBe(OPT_IN_STRATEGIES.length + UNSCREENED_STRATEGIES.length);
+    expect(facts.keyed!["group"]).toBeGreaterThan(0);
+  });
+
+  it("counts a physical operator at each step of the grammar", () => {
+    expect(STEPS.filter((s) => !(facts.physical![s]! > 0))).toEqual([]);
   });
 
   it("counts the families of the corpus registry", () => {

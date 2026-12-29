@@ -1,0 +1,16 @@
+diff --git a/.github/workflows/verdict-check.yml b/.github/workflows/verdict-check.yml
+index 9faa6fc..64bb340 100644
+--- a/.github/workflows/verdict-check.yml
++++ b/.github/workflows/verdict-check.yml
+@@ -51,8 +51,9 @@ jobs:
+             echo "| --- | --- | --- | --- |"
+           } >> "$GITHUB_STEP_SUMMARY"
+           for file in docs/research/verdicts/screen-v*.json docs/research/verdicts/opt-in/*.json; do
+-            read -r run set step < <(jq -r '"\(.run) \(.set) \(.step)"' "$file")
+-            records="docs/research/verdicts/records/$run-$set-$step.jsonl.gz"
++            # The records have the name of recordsName in verdict-records.ts: the guards in place of the step, and the word of a second file.
++            records="docs/research/verdicts/records/$(jq -r '"\(.run)-\(.set)-\(.guards // .step)\(if .part then "-" + .part else "" end).jsonl.gz"' "$file")"
++            run=$(jq -r .run "$file")
+             if [ ! -f "$records" ]; then
+               echo "| $file | $run | none | The repository has no records of the run. |" >> "$GITHUB_STEP_SUMMARY"
+               fails=$((fails + 1))
