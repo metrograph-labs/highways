@@ -102,8 +102,9 @@ export interface Nearest {
   readonly distance: number;
 }
 
-/** This function gives the nearest family of an order. A family with no direction is not a neighbour. */
+/** This function gives the nearest family of an order. A family with no direction is not a neighbour. An order with no direction tells nothing about the routers, so its distance is 0 and it stays out. */
 export function nearestOf(order: Order, reads: readonly FamilyRead[]): Nearest {
+  if (order.every((v) => v === 0)) return { nearest: "", distance: 0 };
   let best: Nearest = { nearest: "", distance: Number.POSITIVE_INFINITY };
   for (const r of reads) {
     const distance = orderDistance(order, r.order);

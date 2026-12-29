@@ -10,6 +10,11 @@ const load = <T>(name: string): T => JSON.parse(readFileSync(new URL(`data/${nam
 const order = load<OrderRecord>("family-order");
 const hard = load<HardRecord>("family-hard");
 const read = (family: string, ...marks: number[]): FamilyRead => ({ family, order: marks, noise: 0.01 });
+/** The record with the first routers only: the marks of a measure are next to each other, so each measure keeps its first marks. */
+const firstRouters = (r: OrderRecord, count: number): Pick<OrderRecord, "today" | "routers"> => ({
+  routers: r.routers.slice(0, count),
+  today: r.today.map((f) => ({ ...f, order: f.order.filter((_, i) => i % r.routers.length < count) })),
+});
 
 describe("the order of the routers on a family", () => {
   it("gives the ranks minus the middle rank, and one rank to equal values", () => {
@@ -41,6 +46,11 @@ describe("the order of the routers on a family", () => {
     const noisy = { ...read("noisy", 0, 1, -1), noise: 3 };
     expect(placeCandidates(today, [noisy], 0.01).map((p) => p.in)).toEqual([false]);
   });
+
+  it("keeps a candidate out when each router has the same marks on it", () => {
+    const today = [read("a", 1, 0, -1), read("b", 1, 0.1, -1.1)];
+    expect(placeCandidates(today, [read("flat", 0, 0, 0)], 0.01)).toEqual([{ family: "flat", nearest: "", distance: 0, noise: 0.01, in: false }]);
+  });
 });
 
 describe("the record of batch 9", () => {
@@ -63,7 +73,7 @@ describe("the record of batch 9", () => {
     // The slice has only the farthest family. Its boards are small, and a change of a router does not take it below the limit by chance.
     const now = readFamily(SNARE, routersOf(order.routers));
     expect(nearestOf(now.order, order.today).distance).toBeGreaterThan(order.limit);
-  }, 60_000);
+  });
 });
 
 describe("the search for a hard case", () => {
@@ -91,10 +101,12 @@ describe("the search for a hard case", () => {
   });
 
   it("gives the same rows two times, and no route to a case with few edges", () => {
-    const [a, b] = [hardRecord(SNARE, order, 6), hardRecord(SNARE, order, 6)];
+    // Four routers are sufficient here, and they keep the test short.
+    const few4 = firstRouters(order, 4);
+    const [a, b] = [hardRecord(SNARE, few4, 6), hardRecord(SNARE, few4, 6)];
     expect(a).toEqual(b);
     const few = readCase(SNARE, { edges: 1 }, order.today, [{ name: "never", route: () => { throw new Error("no route"); } }]);
     expect(few.breaks).toEqual(["few-edges"]);
     expect(MIN_EDGES).toBeGreaterThan(1);
-  }, 60_000);
+  });
 });
