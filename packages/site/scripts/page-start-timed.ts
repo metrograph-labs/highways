@@ -96,13 +96,17 @@ const base = `${(process.env["SITE_BASE"] ?? "").replace(/\/$/, "")}/`;
 const load = createRequire(join(process.env["PLAYWRIGHT_DIR"] ?? process.cwd(), "index.js"));
 const { chromium } = load("playwright-core") as { chromium: { launch(options: { readonly channel: string }): Promise<Browser> } };
 const pages = list.split(",").map((p) => p.trim()).filter((p) => p !== "");
+if (pages.length === 0) throw new Error("The list of the pages is empty.");
 const call = callerOf(pageStartModule({ pages, base, read: (name) => readFileSync(join(out, name), "utf8") }));
 
 const server = await serve(out, base);
 const browser = await chromium.launch({ channel: process.env["BROWSER_CHANNEL"] ?? "chrome" });
-let ok = pages.length > 0;
+let ok = true;
 try {
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}${base}`;
+  // The first page of a new browser also starts the processes of the browser. So one start goes before the measured ones, and it has no verdict.
+  const warm = await timedStart(browser, `${origin}${pages[0]}`, DEVICE_CLASSES[0]!);
+  printer.line(`The start that warms the browser, with no verdict: ${Math.round(warm.startMs)} ms.`);
   for (const page of pages)
     for (const c of DEVICE_CLASSES) {
       const runs: TimedRun[] = [];

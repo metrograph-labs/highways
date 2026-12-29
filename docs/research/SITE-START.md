@@ -54,13 +54,13 @@ The profile does not name the time to parse the scripts. The profiler puts that 
 ## The change
 
 - The build puts the texts of the registry in place of its code for the pages (`page-registry.ts`). A test compares each fact that a page reads with the registry that has the code. The two worker files keep each byte.
-- The map loads the code of the curves at the first curve that is not straight (`curve-code.ts`). The first drawing has straight curves.
+- The map loads the code of the curves at the first curve that is not straight (`curve-load.ts`). The first drawing has straight curves.
 
 | First load | Before | After | Change |
 | --- | ---: | ---: | ---: |
-| `index.html` | 374,070 | 170,851 | -54% |
+| `index.html` | 374,070 | 170,962 | -54% |
 | `compare.html` | 362,311 | 142,185 | -61% |
-| `examples.html` | 290,289 | 133,756 | -54% |
+| `examples.html` | 290,289 | 133,757 | -54% |
 
 The code of the curves is 148 kB with gzip, because it holds the code of the other strategies too. A visitor waits for it one time, at the first pick of a curve.
 
@@ -70,9 +70,9 @@ The law of a page start is `pageStart` of `@mark1russell7/capacity`. The classes
 
 | Page | Class | Bytes | Limit | Start | Limit | Longest task | Limit |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `index.html` | slow computer | 170,851 | 307,200 | 7,417 ms | 10,000 ms | 860 ms | 1,500 ms |
-| `index.html` | phone | 170,851 | 307,200 | 2,074 ms | 3,000 ms | 573 ms | 1,000 ms |
-| `index.html` | headset | 170,851 | 614,400 | 499 ms | 1,500 ms | 573 ms | 1,000 ms |
+| `index.html` | slow computer | 170,962 | 307,200 | 7,419 ms | 10,000 ms | 860 ms | 1,500 ms |
+| `index.html` | phone | 170,962 | 307,200 | 2,075 ms | 3,000 ms | 573 ms | 1,000 ms |
+| `index.html` | headset | 170,962 | 614,400 | 499 ms | 1,500 ms | 573 ms | 1,000 ms |
 | `compare.html` | slow computer | 142,185 | 307,200 | 6,844 ms | 10,000 ms | 746 ms | 1,500 ms |
 | `compare.html` | phone | 142,185 | 307,200 | 1,915 ms | 3,000 ms | 497 ms | 1,000 ms |
 | `compare.html` | headset | 142,185 | 614,400 | 470 ms | 1,500 ms | 497 ms | 1,000 ms |
@@ -80,4 +80,6 @@ The law of a page start is `pageStart` of `@mark1russell7/capacity`. The classes
 - `pnpm run build` of the site starts `scripts/page-start.ts`. It counts the HTML, the scripts and the style sheets of each page, with no browser. A page over a limit stops the build.
 - The gate stops the build of commit `725c919e` with 14 measures over their limits.
 - `scripts/page-start-timed.ts` measures five cold starts in a browser for each page and class. Runs that differ too much have no read, and no read is not a pass.
+- No job starts that script yet, so this page has no time from a browser in CI. The patch `notes/page-start-timed.patch` adds the workflow.
+- Until then, the build does not see a long task that comes from few bytes, for example a slow loop.
 - The count leaves out the two workers and the benchmark data that the page reads later. It also leaves out the style sheet of the web font, which comes from another origin.

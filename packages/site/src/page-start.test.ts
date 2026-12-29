@@ -1,4 +1,5 @@
 import { gzipSync } from "node:zlib";
+import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { callerOf } from "@procedures/client/browser";
 import * as fc from "fast-check";
@@ -14,14 +15,11 @@ afterAll(async () => {
   await telemetry.shutdown();
 });
 
-/** This function gives a text that gzip does not make small, with a length of `n` characters. The same seed gives the same text. */
-function noise(n: number, seed = 1): string {
-  let x = seed;
+/** This function gives a text that gzip does not make small, with a length of `n` characters. Each call gives the same text. */
+function noise(n: number): string {
+  const random = mulberry32(1);
   let out = "";
-  while (out.length < n) {
-    x = (Math.imul(x, 1103515245) + 12345) >>> 0;
-    out += (x >>> 4).toString(36);
-  }
+  while (out.length < n) out += Math.floor(random() * 2 ** 32).toString(36);
   return out.slice(0, n);
 }
 
