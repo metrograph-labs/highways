@@ -569,8 +569,14 @@ export function laneOrderRows(families?: readonly string[], seeds: number = SEED
   });
 }
 
-/** The part of the record that the test reads again. */
+/** The part of the record that the census job reads again. */
 export const SLICE = { families: ["small-clustered", "bottleneck"], seeds: 1 } as const;
+
+/**
+ * The part of the record that the main check reads again. Its two boards take 2 s, and the boards of `SLICE` take 27 s.
+ * Each form of a shift moves a crossing on these two boards, in the float count and in the grid count.
+ */
+export const SMALL = { families: ["frame-rows", "walled-level"], seeds: 1 } as const;
 
 /** This function gives the record. */
 /** The unit of the floors, in the record so that a reader does not divide them into a value for `resolution`. */
@@ -608,6 +614,6 @@ export function floorRows(rows: readonly KindRow[]): FloorRow[] {
   );
 }
 
-export function paintRecord(rows: readonly KindRow[], slice: readonly KindRow[], laneOrder: ReturnType<typeof laneOrderRows>, boards: number, pairsOnBoard: readonly PairOnBoardRow[]) {
-  return { schema: SCHEMA, regenerate: REGENERATE, paintCounter: PAINT_COUNTER, grid: EPS, boards, seeds: SEEDS, pairsOnBoard, moves: MOVES, translations: TRANSLATIONS, vectors: VECTORS, floorMove: FLOOR_MOVE, floorUnit: FLOOR_UNIT, floors: floorRows(rows), rates: rateRows(rows), laneOrder, rows, slice };
+export function paintRecord(rows: readonly KindRow[], slice: readonly KindRow[], small: readonly KindRow[], laneOrder: ReturnType<typeof laneOrderRows>, boards: number, pairsOnBoard: readonly PairOnBoardRow[]) {
+  return { schema: SCHEMA, regenerate: REGENERATE, paintCounter: PAINT_COUNTER, grid: EPS, boards, seeds: SEEDS, pairsOnBoard, moves: MOVES, translations: TRANSLATIONS, vectors: VECTORS, floorMove: FLOOR_MOVE, floorUnit: FLOOR_UNIT, floors: floorRows(rows), rates: rateRows(rows), laneOrder, rows, slice, small };
 }
