@@ -1,5 +1,28 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.25.0
+
+### Minor Changes
+
+- ce31413: Each keyed router is a named point of `routeSpace` with typed params. The 11 new points are the controls `one-trunk`, `perimeter` and `border-walk`, the routers `image`, `rip-up`, `angle-cross` and `stress`, and the plans `drainage`, `branched`, `vascular` and `colonies`. `ROUTE_SPACE_MISFITS` is empty. The new space `routeDrawSpace` leaves these points out, and `ROUTE_SPACE_NOT_DRAWN` gives the reason of each one. Draw a sample from `routeDrawSpace`: it gives the same configs as `routeSpace` before this change.
+  
+  This change is breaking for a caller that draws a seeded sample from `routeSpace`: the space has more options, so the seed gives other configs. Each config keeps its id and its routes.
+- ca4a793: Seven new opt-in strategies use physical methods on the steps that had none. No default changes.
+  
+  - `hubSpringGroups` puts the hubs of the sections at the balance of springs and repulsion.
+  - `dividedEnds` puts the edges that leave a box and the edges that come in on two halves of a side.
+  - `multilevelStrategy` moves the routes with the forces of `repel`, first on long legs. `skeletonStrategy` moves the bends of `shared` to the middle line between the boxes.
+  - `repelLevels`, `nudgeLevels` and `dividedLevels` move the links of the zoom levels apart. `dividedLevels` puts the two links of a pair of groups on two sides of a road.
+  
+  Each one has a work limit as an option. The space `routeSpace` has the points `multilevel` and `skeleton`, so a seeded sample of it gives other configs. `routeDrawSpace` leaves them out and gives the same configs as before.
+- 95e6e05: Two new opt-in routers, the entry `/simple`, and the box field `orbit`. No default changes.
+  
+  - `elbowRouter` gives horizontal and vertical segments with at most two bends, as the edges of an organization chart. `aroundRouter` gives ways with horizontal and vertical segments around the other boxes. `elbowStrategy` and `aroundStrategy` are their strategies.
+  - The entry `@mark1russell7/highways/simple` has `straightRoutes`, `elbowRoutes` and `aroundRoutes`: a graph in, the routes out, with no marks. It is for a caller that counts its bytes.
+  - A node can have an `orbit`, the soft space around its box. The router `around` reads it as a cost: a length in the orbit of another box costs `orbitCost` times more. A graph with no orbit gets the same routes as before. Each other router ignores the field.
+  
+  The space `routeSpace` has the points `elbow` and `around`, so a seeded sample of it gives other configs. `routeDrawSpace` leaves them out and gives the same configs as before.
+
 ## 0.24.2
 
 ### Patch Changes

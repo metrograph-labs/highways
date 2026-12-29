@@ -3095,6 +3095,14 @@ This table has the sums over the 10 boards of `packed-grid` in `screen-v3`. The 
 - Over all the `better` verdicts of `screen-v2`, 59 of 162 have 1 or more families against them. Over all the `better` and `worse` verdicts, 134 of 336 have.
 - Over all the `better` verdicts of `screen-v3`, 96 of 157 have 1 or more families against them. Over all the `better` and `worse` verdicts, 182 of 328 have.
 
+## The snapshots on core 0.24.0
+
+Run 52296037847 read the 15 snapshots on core 0.24.0. 12 of them have the same rows, so they have its stamp. The three snapshots of the step `highway` are new.
+
+One change of core 0.24.0 moves the rows. The nearest point of a segment comes from layout-contract, and its last bits differ in four places. The routes of `meet` and `frechet` change on a few boards, because a limit is at the last bit. In `screen-v1`, these boards are all of the family `dense-groups`. In `screen-v3`, they are of 5 families.
+
+In each set, 5 of 292 rows move. No label moves. The largest move of a stratified mean is 0.22 crossings (`meet`, `screen-v1`).
+
 ## The snapshots on core 0.23.0
 
 Run 51578020595 read the 15 snapshots on core 0.23.0. The 6 snapshots of the steps `levels` and `plugs` have the same rows, so they have its stamp. The other 9 are new.

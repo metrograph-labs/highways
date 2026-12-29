@@ -1,7 +1,7 @@
 {
   "formula": "queue/2",
   "date": "2026-12-29",
-  "commit": "3043aba3ebbdc6461a2e9816caef94a745a04619",
+  "commit": "c5b0125156137c428323c6f12aed166ac1b6da3e",
   "inputs": [
     "docs/research/ideas/highway.json",
     "docs/research/ideas/wild.json",
@@ -87,7 +87,7 @@
     {
       "set": "screen-v3",
       "step": "highway",
-      "run": 51578020595
+      "run": 52296037847
     },
     {
       "set": "screen-v3",

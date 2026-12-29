@@ -67,6 +67,8 @@ export interface LayoutBox {
   readonly shape?: Region;
   /** The ring around the box: a number, or `top`, `right`, `bottom` and `left`. No box and no route goes into it, apart from the stub of a plug (`Node.margin`). */
   readonly margin?: Margin;
+  /** The soft ring around the box, in the form of `margin`. The router `around` keeps out of it when that is cheap (`Node.orbit`). */
+  readonly orbit?: Margin;
   /** With `true`, the packer can turn the box by 90 degrees. The file holds the turned box, so the router ignores it. */
   readonly turnable?: boolean;
   /** The free data of the node. The grouping rule `keys` reads `data.group`. */
@@ -352,6 +354,7 @@ export function graphInput(graph: Graph, head: LayoutInputHead, obstacles: reado
       ...(n.ports ? { ports: n.ports.map((p) => portToFile(p, n)) } : {}),
       ...(n.shape !== undefined ? { shape: n.shape } : {}),
       ...(n.margin !== undefined ? { margin: n.margin } : {}),
+      ...(n.orbit !== undefined ? { orbit: n.orbit } : {}),
       ...(n.data ? { data: n.data } : {}),
     }),
   );
@@ -411,7 +414,7 @@ export function regionBounds(region: Region): { x: number; y: number; w: number;
 export type RouteInput = Pick<LayoutInput, "id" | "boxes" | "obstacles"> & { readonly edges?: LayoutInput["edges"] };
 
 /**
- * This function reads the graph of the router from an input file. The router reads the positions, the margins, the ports, the parents, the edges and the data.
+ * This function reads the graph of the router from an input file. The router reads the positions, the margins, the orbits, the ports, the parents, the edges and the data.
  * Each obstacle becomes a node without edges, with the bounding box of its region, after the boxes.
  * The router ignores the other fields of the packer: `container`, `gap`, `locked`, `rank`, the `shape` of a box and the `move` of an obstacle.
  * A box without `x` and `y` is an error.
@@ -427,6 +430,7 @@ export function inputGraph(input: RouteInput): Graph {
       ...(b.parent !== undefined ? { parent: b.parent } : {}),
       ...(b.shape !== undefined ? { shape: b.shape } : {}),
       ...(b.margin !== undefined ? { margin: b.margin } : {}),
+      ...(b.orbit !== undefined ? { orbit: b.orbit } : {}),
     };
   });
   for (const o of input.obstacles ?? []) {

@@ -1,6 +1,7 @@
 import { dropStraightStops, type Box, type Point } from "../geom.ts";
 import type { Node, Side } from "../model.ts";
 import { SIDE_NORMAL, type Plug } from "../plugs.ts";
+import { PairHeap } from "./pair-heap.ts";
 
 /**
  * One inner edge of a frame for the gutter mode. `plug` is the plug of the wall, with the outward normal of the wall.
@@ -228,7 +229,7 @@ class Grid {
     const states = 4 * n + goals.length;
     const cost = new Float64Array(states).fill(Infinity);
     const prev = new Int32Array(states).fill(-1);
-    const heap = new Heap();
+    const heap = new PairHeap();
     const s0 = first * 4 + d0;
     cost[s0] = dist(plug.point, this.#point(first));
     heap.push(cost[s0]!, s0);
@@ -278,57 +279,6 @@ class Grid {
 
 function dist(a: Point, b: Point): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
-}
-
-/** A binary min-heap of (cost, state) pairs. Equal costs come out by the state, so the order is deterministic. */
-class Heap {
-  readonly #c: number[] = [];
-  readonly #s: number[] = [];
-
-  get size(): number {
-    return this.#c.length;
-  }
-
-  #less(i: number, j: number): boolean {
-    return this.#c[i]! < this.#c[j]! || (this.#c[i] === this.#c[j] && this.#s[i]! < this.#s[j]!);
-  }
-
-  #swap(i: number, j: number): void {
-    [this.#c[i], this.#c[j]] = [this.#c[j]!, this.#c[i]!];
-    [this.#s[i], this.#s[j]] = [this.#s[j]!, this.#s[i]!];
-  }
-
-  push(c: number, s: number): void {
-    this.#c.push(c);
-    this.#s.push(s);
-    for (let i = this.#c.length - 1; i > 0; ) {
-      const p = (i - 1) >> 1;
-      if (!this.#less(i, p)) break;
-      this.#swap(i, p);
-      i = p;
-    }
-  }
-
-  pop(): [number, number] {
-    const top: [number, number] = [this.#c[0]!, this.#s[0]!];
-    const c = this.#c.pop()!;
-    const s = this.#s.pop()!;
-    if (this.#c.length > 0) {
-      this.#c[0] = c;
-      this.#s[0] = s;
-      for (let i = 0; ; ) {
-        const l = 2 * i + 1;
-        const r = l + 1;
-        let m = i;
-        if (l < this.#c.length && this.#less(l, m)) m = l;
-        if (r < this.#c.length && this.#less(r, m)) m = r;
-        if (m === i) break;
-        this.#swap(i, m);
-        i = m;
-      }
-    }
-    return top;
-  }
 }
 
 /** One leg of a route for the lanes. `across` is the coordinate that a lane changes, and `s0` to `s1` is the span along the leg. */

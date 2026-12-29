@@ -6,7 +6,11 @@ import { sharedRouter } from "./shared.ts";
 import { straightRouter } from "./straight.ts";
 import { byCollection, trunksRouter } from "./trunks.ts";
 
-export { boxExit, straightRouter } from "./straight.ts";
+export { boxExit, straightRouter, straightRoutes } from "./straight.ts";
+export { AROUND_DEFAULTS, AROUND_SCHEMA, aroundRouter, aroundStrategy, type AroundOptions } from "./around/index.ts";
+export { aroundRoutes, type AroundCosts } from "./around/routes.ts";
+export { elbowRouter, elbowStrategy } from "./elbow/index.ts";
+export { elbowRoutes } from "./elbow/routes.ts";
 export { plugsRouter } from "./plugs.ts";
 export { cornersRouter, type CornersOptions } from "./corners.ts";
 export { frameRoutes, withFrames, type FrameItem, type FrameOptions, type InnerMode, type Outside } from "./frames.ts";
