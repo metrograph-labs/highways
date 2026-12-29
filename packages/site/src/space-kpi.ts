@@ -53,6 +53,18 @@ export const VARIANTS_FILE = "packages/core/scripts/data/variants/record.json";
 /** The record of the grammar screen, relative to the root of the repository. The script `grammar-land.ts` of the core writes it from a run of `Grammar screen`. */
 export const GRAMMAR_SCREEN_FILE = "packages/core/scripts/data/grammar-screen/record.json";
 
+/** The record of the table of the physical methods, relative to the root of the repository. The script `physical-fits.ts` of the core writes it. */
+export const PHYSICAL_FITS_FILE = "packages/core/scripts/data/physical-fits/record.json";
+
+/** This function gives the physical operators of each step from the record `physical-fits/1`. It gives `undefined` for a value that is not such a record. */
+export function physicalOperatorsOf(record: unknown): Record<string, number> | undefined {
+  if (typeof record !== "object" || record === null) return undefined;
+  const { schema, operators } = record as { readonly schema?: unknown; readonly operators?: unknown };
+  if (schema !== "physical-fits/1" || typeof operators !== "object" || operators === null) return undefined;
+  const counts = Object.entries(operators as Record<string, unknown>);
+  return counts.length > 0 && counts.every(([, n]) => Number.isInteger(n) && (n as number) >= 0) ? (Object.fromEntries(counts) as Record<string, number>) : undefined;
+}
+
 /** The count of the grammar from its record. */
 export interface GrammarCount {
   readonly points: number;
@@ -101,6 +113,10 @@ export function grammarScreenOf(record: unknown): GrammarScreenCount | undefined
 export interface SpaceFacts {
   /** The operators of each step, from `operatorsByStep`. */
   readonly operators: Readonly<Record<string, number>>;
+  /** The operators by key of each step, from `operatorsByStep`: the opt-in strategies and the strategies with no time from CI. Without them, the file has no such measure. */
+  readonly keyed?: Readonly<Record<string, number>>;
+  /** The physical operators of each step, from `physicalOperatorsOf`. Without them, the file has no such measure. */
+  readonly physical?: Readonly<Record<string, number>>;
   /** The count of the grammar, from `spaceSizeOf`. Without it, the file has no measure `grammar-strategies`. */
   readonly grammar?: GrammarCount;
   /** The distinct variants, from `distinctVariantsOf`. Without them, the measure `distinct-variants` reads 0. */
@@ -119,7 +135,9 @@ export interface SpaceFacts {
 
 /** The things that each layout space measure does not count, by its id. */
 export const SPACE_NOT_COUNTED = {
-  operators: "A param value, a preset and a variant of an operator. The registry gives each operator once, with its step.",
+  operators: "A param value, a preset and a variant of an operator. An operator by key is in keyed-operators and not here. The registry gives each operator once, with its step.",
+  keyed: "A built-in operator, a param value, and the baselines and controls of the screens. Each operator has a key and is not a default.",
+  physical: "An operator with no physical method. An operator with two methods counts one time. The table of the steps and the methods is in physical-fits.ts of the core.",
   variants: "Each variant. A variant counts only when the gate `distinctness` of `strategy-space` gives it the verdict `distinct`, and duplicates count one time.",
   grammar: "A combinator of two or more strategies, because the space has none. Each numeric param has a few levels, so most configs differ only in a param value.",
   grammarScreen: "A point of the grammar with the same output as another point on each input, or with a skipped input. The points are a sample of the space.",
@@ -134,6 +152,8 @@ export const SPACE_NOT_COUNTED = {
 /** The reasons of the layout space measures that have no target. */
 const SPACE_NO_TARGET = {
   operators: "The plan is on steps-with-20-operators, so that no step stays thin behind a large total.",
+  physical: "Each method has an operator at a step, or a reason for none. More operators of one method are not better by themselves.",
+  keyed: "An operator by key moves to the registry after a screen in CI. The plan is on steps-with-20-operators.",
   grammar: "This count follows the declared options. A larger space is not better by itself. The plan is on grammar-points-screened.",
   distinct: "This count is the result of a screen, not a plan. The plan is on grammar-points-screened.",
   views: "No tool generates the views yet. The target comes with the tool.",
@@ -142,6 +162,14 @@ const SPACE_NO_TARGET = {
 
 /** The first power of ten of each count above its value of 2026-12-22. */
 export const SPACE_RUNGS = Object.freeze({ variants: 1000, grammarPoints: 10_000, families: 100, fittedPercent: 10 });
+
+/** This function gives the total of one kind of operators and the count of each step. A step with no such operator reads 0. */
+function kindMeasures(kind: "keyed" | "physical", counts: Readonly<Record<string, number>> | undefined, steps: readonly string[], dated: { readonly at?: string }): SiteMeasure[] {
+  if (counts === undefined) return [];
+  const all = [...new Set([...steps, ...Object.keys(counts)])].sort();
+  const measure = (id: string, value: number): SiteMeasure => ({ id, value, unit: "operators", notCounted: SPACE_NOT_COUNTED[kind], noTarget: SPACE_NO_TARGET[kind], ...dated });
+  return [measure(`${kind}-operators`, all.reduce((sum, s) => sum + (counts[s] ?? 0), 0)), ...all.map((s) => measure(`${kind}-operators-${s}`, counts[s] ?? 0))];
+}
 
 /**
  * This function gives the layout space measures of `kpi.json`, in a fixed order.
@@ -157,6 +185,8 @@ export function spaceMeasures(facts: SpaceFacts, at?: string): SiteMeasure[] {
   return [
     { id: "operators", value: total, unit: "operators", notCounted: SPACE_NOT_COUNTED.operators, noTarget: SPACE_NO_TARGET.operators, ...dated },
     ...steps.map((s) => ({ id: `operators-${s}`, value: facts.operators[s]!, unit: "operators", notCounted: SPACE_NOT_COUNTED.operators, noTarget: SPACE_NO_TARGET.operators, ...dated })),
+    ...kindMeasures("keyed", facts.keyed, steps, dated),
+    ...kindMeasures("physical", facts.physical, steps, dated),
     { id: "steps-with-20-operators", value: steps.filter((s) => facts.operators[s]! >= STEP_OPERATOR_BAR).length, unit: "steps", targets: target(steps.length, TARGET_DATES.rung), ...dated },
     { id: "distinct-variants", value: facts.variants ?? 0, unit: "variants", notCounted: SPACE_NOT_COUNTED.variants, targets: target(SPACE_RUNGS.variants, TARGET_DATES.rung), ...dated },
     // The count of the grammar has the date of its record, because a script writes it and not the build.

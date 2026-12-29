@@ -28,6 +28,13 @@ import { FRONTIER_DEFAULTS, FRONTIER_SCHEMA, frontierLevels, type FrontierOption
 import { LADDER_DEFAULTS, LADDER_SCHEMA, ladderLevels, type LadderOptions } from "../levels/ladder/index.ts";
 import { MEDOID_DEFAULTS, MEDOID_SCHEMA, medoidLevels, type MedoidOptions } from "../levels/medoid/index.ts";
 import { SIMPLIFY_DEFAULTS, SIMPLIFY_SCHEMA, simplifyLevels, type SimplifyOptions } from "../levels/simplify/index.ts";
+import { HUB_SPRING_DEFAULTS, HUB_SPRING_SCHEMA, hubSpringGroups, type HubSpringOptions } from "../groups/hub-springs/index.ts";
+import { DIVIDED_PLUG_DEFAULTS, DIVIDED_PLUG_SCHEMA, dividedEnds, type DividedPlugOptions } from "../plugs/divided/index.ts";
+import { dividedLevels, LINK_DIVIDED_DEFAULTS, LINK_DIVIDED_SCHEMA, type LinkDividedOptions } from "../levels/divided/index.ts";
+import { LINK_NUDGE_DEFAULTS, LINK_NUDGE_SCHEMA, nudgeLevels, type LinkNudgeOptions } from "../levels/nudge/index.ts";
+import { LINK_REPEL_DEFAULTS, LINK_REPEL_SCHEMA, repelLevels, type LinkRepelOptions } from "../levels/repel/index.ts";
+import { multilevelStrategy, type MultilevelOptions } from "../routers/multilevel/index.ts";
+import { skeletonStrategy, type SkeletonOptions } from "../routers/skeleton/index.ts";
 import { DIAGONAL_DEFAULTS, DIAGONAL_SCHEMA, diagonalEnds, type DiagonalOptions } from "../plugs/diagonal/index.ts";
 import { GOLDEN_DEFAULTS, GOLDEN_SCHEMA, goldenEnds, type GoldenOptions } from "../plugs/golden/index.ts";
 import { SPILL_DEFAULTS, SPILL_SCHEMA, spillEnds, type SpillOptions } from "../plugs/spill/index.ts";
@@ -100,6 +107,13 @@ export const catalogOperators: {
   readonly market: Strategy<"room", MarketOptions>;
   readonly badges: Strategy<"room", BadgeRoomOptions>;
   readonly river: Strategy<"curve", RiverOptions>;
+  readonly multilevel: Strategy<"router", MultilevelOptions>;
+  readonly skeleton: Strategy<"router", SkeletonOptions>;
+  readonly hubSprings: Strategy<"group", Required<HubSpringOptions>>;
+  readonly divided: Strategy<"plugs", DividedPlugOptions>;
+  readonly repel: Strategy<"levels", LinkRepelOptions>;
+  readonly nudge: Strategy<"levels", LinkNudgeOptions>;
+  readonly dividedLinks: Strategy<"levels", LinkDividedOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -457,6 +471,48 @@ export const catalogOperators: {
     defaults: { ...RIVER_DEFAULTS },
     schema: RIVER_SCHEMA,
     run: (input, o) => riverCurve(input, o),
+  }),
+  multilevel: multilevelStrategy,
+  skeleton: skeletonStrategy,
+  hubSprings: defineStrategy<"group", Required<HubSpringOptions>>({
+    step: "group",
+    name: "hub-springs",
+    describe: "Springs pull the hub of each section to its boxes and to the far ends of the edges that leave it, and the hubs push each other apart (RULE-056). The sections are those of `quadtree`.",
+    defaults: { ...HUB_SPRING_DEFAULTS },
+    schema: HUB_SPRING_SCHEMA,
+    run: (graph, o) => hubSpringGroups(graph, o),
+  }),
+  divided: defineStrategy<"plugs", DividedPlugOptions>({
+    step: "plugs",
+    name: "divided",
+    describe: "The edges that leave a box and the edges that come in use two halves of a side, as the two directions of a road (RULE-057). Each plug moves the least distance from its facing place.",
+    defaults: { ...DIVIDED_PLUG_DEFAULTS },
+    schema: DIVIDED_PLUG_SCHEMA,
+    run: (input, o) => dividedEnds(input, o),
+  }),
+  repel: defineStrategy<"levels", LinkRepelOptions>({
+    step: "levels",
+    name: "repel",
+    describe: "The groups of a level push its links, the links push each other, and springs keep them smooth (RULE-060). The items and the ends of the links are those of `depths`.",
+    defaults: { ...LINK_REPEL_DEFAULTS },
+    schema: LINK_REPEL_SCHEMA,
+    run: (input, o) => repelLevels(input, o),
+  }),
+  nudge: defineStrategy<"levels", LinkNudgeOptions>({
+    step: "levels",
+    name: "nudge",
+    describe: "The parallel legs of the links of a level push each other to even gaps (RULE-061). The items and the ends of the links are those of `depths`.",
+    defaults: { ...LINK_NUDGE_DEFAULTS },
+    schema: LINK_NUDGE_SCHEMA,
+    run: (input, o) => nudgeLevels(input, o),
+  }),
+  dividedLinks: defineStrategy<"levels", LinkDividedOptions>({
+    step: "levels",
+    name: "divided",
+    describe: "The two links of a pair of groups, one for each direction, become the two sides of a road (RULE-062). The items and the ends of the links are those of `depths`.",
+    defaults: { ...LINK_DIVIDED_DEFAULTS },
+    schema: LINK_DIVIDED_SCHEMA,
+    run: (input, o) => dividedLevels(input, o),
   }),
 });
 

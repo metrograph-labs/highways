@@ -267,6 +267,7 @@ DIFFUSION_DEFAULTS: .#DIFFUSION_DEFAULTS
 DISPLACE_DEFAULTS: .#DISPLACE_DEFAULTS
 DISTORTION_NEIGHBOURS: .#DISTORTION_NEIGHBOURS
 DIVIDED_DEFAULTS: .#DIVIDED_DEFAULTS
+DIVIDED_PLUG_DEFAULTS: .#DIVIDED_PLUG_DEFAULTS
 DRAINAGE_DEFAULTS: .#DRAINAGE_DEFAULTS
 type DensityGrid: .#DensityGrid
 type DensityImage: .#DensityImage
@@ -283,6 +284,7 @@ type DimensionValues: @mark1russell7/layout-contract#DimensionValues (external)
 type Disc: .#Disc
 type DisplaceOptions: .#DisplaceOptions
 type DividedOptions: .#DividedOptions
+type DividedPlugOptions: .#DividedPlugOptions
 type Drainage: .#Drainage
 type DrainageOptions: .#DrainageOptions
 DrawnSegment: .#DrawnSegment
@@ -447,6 +449,7 @@ HUB_ALLOCATIONS: .#HUB_ALLOCATIONS
 HUB_ARC_DEFAULTS: .#HUB_ARC_DEFAULTS
 HUB_CANDIDATES: .#HUB_CANDIDATES
 HUB_CHAIN: .#HUB_CHAIN
+HUB_SPRING_DEFAULTS: .#HUB_SPRING_DEFAULTS
 HYSTERESIS_DEFAULTS: .#HYSTERESIS_DEFAULTS
 type HashOptions: @mark1russell7/layout-contract#HashOptions (external)
 type HdbscanOptions: .#HdbscanOptions
@@ -475,6 +478,7 @@ type HubAllocation: .#HubAllocation
 type HubArcOptions: .#HubArcOptions
 type HubCandidates: .#HubCandidates
 HubChainOptions: .#HubChainOptions
+type HubSpringOptions: .#HubSpringOptions
 type HysteresisOptions: .#HysteresisOptions
 IMAGE_DEFAULTS: .#IMAGE_DEFAULTS
 IMAGE_LOSS_DEFAULTS: .#IMAGE_LOSS_DEFAULTS
@@ -546,6 +550,9 @@ LEVEL_HIGHWAY_DEFAULTS: .#LEVEL_HIGHWAY_DEFAULTS
 LINE_GROUP_DEFAULTS: .#LINE_GROUP_DEFAULTS
 LINKAGES: .#LINKAGES
 LINK_COMMUNITY_DEFAULTS: .#LINK_COMMUNITY_DEFAULTS
+LINK_DIVIDED_DEFAULTS: .#LINK_DIVIDED_DEFAULTS
+LINK_NUDGE_DEFAULTS: .#LINK_NUDGE_DEFAULTS
+LINK_REPEL_DEFAULTS: .#LINK_REPEL_DEFAULTS
 LOCAL_MESH: .#LOCAL_MESH
 type LabelInput: .#LabelInput
 type LabelObstacle: .#LabelObstacle
@@ -605,9 +612,12 @@ LevelRow: .#LevelRow
 type LineGroupOptions: .#LineGroupOptions
 LineSegment: .#LineSegment
 type LinkCommunityOptions: .#LinkCommunityOptions
+type LinkDividedOptions: .#LinkDividedOptions
 type LinkEdge: .#LinkEdge
 LinkFaultOptions: .#LinkFaultOptions
 LinkFaults: .#LinkFaults
+type LinkNudgeOptions: .#LinkNudgeOptions
+type LinkRepelOptions: .#LinkRepelOptions
 type LinkSides: .#LinkSides
 type Linkage: .#Linkage
 type LongStubOptions: .#LongStubOptions
@@ -637,6 +647,7 @@ MOST_ORDERS: .#MOST_ORDERS
 MOVES_V1: .#MOVES_V1
 MOVE_BOARDS: .#MOVE_BOARDS
 MOVE_NAMES: .#MOVE_NAMES
+MULTILEVEL_DEFAULTS: .#MULTILEVEL_DEFAULTS
 MURRAY_EXPONENT: .#MURRAY_EXPONENT
 type ManifoldOptions: .#ManifoldOptions
 type ManifoldSide: .#ManifoldSide
@@ -672,6 +683,8 @@ MoveCounter: .#MoveCounter
 type MoveOptions: .#MoveOptions
 MoveResponse: .#MoveResponse
 MoveSegment: .#MoveSegment
+type MultilevelOptions: .#MultilevelOptions
+type MultilevelResult: .#MultilevelResult
 NEAR_WIDTH: .#NEAR_WIDTH
 NESTED: .#NESTED
 NESTED_DEFAULTS: .#NESTED_DEFAULTS
@@ -943,6 +956,7 @@ SIDE_NORMAL: .#SIDE_NORMAL
 SIFT_CAP: .#SIFT_CAP
 SIMPLIFY_DEFAULTS: .#SIMPLIFY_DEFAULTS
 SIMPLIFY_METHODS: .#SIMPLIFY_METHODS
+SKELETON_DEFAULTS: .#SKELETON_DEFAULTS
 SKELETON_GROUPS: .#SKELETON_GROUPS
 SKELETON_TARGETS: .#SKELETON_TARGETS
 SLACK_SWEEP: .#SLACK_SWEEP
@@ -1049,6 +1063,8 @@ type SideFlips: .#SideFlips
 type SimplifyMethod: .#SimplifyMethod
 type SimplifyOptions: .#SimplifyOptions
 type SkeletonGroups: .#SkeletonGroups
+type SkeletonOptions: .#SkeletonOptions
+type SkeletonResult: .#SkeletonResult
 type SkeletonTarget: .#SkeletonTarget
 type SlotJoin: .#SlotJoin
 type SlotKeys: .#SlotKeys
@@ -1483,6 +1499,8 @@ distanceDistortion: .#distanceDistortion
 distancesFrom: .#distancesFrom
 distinctPoints: .#distinctPoints
 divideHighway: .#divideHighway
+dividedEnds: .#dividedEnds
+dividedLevels: .#dividedLevels
 dividedPlan: .#dividedPlan
 documentHash: .#documentHash
 dominates: .#dominates
@@ -1649,6 +1667,7 @@ houghPlan: .#houghPlan
 hubArcPlan: .#hubArcPlan
 hubCandidates: .#hubCandidates
 hubChainBoard: .#hubChainBoard
+hubSpringGroups: .#hubSpringGroups
 hysteresisGate: .#hysteresisGate
 hysteresisPlan: .#hysteresisPlan
 imageBounds: .#imageBounds
@@ -1802,6 +1821,8 @@ morphLine: .#morphLine
 morphShare: .#morphShare
 moveResponse: .#moveResponse
 mulberry32: @mark1russell7/rigor-generators#mulberry32 (external)
+multilevelRoutes: .#multilevelRoutes
+multilevelStrategy: .#multilevelStrategy
 namedObjectives: .#namedObjectives
 nearestCentre: .#nearestCentre
 nearestFree: .#nearestFree
@@ -1822,6 +1843,7 @@ noGraphRoutes: .#noGraphRoutes
 nodeAmbiguity: .#nodeAmbiguity
 nodeIndex: .#nodeIndex
 nodeLinks: .#nodeLinks
+nudgeLevels: .#nudgeLevels
 nudgeRouter: .#nudgeRouter
 nudgeRoutes: .#nudgeRoutes
 nudgeStrategy: .#nudgeStrategy
@@ -1943,6 +1965,7 @@ remodelRoom: .#remodelRoom
 repairResult: .#repairResult
 repairStrategy: .#repairStrategy
 repairVariant: .#repairVariant
+repelLevels: .#repelLevels
 repelRouter: .#repelRouter
 repelStrategy: .#repelStrategy
 representative: .#representative
@@ -2064,8 +2087,11 @@ silhouette: .#silhouette
 simplify: .#simplify
 simplifyLevels: .#simplifyLevels
 simplifyLine: .#simplifyLine
+skeletonBends: .#skeletonBends
 skeletonGroups: .#skeletonGroups
 skeletonPath: .#skeletonPath
+skeletonPoint: .#skeletonPoint
+skeletonStrategy: .#skeletonStrategy
 slackSettings: .#slackSettings
 slotJoin: .#slotJoin
 slotPlan: .#slotPlan
@@ -3565,6 +3591,9 @@ export declare const DISTORTION_NEIGHBOURS = 4;
 ### .#DIVIDED_DEFAULTS
 export declare const DIVIDED_DEFAULTS: Readonly<Required<Omit<DividedOptions, "margin" | "k">>>;
 
+### .#DIVIDED_PLUG_DEFAULTS
+export declare const DIVIDED_PLUG_DEFAULTS: Readonly<DividedPlugOptions>;
+
 ### .#DRAINAGE_DEFAULTS
 export declare const DRAINAGE_DEFAULTS: Readonly<DrainageOptions>;
 
@@ -3658,6 +3687,15 @@ interface DividedOptions extends Pick<WayOptions, "margin" | "k"> {
   readonly gap: number;
   readonly laneWidth: number;
   readonly minSize: number;
+}
+
+### .#DividedPlugOptions
+interface DividedPlugOptions {
+  readonly rule: TrafficRule;
+  readonly gap: number;
+  readonly median: number;
+  readonly inset: number;
+  readonly most: number;
 }
 
 ### .#Drainage
@@ -4486,6 +4524,9 @@ export declare const HUB_CANDIDATES: readonly HubCandidates[];
 ### .#HUB_CHAIN
 export declare const HUB_CHAIN: HighwaysFamily;
 
+### .#HUB_SPRING_DEFAULTS
+export declare const HUB_SPRING_DEFAULTS: Readonly<Required<HubSpringOptions>>;
+
 ### .#HYSTERESIS_DEFAULTS
 export declare const HYSTERESIS_DEFAULTS: Readonly<HysteresisOptions>;
 
@@ -4698,6 +4739,14 @@ export interface HubChainOptions extends CaseSeedOptions {
   readonly cols?: number;
   readonly long?: number;
   readonly gap?: number;
+}
+
+### .#HubSpringOptions
+interface HubSpringOptions extends SectionOptions {
+  readonly pull?: number;
+  readonly spacing?: number;
+  readonly rounds?: number;
+  readonly moves?: number;
 }
 
 ### .#HysteresisOptions
@@ -5024,6 +5073,15 @@ export declare const LINKAGES: readonly Linkage[];
 
 ### .#LINK_COMMUNITY_DEFAULTS
 export declare const LINK_COMMUNITY_DEFAULTS: Readonly<LinkCommunityOptions>;
+
+### .#LINK_DIVIDED_DEFAULTS
+export declare const LINK_DIVIDED_DEFAULTS: Readonly<LinkDividedOptions>;
+
+### .#LINK_NUDGE_DEFAULTS
+export declare const LINK_NUDGE_DEFAULTS: Readonly<LinkNudgeOptions>;
+
+### .#LINK_REPEL_DEFAULTS
+export declare const LINK_REPEL_DEFAULTS: Readonly<LinkRepelOptions>;
 
 ### .#LOCAL_MESH
 export declare const LOCAL_MESH: HighwaysFamily;
@@ -5497,6 +5555,14 @@ interface LinkCommunityOptions {
   readonly spine: GroupSpine;
 }
 
+### .#LinkDividedOptions
+interface LinkDividedOptions {
+  readonly rule: TrafficRule;
+  readonly median: number;
+  readonly taper: number;
+  readonly most: number;
+}
+
 ### .#LinkEdge
 interface LinkEdge {
   readonly u: number;
@@ -5519,6 +5585,16 @@ export interface LinkFaults {
   readonly backtrack: number;
   readonly worstDetour: number;
   readonly outside: number;
+}
+
+### .#LinkNudgeOptions
+interface LinkNudgeOptions extends NudgeOptions {
+  readonly most: number;
+}
+
+### .#LinkRepelOptions
+interface LinkRepelOptions extends RelaxOptions {
+  readonly moves: number;
 }
 
 ### .#LinkSides
@@ -5613,6 +5689,9 @@ export declare const MOVE_BOARDS: readonly MoveBoard[];
 
 ### .#MOVE_NAMES
 export declare const MOVE_NAMES: Readonly<Record<string, string>>;
+
+### .#MULTILEVEL_DEFAULTS
+export declare const MULTILEVEL_DEFAULTS: Readonly<MultilevelOptions>;
 
 ### .#MURRAY_EXPONENT
 export declare const MURRAY_EXPONENT = 3;
@@ -5835,6 +5914,19 @@ export interface MoveResponse {
 export interface MoveSegment {
   readonly kind: "move";
   readonly to: Point;
+}
+
+### .#MultilevelOptions
+interface MultilevelOptions extends Omit<RelaxOptions, "iterations"> {
+  readonly levels: number;
+  readonly rounds: number;
+  readonly moves: number;
+}
+
+### .#MultilevelResult
+interface MultilevelResult {
+  readonly routes: readonly Route[];
+  readonly moves: number;
 }
 
 ### .#NEAR_WIDTH
@@ -7163,6 +7255,9 @@ export declare const SIMPLIFY_DEFAULTS: Readonly<SimplifyOptions>;
 ### .#SIMPLIFY_METHODS
 export declare const SIMPLIFY_METHODS: readonly SimplifyMethod[];
 
+### .#SKELETON_DEFAULTS
+export declare const SKELETON_DEFAULTS: Readonly<SkeletonOptions>;
+
 ### .#SKELETON_GROUPS
 export declare const SKELETON_GROUPS: readonly SkeletonGroups[];
 
@@ -7743,6 +7838,23 @@ interface SimplifyOptions {
 
 ### .#SkeletonGroups
 type SkeletonGroups = "quickbundles" | "keys";
+
+### .#SkeletonOptions
+interface SkeletonOptions {
+  readonly reach: number;
+  readonly share: number;
+  readonly clearance: number;
+  readonly moves: number;
+}
+
+### .#SkeletonResult
+interface SkeletonResult {
+  readonly routes: readonly Route[];
+  readonly tried: number;
+  readonly free: number;
+  readonly reached: number;
+  readonly stopped: number;
+}
 
 ### .#SkeletonTarget
 type SkeletonTarget = "skeleton" | "mean";
@@ -9461,6 +9573,13 @@ export declare const catalogOperators: {
   readonly market: Strategy<"room", MarketOptions>;
   readonly badges: Strategy<"room", BadgeRoomOptions>;
   readonly river: Strategy<"curve", RiverOptions>;
+  readonly multilevel: Strategy<"router", MultilevelOptions>;
+  readonly skeleton: Strategy<"router", SkeletonOptions>;
+  readonly hubSprings: Strategy<"group", Required<HubSpringOptions>>;
+  readonly divided: Strategy<"plugs", DividedPlugOptions>;
+  readonly repel: Strategy<"levels", LinkRepelOptions>;
+  readonly nudge: Strategy<"levels", LinkNudgeOptions>;
+  readonly dividedLinks: Strategy<"levels", LinkDividedOptions>;
 };
 
 ### .#cellCoverage
@@ -9830,6 +9949,12 @@ export declare function distinctPoints(points: readonly Point[], eps?: number): 
 
 ### .#divideHighway
 export declare function divideHighway(h: Highway, finder: WayFinder, o: Readonly<Omit<DividedOptions, "from" | "margin" | "k">>): Highway[] | undefined;
+
+### .#dividedEnds
+export declare function dividedEnds(input: PlugInput, options?: Partial<DividedPlugOptions>): PlugPair[];
+
+### .#dividedLevels
+export declare function dividedLevels(input: LevelInput, options?: Partial<LinkDividedOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
 
 ### .#dividedPlan
 export declare function dividedPlan(input: HighwayInput, o: Readonly<DividedOptions>): HighwayPlan;
@@ -10430,6 +10555,9 @@ export declare function hubCandidates(input: HighwayInput, candidates: HubCandid
 ### .#hubChainBoard
 export declare function hubChainBoard(options?: HubChainOptions, random?: () => number): Graph;
 
+### .#hubSpringGroups
+export declare function hubSpringGroups(graph: Graph, options?: HubSpringOptions): Section;
+
 ### .#hysteresisGate
 export declare const hysteresisGate: Gate<HysteresisOptions>;
 
@@ -10913,6 +11041,12 @@ export declare function morphShare(scale: number, from: number, to: number): num
 ### .#moveResponse
 export declare function moveResponse(graph: Graph, change: GraphChange, before: Result, after: Result, options?: RouteStabilityOptions): MoveResponse | undefined;
 
+### .#multilevelRoutes
+export declare function multilevelRoutes(graph: Graph, start: readonly Route[], options?: Partial<MultilevelOptions>): MultilevelResult;
+
+### .#multilevelStrategy
+export declare const multilevelStrategy: Strategy<"router", MultilevelOptions>;
+
 ### .#namedObjectives
 export declare function namedObjectives(objectives: readonly Objective[]): Objective[];
 
@@ -10972,6 +11106,9 @@ export declare function nodeIndex(g: Graph): Map<string, Node>;
 
 ### .#nodeLinks
 export declare function nodeLinks(graph: Graph, scope: GroupScope): NodeLinks[];
+
+### .#nudgeLevels
+export declare function nudgeLevels(input: LevelInput, options?: Partial<LinkNudgeOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
 
 ### .#nudgeRouter
 export declare function nudgeRouter(options: Partial<NudgeOptions> & {
@@ -11355,6 +11492,9 @@ export declare function repairStrategy<O extends object>(strategy: Strategy<"rou
 
 ### .#repairVariant
 export declare function repairVariant(strategy: AnyStrategy): AnyStrategy | undefined;
+
+### .#repelLevels
+export declare function repelLevels(input: LevelInput, options?: Partial<LinkRepelOptions> & Omit<LevelLinkOptions, "smooth">): Level[];
 
 ### .#repelRouter
 export declare function repelRouter(options: Partial<RepelOptions> & {
@@ -11769,11 +11909,20 @@ export declare function simplifyLevels(input: LevelInput, options?: Partial<Simp
 ### .#simplifyLine
 export declare function simplifyLine(points: readonly Point[], method: SimplifyMethod, eps: number, safe?: SafeRemoval): Point[];
 
+### .#skeletonBends
+export declare function skeletonBends(graph: Graph, start: readonly Route[], options?: Partial<SkeletonOptions>): SkeletonResult;
+
 ### .#skeletonGroups
 export declare function skeletonGroups(input: HighwayInput, group: SkeletonGroups): Map<string, EdgeGroup>;
 
 ### .#skeletonPath
 export declare function skeletonPath(s: ShapeSkeleton): Point[];
+
+### .#skeletonPoint
+export declare function skeletonPoint(boxes: readonly Box[], p: Point, reach: number): Point | undefined;
+
+### .#skeletonStrategy
+export declare const skeletonStrategy: Strategy<"router", SkeletonOptions>;
 
 ### .#slackSettings
 export declare function slackSettings(values?: readonly number[]): SectionsSetting[];

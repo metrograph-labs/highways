@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { STEPS } from "../src/strategies/model.ts";
 import { strategyOfKey } from "../src/strategies/opt-in.ts";
 import { loadIdeas } from "./ideas.ts";
-import { PHYSICAL_FITS } from "./physical-fits.ts";
+import { cellFaults, PHYSICAL_FITS, PHYSICAL_METHODS, PHYSICAL_RECORD_URL, physicalCells, physicalRecord } from "./physical-fits.ts";
 import { strategyIdeas } from "./strategy-ideas.ts";
 
 const VERDICTS = new URL("../../../docs/research/verdicts/", import.meta.url);
@@ -31,14 +31,29 @@ const ideas = new Map(loadIdeas().map((r) => [r.id, r] as const));
 const operators = STEPS.flatMap((step) => PHYSICAL_FITS[step].operators.map((o) => ({ key: `${step}/${o.name}`, step, ...o })));
 
 describe("the physical methods at each step (D23-PHYSICAL)", () => {
-  it("has a physical operator at each step, or the reason for none", () => {
+  it("has an operator or a reason in each cell of the steps and the methods", () => {
     expect(Object.keys(PHYSICAL_FITS).sort()).toEqual([...STEPS].sort());
-    for (const step of STEPS) {
-      const { operators: list, reason } = PHYSICAL_FITS[step];
-      expect(list.length > 0, step).toBe(reason === undefined);
-      if (reason !== undefined) expect(reason.length, step).toBeGreaterThan(80);
-    }
-    expect(STEPS.filter((s) => PHYSICAL_FITS[s].operators.length === 0)).toEqual(["group"]);
+    expect(physicalCells()).toHaveLength(STEPS.length * PHYSICAL_METHODS.length);
+    expect(cellFaults(physicalCells())).toEqual([]);
+    // Each step has a method that fits it, so no step has only reasons.
+    expect(STEPS.filter((s) => PHYSICAL_FITS[s].operators.length === 0)).toEqual([]);
+    expect(operators.filter((o) => o.methods.length === 0).map((o) => o.key)).toEqual([]);
+  });
+
+  it("finds a cell with no operator and no reason, a short reason, and a cell with the two", () => {
+    const operator = { name: "a", methods: ["nudge"], forces: "", verdict: "waits" } as const;
+    const long = "x".repeat(81);
+    const reasons = { multilevel: long, skeleton: long, repulsion: long, springs: "It does not fit.", nudge: long };
+    expect(cellFaults(physicalCells({ plugs: { operators: [operator], reasons } }))).toEqual([
+      "plugs and springs: the reason is too short.",
+      "plugs and divided: the cell has no operator and no reason.",
+      "plugs and nudge: the cell has an operator and a reason.",
+    ]);
+  });
+
+  it("has the counts of the table in its record, which kpi.json reads", () => {
+    // Start `node scripts/physical-fits.ts` after a change of the table.
+    expect(JSON.parse(readFileSync(PHYSICAL_RECORD_URL, "utf8"))).toEqual(physicalRecord());
   });
 
   it("names registered operators only", () => {

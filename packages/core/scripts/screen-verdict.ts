@@ -13,6 +13,7 @@
 // The option `--local` writes a snapshot of a screen on a computer that is not CI: `docs/research/verdicts/local/<set>-<step>.json`, with the run `local-<date>` (LOCAL-VERDICT).
 // A local snapshot has the strategies of `--strategies`, a comma list. The option `--guards room` takes the guards of the step `room`, whose operators run in a screen as the step `whole`. `--guards links` takes the guards of the level links, for the step `levels`.
 // The option `--part <word>` adds a word to the name of a second local snapshot of the same guards, and to the name of its records: `<set>-<step>-<word>.json`.
+// With `--json`, a snapshot of CI also takes the word, because two bases of one run must not share the name of their records (`physical-verdicts.ts`).
 // A local screen gives no verdict on a time, because a time depends on the computer. A quality measure does not.
 // With no option, the run and the commit come from the path of the artifact, `<run>/screen-<set>-<step>-...-<sha>/screen.jsonl`.
 import { execFileSync } from "node:child_process";
@@ -364,7 +365,7 @@ function main(): void {
   const local = args.includes("--local");
   const picked = opt("--strategies")?.split(",").filter((s) => s.length > 0);
   const part = opt("--part");
-  if (part !== undefined && (!local || !/^[a-z]+$/.test(part))) throw new Error("The option --part needs --local and one word of small letters.");
+  if (part !== undefined && (!(local || opt("--json") !== undefined) || !/^[a-z]+$/.test(part))) throw new Error("The option --part needs --local or --json, and one word of small letters.");
   // A local snapshot names its strategies, because no list tells which built-in strategies a local screen read.
   if (local && picked === undefined) throw new Error("The option --local needs --strategies, a comma list of the strategies of the snapshot.");
   const absent = (picked ?? []).filter((s) => !inRecords.includes(s));

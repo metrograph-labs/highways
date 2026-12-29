@@ -3266,6 +3266,61 @@ The baseline of the table is `shared`, and `sections-termites` builds on `sectio
 
 A default changes only with the rule of [PROMOTION](../PROMOTION.md), and that rule needs a paired time from CI. So each strategy of this section stays outside of the defaults.
 
+## Seven physical operators
+
+A table has a row for each step of the grammar and a column for each physical method. The methods are coarse levels first, the skeleton of the free space, repulsion, springs, divided bundling and the nudge.
+`packages/core/scripts/physical-fits.ts` holds the table. Each cell has its operators, or the reason why the method does not fit. A test fails on an empty cell and on an operator with no verdict.
+
+The table has 39 operators, and seven of them are new. Another 14 were in the code before, and the old table did not name them. So a rise of the counts in `kpi.json` is not only from new code.
+
+Seven cells had a fit and no operator. These seven operators fill them. Each one is in `UNSCREENED_STRATEGIES`, and no default changes. Each one has a work limit as an option.
+
+| Idea | Key | What it does | How it differs from a near operator |
+|---|---|---|---|
+| RULE-056 | `group/hub-springs` | Springs pull the hub of each section to its boxes and to the far ends of its edges. The hubs of one depth push each other apart | `quadtree` keeps the same sections and takes the center as the hub |
+| RULE-057 | `plugs/divided` | The edges that leave a box and the edges that come in use two halves of a side | `charges` pushes the plugs apart and does not read the direction |
+| RULE-058 | `router/multilevel` | The forces move few long legs first, and then more short legs | `repel` moves the short legs in each step |
+| RULE-059 | `router/skeleton` | The bends of each route move to the middle of the free space between the boxes | `shared` keeps the bends near the corners of the boxes |
+| RULE-060 | `levels/repel` | The groups push the links of a zoom level, and the links push each other | `depths` leaves each link on the route of its hubs |
+| RULE-061 | `levels/nudge` | The parallel legs of the links push each other to even gaps | `depths` leaves the legs on one line |
+| RULE-062 | `levels/divided` | The two links of a pair of groups become the two sides of a road | `depths` puts most of these pairs on one line |
+
+### The read of the seven on the three sets
+
+This read is from one shared computer on 2026-12-29. It has no times, because a time comes only from CI. Each value is the change of the sum over the boards.
+
+| Idea | Baseline | Measure of the keep rule | v1 | v2 | v3 | Limit | Keep rule |
+|---|---|---|---:|---:|---:|---|---|
+| RULE-056 | `sections` | mean detour (R5) | -1.1% | -0.2% | +0.1% | -3% | not met |
+| | | crossings (R1) | -8.2% | -6.0% | -7.8% | +5% | |
+| RULE-057 | `facing` | plug spacing (R11 q0.05) | +196% | +259% | +78% | +20% | not met |
+| | | crossings (R1) | +5.7% | +6.3% | +8.5% | +5% | |
+| RULE-058 | `repel` | crossings (R1) | +0.5% | +0.1% | +1.4% | +5% | not met |
+| | | detour (R5 q0.95) | +5.6% | +3.7% | -0.2% | +5% | |
+| | | tight share (R8) | +5.5% | +8.6% | +14.5% | +5% | |
+| RULE-059 | `shared` | mean clearance (R8) | +3.0% | +2.0% | +1.9% | +20% | not met |
+| | | crossings (R1) | +17.6% | +16.6% | +18.4% | +5% | |
+| | | length (R5) | +6.5% | +6.1% | +6.0% | +3% | |
+| RULE-060 | `depths` | near links (R12) | -12% | -18% | -15% | -20% | not met |
+| RULE-061 | `depths` | near links (R12) | 0% | 0% | -2% | -20% | not met |
+| RULE-062 | `depths` | links under the opposite link | -95% | -96% | -98% | -80% | met |
+
+- `levels/divided` is the one winner. On `screen-v3`, 3,792 of 17,641 links lie under the link of the other direction. With `divided`, 94 do.
+- A shift that no reader sees does not count as a gain. The links that stay within a lane width of the opposite link fall by 94%, 95% and 97% on the three sets.
+- The gain of `divided` is only in these pairs. The mean of R12 over all the links falls by 1%, 7% and 7%.
+- The three level operators send no more links through a box. Their links stay as near to the routes (Z9) as the limits ask.
+- `plugs/divided` gives much more space between the plugs, and it pays with crossings. `charges` is the operator with a like trade.
+- `router/skeleton` is worse than `shared` on each part of its rule. On `screen-v1`, 77% of its 5,077 free bends come to the middle line, and the guard of the boxes stops 1%.
+- So the bends move as planned, and the mean clearance of the whole route stays nearly the same.
+- `levels/nudge` moves 303 of the 2,677 links of `screen-v1`.
+- `router/multilevel` has nearly the crossings of `repel`. Its gain is the time, and only a run of CI gives that number.
+- `router/sections-springs` has fewer crossings than `sections` on each set. Its rule asks for less detour, and the detour stays the same.
+- The table of [the verdict of each idea](RULES.md#the-verdict-of-each-idea) compares each router with `shared`, the default. The keep rules above have their own base. Against `shared`, `sections-springs` saves more ink (B1) on each set, and it is worse on R4 and R5. `sections` is its base, and `sections-termites` has the same trade.
+- The links with the hubs of `hub-springs` are farther from their routes than those of `quadtree`, on each set (Z9).
+- `room/levels` is a built-in operator with no screen before this read. Against the pipeline with no room step, it is worse on R1 on each set.
+
+R12 of the links, the links under an opposite link and the count of the moved links are not measures of the screen. `packages/core/scripts/link-gaps.ts` gives them, and its record is in `packages/core/scripts/data/link-gaps/`.
+
 ## Gaps
 
 - The screen does not have `G5` and the 12 ids of waves 4 to 7 yet.

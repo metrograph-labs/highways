@@ -186,6 +186,13 @@ export function boxField(graph: Graph, cell: number): BoxField {
   };
 }
 
+/** This function gives the number of the legs of a route after the resampling. Each leg is `leg` long or less, and a route has at most 512 legs. */
+export function legsOf(p: readonly Point[], leg: number): number {
+  let total = 0;
+  for (let i = 1; i < p.length; i++) total += Math.sqrt(sq(p[i]!.x - p[i - 1]!.x, p[i]!.y - p[i - 1]!.y));
+  return Math.min(MAX_LEGS, Math.max(1, Math.ceil(total / Math.max(1e-3, leg))));
+}
+
 /**
  * This function relaxes the routes `start` with three forces (PHYSICAL). It gives the new points of each route, in the order of `start`.
  * - Each box pushes the points near it (`boxPush`, `clearance`). The boxes of the two ends of a route and the frames that hold them do not push.
@@ -198,13 +205,7 @@ export function boxField(graph: Graph, cell: number): BoxField {
 export function relaxRoutes(graph: Graph, start: readonly Route[], o: Readonly<RelaxOptions>, side: RelaxSide = "near"): Route[] {
   const field = boxField(graph, 4 * Math.max(o.clearance, o.gap));
   const skips = start.map((r) => field.skip(r.edge));
-  const leg = Math.max(1e-3, o.leg);
-  const legsOf = (p: readonly Point[]): number => {
-    let total = 0;
-    for (let i = 1; i < p.length; i++) total += Math.sqrt(sq(p[i]!.x - p[i - 1]!.x, p[i]!.y - p[i - 1]!.y));
-    return Math.min(MAX_LEGS, Math.max(1, Math.ceil(total / leg)));
-  };
-  let lines = start.map((r) => (r.points.length >= 2 ? resample(r.points, legsOf(r.points)) : [...r.points]));
+  let lines = start.map((r) => (r.points.length >= 2 ? resample(r.points, legsOf(r.points, o.leg)) : [...r.points]));
   const out = (l: readonly Point[], e: number, p: Point): Point => (side === "chord" ? outOf(field.grid, skips[e]!, p, PAD, l[0], l[l.length - 1]) : outOf(field.grid, skips[e]!, p, PAD));
   const gap = Math.max(1e-9, o.gap);
   const clearance = Math.max(1e-9, o.clearance);
