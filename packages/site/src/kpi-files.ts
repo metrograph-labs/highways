@@ -2,12 +2,12 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BUILT_IN_STRATEGIES, HIGHWAYS_FAMILIES, SCREEN_SETS, type AnyOption } from "@mark1russell7/highways";
+import { BUILT_IN_STRATEGIES, HIGHWAYS_FAMILIES, OPT_IN_STRATEGIES, SCREEN_SETS, UNSCREENED_STRATEGIES, type AnyOption } from "@mark1russell7/highways";
 import { demoComplete, pageCoverage } from "./demo-data.ts";
 import { SWEEP_DIR, type KpiFacts, type SweepFile } from "./kpi.ts";
 import { coverageView } from "./results-data.ts";
 import { RESULT_FILES, snapshotFiles } from "./results-files.ts";
-import { distinctVariantsOf, fullCorpusSets, GRAMMAR_SCREEN_FILE, grammarScreenOf, operatorsByStep, screenedStrategies, SPACE_SIZE_FILE, spaceSizeOf, VARIANTS_FILE, type SpaceFacts } from "./space-kpi.ts";
+import { distinctVariantsOf, fullCorpusSets, GRAMMAR_SCREEN_FILE, grammarScreenOf, operatorsByStep, PHYSICAL_FITS_FILE, physicalOperatorsOf, screenedStrategies, SPACE_SIZE_FILE, spaceSizeOf, VARIANTS_FILE, type SpaceFacts } from "./space-kpi.ts";
 
 /** This function gives the core and the date of the last read of each verdict snapshot. A stamp is a read. */
 export function verdictReadsOf(snapshots: readonly { readonly text: string }[]): Required<Pick<KpiFacts, "verdictReads" | "verdictReadDates">> {
@@ -58,10 +58,14 @@ export function spaceFacts(root: string): SpaceFacts {
   const grammar = spaceSizeOf(json(SPACE_SIZE_FILE));
   const variants = distinctVariantsOf(json(VARIANTS_FILE));
   const grammarScreen = grammarScreenOf(json(GRAMMAR_SCREEN_FILE));
+  const physical = physicalOperatorsOf(json(PHYSICAL_FITS_FILE));
   // The value of the record of the coverage is the fitted cells divided by the cells.
   const coverage = JSON.parse(readFileSync(join(root, RESULT_FILES.coverage), "utf8")) as { readonly value?: number };
   return {
     operators: operatorsByStep(BUILT_IN_STRATEGIES),
+    // The baselines and the controls are not operators, so the list does not have them.
+    keyed: operatorsByStep([...OPT_IN_STRATEGIES, ...UNSCREENED_STRATEGIES]),
+    ...(physical === undefined ? {} : { physical }),
     ...(grammar === undefined ? {} : { grammar }),
     ...(variants === undefined ? {} : { variants }),
     ...(grammarScreen === undefined ? {} : { grammarScreen }),

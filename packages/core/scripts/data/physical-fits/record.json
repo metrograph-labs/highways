@@ -1,0 +1,15 @@
+{
+  "schema": "physical-fits/1",
+  "operators": {
+    "group": 3,
+    "plugs": 4,
+    "router": 7,
+    "highway": 11,
+    "levels": 6,
+    "curve": 2,
+    "room": 4,
+    "whole": 2
+  },
+  "filled": 31,
+  "reasons": 17
+}
