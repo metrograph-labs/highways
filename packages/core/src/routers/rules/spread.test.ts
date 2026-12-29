@@ -29,6 +29,24 @@ describe("the spread of a step along its route (RULE-026)", () => {
     );
   });
 
+  it("spreads along the whole of each route through a shared bend, and gives the bend the mean of its routes", () => {
+    // The routes 0 and 1 have the bends 1, 2 and 3, and they share the bend 2.
+    const shared = pointAt(0, 2).map((v) => ({ ...v, copies: [{ route: 1, k: 2 }] }));
+    const variables = [...pointAt(0, 1), ...shared, ...pointAt(0, 3), ...pointAt(1, 1), ...pointAt(1, 3)];
+    const [first, second] = [[10, 0, 0], [0, 0, 6]];
+    const alone = [first, second].map((g) => {
+      const y = Float64Array.from(g.flatMap((v) => [v, 0]));
+      spreadSlopes(y, [1, 2, 3].flatMap((k) => pointAt(0, k)), 4);
+      return y;
+    });
+    const y = Float64Array.from([10, 0, 0, 0, 0, 0, 0, 0, 6, 0]);
+    spreadSlopes(y, variables, 4);
+    const [a, b] = [alone[0]!, alone[1]!];
+    [a[0]!, (a[2]! + b[2]!) / 2, a[4]!, b[0]!, b[4]!].forEach((v, i) => expect(y[2 * i]).toBeCloseTo(v, 12));
+    // The slope of the last bend of the route 1 reaches its first bend, on the other side of the shared bend.
+    expect(y[6]).toBeGreaterThan(0.1);
+  });
+
   it("starts a new row after a point that stays", () => {
     const y = Float64Array.from([10, 0, 0, 0]);
     spreadSlopes(y, [...pointAt(0, 1), ...pointAt(0, 3)], 4);
