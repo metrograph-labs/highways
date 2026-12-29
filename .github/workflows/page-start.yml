@@ -5,11 +5,7 @@ name: Page start
 
 on:
   pull_request:
-    paths:
-      - "packages/site/**"
-      - "packages/core/src/**"
-      - "pnpm-lock.yaml"
-      - ".github/workflows/page-start.yml"
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -24,7 +20,29 @@ defaults:
     shell: bash
 
 jobs:
+  # The workflow starts on each pull request, so its summary check is always there. This job tells if the timed job starts.
+  changes:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      match: ${{ steps.changes.outputs.match }}
+    steps:
+      - id: changes
+        uses: mark1russell7/template/.github/actions/changes@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
+        with:
+          paths: |
+            packages/site/**
+            packages/core/src/**
+            pnpm-lock.yaml
+            .github/workflows/page-start.yml
+
   page-start:
+    needs: changes
+    if: needs.changes.outputs.match == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,3 +71,17 @@ jobs:
         run: |
           set -o pipefail
           node packages/site/scripts/page-start-timed.ts packages/site/dist index.html,compare.html | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # On a draft the check has another name, so a merge cannot take a draft for a pass of the gate.
+  page-start-ok:
+    name: ${{ github.event.pull_request.draft && 'The page start waits for ready' || 'Page start OK' }}
+    if: ${{ !cancelled() && !github.event.pull_request.draft }}
+    needs: [changes, page-start]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
+        with:
+          gate: speed
+          needs: ${{ toJSON(needs) }}
