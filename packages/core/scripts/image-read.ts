@@ -1,5 +1,6 @@
 /**
- * This script writes the record `image-read/1`: what the router `image`, and the router `energy` with an image loss, do to the routes of `shared` on the boards of `screen-v3`.
+ * This script writes the record `image-read/1` from the boards of `screen-v3`.
+ * The record tells what the router `image` does to the routes of `shared`. It has the same read for the router `energy` with an image loss.
  * It reads counts only and no time, so each computer gives the same record. A screen in CI gives the verdict.
  * Usage: `node packages/core/scripts/image-read.ts <out.json>`.
  */

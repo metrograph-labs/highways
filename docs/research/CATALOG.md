@@ -3367,6 +3367,37 @@ This read is from one shared computer on 2026-12-29. It has no times, because a 
 - So `nudge` does not give the gaps that RULE-009 asks for, and the old reason of that idea was wrong.
 - An equal constraint for the alignment (RULE-052) had a build, and it is not in the package. It gave 4% to 5% more leg coordinates, and its rule asks for 30% fewer.
 
+### The image losses in the energy
+
+The router `image` draws the routes into a small image and moves the bends down its loss. Its verdict is better on R1, and worse on R4 and R5. The router `energy` can add the same losses to its other rules: the options `ink` (RULE-027), `clutter` (RULE-029) and `levels` (RULE-031).
+
+Each value is the mean over the boards of one shared computer on 2026-12-29. It has no times.
+
+| Row | Options | Turn (R4) v1 | v2 | v3 | Verdict on `screen-v3` against `shared` |
+|---|---|---:|---:|---:|---|
+| `energy` | the default | 0.460 | 0.468 | 0.470 | better: R4, R5, B1 |
+| `energy-ink` | `ink` 3 | 0.472 | 0.486 | 0.489 | better: R4, R5, B1 |
+| `energy-clutter` | `clutter` 0.5 | 0.467 | 0.476 | 0.483 | better: R4, B1. worse: R5 |
+| `energy-zoom` | `ink` 3, `levels` 3 | 0.457 | 0.465 | 0.471 | better: R4, R5, B1 |
+
+The record `image-read/1` has the losses on the 15 families of `screen-v3`, each against `shared`. This table has the median family.
+
+| Setting | Ink over the cap | Peak ink | Direction clutter | Loss at the zoom level with the least gain |
+|---|---:|---:|---:|---:|
+| `image` with the ink | -7.2% | -0.3% | | -0.9% |
+| `energy`, no image loss | -1.2% | -0.3% | | -0.6% |
+| `energy-ink` | -5.2% | -0.8% | | -0.9% |
+| `image` with the clutter | | | -3.6% | |
+| `energy-clutter` | | | -8.4% | |
+| `image` with three levels | -3.6% | -0.6% | | -1.8% |
+| `energy-zoom` | -2.2% | -0.6% | | -1.1% |
+
+- With the energy, the ink over the cap falls by nearly as much as with `image`, and the turn also falls. So the image loss is a term beside others, and not a router alone.
+- No keep rule of the three is met. They ask for 30% less peak ink, 20% less clutter and 20% less loss at the worst level.
+- The clutter of `energy-clutter` falls by 20% or more on 3 of 15 families. No family of the router `image` with the symmetry 2 reaches that.
+- `energy-zoom` has the turn of `energy` and less detour. On `screen-v3`, 109 and 104 of 150 boards have fewer near lanes (R12) with `energy-ink` and `energy-zoom`.
+- The cost is the alignment (P3). It gets worse on 131 of 150 boards with `energy-zoom`, against 97 with `energy`. So the default of `energy` has no image loss.
+
 ## Gaps
 
 - The screen does not have `G5` and the 12 ids of waves 4 to 7 yet.

@@ -3875,6 +3875,9 @@ interface EnergyOptions {
   readonly barrier: number;
   readonly angle: number;
   readonly spread: number;
+  readonly ink: number;
+  readonly clutter: number;
+  readonly levels: number;
 }
 
 ### .#EntryRead
@@ -10080,7 +10083,7 @@ export declare function emptyBands(probes: readonly FingerprintProbe[]): string[
 export declare function energyRoutes(input: Graph, result: Result, options?: Partial<EnergyOptions>): Result;
 
 ### .#energyRules
-export declare function energyRules({ pull, apart, barrier, angle }: Pick<EnergyOptions, "pull" | "apart" | "barrier" | "angle">): RuleSet;
+export declare function energyRules({ pull, apart, barrier, angle, ink, clutter, levels }: Pick<EnergyOptions, "pull" | "apart" | "barrier" | "angle"> & Partial<Pick<EnergyOptions, "ink" | "clutter" | "levels">>): RuleSet;
 
 ### .#energyStrategy
 export declare const energyStrategy: Strategy<"router", EnergyOptions>;

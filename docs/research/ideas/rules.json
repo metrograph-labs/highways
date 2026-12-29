@@ -2834,7 +2834,7 @@
     "hardRules": "The box term is soft, so project and RULE-046.",
     "zoom": "Each level renders at its own scale, so each zoom gets its own loss.",
     "result": {
-      "date": "2026-12-25",
+      "date": "2026-12-29",
       "records": [
         "screen-v1/*/shared@09beb02",
         "screen-v1/*/rules-image@09beb02",
@@ -2848,7 +2848,10 @@
         "screen-v2/*/shared@db53c1a",
         "screen-v2/*/image@db53c1a",
         "screen-v3/*/shared@db53c1a",
-        "screen-v3/*/image@db53c1a"
+        "screen-v3/*/image@db53c1a",
+        "screen-v1/*/energy-ink@3043aba3",
+        "screen-v2/*/energy-ink@3043aba3",
+        "screen-v3/*/energy-ink@3043aba3"
       ],
       "measures": {
         "R1 against shared": {
@@ -2907,7 +2910,7 @@
         }
       },
       "verdict": "screened",
-      "note": "The preset `image` of the router `rules`. On small-clustered and dense-groups, the peak ink falls by 1.1% and R6 rises by 1.2%. The keep rule asks for a fall of 30%, so it does not hold. The first record of the image loss on `screen-v3` gives the same answer: its best family is `local-mesh` with a fall of 13%. This is a local screen of quality, and it gives no time. On 2026-12-28, the router `image` got a verdict on the three sets. R1 is better and R4 and R5 are worse on each set."
+      "note": "The preset `image` of the router `rules`. On small-clustered and dense-groups, the peak ink falls by 1.1% and R6 rises by 1.2%. The keep rule asks for a fall of 30%, so it does not hold. The first record of the image loss on `screen-v3` gives the same answer: its best family is `local-mesh` with a fall of 13%. This is a local screen of quality, and it gives no time. On 2026-12-28, the router `image` got a verdict on the three sets. R1 is better and R4 and R5 are worse on each set. On 2026-12-29, the option `ink` of the router `energy` got a verdict on the three sets. R4 and B1 are better on each set, R5 is better on two, and no guard is worse. The peak ink falls by 1% on the median family of `screen-v3` and by 14% on the best one. So the keep rule does not hold with this router too."
     }
   },
   {
@@ -3164,7 +3167,7 @@
       "kind": "none"
     },
     "result": {
-      "date": "2026-12-25",
+      "date": "2026-12-29",
       "records": [
         "packages/core/scripts/data/image-read/record.json",
         "screen-v1/*/shared@db53c1a",
@@ -3172,7 +3175,10 @@
         "screen-v2/*/shared@db53c1a",
         "screen-v2/*/image-clutter@db53c1a",
         "screen-v3/*/shared@db53c1a",
-        "screen-v3/*/image-clutter@db53c1a"
+        "screen-v3/*/image-clutter@db53c1a",
+        "screen-v1/*/energy-clutter@3043aba3",
+        "screen-v2/*/energy-clutter@3043aba3",
+        "screen-v3/*/energy-clutter@3043aba3"
       ],
       "measures": {
         "clutter, a share of shared": {
@@ -3257,7 +3263,7 @@
         }
       },
       "verdict": "screened",
-      "note": "The option `clutter` of the router `image`, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The keep rule asks for a clutter that is 20% lower. With the symmetry 2, the best family is `pipeline` with 19%. With the symmetry 4, `pipeline` has 23% and `local-mesh` has 92%, and 13 families do not reach 20%. The record has no R2. The keep rule names two larger families, and they are not in this set. This is a local read. No gain test ran. On 2026-12-28, a local screen gave a verdict on the three sets. On `screen-v2` and `screen-v3`, R1 is better, and R4, R5 and B1 are worse. The mean crossing angle (R2) of small-clustered falls from 0.6607 to 0.6593, so the second part of the keep rule does not hold."
+      "note": "The option `clutter` of the router `image`, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The keep rule asks for a clutter that is 20% lower. With the symmetry 2, the best family is `pipeline` with 19%. With the symmetry 4, `pipeline` has 23% and `local-mesh` has 92%, and 13 families do not reach 20%. The record has no R2. The keep rule names two larger families, and they are not in this set. This is a local read. No gain test ran. On 2026-12-28, a local screen gave a verdict on the three sets. On `screen-v2` and `screen-v3`, R1 is better, and R4, R5 and B1 are worse. The mean crossing angle (R2) of small-clustered falls from 0.6607 to 0.6593, so the second part of the keep rule does not hold. On 2026-12-29, the option `clutter` of the router `energy` lowered the clutter by 8% on the median family, against 4% for the router `image`. Three of 15 families reach the 20% of the keep rule: `local-mesh`, `thin-bars` and `tiny-uniform`. R4 and B1 are better on each set, and R5 is worse on `screen-v3`."
     }
   },
   {
@@ -3415,7 +3421,7 @@
       "kind": "none"
     },
     "result": {
-      "date": "2026-12-25",
+      "date": "2026-12-29",
       "records": [
         "packages/core/scripts/data/image-read/record.json",
         "screen-v1/*/shared@db53c1a",
@@ -3423,7 +3429,10 @@
         "screen-v2/*/shared@db53c1a",
         "screen-v2/*/image-zoom@db53c1a",
         "screen-v3/*/shared@db53c1a",
-        "screen-v3/*/image-zoom@db53c1a"
+        "screen-v3/*/image-zoom@db53c1a",
+        "screen-v1/*/energy-zoom@3043aba3",
+        "screen-v2/*/energy-zoom@3043aba3",
+        "screen-v3/*/energy-zoom@3043aba3"
       ],
       "measures": {
         "mean loss over the zoom levels, a share of shared": {
@@ -3464,7 +3473,7 @@
         }
       },
       "verdict": "screened",
-      "note": "The option `levels` of the router `image`, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The solver uses the mean of the loss over the zoom levels. The keep rule asks for a worst level that is 20% better. The mean falls by 17% on `sparse-long`, the best family. The record has no loss of the worst level and no Z10. The routes move, and the links of the levels do not. This is a local read. No gain test ran. On 2026-12-28, a local screen gave a verdict on the three sets. R1 is better and R4 is worse on each set. On `screen-v3`, the crossings fall by 3.0% and the turn rises by 5.3%."
+      "note": "The option `levels` of the router `image`, on the 15 families of `screen-v3`. Each value is a median of 10 boards. The solver uses the mean of the loss over the zoom levels. The keep rule asks for a worst level that is 20% better. The mean falls by 17% on `sparse-long`, the best family. The record has no loss of the worst level and no Z10. The routes move, and the links of the levels do not. This is a local read. No gain test ran. On 2026-12-28, a local screen gave a verdict on the three sets. R1 is better and R4 is worse on each set. On `screen-v3`, the crossings fall by 3.0% and the turn rises by 5.3%. On 2026-12-29, the record `image-read/1` got the loss of the level with the least gain. The router `image` lowers it by 2% on the median family and by 10% on the best one, so the keep rule does not hold. The router `energy` with `ink` 3 and `levels` 3 lowers it by 1%. Its verdict is better on R4, R5 and B1 on each set, with 18% less turn on `screen-v3`, and no guard is worse. The routes have one geometry at each level, so Z10 does not read this change."
     }
   },
   {

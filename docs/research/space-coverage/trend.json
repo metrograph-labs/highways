@@ -62,9 +62,9 @@
   {
     "date": "2026-12-29",
     "core": "0.24.2",
-    "cells": 238564,
+    "cells": 239002,
     "fitted": 1127,
-    "value": 0.004724099193507822,
-    "reason": "The space has seven new strategies for the physical methods of the steps: two routers, one grouping rule, one plug rule and three level strategies. They have 41 options. It also has two routers that solve the rule files, energy and xpbd, with 13 options. No fit reads their cells yet."
+    "value": 0.0047154417117848384,
+    "reason": "The space has seven new strategies for the physical methods of the steps: two routers, one grouping rule, one plug rule and three level strategies. They have 41 options. It also has two routers that solve the rule files, energy and xpbd, with 16 options. No fit reads their cells yet."
   }
 ]

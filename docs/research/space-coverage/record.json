@@ -2,12 +2,12 @@
   "schema": "space-coverage/1",
   "measures": 146,
   "strategies": 199,
-  "options": 1234,
+  "options": 1237,
   "inputs": 201,
-  "cells": 238564,
+  "cells": 239002,
   "fitted": 1127,
   "tested": 138,
   "expectedFalse": 1.021484375,
-  "value": 0.004724099193507822,
+  "value": 0.0047154417117848384,
   "fits": "docs/research/space-coverage/fits.json"
 }
