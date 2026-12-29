@@ -9,4 +9,4 @@ Two new opt-in routers solve the rules of a drawing, and the rule files have a n
 - The guard `moves` of a rule file limits each step to half of the distance to the nearest box edge or leg. So a step adds no crossing.
 - The variable `bends` of a rule file moves each bend with all routes that share it. So a shared way stays shared. The term `barrier` is new.
 
-`descentFaults` tells whether the method of a solver can take a rule set.
+`descentFaults` tells if the method of a solver can take a rule set.
