@@ -1,0 +1,61 @@
+diff --git a/.github/workflows/page-start.yml b/.github/workflows/page-start.yml
+new file mode 100644
+index 00000000..17dca654
+--- /dev/null
++++ b/.github/workflows/page-start.yml
+@@ -0,0 +1,55 @@
++# The time of a page start in a browser: the start page and the compare page, on three classes of device, with five cold starts for each.
++# The gate on the size needs no browser. It is a part of `pnpm run build` of the site, so it runs in each pull request with no line here.
++# A run that is over a limit fails this job. A noisy set of runs has no read, and it fails this job too.
++name: Page start
++
++on:
++  pull_request:
++    paths:
++      - "packages/site/**"
++      - "packages/core/src/**"
++      - "pnpm-lock.yaml"
++      - ".github/workflows/page-start.yml"
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++concurrency:
++  group: page-start-${{ github.ref }}
++  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
++
++defaults:
++  run:
++    shell: bash
++
++jobs:
++  page-start:
++    runs-on: ubuntu-latest
++    timeout-minutes: 20
++    env:
++      PLAYWRIGHT_DIR: /tmp/playwright
++      SITE_BASE: /highways
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++          # The build of the atlas page reads the whole history.
++          fetch-depth: 0
++      - uses: mark1russell7/template/.github/actions/setup-pnpm@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
++      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
++        with:
++          node-version: 26
++          cache: pnpm
++      - uses: mark1russell7/template/.github/actions/pnpm-install@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
++      - run: pnpm --filter @highways/site run build
++      # Playwright stays out of the lockfile, as in `shots.yml`. The runner has Chrome, so the job downloads no browser.
++      - name: Install the driver
++        run: |
++          mkdir -p "$PLAYWRIGHT_DIR"
++          npm install --prefix "$PLAYWRIGHT_DIR" --no-save playwright-core@1.49.1
++          google-chrome --version
++      - name: Time the starts
++        run: |
++          set -o pipefail
++          node packages/site/scripts/page-start-timed.ts packages/site/dist index.html,compare.html | tee -a "$GITHUB_STEP_SUMMARY"
