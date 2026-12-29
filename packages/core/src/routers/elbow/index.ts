@@ -1,3 +1,4 @@
+import { withBoxMargins } from "../../box-margins.ts";
 import { outerGraph, type Graph, type Node, type Port, type Result, type Router } from "../../model.ts";
 import { middleOfSide } from "../../plugs.ts";
 import { clampToRange } from "../../plugs/range.ts";
@@ -27,14 +28,14 @@ export function middleGraph(input: Graph): Graph {
  * An edge turns at the middle of the gap between its two boxes. Thus the edges of one parent to a row of children share their turn.
  * It does not read the other boxes. A route that goes through a box has the field `through`.
  */
-export const elbowRouter: Router = {
+export const elbowRouter: Router = withBoxMargins({
   name: "elbow",
   maxNodes: MAX_NODES,
   route(input: Graph): Result {
     const graph = middleGraph(input);
     return { routes: markBoard(graph, [...elbowRoutes(graph).routes]) };
   },
-};
+});
 
 /** The strategy of the router `elbow`. It is opt-in: no default uses it. */
 export const elbowStrategy: Strategy<"router", object> = defineStrategy({

@@ -1,4 +1,5 @@
-import { grow, type Margin } from "@mark1russell7/layout-contract";
+import { grow } from "@mark1russell7/layout-contract";
+import { checkSides, withBoxMargins } from "../../box-margins.ts";
 import { center, type Box, type Point } from "../../geom.ts";
 import { framesOf, nodeIndex, type Graph, type Node, type Result, type Router } from "../../model.ts";
 import { defineStrategy, type Strategy } from "../../strategies/model.ts";
@@ -27,9 +28,11 @@ export const AROUND_DEFAULTS: Readonly<AroundOptions> = Object.freeze({ margin: 
 /** The size limit of this router. Each edge has its own search, and the search of an edge reads `nearest` boxes. */
 const MAX_NODES = 2_000;
 
-/** This function gives the box with its orbit, or `undefined` for a box with no orbit above 0. */
-function orbitBox(box: Box, orbit: Margin | undefined): Box | undefined {
+/** This function gives the box with its orbit, or `undefined` for a box with no orbit above 0. A bad orbit throws a `RangeError`. */
+function orbitBox(node: Node): Box | undefined {
+  const { box, orbit } = node;
   if (orbit === undefined) return undefined;
+  checkSides(node, "orbit");
   const { x, y, w, h } = grow(box, orbit);
   return w > box.w || h > box.h ? { x, y, w, h } : undefined;
 }
@@ -62,18 +65,20 @@ interface Placed {
  * This function makes the router `around`: horizontal and vertical segments that go around the other boxes, with few bends.
  *
  * - Each edge has its own search, so two edges can share a line. An edge with no way gets its elbow (`elbowRouter`).
+ * - The option `margin` is one fixed step. A gap below two times `margin` is closed, so an edge that has only such gaps gets its elbow.
+ * - A search reads only the `nearest` boxes. The way can go through a box that it does not read, and the route then has the field `through`.
  * - The box of an end, its frames and the boxes in it do not close the way.
  * - The orbit of another box is a cost and not a rule (`Node.orbit`): a way enters it when each way around costs more. A graph with no orbit gets the same routes as before the orbits.
  */
 export function aroundRouter(options: Partial<AroundOptions> = {}): Router {
   const o: AroundOptions = { ...AROUND_DEFAULTS, ...options };
-  return {
+  return withBoxMargins({
     name: "around",
     maxNodes: MAX_NODES,
     route(input: Graph): Result {
       const graph = middleGraph(input);
       const byId = nodeIndex(graph);
-      const board = graph.nodes.map((node): Placed => ({ node, middle: center(node.box), orbit: o.orbitCost > 0 ? orbitBox(node.box, node.orbit) : undefined, frames: framesOf(byId, node.id) }));
+      const board = graph.nodes.map((node): Placed => ({ node, middle: center(node.box), orbit: o.orbitCost > 0 ? orbitBox(node) : undefined, frames: framesOf(byId, node.id) }));
       const { routes } = edgeWays(graph, (source, target, s, t) => {
         const own = new Set([s.id, t.id, ...framesOf(byId, s.id), ...framesOf(byId, t.id)]);
         let others = board.filter((p) => !own.has(p.node.id) && !p.frames.includes(s.id) && !p.frames.includes(t.id));
@@ -93,7 +98,7 @@ export function aroundRouter(options: Partial<AroundOptions> = {}): Router {
       });
       return { routes: markBoard(graph, [...routes]) };
     },
-  };
+  });
 }
 
 /** The schema of the options of the router `around`. */

@@ -1,4 +1,4 @@
-import { grow, marginSides, type Sides } from "@mark1russell7/layout-contract";
+import { grow, marginSides, type Margin, type Sides } from "@mark1russell7/layout-contract";
 import { TOLERANCE } from "./bench/properties.ts";
 import { dist, inflate, segmentHitsBox, type Box, type Point } from "./geom.ts";
 import { Grid, gridCell, NODE_CELL } from "./grid.ts";
@@ -27,12 +27,13 @@ interface RingForm {
   readonly flatFrames: boolean;
 }
 
-/** This function throws a `RangeError` when a side of the margin of a node is not a finite number of 0 or more. */
-function checkMargin(node: Node): void {
-  const sides: unknown = node.margin === null ? undefined : marginSides(node.margin);
+/** This function throws a `RangeError` when a margin or an orbit of a node is wrong. Each side is a finite number of 0 or more. */
+export function checkSides(node: Node, field: "margin" | "orbit"): void {
+  const value = node[field];
+  const sides: unknown = value === null ? undefined : marginSides(value);
   for (const key of ["top", "right", "bottom", "left"] as const) {
     const v = (sides as Partial<Sides> | undefined)?.[key];
-    if (typeof v !== "number" || !Number.isFinite(v) || v < 0) throw new RangeError(`The margin of the node "${node.id}" is ${JSON.stringify(node.margin)}. Each side must be a finite number of 0 or more.`);
+    if (typeof v !== "number" || !Number.isFinite(v) || v < 0) throw new RangeError(`The ${field} of the node "${node.id}" is ${JSON.stringify(value)}. Each side must be a finite number of 0 or more.`);
   }
 }
 
@@ -134,6 +135,13 @@ function ringPort(node: Node, ring: Box, sides: Sides, port: Port): Port {
   return { ...port, range: lo <= hi ? [lo, hi] : [(lo + hi) / 2, (lo + hi) / 2] };
 }
 
+/** This function gives the orbit of a box as a distance from its ring, because the ring takes the place of the box. */
+function orbitOfRing(orbit: Margin, ring: Sides): Sides {
+  const o = marginSides(orbit);
+  const rest = (side: keyof Sides): number => Math.max(0, o[side] - ring[side]);
+  return { top: rest("top"), right: rest("right"), bottom: rest("bottom"), left: rest("left") };
+}
+
 /** This function gives the board of the rings of a graph, in one form. */
 function ringBoard(graph: Graph, form: RingForm): RingBoard {
   const frames = form.flatFrames ? new Set(graph.nodes.flatMap((n) => (n.parent === undefined ? [] : [n.parent]))) : undefined;
@@ -158,7 +166,7 @@ function ringBoard(graph: Graph, form: RingForm): RingBoard {
     const sides = rings.get(n.id);
     if (sides === undefined) return { ...rest, ...(ports === undefined ? {} : { ports }) };
     const box = grow(n.box, sides);
-    return { ...rest, box, ...(ports === undefined ? {} : { ports: ports.map((p) => ringPort(n, box, sides, p)) }) };
+    return { ...rest, box, ...(rest.orbit === undefined ? {} : { orbit: orbitOfRing(rest.orbit, sides) }), ...(ports === undefined ? {} : { ports: ports.map((p) => ringPort(n, box, sides, p)) }) };
   });
   return { graph: { ...graph, nodes }, rings, shrunk };
 }
@@ -306,7 +314,7 @@ export function hasMargins(graph: Graph): boolean {
   let found = false;
   for (const n of graph.nodes) {
     if (n.margin === undefined) continue;
-    checkMargin(n);
+    checkSides(n, "margin");
     found = true;
   }
   return found;

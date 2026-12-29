@@ -4,6 +4,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { graphInput, inputGraph } from "../../bench/screen/forms.ts";
 import { randomBoard, randomOptions } from "../../bench/random-boards.test-util.ts";
+import { ringBreaks } from "../../box-margins.ts";
 import type { Graph, Node, Result } from "../../model.ts";
 import { checkOptions } from "../../strategies/options.ts";
 import { elbowRoutes } from "../elbow/routes.ts";
@@ -104,6 +105,27 @@ describe("the orbit of a box in the router around", () => {
     expect(back.nodes.map((n) => n.orbit)).toEqual(SAMPLE.nodes.map((n) => n.orbit));
   });
 
+  it("keeps out of the margin of a node, as its strategy does", () => {
+    const board: Graph = { ...WALLED, nodes: [...WALLED.nodes.slice(0, 2), { ...WALLED.nodes[2]!, margin: 30 }] };
+    const result = aroundRouter().route(board);
+    expect(ringBreaks(board, result.routes)).toBe(0);
+    expect(ringBreaks(board, aroundRouter().route(WALLED).routes)).toBeGreaterThan(0);
+    expect(result).toEqual(aroundStrategy.run(board));
+  });
+
+  it("measures the orbit of a box with a margin from the box", () => {
+    const board = (margin: number, orbit: number): Graph => ({ ...WALLED, nodes: [...WALLED.nodes.slice(0, 2), { ...WALLED.nodes[2]!, margin, orbit }] });
+    expect(pointsOf(aroundRouter().route(board(20, 30)))).toEqual(pointsOf(aroundRouter().route(board(20, 0))));
+    expect(intrusion(board(20, 60), aroundRouter().route(board(20, 60)))).toBeLessThan(intrusion(board(20, 60), aroundRouter().route(board(20, 0))));
+  });
+
+  it("refuses an orbit that is not a finite number of 0 or more", () => {
+    for (const orbit of [-1, Number.NaN, Infinity, { top: 60 } as unknown as number]) {
+      const board: Graph = { ...WALLED, nodes: [...WALLED.nodes.slice(0, 2), { ...WALLED.nodes[2]!, orbit }] };
+      expect(() => aroundRouter().route(board)).toThrow(/The orbit of the node "wall"/);
+    }
+  });
+
   it("is a cost and not a rule: a way crosses an orbit that closes the room", () => {
     const wide: Graph = { nodes: [...WALLED.nodes.slice(0, 2), node("wall", 0, 100, { orbit: 2000 })], edges: WALLED.edges };
     const route = aroundRouter().route(wide).routes[0]!;
@@ -122,9 +144,9 @@ describe("the orbit of a box in the router around", () => {
         // The function aroundRoutes has no code for orbits, so it holds the result from before them.
         const all = aroundRouter({ ...options, nearest: Infinity }).route(board);
         expect(pointsOf(all)).toEqual(pointsOf(aroundRoutes(board, options)));
-        const withOrbit = (o: Node["orbit"]): Graph => ({ ...board, nodes: board.nodes.map((n) => ({ ...n, orbit: o }) as Node) });
+        const withOrbit = (o: Node["orbit"]): Graph => ({ ...board, nodes: board.nodes.map((n) => ({ ...n, ...(o === undefined ? {} : { orbit: o }) })) });
         expect(aroundRouter(options).route(withOrbit(0))).toEqual(plain);
-        expect(aroundRouter(options).route(withOrbit([0, 0, 0, 0] as unknown as Node["orbit"]))).toEqual(plain);
+        expect(aroundRouter(options).route(withOrbit({ top: 0, right: 0, bottom: 0, left: 0 }))).toEqual(plain);
         expect(aroundRouter({ ...options, orbitCost: 0 }).route(withOrbit(orbit))).toEqual(plain);
       }),
       { seed: seedOf("around/no-orbit"), numRuns: 150 },
