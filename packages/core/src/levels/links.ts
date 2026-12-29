@@ -1,7 +1,8 @@
 /**
- * A change of the links of the zoom levels with a method for routes. The level strategies `repel` and `nudge` share this code.
+ * A change of the links of the zoom levels with a method for routes. The level strategies `repel`, `nudge` and `divided` share this code.
  */
 import { curveSpace } from "../curves/space.ts";
+import type { Point } from "../geom.ts";
 import type { Graph, Level, LevelLink, Route } from "../model.ts";
 import { markMoved } from "../through.ts";
 
@@ -9,6 +10,8 @@ import { markMoved } from "../through.ts";
 export interface LinkBoard {
   readonly graph: Graph;
   readonly routes: readonly Route[];
+  /** This function tells if the way `points` goes through no item that the way `own` does not go through. */
+  readonly clear: (points: readonly Point[], own: readonly Point[]) => boolean;
 }
 
 /**
@@ -26,11 +29,12 @@ export function moveLinks(levels: readonly Level[], move: (board: LinkBoard) => 
       nodes: items.map((item) => ({ id: item.id, box: item.box })),
       edges: order.map((k) => ({ id: String(k), source: { node: links[k]!.source }, target: { node: links[k]!.target } })),
     };
-    const moved = new Map(move({ graph, routes: order.map((k) => ({ edge: String(k), points: links[k]!.points })) }).map((r) => [r.edge, r.points] as const));
     const space = curveSpace(items.map((item) => item.box));
+    const clear = (points: readonly Point[], own: readonly Point[]): boolean => !space.addsHit(points, own);
+    const moved = new Map(move({ graph, clear, routes: order.map((k) => ({ edge: String(k), points: links[k]!.points })) }).map((r) => [r.edge, r.points] as const));
     const next = links.map((l, k) => {
       const points = moved.get(String(k));
-      if (!points || points.length < 2 || space.addsHit(points, l.points)) return l;
+      if (!points || points.length < 2 || !clear(points, l.points)) return l;
       const same = points.length === l.points.length && points.every((p, j) => p.x === l.points[j]!.x && p.y === l.points[j]!.y);
       return same ? l : { ...l, points };
     });

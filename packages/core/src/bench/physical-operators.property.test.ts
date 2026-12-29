@@ -1,10 +1,11 @@
-// The invariants of the six physical operators of RULE-056 to RULE-061, on random boards and with random options.
+// The invariants of the seven physical operators of RULE-056 to RULE-062, on random boards and with random options.
 // The ends of each edge stay, no route goes through a box, the order of the edges changes nothing, and the same input gives the same bytes.
 import { seedOf } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { hubSpringGroups } from "../groups/hub-springs/index.ts";
 import { depthLevels } from "../levels/depths/index.ts";
+import { dividedLevels } from "../levels/divided/index.ts";
 import { nudgeLevels } from "../levels/nudge/index.ts";
 import { repelLevels } from "../levels/repel/index.ts";
 import type { Graph, Level, Route } from "../model.ts";
@@ -122,6 +123,7 @@ const OPERATORS: Readonly<Record<string, Operator>> = {
   },
   "levels/repel": levels(catalogOperators.repel, repelLevels, { iterations: 5 }),
   "levels/nudge": levels(catalogOperators.nudge, nudgeLevels, {}),
+  "levels/divided": levels(catalogOperators.dividedLinks, dividedLevels, {}),
 };
 
 describe.each(Object.entries(OPERATORS))("the invariants of %s", (name, { strategy, fixed, output, check }) => {

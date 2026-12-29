@@ -30,6 +30,7 @@ import { MEDOID_DEFAULTS, MEDOID_SCHEMA, medoidLevels, type MedoidOptions } from
 import { SIMPLIFY_DEFAULTS, SIMPLIFY_SCHEMA, simplifyLevels, type SimplifyOptions } from "../levels/simplify/index.ts";
 import { HUB_SPRING_DEFAULTS, HUB_SPRING_SCHEMA, hubSpringGroups, type HubSpringOptions } from "../groups/hub-springs/index.ts";
 import { DIVIDED_PLUG_DEFAULTS, DIVIDED_PLUG_SCHEMA, dividedEnds, type DividedPlugOptions } from "../plugs/divided/index.ts";
+import { dividedLevels, LINK_DIVIDED_DEFAULTS, LINK_DIVIDED_SCHEMA, type LinkDividedOptions } from "../levels/divided/index.ts";
 import { LINK_NUDGE_DEFAULTS, LINK_NUDGE_SCHEMA, nudgeLevels, type LinkNudgeOptions } from "../levels/nudge/index.ts";
 import { LINK_REPEL_DEFAULTS, LINK_REPEL_SCHEMA, repelLevels, type LinkRepelOptions } from "../levels/repel/index.ts";
 import { multilevelStrategy, type MultilevelOptions } from "../routers/multilevel/index.ts";
@@ -112,6 +113,7 @@ export const catalogOperators: {
   readonly divided: Strategy<"plugs", DividedPlugOptions>;
   readonly repel: Strategy<"levels", LinkRepelOptions>;
   readonly nudge: Strategy<"levels", LinkNudgeOptions>;
+  readonly dividedLinks: Strategy<"levels", LinkDividedOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -503,6 +505,14 @@ export const catalogOperators: {
     defaults: { ...LINK_NUDGE_DEFAULTS },
     schema: LINK_NUDGE_SCHEMA,
     run: (input, o) => nudgeLevels(input, o),
+  }),
+  dividedLinks: defineStrategy<"levels", LinkDividedOptions>({
+    step: "levels",
+    name: "divided",
+    describe: "The two links of a pair of groups, one for each direction, become the two sides of a road (RULE-062). The items and the ends of the links are those of `depths`.",
+    defaults: { ...LINK_DIVIDED_DEFAULTS },
+    schema: LINK_DIVIDED_SCHEMA,
+    run: (input, o) => dividedLevels(input, o),
   }),
 });
 

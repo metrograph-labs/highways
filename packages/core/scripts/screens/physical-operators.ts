@@ -1,4 +1,4 @@
-// The screen of six physical operators: the methods that were missing at a step of the grammar. The table of all steps is `scripts/physical-fits.ts`.
+// The screen of seven physical operators: the methods that were missing at a step of the grammar. The table of all steps is `scripts/physical-fits.ts`.
 // Start: `pnpm screen --step router --module scripts/screens/physical-operators.ts --baselines shared,sections --set screen-v1`.
 // The steps `plugs` (`--baselines facing,justify`), `levels` (`--baselines depths`) and `group` (`--baselines quadtree`) start the same way.
 // `node scripts/physical-verdicts.ts <folder>` makes the verdict files from the records of these screens.
@@ -9,6 +9,7 @@
 // - sections-springs: the mean detour (R5) falls by 3% against `sections`. The hubs change only which corner the sections use, so R1 moves by 5% or less.
 // - divided: the plug spacing (R11) rises against `facing`. The crossings (R1) rise against `justify`, because a half of a side takes no part in the order of the far ends.
 // - levels repel and nudge: the level links through a box (Z3) do not rise, and the link agreement (Z9) rises by 3% or less.
+// - levels divided: 80% of the links that lie on the link of the other direction get their own line. The value comes from `scripts/link-gaps.ts`.
 import { HUB_SPRING_DEFAULTS } from "../../src/groups/hub-springs/index.ts";
 import type { Graph, Result } from "../../src/model.ts";
 import { repelStrategy } from "../../src/routers/repel/index.ts";
@@ -38,3 +39,4 @@ export const { divided } = catalogOperators;
 // The step `levels`. The names of the exports keep the two steps apart.
 export const levelRepel = catalogOperators.repel;
 export const levelNudge = catalogOperators.nudge;
+export const levelDivided = catalogOperators.dividedLinks;

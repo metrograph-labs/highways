@@ -5329,5 +5329,53 @@
     "rules": "Space between the links of a far view.",
     "hardRules": "The ends of a link stay on the boundary of its groups.",
     "zoom": "Native. It moves the links of each level."
+  },
+  {
+    "id": "RULE-062",
+    "family": "rules",
+    "name": "Two sides of a road for the two directions of a level link",
+    "kind": "ours",
+    "sources": [
+      {
+        "title": "Divided edge bundling for directional network data",
+        "authors": "D. Selassie, B. Heller, J. Heer",
+        "year": 2011,
+        "url": "https://doi.org/10.1109/TVCG.2011.190"
+      }
+    ],
+    "step": "levels",
+    "mechanism": "A level has one link for each direction between two groups. Most such pairs lie on one line, so a reader sees one link. Each link of a pair moves to the right of its own way. The two ends stay. A link with no partner keeps its way.",
+    "math": "The line at the distance median / 2 on the right of the way, with miter joins. A slant of the length `taper` joins it to each end.",
+    "cost": "O(P) for the P points of the links of a level.",
+    "guarantee": {
+      "kind": "none",
+      "text": "No link goes through one more group. It says nothing on the crossings."
+    },
+    "params": [
+      "rule right or left, default right",
+      "median 0 to 48, default 12",
+      "taper 1 to 64, default 12",
+      "most: the largest number of links of a level, default 2,000"
+    ],
+    "wins": [
+      "R12"
+    ],
+    "risks": [
+      "Z9",
+      "Z3"
+    ],
+    "placementDependent": true,
+    "screen": "On the level links against `depths`: keep it if the links that lie on the link of the other direction fall by 80% with Z3 not up and Z9 up by 3% or less.",
+    "prototype": "S",
+    "stage": "cataloged",
+    "related": [
+      "RULE-057",
+      "RULE-060",
+      "HWY-011"
+    ],
+    "wave": 7,
+    "rules": "The two directions of a far view stay apart.",
+    "hardRules": "The ends of a link stay on the boundary of its groups.",
+    "zoom": "Native. It moves the links of each level."
   }
 ]

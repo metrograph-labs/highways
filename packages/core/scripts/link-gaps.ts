@@ -1,5 +1,6 @@
-// The space between the links of the zoom levels: R12 over the links of each level but the last, for `depths` and the level strategies that move links.
-// The screen of the step `levels` has no such value, and the keep rules of RULE-060 and RULE-061 ask for it.
+// The space between the links of the zoom levels but the last, for `depths` and the level strategies that move links.
+// The first value is R12 over the links. The second value is the count of the links that lie on the line of the link in the other direction, so a reader sees one link.
+// The screen of the step `levels` has no such values, and the keep rules of RULE-060, RULE-061 and RULE-062 ask for them.
 // Start: `node scripts/link-gaps.ts [--set screen-v1] [--out <file>]`. The numbers come from the boards only, so a run on each computer gives the same file.
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
@@ -11,16 +12,34 @@ import type { Strategy } from "../src/strategies/model.ts";
 import { catalogOperators } from "../src/strategies/unscreened.ts";
 
 /** The level strategies of the table. The first one is the base. */
-const STRATEGIES: Readonly<Record<string, Strategy<"levels"> | undefined>> = { depths: undefined, repel: catalogOperators.repel as unknown as Strategy<"levels">, nudge: catalogOperators.nudge as unknown as Strategy<"levels"> };
+const STRATEGIES: Readonly<Record<string, Strategy<"levels"> | undefined>> = { depths: undefined, repel: catalogOperators.repel as unknown as Strategy<"levels">, nudge: catalogOperators.nudge as unknown as Strategy<"levels">, divided: catalogOperators.dividedLinks as unknown as Strategy<"levels"> };
 
 /** This function gives the links of a level as routes. Each link is its own edge. */
 const linkRoutes = (level: Level): Route[] => level.links.map((l, i) => ({ edge: String(i), points: l.points }));
 
-/** This function gives the sum of R12 over the levels but the last, and the count of these levels with two links or more. */
-export function linkGaps(graph: Graph, level?: Strategy<"levels">): { readonly separation: number; readonly levels: number } {
+/** This function gives the count of the links of a level that lie on the line of the link in the other direction. */
+export function hiddenLinks({ links }: Level): number {
+  const lines = new Set(links.map((l) => JSON.stringify([l.target, l.source, [...l.points].reverse()])));
+  return links.filter((l) => lines.has(JSON.stringify([l.source, l.target, l.points]))).length;
+}
+
+/** The space between the links of one board. */
+export interface LinkGaps {
+  /** The sum of R12 over the levels. */
+  readonly separation: number;
+  /** The count of the levels with two links or more. The last level does not count. */
+  readonly levels: number;
+  readonly links: number;
+  /** The links that lie on the line of the link in the other direction. */
+  readonly hidden: number;
+}
+
+/** This function gives the space between the links of a board, over the levels but the last. */
+export function linkGaps(graph: Graph, level?: Strategy<"levels">): LinkGaps {
   const { levels = [] } = sectionsRouter({ name: "sections", ...(level ? { level } : {}) }).route(graph);
   const read = levels.slice(0, -1).filter((l) => l.links.length > 1);
-  return { separation: read.reduce((sum, l) => sum + routeSeparation(linkRoutes(l)), 0), levels: read.length };
+  const sum = (value: (l: Level) => number): number => read.reduce((n, l) => n + value(l), 0);
+  return { separation: sum((l) => routeSeparation(linkRoutes(l))), levels: read.length, links: sum((l) => l.links.length), hidden: sum(hiddenLinks) };
 }
 
 /** One row of the table: a strategy on a screen set. */
@@ -31,7 +50,10 @@ export interface LinkGapRow {
   readonly levels: number;
   /** The mean of R12 over the levels. Lower is better. */
   readonly separation: number;
-  /** The boards on which the sum is lower than that of `depths`, and the boards on which it is higher. */
+  readonly links: number;
+  /** The links that lie on the line of the link in the other direction. */
+  readonly hidden: number;
+  /** The boards on which the sum of R12 is lower than that of `depths`, and the boards on which it is higher. */
   readonly better: number;
   readonly worse: number;
 }
@@ -44,14 +66,17 @@ export function linkGapRows(set: string): LinkGapRow[] {
   const base = boards.map((b) => linkGaps(b));
   return Object.entries(STRATEGIES).map(([strategy, level]) => {
     const own = level ? boards.map((b) => linkGaps(b, level)) : base;
-    const levels = own.reduce((n, r) => n + r.levels, 0);
+    const total = (key: keyof LinkGaps): number => own.reduce((n, r) => n + r[key], 0);
+    const levels = total("levels");
     const change = own.map((r, i) => r.separation - base[i]!.separation);
     return {
       set,
       strategy,
       boards: boards.length,
       levels,
-      separation: Number((own.reduce((n, r) => n + r.separation, 0) / Math.max(1, levels)).toFixed(4)),
+      separation: Number((total("separation") / Math.max(1, levels)).toFixed(4)),
+      links: total("links"),
+      hidden: total("hidden"),
       better: change.filter((d) => d < -1e-9).length,
       worse: change.filter((d) => d > 1e-9).length,
     };
