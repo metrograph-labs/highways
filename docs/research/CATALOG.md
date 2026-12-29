@@ -3354,7 +3354,7 @@ This read is from one shared computer on 2026-12-29. It has no times, because a 
 | `rules-energy` | 0.490 | 0.534 | 0.531 | 17.21 | 0.137 |
 | `rules-moves` | 0.481 | 0.484 | 0.502 | 17.23 | 0.076 |
 | `energy` | 0.460 | 0.468 | 0.470 | 17.12 | 0.074 |
-| `energy-spread` | 0.488 | 0.501 | 0.498 | 17.03 | 0.082 |
+| `energy-spread` | 0.501 | 0.515 | 0.512 | 17.03 | 0.081 |
 | `xpbd` | 0.526 | 0.533 | 0.550 | 17.10 | 0.077 |
 
 | Idea | Keep rule | Result |
@@ -3362,7 +3362,7 @@ This read is from one shared computer on 2026-12-29. It has no times, because a 
 | RULE-011 | No box crossing and no new route crossing, at 2 times the time or less | The quality part is met. The time is not read |
 | RULE-022 | The clearance of `rules-elastic` in half the time, with no box crossing | Not met: the mean clearance on `screen-v3` is 17.10, and `rules-elastic` has 17.26. No box crossing. The time is not read |
 | RULE-023 | No box crossing at each step, at 2 times the time or less | The quality part is met. The time is not read |
-| RULE-026 | 20% less bending energy than `rules-elastic` | Not met: 6% less turn on `screen-v3` |
+| RULE-026 | 20% less bending energy than `rules-elastic` | Not met: 3% less turn on `screen-v3` |
 | RULE-009 | No narrow gap where the channel has room | Not met: 2,400 stay on `screen-v3` |
 
 - The module `packages/core/scripts/screens/rule-times.ts` has the five rows of the time parts. Its header gives the inputs of the paired run of `Screen`, which reads the three times in CI.

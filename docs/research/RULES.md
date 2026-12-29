@@ -1417,7 +1417,7 @@ A script makes this table from the lists of the strategies and from [the verdict
 | [RULE-023](#rule-023) | `router/energy` | `router/energy` | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | none |
 | [RULE-024](#rule-024) | `levels/follow` | `levels/follow` | no verdict | better: Z9 | better: Z9 | none |
 | [RULE-025](#rule-025) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-026](#rule-026) | `router/energy.spread` | `router/energy-spread` | better: R4, B1 | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | none |
+| [RULE-026](#rule-026) | `router/energy.spread` | `router/energy-spread` | better: R4, B1 | better: R4, R5 q0.95, B1 | better: R4, B1 | none |
 | [RULE-027](#rule-027) | `router/image`, `router/rules.preset`, `router/energy.ink` | `router/image` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95 | `router/rules` |
 | [RULE-028](#rule-028) | `highway/kdeeb` | `highway/kdeeb` | better: R1, B1. worse: B6 max | better: R1, B1. worse: B3 q0.95, B6 max | better: R1, B1. worse: B3 q0.95, B6 max | `highway/kdeeb` |
 | [RULE-029](#rule-029) | `router/image.clutter`, `router/energy.clutter` | `router/image-clutter` | worse: B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | none |

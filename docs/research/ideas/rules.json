@@ -954,12 +954,12 @@
     "result": {
       "date": "2026-12-29",
       "records": [
-        "screen-v1/*/shared@d8d2e22b",
-        "screen-v1/*/xpbd-least@d8d2e22b",
-        "screen-v2/*/shared@d8d2e22b",
-        "screen-v2/*/xpbd-least@d8d2e22b",
-        "screen-v3/*/shared@d8d2e22b",
-        "screen-v3/*/xpbd-least@d8d2e22b"
+        "screen-v1/*/shared@34b74c18",
+        "screen-v1/*/xpbd-least@34b74c18",
+        "screen-v2/*/shared@34b74c18",
+        "screen-v2/*/xpbd-least@34b74c18",
+        "screen-v3/*/shared@34b74c18",
+        "screen-v3/*/xpbd-least@34b74c18"
       ],
       "measures": {
         "R1, sum over screen-v1, against shared": {
@@ -1189,12 +1189,12 @@
     "result": {
       "date": "2026-12-29",
       "records": [
-        "screen-v1/*/shared@d8d2e22b",
-        "screen-v1/*/rules-moves@d8d2e22b",
-        "screen-v2/*/shared@d8d2e22b",
-        "screen-v2/*/rules-moves@d8d2e22b",
-        "screen-v3/*/shared@d8d2e22b",
-        "screen-v3/*/rules-moves@d8d2e22b"
+        "screen-v1/*/shared@34b74c18",
+        "screen-v1/*/rules-moves@34b74c18",
+        "screen-v2/*/shared@34b74c18",
+        "screen-v2/*/rules-moves@34b74c18",
+        "screen-v3/*/shared@34b74c18",
+        "screen-v3/*/rules-moves@34b74c18"
       ],
       "measures": {
         "R1, sum over screen-v1, against shared": {
@@ -2187,12 +2187,12 @@
     "result": {
       "date": "2026-12-29",
       "records": [
-        "screen-v1/*/shared@d8d2e22b",
-        "screen-v1/*/xpbd@d8d2e22b",
-        "screen-v2/*/shared@d8d2e22b",
-        "screen-v2/*/xpbd@d8d2e22b",
-        "screen-v3/*/shared@d8d2e22b",
-        "screen-v3/*/xpbd@d8d2e22b"
+        "screen-v1/*/shared@34b74c18",
+        "screen-v1/*/xpbd@34b74c18",
+        "screen-v2/*/shared@34b74c18",
+        "screen-v2/*/xpbd@34b74c18",
+        "screen-v3/*/shared@34b74c18",
+        "screen-v3/*/xpbd@34b74c18"
       ],
       "measures": {
         "R1, sum over screen-v1, against shared": {
@@ -2345,12 +2345,12 @@
     "result": {
       "date": "2026-12-29",
       "records": [
-        "screen-v1/*/shared@d8d2e22b",
-        "screen-v1/*/energy@d8d2e22b",
-        "screen-v2/*/shared@d8d2e22b",
-        "screen-v2/*/energy@d8d2e22b",
-        "screen-v3/*/shared@d8d2e22b",
-        "screen-v3/*/energy@d8d2e22b"
+        "screen-v1/*/shared@34b74c18",
+        "screen-v1/*/energy@34b74c18",
+        "screen-v2/*/shared@34b74c18",
+        "screen-v2/*/energy@34b74c18",
+        "screen-v3/*/shared@34b74c18",
+        "screen-v3/*/energy@34b74c18"
       ],
       "measures": {
         "R1, sum over screen-v1, against shared": {
@@ -2674,12 +2674,12 @@
     "result": {
       "date": "2026-12-29",
       "records": [
-        "screen-v1/*/shared@d8d2e22b",
-        "screen-v1/*/energy-spread@d8d2e22b",
-        "screen-v2/*/shared@d8d2e22b",
-        "screen-v2/*/energy-spread@d8d2e22b",
-        "screen-v3/*/shared@d8d2e22b",
-        "screen-v3/*/energy-spread@d8d2e22b"
+        "screen-v1/*/shared@34b74c18",
+        "screen-v1/*/energy-spread@34b74c18",
+        "screen-v2/*/shared@34b74c18",
+        "screen-v2/*/energy-spread@34b74c18",
+        "screen-v3/*/shared@34b74c18",
+        "screen-v3/*/energy-spread@34b74c18"
       ],
       "measures": {
         "R1, sum over screen-v1, against shared": {
@@ -2695,7 +2695,7 @@
             "all": 7.921
           },
           "new": {
-            "all": 6.832
+            "all": 7.012
           }
         },
         "R8 clearance, sum over screen-v1, against shared": {
@@ -2703,7 +2703,7 @@
             "all": 217.721
           },
           "new": {
-            "all": 214.971
+            "all": 215.01
           }
         },
         "R8 tight share, sum over screen-v1, against shared": {
@@ -2711,7 +2711,7 @@
             "all": 2.782
           },
           "new": {
-            "all": 2.702
+            "all": 2.712
           }
         },
         "R1, sum over screen-v2, against shared": {
@@ -2727,7 +2727,7 @@
             "all": 34.276
           },
           "new": {
-            "all": 30.081
+            "all": 30.894
           }
         },
         "R8 clearance, sum over screen-v2, against shared": {
@@ -2735,7 +2735,7 @@
             "all": 1029.886
           },
           "new": {
-            "all": 1017.51
+            "all": 1017.219
           }
         },
         "R8 tight share, sum over screen-v2, against shared": {
@@ -2743,7 +2743,7 @@
             "all": 9.869
           },
           "new": {
-            "all": 9.483
+            "all": 9.413
           }
         },
         "R1, sum over screen-v3, against shared": {
@@ -2759,7 +2759,7 @@
             "all": 90.489
           },
           "new": {
-            "all": 74.703
+            "all": 76.841
           }
         },
         "R8 clearance, sum over screen-v3, against shared": {
@@ -2767,7 +2767,7 @@
             "all": 2599.677
           },
           "new": {
-            "all": 2554.138
+            "all": 2554.933
           }
         },
         "R8 tight share, sum over screen-v3, against shared": {
@@ -2775,12 +2775,12 @@
             "all": 13.625
           },
           "new": {
-            "all": 12.343
+            "all": 12.148
           }
         }
       },
       "verdict": "screened",
-      "note": "The option `spread` of the router `energy`, with the value 4. It spreads each step along the route, as CHOMP does. The router screen has no read of the bending energy C3, so the turn R4 stands in its place. The keep rule asks for a value that is 20% lower than with `rules-elastic`. The mean turn on `screen-v3` is 0.498 against 0.528, which is 6% lower, so the rule does not hold. With no spread the turn is 0.470, so the spread also loses against the same router without it. A copy with four points for each leg gave more bends and more turn. This is a local screen of quality, and the time needs a run in CI."
+      "note": "The option `spread` of the router `energy`, with the value 4. It spreads each step along the route, as CHOMP does. The router screen has no read of the bending energy C3, so the turn R4 stands in its place. The keep rule asks for a value that is 20% lower than with `rules-elastic`. The mean turn on `screen-v3` is 0.512 against 0.528, which is 3% lower, so the rule does not hold. With no spread the turn is 0.470, so the spread also loses against the same router without it. A copy with four points for each leg gave more bends and more turn. This is a local screen of quality, and the time needs a run in CI."
     }
   },
   {
