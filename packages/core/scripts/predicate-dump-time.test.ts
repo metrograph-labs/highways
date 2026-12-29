@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DENSE, dumpLaw, dumpTimes, lawText, readDumpRun, timeTable, type DumpTimes } from "./predicate-dump-time.ts";
+import { DENSE, dumpLaw, dumpTimes, hasDenseLaw, lawText, readDumpRun, timeTable, type DumpTimes } from "./predicate-dump-time.ts";
 
 const record = dumpTimes();
 const read = (path: string): string => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -36,6 +36,18 @@ describe("the time of a full dump as a law over the edges (DENSE-DUMP)", () => {
     expect(law.scale).toBeCloseTo(0.5, 9);
     expect(law.power).toBeCloseTo(1.5, 9);
     expect(law.at(2000).seconds).toBeCloseTo(0.5 * 2000 ** 1.5, 3);
+  });
+
+  it("gives the law of the dense boards alone when the record has three of them", () => {
+    const edges = [500, 1000, 2000];
+    const made = (count: number): DumpTimes => ({
+      sizes: { ...record.sizes, ...Object.fromEntries(edges.map((e) => [`dense-board-${e}/route-scale`, [1000, e] as const])) },
+      runs: [...record.runs, { run: "1", date: "2026-12-30", boards: edges.slice(0, count).map((e) => [`dense-board-${e}/route-scale`, 0.001 * e ** 2] as const) }],
+    });
+    expect([record, made(2), made(3)].map(hasDenseLaw)).toEqual([false, false, true]);
+    expect(lawText(made(3), true)).toContain("The law of the dense boards is `seconds = 0.0010 * edges ^ 2.00`. At 4000 edges it gives 16000 s");
+    // The dense boards do not change the law of the fixtures.
+    expect(lawText(made(3))).toBe(lawText(record));
   });
 
   it("does not hold for the dense board: each cut run took more than 3 times the law, with 2 of the 7 steps", () => {

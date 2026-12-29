@@ -7,11 +7,12 @@
  * With no argument, the script prints the tables of `docs/research/SCALE.md` from the record.
  */
 import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { leastSquares, leaveOneOutResiduals, mean, median, tQuantile } from "@mark1russell7/rigor-statistics";
 import { DUMP_SETS } from "./predicate-dump.ts";
 
 /** The record of the runs. */
-export const DUMP_TIMES: string = new URL("./data/predicate-dump/times.json", import.meta.url).pathname;
+export const DUMP_TIMES: string = fileURLToPath(new URL("./data/predicate-dump/times.json", import.meta.url));
 
 /** The times of one run. */
 export interface DumpRun {
@@ -144,12 +145,23 @@ export function timeTable(record: DumpTimes): string {
   ].join("\n");
 }
 
-/** This function gives the sentence of the law at the dense board. The note has the sentence, and a test compares the two. */
-export function lawText(record: DumpTimes): string {
-  const law = dumpLaw(record);
+/** The prefix of the dense board and of its sets with fewer edges. */
+const DENSE_PREFIX = "dense-board";
+
+/** This function tells if the record can give the law of the dense board alone: a fit with an interval needs 3 boards. */
+export function hasDenseLaw(record: DumpTimes): boolean {
+  return new Set(record.runs.flatMap((r) => r.boards.map(([board]) => board)).filter((board) => board.startsWith(DENSE_PREFIX))).size >= 3;
+}
+
+/**
+ * This function gives the sentence of the law at the dense board. The note has the sentence, and a test compares the two.
+ * With `dense`, the law reads only the dense boards. The record needs 3 of them (`hasDenseLaw`).
+ */
+export function lawText(record: DumpTimes, dense = false): string {
+  const law = dense ? dumpLaw(record, DENSE_PREFIX) : dumpLaw(record);
   const edges = record.sizes[DENSE]![1];
   const { seconds, low, high } = law.at(edges);
-  return `The law is \`seconds = ${law.scale.toFixed(4)} * edges ^ ${law.power.toFixed(2)}\`. At ${edges} edges it gives ${seconds.toFixed(0)} s, with a 95 % prediction interval of ${low.toFixed(0)} to ${high.toFixed(0)} s.`;
+  return `The law ${dense ? "of the dense boards " : ""}is \`seconds = ${law.scale.toFixed(4)} * edges ^ ${law.power.toFixed(2)}\`. At ${edges} edges it gives ${seconds.toFixed(0)} s, with a 95 % prediction interval of ${low.toFixed(0)} to ${high.toFixed(0)} s.`;
 }
 
 if (import.meta.main) {
@@ -171,4 +183,5 @@ if (import.meta.main) {
   }
   const record = dumpTimes();
   console.log(`${timeTable(record)}\n\n${lawText(record)}`);
+  if (hasDenseLaw(record)) console.log(`\n${lawText(record, true)}`);
 }
