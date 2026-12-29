@@ -60,11 +60,13 @@ describe("the reads of the keep rules", () => {
   it("has the limits that the idea records state", () => {
     const text = new Map(loadIdeas().map((r) => [r.id, String(r["screen"])]));
     expect([...new Set(KEEP_READS.map((r) => r.idea))]).toEqual(["RULE-056", "RULE-057", "RULE-058", "RULE-059", "RULE-060", "RULE-061", "RULE-062"]);
-    // A limit of 0 has the words "not up" in the record.
-    for (const r of KEEP_READS) {
-      const limit = Math.abs(r.most ?? r.least ?? NaN);
-      expect(text.get(r.idea), `${r.idea} ${r.measure}`).toContain(limit === 0 ? "not up" : `${limit}%`);
-    }
+    // The words give the direction: a limit below 0 falls, a least value rises, and a limit of 0 is "not up".
+    const words = ({ most, least }: { readonly most?: number; readonly least?: number }): RegExp => {
+      if (least !== undefined) return new RegExp(`rises by ${least}%`);
+      if (most === 0) return /not up/;
+      return most! < 0 ? new RegExp(`falls by ${-most!}%`) : new RegExp(`(up|rises) by ${most}% or less|stay within ${most}%`);
+    };
+    for (const r of KEEP_READS) expect(text.get(r.idea), `${r.idea} ${r.measure}`).toMatch(words(r));
   });
 });
 
