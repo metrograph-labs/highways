@@ -55,6 +55,8 @@ One run can read all 15 snapshots (SCREEN-MATRIX). Give `set` and `step` as JSON
 - Each set and step gets its own job and its own artifact. The matrix runs 3 jobs at one time.
 - The job `stamps` of that run reads each committed snapshot against its verdict (STAMP-ON-RELEASE). Its artifact `stamps-<sha>` holds the snapshots with the same rows and their new stamps.
 - On `main`, the job `land` pushes the stamps to the branch `verdict-data`. The site and the test of CI count them there, with no commit.
+- The job `stamps-pr` puts the stamps on the branch `stamps/verdicts` and opens a draft pull request. A later read updates the open one.
+- That job is not in the workflow yet. `notes/stamps-pull-request.patch` adds it. Its scripts are `stamps-land.ts` and `stamps-request.ts`.
 - To apply the stamps of a run on another branch, start `gh run download <run> -n stamps-<sha> -D docs/research/verdicts` on a branch. Then open a pull request.
 - A row that differs, or a snapshot with no read, fails the job `stamps`. The job does not stamp that snapshot.
 - The input `minutes` is the time limit of each job. On 2026-11-07, the job of `highway` on `screen-v3` took 33 minutes. Give 60 or more.

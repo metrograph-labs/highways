@@ -1,0 +1,32 @@
+diff --git a/.github/workflows/predicate-dump.yml b/.github/workflows/predicate-dump.yml
+index c714e191..0cf65d53 100644
+--- a/.github/workflows/predicate-dump.yml
++++ b/.github/workflows/predicate-dump.yml
+@@ -12,7 +12,7 @@ on:
+   workflow_dispatch:
+     inputs:
+       sets:
+-        description: "The board sets to dump, with commas between them, or all. The sets are screen-v1, screen-v2, screen-v3, exact-v1, exact-v1-bounds, fixtures, fixtures-large and dense-board."
++        description: "The board sets to dump, with commas between them, or all. The sets are screen-v1, screen-v2, screen-v3, exact-v1, exact-v1-bounds, fixtures, fixtures-large and dense-board. The sets dense-board-500, dense-board-1000 and dense-board-2000 need their names."
+         default: "all"
+ 
+ permissions:
+@@ -46,12 +46,15 @@ jobs:
+           node -e '
+             const all = { "exact-v1": 30, "exact-v1-bounds": 90, "screen-v1": 90, "screen-v2": 240, "screen-v3": 345, "fixtures": 345, "fixtures-large": 345, "dense-board": 345 };
+             // The one board of dense-board does not end in one job. Each cell runs a part of its strategies, and `dumpCells` of the script balances the cells.
+-            const cells = { "dense-board": 8 };
++            // The dense board with fewer edges, for the law of the time over the edges (DENSE-DUMP). They are not in the list of all, so the schedule does not run them.
++            const ladder = { "dense-board-500": 345, "dense-board-1000": 345, "dense-board-2000": 345 };
++            const cells = { "dense-board": 8, "dense-board-500": 1, "dense-board-1000": 2, "dense-board-2000": 4 };
++            const minutes = { ...all, ...ladder };
+             const sets = (process.env.SETS ?? "").trim();
+             const want = sets === "" || sets === "all" ? Object.keys(all) : sets.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+-            const unknown = want.filter((s) => !(s in all));
++            const unknown = want.filter((s) => !(s in minutes));
+             if (unknown.length > 0) { console.log(`::error::There is no board set ${unknown.join(", ")}.`); process.exit(1); }
+-            require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify(want.flatMap((set) => Array.from({ length: cells[set] ?? 1 }, (_, i) => ({ set, minutes: all[set], cell: cells[set] ? `${i + 1}/${cells[set]}` : "", name: cells[set] ? `${set}-${i + 1}` : set }))))}\n`);
++            require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify(want.flatMap((set) => Array.from({ length: cells[set] ?? 1 }, (_, i) => ({ set, minutes: minutes[set], cell: cells[set] ? `${i + 1}/${cells[set]}` : "", name: cells[set] ? `${set}-${i + 1}` : set }))))}\n`);
+           '
+ 
+   dump:

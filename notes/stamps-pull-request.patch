@@ -1,0 +1,76 @@
+diff --git a/.github/workflows/screen.yml b/.github/workflows/screen.yml
+index b8fbcdf3..489d58de 100644
+--- a/.github/workflows/screen.yml
++++ b/.github/workflows/screen.yml
+@@ -166,8 +166,7 @@ jobs:
+   # The workflow `Read on release` starts that dispatch. The job reads each committed snapshot against the verdict of its set and step.
+   # The artifact `stamps-<sha>` holds each snapshot with the same rows and its new stamp. A row that differs, or a snapshot with no read, fails the job.
+   # On main, the job `land` pushes these files to the branch verdict-data. The site build reads their stamps from that branch.
+-  # To commit the stamps to main, apply the artifact on a branch. gh run download does not replace a file, so download it to an empty folder first:
+-  # `gh run download <run> -n stamps-<sha> -D <empty folder>`, then copy its files to docs/research/verdicts. Then open a pull request.
++  # The job `stamps-pr` also puts them on the branch stamps/verdicts, and it opens a draft pull request against main (STAMP-PR).
+   stamps:
+     needs: screen
+     if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && startsWith(inputs.set, '[') && startsWith(inputs.step, '[') && !inputs.strategy && !inputs.module && !inputs.members && !inputs.families && !inputs.paired && !inputs.wrap && !inputs.activation && (inputs.shuffles || '0') == '0' && (inputs.edits || '0') == '0' && !inputs.exact && !inputs.time && !inputs.report }}
+@@ -198,6 +197,61 @@ jobs:
+           path: docs/research/verdicts/*.json
+           if-no-files-found: error
+ 
++  # The pull request of the stamps (STAMP-PR), so no person copies them. It runs only when each snapshot has its stamp.
++  # `stamps-land.ts` stops when a line that is not the stamp differs from main. `stamps-request.ts` opens a draft, or it writes the new read into the open one.
++  # The repository does not let the workflow token open a pull request. So the version App opens it, and its push starts the checks.
++  stamps-pr:
++    needs: stamps
++    if: ${{ !cancelled() && needs.stamps.result == 'success' && github.ref == 'refs/heads/main' }}
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    concurrency:
++      group: stamps-pr
++      cancel-in-progress: false
++    # The workflow token writes nothing. The token of the App comes after the install and has two permissions.
++    permissions:
++      contents: read
++    steps:
++      # The newest main, and not the commit of the run: a snapshot whose rows changed since then stops the job.
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          ref: main
++          persist-credentials: false
++      - uses: mark1russell7/template/.github/actions/setup-pnpm@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
++      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
++        with:
++          node-version: ${{ inputs.node || '26' }}
++          cache: pnpm
++      - uses: mark1russell7/template/.github/actions/pnpm-install@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
++      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
++        with:
++          name: stamps-${{ github.sha }}
++          path: ${{ runner.temp }}/stamps
++      - name: Write the stamps into the committed snapshots
++        id: land
++        run: |
++          set -o pipefail
++          node packages/site/scripts/stamps-land.ts "$RUNNER_TEMP/stamps" | tee -a "$GITHUB_STEP_SUMMARY"
++      - name: The token of the version App
++        id: app
++        if: ${{ steps.land.outputs.changed != '0' }}
++        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
++        with:
++          app-id: ${{ vars.VERSION_PR_APP_ID }}
++          private-key: ${{ secrets.VERSION_PR_APP_KEY }}
++          permission-contents: write
++          permission-pull-requests: write
++      - name: Push the branch and open the draft
++        if: ${{ steps.land.outputs.changed != '0' }}
++        env:
++          GH_TOKEN: ${{ steps.app.outputs.token }}
++        run: |
++          git config user.name "github-actions[bot]"
++          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
++          git commit -q -m "docs(research): the verdict stamps of run $GITHUB_RUN_ID" -- docs/research/verdicts
++          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/stamps/verdicts
++          node packages/site/scripts/stamps-request.ts "$GITHUB_RUN_ID"
++
+   # The landing of a full read, so no person copies the stamps. It runs only when each snapshot has its stamp.
+   # The rules of main stop a direct push, and a pull request of the token of GitHub Actions starts no workflow. So the stamps have their own branch.
+   land:
