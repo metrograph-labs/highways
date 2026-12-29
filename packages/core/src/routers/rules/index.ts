@@ -10,17 +10,17 @@ import { solveRules, type SolverOptions } from "./solver.ts";
 export * from "./language.ts";
 export { compileRules, type CompiledTerm, type LegRef, type Sample, type TermContext, type Variable, type VariableView } from "./terms.ts";
 export { dropCauses, type BoardCounts, type DropCauses } from "./drop-causes.ts";
-export { freeVariables, sendBack, solveRules, type SolverOptions, type SolverOutcome } from "./solver.ts";
+export { descentFaults, freeVariables, sendBack, solveRules, type Descent, type SolverOptions, type SolverOutcome } from "./solver.ts";
 
 /** The options of the router `rules` (RULE-036: a rule language that compiles to energy). */
-export interface RulesOptions extends Omit<SolverOptions, "report"> {
+export interface RulesOptions extends Omit<SolverOptions, "report" | "smooth" | "descent"> {
   /** The rule file. The default is `elastic`. */
   readonly preset: RulePreset;
   /** The method. The default is `adam`. */
   readonly descent: "adam" | "gradient";
   /** What a preset moves. A rule file that names its own variable keeps it: a file of the option `rules`, and the presets `torque`, `image` and `magnetic`. The default is `legs`. */
-  readonly variable: RuleVariable;
-  /** What a preset does when the crossings of the board rise. A rule file that names its own guard keeps it, as for `variable`. The default is `board`. */
+  readonly variable: Exclude<RuleVariable, "bends">;
+  /** What a preset does to hold the crossings of the board. A rule file that names its own guard keeps it, as for `variable`. The default is `board`. */
   readonly guard: RuleGuard;
 }
 
@@ -33,14 +33,14 @@ export const RULES_SCHEMA: OptionSchema<RulesOptions> = {
   preset: { type: "enum", values: ["elastic", "repulsion", "adam", "energy", "torque", "image", "magnetic"], default: "elastic", describe: "The rule file. A caller of `rulesRouter` gives its own file as data." },
   descent: { type: "enum", values: ["adam", "gradient"], default: "adam", describe: "The method: `adam` with a sample of legs, or `gradient` over all near legs." },
   variable: { type: "enum", values: ["legs", "points"], default: "legs", describe: "What the solver moves: each free leg along its normal, or each free point in x and y. The presets `torque`, `image` and `magnetic` always move points." },
-  guard: { type: "enum", values: ["board", "routes"], default: "board", describe: "What happens when the crossings of the board rise: the first routes of the whole board come back, or one moved route at a time goes back. The presets `torque`, `image` and `magnetic` always use `routes`." },
+  guard: { type: "enum", values: ["board", "routes", "moves"], default: "board", describe: "What holds the crossings of the board: `board` gives back the first routes of the whole board, `routes` sends back one moved route at a time, and `moves` limits each step (RULE-011). The presets `torque`, `image` and `magnetic` always use `routes`." },
 };
 
 /**
  * This function makes the router `rules` (RULE-036). It is the router `shared`, then the solver of `solveRules`.
- * The option `rules` takes a rule file as data, and it comes before the option `preset`.
+ * The option `rules` takes a rule file as data, and it comes before the option `preset`. A file of the variable `points` or `bends` can also use the methods `covariant` and `projection`.
  */
-export function rulesRouter(options: Partial<RulesOptions> & { readonly name: string; readonly rules?: RuleSet; readonly rule?: GroupRule; readonly maxNodes?: number; readonly report?: SolverOptions["report"] }): Router {
+export function rulesRouter(options: Partial<Omit<RulesOptions, "descent">> & Pick<SolverOptions, "descent" | "smooth"> & { readonly name: string; readonly rules?: RuleSet; readonly rule?: GroupRule; readonly maxNodes?: number; readonly report?: SolverOptions["report"] }): Router {
   const o = { ...RULES_DEFAULTS, ...options };
   const set = o.rules ?? { ...RULE_PRESETS[o.preset], variable: RULE_PRESETS[o.preset].variable ?? o.variable, guard: RULE_PRESETS[o.preset].guard ?? o.guard };
   const base = sharedRouter({ name: o.name, ...(o.rule === undefined ? {} : { rule: o.rule }), ...(o.maxNodes === undefined ? {} : { maxNodes: o.maxNodes }) });

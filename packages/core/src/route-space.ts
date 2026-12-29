@@ -272,6 +272,8 @@ const NOT_DRAWN: readonly (readonly [strategy: Strategy<"router", object> | Stra
   [catalogOperators.colonies, NO_SCREEN],
   [catalogOperators.multilevel, NO_TIME],
   [catalogOperators.skeleton, NO_TIME],
+  [catalogOperators.energy, NO_TIME],
+  [catalogOperators.xpbd, NO_TIME],
 ] as (readonly [Strategy<"router", object> | Strategy<"highway", object>, string])[];
 
 /**

@@ -812,6 +812,8 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `levels/repel` pushes the links of a level away from each other and from the groups.
 - `levels/nudge` gives the parallel links of a level even gaps.
 - `levels/divided` puts the two links of a pair of groups on two sides of a road, one for each direction.
+- `router/energy` moves the bends of `shared` down one energy. The routes turn less, each crossing stays, and no step takes a route into a box.
+- `router/xpbd` moves the same bends one rule at a time, in a part of the time of `energy`. The option `least` sets a hard gap between two routes.
 
 ```ts
 import { catalogOperators, sectionsRouter } from "@mark1russell7/highways";

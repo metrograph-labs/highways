@@ -39,6 +39,8 @@ export type { MoveOptions } from "./room/moves.ts";
 export { STRESS_DEFAULTS, stressBends, stressStrategy, type StressOptions, type StressResult } from "./routers/stress/index.ts";
 export { MULTILEVEL_DEFAULTS, multilevelRoutes, multilevelStrategy, type MultilevelOptions, type MultilevelResult } from "./routers/multilevel/index.ts";
 export { SKELETON_DEFAULTS, skeletonBends, skeletonPoint, skeletonStrategy, type SkeletonOptions, type SkeletonResult } from "./routers/skeleton/index.ts";
+export { ENERGY_DEFAULTS, energyRoutes, energyRules, energyStrategy, type EnergyOptions } from "./routers/energy/index.ts";
+export { XPBD_DEFAULTS, xpbdRoutes, xpbdRules, xpbdStrategy, type XpbdOptions } from "./routers/xpbd/index.ts";
 export { HUB_SPRING_DEFAULTS, hubSpringGroups, type HubSpringOptions } from "./groups/hub-springs/index.ts";
 export { REMODEL_DEFAULTS, remodelRoom, type RemodelOptions } from "./room/remodel/index.ts";
 export { RUDY_DEFAULTS, RUDY_READS, rudyRoom, type RudyOptions, type RudyRead } from "./room/rudy/index.ts";

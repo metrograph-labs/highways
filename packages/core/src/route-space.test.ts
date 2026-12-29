@@ -25,7 +25,7 @@ import { BASELINE_STRATEGIES, KEYED_STRATEGIES, OPT_IN_STRATEGIES, UNSCREENED_ST
 const named = routeSpace.named!;
 
 /** The routers and the plans that a draw leaves out, in the order of their points. */
-const NOT_DRAWN = ["one-trunk", "perimeter", "border-walk", "image", "rip-up", "angle-cross", "stress", "drainage", "branched", "vascular", "colonies", "multilevel", "skeleton"] as const;
+const NOT_DRAWN = ["one-trunk", "perimeter", "border-walk", "image", "rip-up", "angle-cross", "stress", "drainage", "branched", "vascular", "colonies", "multilevel", "skeleton", "energy", "xpbd"] as const;
 
 /** This function gives a keyed router, or a keyed plan as its router through `follow`. */
 function keyedRouter(name: string): Strategy<"router", object> {

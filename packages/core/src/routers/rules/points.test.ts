@@ -57,7 +57,7 @@ function energyOf(rule: Rule, dx: number, dy: number): number {
     const x = q.x - Math.max(BOX.x, Math.min(BOX.x + BOX.w, q.x));
     const y = q.y - Math.max(BOX.y, Math.min(BOX.y + BOX.h, q.y));
     const d = Math.sqrt(x * x + y * y);
-    if (d < 8) sum += (1 - d / 8) ** 2;
+    if (d < 8) sum += rule.term === "barrier" ? (1 - d / 8) ** 2 / (d / 8) : (1 - d / 8) ** 2;
   }
   return sum;
 }
@@ -67,6 +67,7 @@ describe("the variable points (RULE-POINTS)", () => {
     { select: "free", term: "spring", weight: 1 },
     { select: "free-crossings", term: "angle", weight: 1 },
     { select: "free-boxes", term: "gap", weight: 1 },
+    { select: "free-boxes", term: "barrier", weight: 1 },
   ];
   for (const rule of rules) {
     it(`gives the slope of the term ${rule.term} against x and y`, () => {

@@ -1,4 +1,4 @@
-// The invariants of the seven physical operators of RULE-056 to RULE-062, on random boards and with random options.
+// The invariants of the seven physical operators of RULE-056 to RULE-062 and of the routers `energy` and `xpbd` (RULE-022, RULE-023), on random boards and with random options.
 // The ends of each edge stay, no route goes through a box, the order of the edges changes nothing, and the same input gives the same bytes.
 import { seedOf } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
@@ -12,12 +12,14 @@ import type { Graph, Level, Route } from "../model.ts";
 import { dividedEnds } from "../plugs/divided/index.ts";
 import { facingEnds } from "../plugs/facing/index.ts";
 import { cornersRouter } from "../routers/corners.ts";
+import { energyStrategy } from "../routers/energy/index.ts";
 import { multilevelRoutes, multilevelStrategy } from "../routers/multilevel/index.ts";
 import { sectionsRouter } from "../routers/sections.ts";
 import { sharedRouter } from "../routers/shared.ts";
 import { skeletonStrategy } from "../routers/skeleton/index.ts";
 import { straightRouter } from "../routers/straight.ts";
 import { byCollection } from "../routers/trunks.ts";
+import { xpbdStrategy } from "../routers/xpbd/index.ts";
 import { allSections, buildSections, type Section } from "../sections.ts";
 import type { LevelInput, PlugPair, Strategy } from "../strategies/model.ts";
 import { checkOptions } from "../strategies/options.ts";
@@ -89,6 +91,8 @@ const OPERATORS: Readonly<Record<string, Operator>> = {
     },
   },
   skeleton: router(skeletonStrategy as unknown as Strategy<"router">, (graph) => [shared.route(graph).routes], {}),
+  energy: router(energyStrategy as unknown as Strategy<"router">, (graph) => [shared.route(graph).routes], { steps: 20 }),
+  xpbd: router(xpbdStrategy as unknown as Strategy<"router">, (graph) => [shared.route(graph).routes], { steps: 5 }),
   "hub-springs": {
     strategy: catalogOperators.hubSprings as unknown as Strategy,
     fixed: { cap: 2 },
