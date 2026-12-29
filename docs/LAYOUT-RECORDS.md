@@ -44,6 +44,7 @@ The corpus is a folder of input files and a manifest `corpus.json`. Each input i
 | `boxes[].rank` | The reading order that the caller wants. The router ignores it. |
 | `boxes[].parent`, `boxes[].group` | The nesting and the grouping. |
 | `boxes[].margin` | A ring around the box: a number, or `top`, `right`, `bottom` and `left`. No box enters it. A route enters it only at a plug stub, at a right angle. The default is 0. The option `margin` of a router counts from the ring. Thus a route fits between two boxes when the gap between their rings is at least the clearance of the router. |
+| `boxes[].orbit` | A soft ring around the box, in the form of `margin`. It is a cost and not a rule. The router `around` reads it, and each other router ignores it. |
 | `boxes[].turnable` | The value `true` lets the packer turn the box by 90 degrees. The record holds the turned box and the turned ports, so the router does not see a turn. |
 | `boxes[].shape` | The shape of the box, as a region relative to the top-left corner of the box. The router ignores it. |
 | `boxes[].ports` | The ports of a box. Each port has an `id` and a `side`: `top`, `right`, `bottom` or `left`. |
