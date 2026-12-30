@@ -51,7 +51,8 @@ describe("the join of the grammar screen", () => {
   it("refuses a shard with more points than its part, a finished shard with a lost record, and a screen with no shard", () => {
     const short = shard(1, 1);
     expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, cost: { ...short.cost, points: 3 } }]]))).toThrow(/screened 3 points/);
-    expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, records: short.records.slice(3) }]]))).toThrow("The shard 1 finished, and it has 0 records of the point 1.");
+    expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, records: short.records.slice(3) }]]))).toThrow("The shard 1 finished, and it has no records or no time of the point 1.");
+    expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, cost: { ...short.cost, costs: {} } }]]))).toThrow("The shard 1 finished, and it has no records or no time of the point 1.");
     expect(() => joinShards(file, new Map())).toThrow("No shard");
     expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, records: short.records.slice(1) }]]))).toThrow(/2 records/);
   });

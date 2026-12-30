@@ -95,7 +95,7 @@ export interface ShardFiles {
  * This function gives each shard of the file with a point that has no result, in the order of the numbers.
  * Each point of a shard with no files is missing. A shard that ended early has a cost of fewer points than its part, and the points with no cost are missing.
  *
- * @throws Error when a shard has the cost of more points than its part, or when it finished and a point has no record.
+ * @throws Error when a shard has the cost of more points than its part, or when it finished and a point has no record or no time.
  */
 export function missingShards(file: GrammarPointsFile, shards: ReadonlyMap<number, ShardFiles>): MissingShard[] {
   return Array.from({ length: file.shards }, (_, k): MissingShard => {
@@ -106,7 +106,7 @@ export function missingShards(file: GrammarPointsFile, shards: ReadonlyMap<numbe
     const has = new Set(files.records.map((r) => r.strategy));
     const { costs } = files.cost;
     const lost = own.filter((p) => !has.has(p.id) || (costs !== undefined && costs[p.id] === undefined)).map((p) => p.index);
-    if (files.cost.points === own.length && lost.length > 0) throw new Error(`The shard ${k} finished, and it has 0 records of the point ${lost[0]}.`);
+    if (files.cost.points === own.length && lost.length > 0) throw new Error(`The shard ${k} finished, and it has no records or no time of the point ${lost[0]}.`);
     return { shard: k, points: lost };
   }).filter((m) => m.points.length > 0);
 }
