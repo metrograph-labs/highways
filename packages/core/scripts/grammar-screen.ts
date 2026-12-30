@@ -5,7 +5,7 @@
 // Each point has a time limit (`grammar-limit.ts`). An input that the limit stopped has a record with `stopped`, and the next point starts.
 // The script writes the two files again after each point, so a job that ends early keeps the points that it finished.
 // The workflow `Grammar screen` starts it in CI. Locally, start it only on one small family and a few points, for example `--families tiny-uniform --limit 4`.
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { join } from "node:path";
 import { Worker } from "node:worker_threads";
@@ -102,7 +102,9 @@ if (process.argv[1]?.endsWith("grammar-screen.ts")) {
       cpu: cpus()[0]?.model.trim() ?? "unknown",
       node: process.version,
     };
-    writeFileSync(costPath, `${JSON.stringify(cost, null, 2)}\n`);
+    // The new name comes last, so a job that ends here leaves the whole file of the point before.
+    writeFileSync(`${costPath}.new`, `${JSON.stringify(cost, null, 2)}\n`);
+    renameSync(`${costPath}.new`, costPath);
     return cost;
   };
   const worker = (): Worker => new Worker(new URL("grammar-worker.ts", import.meta.url), { workerData: { grammarSet: setId, points } satisfies GrammarWorkerData });

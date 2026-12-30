@@ -87,14 +87,14 @@ const ROUTED: readonly string[] = ["router", "whole", "plugs", "highway", "level
 
 /**
  * This function runs `owner` with `choice` in its option. A rule of a group or of a level goes to a router that reads it.
- * A choice is a name and not a size, so a board of 12 boxes shows a refusal.
+ * A choice is a name and not a size, so a board of 12 boxes shows a refusal. The census job tries each board of the step.
  */
 function refusesChoice(owner: string, option: string, choice: string): boolean {
   const s = strategyOf(owner) as Strategy;
   const value = strategyOf(choice);
   const router = option === "group" || option === "levels" ? { router: strategyOf("router/sections") } : {};
   try {
-    for (const graph of ROUTED.includes(s.step) ? [exactBoard("clustered", 12, 1)] : boardsOf(s.step)) runOnBoard(s as AnyStrategy, graph, { ...(s.step === "whole" ? router : {}), [option]: value });
+    for (const graph of ROUTED.includes(s.step) && !CENSUS ? [exactBoard("clustered", 12, 1)] : boardsOf(s.step)) runOnBoard(s as AnyStrategy, graph, { ...(s.step === "whole" ? router : {}), [option]: value });
     return false;
   } catch {
     return true;

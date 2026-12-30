@@ -4,12 +4,12 @@
 import { appendFileSync } from "node:fs";
 import type { Reporter, TestModule, Vitest } from "vitest/node";
 
-/** The most seconds of the tests of one file, on a runner of CI. */
+/** The most seconds of one file, on a runner of CI. */
 export const FILE_LIMIT_S = 40;
 /** The count of the files that the table shows. */
 export const TABLE_ROWS = 10;
 
-/** The time of the tests and the hooks of one file. */
+/** The time of one file: its imports, the code outside its tests, its hooks and its tests. */
 export interface FileTime {
   readonly file: string;
   readonly cases: number;
@@ -57,6 +57,12 @@ export interface FileTimeOptions {
   readonly summary?: string | undefined;
 }
 
+/** This function gives the seconds of one file. Vitest keeps the time of the code outside the tests apart, and that code holds the worker too. */
+const secondsOf = (m: TestModule): number => {
+  const { collectDuration, duration } = m.diagnostic();
+  return (collectDuration + duration) / 1000;
+};
+
 /** This reporter writes the slowest test files, and it fails the run for a file over the limit. Coverage makes each test slower, so a run with coverage has no limit. */
 export class FileTimeReporter implements Reporter {
   #vitest: Vitest | undefined;
@@ -75,7 +81,7 @@ export class FileTimeReporter implements Reporter {
 
   onTestRunEnd(modules: readonly TestModule[]): void {
     const { limit = FILE_LIMIT_S, summary } = this.#options;
-    const read = readFileTimes(modules.map((m) => ({ file: m.relativeModuleId, cases: [...m.children.allTests()].length, seconds: m.diagnostic().duration / 1000 })), limit);
+    const read = readFileTimes(modules.map((m) => ({ file: m.relativeModuleId, cases: [...m.children.allTests()].length, seconds: secondsOf(m) })), limit);
     const table = fileTimeTable(read, limit);
     this.#vitest?.logger.log(`\n${table}`);
     if (summary !== undefined && summary !== "") appendFileSync(summary, `${table}\n`);

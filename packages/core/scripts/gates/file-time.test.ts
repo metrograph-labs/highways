@@ -30,16 +30,17 @@ describe("the time limit of one test file (FILE-TIME)", () => {
 
   // The reporter starts in a real run of Vitest, because Vitest sets the exit code after the reporters.
   it.each([
-    { limit: 0.1, enforce: true, exit: 1 },
-    { limit: 30, enforce: true, exit: 0 },
-    { limit: 0.1, enforce: false, exit: 0 },
-  ])("gives the exit code $exit to a green file of 0.3 seconds, with the limit $limit and enforce $enforce", ({ limit, enforce, exit }) => {
+    { limit: 0.1, enforce: true, exit: 1, place: "in a test" },
+    { limit: 0.1, enforce: true, exit: 1, place: "outside its tests" },
+    { limit: 30, enforce: true, exit: 0, place: "in a test" },
+    { limit: 0.1, enforce: false, exit: 0, place: "in a test" },
+  ])("gives the exit code $exit to a green file with 0.3 seconds $place, with the limit $limit and enforce $enforce", ({ limit, enforce, exit, place }) => {
     const dir = mkdtempSync(join(tmpdir(), "file-time-"));
     try {
       const url = (path: string): string => JSON.stringify(pathToFileURL(path).href);
       const vitest = dirname(createRequire(import.meta.url).resolve("vitest/package.json"));
       const summary = join(dir, "summary.md");
-      writeFileSync(join(dir, "slow.test.mjs"), `import { it } from ${url(join(vitest, "dist/index.js"))};\nit("waits", () => new Promise((done) => setTimeout(done, 300)));\n`);
+      writeFileSync(join(dir, "slow.test.mjs"), `import { it } from ${url(join(vitest, "dist/index.js"))};\nconst wait = () => new Promise((done) => setTimeout(done, 300));\n${place === "in a test" ? "it(\"waits\", wait);" : "await wait();\nit(\"is fast\", () => {});"}\n`);
       writeFileSync(
         join(dir, "vitest.config.mjs"),
         `import { FileTimeReporter } from ${url(fileURLToPath(new URL("./file-time.ts", import.meta.url)))};\nexport default { test: { include: ["*.test.mjs"], reporters: [new FileTimeReporter(${JSON.stringify({ limit, enforce, summary })})] } };\n`,

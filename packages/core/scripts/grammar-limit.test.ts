@@ -74,13 +74,16 @@ describe("the script of a shard", () => {
     expect(ran.status, ran.stderr).toBe(0);
     const cost = JSON.parse(readFileSync(join(dir, "shard-0.json"), "utf8")) as GrammarCost;
     const records = readFileSync(join(dir, "shard-0.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line) as ShardRecord);
-    return { ran, cost, joined: joinShards(file, new Map([[0, { cost, records }]])) };
+    return { ran, cost, records, joined: joinShards(file, new Map([[0, { cost, records }]])) };
   };
 
   it("gives the routes and the measures of a direct screen, and the cost of each point", () => {
-    const { ran, cost, joined } = start();
+    const { ran, cost, records, joined } = start();
     const set = SCREEN_SETS["screen-v1"]!;
     const direct = screen("router", file.points.map(pointStrategy), { set, baseline: false, inputs: screenInputs(set).filter((i) => i.family === "tiny-uniform") }).records;
+    // The worker screens one point at a time, and no measure of a record can depend on the other points of the call.
+    const measures = (rows: readonly Pick<ShardRecord, "strategy" | "input" | "measures">[]) => new Map(rows.map((r) => [`${r.strategy} ${r.input}`, JSON.parse(JSON.stringify(r.measures ?? {})) as unknown]));
+    expect(measures(records)).toEqual(measures(direct));
     for (const p of joined.points) expect(p.outputs).toEqual(Object.fromEntries(direct.filter((r) => r.strategy === p.id && r.outputHash !== undefined).map((r) => [r.input, r.outputHash])));
     expect(Object.keys(cost.costs!)).toEqual(file.points.map((p) => p.id));
     expect(joined).toMatchObject({ stopped: 0, missing: [], records: 9 });

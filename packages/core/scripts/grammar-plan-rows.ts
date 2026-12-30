@@ -76,6 +76,7 @@ function similar(kind: PointKind, times: readonly PointTime[]): readonly PointTi
  * A measured point has its own time. Another point gets a time from the most similar measured points.
  * That time is their largest time for each step, times the steps of the point.
  * The estimate is high on purpose. A part that is too short costs less than a part that stops at its limit and loses its records.
+ *
  * A point that the limit stopped counts with the time of its stop, shared over its inputs.
  * No point costs more than the limit, because the screen stops it there. So an estimate that is much too high takes no more than that from its part.
  *

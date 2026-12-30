@@ -104,10 +104,24 @@ export function missingShards(file: GrammarPointsFile, shards: ReadonlyMap<numbe
     if (files === undefined) return { shard: k, points: own.map((p) => p.index) };
     if (files.cost.points > own.length) throw new Error(`The shard ${k} screened ${files.cost.points} points, and the file gives it ${own.length}.`);
     const has = new Set(files.records.map((r) => r.strategy));
-    const lost = own.filter((p) => !has.has(p.id)).map((p) => p.index);
+    const { costs } = files.cost;
+    const lost = own.filter((p) => !has.has(p.id) || (costs !== undefined && costs[p.id] === undefined)).map((p) => p.index);
     if (files.cost.points === own.length && lost.length > 0) throw new Error(`The shard ${k} finished, and it has 0 records of the point ${lost[0]}.`);
     return { shard: k, points: lost };
   }).filter((m) => m.points.length > 0);
+}
+
+/**
+ * This function reads the records of a shard. The script writes the records of a point before its cost.
+ * A job that ends between the two, or inside a line, leaves the records of a point with no cost, and the join counts that point as missing.
+ * Each full line has an end mark, so a last line with no end mark is a cut line and gives no record.
+ */
+export function shardRecords(text: string): ShardRecord[] {
+  return text
+    .split("\n")
+    .slice(0, -1)
+    .filter((line) => line.trim().length > 0)
+    .map((line) => JSON.parse(line) as ShardRecord);
 }
 
 const missingName = ({ shard, points }: MissingShard): string => `shard ${shard} (${points.length} ${points.length === 1 ? "point" : "points"})`;
@@ -224,11 +238,7 @@ if (process.argv[1]?.endsWith("grammar-join.ts")) {
   for (let k = 0; k < file.shards; k++) {
     try {
       const cost = JSON.parse(readFileSync(join(dir, `shard-${k}.json`), "utf8")) as GrammarCost;
-      const records = readFileSync(join(dir, `shard-${k}.jsonl`), "utf8")
-        .split("\n")
-        .filter((line) => line.trim().length > 0)
-        .map((line) => JSON.parse(line) as ShardRecord);
-      shards.set(k, { cost, records });
+      shards.set(k, { cost, records: shardRecords(readFileSync(join(dir, `shard-${k}.jsonl`), "utf8")) });
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }

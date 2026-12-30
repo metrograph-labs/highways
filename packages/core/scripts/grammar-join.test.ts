@@ -7,7 +7,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { routeDrawSpace } from "../src/route-space.ts";
 import { distinctness } from "@mark1russell7/strategy-space";
 import { SCREEN_SETS, screenInputs } from "../src/bench/screen/index.ts";
-import { costTable, GRAMMAR_SCREEN_SCHEMA, GRAMMAR_STAGE, joinShards, missingLine, missingShards, type ShardRecord } from "./grammar-join.ts";
+import { costTable, GRAMMAR_SCREEN_SCHEMA, GRAMMAR_STAGE, joinShards, missingLine, missingShards, shardRecords, type ShardRecord } from "./grammar-join.ts";
 import { landGrammarScreen } from "./grammar-land.ts";
 import { POINT_LIMIT_S } from "./grammar-limit.ts";
 import { partsForBudget, pointCosts, type GrammarTimes } from "./grammar-plan-rows.ts";
@@ -54,6 +54,20 @@ describe("the join of the grammar screen", () => {
     expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, records: short.records.slice(3) }]]))).toThrow("The shard 1 finished, and it has 0 records of the point 1.");
     expect(() => joinShards(file, new Map())).toThrow("No shard");
     expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, records: short.records.slice(1) }]]))).toThrow(/2 records/);
+  });
+
+  it("joins the finished points of a shard that ended inside a line, and counts the cut point as missing", () => {
+    const { cost: c, records } = shard(1, 20);
+    const [first, second] = [records[0]!.strategy, records[3]!.strategy];
+    // The job ended while it wrote the last record of the second point, so the point has two full records and no cost.
+    const text = records.map((r) => `${JSON.stringify(r)}\n`).join("");
+    const read = shardRecords(text.slice(0, -20));
+    expect(read).toEqual(records.slice(0, -1));
+    expect(shardRecords(text)).toEqual(records);
+    expect(read.filter((r) => r.strategy === second)).toHaveLength(2);
+    const joined = joinShards(file, new Map([[0, shard(0, 10)], [1, { cost: { ...c, points: 1, records: 3, costs: { [first]: 12 } }, records: read }]]));
+    expect(joined.missing).toEqual([{ shard: 1, points: [3] }]);
+    expect(joined.points.map((p) => p.index)).toEqual([0, 1, 2]);
   });
 
   it("joins the other points when a shard has no files or ended early, and names each point with no result", () => {
