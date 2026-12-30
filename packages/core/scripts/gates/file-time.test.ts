@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import config from "../../vitest.config.ts";
-import { FILE_LIMIT_S, FileTimeReporter, fileTimeTable, overLine, readFileTimes, TABLE_ROWS, type FileTime } from "./file-time.ts";
+import { censusFiles, TESTS } from "./census-files.ts";
+import { FILE_LIMIT_S, fileTimeTable, overLine, readFileTimes, TABLE_ROWS, type FileTime } from "./file-time.ts";
 
 const file = (name: string, seconds: number, cases = 2): FileTime => ({ file: name, cases, seconds });
 
@@ -60,33 +60,42 @@ describe("the time limit of one test file (FILE-TIME)", () => {
   });
 });
 
-/** This function gives the test settings of the core for one mode, with or without the variable `CI`. */
-function settings(mode: string, ci: string | undefined) {
+interface Settings {
+  readonly include: string[];
+  readonly env: Record<string, string>;
+  readonly reporters: unknown[];
+}
+
+/** This function loads one config again, with or without the variable `CI`. */
+async function settings(path: "../../vitest.config.ts" | "./census.config.ts", ci: string | undefined): Promise<Settings> {
   vi.stubEnv("CI", ci);
+  vi.resetModules();
   try {
-    const { test } = config({ mode, command: "serve" }) as { test: { include: string[]; env: Record<string, string>; reporters: unknown[] } };
-    return test;
+    const config = path === "./census.config.ts" ? await import("./census.config.ts") : await import("../../vitest.config.ts");
+    return config.default.test as unknown as Settings;
   } finally {
     vi.unstubAllEnvs();
   }
 }
 
 describe("the settings of the tests of the core", () => {
-  it("holds the limit in the main check of CI, and not on another machine or in the census", () => {
-    const enforced = (mode: string, ci: string | undefined): unknown => settings(mode, ci).reporters.filter((r) => r instanceof FileTimeReporter).map((r) => r.enforce);
-    expect(enforced("test", "true")).toEqual([true]);
-    expect(enforced("test", undefined)).toEqual([false]);
-    expect(enforced("census", "true")).toEqual([false]);
+  it("holds the limit in the main check of CI, and not on another machine or in the census", async () => {
+    // Each load of a config has its own class, so the test reads the field and not the class.
+    const enforced = async (...args: Parameters<typeof settings>): Promise<unknown[]> => (await settings(...args)).reporters.flatMap((r) => (typeof r === "object" && r !== null && "enforce" in r ? [r.enforce] : []));
+    expect(await enforced("../../vitest.config.ts", "true")).toEqual([true]);
+    expect(await enforced("../../vitest.config.ts", undefined)).toEqual([false]);
+    expect(await enforced("./census.config.ts", "true")).toEqual([false]);
   });
 
-  it("gives the whole set to the census alone, and starts there only the files with a part", () => {
-    const main = settings("test", "true");
-    const census = settings("census", "true");
+  it("gives the whole set to the census alone, and starts there only the files with a part", async () => {
+    const main = await settings("../../vitest.config.ts", "true");
+    const census = await settings("./census.config.ts", "true");
     expect(main.env["CORE_CENSUS"]).toBeUndefined();
-    expect(main.include).toEqual(["src/**/*.{test,spec}.{ts,tsx}", "scripts/**/*.test.ts"]);
+    expect(main.include).toEqual(TESTS);
     expect(census.env["CORE_CENSUS"]).toBe("1");
+    expect(census.include).toEqual(censusFiles());
     expect(census.include.length).toBeGreaterThan(20);
-    for (const path of census.include) expect(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"), path).toMatch(/import \{[^}]*\} from "[./a-z]+\/census\.test-util\.ts"/);
     expect(census.include).toContain("scripts/verdict-records.test.ts");
+    expect(census.include).not.toContain("scripts/gates/file-time.test.ts");
   });
 });
