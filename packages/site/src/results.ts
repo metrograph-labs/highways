@@ -148,7 +148,7 @@ function grid(): void {
           .map((c) => {
             const on = state.labels.has(c.label);
             const picked = state.pick?.strategy === s.name && state.pick.guard === c.guard;
-            return `<td><button type="button" class="res-cell ${CLS[c.label]}${on ? "" : " off"}${picked ? " picked" : ""}" data-s="${esc(s.name)}" data-g="${esc(c.guard)}" aria-pressed="${picked}" aria-label="${esc(`${s.name}, ${c.guard}: ${c.label}, ${breadth(c)}`)}"><span class="res-lab"><b aria-hidden="true">${GLYPH[c.label]}</b> ${esc(c.label)}</span><span class="res-breadth">${esc(breadth(c))}</span>${signMarks(c.signs)}</button></td>`;
+            return `<td><button type="button" class="res-cell ${CLS[c.label]}${on ? "" : " off"}${picked ? " picked" : ""}" data-s="${esc(s.name)}" data-g="${esc(c.guard)}" aria-pressed="${picked}" aria-label="${esc(`${s.name}, ${c.guard}: ${c.label}, ${breadth(c)}`)}"><span class="res-lab"><b aria-hidden="true">${GLYPH[c.label]}</b> ${esc(c.label)}</span> <span class="res-breadth">${esc(breadth(c))}</span>${signMarks(c.signs)}</button></td>`;
           })
           .join("")}</tr>`,
     )
