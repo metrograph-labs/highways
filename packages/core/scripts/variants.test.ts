@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { inputGraph } from "../src/bench/screen/forms.ts";
 import { SCREEN_V1, screenInputs } from "../src/bench/screen/set.ts";
+import { census } from "../src/census.test-util.ts";
 import type { Graph } from "../src/model.ts";
 import { KEYED_STRATEGIES } from "../src/strategies/index.ts";
 import { defineStrategy, listStrategies, type AnyStrategy } from "../src/strategies/model.ts";
@@ -53,8 +54,10 @@ describe("the record variant-gate/1", () => {
   });
 
   it("equals a fresh gate of the grouping rules", () => {
-    const fresh = gateStep("group", strategiesOf("group"), boards);
-    expect(fresh.rows, `The record is stale. Write it again with: ${REGENERATE}`).toEqual(record.rows.filter((r) => r.step === "group"));
+    // The rule quadtree gives the groups of hub-springs on each board, so the part holds the three verdicts and a variant of another operator.
+    const part = census(strategiesOf("group").map((s) => s.name), ["hub-springs", "leiden", "lines", "quadtree"]);
+    const fresh = gateStep("group", strategiesOf("group").filter((s) => part.includes(s.name)), boards);
+    expect(fresh.rows, `The record is stale. Write it again with: ${REGENERATE}`).toEqual(record.rows.filter((r) => r.step === "group" && part.includes(r.operator)));
   }, 60_000);
 
   it("counts a distinct variant only when its own operator differs on a board", () => {

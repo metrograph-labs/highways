@@ -21,16 +21,15 @@ export const boards: [string, Graph][] = [
 /** This function adds the tests that each level strategy of the catalog has. */
 export function testLevelStrategy(name: "frontier" | "ladder" | "simplify" | "medoid" | "anchor" | "gate" | "follow" | "repel" | "nudge" | "dividedLinks"): void {
   describe(`the level strategy ${name}`, () => {
-    it("gives levels that nest, keep the hard rules and end with each node alone", () => {
-      for (const [board, graph] of boards) {
-        const { levels = [] } = sectionsRouter({ name, level: catalogOperators[name] }).route(graph);
-        expect(checkLevels(graph, levels), board).toEqual([]);
-        expect(nestingFaults(levels), board).toBe(0);
-        expect(levels.map((l) => l.depth), board).toEqual(levels.map((_, i) => i));
-        expect(levels.at(-1)!.items.map((i) => i.nodes.length), board).toEqual(graph.nodes.map(() => 1));
-        // The strategies that change the links only keep the levels of `depths`, and these have two equal levels on a board with no node.
-        if (graph.nodes.length > 0) for (let i = 1; i < levels.length; i++) expect(levels[i]!.items.length, board).toBeGreaterThan(levels[i - 1]!.items.length);
-      }
+    // Each board is a case, so a slow strategy has the time limit of a test for each board and not for all of them.
+    it.each(boards)("gives levels that nest, keep the hard rules and end with each node alone: %s", (_, graph) => {
+      const { levels = [] } = sectionsRouter({ name, level: catalogOperators[name] }).route(graph);
+      expect(checkLevels(graph, levels)).toEqual([]);
+      expect(nestingFaults(levels)).toBe(0);
+      expect(levels.map((l) => l.depth)).toEqual(levels.map((_, i) => i));
+      expect(levels.at(-1)!.items.map((i) => i.nodes.length)).toEqual(graph.nodes.map(() => 1));
+      // The strategies that change the links only keep the levels of `depths`, and these have two equal levels on a board with no node.
+      if (graph.nodes.length > 0) for (let i = 1; i < levels.length; i++) expect(levels[i]!.items.length).toBeGreaterThan(levels[i - 1]!.items.length);
     });
   });
 }

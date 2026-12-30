@@ -1,6 +1,7 @@
 // The tests of the true shapes in the link measures (TRUE-SHAPE-MEASURE): the rule of the contract, the box corner, the circle pairs and the input shapes.
 import { countLinksThroughShapes, type LayoutBox, type Region } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
+import { census } from "../census.test-util.ts";
 import { FIXTURES, makeFixture } from "../fixtures.ts";
 import type { Box, Point } from "../geom.ts";
 import type { Graph } from "../model.ts";
@@ -14,10 +15,10 @@ const pts = (...xy: number[]): Point[] => xy.flatMap((_, i) => (i % 2 === 0 ? [{
 const circle = (r: number): Region => ({ kind: "circle", cx: r, cy: r, r });
 
 describe("the link measures with true shapes", () => {
-  // The fixtures of 1,000 nodes or fewer. The larger fixtures are for the benchmark.
-  const fixtures = FIXTURES.filter((f) => f.nodes <= 1000);
+  // The fixtures of 1,000 nodes or fewer in the census job, and of 400 nodes or fewer in the main check. The larger fixtures are for the benchmark.
+  const fixtures = FIXTURES.filter((f) => f.nodes <= census(1000, 400));
 
-  // Each test routes all the fixtures of 1,000 nodes or fewer. The 5 s default is too short: on 2026-11-18 to 11-21,
+  // In the census job, each test routes all the fixtures of 1,000 nodes or fewer. The 5 s default is too short: on 2026-11-18 to 11-21,
   // "shared" took 3.3 to 5.1 s in the checks job and 7.9 to 16.2 s in the coverage job. The limit is 30 s.
   for (const name of ["straight", "shared", "corners"]) {
     it(`gives the count of countLinksThroughShapes of the contract on each fixture for ${name}`, () => {

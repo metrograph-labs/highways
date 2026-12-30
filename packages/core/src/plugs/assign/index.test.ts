@@ -1,5 +1,6 @@
 import { mulberry32 as seeded } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
+import { census } from "../../census.test-util.ts";
 import { dist } from "../../geom.ts";
 import type { Graph, Result } from "../../model.ts";
 import { ROUTERS } from "../../routers/index.ts";
@@ -8,6 +9,9 @@ import { fixPorts } from "../fix.ts";
 import { rangeInterval } from "../range.ts";
 import { tallCardsBoard } from "../row-cards.ts";
 import { assignWall, type WallEnd } from "./index.ts";
+
+/** The walls that one case of a property reads. The three cases of a property together read 300 walls in the census job. */
+const PER_CASE = census(100, 35);
 
 /** This function moves the place `p` up out of the zones of the fixed plugs. */
 function pushOut(p: number, fixed: readonly number[], s: number): number {
@@ -140,7 +144,7 @@ describe("the limit of work of assignWall (ASSIGN-BOUND)", () => {
     expect(count(pinned, [0, 90], "sweep")).toBeLessThanOrEqual(count(pinned, [0, 90], "exact"));
     const rand = seeded(20261105);
     for (const n of [10, 12, 14, 16]) {
-      for (let w = 0; w < 40; w++) {
+      for (let w = 0; w < census(40, 15); w++) {
         const room: [number, number] = [0, n * 9];
         const ends: WallEnd[] = Array.from({ length: n }, () => {
           const lo = Math.round(rand() * room[1]);
@@ -175,9 +179,9 @@ describe("assignWall (PLUG-ASSIGN)", () => {
   const rand = seeded(20261029);
   const walls = Array.from({ length: 300 }, () => randomWall(rand));
 
-  it.each([0, 100, 200])("anchors the most ends: the count of a brute force over each order, on 300 seeded walls of up to 8 ends, from wall %i", (from) => {
+  it.each([0, 100, 200])("anchors the most ends: the count of a brute force over each order, on seeded walls of up to 8 ends, from wall %i", (from) => {
     let cores = 0;
-    for (let w = from; w < from + 100; w++) {
+    for (let w = from; w < from + PER_CASE; w++) {
       const { ends, room, gap, fixed } = walls[w]!;
       const plan = assignWall(ends, room, gap, fixed);
       const s = plan.gap;
@@ -292,8 +296,8 @@ describe("the gap of a short range of assignWall (ASSIGN-BOUND)", () => {
     return { ...wall, floor: rand() < 0.5 ? 0 : wall.gap / 2 };
   });
 
-  it.each([0, 100, 200])("holds its rules on 300 seeded walls of up to 8 ends, from wall %i", (from) => {
-    for (const { ends, room, gap, fixed, floor } of walls.slice(from, from + 100)) {
+  it.each([0, 100, 200])("holds its rules on seeded walls of up to 8 ends, from wall %i", (from) => {
+    for (const { ends, room, gap, fixed, floor } of walls.slice(from, from + PER_CASE)) {
       const plain = assignWall(ends, room, gap, fixed);
       expect(assignWall(ends, room, gap, fixed, "auto", gap)).toEqual(plain);
       const plan = assignWall(ends, room, gap, fixed, "auto", floor);

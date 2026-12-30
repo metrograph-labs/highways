@@ -1,0 +1,110 @@
+This patch gives the workflow Grammar screen the time limit of each point as an input, and passes it to the plan and to each shard.
+It also keeps the files of a shard that stops at the limit of its job, so the join gets the points that the shard finished.
+Without the patch, the scripts use the same limit of 180 s from their default, and a shard that stops at the limit of its job gives no point.
+Apply it from the root of the repository with: git apply notes/grammar-screen-point-limit.patch
+
+diff --git a/.github/workflows/grammar-screen.yml b/.github/workflows/grammar-screen.yml
+index 2fea11fb..3a9b8753 100644
+--- a/.github/workflows/grammar-screen.yml
++++ b/.github/workflows/grammar-screen.yml
+@@ -2,7 +2,8 @@
+ # The plan job writes the file of points with parts of similar time, from the measured times in `packages/core/scripts/data/grammar-screen/times.json`.
+ # Each shard job screens its own part with `grammar-screen.ts`, and keeps its files as an artifact.
+ # The join job joins the shards with `grammar-join.ts`, writes the cost to the summary, and keeps `grammar-screen.json` as an artifact.
+-# The default budget keeps each shard below 20 minutes on the slowest runner, half of its time limit: 15 shards of 1,000 points, 3 at one time.
++# Each point has a time limit of its own. A point that passes it gives the result `stopped`, and the next point starts.
++# The default budget keeps each shard below 20 minutes on the slowest runner, half of its time limit: 9 shards of 1,000 points, 3 at one time.
+ name: Grammar screen
+ 
+ on:
+@@ -20,6 +21,9 @@ on:
+       set:
+         description: "The screen set."
+         default: "screen-v1"
++      point:
++        description: "The time limit of each point on all its inputs, in seconds."
++        default: "180"
+       minutes:
+         description: "The time limit of each shard job, in minutes."
+         default: "40"
+@@ -48,6 +52,7 @@ jobs:
+       SEED: ${{ inputs.seed }}
+       SHARDS: ${{ inputs.shards }}
+       SET: ${{ inputs.set }}
++      POINT: ${{ inputs.point }}
+     steps:
+       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+@@ -63,7 +68,7 @@ jobs:
+         working-directory: packages/core
+         run: |
+           set -o pipefail
+-          node scripts/grammar-points.ts "$GITHUB_WORKSPACE/points.json" "$N" "$SEED" "$SHARDS" "$SET" | tee "$RUNNER_TEMP/plan.txt" "$GITHUB_STEP_SUMMARY"
++          node scripts/grammar-points.ts "$GITHUB_WORKSPACE/points.json" "$N" "$SEED" "$SHARDS" "$SET" "$POINT" | tee "$RUNNER_TEMP/plan.txt" "$GITHUB_STEP_SUMMARY"
+           # The last line is the JSON list of the shards.
+           echo "shards=$(tail -n 1 "$RUNNER_TEMP/plan.txt")" >> "$GITHUB_OUTPUT"
+       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+@@ -87,6 +92,7 @@ jobs:
+     env:
+       SET: ${{ inputs.set }}
+       SHARD: ${{ matrix.shard }}
++      POINT: ${{ inputs.point }}
+     steps:
+       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+@@ -104,16 +110,18 @@ jobs:
+         working-directory: packages/core
+         run: |
+           set -o pipefail
+-          node scripts/grammar-screen.ts --points "$GITHUB_WORKSPACE/points.json" --shard "$SHARD" --set "$SET" --out "$GITHUB_WORKSPACE/out" 2> "$GITHUB_WORKSPACE/screen.log" | tee -a "$GITHUB_STEP_SUMMARY"
++          node scripts/grammar-screen.ts --points "$GITHUB_WORKSPACE/points.json" --shard "$SHARD" --set "$SET" --point-seconds "$POINT" --out "$GITHUB_WORKSPACE/out" 2> "$GITHUB_WORKSPACE/screen.log" | tee -a "$GITHUB_STEP_SUMMARY"
+           tail -n 5 "$GITHUB_WORKSPACE/screen.log"
+-      # A shard that stops at its limit keeps the time of each finished input, so the next plan has a measure of it.
++      # A shard that stops at its limit keeps the time of each finished point, so the next plan has a measure of it.
+       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+         if: ${{ !success() }}
+         with:
+           name: grammar-log-${{ matrix.shard }}
+           path: screen.log
+           if-no-files-found: ignore
++      # The script writes its files again after each point. So a shard that stops at its limit gives the points that it finished, and the join names the others.
+       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        if: ${{ always() }}
+         with:
+           name: grammar-shard-${{ matrix.shard }}
+           path: |
+@@ -146,7 +154,7 @@ jobs:
+       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+         with:
+           name: grammar-points
+-      # The join expects the files of each shard (FAIL-CLOSED), so a failed shard fails the join.
++      # The join writes the record of the points with a result, and names each other point. The landing refuses a record with a missing point (FAIL-CLOSED).
+       - name: Join the shards
+         working-directory: packages/core
+         run: |
+diff --git a/packages/core/scripts/workflow-inputs.test.ts b/packages/core/scripts/workflow-inputs.test.ts
+index f9876997..7d546e26 100644
+--- a/packages/core/scripts/workflow-inputs.test.ts
++++ b/packages/core/scripts/workflow-inputs.test.ts
+@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
+ import { join } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { POINT_LIMIT_S } from "./grammar-limit.ts";
+ 
+ const SCRIPTS = fileURLToPath(new URL(".", import.meta.url));
+ const workflow = (name: string): string => readFileSync(join(SCRIPTS, "../../../.github/workflows", name), "utf8");
+@@ -29,6 +30,13 @@ describe("Grammar screen", () => {
+     expect(text.match(/name: grammar-points$/gm)).toHaveLength(3);
+   });
+ 
++  it("gives the time limit of a point to the plan and to each shard, and keeps the files of a shard that stops", () => {
++    expect(text).toMatch(/grammar-points\.ts .* "\$POINT" \|/);
++    expect(text).toContain('--point-seconds "$POINT"');
++    expect(Number(/point:\n.*\n\s+default: "(\d+)"/.exec(text)![1])).toBe(POINT_LIMIT_S);
++    expect(text).toMatch(/if: \$\{\{ always\(\) \}\}\n\s+with:\n\s+name: grammar-shard-/);
++  });
++
+   it("has a default budget that keeps each shard below half of the time limit", () => {
+     const shards = /shards:\n.*\n\s+default: "([^"]+)"/.exec(text)![1]!;
+     const minutes = Number(/minutes:\n.*\n\s+default: "(\d+)"/.exec(text)![1]);

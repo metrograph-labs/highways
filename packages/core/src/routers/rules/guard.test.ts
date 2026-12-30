@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { checkProperties } from "../../bench/properties.ts";
 import { SwapCrossings, drawnCrossings, measureQuality } from "../../bench/quality.ts";
 import { inputGraph } from "../../bench/screen/forms.ts";
+import { exactBoard } from "../../bench/screen/exact-set.ts";
 import { SCREEN_SETS, screenInputs } from "../../bench/screen/index.ts";
+import { census } from "../../census.test-util.ts";
 import { rng } from "../../fixtures.ts";
 import type { Point } from "../../geom.ts";
 import { clustered, hub } from "../../highways/fixtures.test-util.ts";
@@ -27,7 +29,8 @@ describe("the count of the guard", () => {
   it("is the count of `measureQuality` on each board of `screen-v3`, on the routes of `shared` and on moved points", () => {
     const inputs = screenInputs(SCREEN_SETS["screen-v3"]!);
     expect(inputs).toHaveLength(150);
-    for (const [seed, input] of inputs.entries()) {
+    // The main check reads two boards of each family, and the census job reads the ten.
+    for (const [seed, input] of inputs.filter((each) => each.seed < census(Infinity, 2)).entries()) {
       const graph = inputGraph(input);
       const result = sharedRouter({ name: "x", rule: byCollection }).route(graph);
       const random = rng(seed + 1);
@@ -51,8 +54,8 @@ const counted = (routes: readonly (readonly Point[])[], reads: { n: number }): P
 
 describe("the count of one swap (GUARD-COUNT)", () => {
   it("is `drawnCrossings` after each swap, on two seeds of each family of `screen-v3`", () => {
-    const inputs = screenInputs(SCREEN_SETS["screen-v3"]!).filter((each) => each.seed < 2);
-    expect(inputs.length).toBeGreaterThanOrEqual(26);
+    const inputs = screenInputs(SCREEN_SETS["screen-v3"]!).filter((each) => each.seed < census(2, 1));
+    expect(inputs.length).toBeGreaterThanOrEqual(census(26, 13));
     let changes = 0;
     for (const [seed, input] of inputs.entries()) {
       const random = rng(seed + 1);
@@ -166,7 +169,14 @@ describe("the guard `routes` (RENDER-RULES)", () => {
   }, 60_000);
 
   it("adds no crossing and no break of a hard rule, and gives the same routes for the same board", () => {
-    for (const graph of [hub, clustered]) {
+    // On each small board, the solver adds a crossing when the guard reads the whole board. So the guard `routes` has work on each of them.
+    const small = [exactBoard("clustered", 24, 1), exactBoard("hubs", 24, 2)];
+    for (const graph of small) {
+      let whole: SolverOutcome | undefined;
+      rulesRouter({ name: "x", rule: byCollection, preset: "energy", descent: "gradient", guard: "board", variable: "points", report: (seen) => (whole = seen) }).route(graph);
+      expect(whole?.dropped).toBe("crossings");
+    }
+    for (const graph of census([hub, clustered, ...small], small)) {
       let outcome: SolverOutcome | undefined;
       const options = { name: "x", rule: byCollection, preset: "energy", descent: "gradient", guard: "routes", variable: "points" } as const;
       const first = rulesRouter({ ...options, report: (seen) => (outcome = seen) }).route(graph);

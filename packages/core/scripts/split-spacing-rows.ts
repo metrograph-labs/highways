@@ -130,10 +130,11 @@ export interface OpeningRow {
   readonly worst: number | null;
 }
 
-/** This function gives the openings of `trunks-all` for each family of the set `screen-v3` and each leave. */
-export function openingRows(): OpeningRow[] {
+/** This function gives the openings of `trunks-all` for each family of the set `screen-v3` and each leave. With `keep`, it reads only the families that `keep` takes. */
+export function openingRows(keep: (family: string) => boolean = () => true): OpeningRow[] {
   const rows = new Map<string, { -readonly [K in keyof OpeningRow]: OpeningRow[K] }>();
   for (const input of screenInputs(SCREEN_V3)) {
+    if (!keep(input.family)) continue;
     const graph = outerGraph(inputGraph(input));
     for (const leave of LEAVES) {
       const key = `${input.family}/${leave}`;

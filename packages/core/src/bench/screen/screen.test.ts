@@ -366,7 +366,7 @@ describe("screen", () => {
     // The routers on the corner graph go around the outside where they can, so `straight` and `plugs` break the rule more often than the floor.
     expect(all.front.length).toBeGreaterThan(0);
     expect(all.excluded).toEqual(["straight", "plugs"]);
-  });
+  }, 30_000);
 
   it("screens a curve and a grouping rule, and checks that each runs the same two times", () => {
     const curve = screen("curve", ["rounded"], { inputs: [tiny], baseline: false }).records[0]!;

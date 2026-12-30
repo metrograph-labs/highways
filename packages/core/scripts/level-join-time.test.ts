@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { levelCrossings } from "../src/bench/measures/level-crossings.ts";
+import { census } from "../src/census.test-util.ts";
 import { highwaysRegistry } from "../src/families/index.ts";
 import type { Graph, Level } from "../src/model.ts";
 import { sectionsRouter } from "../src/routers/index.ts";
@@ -81,12 +82,13 @@ describe("the time of the join of the levels (JOIN-SHADOW)", () => {
     const reg = highwaysRegistry();
     // The size `largest` of `join-cost.ts`.
     const largest = { cols: 24, rows: 16, nodes: 60, edges: 120 };
-    const boards = [...Array.from({ length: 60 }, (_, seed) => reg.generate("walled-level", seed)), ...[0, 1].map((seed) => reg.generate("walled-level", seed, largest))];
+    // The main check reads 20 of the 60 boards, and each of the largest size.
+    const boards = [...Array.from({ length: census(60, 20) }, (_, seed) => reg.generate("walled-level", seed)), ...[0, 1].map((seed) => reg.generate("walled-level", seed, largest))];
     const removed = boards.map(({ graph }) => crossings(graph, 0) - crossings(graph, JOIN_WORK));
     const choice = levelJoinDefault(WALLED.map((group) => groupTime(runs, "levels", group)), removed);
     expect(choice).toBe("off");
     expect(SECTIONS_SCHEMA.levelJoinWork.default === 0 ? "off" : "on").toBe(choice);
-    // The test routes 62 boards two times: 3 s alone, and more than 5 s in the full run of CI.
+    // The census job routes 62 boards two times: 3 s alone, and more than 5 s in the full run of CI.
   }, 60_000);
 });
 

@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { crossingPairs } from "../src/bench/measures/crossing-pairs.ts";
 import { checkRoutes, flagged } from "../src/bench/measures/through-check.ts";
+import { census } from "../src/census.test-util.ts";
 import { HIGHWAYS_FAMILIES, highwaysRegistry } from "../src/families/index.ts";
 import { chainLanes } from "../src/lane-chain.ts";
 import { ROUTERS } from "../src/routers/index.ts";
@@ -52,14 +53,38 @@ const COUNTS: Record<string, Record<View, Counts>> = {
   },
 };
 
-const SEEDS = 3;
+/** The counts of the part that the main check reads: one seed of each family, without the families of `LARGE`. */
+const PART_COUNTS: Record<string, Record<View, Counts>> = {
+  shared: {
+    room: { pairs: 6419, points: 7091, outOfRoom: 0, flagged: 126, gap: 4.34 },
+    chain: { pairs: 6419, points: 7072, outOfRoom: 0, flagged: 126, gap: 3.205 },
+    narrow: { pairs: 6412, points: 7065, outOfRoom: 0, flagged: 126, gap: 1 },
+  },
+  sections: {
+    room: { pairs: 7770, points: 10224, outOfRoom: 3, flagged: 129, gap: 3.78 },
+    chain: { pairs: 7766, points: 10157, outOfRoom: 3, flagged: 129, gap: 3.05 },
+    narrow: { pairs: 7747, points: 10096, outOfRoom: 0, flagged: 129, gap: 1 },
+  },
+  "shared-all": {
+    room: { pairs: 6754, points: 7662, outOfRoom: 68, flagged: 193, gap: 2.821 },
+    chain: { pairs: 6705, points: 7394, outOfRoom: 68, flagged: 193, gap: 1.508 },
+    narrow: { pairs: 6710, points: 7364, outOfRoom: 0, flagged: 193, gap: 0.992 },
+  },
+};
+
+/** The families whose painted lanes take most of the time. Only the census job counts them. */
+const LARGE: readonly string[] = ["many-groups", "uneven-sizes", "parallel-edges", "two-hubs", "fan-out"];
+
+/** The boards that this run counts. */
+const FAMILIES = HIGHWAYS_FAMILIES.filter((f) => census(true, !LARGE.includes(f.name)));
+const SEEDS = census(3, 1);
 
 /** This function gives the counts of a router over the boards. */
 function countsOf(name: string): Record<View, Counts> {
   const router = ROUTERS.find((r) => r.name === name)!;
   const registry = highwaysRegistry();
   const sums: Partial<Record<View, Counts & { lanes: number }>> = {};
-  for (const family of HIGHWAYS_FAMILIES)
+  for (const family of FAMILIES)
     for (let seed = 0; seed < SEEDS; seed++) {
       const { graph } = registry.generate(family.name, seed);
       const room = segmentsOf(router.route(graph));
@@ -89,7 +114,7 @@ function countsOf(name: string): Record<View, Counts> {
 describe("one lane width along a chain of ways, on the families", () => {
   it.each(["shared", "sections", "shared-all"])("holds the painted crossings of %s", (name) => {
     const counts = countsOf(name);
-    expect(counts).toEqual(COUNTS[name]);
+    expect(counts).toEqual(census(COUNTS, PART_COUNTS)[name]);
     // The chain makes no room larger, so it puts no more lanes in a box and marks no more lanes.
     expect([counts.chain.outOfRoom, counts.chain.flagged]).toEqual([counts.room.outOfRoom, counts.room.flagged]);
     expect(counts.chain.points).toBeLessThan(counts.room.points);

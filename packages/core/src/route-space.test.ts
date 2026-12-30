@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { exactBoard } from "./bench/screen/exact-set.ts";
 import { sharedWaysAll } from "./highways/shared-ways-all/index.ts";
 import { CASES } from "./cases.ts";
-import { FIXTURES, makeFixture } from "./fixtures.ts";
+import { census } from "./census.test-util.ts";
+import { FIXTURES, makeFixture, type FixtureKind } from "./fixtures.ts";
 import { gateStrategy } from "./highways/gates/model.ts";
 import { stretchGate } from "./highways/gates/stretch/index.ts";
 import { highwayRouterStrategy } from "./highways/router.ts";
@@ -15,7 +16,6 @@ import { portfolioStrategy, routePortfolio } from "./portfolio/router.ts";
 import { configOfMember, ROUTE_SPACE_LEFT_OUT, ROUTE_SPACE_MISFITS, ROUTE_SPACE_NOT_DRAWN, routeConfig, routeDrawSpace, routeSpace } from "./route-space.ts";
 import { adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ROUTERS, rulesStrategy, springsStrategy, tightStrategy } from "./routers/index.ts";
 import { seamsStrategy } from "./routers/seams/index.ts";
-import { laneRoutes, runKey, segmentsOf } from "./segments.ts";
 import { highwayStrategies } from "./strategies/builtins.ts";
 import { asRouter, findStrategy, listStrategies, type Strategy } from "./strategies/model.ts";
 import { BASELINE_STRATEGIES, KEYED_STRATEGIES, OPT_IN_STRATEGIES, UNSCREENED_STRATEGIES } from "./strategies/opt-in.ts";
@@ -46,18 +46,22 @@ const TABLE: ReadonlyMap<string, (graph: Graph) => Result> = new Map([
   ...NOT_DRAWN.map((name) => [name, (g: Graph) => asRouter(keyedRouter(name)).route(g)] as const),
 ]);
 
-const graphs: readonly (readonly [string, () => Graph])[] = [
+/** This function gives a small board. A fifth of its nodes has a fixed plug, as on the board small-clustered. */
+const small = (kind: FixtureKind, nodes: number, seed: number) => [`${kind}-${nodes}-${seed}`, (): Graph => makeFixture({ name: kind, kind, nodes, edgesPerNode: 2, seed, fixedPorts: 0.2 })] as const;
+
+/**
+ * The boards of the census have 96 to 150 nodes, and the 113 points have 106 different results on them.
+ * The four small boards of the main check have 107. They do not tell `shared-ways` from `lanes`, and the large boards do.
+ * They tell `power` from `corners` and `seams`, and `portfolio` from `shared`, and the large boards do not.
+ */
+const LARGE: readonly (readonly [string, () => Graph])[] = [
   ...CASES.map((c) => [c.name, c.make] as const),
   ["small-clustered", () => makeFixture(FIXTURES.find((f) => f.name === "small-clustered")!)],
 ];
+const SMALL: readonly (readonly [string, () => Graph])[] = [small("collections", 24, 2), small("clustered", 12, 4), small("clustered", 10, 4), small("hubs", 12, 4)];
 
-/** This function gives the digest of the routes, the run keys and the lane routes of a result: the hash of the digest tests. */
-function digest(result: Result): string {
-  const segments = segmentsOf(result);
-  const keys = segments.segments.filter((s) => s.count > 1).map((s) => runKey(s.edges));
-  const lanes = laneRoutes(segments, new Set(keys), 2.4, 16);
-  return createHash("sha256").update(JSON.stringify({ result, keys, lanes })).digest("hex");
-}
+/** This function gives the text of a result. The run keys and the lane routes come from the result alone, so two equal texts have equal lanes too. */
+const digest = (result: Result): string => createHash("sha256").update(JSON.stringify(result)).digest("hex");
 
 describe("routeSpace (STAGE-DATA)", () => {
   it("is a good space with 8 stages, and checkConfig accepts each named point", () => {
@@ -105,7 +109,8 @@ describe("routeSpace (STAGE-DATA)", () => {
   });
 
   it("gives each param of these points to its router", { timeout: 60_000 }, () => {
-    const make = CASES.find((c) => c.name === "case-hub-chain")!.make;
+    // The small board shows the effect of 58 of the 77 params, and the board case-hub-chain shows 60.
+    const make = census(CASES.find((c) => c.name === "case-hub-chain")!.make, small("clustered", 10, 4)[1]);
     const ids = new Set<string>();
     let count = 0;
     let moved = 0;
@@ -232,11 +237,16 @@ describe("routeSpace (STAGE-DATA)", () => {
 
   it("gives the route hash of the router of today for each named point and each board", { timeout: 600_000 }, () => {
     const differ: string[] = [];
-    for (const [board, make] of graphs) {
+    const own = new Map<string, string>();
+    for (const [board, make] of census(LARGE, SMALL)) {
       for (const [name, config] of Object.entries(named)) {
-        if (digest(routeConfig(make(), config)) !== digest(TABLE.get(name)!(make()))) differ.push(`${board}/${name}`);
+        const hash = digest(routeConfig(make(), config));
+        if (hash !== digest(TABLE.get(name)!(make()))) differ.push(`${board}/${name}`);
+        own.set(name, `${own.get(name) ?? ""} ${hash}`);
       }
     }
     expect(differ).toEqual([]);
+    // A point with the routes of another point fails above only on a board that tells the two apart.
+    expect(new Set(own.values()).size).toBeGreaterThanOrEqual(106);
   });
 });

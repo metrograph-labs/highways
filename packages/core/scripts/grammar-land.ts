@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { routeDrawSpace } from "../src/route-space.ts";
-import { GRAMMAR_SCREEN_SCHEMA, type GrammarScreen, type JoinedPoint } from "./grammar-join.ts";
+import { GRAMMAR_SCREEN_SCHEMA, missingText, type GrammarScreen, type JoinedPoint } from "./grammar-join.ts";
 import { spaceDigest } from "./space-size-rows.ts";
 
 /** One point of the landed record. The output hashes stay in the artifact of the run. */
@@ -22,16 +22,21 @@ export interface LandedGrammarScreen extends Omit<GrammarScreen, "points"> {
 /**
  * This function gives the landed record of a joined screen.
  *
- * @throws Error when the screen has another form or another space, or when it does not have each record of its points.
+ * A point that the time limit stopped is a result, and its row has the count of the stopped inputs. A missing point is not a result.
+ *
+ * @throws Error when the screen has another form or another space, or when a point or a record is missing.
  */
 export function landGrammarScreen(screen: GrammarScreen, run: string): LandedGrammarScreen {
   if (screen.schema !== GRAMMAR_SCREEN_SCHEMA) throw new Error(`The file has the form ${screen.schema}, and the landing reads ${GRAMMAR_SCREEN_SCHEMA}.`);
   if (!/^\d+$/.test(run)) throw new Error(`The id of a run is a number, and not "${run}".`);
   if (screen.digest !== spaceDigest(routeDrawSpace)) throw new Error("The screen has the digest of another space, so its points are stale.");
+  // A join of an older commit has the same form and no list of the missing points.
+  if (!Array.isArray(screen.missing)) throw new Error("The file has no list of the missing points, so an older join wrote it. Join the files of the run again.");
+  if (screen.missing.length > 0) throw new Error(`The screen has no result of ${missingText(screen.missing)}. Start the missing jobs of the run again, and land the new join.`);
   if (screen.points.length !== screen.n) throw new Error(`The screen has ${screen.points.length} points of ${screen.n}.`);
   if (screen.records !== screen.n * screen.inputs) throw new Error(`The screen has ${screen.records} records, and ${screen.n} points on ${screen.inputs} inputs need ${screen.n * screen.inputs}.`);
   const { points, ...head } = screen;
-  return { ...head, run, points: points.map(({ index, id, skipped, hard, medians }) => ({ index, id, skipped, hard, medians })) };
+  return { ...head, run, points: points.map(({ index, id, seconds, skipped, stopped, hard, medians }) => ({ index, id, ...(seconds === undefined ? {} : { seconds }), skipped, stopped, hard, medians })) };
 }
 
 /** This function gives the text of the landed record, with one line for each point. */
@@ -51,5 +56,5 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathS
   const out = opt("--out") ?? fileURLToPath(new URL("data/grammar-screen/record.json", import.meta.url));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, landedText(landed));
-  console.log(`${out}: ${landed.n} points on ${landed.inputs} inputs, ${landed.distinct} with an output of their own, ${landed.secondsPerPoint} s for each point.`);
+  console.log(`${out}: ${landed.n} points on ${landed.inputs} inputs, ${landed.distinct} with an output of their own, ${landed.stopped} stopped at the time limit, ${landed.secondsPerPoint} s for each point.`);
 }

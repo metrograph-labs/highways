@@ -1,6 +1,7 @@
 // The record of the read of the key of the edges (`docs/research/KEY-ARMS.md`). A change of a route of `shared` or `trunks` on these boards fails here until the record is written again.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { census } from "../src/census.test-util.ts";
 import { keyArmRows, KEY_ARMS, KEY_ROUTERS, type KeyArmRow } from "./key-arms-rows.ts";
 
 const root = new URL("../../../", import.meta.url);
@@ -20,7 +21,7 @@ describe("the record key-arms/1", () => {
   });
 
   it("holds the shared ways of the current code on two small families", () => {
-    const families = ["tiny-uniform", "bipartite"];
+    const families = census(["tiny-uniform", "bipartite"], ["tiny-uniform"]);
     for (const arm of KEY_ARMS) {
       for (const now of keyArmRows(arm, families)) {
         const row = record.rows.find((r) => r.arm === arm && r.router === now.router)!;

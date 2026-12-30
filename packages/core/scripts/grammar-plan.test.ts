@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { routeDrawSpace } from "../src/route-space.ts";
 import { GRAMMAR_TIMES_SCHEMA, partsForBudget, planParts, pointCosts, pointKind, type GrammarTimes, type PointCost } from "./grammar-plan-rows.ts";
 import { grammarPoints, pointsFile, readShard, splitOf, withParts, type GrammarPart, type GrammarPoint } from "./grammar-points-rows.ts";
+import { POINT_LIMIT_S } from "./grammar-limit.ts";
 import { GRAMMAR_COST_SCHEMA } from "./grammar-screen.ts";
 import { CPU_MS, GRAMMAR_TIMES_PATH, grammarTimes, toSlowest, type FinishedShard } from "./grammar-times.ts";
 
@@ -83,6 +84,29 @@ describe("the plan of the first grammar screen", () => {
   });
 });
 
+describe("the plan with a time limit for each point", () => {
+  const times = JSON.parse(readFileSync(GRAMMAR_TIMES_PATH, "utf8")) as GrammarTimes;
+  const file = pointsFile(routeDrawSpace, { n: 1000, seed: 1, shards: 1 });
+  const costs = pointCosts(file.points, times, POINT_LIMIT_S).map((c) => ({ ...c, all: sum(c.seconds) }));
+  const parts = partsForBudget(costs, times.inputs, 1200);
+
+  it("stops few of the measured points of the first screen", () => {
+    const measured = pointCosts(file.points, times).filter((c) => c.measured);
+    expect(measured.filter((c) => sum(c.seconds) > POINT_LIMIT_S)).toHaveLength(1);
+  });
+
+  it("gives each part some of the expensive points, and cuts no point", () => {
+    // As many points as two for each part, the most expensive first.
+    const top = new Set(costs.toSorted((a, b) => b.all - a.all).slice(0, 2 * parts.length).map((c) => c.index));
+    for (const p of parts) expect(p.points.filter((i) => top.has(i)).length).toBeGreaterThanOrEqual(1);
+    expect(parts.flatMap((p) => p.split)).toEqual([]);
+  });
+
+  it("leaves time in each part for 5 points that cost much more than their estimate", () => {
+    expect(Math.max(...parts.map((p) => p.seconds)) + 5 * POINT_LIMIT_S).toBeLessThanOrEqual(38 * 60);
+  });
+});
+
 describe("pointCosts", () => {
   const points = grammarPoints(routeDrawSpace, 3, 1);
   const kind = pointKind(points[0]!.config);
@@ -96,6 +120,14 @@ describe("pointCosts", () => {
   it("gives another point the largest time of the similar points, times its steps", () => {
     const rows = [time("x", 500, { work: kind.work / 2 }), time("y", 100), time("z", 9000, { option: "another" })];
     expect(pointCosts(points.slice(0, 1), file(rows))).toEqual([{ index: 0, seconds: [3, 3], measured: false }]);
+  });
+
+  it("gives no point more than the limit, and a stopped point the time of its stop", () => {
+    const [own, other] = [points[0]!.id, "x"];
+    expect(pointCosts(points.slice(0, 1), file([time(own, 9000)]), 10)[0]!.seconds).toEqual([5, 5]);
+    expect(pointCosts(points.slice(0, 1), file([time(own, 0, { stopped: 60 })]))[0]!.seconds).toEqual([30, 30]);
+    // The stop is the least time of the point, so a similar point with two times the steps gets two times the stop.
+    expect(pointCosts(points.slice(0, 1), file([time(other, 0, { stopped: 60, work: kind.work / 2 }), time("y", 100)]))[0]!.seconds).toEqual([60, 60]);
   });
 
   it("reads the steps and the texts of a config", () => {
@@ -137,6 +169,18 @@ describe("grammarTimes", () => {
     expect(times.law).toEqual({ perRecord: 1, perRouteSecond: 3 });
     expect(times.inputs).toEqual(["a", "b"]);
     expect(times.points.map((p) => p.ms[0]).sort()).toEqual([1000, 2000, 5000]);
+  });
+
+  it("leaves a stopped point out of the law, and keeps the time of its stop", () => {
+    const law = [shard(0, slow!, 1000, 8), shard(1, slow!, 5000, 32), shard(2, slow!, 2000, 14)];
+    const more = grammarPoints(routeDrawSpace, 4, 1)[3]!;
+    const { cost, records } = law[2]!;
+    const stopped = ["a", "b"].map((input) => ({ strategy: more.id, input, stopped: "The limit stopped the point." }));
+    const withStop: FinishedShard = { cost: { ...cost, points: 2, records: 4, seconds: 194, pointSeconds: 180, costs: { [more.id]: 180, [records[0]!.strategy]: 14 } }, records: [...records, ...stopped] };
+    const times = grammarTimes([law[0]!, law[1]!, withStop], new Map([...configs, [more.id, more.config]]), "7");
+    expect(times.law).toEqual({ perRecord: 1, perRouteSecond: 3 });
+    expect(times.points.find((p) => p.id === more.id)).toMatchObject({ ms: [0, 0], stopped: 180 });
+    expect(times.points.filter((p) => p.stopped !== undefined)).toHaveLength(1);
   });
 
   it("refuses a processor with no speed, and a run with two finished shards", () => {

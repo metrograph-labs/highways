@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
+import { CENSUS } from "../src/census.test-util.ts";
 import { HIGHWAYS_FAMILIES } from "../src/families/index.ts";
-import { CONTROLS, REGENERATE, SCORED, throughRecord, type Row } from "./through-check-rows.ts";
+import { CONTROLS, INNER_BOARDS, REGENERATE, SCORED, throughRecord, type Row } from "./through-check-rows.ts";
 
 /** The record on disk. */
 const record = JSON.parse(readFileSync(new URL("./data/through-check/record.json", import.meta.url), "utf8")) as ReturnType<typeof throughRecord>;
@@ -52,20 +53,34 @@ function changed(fresh: readonly Row[], saved: readonly Row[]): string[] {
   return [...new Set([...a.keys(), ...b.keys()])].filter((key) => a.get(key) !== b.get(key));
 }
 
+/** The 22 families that the census job alone makes: they take about 87% of the time of the list. The families `comb`, `thin-bars` and `packed-grid` stay in the main check, because the tests below name them. */
+const LARGE: readonly string[] = ["dense-groups", "uneven-sizes", "small-clustered", "many-groups", "parallel-edges", "bottleneck", "two-hubs", "fan-out", "hub-chain", "local-mesh", "escape", "sparse-long", "bricks", "bipartite", "spiral", "walled-level", "maze", "tile-ladder", "pinwheel", "bus", "arc-row", "rings"];
+
 describe("the gate through-check/8", () => {
   let fresh: ReturnType<typeof throughRecord>;
+  /** The rows that this run made. */
+  let made: readonly Row[];
   const families = HIGHWAYS_FAMILIES.map((f) => f.name);
 
-  // One pass makes every row, so the tests below share it.
+  // One pass makes the rows, so the tests below share it.
+  // The main check makes each row but those of the large families, and it takes these from the record. The job `census` makes each row.
+  // A change that only the large families show makes the record stale, and the census finds it.
   beforeAll(() => {
-    fresh = throughRecord(record.seeds);
+    const scope = [...families, ...INNER_BOARDS.map((b) => b.name)].filter((f) => CENSUS || !LARGE.includes(f));
+    fresh = throughRecord(record.seeds, { families: scope });
+    made = fresh.rows;
+    const kept = new Set(scope);
+    const rows = new Map(made.map((r) => [keyOf(r), r]));
+    // The rows of the record give the order, and each fresh row replaces the row with its key.
+    if (!CENSUS) fresh = { ...fresh, rows: record.rows.map((r) => (kept.has(r.family) ? (rows.get(keyOf(r)) ?? r) : r)) };
   }, 180_000);
 
   /** This function gives the rows of the routes of a router, over the families of the registry. */
   const scored = (router: string): readonly Row[] => fresh.rows.filter((r) => r.router === router && r.view === "routes" && families.includes(r.family));
 
   it("has a record with the counts of the code of today", () => {
-    expect(changed(fresh.rows, record.rows), STALE).toEqual([]);
+    expect(LARGE.filter((f) => !families.includes(f))).toEqual([]);
+    expect(changed(made, CENSUS ? record.rows : record.rows.filter((r) => !LARGE.includes(r.family))), STALE).toEqual([]);
     const { rows: _rows, ...settings } = fresh;
     const { rows: _savedRows, ...saved } = record;
     expect(JSON.parse(JSON.stringify(settings)), STALE).toEqual(saved);
