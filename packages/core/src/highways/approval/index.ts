@@ -159,18 +159,19 @@ export function approvalPlan(input: HighwayInput, o: Readonly<ApprovalOptions>):
 /**
  * This function routes each edge again with a discount on the links of `picked`, as keys `i × M + j` with `i < j`.
  * Each stretch on those links that `minSize` edges or more share is a highway. The strategies `approval` and `current-corridors` end with this step.
+ * The option `price` replaces the discount with a cost of its own for each link, as in `physarum`. Its cost is `floor × d` or more.
  */
-export function discountedCorridorPlan(finder: WayFinder, plugs: readonly EdgePlugs[], picked: ReadonlySet<number>, o: Readonly<{ discount: number; minSize: number }>): HighwayPlan {
+export function discountedCorridorPlan(finder: WayFinder, plugs: readonly EdgePlugs[], picked: ReadonlySet<number>, o: Readonly<{ discount: number; minSize: number }>, price?: Readonly<{ cost: (i: number, j: number, d: number) => number; floor: number }>): HighwayPlan {
   const corners = finder.corners;
   const id = new Map<Point, number>();
   corners.points.forEach((p, i) => id.set(p, i));
   const M = corners.points.length;
   const link = (i: number, j: number): number => (i < j ? i * M + j : j * M + i);
   const share = Math.min(1, Math.max(0.05, 1 - o.discount));
-  const cost = (i: number, j: number, d: number): number => (picked.has(link(i, j)) ? d * share : d);
+  const cost = price?.cost ?? ((i: number, j: number, d: number): number => (picked.has(link(i, j)) ? d * share : d));
   const ways: KeyedWay[] = [];
   for (const { edge, ps, pt } of plugs) {
-    const way = corners.path(finder.out(ps), finder.out(pt), cost, share);
+    const way = corners.path(finder.out(ps), finder.out(pt), cost, price?.floor ?? share);
     if (way) ways.push({ edge: edge.id, key: "road", points: way });
   }
   const onCorridor = (a: Point, b: Point): boolean => {

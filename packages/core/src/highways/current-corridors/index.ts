@@ -4,11 +4,12 @@
  */
 import { quantile } from "@mark1russell7/rigor-statistics";
 import { rng } from "../../fixtures.ts";
-import { dist, type Point } from "../../geom.ts";
+import type { Point } from "../../geom.ts";
 import type { CornerGraph } from "../../visibility.ts";
 import { WayFinder, type WayOptions } from "../../ways.ts";
 import { discountedCorridorPlan } from "../approval/index.ts";
 import type { HighwayInput, HighwayPlan } from "../model.ts";
+import { networkOf, solve } from "../network.ts";
 import { edgePlugs } from "../stretches.ts";
 
 /** The options of the highway strategy `current-corridors` (NAT-037). */
@@ -27,92 +28,6 @@ export interface CurrentCorridorOptions extends Pick<WayOptions, "margin" | "k">
 
 /** The default options of the strategy `current-corridors`. */
 export const CURRENT_CORRIDOR_DEFAULTS: Readonly<Required<Omit<CurrentCorridorOptions, "margin" | "k">>> = Object.freeze({ q: 0.8, discount: 0.5, sketch: 16, seed: 1, minSize: 2 });
-
-/** The largest number of steps of one solve. */
-const SOLVE_STEPS = 200;
-
-/** A solve stops when the size of its rest falls to this share of the size of its right side. */
-const SOLVE_TOLERANCE = 1e-5;
-
-/** The small conductance from each corner to the ground. A corner graph can have parts with no link between them, and this term keeps each solve defined. */
-const GROUND = 1e-6;
-
-/** The links of a corner graph, each one time, with `a < b`, and their conductances: 1 over their lengths. */
-interface Network {
-  readonly a: Int32Array;
-  readonly b: Int32Array;
-  readonly c: Float64Array;
-  readonly diagonal: Float64Array;
-}
-
-/** This function gives the network of the corner graph. */
-function networkOf(corners: CornerGraph): Network {
-  const a: number[] = [];
-  const b: number[] = [];
-  const c: number[] = [];
-  const n = corners.points.length;
-  const diagonal = new Float64Array(n).fill(GROUND);
-  for (let i = 0; i < n; i++) {
-    for (const j of corners.neighbours(i)) {
-      if (j <= i) continue;
-      const g = 1 / Math.max(1e-9, dist(corners.points[i]!, corners.points[j]!));
-      a.push(i);
-      b.push(j);
-      c.push(g);
-      diagonal[i] = diagonal[i]! + g;
-      diagonal[j] = diagonal[j]! + g;
-    }
-  }
-  return { a: Int32Array.from(a), b: Int32Array.from(b), c: Float64Array.from(c), diagonal };
-}
-
-/** This function gives the conjugate gradient solve of `(L + GROUND) p = rhs`, with the diagonal as its preconditioner. */
-function solve(net: Network, rhs: Float64Array): Float64Array {
-  const n = rhs.length;
-  const times = (v: Float64Array, out: Float64Array): void => {
-    for (let i = 0; i < n; i++) out[i] = GROUND * v[i]!;
-    for (let l = 0; l < net.a.length; l++) {
-      const i = net.a[l]!;
-      const j = net.b[l]!;
-      const flow = net.c[l]! * (v[i]! - v[j]!);
-      out[i] = out[i]! + flow;
-      out[j] = out[j]! - flow;
-    }
-  };
-  const p = new Float64Array(n);
-  const rest = Float64Array.from(rhs);
-  const z = new Float64Array(n);
-  const hit = new Float64Array(n);
-  let rz = 0;
-  let size = 0;
-  for (let i = 0; i < n; i++) {
-    z[i] = rest[i]! / net.diagonal[i]!;
-    rz += rest[i]! * z[i]!;
-    size += rest[i]! * rest[i]!;
-  }
-  const stop = SOLVE_TOLERANCE * SOLVE_TOLERANCE * size;
-  const d = Float64Array.from(z);
-  for (let step = 0; step < SOLVE_STEPS && size > stop; step++) {
-    times(d, hit);
-    let dHit = 0;
-    for (let i = 0; i < n; i++) dHit += d[i]! * hit[i]!;
-    if (dHit <= 0) break;
-    const alpha = rz / dHit;
-    let nextRz = 0;
-    size = 0;
-    for (let i = 0; i < n; i++) {
-      p[i] = p[i]! + alpha * d[i]!;
-      rest[i] = rest[i]! - alpha * hit[i]!;
-      z[i] = rest[i]! / net.diagonal[i]!;
-      nextRz += rest[i]! * z[i]!;
-      size += rest[i]! * rest[i]!;
-    }
-    const beta = nextRz / rz;
-    rz = nextRz;
-    for (let i = 0; i < n; i++) d[i] = z[i]! + beta * d[i]!;
-  }
-  return p;
-}
 
 /**
  * This function gives the current of each link of the corner graph, for one way for each pair of points. The pairs with a clear line send no current.
