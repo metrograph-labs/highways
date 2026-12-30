@@ -1,0 +1,20 @@
+{
+  "set": "screen-v1",
+  "step": "router",
+  "base": "corners",
+  "level": 0.05,
+  "part": "game",
+  "run": "local-2026-12-30",
+  "commit": "50754c0dc69c0fb26e6e90fa544ba88de13f6967",
+  "date": "2026-12-30",
+  "core": "0.25.1",
+  "script": "9224076af375979db24891ab3c6e7279790e214a",
+  "baseWays": {"ways":0,"boards":0,"of":14,"families":{"tiny-uniform":0,"small-clustered":0,"dense-groups":0,"hub-chain":0,"many-groups":0,"packed-grid":0}},
+  "rows": [
+    {"strategy":"best-response","guard":"R1","measure":"route.crossings","label":"better","old":"better","stratified":288.1666666666667,"pooled":295.35714285714283,"p":0.0078125,"families":[{"family":"dense-groups","n":3,"mean":869.3333333333334,"sign":1},{"family":"hub-chain","n":1,"mean":32,"sign":1},{"family":"many-groups","n":1,"mean":494,"sign":1},{"family":"packed-grid","n":3,"mean":0,"sign":0},{"family":"small-clustered","n":3,"mean":333.6666666666667,"sign":1},{"family":"tiny-uniform","n":3,"mean":0,"sign":0}],"breadth":{"against":0,"of":6,"ties":2},"through":239,"baseThrough":239},
+    {"strategy":"best-response","guard":"R4","measure":"route.turn.mean","label":"worse","old":"worse","stratified":-0.10373126286353973,"pooled":-0.1129302950992753,"p":0.00390625,"families":[{"family":"dense-groups","n":3,"mean":-0.2834346313846086,"sign":-1},{"family":"hub-chain","n":1,"mean":-0.008204926669660106,"sign":-1},{"family":"many-groups","n":1,"mean":-0.1348643734072703,"sign":-1},{"family":"packed-grid","n":3,"mean":0,"sign":0},{"family":"small-clustered","n":3,"mean":-0.19450109279710168,"sign":-1},{"family":"tiny-uniform","n":3,"mean":-0.0013825529225976834,"sign":-1}],"breadth":{"against":0,"of":6,"ties":1},"through":239,"baseThrough":239},
+    {"strategy":"best-response","guard":"R5 q0.95","measure":"route.detour.q95","label":"worse","old":"worse","stratified":-0.006211194865994381,"pooled":-0.007614436206616282,"p":0.015625,"families":[{"family":"dense-groups","n":3,"mean":-0.019598326605306433,"sign":-1},{"family":"hub-chain","n":1,"mean":0,"sign":0},{"family":"many-groups","n":1,"mean":-0.0025997003476354585,"sign":-1},{"family":"packed-grid","n":3,"mean":0,"sign":0},{"family":"small-clustered","n":3,"mean":-0.015069142243024395,"sign":-1},{"family":"tiny-uniform","n":3,"mean":0,"sign":0}],"breadth":{"against":0,"of":6,"ties":3},"through":239,"baseThrough":239},
+    {"strategy":"best-response","guard":"R11 min","measure":"route.plug-spacing.min","label":"no verdict","old":"tie","stratified":0,"pooled":0,"p":1,"families":[{"family":"dense-groups","n":3,"mean":0,"sign":0},{"family":"hub-chain","n":1,"mean":0,"sign":0},{"family":"many-groups","n":1,"mean":0,"sign":0},{"family":"packed-grid","n":3,"mean":0,"sign":0},{"family":"small-clustered","n":3,"mean":0,"sign":0},{"family":"tiny-uniform","n":3,"mean":0,"sign":0}],"breadth":{"against":0,"of":6,"ties":6},"through":239,"baseThrough":239},
+    {"strategy":"best-response","guard":"B1","measure":"route.bundle.ink-saved","label":"better","old":"better","stratified":0.07657585005020713,"pooled":0.0567188329879233,"p":0.0078125,"families":[{"family":"dense-groups","n":3,"mean":0.09951171335790406,"sign":1},{"family":"hub-chain","n":1,"mean":0.07115495595594157,"sign":1},{"family":"many-groups","n":1,"mean":0.22099586358045953,"sign":1},{"family":"packed-grid","n":3,"mean":0,"sign":0},{"family":"small-clustered","n":3,"mean":0.06779406489573521,"sign":1},{"family":"tiny-uniform","n":3,"mean":-0.0000014974887975564382,"sign":0}],"breadth":{"against":0,"of":6,"ties":2},"through":239,"baseThrough":239}
+  ]
+}

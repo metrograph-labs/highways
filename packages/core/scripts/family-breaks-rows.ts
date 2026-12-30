@@ -10,7 +10,7 @@
  * 5. `corners` breaks a hard rule on 10 or more of the 20 boards of `treemap`. A cut of 8 units is thinner than its free space.
  * 6. `shared` breaks no hard rule on the 20 boards of `random-blocks`.
  *
- * The first read was at the first defaults of each candidate, where a cut of `treemap` was 8 units wide:
+ * The first read was at the first defaults of each candidate, where a cut of `treemap` was 8 units wide. Its record is `data/family-order/batch-10-first.json`:
  * 1. Wrong. The limit is 0.1154, because the families of batch 9 are far from each other.
  * 2. Wrong at the first defaults, with the distance 0.0953. The family went in after a search for its defaults.
  * 3. Wrong. Its distance was 0.0942, and it was the nearest of the four best candidates. It also went in after a search.

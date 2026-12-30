@@ -47,7 +47,8 @@ interface Leg {
 
 /**
  * This function plays the rounds of the game on the ways of a route (WILD-024). In each round, each edge searches its cheapest way against the ways of the other edges.
- * The search has the price of the crossings and no price of the turns, because it has no state for a turn. The test of a move has both prices, so a move always lowers the cost.
+ * The search has no price of the turns, because it has no state for a turn. It has the price of the crossings on each leg between two corners.
+ * The first leg and the last leg cost only their length in the search, so an edge can miss a cheaper way. The test of a move has each price, so a move always lowers the cost.
  * The edges with the most crossings go first. A tie goes to the id of the edge.
  */
 export function bestResponseWays(ways: readonly Way[], search: SharedSearch, options: Partial<BestResponseOptions> = {}): GameEnd {

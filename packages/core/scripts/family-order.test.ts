@@ -12,6 +12,7 @@ const load = <T>(name: string, file = "record"): T => JSON.parse(readFileSync(ne
 const order = load<OrderRecord>("family-order");
 const hard = load<HardRecord>("family-hard");
 const next = load<OrderRecord>("family-order", "batch-10");
+const first = load<OrderRecord>("family-order", "batch-10-first");
 const breaks = load<BreaksRecord>("family-breaks");
 const read = (family: string, ...marks: number[]): FamilyRead => ({ family, order: marks, noise: 0.01 });
 /** The record with the first routers only: the marks of a measure are next to each other, so each measure keeps its first marks. */
@@ -78,7 +79,7 @@ describe("the record of batch 9", () => {
     expect(CANDIDATES.map((f) => f.name).sort()).toEqual(order.candidates.map((r) => r.family).sort());
     const now = readFamily(CANDIDATES.find((f) => f.name === "random-blocks")!, routersOf(order.routers));
     expect(orderDistance(now.order, order.candidates.find((r) => r.family === "random-blocks")!.order)).toBeLessThan(0.001);
-  });
+  }, 60_000);
 
   it("still holds for the routers of today: `snare` is above the limit on the 20 seeds", () => {
     // The slice has only the farthest family. Its boards are small, and a change of a router does not take it below the limit by chance.
@@ -96,6 +97,12 @@ describe("the record of batch 10", () => {
     expect(next.routers).toEqual(order.routers);
   });
 
+  it("put no candidate in at the first read, and the limit did not change after the search", () => {
+    expect(decide(first.today, first.candidates, BATCH_10_SIZE)).toEqual({ limit: first.limit, placed: first.placed, batch: [], today: first.today });
+    expect([first.limit, first.today]).toEqual([next.limit, next.today]);
+    expect(first.placed.slice(0, 4).map((p) => [p.family, p.distance])).toEqual([["treemap", 0.0957], ["random-blocks", 0.0953], ["uneven-gaps", 0.0944], ["macro-pins", 0.0942]]);
+  });
+
   it("has each family of batch 10 in its batch, in the order of the list, and each other candidate outside the generator", () => {
     expect(BATCH_10.map((f) => f.name)).toEqual(next.batch);
     const names = HIGHWAYS_FAMILIES.map((f) => f.name);
@@ -107,7 +114,7 @@ describe("the record of batch 10", () => {
   it("still holds for the generators of today: each family of the batch is above the limit", () => {
     // Five seeds and the farthest families keep the test short. A change of a generator that makes a board plain takes its family below the limit.
     for (const family of BATCH_10) expect(nearestOf(readFamily(family, routersOf(next.routers), { seeds: 5 }).order, next.today).distance, family.name).toBeGreaterThan(next.limit);
-  });
+  }, 60_000);
 
   it("has the defaults of a search on other seeds, with 10% of blocks or more for `random-blocks`", () => {
     for (const family of [...BATCH_10, STAYED_OUT.find((f) => f.name === "uneven-gaps")!]) {

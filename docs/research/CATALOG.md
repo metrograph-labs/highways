@@ -3465,7 +3465,7 @@ Each value is the change of the mean over the 10 boards of a family, against the
 
 No strategy adds a break of a hard rule. Each router has the 783 pass-throughs of `corners` on `packed-grid`, and no other break.
 
-The verdicts of `best-response` against its base `corners` come from the same records. The gain is the mean over the families, and a value above 0 is better.
+The verdicts of `best-response` against its base `corners` come from the same records. The folder [`own-base`](verdicts/own-base/) has them, and also the ones of `physarum` against `shared-all` and of `soap-film` against `branched` with `alpha` 0. The gain is the mean over the families, and a value above 0 is better.
 
 | Set | Measure | Verdict | Gain | p | Families better, equal and worse |
 |---|---|---|---:|---:|---|
