@@ -44,6 +44,7 @@ export interface FinishedShard {
  * This function gives the times of the points of the finished shards, on the slowest processor.
  *
  * The law comes from least squares over the shards: the seconds of a shard against its count of records and the sum of its routes.
+ * A point that the time limit stopped has no whole time, so the law leaves out its time and its records. Its row keeps the time of the stop.
  *
  * @throws Error when fewer than 3 shards finished, or when a processor has no speed in `CPU_MS`.
  */
@@ -56,6 +57,7 @@ export function grammarTimes(shards: readonly FinishedShard[], configs: Readonly
   const y: number[] = [];
   for (const { cost, records } of shards) {
     const factor = toSlowest(cost.cpu);
+    const stopped = new Set(records.filter((r) => r.stopped !== undefined).map((r) => r.strategy));
     const byPoint = new Map<string, Map<string, number>>();
     for (const r of records) {
       const own = byPoint.get(r.strategy) ?? new Map<string, number>();
@@ -66,11 +68,13 @@ export function grammarTimes(shards: readonly FinishedShard[], configs: Readonly
       const config = configs.get(id);
       // A point that the shard holds on some inputs only has no whole time. Its next time is an estimate.
       if (config === undefined || own.size !== inputs.length) continue;
-      points.push({ id, ...pointKind(config), ms: inputs.map((i) => Math.round(own.get(i)!)) });
+      const stop = stopped.has(id) ? { stopped: Math.round((cost.costs?.[id] ?? cost.pointSeconds ?? 0) * factor) } : {};
+      points.push({ id, ...pointKind(config), ms: inputs.map((i) => Math.round(own.get(i)!)), ...stop });
     }
-    for (const own of byPoint.values()) for (const ms of own.values()) routes += ms / 1000;
-    x.push([cost.records, routes]);
-    y.push(cost.seconds * factor);
+    for (const [id, own] of byPoint) if (!stopped.has(id)) for (const ms of own.values()) routes += ms / 1000;
+    const lost = [...stopped].reduce((sum, id) => sum + (cost.costs?.[id] ?? 0), 0);
+    x.push([records.filter((r) => !stopped.has(r.strategy)).length, routes]);
+    y.push((cost.seconds - lost) * factor);
   }
   const [perRecord, perRouteSecond] = leastSquares(x, y, { intercept: false }).coefficients as [number, number];
   const round = (v: number): number => Math.round(Math.max(0, v) * 1000) / 1000;
