@@ -7,7 +7,7 @@ import { FileTimeReporter } from "./file-time.ts";
 export default defineConfig({
   test: {
     include: censusFiles(),
-    reporters: ["default", ...(process.env["GITHUB_ACTIONS"] === "true" ? ["github-actions" as const] : []), new FileTimeReporter({ enforce: false, summary: process.env["GITHUB_STEP_SUMMARY"] })],
+    reporters: ["default", ...(process.env["GITHUB_ACTIONS"] === "true" ? ["github-actions" as const] : []), new FileTimeReporter({ folder: "packages/core", enforce: false, summary: process.env["GITHUB_STEP_SUMMARY"] })],
     env: { GITHUB_STEP_SUMMARY: "", CORE_CENSUS: "1" },
   },
 });

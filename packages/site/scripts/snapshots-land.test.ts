@@ -98,15 +98,22 @@ describe("the landing of a finished run", () => {
     if (moved !== undefined) {
       const lines = join(folderOf(moved.name), "screen.jsonl");
       const records = readFileSync(lines, "utf8");
-      const { strategy } = moved.snapshot.rows[0]!;
-      // The records of a screen with no such strategy do not give its rows.
-      writeFileSync(lines, records.split("\n").filter((l) => !l.includes(`"strategy":"${strategy}"`)).join("\n"));
-      expect(land().status).toBe(1);
+      // The records of a screen with only the base and one other strategy do not give the rows of the snapshot. Few strategies make the proof short.
+      const some = [moved.snapshot.base, moved.snapshot.rows.at(-1)!.strategy].map((s) => `"strategy":"${s}"`);
+      writeFileSync(lines, records.split("\n").filter((l) => some.some((s) => l.includes(s))).join("\n"));
+      const unproved = land();
+      expect(unproved.status).toBe(1);
+      expect(unproved.err).toContain("The records do not give the rows of");
       expect(state()).toEqual(before);
       rmSync(lines);
       expect(land().err).toContain(`${moved.name}: the artifact has no screen.jsonl`);
       expect(state()).toEqual(before);
       writeFileSync(lines, records);
+    }
+    // The first test proves the records. Here a small program writes the proved file in place of a second proof, because a proof takes most of the time of a landing.
+    if (moved !== undefined) {
+      const proved = JSON.stringify(join(ROOT, recordsOf(moved.name)));
+      writeFileSync(join(work, "packages/core/scripts/verdict-records.ts"), `import { copyFileSync } from "node:fs";\ncopyFileSync(${proved}, process.argv[process.argv.indexOf("--out") + 1]!);\n`);
     }
     // A step after the snapshots fails, so the command puts each file back.
     for (const script of ["route-pairs-claims.ts", "queue.ts"]) {

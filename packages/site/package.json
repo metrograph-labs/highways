@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/page-start.ts",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run && node ../core/scripts/gates/file-time.ts packages/site node_modules/.vitest/file-times.json",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },

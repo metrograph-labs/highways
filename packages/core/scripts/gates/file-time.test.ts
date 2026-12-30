@@ -20,12 +20,12 @@ describe("the time limit of one test file (FILE-TIME)", () => {
 
   it("shows the slowest files, and each file over the limit", () => {
     const many = Array.from({ length: TABLE_ROWS + 5 }, (_, i) => file(`f${String(i).padStart(2, "0")}.test.ts`, 100 - i, 3));
-    const rows = (limit: number): string[] => fileTimeTable(readFileTimes(many, limit), limit).split("\n").filter((l) => l.includes(".test.ts"));
+    const rows = (limit: number): string[] => fileTimeTable(readFileTimes(many, limit), "packages/core", limit).split("\n").filter((l) => l.includes(".test.ts"));
     expect(rows(1000)).toHaveLength(TABLE_ROWS);
     expect(rows(1)).toHaveLength(TABLE_ROWS + 5);
     expect(rows(99.5)[0]).toBe("| 100.0 | 3 | f00.test.ts (over the limit) |");
     expect(rows(99.5)[1]).toBe("| 99.0 | 3 | f01.test.ts |");
-    expect(fileTimeTable(readFileTimes(many, 99.5), 99.5)).toContain("15 files with 45 cases took 1395 s of worker time. The limit of one file is 99.5 s, and 1 files are over it.");
+    expect(fileTimeTable(readFileTimes(many, 99.5), "packages/site", 99.5)).toContain("15 files with 45 cases took 1395 s of worker time. The limit of one file is 99.5 s, and 1 files are over it.");
   });
 
   // The reporter starts in a real run of Vitest, because Vitest sets the exit code after the reporters.
@@ -43,20 +43,44 @@ describe("the time limit of one test file (FILE-TIME)", () => {
       writeFileSync(join(dir, "slow.test.mjs"), `import { it } from ${url(join(vitest, "dist/index.js"))};\nconst wait = () => new Promise((done) => setTimeout(done, 300));\n${place === "in a test" ? "it(\"waits\", wait);" : "await wait();\nit(\"is fast\", () => {});"}\n`);
       writeFileSync(
         join(dir, "vitest.config.mjs"),
-        `import { FileTimeReporter } from ${url(fileURLToPath(new URL("./file-time.ts", import.meta.url)))};\nexport default { test: { include: ["*.test.mjs"], reporters: [new FileTimeReporter(${JSON.stringify({ limit, enforce, summary })})] } };\n`,
+        `import { FileTimeReporter } from ${url(fileURLToPath(new URL("./file-time.ts", import.meta.url)))};\nexport default { test: { include: ["*.test.mjs"], reporters: [new FileTimeReporter(${JSON.stringify({ folder: "packages/site", limit, enforce, summary })})] } };\n`,
       );
       const run = spawnSync(process.execPath, [join(vitest, "vitest.mjs"), "run", "--root", dir, "--maxWorkers=1"], { encoding: "utf8", cwd: dir });
       expect(run.status, run.stdout + run.stderr).toBe(exit);
       expect(readFileSync(summary, "utf8")).toContain("slow.test.mjs");
-      expect(run.stderr.includes("::error file=packages/core/slow.test.mjs::")).toBe(exit === 1);
+      expect(run.stderr.includes("::error file=packages/site/slow.test.mjs::")).toBe(exit === 1);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   }, 60_000);
 
+  it.each([
+    { seconds: 41, ci: "true", exit: 1 },
+    { seconds: 40, ci: "true", exit: 0 },
+    { seconds: 41, ci: "", exit: 0 },
+  ])("gives the exit code $exit to a report with a file of $seconds s and CI '$ci'", ({ seconds, ci, exit }) => {
+    const dir = mkdtempSync(join(tmpdir(), "file-time-"));
+    try {
+      const [report, summary] = [join(dir, "report.json"), join(dir, "summary.md")];
+      const name = fileURLToPath(new URL("../../../site/src/slow.test.ts", import.meta.url));
+      writeFileSync(report, JSON.stringify({ testResults: [{ name, startTime: 1000, endTime: 1000 + seconds * 1000, assertionResults: [{}, {}] }] }));
+      const run = spawnSync(process.execPath, [fileURLToPath(new URL("./file-time.ts", import.meta.url)), "packages/site", report], { encoding: "utf8", env: { ...process.env, CI: ci, GITHUB_STEP_SUMMARY: summary } });
+      expect(run.status, run.stderr).toBe(exit);
+      expect(readFileSync(summary, "utf8")).toContain(`| ${seconds}.0 | 2 | src/slow.test.ts`);
+      expect(run.stderr.includes("::error file=packages/site/src/slow.test.ts::")).toBe(exit === 1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("reads the report of the site after the tests of the site", () => {
+    const { scripts } = JSON.parse(readFileSync(new URL("../../../site/package.json", import.meta.url), "utf8")) as { scripts: Record<string, string> };
+    expect(scripts["test"]).toBe("vitest run && node ../core/scripts/gates/file-time.ts packages/site node_modules/.vitest/file-times.json");
+  });
+
   it("names the three ways to a shorter time in the line of a slow file", () => {
     expect(overLine(file("src/slow.test.ts", 51.26))).toBe(
-      "src/slow.test.ts took 51.3 s, and the limit of one test file is 40 s. Compute a shared input one time, take a smaller board that holds the same law, or give the whole set to the job census (src/census.test-util.ts).",
+      "src/slow.test.ts took 51.3 s, and the limit of one test file is 40 s. Compute a shared input one time, take a smaller board that holds the same law, or give the whole set of a core test to the job census (packages/core/src/census.test-util.ts).",
     );
   });
 });
