@@ -135,6 +135,9 @@ The core registers its generators as families of the shared registry of `@mark1r
 | `commit-graph` | `commits`, `lanes`, `branch`, `merge`, `lane`, `row` | `mulberry32` of the seed | `exact` |
 | `small-world` | `side`, `near`, `rewire`, `gap` | `mulberry32` of the seed | `exact` |
 | `reversal` | `lines`, `block`, `width`, `gap` | `mulberry32` of the seed | `exact` |
+| `treemap` | `boxes`, `gap`, `skew`, `edges` | `mulberry32` of the seed | `exact` |
+| `macro-pins` | `cols`, `rows`, `pins`, `pitch`, `gap`, `nets` | `mulberry32` of the seed | `exact` |
+| `random-blocks` | `cols`, `rows`, `cell`, `blocked`, `nodes`, `edges` | `mulberry32` of the seed | `exact` |
 
 - The name `kind` is reserved, so the dimension of the fixture kind is `layout`. The record keeps it as `params.kind`.
 - Each family of a screen set has the defaults of its screen family. Thus `generate(name, seed)` with no dimension gives the board of the screen set for that seed.
@@ -184,8 +187,21 @@ The core registers its generators as families of the shared registry of `@mark1r
   - `commit-graph`: the history of a repository. Each commit has its own row, and each open branch has its own lane.
   - `small-world`: the graph of Watts and Strogatz (Nature 393, 1998) on a square ring. A few edges get a random other end, so they cross the empty middle.
   - `reversal`: two columns of boxes in reverse order. Each two edges of a block cross in each drawing, so the least count of crossings is known.
+  - `treemap`: a rectangle that cuts divide into boxes of many sizes. A cut is 1 unit wide, so no route can keep its free space.
+  - `macro-pins`: large blocks with a row of near pins on each side. A net starts on any side, so many nets go around their own block.
+  - `random-blocks`: blocks in random cells of a grid, as the random maps of the path finding benchmarks. An edge exists only when free cells join its ends.
 - The record `packages/core/scripts/data/family-order/record.json` tells why a family of batch 9 went in. It has the order of the routers on each family, and the distance of two orders.
   A candidate goes in when its distance to the nearest family is above the median of the families before it. Six of the 14 candidates stayed out: five below the limit, and one above the size of a batch.
+- The record `packages/core/scripts/data/family-order/batch-10.json` ranks the 9 candidates of batch 10. It takes the reads of the 45 families from the record of batch 9.
+  - The limit went up from 0.091 to 0.1154, because the families of batch 9 are far from each other. At their first defaults, no candidate was above it. The farthest was `treemap`, at 0.0957.
+  - The limit did not change. A genetic search then chose other defaults for the four farthest candidates, on the seeds 100 to 103. The records are in `scripts/data/family-hard`.
+  - The best case of `random-blocks` had 2 blocks in 200 cells. Thus its defaults are the best case with 10% of blocks or more, as in the maps of the benchmark.
+  - On the 20 seeds from 0, the distances are 0.527 for `treemap`, 0.350 for `macro-pins`, 0.303 for `random-blocks` and 0.193 for `uneven-gaps`. A batch has 3 families, so `uneven-gaps` is the first candidate of the next batch.
+  - The chosen boards are small, with 8 to 20 boxes. Larger boards of `random-blocks` are near a known family: the best one with 40 or more boxes and edges has the distance 0.096.
+- The record `packages/core/scripts/data/family-breaks/record.json` counts the boards on which a router breaks a hard rule, for each candidate and each router. Its module has the predictions.
+  - On `treemap` and on `random-blocks`, `straight` and `plugs` break a rule on 20 of 20 boards. No other router breaks one on the three families.
+  - Two candidates that stayed out show faults. On `import-graph`, 13 routers that share ways go through a frame on 20 of 20 boards, and `seams` gives no route to some edges.
+  - On `service-map`, the counts of a level of `sections` do not add up on 5 of 20 boards. No family of the generator shows this fault at its first 5 seeds.
 - A new weekly family goes at the end of `WEEKLY_FAMILIES`. A new screen set is a separate item.
 
 The manifest of a corpus is `corpus.json`. `corpusManifest` writes it.

@@ -1,14 +1,18 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { BATCH_10 } from "../src/families/batch-10.ts";
 import { BATCH_9, SNARE } from "../src/families/batch-9.ts";
 import { COVERAGE_FAMILIES, HIGHWAYS_FAMILIES } from "../src/families/index.ts";
-import { STAYED_OUT } from "./family-candidates.ts";
+import { readBreaks, type BreaksRecord } from "./family-breaks-rows.ts";
+import { CANDIDATES_10, STAYED_OUT } from "./family-candidates.ts";
 import { dimsOf, familySpace, hardRecord, MAX_SIZE, MIN_EDGES, readCase, SEARCH_SEEDS, type HardRecord } from "./family-hard-rows.ts";
-import { decide, marksOf, nearestOf, noveltyLimit, ORDER_MEASURES, orderDistance, placeCandidates, readFamily, routersOf, SEEDS, type FamilyRead, type OrderRecord } from "./family-order-rows.ts";
+import { BATCH_10_SIZE, decide, marksOf, nearestOf, noveltyLimit, ORDER_MEASURES, ORDER_ROUTERS, orderDistance, placeCandidates, readFamily, readsAfter, routersOf, SEEDS, type FamilyRead, type OrderRecord } from "./family-order-rows.ts";
 
-const load = <T>(name: string): T => JSON.parse(readFileSync(new URL(`data/${name}/record.json`, import.meta.url), "utf8")) as T;
+const load = <T>(name: string, file = "record"): T => JSON.parse(readFileSync(new URL(`data/${name}/${file}.json`, import.meta.url), "utf8")) as T;
 const order = load<OrderRecord>("family-order");
 const hard = load<HardRecord>("family-hard");
+const next = load<OrderRecord>("family-order", "batch-10");
+const breaks = load<BreaksRecord>("family-breaks");
 const read = (family: string, ...marks: number[]): FamilyRead => ({ family, order: marks, noise: 0.01 });
 /** The record with the first routers only: the marks of a measure are next to each other, so each measure keeps its first marks. */
 const firstRouters = (r: OrderRecord, count: number): Pick<OrderRecord, "today" | "routers"> => ({
@@ -63,9 +67,10 @@ describe("the record of batch 9", () => {
   it("has each family of batch 9 in its batch, in the order of the list, and each other candidate outside the generator", () => {
     expect(BATCH_9.map((f) => f.name)).toEqual(order.batch);
     const out = order.placed.map((p) => p.family).filter((f) => !order.batch.includes(f));
-    expect(STAYED_OUT.map((f) => f.name).sort()).toEqual(out.sort());
+    // A candidate that stayed out can go in with a later batch.
     const names = HIGHWAYS_FAMILIES.map((f) => f.name);
-    expect(out.filter((f) => names.includes(f))).toEqual([]);
+    expect(out.filter((f) => names.includes(f))).toEqual(["random-blocks"]);
+    expect(out.filter((f) => !names.includes(f)).filter((f) => !STAYED_OUT.some((s) => s.name === f))).toEqual([]);
     expect(order.today.map((r) => r.family)).toEqual(names.slice(0, 37));
   });
 
@@ -73,6 +78,60 @@ describe("the record of batch 9", () => {
     // The slice has only the farthest family. Its boards are small, and a change of a router does not take it below the limit by chance.
     const now = readFamily(SNARE, routersOf(order.routers));
     expect(nearestOf(now.order, order.today).distance).toBeGreaterThan(order.limit);
+  });
+});
+
+describe("the record of batch 10", () => {
+  it("follows from its own reads, and its families of today are the ones of batch 9 with the same reads", () => {
+    const again = decide(next.today, next.candidates, BATCH_10_SIZE);
+    expect({ limit: next.limit, placed: next.placed, batch: next.batch, today: next.today }).toEqual(again);
+    const plain = next.today.map(({ family, noise, order: marks }) => ({ family, noise, order: marks }));
+    expect(plain).toEqual(readsAfter(order));
+    expect(next.routers).toEqual(order.routers);
+  });
+
+  it("has each family of batch 10 in its batch, in the order of the list, and each other candidate outside the generator", () => {
+    expect(BATCH_10.map((f) => f.name)).toEqual(next.batch);
+    const names = HIGHWAYS_FAMILIES.map((f) => f.name);
+    expect(names.slice(-3)).toEqual(next.batch);
+    expect(next.today.map((r) => r.family)).toEqual(names.slice(0, 45));
+    expect(next.placed.map((p) => p.family).filter((f) => !next.batch.includes(f)).sort()).toEqual(STAYED_OUT.map((f) => f.name).sort());
+  });
+
+  it("still holds for the generators of today: each family of the batch is above the limit", () => {
+    // Five seeds and the farthest families keep the test short. A change of a generator that makes a board plain takes its family below the limit.
+    for (const family of BATCH_10) expect(nearestOf(readFamily(family, routersOf(next.routers), { seeds: 5 }).order, next.today).distance, family.name).toBeGreaterThan(next.limit);
+  });
+
+  it("has the defaults of a search on other seeds, with 10% of blocks or more for `random-blocks`", () => {
+    for (const family of [...BATCH_10, STAYED_OUT.find((f) => f.name === "uneven-gaps")!]) {
+      const search = load<HardRecord>("family-hard", family.name);
+      const best = search.rows.filter((r) => r.status === "feasible" && (family.name !== "random-blocks" || Number(r.dims["blocked"]) >= 10)).sort((a, b) => b.distance! - a.distance!)[0]!;
+      expect(Object.fromEntries(family.dimensions.map((d) => [d.name, d.default])), family.name).toEqual(best.dims);
+      expect([search.rows.length, Math.min(...search.seeds)]).toEqual([400, 100]);
+      expect(next.placed.find((p) => p.family === family.name)!.distance, family.name).toBeLessThan(best.distance!);
+    }
+  });
+});
+
+describe("the record of the broken rules", () => {
+  it("has a row for each candidate of batch 10 and each router, and only `straight` and `plugs` break a rule on the batch", () => {
+    expect(breaks.rows.map((r) => `${r.family} ${r.router}`)).toEqual(CANDIDATES_10.flatMap((f) => ORDER_ROUTERS.map((r) => `${f.name} ${r.name}`)));
+    const batch = breaks.rows.filter((r) => next.batch.includes(r.family) && r.boards > 0).map((r) => [r.family, r.router, r.boards]);
+    expect(batch).toEqual([
+      ["treemap", "straight", 20],
+      ["treemap", "plugs", 20],
+      ["random-blocks", "straight", 20],
+      ["random-blocks", "plugs", 20],
+    ]);
+  });
+
+  it("still holds for the routers of today on the first boards of each family", () => {
+    const some = ORDER_ROUTERS.filter((r) => ["straight", "corners", "shared", "sections"].includes(r.name)).map((r) => ({ ...r.router, name: r.name }));
+    for (const family of BATCH_10) {
+      const { rows } = readBreaks(family, some, 3);
+      for (const row of rows) expect(row.boards > 0, `${row.family} ${row.router}`).toBe(breaks.rows.find((r) => r.family === row.family && r.router === row.router)!.boards > 0);
+    }
   });
 });
 

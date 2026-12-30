@@ -43,6 +43,9 @@ const DIGESTS: Readonly<Record<string, readonly [string, number, number]>> = {
   "commit-graph": ["fe7254f87b13debc", 48, 55],
   "small-world": ["66d494d5c1c3be25", 28, 55],
   reversal: ["3022cfbc33cb8dd7", 24, 12],
+  treemap: ["d1591b1572e46be7", 19, 86],
+  "macro-pins": ["1dda952f70ee686e", 2, 6],
+  "random-blocks": ["00f2d032c0c4b9f0", 6, 10],
 };
 
 const overlap = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -90,9 +93,9 @@ function reached(table: readonly (readonly boolean[])[]): number {
 }
 
 describe("the families of FAMILIES-WEEKLY", () => {
-  it("has 30 families at the end of HIGHWAYS_FAMILIES, each exact, of version 1 and owned by highways", () => {
+  it("has 33 families at the end of HIGHWAYS_FAMILIES, each exact, of version 1 and owned by highways", () => {
     expect(WEEKLY_FAMILIES.map((f) => f.name)).toEqual(Object.keys(DIGESTS));
-    expect(HIGHWAYS_FAMILIES.slice(-30)).toEqual(WEEKLY_FAMILIES);
+    expect(HIGHWAYS_FAMILIES.slice(-33)).toEqual(WEEKLY_FAMILIES);
     for (const f of WEEKLY_FAMILIES) expect([f.version, f.owner, f.crossEngine], f.name).toEqual([1, "highways", "exact"]);
   });
 
