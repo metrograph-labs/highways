@@ -12,8 +12,10 @@ import { createFamilyRegistry, type DimensionValues, type HighwaysFamily } from 
 import type { Router } from "../src/model.ts";
 import { boardOrder, meanOrder, nearestOf, round4, routersOf, type FamilyRead, type OrderRecord } from "./family-order-rows.ts";
 
-/** The command that writes the record again. */
+/** The command that writes the record of batch 9 again. */
 export const REGENERATE = "node packages/core/scripts/family-hard.ts snare packages/core/scripts/data/family-hard/record.json";
+/** This function gives the command that writes the record of a candidate of batch 10 again. */
+export const regenerate10 = (family: string): string => `node packages/core/scripts/family-hard.ts ${family} packages/core/scripts/data/family-hard/${family}.json 10`;
 /** The version of the record. */
 export const SCHEMA = "family-hard/1";
 /** The seeds of the boards of an evaluation. The record `family-order/1` reads the seeds from 0, so no board is in the two records. */
@@ -92,7 +94,7 @@ export function readCase(family: HighwaysFamily, dims: DimensionValues, today: r
 }
 
 /** This function starts the search on a family, against the reads of the families of today in a record `family-order/1`. */
-export function hardRecord(family: HighwaysFamily, order: Pick<OrderRecord, "today" | "routers">, evaluations: number = EVALUATIONS): HardRecord {
+export function hardRecord(family: HighwaysFamily, order: Pick<OrderRecord, "today" | "routers">, evaluations: number = EVALUATIONS, regenerate: string = REGENERATE): HardRecord {
   const routers = routersOf(order.routers);
   const run = evolve(familySpace(family), {
     objectives: [
@@ -107,5 +109,5 @@ export function hardRecord(family: HighwaysFamily, order: Pick<OrderRecord, "tod
   const rows = run.rows.map((r): HardRow => ({ index: r.index, generation: r.generation, status: r.status, dims: dimsOf(run.configs[r.config]!), distance: r.values["distance"] ?? null, size: r.values["size"] ?? null, front: r.front }));
   const best = rows.filter((r) => r.status === "feasible").sort((a, b) => b.distance! - a.distance!)[0];
   if (best === undefined) throw new RangeError(`The search on ${family.name} has no case that keeps the constraints.`);
-  return { schema: SCHEMA, regenerate: REGENERATE, family: family.name, run: run.run, seed: run.seed, seeds: SEARCH_SEEDS, stop: run.stop, counts: { ...run.counts }, best, rows };
+  return { schema: SCHEMA, regenerate, family: family.name, run: run.run, seed: run.seed, seeds: SEARCH_SEEDS, stop: run.stop, counts: { ...run.counts }, best, rows };
 }
