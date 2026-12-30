@@ -82,7 +82,7 @@
     "@mark1russell7/strategy-space": "^0.1.0",
     "@types/node": "^26.6.4",
     "@vitest/coverage-v8": "^5.0.3",
-    "fast-check": "^4.11.1",
+    "fast-check": "^5.0.0",
     "highs": "^1.15.4",
     "highways-0-5-1": "npm:@mark1russell7/highways@0.5.1",
     "highways-0-8-0": "npm:@mark1russell7/highways@0.8.0",
