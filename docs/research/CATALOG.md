@@ -3407,6 +3407,34 @@ The record `image-read/1` has the losses on the 15 families of `screen-v3`, each
 - `energy-zoom` has the turn of `energy` and less detour. On `screen-v3`, 109 and 104 of 150 boards have fewer near lanes (R12) with `energy-ink` and `energy-zoom`.
 - The cost is the alignment (P3). It gets worse on 131 of 150 boards with `energy-zoom`, against 97 with `energy`. So the default of `energy` has no image loss.
 
+## Four ideas from the top of the queue
+
+This wave takes the four ideas with the largest score in [the build queue](#the-build-queue) that a screen can decide. The two ideas above them are not in the wave:
+
+- RULE-043 imitates an exact solver. That solver is RULE-013, and it has no build.
+- NAT-046 tunes the options of a strategy. It gives no route of its own, so B2, B3 and B6 cannot read it.
+
+| Idea | Score | Key | What it does | How it differs from a near operator |
+|---|---:|---|---|---|
+| NAT-007 | 12.25 | `router/ants` | Ants walk the corner graph, and a short way gets more pheromone | `reroute` changes the prices by the use of a link, with no random walk |
+| NAT-025 | 12.25 | `highway/soap-film` | The shortest tree of a fan around the boxes, with junctions of 120 degrees | `branched` with `alpha` 0 merges neighbours by their angle around the root |
+| WILD-024 | 11.69 | `router/best-response` | Each edge takes its cheapest way against the ways of all other edges, until no edge moves | `angle-cross` starts from `shared` and prices the angle of a crossing |
+| NAT-001 | 10.68 | `highway/physarum` | A tube grows with its flow and dies with no flow, and the tubes that stay are the highways | `current-corridors` solves the currents one time, with no growth |
+
+### The predictions of the four
+
+The predictions are older than the first run of each strategy. Each value is the change of the mean over the 10 boards of a family of `screen-v2`.
+
+| Idea | Base | B2 share | B3 q0.95 | B6 max | The measure of its rule | Chance to keep |
+|---|---|---|---|---|---|---:|
+| NAT-007 | `shared` | 0.00 on `dense-groups` | +0.03 on `dense-groups` | 0 on `dense-groups` | B1: -0.02 on `dense-groups`. The rule asks for +0.03 | 15% |
+| NAT-025 | `branched` with `alpha` 0 | 0.00 on `small-clustered` | +0.03 on `small-clustered` | -15 degrees on `small-clustered` | B1: +0.03 on `small-clustered`. The rule asks for a larger B1 | 60% |
+| WILD-024 | `corners` | -0.05 on `dense-groups` | +0.08 on `dense-groups` | +10 degrees on `dense-groups` | R1: -25% on `dense-groups` and `small-clustered`. The rule asks for -15%, and for less than +5% on R5 q0.95 | 45% |
+| NAT-001 | `shared-all` | -0.05 on `small-clustered` | -0.10 on `small-clustered` | 0 on `small-clustered` | B1: -0.15 on `small-clustered`. The rule asks for +0.05 | 10% |
+
+- No strategy adds a break of a hard rule, on each board.
+- The board `mid-fanout` of the records is not in a screen set. The family `fan-out` of `screen-v3` takes its place.
+
 ## Gaps
 
 - The screen does not have `G5` and the 12 ids of waves 4 to 7 yet.
