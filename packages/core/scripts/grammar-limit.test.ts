@@ -8,22 +8,26 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { screen, screenInputs, SCREEN_SETS } from "../src/bench/screen/index.ts";
 import { routeDrawSpace } from "../src/route-space.ts";
 import { joinShards, type ShardRecord } from "./grammar-join.ts";
-import { screenPoints, type PointResult } from "./grammar-limit.ts";
+import { screenPoints, type PointResult, type PointTask } from "./grammar-limit.ts";
 import { pointsFile } from "./grammar-points-rows.ts";
 import type { GrammarCost } from "./grammar-screen.ts";
 import { pointStrategy } from "./grammar-worker.ts";
 
 // A worker that sends one record for each input. The point `endless` never ends its second input, as a router with too many steps. The point `bad` gives an error.
 const SOURCE = `
-  const { parentPort } = require("node:worker_threads");
-  parentPort.on("message", ({ id, inputs }) => {
+  import { parentPort, workerData } from "node:worker_threads";
+  const { caseProgress } = await import(workerData.supervise);
+  const progress = caseProgress(workerData.progressFile);
+  for (const { id, inputs } of workerData.tasks) {
+    progress.start(id);
     if (id === "bad") throw new Error("a bad point");
     inputs.forEach((input, i) => {
       if (id === "endless" && i === 1) for (;;) {}
-      parentPort.postMessage([{ id, input }]);
+      parentPort.postMessage({ id, records: [{ id, input }] });
     });
-  });
-  parentPort.postMessage("ready");
+    parentPort.postMessage({ id, seconds: 0.5 });
+    progress.end(id);
+  }
 `;
 interface Row {
   readonly id: string;
@@ -31,13 +35,16 @@ interface Row {
 }
 /** This function screens points with the worker above. It gives the results and the count of the workers. */
 const run = async (ids: readonly string[], limitS: number) => {
+  const dir = mkdtempSync(join(tmpdir(), "grammar-limit-"));
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+  const progressFile = join(dir, "progress.jsonl");
   const results: PointResult<Row>[] = [];
   let workers = 0;
-  const start = (): Worker => {
+  const start = (tasks: readonly PointTask[]): Worker => {
     workers++;
-    return new Worker(SOURCE, { eval: true });
+    return new Worker(new URL(`data:text/javascript,${encodeURIComponent(SOURCE)}`), { workerData: { tasks, progressFile, supervise: import.meta.resolve("@mark1russell7/rigor-bench/supervise") } });
   };
-  const end = screenPoints<Row>(ids.map((id) => ({ id, inputs: ["a", "b", "c"] })), start, limitS, (r) => results.push(r), (r) => r.input);
+  const end = screenPoints<Row>(ids.map((id) => ({ id, inputs: ["a", "b", "c"] })), { start, progressFile, limitS, done: (r) => results.push(r), inputOf: (r) => r.input, pollMs: 50 });
   return { end: await end.then(() => "end", (error: Error) => error.message), results, workers };
 };
 
@@ -50,7 +57,7 @@ describe("the time limit of a point", () => {
       ["endless", ["a"], ["b", "c"]],
       ["last", ["a", "b", "c"], []],
     ]);
-    expect(results[1]!.seconds).toBeGreaterThanOrEqual(1.99);
+    expect(results.map((r) => r.seconds)).toEqual([0.5, 2, 0.5]);
     expect(workers).toBe(2);
   }, 30_000);
 

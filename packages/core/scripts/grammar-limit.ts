@@ -1,7 +1,8 @@
 // The time limit of each point of a grammar screen (D23 step 4). A few points cost most of the time, and the cost of a point is not known before its run.
-// A router is synchronous code, so no timer of its own thread can stop it. Each point thus runs in a worker thread, and the limit ends the worker.
+// A router is synchronous code, so no timer of its own thread can stop it. The points thus run in a worker thread, and `superviseCases` ends a worker that passes the limit.
 // The next point gets a new worker. The records of the finished inputs of a stopped point stay.
 import type { Worker } from "node:worker_threads";
+import { superviseCases, type SupervisedChild } from "@mark1russell7/rigor-bench/supervise";
 
 /**
  * The time limit of one point on all its inputs, in seconds of the runner.
@@ -20,83 +21,62 @@ export interface PointResult<R> {
   readonly task: PointTask;
   /** One record for each finished input. */
   readonly records: readonly R[];
-  /** The time of the point in its worker, with the measures of its routes. */
+  /** The time of the point in its worker, with the measures of its routes. A stopped point has the time limit. */
   readonly seconds: number;
   /** The inputs with no record, because the limit stopped the point. The list is empty for a finished point. */
   readonly stopped: readonly string[];
 }
 
-/** The messages of a worker. It sends `ready` one time, and then the records of each input of its point. */
-export type WorkerReply<R> = "ready" | readonly R[];
+/**
+ * A message of a worker. The worker sends the records of each input as soon as it has them, and then the time of the point in seconds.
+ * It writes the end of the point with `caseProgress` after that message, so no ended point is without its time.
+ */
+export type WorkerReply<R> = { readonly id: string; readonly records: readonly R[] } | { readonly id: string; readonly seconds: number };
 
-/** This function gives the first value that `start` sends to its callback. An error or an early end of the worker rejects it. */
-function reply<T>(worker: Worker, start: (done: (value: T) => void) => { readonly message: (value: unknown) => void; readonly stop?: () => void }): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const end = (): void => {
-      worker.off("message", own.message).off("error", failed).off("exit", left);
-      own.stop?.();
-    };
-    const failed = (error: unknown): void => {
-      end();
-      reject(error instanceof Error ? error : new Error(String(error)));
-    };
-    const left = (code: number): void => failed(new Error(`The worker of the grammar screen ended with the code ${code} before its point.`));
-    const own = start((value) => {
-      end();
-      resolve(value);
-    });
-    worker.on("message", own.message).on("error", failed).on("exit", left);
-  });
+/** The options of `screenPoints`. */
+export interface ScreenPointsOptions<R> {
+  /** This function starts a worker on the points that are left. The worker writes the start and the end of each point to the progress file. */
+  readonly start: (left: readonly PointTask[]) => Worker;
+  /** The file that the worker writes with `caseProgress`. */
+  readonly progressFile: string;
+  /** The time limit of each point, in seconds. */
+  readonly limitS: number;
+  /** This function is the callback for the result of each point, in the order of the points. */
+  readonly done: (result: PointResult<R>) => void;
+  /** This function gives the input of a record. */
+  readonly inputOf: (record: R) => string;
+  /** The time between two looks at the progress file, in milliseconds. The default is the one of `superviseCases`. */
+  readonly pollMs?: number;
 }
 
 /**
- * This function screens each task in a worker, one after the other, and gives each result to `done`.
- * The time of a task starts when its worker is ready, so the start of a worker does not count.
+ * This function screens each task in a worker, one after the other.
+ * The time of a point starts when the worker starts the point, so the start of a worker does not count.
  *
- * @param start - This function starts a worker. The worker sends `ready`, gets one task at a time, and sends the records of each input.
- * @param limitS - The time limit of each task, in seconds.
- * @param inputOf - This function gives the input of a record.
  * @throws Error when a worker fails. The results before the failure are with `done`.
  */
-export async function screenPoints<R>(tasks: readonly PointTask[], start: () => Worker, limitS: number, done: (result: PointResult<R>) => void, inputOf: (record: R) => string): Promise<void> {
+export async function screenPoints<R>(tasks: readonly PointTask[], { start, progressFile, limitS, done, inputOf, pollMs }: ScreenPointsOptions<R>): Promise<void> {
   if (!(limitS > 0)) throw new Error(`The time limit of ${limitS} seconds is not more than 0.`);
-  let worker: Worker | undefined;
-  try {
-    for (const task of tasks) {
-      if (task.inputs.length === 0) {
-        done({ task, records: [], seconds: 0, stopped: [] });
-        continue;
-      }
-      if (worker === undefined) {
-        const next = start();
-        worker = next;
-        await reply<void>(next, (ready) => ({ message: () => ready() }));
-      }
-      const records: R[] = [];
-      const own = worker;
-      const from = performance.now();
-      const finished = await reply<boolean>(own, (end) => {
-        const timer = setTimeout(() => end(false), limitS * 1000);
-        own.postMessage(task);
-        return {
-          message: (value) => {
-            records.push(...(value as readonly R[]));
-            if (records.length >= task.inputs.length) end(true);
-          },
-          stop: () => clearTimeout(timer),
-        };
-      });
-      const seconds = (performance.now() - from) / 1000;
-      if (!finished) {
-        worker = undefined;
-        // An error of a worker that ends is not an error of the screen.
-        own.on("error", () => {});
-        await own.terminate();
-      }
-      const has = new Set(records.map(inputOf));
-      done({ task, records, seconds, stopped: task.inputs.filter((i) => !has.has(i)) });
-    }
-  } finally {
-    await worker?.terminate();
-  }
+  const open = new Map(tasks.map((task) => [task.id, { task, records: [] as R[] }]));
+  let fault: unknown;
+  const end = (id: string, seconds: number): void => {
+    const point = open.get(id);
+    // A point can send its time just before the supervisor stops its worker. It has a result then.
+    if (point === undefined) return;
+    open.delete(id);
+    const has = new Set(point.records.map(inputOf));
+    done({ ...point, seconds, stopped: point.task.inputs.filter((i) => !has.has(i)) });
+  };
+  const child = (left: readonly string[]): SupervisedChild => {
+    const worker = start(tasks.filter((t) => left.includes(t.id)));
+    worker.on("message", (reply: WorkerReply<R>) => {
+      if ("seconds" in reply) end(reply.id, reply.seconds);
+      else open.get(reply.id)?.records.push(...reply.records);
+    });
+    worker.on("error", (error) => (fault = error));
+    return { stop: () => void worker.terminate(), exited: new Promise((resolve) => worker.on("exit", resolve)) };
+  };
+  const cases = tasks.map((t) => ({ id: t.id, budgetMs: limitS * 1000 }));
+  const { code, left } = await superviseCases({ cases, progressFile, start: child, onEnd: ({ id }) => end(id, limitS), ...(pollMs === undefined ? {} : { pollMs }) });
+  if (left.length > 0) throw fault instanceof Error ? fault : new Error(`The worker of the grammar screen ended with the code ${code} before the point ${left[0]}.`);
 }

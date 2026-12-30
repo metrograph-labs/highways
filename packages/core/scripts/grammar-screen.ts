@@ -107,12 +107,12 @@ if (process.argv[1]?.endsWith("grammar-screen.ts")) {
     renameSync(`${costPath}.new`, costPath);
     return cost;
   };
-  const worker = (): Worker => new Worker(new URL("grammar-worker.ts", import.meta.url), { workerData: { grammarSet: setId, points } satisfies GrammarWorkerData });
-  await screenPoints<LayoutRecord>(
-    tasks,
-    worker,
-    pointSeconds,
-    ({ task, records, seconds, stopped }) => {
+  const progressFile = join(out, `progress-${shard}.jsonl`);
+  await screenPoints<LayoutRecord>(tasks, {
+    start: (left) => new Worker(new URL("grammar-worker.ts", import.meta.url), { workerData: { grammarSet: setId, points, tasks: left, progressFile } satisfies GrammarWorkerData }),
+    progressFile,
+    limitS: pointSeconds,
+    done: ({ task, records, seconds, stopped }) => {
       const ended = stopped.map((input): StoppedRecord => ({ strategy: task.id, input, stopped: `The time limit of ${pointSeconds} s for each point stopped the point.` }));
       appendFileSync(recordsPath, recordLines(records) + ended.map((r) => `${JSON.stringify(r)}\n`).join(""));
       costs[task.id] = Math.round(seconds * 1000) / 1000;
@@ -123,8 +123,8 @@ if (process.argv[1]?.endsWith("grammar-screen.ts")) {
       writeCost();
       process.stderr.write(`${task.id}: ${records.length} of ${task.inputs.length} inputs in ${seconds.toFixed(1)} s${stopped.length > 0 ? ", stopped at the limit" : ""}\n`);
     },
-    (r) => r.input,
-  );
+    inputOf: (r) => r.input,
+  });
   const cost = writeCost();
   console.log(`Shard ${shard}: ${cost.points} points on ${cost.inputs} inputs, ${cost.records} records in ${cost.seconds} s (${(cost.seconds / Math.max(1, cost.points)).toFixed(2)} s for each point). The limit of ${pointSeconds} s stopped ${count.stoppedPoints} points.`);
 }
