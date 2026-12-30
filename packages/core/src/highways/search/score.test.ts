@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inputGraph } from "../../bench/screen/forms.ts";
+import { EXACT_CROSSINGS, picksAll } from "../../bench/measures/sample.ts";
 import { screenInputs } from "../../bench/screen/set.ts";
 import { census } from "../../census.test-util.ts";
 import { rng } from "../../fixtures.ts";
@@ -121,11 +122,14 @@ describe("the kept routes and the kept score of the search", () => {
     const n = 1100;
     const graph: Graph = {
       nodes: Array.from({ length: n }, (_, i) => ({ id: `n${i}`, box: { x: 100 * (i % 40), y: 100 * Math.floor(i / 40), w: 40, h: 20 } })),
-      edges: Array.from({ length: 400 }, (_, i) => ({ id: `e${i}`, source: { node: `n${Math.floor(R() * n)}` }, target: { node: `n${Math.floor(R() * n)}` } })),
+      edges: Array.from({ length: census(400, 100) }, (_, i) => ({ id: `e${i}`, source: { node: `n${Math.floor(R() * n)}` }, target: { node: `n${Math.floor(R() * n)}` } })),
     };
     const routeOf = (edge: string, count: number): Route => ({ edge, points: Array.from({ length: count }, () => ({ x: 20 * Math.floor(R() * 200), y: 20 * Math.floor(R() * 140) })) });
     const small = graph.edges.map((e) => routeOf(e.id, 4));
     const large = small.map((r, i) => (i < 40 ? routeOf(r.edge, 560) : r));
+    // Above these two sizes the count and the ambiguity use a sample. The long routes alone are above the first size.
+    expect(large.slice(0, 40).reduce((s, r) => s + r.points.length - 1, 0)).toBeGreaterThan(EXACT_CROSSINGS);
+    expect(picksAll(n, {})).toBe(false);
     const keeper = new ScoreKeeper(graph, small, 0, { ...ALL, inkBase: "routes" });
     // The way to a sample and the way back are the two changes of the method. The census job also reads a second sample after the way back.
     const lists = [small, large, small, large.map((r, i) => (i === 3 ? small[3]! : r))];

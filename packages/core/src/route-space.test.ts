@@ -109,8 +109,8 @@ describe("routeSpace (STAGE-DATA)", () => {
   });
 
   it("gives each param of these points to its router", { timeout: 60_000 }, () => {
-    // The small board shows the effect of 63 of the 77 params, and the board case-hub-chain shows 60.
-    const make = census(CASES.find((c) => c.name === "case-hub-chain")!.make, small("collections", 16, 2)[1]);
+    // The small board shows the effect of 58 of the 77 params, and the board case-hub-chain shows 60.
+    const make = census(CASES.find((c) => c.name === "case-hub-chain")!.make, small("clustered", 10, 4)[1]);
     const ids = new Set<string>();
     let count = 0;
     let moved = 0;

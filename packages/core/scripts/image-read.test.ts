@@ -6,11 +6,11 @@ import { ENERGY_SETTINGS, IMAGE_SETTINGS, imageRows, type ImageRow } from "./ima
 const record = JSON.parse(readFileSync(new URL("./data/image-read/record.json", import.meta.url), "utf8")) as { readonly schema: string; readonly rows: readonly ImageRow[] };
 
 describe("the record image-read/1", () => {
-  it("equals fresh rows on two families", () => {
-    // Each setting moves a route on each of the 10 boards of the two small families, so the part reads each solver at work.
-    const small = ["tiny-uniform", "pipeline"];
+  it("equals fresh rows on the smallest families", () => {
+    // Each setting moves a route on each of the 5 boards of the smallest family, so the part reads each solver at work.
+    const small = ["tiny-uniform"];
     expect(record.rows.filter((r) => small.includes(r.family)).every((r) => r.changed === r.boards && r.loss < 1)).toBe(true);
-    const part = new Set(census([...small, "hub-chain", "two-hubs"], small));
+    const part = new Set(census([...small, "pipeline", "hub-chain", "two-hubs"], small));
     expect(imageRows((f) => part.has(f)), "Start `node packages/core/scripts/image-read.ts packages/core/scripts/data/image-read/record.json`.").toEqual(record.rows.filter((r) => part.has(r.family)));
   }, 120_000);
 

@@ -3,6 +3,10 @@ import { FileTimeReporter } from "./scripts/gates/file-time.ts";
 
 export default defineConfig({
   test: {
+    // The runner has 4 processors. Vitest keeps one free for its own process, and a fork takes longer to start than a thread.
+    // A shared computer keeps the count of Vitest, because other work needs the processors there.
+    pool: "threads",
+    ...(process.env["CI"] === "true" ? { maxWorkers: "100%" } : {}),
     include: ["src/**/*.{test,spec}.{ts,tsx}", "scripts/**/*.test.ts"],
     // A list of reporters replaces the default list, so the marks on the lines of a pull request need their own entry.
     reporters: ["default", ...(process.env["GITHUB_ACTIONS"] === "true" ? ["github-actions" as const] : []), new FileTimeReporter({ enforce: process.env["CI"] === "true", summary: process.env["GITHUB_STEP_SUMMARY"] })],

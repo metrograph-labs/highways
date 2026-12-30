@@ -61,6 +61,7 @@ describe("the time limit of one test file (FILE-TIME)", () => {
 });
 
 interface Settings {
+  readonly maxWorkers?: string;
   readonly include: string[];
   readonly env: Record<string, string>;
   readonly reporters: unknown[];
@@ -85,6 +86,11 @@ describe("the settings of the tests of the core", () => {
     expect(await enforced("../../vitest.config.ts", "true")).toEqual([true]);
     expect(await enforced("../../vitest.config.ts", undefined)).toEqual([false]);
     expect(await enforced("./census.config.ts", "true")).toEqual([false]);
+  });
+
+  it("starts a worker for each processor of the runner, and keeps the count of Vitest on another machine", async () => {
+    expect((await settings("../../vitest.config.ts", "true")).maxWorkers).toBe("100%");
+    expect(await settings("../../vitest.config.ts", undefined)).not.toHaveProperty("maxWorkers");
   });
 
   it("gives the whole set to the census alone, and starts there only the files with a part", async () => {

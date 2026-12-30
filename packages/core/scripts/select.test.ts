@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SCREEN_V3_HELD_OUT } from "../src/bench/screen/set.ts";
+import { census } from "../src/census.test-util.ts";
 import type { Graph } from "../src/model.ts";
 import { readTimes } from "./portfolio-sets.ts";
 import {
@@ -161,8 +162,8 @@ describe("the record select/1", () => {
     expect(stale.map((i) => i.id)).toEqual([]);
   });
 
-  it("holds fresh runs for its two smallest families", { timeout: 60_000 }, () => {
-    for (const id of ["screen-v3/tiny-uniform/s0", "screen-v3/bipartite/s0"]) {
+  it("holds fresh runs for its smallest families", { timeout: 60_000 }, () => {
+    for (const id of census(["screen-v3/tiny-uniform/s0", "screen-v3/bipartite/s0"], ["screen-v3/tiny-uniform/s0"])) {
       const at = record.boards.findIndex((b) => b.id.startsWith(id.slice(0, id.lastIndexOf("/"))));
       expect(selectBoard(selectInputs()[at]!)).toEqual(record.boards[at]);
     }
