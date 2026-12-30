@@ -70,6 +70,20 @@
     }
   },
   {
+    "id": "NAT-001",
+    "takenAt": "2026-12-30",
+    "by": "BUILD-W8",
+    "strategy": "physarum",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 61,
+      "uncertainty": 0.7,
+      "cost": 4,
+      "score": 10.675,
+      "rank": 5
+    }
+  },
+  {
     "id": "NAT-004",
     "takenAt": "2026-10-29",
     "by": "BUILD-W4C",
@@ -81,6 +95,20 @@
       "cost": 2,
       "score": 30.345,
       "rank": 2
+    }
+  },
+  {
+    "id": "NAT-007",
+    "takenAt": "2026-12-30",
+    "by": "BUILD-W8",
+    "strategy": "ants",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 35,
+      "uncertainty": 0.7,
+      "cost": 2,
+      "score": 12.25,
+      "rank": 3
     }
   },
   {
@@ -150,6 +178,20 @@
       "uncertainty": 0.85,
       "cost": 1,
       "score": 20.4,
+      "rank": 4
+    }
+  },
+  {
+    "id": "NAT-025",
+    "takenAt": "2026-12-30",
+    "by": "BUILD-W8",
+    "strategy": "soap-film",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 35,
+      "uncertainty": 0.7,
+      "cost": 2,
+      "score": 12.25,
       "rank": 4
     }
   },
@@ -347,6 +389,20 @@
       "cost": 1,
       "score": 14.5,
       "rank": 8
+    }
+  },
+  {
+    "id": "WILD-024",
+    "takenAt": "2026-12-30",
+    "by": "BUILD-W8",
+    "strategy": "best-response",
+    "predicted": {
+      "formula": "queue/2",
+      "gain": 27.5,
+      "uncertainty": 0.85,
+      "cost": 2,
+      "score": 11.688,
+      "rank": null
     }
   },
   {

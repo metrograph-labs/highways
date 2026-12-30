@@ -33,6 +33,7 @@ import { DIVIDED_PLUG_DEFAULTS, DIVIDED_PLUG_SCHEMA, dividedEnds, type DividedPl
 import { dividedLevels, LINK_DIVIDED_DEFAULTS, LINK_DIVIDED_SCHEMA, type LinkDividedOptions } from "../levels/divided/index.ts";
 import { LINK_NUDGE_DEFAULTS, LINK_NUDGE_SCHEMA, nudgeLevels, type LinkNudgeOptions } from "../levels/nudge/index.ts";
 import { LINK_REPEL_DEFAULTS, LINK_REPEL_SCHEMA, repelLevels, type LinkRepelOptions } from "../levels/repel/index.ts";
+import { bestResponseStrategy, type BestResponseOptions } from "../routers/best-response/index.ts";
 import { energyStrategy, type EnergyOptions } from "../routers/energy/index.ts";
 import { multilevelStrategy, type MultilevelOptions } from "../routers/multilevel/index.ts";
 import { skeletonStrategy, type SkeletonOptions } from "../routers/skeleton/index.ts";
@@ -118,6 +119,7 @@ export const catalogOperators: {
   readonly dividedLinks: Strategy<"levels", LinkDividedOptions>;
   readonly energy: Strategy<"router", EnergyOptions>;
   readonly xpbd: Strategy<"router", XpbdOptions>;
+  readonly bestResponse: Strategy<"router", BestResponseOptions>;
 } = Object.freeze({
   stress: stressStrategy,
   spill: defineStrategy<"plugs", SpillOptions>({
@@ -520,6 +522,7 @@ export const catalogOperators: {
   }),
   energy: energyStrategy,
   xpbd: xpbdStrategy,
+  bestResponse: bestResponseStrategy,
 });
 
 /** The operators of `catalogOperators`, as a list in the order of the steps. */

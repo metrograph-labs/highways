@@ -3435,6 +3435,69 @@ The predictions are older than the first run of each strategy. Each value is the
 - No strategy adds a break of a hard rule, on each board.
 - The board `mid-fanout` of the records is not in a screen set. The family `fan-out` of `screen-v3` takes its place.
 
+### The settings of the four
+
+A read on `screen-v1` set the default options before the runs on `screen-v2` and `screen-v3`.
+
+- **`best-response`.** The price of a crossing is 5. At 40, R1 falls more, but the R5 q95 rises by 13% on `dense-groups`.
+- **`ants`.** The sight has the power 5, and the last search has the discount 0.9. No setting of 5 has a larger B1 than `shared` with no larger R5 q95.
+- **`physarum`.** The growth has the power 3. No setting of 7 meets the two parts of the rule.
+- **`soap-film`.** The film and its base have the same detour limit. The screens have the limits 1.5 and 3.
+
+### The results of the four
+
+Each value is the change of the mean over the 10 boards of a family, against the base of the idea. `fan-out` is from `screen-v3`, and the other families are from `screen-v2`.
+
+| Idea | Family | B1 | B2 | B3 q0.95 | B6 max | R5 q0.95 | Verdict |
+|---|---|---:|---:|---:|---:|---:|---|
+| WILD-024 `best-response` | `dense-groups` | +0.102 | +0.107 | +0.053 | +8.2 | +1.9% | `kept` |
+| | `small-clustered` | +0.067 | +0.071 | +0.045 | +1.1 | +1.0% | |
+| | `fan-out` | +0.010 | +0.033 | +0.016 | +1.2 | +0.5% | |
+| NAT-007 `ants` | `dense-groups` | -0.039 | +0.032 | -0.046 | +15.7 | -3.5% | `dropped` |
+| | `small-clustered` | -0.024 | +0.023 | -0.038 | +8.4 | -3.2% | |
+| | `fan-out` | 0 | 0 | 0 | 0 | 0 | |
+| NAT-025 `soap-film` | `dense-groups` | -0.001 | -0.013 | +0.019 | +0.7 | +3.0% | `dropped` |
+| | `small-clustered` | -0.006 | -0.018 | -0.002 | +0.8 | +0.9% | |
+| | `fan-out` | -0.011 | -0.019 | -0.050 | -42.8 | -3.2% | |
+| NAT-001 `physarum` | `dense-groups` | -0.058 | -0.092 | -0.007 | -5.5 | -2.5% | `dropped` |
+| | `small-clustered` | -0.051 | -0.076 | +0.010 | -15.9 | -1.9% | |
+| | `fan-out` | -0.003 | -0.098 | +0.100 | -28.1 | +2.6% | |
+
+No strategy adds a break of a hard rule. Each router has the 783 pass-throughs of `corners` on `packed-grid`, and no other break.
+
+- **WILD-024 is kept.** R1 falls by 40% on `dense-groups` and 31% on `small-clustered`, and the R5 q95 rises by less than 5%. So the two parts of the rule hold.
+  - Against `shared` on `screen-v3`, R1, the R5 q95 and B1 are `better`, and R4 is `worse`. [The snapshots](verdicts/local/screen-v3-router-topfour.json) have each label.
+  - These are local screens, so they give no time. The router is opt-in, and no default changes.
+  - Its price of anarchy needs the exact routes of WILD-055, and WILD-055 has no build.
+- **NAT-007 is dropped.** The ants find the ways that `shared` finds, with less B1.
+- **NAT-025 is dropped.** The film is no upper limit of B1. With the detour limit 3, its B1 is 0.011 over the base on `small-clustered` and 0.136 under it on `fan-out`. The film cuts the B6 max by 20% or more on 4 of 6 families, and its rule does not read B6.
+- **NAT-001 is dropped.** B1 of `physarum` is under B1 of `shared-all` on 5 of 6 families. Against `shared`, it is larger on 5 of 6 families, but its rule has the base `shared-all`.
+
+### The predictions against the results
+
+- **WILD-024.** The verdict was a 45% guess. R1 falls more than the prediction of 25%. The share B2 rises, and the prediction had a fall. So the edges share more of their length, not less.
+- **NAT-007.** B1 falls two times as much as the prediction, and the verdict is the expected one.
+- **NAT-025.** The prediction had B1 0.03 higher and B6 15 degrees lower on `small-clustered`. Both stay near the base. With the detour limit 3 for the two, B1 is 0.011 higher.
+- **NAT-001.** B1 falls by 0.051 on `small-clustered`, and the prediction had 0.15. The B3 q95 does not fall.
+
+### The wave after this one
+
+[The build queue](#the-build-queue) gives the order by expected value. The next wave takes these five, in this order:
+
+| Order | Idea | Score | Why here |
+|---:|---|---:|---|
+| 1 | RULE-013, then RULE-043 | 5.43, then 13.75 | RULE-043 has the top score, and it needs the exact program of RULE-013 |
+| 2 | NAT-030 | 7.54 | The erosion of a cost field, a highway step with B1, B7 and B2 as its wins |
+| 3 | EDA-025 | 6.83 | An octilinear grid router, for R3, R4 and B1 |
+| 4 | NAT-023 | 6.83 | A harmonic field router, for R4, R8 and B1 |
+| 5 | NAT-008 | 8.88 | The mean of the ants with no samples. The score is older than the result of NAT-007, so it goes last |
+
+Three kinds of ideas with a high score are not in this wave:
+
+- NAT-044, NAT-045, NAT-046 and WILD-047 tune options, and they give no route of their own.
+- EDA-026 orders lanes. The order of today is at most 3.6% above [its lower limit](FIELDS.md#the-least-crossings-of-a-lane-order).
+- RULE-042 needs a training run. RULE-043 tells first if a learned scorer has a gain.
+
 ## Gaps
 
 - The screen does not have `G5` and the 12 ids of waves 4 to 7 yet.
