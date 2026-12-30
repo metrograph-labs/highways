@@ -25,7 +25,9 @@
     "prepare": "conventions hook install"
   },
   "sitePages": {
-    "bareErrors": "fail"
+    "bareErrors": "fail",
+    "labels": "fail",
+    "oneBar": "fail"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
