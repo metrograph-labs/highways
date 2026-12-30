@@ -303,11 +303,18 @@ const OUT_OF_BOTH: readonly HighwaysFamily[] = Object.freeze([SERVICE_MAP, IMPOR
 /** Each candidate that is not in the generator. */
 export const STAYED_OUT: readonly HighwaysFamily[] = Object.freeze([...OUT_OF_BOTH, UNEVEN_GAPS]);
 
+/** The defaults of `random-blocks` at the time of batch 9. */
+const FIRST_BLOCKS: Readonly<Record<string, number>> = { cols: 16, rows: 12, cell: 48, blocked: 25, nodes: 16, edges: 20 };
+
 /**
- * Each candidate of batch 9, the families that went in first. `random-blocks` stayed out of batch 9 with other defaults: 16 by 12 cells, 25% of blocks and 16 nodes.
- * Thus a new run of batch 9 reads another board for it, and the record of batch 9 keeps the read of its day.
+ * Each candidate of batch 9, the families that went in first. `random-blocks` stayed out of batch 9 with the defaults of `FIRST_BLOCKS`.
+ * It has these defaults here, so a new run of batch 9 reads the same boards.
  */
-export const CANDIDATES: readonly HighwaysFamily[] = Object.freeze([...BATCH_9, ...OUT_OF_BOTH, RANDOM_BLOCKS]);
+export const CANDIDATES: readonly HighwaysFamily[] = Object.freeze([
+  ...BATCH_9,
+  ...OUT_OF_BOTH,
+  { ...RANDOM_BLOCKS, dimensions: RANDOM_BLOCKS.dimensions.map((d) => ({ ...d, default: FIRST_BLOCKS[d.name]! }) as CorpusDimension) },
+]);
 
 /** Each candidate of batch 10, the families that went in first. */
 export const CANDIDATES_10: readonly HighwaysFamily[] = Object.freeze([...BATCH_10, ...STAYED_OUT]);

@@ -4,7 +4,7 @@ import { BATCH_10 } from "../src/families/batch-10.ts";
 import { BATCH_9, SNARE } from "../src/families/batch-9.ts";
 import { COVERAGE_FAMILIES, HIGHWAYS_FAMILIES } from "../src/families/index.ts";
 import { readBreaks, type BreaksRecord } from "./family-breaks-rows.ts";
-import { CANDIDATES_10, STAYED_OUT } from "./family-candidates.ts";
+import { CANDIDATES, CANDIDATES_10, STAYED_OUT } from "./family-candidates.ts";
 import { dimsOf, familySpace, hardRecord, MAX_SIZE, MIN_EDGES, readCase, SEARCH_SEEDS, type HardRecord } from "./family-hard-rows.ts";
 import { BATCH_10_SIZE, decide, marksOf, nearestOf, noveltyLimit, ORDER_MEASURES, ORDER_ROUTERS, orderDistance, placeCandidates, readFamily, readsAfter, routersOf, SEEDS, type FamilyRead, type OrderRecord } from "./family-order-rows.ts";
 
@@ -72,6 +72,12 @@ describe("the record of batch 9", () => {
     expect(out.filter((f) => names.includes(f))).toEqual(["random-blocks"]);
     expect(out.filter((f) => !names.includes(f)).filter((f) => !STAYED_OUT.some((s) => s.name === f))).toEqual([]);
     expect(order.today.map((r) => r.family)).toEqual(names.slice(0, 37));
+  });
+
+  it("reads the boards of its day for `random-blocks`, whose defaults changed with batch 10", () => {
+    expect(CANDIDATES.map((f) => f.name).sort()).toEqual(order.candidates.map((r) => r.family).sort());
+    const now = readFamily(CANDIDATES.find((f) => f.name === "random-blocks")!, routersOf(order.routers));
+    expect(orderDistance(now.order, order.candidates.find((r) => r.family === "random-blocks")!.order)).toBeLessThan(0.001);
   });
 
   it("still holds for the routers of today: `snare` is above the limit on the 20 seeds", () => {

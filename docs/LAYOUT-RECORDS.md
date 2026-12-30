@@ -197,8 +197,8 @@ The core registers its generators as families of the shared registry of `@mark1r
   - The limit did not change. A genetic search then chose other defaults for the four farthest candidates, on the seeds 100 to 103. The records are in `scripts/data/family-hard`.
   - The best case of `random-blocks` had 2 blocks in 200 cells. Thus its defaults are the best case with 10% of blocks or more, as in the maps of the benchmark.
   - On the 20 seeds from 0, the distances are 0.527 for `treemap`, 0.350 for `macro-pins`, 0.303 for `random-blocks` and 0.193 for `uneven-gaps`. A batch has 3 families, so `uneven-gaps` is the first candidate of the next batch.
-  - The chosen boards are small, with 8 to 20 boxes. Larger boards of `random-blocks` are near a known family: the best one with 40 or more boxes and edges has the distance 0.096.
-- The record `packages/core/scripts/data/family-breaks/record.json` counts the boards on which a router breaks a hard rule, for each candidate and each router. Its module has the predictions.
+  - The chosen boards are small, with 2 to 19 boxes. Larger boards of `random-blocks` are near a known family: the best one with 40 or more boxes and edges has the distance 0.096.
+- The record `packages/core/scripts/data/family-breaks/record.json` counts the boards on which a router breaks a hard rule, for each candidate and each router. Its module has the predictions and their results.
   - On `treemap` and on `random-blocks`, `straight` and `plugs` break a rule on 20 of 20 boards. No other router breaks one on the three families.
   - Two candidates that stayed out show faults. On `import-graph`, 13 routers that share ways go through a frame on 20 of 20 boards, and `seams` gives no route to some edges.
   - On `service-map`, the counts of a level of `sections` do not add up on 5 of 20 boards. No family of the generator shows this fault at its first 5 seeds.

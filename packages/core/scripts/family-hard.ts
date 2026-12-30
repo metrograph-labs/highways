@@ -9,6 +9,8 @@
  * 1. After its search, each of the four is above the limit on the 20 seeds of the order record, which the search does not read.
  * 2. The distance on these 20 seeds is smaller than the best distance of the search, for each of the four.
  * 3. `macro-pins` is the farthest one.
+ *
+ * The results: 1 and 2 are right for each of the four. 3 is wrong, because `treemap` has the distance 0.527 and `macro-pins` has 0.350.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
