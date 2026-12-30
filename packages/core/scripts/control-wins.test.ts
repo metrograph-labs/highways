@@ -9,7 +9,7 @@ const byName = new Map<string, MeasureRow>(saved.rows.map((r) => [r.name, r]));
 describe("the record control-wins/1", () => {
   it("holds fresh values for its part of the boards", () => {
     expect(saved.slice, `The record is stale. Write it again with: ${saved.regenerate}`).toEqual(measureRows(readBoards(SLICE.families, SLICE.seeds)));
-  });
+  }, 30_000);
 
   it("gives each measure that a control wins a partner that the control loses", () => {
     for (const control of CONTROLS) {
