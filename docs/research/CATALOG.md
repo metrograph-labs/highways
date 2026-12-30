@@ -3465,10 +3465,26 @@ Each value is the change of the mean over the 10 boards of a family, against the
 
 No strategy adds a break of a hard rule. Each router has the 783 pass-throughs of `corners` on `packed-grid`, and no other break.
 
+The verdicts of `best-response` against its base `corners` come from the same records. The gain is the mean over the families, and a value above 0 is better.
+
+| Set | Measure | Verdict | Gain | p | Families better, equal and worse |
+|---|---|---|---:|---:|---|
+| `screen-v2` | R1 | `better` | 290.7 | 0.00005 | 5, 1, 0 |
+| `screen-v2` | R4 | `worse` | -0.105 | 0.00005 | 0, 2, 4 |
+| `screen-v2` | R5 q0.95 | `worse` | -0.0058 | 0.00005 | 0, 3, 3 |
+| `screen-v2` | B1 | `better` | 0.084 | 0.00005 | 4, 2, 0 |
+| `screen-v3` | R1 | `better` | 157.5 | 0.00005 | 13, 2, 0 |
+| `screen-v3` | R4 | `worse` | -0.081 | 0.00005 | 0, 4, 11 |
+| `screen-v3` | R5 q0.95 | `worse` | -0.0088 | 0.00005 | 0, 6, 9 |
+| `screen-v3` | B1 | `better` | 0.047 | 0.00005 | 11, 4, 0 |
+
+The module `packages/core/scripts/screens/build-w8.ts` starts this screen again, and its first lines have the two commands. A second run on `screen-v2` gave the same verdicts. The code of the three dropped ideas is not in it.
+
 - **WILD-024 is kept.** R1 falls by 40% on `dense-groups` and 31% on `small-clustered`, and the R5 q95 rises by less than 5%. So the two parts of the rule hold.
   - Against `shared` on `screen-v3`, R1, the R5 q95 and B1 are `better`, and R4 is `worse`. [The snapshots](verdicts/local/screen-v3-router-topfour.json) have each label.
   - These are local screens, so they give no time. The router is opt-in, and no default changes.
-  - Its price of anarchy needs the exact routes of WILD-055, and WILD-055 has no build.
+  - `pnpm bench --opt-in best-response` gives its rows in the benchmark. The nightly race takes it after a screen in CI (GAME-SCREEN).
+  - Its price of anarchy needs the exact routes of WILD-055, and WILD-055 has no build (GAME-ANARCHY).
 - **NAT-007 is dropped.** The ants find the ways that `shared` finds, with less B1.
 - **NAT-025 is dropped.** The film is no upper limit of B1. With the detour limit 3, its B1 is 0.011 over the base on `small-clustered` and 0.136 under it on `fan-out`. The film cuts the B6 max by 20% or more on 4 of 6 families, and its rule does not read B6.
 - **NAT-001 is dropped.** B1 of `physarum` is under B1 of `shared-all` on 5 of 6 families. Against `shared`, it is larger on 5 of 6 families, but its rule has the base `shared-all`.
