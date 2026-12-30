@@ -7,6 +7,7 @@ import { FIXTURES, makeFixture } from "../fixtures.ts";
 import type { Graph } from "../model.ts";
 import { roomLinks } from "../room/index.ts";
 import { exactBoard } from "../bench/screen/exact-set.ts";
+import { census } from "../census.test-util.ts";
 import { resultHash } from "../bench/screen/exercise.ts";
 import { keysPlan } from "../highways/keys/index.ts";
 import { sharedWaysPlan } from "../highways/shared-ways/index.ts";
@@ -37,9 +38,9 @@ const tiny = makeFixture(FIXTURES.find((f) => f.name === "tiny-uniform")!);
 const board = (name: string): Graph => CASES.find((c) => c.name === name)!.make();
 /**
  * The board of each step that routes edges. A changed value of 402 of the 696 options of those steps changes an output on it.
- * The boards `tiny-uniform` and `case-hub-chain` together show 371 of them, in two times the time.
+ * The boards `tiny-uniform` and `case-hub-chain` together show 371 of them, in two times the time. The census job runs the three boards.
  */
-const dense: readonly Graph[] = [exactBoard("clustered", 40, 1)];
+const dense: readonly Graph[] = [exactBoard("clustered", 40, 1), ...census([tiny, board("case-hub-chain")], [])];
 
 /** This function runs a built-in strategy on a small input of its step, with the options. */
 function runOn(s: AnyStrategy, options?: object): unknown[] {

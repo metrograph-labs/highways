@@ -5,6 +5,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { CASES, packedGridBoard } from "../src/cases.ts";
 import { exactBoard } from "../src/bench/screen/exact-set.ts";
+import { census } from "../src/census.test-util.ts";
 import { curveSpace } from "../src/curves/index.ts";
 import { FIXTURES, makeFixture } from "../src/fixtures.ts";
 import type { Graph } from "../src/model.ts";
@@ -24,11 +25,12 @@ const corners = (graph: Graph) => ROUTERS.find((r) => r.name === "corners")!.rou
 /**
  * The boards of a step. The step `room` gets a packed grid, because its strategies open the gaps between near boxes.
  * A step that routes edges gets a board of 40 boxes in clusters. It shows more changes of an option than `tiny-uniform` and `case-hub-chain` together, in half of the time.
+ * The census job runs the three boards, and a process that a test starts reads the same variable.
  */
 export function boardsOf(step: AnyStrategy["step"]): Graph[] {
   if (step === "room") return [packedGridBoard()];
   if (step === "curve") return [tiny()];
-  return step === "group" ? [tiny(), board("case-many-groups")] : [exactBoard("clustered", 40, 1)];
+  return step === "group" ? [tiny(), board("case-many-groups")] : [exactBoard("clustered", 40, 1), ...census([tiny(), board("case-hub-chain")], [])];
 }
 
 /** This function runs a strategy on one board of its step. */

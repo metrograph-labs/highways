@@ -7,7 +7,7 @@ import { cornersRouter, seamsRouter, straightRouter } from "../src/routers/index
 import { STRATEGIES } from "../src/strategies/builtins.ts";
 import { asRouter, getStrategy } from "../src/strategies/model.ts";
 import { seamsStrategy } from "../src/routers/seams/index.ts";
-import { boardRow, catalogRows, nightOf, PACKED, PACKED_MEASURES, qualityRows, ROUTER_MEASURES, timeRows, type Night, type SeamVerdict } from "./seam-verdict-rows.ts";
+import { boardRow, catalogRows, nightOf, PACKED, PACKED_MEASURES, qualityRows, ROUTER_MEASURES, timeRows, type Night, type QualityRow, type SeamVerdict } from "./seam-verdict-rows.ts";
 
 const record = JSON.parse(readFileSync(new URL("data/seam-verdict/record.json", import.meta.url), "utf8")) as SeamVerdict;
 const catalog = readFileSync(new URL("../../../docs/research/CATALOG.md", import.meta.url), "utf8");
@@ -94,6 +94,11 @@ describe("the quality verdict of the router `seams`", () => {
     }
     // The part examines the two causes of the rows. The packed family has the sign of each row of the record, and `seams` gives the values of `corners` on a board of each other family.
     expect(rowsOf([PACKED]).map((r) => [r.base, r.measure, r.families])).toEqual(saved.map((r) => [r.base, r.measure, r.families.filter((f) => f === PACKED)]));
+    // The difference from `corners` on each other board is 0, so ten copies of one board stand for the ten boards of its family.
+    // The rows against `corners` then have the label, the gain, the interval and the p of the record. The raw means need each board, so the census reads them.
+    const copies = families.flatMap((family) => recordsOf([family]).flatMap((r) => (family === PACKED ? [r] : Array.from({ length: 10 }, (_, k) => ({ ...r, input: `${r.input}/${k}` })))));
+    const verdicts = (rows: readonly QualityRow[]) => rows.filter((r) => r.base === "corners").map(({ baseMean, mean, ...rest }) => rest);
+    expect(verdicts(qualityRows(copies, SCREEN_V2.id, "corners", ROUTER_MEASURES))).toEqual(verdicts(saved));
     for (const family of families.filter((f) => f !== PACKED)) {
       const measures = (strategy: string) => ROUTER_MEASURES.map((m) => recordsOf([family]).find((r) => r.strategy === strategy)!.measures[m]);
       expect(measures("seams"), family).toEqual(measures("corners"));
