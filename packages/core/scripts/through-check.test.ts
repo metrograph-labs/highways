@@ -32,15 +32,16 @@ const SITE_LANES = { band: 1, corner: 1, "plug-seam": 53, wall: 15 };
  * The families `pinwheel`, `butterfly` and `swimlanes` then came to the list, so each count went up by 437 to 612 points.
  * The families `schema`, `bus` and `bricks` then came to the list. The crossing points of each router went up by 665 to 1458.
  * The 8 families of batch 9 then came to the list. The crossing points of each router went up by 724 to 1305.
+ * The 3 families of batch 10 then came to the list. The crossing points went up by 493 for `sections` with the site settings, by 1865 with no steps, and by 3049 to 3056 for the others.
  */
 const PAINTED: Record<string, readonly number[]> = {
-  "corners": [35028, 32857, 0, 0, 0, 0],
-  "trunks": [35751, 33352, 0, 0, 0, 1],
-  "shared": [37559, 34090, 274, 42, 1, 496],
-  "sections": [56421, 42339, 846, 507, 151, 2085],
-  "sections-site": [86700, 49290, 121, 83, 443, 2396],
-  "sections-site-no-ladder": [85936, 48877, 128, 136, 437, 2465],
-  "shared-all": [45332, 37847, 1483, 471, 0, 12043],
+  "corners": [38077, 35361, 0, 0, 0, 0],
+  "trunks": [38800, 35856, 0, 0, 0, 1],
+  "shared": [40608, 36594, 274, 42, 1, 496],
+  "sections": [59470, 44843, 846, 507, 151, 2085],
+  "sections-site": [87193, 49701, 121, 84, 443, 2399],
+  "sections-site-no-ladder": [87801, 50399, 136, 148, 437, 2498],
+  "shared-all": [48388, 40358, 1483, 471, 0, 12044],
 };
 const keyOf = (r: Row): string => `${r.router} | ${r.family} | ${r.view}`;
 
@@ -107,10 +108,18 @@ describe("the gate through-check/8", () => {
     expect(fresh.rows.filter((r) => r.innerFlagged > 0).map(keyOf)).toEqual([]);
   });
 
-  it("sends no more routes through a box with the site settings than with the default ones (SITE-LADDER-END)", () => {
+  /**
+   * The routes that only the site settings send through a box, by family. A lower count fails too, so a repair changes this list.
+   * The gaps of `treemap` are 1 unit wide. The lowest step of a margin of 20 units is 1.25 units, so no way fits in the gaps.
+   * The lowest step of the default margin is 0.3125 units, and it fits.
+   */
+  const SITE_ONLY: Record<string, number> = { treemap: 63 };
+
+  it("sends no more routes through a box with the site settings than with the default ones, but on the gaps below its lowest step (SITE-LADDER-END)", () => {
     const marked = (router: string): Record<string, number> => Object.fromEntries(scored(router).map((r) => [r.family, r.marked]));
     const [site, base] = [marked(fresh.site), marked("sections")];
-    expect(site).toEqual(base);
+    expect(site).toEqual({ ...base, ...SITE_ONLY });
+    for (const family of Object.keys(SITE_ONLY)) expect([family, base[family]]).toEqual([family, 0]);
     expect([site["thin-bars"], site["comb"]]).toEqual([0, 0]);
     // The same settings with no first steps off the walls send routes through a box on the two families.
     const plain = marked(fresh.siteNoLadder);

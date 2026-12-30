@@ -395,16 +395,16 @@ An inner route marks `through` against the boxes of its room: the children of it
 
 The class `spike` reads the shape of a route, not a contact. The first leg goes in, and the next leg comes back by more than a right angle. `spikeEnds` reads the legs, so the test holds on both axes and at each wall. A curve of small legs reads no spike, so the row of `corners-smooth` is outside that claim. The gate fails at 1 inner route with the shape. The outer routes have the shape too, from a plug that faces away from the way. That cause is separate, so the record holds those rows with no claim.
 
-The record [`outer-hook.json`](research/outer-hook.json) gives the cause of each outer route with the shape, on 135 boards of the registry. The script is `packages/core/scripts/outer-hook.ts`.
+The record [`outer-hook.json`](research/outer-hook.json) gives the cause of each outer route with the shape, on 144 boards of the registry. The script is `packages/core/scripts/outer-hook.ts`.
 
 | Router | Routes | Hooks | Fixed plug | Close boxes | Shared way | Blocked |
 |---|---:|---:|---:|---:|---:|---:|
-| `corners` | 7945 | 37 | 7 | 29 | 0 | 1 |
-| `trunks` | 8001 | 35 | 5 | 28 | 1 | 1 |
-| `shared` | 8001 | 49 | 5 | 29 | 14 | 1 |
-| `sections` | 8001 | 132 | 5 | 20 | 106 | 1 |
-| `sections-tree` | 8001 | 246 | 4 | 18 | 223 | 1 |
-| `corners` with `turnHooks` | 7945 | 2 | 2 | 0 | 0 | 0 |
+| `corners` | 8260 | 37 | 7 | 29 | 0 | 1 |
+| `trunks` | 8316 | 35 | 5 | 28 | 1 | 1 |
+| `shared` | 8316 | 49 | 5 | 29 | 14 | 1 |
+| `sections` | 8316 | 132 | 5 | 20 | 106 | 1 |
+| `sections-tree` | 8316 | 246 | 4 | 18 | 223 | 1 |
+| `corners` with `turnHooks` | 8260 | 2 | 2 | 0 | 0 | 0 |
 
 - **Close boxes.** Two plugs face each other, with less than two margins between the walls. Each first step goes past the other plug, so the way comes back.
 - **Shared way.** The plug faces the far end, but the shared way starts on another side of the box. On `sections-tree` this cause gives 223 of the 246 hooks.

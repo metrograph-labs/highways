@@ -17,10 +17,10 @@
   "screen-v1/packed-grid/s2"
  ],
  "total": {
-  "variants": 705,
-  "distinct": 277,
+  "variants": 709,
+  "distinct": 278,
   "duplicates": 16,
-  "same": 412,
+  "same": 415,
   "noRead": 0
  },
  "steps": [
@@ -44,11 +44,11 @@
   },
   {
    "step": "router",
-   "operators": 35,
-   "variants": 168,
-   "distinct": 64,
+   "operators": 36,
+   "variants": 172,
+   "distinct": 65,
    "duplicates": 4,
-   "same": 100,
+   "same": 103,
    "noRead": 0
   },
   {
@@ -98,16 +98,16 @@
   },
   {
    "kind": "edge-order",
-   "variants": 498,
+   "variants": 501,
    "distinct": 98,
    "duplicates": 1,
-   "same": 399,
+   "same": 402,
    "noRead": 0
   },
   {
    "kind": "repair",
-   "variants": 45,
-   "distinct": 41,
+   "variants": 46,
+   "distinct": 42,
    "duplicates": 2,
    "same": 2,
    "noRead": 0
@@ -283,6 +283,10 @@
   {"step":"router","id":"attraction+repair","operator":"attraction","kind":"repair","verdict":"distinct","boards":3},
   {"step":"router","id":"attraction+short","operator":"attraction","kind":"edge-order","verdict":"same","boards":0,"canonical":"attraction+long"},
   {"step":"router","id":"attraction+stable","operator":"attraction","kind":"edge-order","verdict":"same","boards":0,"canonical":"attraction+long"},
+  {"step":"router","id":"best-response+long","operator":"best-response","kind":"edge-order","verdict":"same","boards":0},
+  {"step":"router","id":"best-response+repair","operator":"best-response","kind":"repair","verdict":"distinct","boards":3},
+  {"step":"router","id":"best-response+short","operator":"best-response","kind":"edge-order","verdict":"same","boards":0,"canonical":"best-response+long"},
+  {"step":"router","id":"best-response+stable","operator":"best-response","kind":"edge-order","verdict":"same","boards":0,"canonical":"best-response+long"},
   {"step":"router","id":"border-walk+k16","operator":"border-walk","kind":"neighbors","verdict":"distinct","boards":11},
   {"step":"router","id":"border-walk+k4","operator":"border-walk","kind":"neighbors","verdict":"distinct","boards":14},
   {"step":"router","id":"border-walk+long","operator":"border-walk","kind":"edge-order","verdict":"same","boards":0},

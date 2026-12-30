@@ -1,7 +1,7 @@
 {
  "schema": "space-size/1",
  "space": "highways",
- "digest": "7800714f9f05a4596efc4e71aa64bd64d6058d203f33e4c9c89578063d010f7d",
+ "digest": "f26a1c47fb5103ed05c06399fd04d256e1e470b76fbdfbcde898b5391a160619",
  "levels": 3,
  "stages": [
   {
@@ -19,8 +19,8 @@
   {
    "name": "routing",
    "optional": false,
-   "options": 101,
-   "params": 664
+   "options": 102,
+   "params": 667
   },
   {
    "name": "gate",
@@ -53,12 +53,12 @@
    "params": 2
   }
  ],
- "constraints": 571,
- "base": "89808249215015",
+ "constraints": 577,
+ "base": "89808249215042",
  "meta": "6",
  "seconds": 0,
  "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
- "date": "2026-12-29T15:39:29.732Z",
+ "date": "2026-12-30T01:43:30.501Z",
  "run": null,
  "commit": null
 }
