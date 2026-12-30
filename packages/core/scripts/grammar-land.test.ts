@@ -42,6 +42,11 @@ describe("the landing of the grammar screen (D23-SCREEN1)", () => {
     expect(() => landGrammarScreen({ ...screen, records: 1, missing: [{ shard: 3, points: [1] }], points: [point(0)] }, "42")).toThrow("no result of 1 point: shard 3 (1 point): 1.");
   });
 
+  it("refuses the file of an older join, which has no list of the missing points", () => {
+    const { missing: _, ...old } = screen;
+    expect(() => landGrammarScreen(old as GrammarScreen, "42")).toThrow("an older join wrote it");
+  });
+
   it("refuses another form, a stale space, a lost point, a lost record and a run with no number", () => {
     expect(() => landGrammarScreen({ ...screen, schema: "x/1" }, "42")).toThrow("has the form x/1");
     expect(() => landGrammarScreen({ ...screen, digest: "0" }, "42")).toThrow("another space");

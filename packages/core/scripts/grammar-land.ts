@@ -30,6 +30,8 @@ export function landGrammarScreen(screen: GrammarScreen, run: string): LandedGra
   if (screen.schema !== GRAMMAR_SCREEN_SCHEMA) throw new Error(`The file has the form ${screen.schema}, and the landing reads ${GRAMMAR_SCREEN_SCHEMA}.`);
   if (!/^\d+$/.test(run)) throw new Error(`The id of a run is a number, and not "${run}".`);
   if (screen.digest !== spaceDigest(routeDrawSpace)) throw new Error("The screen has the digest of another space, so its points are stale.");
+  // A join of an older commit has the same form and no list of the missing points.
+  if (!Array.isArray(screen.missing)) throw new Error("The file has no list of the missing points, so an older join wrote it. Join the files of the run again.");
   if (screen.missing.length > 0) throw new Error(`The screen has no result of ${missingText(screen.missing)}. Start the missing jobs of the run again, and land the new join.`);
   if (screen.points.length !== screen.n) throw new Error(`The screen has ${screen.points.length} points of ${screen.n}.`);
   if (screen.records !== screen.n * screen.inputs) throw new Error(`The screen has ${screen.records} records, and ${screen.n} points on ${screen.inputs} inputs need ${screen.n * screen.inputs}.`);
