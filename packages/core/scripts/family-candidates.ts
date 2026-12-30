@@ -1,13 +1,14 @@
 /**
- * The candidates of the weekly families that stayed out. The record `family-order/1` gives the reason. On five of them, the routers have almost the same order as on a family that is in the generator.
+ * The candidates of the weekly families that stayed out. The records `family-order/1` give the reason. On five of them, the routers have almost the same order as on a family that is in the generator.
  *
- * `random-blocks` keeps the rule, but a batch has at most 8 families and it is the ninth. It is the first candidate of the next batch.
+ * `uneven-gaps` keeps the rule of batch 10, but that batch has at most 3 families and it is the fourth. It is the first candidate of the next batch.
  * They stay here, so that the script makes the whole record again. A new candidate goes into this file first, and it moves to `src/families` only after a read that puts it in.
  */
 import type { CorpusDimension } from "@mark1russell7/layout-contract";
+import { BATCH_10, RANDOM_BLOCKS } from "../src/families/batch-10.ts";
 import { BATCH_9 } from "../src/families/batch-9.ts";
 import { caseFamily, count } from "../src/families/cases.ts";
-import { Builder, ceilSqrt, choose, int, SEEDING, shuffle } from "../src/families/coverage.ts";
+import { Builder, ceilSqrt, int, SEEDING, shuffle } from "../src/families/coverage.ts";
 import type { HighwaysFamily } from "../src/families/model.ts";
 
 /** The dimensions of `service-map`. */
@@ -226,60 +227,6 @@ export const ROOMS: HighwaysFamily = caseFamily({
   },
 });
 
-/** The dimensions of `random-blocks`. */
-const RANDOM_BLOCKS_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
-  count("cols", 2, 40, 16, "The number of columns of cells."),
-  count("rows", 2, 40, 12, "The number of rows of cells."),
-  count("cell", 24, 120, 48, "The width and the height of a cell, in units."),
-  count("blocked", 0, 40, 25, "The share of the cells that a block fills, in percent."),
-  count("nodes", 2, 80, 16, "The number of nodes. Each node takes its own free cell."),
-  count("edges", 0, 160, 20, "The number of tries for an edge between two nodes."),
-]);
-
-/**
- * The family `random-blocks`: a grid with a block in a random share of its cells. Two blocks next to each other touch, so the blocks grow into random walls.
- * It has the form of the random maps of N. Sturtevant, "Benchmarks for Grid-Based Pathfinding", IEEE Transactions on Computational Intelligence and AI in Games 4(2), 2012.
- * The code makes its own blocks, and it copies no map of the benchmark. An edge joins two nodes only when a way of free cells joins them.
- */
-export const RANDOM_BLOCKS: HighwaysFamily = caseFamily({
-  name: "random-blocks",
-  meaning: "Blocks in random cells of a grid, as the random maps of the path finding benchmarks.",
-  dimensions: RANDOM_BLOCKS_DIMENSIONS,
-  generator: "family.random-blocks",
-  seeding: SEEDING,
-  make: (v, _seed, random) => {
-    const b = new Builder();
-    const [cols, rows, cell] = [v["cols"]!, v["rows"]!, v["cell"]!];
-    const solid = new Set(choose(random, cols * rows, Math.floor((cols * rows * v["blocked"]!) / 100)));
-    const free = Array.from({ length: cols * rows }, (_, i) => i).filter((i) => !solid.has(i));
-    // Each free cell gets the first cell of its region. Two cells with a shared side are in one region.
-    const region = new Map<number, number>();
-    for (const first of free) {
-      if (region.has(first)) continue;
-      const stack = [first];
-      region.set(first, first);
-      while (stack.length > 0) {
-        const i = stack.pop()!;
-        const x = i % cols;
-        for (const j of [x > 0 ? i - 1 : -1, x + 1 < cols ? i + 1 : -1, i - cols, i + cols]) {
-          if (j < 0 || j >= cols * rows || solid.has(j) || region.has(j)) continue;
-          region.set(j, first);
-          stack.push(j);
-        }
-      }
-    }
-    for (const i of [...solid].sort((p, q) => p - q)) b.node(`b${i}`, (i % cols) * cell, Math.floor(i / cols) * cell, cell, cell);
-    const at = choose(random, free.length, v["nodes"]!).map((i) => free[i]!);
-    const [w, h] = [Math.floor(cell / 2), Math.floor(cell / 3)];
-    at.forEach((i, n) => b.node(`n${n}`, (i % cols) * cell + Math.floor((cell - w) / 2), Math.floor(i / cols) * cell + Math.floor((cell - h) / 2), w, h));
-    for (let e = 0; e < v["edges"]!; e++) {
-      const [s, t] = [int(random, 0, at.length - 1), int(random, 0, at.length - 1)];
-      if (region.get(at[s]!) === region.get(at[t]!)) b.link({ node: `n${s}` }, { node: `n${t}` });
-    }
-    return b.graph();
-  },
-});
-
 /** The dimensions of `scale-free`. */
 const SCALE_FREE_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
   count("nodes", 2, 240, 40, "The number of nodes."),
@@ -315,8 +262,59 @@ export const SCALE_FREE: HighwaysFamily = caseFamily({
   },
 });
 
-/** The candidates that stayed out. */
-export const STAYED_OUT: readonly HighwaysFamily[] = Object.freeze([SERVICE_MAP, IMPORT_GRAPH, CELL_ROWS, ROOMS, RANDOM_BLOCKS, SCALE_FREE]);
+/** The dimensions of `uneven-gaps`. */
+const UNEVEN_GAPS_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
+  count("cols", 1, 24, 3, "The number of columns of boxes."),
+  count("rows", 1, 24, 2, "The number of rows of boxes."),
+  count("least", 0, 40, 26, "The smallest free space between two columns or two rows, in units."),
+  count("extra", 0, 120, 17, "The largest space that a gap gets above the smallest one, in units."),
+  count("edges", 0, 240, 18, "The number of tries for an edge between two boxes."),
+]);
 
-/** Each candidate of batch 9, the families that went in first. */
-export const CANDIDATES: readonly HighwaysFamily[] = Object.freeze([...BATCH_9, ...STAYED_OUT]);
+/**
+ * The family `uneven-gaps`: a grid of boxes where each column gap and each row gap has its own random width. The board has thin gaps and wide gaps next to each other.
+ * A thin gap has no room for the free space that a router keeps around a box, and the near wide gap has it. Thus the shortest way is often not a good way.
+ */
+export const UNEVEN_GAPS: HighwaysFamily = caseFamily({
+  name: "uneven-gaps",
+  meaning: "A grid of boxes with a random width of each gap, so thin gaps and wide gaps are next to each other.",
+  dimensions: UNEVEN_GAPS_DIMENSIONS,
+  generator: "family.uneven-gaps",
+  seeding: SEEDING,
+  make: (v, _seed, random) => {
+    const b = new Builder();
+    const [cols, rows] = [v["cols"]!, v["rows"]!];
+    const line = (n: number, size: number): number[] => {
+      const at = [0];
+      for (let i = 1; i < n; i++) at.push(at[i - 1]! + size + v["least"]! + int(random, 0, v["extra"]!));
+      return at;
+    };
+    const [xs, ys] = [line(cols, 88), line(rows, 40)];
+    ys.forEach((y, r) => xs.forEach((x, c) => b.node(`r${r}c${c}`, x, y, 88, 40)));
+    const any = (): string => `r${int(random, 0, rows - 1)}c${int(random, 0, cols - 1)}`;
+    for (let e = 0; e < v["edges"]!; e++) b.link({ node: any() }, { node: any() });
+    return b.graph();
+  },
+});
+
+/** The candidates that stayed out of batch 9 and of batch 10. */
+const OUT_OF_BOTH: readonly HighwaysFamily[] = Object.freeze([SERVICE_MAP, IMPORT_GRAPH, CELL_ROWS, ROOMS, SCALE_FREE]);
+
+/** Each candidate that is not in the generator. */
+export const STAYED_OUT: readonly HighwaysFamily[] = Object.freeze([...OUT_OF_BOTH, UNEVEN_GAPS]);
+
+/** The defaults of `random-blocks` at the time of batch 9. */
+const FIRST_BLOCKS: Readonly<Record<string, number>> = { cols: 16, rows: 12, cell: 48, blocked: 25, nodes: 16, edges: 20 };
+
+/**
+ * Each candidate of batch 9, the families that went in first. `random-blocks` stayed out of batch 9 with the defaults of `FIRST_BLOCKS`.
+ * It has these defaults here, so a new run of batch 9 reads the same boards.
+ */
+export const CANDIDATES: readonly HighwaysFamily[] = Object.freeze([
+  ...BATCH_9,
+  ...OUT_OF_BOTH,
+  { ...RANDOM_BLOCKS, dimensions: RANDOM_BLOCKS.dimensions.map((d) => ({ ...d, default: FIRST_BLOCKS[d.name]! }) as CorpusDimension) },
+]);
+
+/** Each candidate of batch 10, the families that went in first. */
+export const CANDIDATES_10: readonly HighwaysFamily[] = Object.freeze([...BATCH_10, ...STAYED_OUT]);

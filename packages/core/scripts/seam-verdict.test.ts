@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { screen, screenInputs, SCREEN_V2 } from "../src/bench/screen/index.ts";
 import type { LayoutRecord } from "../src/bench/screen/forms.ts";
+import { census, CENSUS } from "../src/census.test-util.ts";
 import { cornersRouter, seamsRouter, straightRouter } from "../src/routers/index.ts";
 import { STRATEGIES } from "../src/strategies/builtins.ts";
 import { asRouter, getStrategy } from "../src/strategies/model.ts";
 import { seamsStrategy } from "../src/routers/seams/index.ts";
-import { boardRow, catalogRows, nightOf, PACKED, PACKED_MEASURES, qualityRows, ROUTER_MEASURES, timeRows, type Night, type SeamVerdict } from "./seam-verdict-rows.ts";
+import { boardRow, catalogRows, nightOf, PACKED, PACKED_MEASURES, qualityRows, ROUTER_MEASURES, timeRows, type Night, type QualityRow, type SeamVerdict } from "./seam-verdict-rows.ts";
 
 const record = JSON.parse(readFileSync(new URL("data/seam-verdict/record.json", import.meta.url), "utf8")) as SeamVerdict;
 const catalog = readFileSync(new URL("../../../docs/research/CATALOG.md", import.meta.url), "utf8");
@@ -68,13 +69,16 @@ describe("the routes through a box on the boards with boxes that touch", () => {
 describe("the quality verdict of the router `seams`", () => {
   // One test screens one family, because a runner of CI is up to 4 times slower than the time limit permits for the whole set.
   const families = [...new Set(screenInputs(SCREEN_V2).map((i) => i.family))];
+  // The main check screens one board of each family that has no box that touches a box. The census job screens each board.
+  const seedsOf = (family: string): number => (family === PACKED ? 10 : census(10, 1));
+  const set = { ...SCREEN_V2, families: SCREEN_V2.families.map((f) => ({ ...f, seeds: seedsOf(f.name) })) };
   const byFamily = new Map<string, readonly LayoutRecord[]>();
   const recordsOf = (some: readonly string[]): LayoutRecord[] =>
-    some.flatMap((family) => byFamily.get(family) ?? screen("router", [seamsStrategy], { set: SCREEN_V2, families: [family], baselines: ["shared", "corners"] }).records);
+    some.flatMap((family) => byFamily.get(family) ?? screen("router", [seamsStrategy], { set, families: [family], baselines: ["shared", "corners"] }).records);
 
   it.each(families)("screens each board of the family %s", (family) => {
     byFamily.set(family, recordsOf([family]));
-    expect(byFamily.get(family)).toHaveLength(30);
+    expect(byFamily.get(family)).toHaveLength(3 * seedsOf(family));
   }, 60_000);
 
   it("calculates the verdict and the interval of each measure again from the 10 boards", () => {
@@ -82,9 +86,23 @@ describe("the quality verdict of the router `seams`", () => {
   }, 60_000);
 
   it("calculates each verdict over the families of `screen-v2` again, against `corners` and `shared`", () => {
-    const records = recordsOf(families);
-    const rows = ["corners", "shared"].flatMap((base) => qualityRows(records, SCREEN_V2.id, base, ROUTER_MEASURES));
-    expect(rows).toEqual(record.families.filter((r) => r.set === SCREEN_V2.id));
+    const saved = record.families.filter((r) => r.set === SCREEN_V2.id);
+    const rowsOf = (some: readonly string[]) => ["corners", "shared"].flatMap((base) => qualityRows(recordsOf(some), SCREEN_V2.id, base, ROUTER_MEASURES));
+    if (CENSUS) {
+      expect(rowsOf(families)).toEqual(saved);
+      return;
+    }
+    // The part examines the two causes of the rows. The packed family has the sign of each row of the record, and `seams` gives the values of `corners` on a board of each other family.
+    expect(rowsOf([PACKED]).map((r) => [r.base, r.measure, r.families])).toEqual(saved.map((r) => [r.base, r.measure, r.families.filter((f) => f === PACKED)]));
+    // The difference from `corners` on each other board is 0, so ten copies of one board stand for the ten boards of its family.
+    // The rows against `corners` then have the label, the gain, the interval and the p of the record. The raw means need each board, so the census reads them.
+    const copies = families.flatMap((family) => recordsOf([family]).flatMap((r) => (family === PACKED ? [r] : Array.from({ length: 10 }, (_, k) => ({ ...r, input: `${r.input}/${k}` })))));
+    const verdicts = (rows: readonly QualityRow[]) => rows.filter((r) => r.base === "corners").map(({ baseMean, mean, ...rest }) => rest);
+    expect(verdicts(qualityRows(copies, SCREEN_V2.id, "corners", ROUTER_MEASURES))).toEqual(verdicts(saved));
+    for (const family of families.filter((f) => f !== PACKED)) {
+      const measures = (strategy: string) => ROUTER_MEASURES.map((m) => recordsOf([family]).find((r) => r.strategy === strategy)!.measures[m]);
+      expect(measures("seams"), family).toEqual(measures("corners"));
+    }
   }, 120_000);
 
   it("has each row of the record in the catalog", () => {

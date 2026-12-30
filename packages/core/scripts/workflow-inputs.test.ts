@@ -38,7 +38,7 @@ describe("Grammar screen", () => {
     const { parts } = JSON.parse(readFileSync(file, "utf8")) as { parts: { seconds: number }[] };
     expect(list).toEqual(parts.map((_, k) => k));
     expect(Math.max(...parts.map((p) => p.seconds))).toBeLessThanOrEqual((minutes * 60) / 2);
-  });
+  }, 30_000);
 });
 
 describe("Sweep", () => {

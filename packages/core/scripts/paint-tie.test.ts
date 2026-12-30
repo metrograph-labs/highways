@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PAINT_COUNTER } from "../src/bench/measures/crossing-pairs.ts";
-import { FLOOR_MOVE, FLOOR_UNIT, floorRows, kindRows, MOVES, paintRecord, REGENERATE, shiftOf, SLICE, VECTORS } from "./paint-tie-rows.ts";
+import { census } from "../src/census.test-util.ts";
+import { FLOOR_MOVE, FLOOR_UNIT, floorRows, kindRows, MOVES, paintRecord, REGENERATE, shiftOf, SLICE, SMALL, VECTORS } from "./paint-tie-rows.ts";
 
 /** The record on disk. */
 const record = JSON.parse(readFileSync(new URL("./data/paint-tie/record.json", import.meta.url), "utf8")) as ReturnType<typeof paintRecord>;
@@ -13,7 +14,14 @@ const STALE = `The record paint-tie/1 is stale. Write it again with: ${REGENERAT
 
 describe("the record paint-tie/1", () => {
   it("equals fresh rows on a part of the families", () => {
-    expect(kindRows(SLICE.families, SLICE.seeds), STALE).toEqual(record.slice);
+    const part = census(SLICE, SMALL);
+    expect(kindRows(part.families, part.seeds), STALE).toEqual(census(record.slice, record.small));
+    // A part that does not move proves nothing, so each form of a shift moves a crossing on the small boards in each count that it has.
+    const shifts = record.small.flatMap((row) => row.shifts);
+    const moved = (form: string, field: "floatMoved" | "snapMoved" | "anchoredMoved" | "framedMoved") => shifts.some((s) => s.form === form && (s[field] ?? 0) > 0);
+    for (const form of ["rooms", "lines"]) expect(moved(form, "floatMoved") && moved(form, "snapMoved"), form).toBe(true);
+    expect(moved("corner", "anchoredMoved")).toBe(true);
+    expect(moved("frame", "framedMoved")).toBe(true);
   }, 180_000);
 
   it("holds the floors of its own rows, one for each router, kind and vector", () => {

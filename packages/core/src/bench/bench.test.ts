@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { census } from "../census.test-util.ts";
 import { FIXTURES, makeFixture } from "../fixtures.ts";
 import type { Graph, Result, Router } from "../model.ts";
 import { straightRouter } from "../routers/straight.ts";
@@ -142,19 +143,22 @@ describe("measureQuality", () => {
 
   it("holds the full count in the interval of the sample for most seeds", () => {
     const half = crosses.map((s, i) => (i % 4 === 3 ? ([s[0], { x: s[0].x + 1, y: s[0].y - 1 }] as const) : s));
-    const held = Array.from({ length: 60 }, (_, seed) => readCrossings(half, { limit: 20_000, seed })).filter((r) => r.low <= 5_250 && r.high >= 5_250).length;
-    expect(held).toBeGreaterThanOrEqual(52);
+    const seeds = census(60, 15);
+    const held = Array.from({ length: seeds }, (_, seed) => readCrossings(half, { limit: 20_000, seed })).filter((r) => r.low <= 5_250 && r.high >= 5_250).length;
+    expect(held).toBeGreaterThanOrEqual((52 / 60) * seeds);
   }, 30_000);
 
   it("estimates the crossings of a large set close to the exact count", () => {
-    const segs = Array.from({ length: 30_000 }, (_, i) => {
+    // A set of more than 20,000 segments gives an estimate.
+    const n1 = census(15_000, 10_050);
+    const segs = Array.from({ length: 2 * n1 }, (_, i) => {
       const y = i % 150;
-      return i < 15_000 ? ([{ x: 0, y: y + 0.5 }, { x: 150, y: y + 0.5 }] as const) : ([{ x: y + 0.5, y: 0 }, { x: y + 0.5, y: 150 }] as const);
+      return i < n1 ? ([{ x: 0, y: y + 0.5 }, { x: 150, y: y + 0.5 }] as const) : ([{ x: y + 0.5, y: 0 }, { x: y + 0.5, y: 150 }] as const);
     });
     const [n, est] = countCrossings(segs);
     expect(est).toBe(true);
-    expect(n / (15_000 * 15_000)).toBeGreaterThan(0.85);
-    expect(n / (15_000 * 15_000)).toBeLessThan(1.15);
+    expect(n / (n1 * n1)).toBeGreaterThan(0.85);
+    expect(n / (n1 * n1)).toBeLessThan(1.15);
     // All the segments share one or two buckets, so each query visits each segment. A CI runner needs more than 5 s.
   }, 30_000);
   it("gives the angle of a route at the side of its node", () => {

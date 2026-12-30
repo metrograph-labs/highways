@@ -1,12 +1,16 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { census } from "../src/census.test-util.ts";
 import { ENERGY_SETTINGS, IMAGE_SETTINGS, imageRows, type ImageRow } from "./image-read.ts";
 
 const record = JSON.parse(readFileSync(new URL("./data/image-read/record.json", import.meta.url), "utf8")) as { readonly schema: string; readonly rows: readonly ImageRow[] };
 
 describe("the record image-read/1", () => {
-  it("equals fresh rows on two families", () => {
-    const part = new Set(["hub-chain", "two-hubs"]);
+  it("equals fresh rows on the smallest families", () => {
+    // Each setting moves a route on each of the 5 boards of the smallest family, so the part reads each solver at work.
+    const small = ["tiny-uniform"];
+    expect(record.rows.filter((r) => small.includes(r.family)).every((r) => r.changed === r.boards && r.loss < 1)).toBe(true);
+    const part = new Set(census([...small, "pipeline", "hub-chain", "two-hubs"], small));
     expect(imageRows((f) => part.has(f)), "Start `node packages/core/scripts/image-read.ts packages/core/scripts/data/image-read/record.json`.").toEqual(record.rows.filter((r) => part.has(r.family)));
   }, 120_000);
 

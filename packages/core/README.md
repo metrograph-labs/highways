@@ -845,6 +845,7 @@ They wait for a gain test, so a caller chooses them by hand. [The catalog](../..
 - `levels/divided` puts the two links of a pair of groups on two sides of a road, one for each direction.
 - `router/energy` moves the bends of `shared` down one energy. The routes turn less, each crossing stays, and no step takes a route into a box.
 - `router/xpbd` moves the same bends one rule at a time, with no slopes. The option `least` asks for a gap between two routes with no compliance. The limits of a step can leave a smaller gap.
+- `router/best-response` gives each edge its cheapest way against the ways of the other edges, round by round. It starts from the shortest ways. The routes have fewer crossings, and they get a little longer.
 - `router/elbow` gives each edge at most two bends, and it does not read the other boxes. Import `elbowStrategy` or `elbowRouter`.
 - `router/around` gives horizontal and vertical ways around the other boxes with few bends. Import `aroundStrategy` or `aroundRouter`. The search of an edge reads only its 32 nearest boxes (`nearest`), and it keeps the full `margin`. An edge with no such way gets its elbow.
 
@@ -1440,13 +1441,14 @@ const lanes = compareStep("curve", graph, { curveRouter: "shared", lanes: { widt
 
 ## The corpus families
 
-`HIGHWAYS_FAMILIES` lists the 45 generators of the boards of the screen and the site. Each one is a family of `@mark1russell7/layout-contract`, with its dimensions as data. `highwaysRegistry()` makes a registry of them.
+`HIGHWAYS_FAMILIES` lists the 48 generators of the boards of the screen and the site. Each one is a family of `@mark1russell7/layout-contract`, with its dimensions as data. `highwaysRegistry()` makes a registry of them.
 
 - The first 6 families make the boards of `screen-v1` and `screen-v2`.
 - `COVERAGE_FAMILIES` adds 9 families: `frame-rows`, `pipeline`, `fan-out`, `two-hubs`, `uneven-sizes`, `thin-bars`, `sparse-long`, `local-mesh` and `bipartite`.
 - `WEEKLY_FAMILIES` adds worst cases: `bottleneck`, `parallel-edges`, `maze`, `channel`, `comb`, `spiral`, `switchbox`, `escape`, `rings`, `walled-level`, `layered`, `lattice-x`, `arc-row`, `nested`, `tree`, `geometric`, `pinwheel`, `butterfly` and `swimlanes`.
 - The weekly families of batch 8 are `schema`, `bus` and `bricks`.
-- The weekly families of batch 9 are `snare`, `tile-ladder`, `carpet`, `staircase`, `task-plan`, `commit-graph`, `small-world` and `reversal`. Only `walled-level` is in a screen set.
+- The weekly families of batch 9 are `snare`, `tile-ladder`, `carpet`, `staircase`, `task-plan`, `commit-graph`, `small-world` and `reversal`.
+- The weekly families of batch 10 are `treemap`, `macro-pins` and `random-blocks`. Only `walled-level` is in a screen set.
 - The screen set `screen-v3` has the first 15 families, each with 10 seeds.
 - The screen set `screen-v4` has the 60 boards of `screen-v2`, each after `makeRoom`.
 - `signTestPower(n)` gives the least count of families out of `n` that passes a two-sided sign test at the level 0.05. For 15 families, the count is 12.

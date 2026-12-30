@@ -4,6 +4,7 @@ import { exactBoard } from "./bench/screen/exact-set.ts";
 import { resultHash } from "./bench/screen/exercise.ts";
 import { inputGraph } from "./bench/screen/forms.ts";
 import { SCREEN_V3, screenInputs } from "./bench/screen/set.ts";
+import { census } from "./census.test-util.ts";
 import { ambiguityGate } from "./highways/gates/ambiguity/index.ts";
 import { breakEvenGate } from "./highways/gates/breakeven/index.ts";
 import { gateStrategy } from "./highways/gates/model.ts";
@@ -37,7 +38,9 @@ const points = names.map((name) => [name, configOfMember(name)] as const);
 /** A small board of `screen-v3` where the gate `stretch` changes the plan of `cubu`. The 4 exact boards have no such plan. */
 const stretchBoard = (): Graph => inputGraph(screenInputs(SCREEN_V3).find((i) => i.id === "screen-v3/tiny-uniform/s1")!);
 
+/** The five boards. The case of each member reads three of them in the main check, and each one in the census job. */
 const boards = [exactBoard("clustered", 10, 0), exactBoard("hubs", 18, 1), exactBoard("clustered", 30, 2), exactBoard("hubs", 40, 3), stretchBoard()];
+const read = boards.filter((_, i) => census(true, i !== 2 && i !== 3));
 
 describe("configOfMember (MEMBER-POINTS)", () => {
   // On the 4 exact boards, `w3d:cubu+stretch` gives the hash of its base. On the fifth board, each gated form with a base member differs on 1 board or more.
@@ -45,7 +48,7 @@ describe("configOfMember (MEMBER-POINTS)", () => {
     const differ: string[] = [];
     for (const [name, point] of points) {
       if (!point.ok) continue;
-      for (const g of boards) {
+      for (const g of read) {
         if (resultHash(routeConfig(g, point.config)) !== resultHash(asRouter(portfolioMember(name)!).route(g))) differ.push(`${name} on ${g.nodes.length} nodes`);
       }
     }

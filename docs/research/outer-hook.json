@@ -1,12 +1,12 @@
 {
   "schema": "outer-hook/1",
   "seeds": 3,
-  "boards": 135,
+  "boards": 144,
   "margin": 5,
   "rows": [
     {
       "router": "corners",
-      "routes": 7945,
+      "routes": 8260,
       "hooks": 37,
       "causes": {
         "fixed": 7,
@@ -26,7 +26,7 @@
     },
     {
       "router": "trunks",
-      "routes": 8001,
+      "routes": 8316,
       "hooks": 35,
       "causes": {
         "fixed": 5,
@@ -46,7 +46,7 @@
     },
     {
       "router": "shared",
-      "routes": 8001,
+      "routes": 8316,
       "hooks": 49,
       "causes": {
         "fixed": 5,
@@ -66,7 +66,7 @@
     },
     {
       "router": "sections",
-      "routes": 8001,
+      "routes": 8316,
       "hooks": 132,
       "causes": {
         "fixed": 5,
@@ -99,7 +99,7 @@
     },
     {
       "router": "sections-tree",
-      "routes": 8001,
+      "routes": 8316,
       "hooks": 246,
       "causes": {
         "fixed": 4,
@@ -135,7 +135,7 @@
     },
     {
       "router": "corners+turnHooks",
-      "routes": 7945,
+      "routes": 8260,
       "hooks": 2,
       "causes": {
         "fixed": 2,

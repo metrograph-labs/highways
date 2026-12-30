@@ -145,8 +145,10 @@ export function placeCandidates(today: readonly FamilyRead[], candidates: readon
   }
 }
 
-/** The largest count of families that go in with one batch. The list of `placeCandidates` starts with the farthest ones. */
+/** The largest count of families that go in with batch 9. The list of `placeCandidates` starts with the farthest ones. */
 export const BATCH_SIZE = 8;
+/** The largest count of families that go in with batch 10. */
+export const BATCH_10_SIZE = 3;
 
 /** One family of the record: its read, and its nearest family of today. */
 export interface OrderRow extends FamilyRead, Nearest {}
@@ -175,7 +177,7 @@ export const round4 = (v: number): number => Number(v.toFixed(4));
 const rounded = (r: FamilyRead): FamilyRead => ({ family: r.family, noise: round4(r.noise), order: r.order.map(round4) });
 
 /** This function gives the limit, the places and the batch of the reads. */
-export function decide(today: readonly FamilyRead[], candidates: readonly FamilyRead[]): Pick<OrderRecord, "limit" | "today" | "placed" | "batch"> {
+export function decide(today: readonly FamilyRead[], candidates: readonly FamilyRead[], size: number = BATCH_SIZE): Pick<OrderRecord, "limit" | "today" | "placed" | "batch"> {
   const limit = round4(noveltyLimit(today));
   const near = <T extends Nearest>(n: T): T => ({ ...n, distance: round4(n.distance) });
   const placed = placeCandidates(today, candidates, limit);
@@ -183,7 +185,7 @@ export function decide(today: readonly FamilyRead[], candidates: readonly Family
     limit,
     today: today.map((r) => ({ ...near(nearestOf(r.order, today.filter((o) => o !== r))), ...r })),
     placed: placed.map(near),
-    batch: placed.filter((p) => p.in).slice(0, BATCH_SIZE).map((p) => p.family),
+    batch: placed.filter((p) => p.in).slice(0, size).map((p) => p.family),
   };
 }
 
@@ -196,4 +198,26 @@ export function orderRecord(today: readonly HighwaysFamily[], candidates: readon
   };
   const reads = candidates.map(read);
   return { schema: SCHEMA, regenerate: REGENERATE, version, seeds: SEEDS, measures: ORDER_MEASURES, routers: ORDER_ROUTERS.map((r) => r.name), ...decide(today.map(read), reads), candidates: reads };
+}
+
+/** The command that writes the record of batch 10 again. */
+export const REGENERATE_10 = "node packages/core/scripts/family-order.ts packages/core/scripts/data/family-order/batch-10.json 10";
+
+/**
+ * This function makes the record of the batch after `before`. The families of today are the ones of `before` and the batch that it put in.
+ * Their reads come from `before`, and only the candidates get a new read, with the same routers. Thus two records have the same scale.
+ */
+export function nextRecord(before: OrderRecord, candidates: readonly HighwaysFamily[], version: string, size: number, log: (line: string) => void = () => {}): OrderRecord {
+  const routers = routersOf(before.routers);
+  const reads = candidates.map((f) => {
+    log(f.name);
+    return rounded(readFamily(f, routers));
+  });
+  return { schema: SCHEMA, regenerate: REGENERATE_10, version, seeds: SEEDS, measures: ORDER_MEASURES, routers: before.routers, ...decide(readsAfter(before), reads, size), candidates: reads };
+}
+
+/** This function gives the reads of the families that are in the generator after a record: its families of today, then its batch. */
+export function readsAfter(record: OrderRecord): FamilyRead[] {
+  const plain = ({ family, noise, order }: FamilyRead): FamilyRead => ({ family, noise, order });
+  return [...record.today.map(plain), ...record.batch.map((name) => plain(record.candidates.find((c) => c.family === name)!))];
 }

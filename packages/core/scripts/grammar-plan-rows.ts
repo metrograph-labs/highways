@@ -25,6 +25,8 @@ export interface PointTime extends PointKind {
   readonly id: string;
   /** The median time of the route on each input of the file, in milliseconds of the slowest processor of the runners. */
   readonly ms: readonly number[];
+  /** The time after which the limit stopped the point, in seconds of the slowest processor. The values of `ms` are then not the whole time. A finished point has no such value. */
+  readonly stopped?: number;
 }
 
 /** The file of the times of the points of a run. */
@@ -75,22 +77,30 @@ function similar(kind: PointKind, times: readonly PointTime[]): readonly PointTi
  * That time is their largest time for each step, times the steps of the point.
  * The estimate is high on purpose. A part that is too short costs less than a part that stops at its limit and loses its records.
  *
+ * A point that the limit stopped counts with the time of its stop, shared over its inputs.
+ * No point costs more than the limit, because the screen stops it there. So an estimate that is much too high takes no more than that from its part.
+ *
+ * @param limit - The time limit of one point, in seconds.
  * @throws Error when the file of the times has another form or no point.
  */
-export function pointCosts(points: readonly GrammarPoint[], times: GrammarTimes): PointCost[] {
+export function pointCosts(points: readonly GrammarPoint[], times: GrammarTimes, limit = Number.POSITIVE_INFINITY): PointCost[] {
   if (times.schema !== GRAMMAR_TIMES_SCHEMA || times.points.length === 0) throw new Error(`The file of the times is not of the form ${GRAMMAR_TIMES_SCHEMA}, or it has no point.`);
   const { perRecord, perRouteSecond } = times.law;
   const byId = new Map(times.points.map((t) => [t.id, t]));
-  const seconds = (ms: readonly number[], factor: number): number[] => ms.map((v) => perRecord + (perRouteSecond * v * factor) / 1000);
+  const seconds = (t: PointTime, factor: number): number[] => t.ms.map((v) => (t.stopped === undefined ? perRecord + (perRouteSecond * v * factor) / 1000 : (t.stopped * factor) / t.ms.length));
+  const capped = (values: readonly number[]): number[] => {
+    const all = total(values);
+    return values.map((v) => (all > limit ? (v * limit) / all : v));
+  };
   return points.map((p) => {
     const own = byId.get(p.id);
-    if (own !== undefined) return { index: p.index, seconds: seconds(own.ms, 1), measured: true };
+    if (own !== undefined) return { index: p.index, seconds: capped(seconds(own, 1)), measured: true };
     const kind = pointKind(p.config);
     // An option with no measured point has no unit of work of its own, so its steps do not count.
     const near = similar(kind, times.points);
     const factorOf = (t: PointTime): number => (t.option === kind.option ? kind.work / t.work : 1);
-    const slowest = near.reduce((a, b) => (total(b.ms) * factorOf(b) > total(a.ms) * factorOf(a) ? b : a));
-    return { index: p.index, seconds: seconds(slowest.ms, factorOf(slowest)), measured: false };
+    const slowest = near.map((t) => seconds(t, factorOf(t))).reduce((a, b) => (total(b) > total(a) ? b : a));
+    return { index: p.index, seconds: capped(slowest), measured: false };
   });
 }
 

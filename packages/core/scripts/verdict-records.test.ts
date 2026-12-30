@@ -3,7 +3,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseLines, type LayoutRecord } from "../src/bench/screen/forms.ts";
-import { checkRows, recordsText, snapshotRows, type StoredSnapshot } from "./screen-verdict.ts";
+import { CENSUS } from "../src/census.test-util.ts";
+import { checkRows, GUARDS, recordsText, screenVerdicts, snapshotRows, type StoredSnapshot } from "./screen-verdict.ts";
 import { recordsName, verdictMeasures, verdictRecord } from "./verdict-records.ts";
 
 const verdicts = fileURLToPath(new URL("../../../docs/research/verdicts/", import.meta.url));
@@ -52,11 +53,49 @@ describe("the kept records of the snapshots", () => {
   });
 
   // The weekly check reads each snapshot. The step `highway` has the largest records, so this test leaves it to that check.
-  it.each(files.filter((f) => !f.includes("highway")))("gives the labels of %s", (file) => {
+  const checked = files.filter((f) => !f.includes("highway"));
+  /** Two rows of a snapshot, or one row of a short list. The first place goes one on for each file, so the guards and the strategies take turns. */
+  const inTurn = (rows: StoredSnapshot["rows"], file: string): StoredSnapshot["rows"] => {
+    const step = Math.ceil(rows.length / 2);
+    return rows.filter((_, i) => i % step === checked.indexOf(file) % step);
+  };
+  /** The first row of each guard and of each label that no turn reads, for each file. A new snapshot moves the turns, so the turns alone can miss a guard. */
+  const leftOut = ((): Map<string, StoredSnapshot["rows"]> => {
+    const all = checked.map((file) => ({ file, rows: read(file).rows }));
+    const seen = new Set(all.flatMap(({ file, rows }) => inTurn(rows, file)).flatMap((r) => [r.guard, r.label]));
+    return new Map(all.map(({ file, rows }) => [file, rows.filter((r) => {
+      const fresh = !seen.has(r.guard) || !seen.has(r.label);
+      seen.add(r.guard).add(r.label);
+      return fresh;
+    })]));
+  })();
+  /** The rows of a snapshot that the main check calculates again. */
+  const picked = (snapshot: StoredSnapshot, file: string): StoredSnapshot["rows"] => [...inTurn(snapshot.rows, file), ...leftOut.get(file)!];
+
+  // One row needs two bootstraps with 10,000 samples each and a permutation test, and the snapshots have about 1,300 rows.
+  // So the main check reads two labels of each snapshot, and the place of each other row. The job `census` reads each label.
+  it.each(checked)("gives the labels of %s", (file) => {
     const snapshot = read(file);
-    const { moved, missing } = checkRows(snapshot.rows, snapshotRows(records(recordsName(snapshot)), snapshot));
-    expect([...moved, ...missing]).toEqual([]);
+    const kept = records(recordsName(snapshot));
+    if (CENSUS) {
+      const { moved, missing } = checkRows(snapshot.rows, snapshotRows(kept, snapshot));
+      expect([...moved, ...missing]).toEqual([]);
+      return;
+    }
+    const guards = new Map(GUARDS[snapshot.guards ?? snapshot.step]!.map((g) => [g.id, g.name]));
+    const strategies = new Set(kept.map((r) => r.strategy));
+    expect(snapshot.rows.filter((r) => !guards.has(r.guard) || !strategies.has(r.strategy))).toEqual([]);
+    for (const { strategy, guard, label } of picked(snapshot, file)) {
+      expect(screenVerdicts(kept, snapshot.base, [strategy], [guards.get(guard)!]).map((v) => v.label), `${strategy} ${guard}`).toEqual([label]);
+    }
   }, 30_000);
+
+  it("reads each guard and each label with the rows of the main check", () => {
+    const own = checked.flatMap((file) => picked(read(file), file));
+    const ids = checked.flatMap((file) => read(file).rows.map((r) => r.guard));
+    expect(new Set(own.map((r) => r.guard))).toEqual(new Set(ids));
+    expect(new Set(own.map((r) => r.label))).toEqual(new Set(["better", "worse", "no verdict", "depends on the mix"]));
+  });
 
   it("has the records of each strategy of the full rows, from one run or more", () => {
     const names = readdirSync(`${verdicts}records`);

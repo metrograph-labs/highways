@@ -7,12 +7,14 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { routeDrawSpace } from "../src/route-space.ts";
 import { distinctness } from "@mark1russell7/strategy-space";
 import { SCREEN_SETS, screenInputs } from "../src/bench/screen/index.ts";
-import { GRAMMAR_SCREEN_SCHEMA, GRAMMAR_STAGE, joinShards, missingLine, missingShards, type ShardRecord } from "./grammar-join.ts";
+import { costTable, GRAMMAR_SCREEN_SCHEMA, GRAMMAR_STAGE, joinShards, missingLine, missingShards, shardRecords, type ShardRecord } from "./grammar-join.ts";
 import { landGrammarScreen } from "./grammar-land.ts";
+import { POINT_LIMIT_S } from "./grammar-limit.ts";
 import { partsForBudget, pointCosts, type GrammarTimes } from "./grammar-plan-rows.ts";
 import { pointsFile, readShard, shardOf, splitOf, withParts } from "./grammar-points-rows.ts";
-import { GRAMMAR_COST_SCHEMA, pointStrategy, type GrammarCost } from "./grammar-screen.ts";
+import { GRAMMAR_COST_SCHEMA, type GrammarCost } from "./grammar-screen.ts";
 import { GRAMMAR_TIMES_PATH } from "./grammar-times.ts";
+import { pointStrategy } from "./grammar-worker.ts";
 
 const file = pointsFile(routeDrawSpace, { n: 4, seed: 1, shards: 2 });
 const INPUTS = ["in/a", "in/b", "in/c"];
@@ -46,11 +48,54 @@ describe("the join of the grammar screen", () => {
     expect(Object.keys(first!.outputs)).toEqual(INPUTS);
   });
 
-  it("refuses a missing shard, a shard with another count of points, and a point with a missing record", () => {
-    expect(() => joinShards(file, new Map([[0, shard(0, 1)]]))).toThrow(/shard 1/);
+  it("refuses a shard with more points than its part, a finished shard with a lost record, and a screen with no shard", () => {
     const short = shard(1, 1);
-    expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, cost: { ...short.cost, points: 1 } }]]))).toThrow(/screened 1 points/);
+    expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, cost: { ...short.cost, points: 3 } }]]))).toThrow(/screened 3 points/);
+    expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, records: short.records.slice(3) }]]))).toThrow("The shard 1 finished, and it has no records or no time of the point 1.");
+    expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, cost: { ...short.cost, costs: {} } }]]))).toThrow("The shard 1 finished, and it has no records or no time of the point 1.");
+    expect(() => joinShards(file, new Map())).toThrow("No shard");
     expect(() => joinShards(file, new Map([[0, shard(0, 1)], [1, { ...short, records: short.records.slice(1) }]]))).toThrow(/2 records/);
+  });
+
+  it("joins the finished points of a shard that ended inside a line, and counts the cut point as missing", () => {
+    const { cost: c, records } = shard(1, 20);
+    const [first, second] = [records[0]!.strategy, records[3]!.strategy];
+    // The job ended while it wrote the last record of the second point, so the point has two full records and no cost.
+    const text = records.map((r) => `${JSON.stringify(r)}\n`).join("");
+    const read = shardRecords(text.slice(0, -20));
+    expect(read).toEqual(records.slice(0, -1));
+    expect(shardRecords(text)).toEqual(records);
+    expect(read.filter((r) => r.strategy === second)).toHaveLength(2);
+    const joined = joinShards(file, new Map([[0, shard(0, 10)], [1, { cost: { ...c, points: 1, records: 3, costs: { [first]: 12 } }, records: read }]]));
+    expect(joined.missing).toEqual([{ shard: 1, points: [3] }]);
+    expect(joined.points.map((p) => p.index)).toEqual([0, 1, 2]);
+  });
+
+  it("joins the other points when a shard has no files or ended early, and names each point with no result", () => {
+    const none = joinShards(file, new Map([[0, shard(0, 10)]]));
+    expect(none).toMatchObject({ n: 4, records: 6, secondsPerPoint: 5, missing: [{ shard: 1, points: [1, 3] }] });
+    expect(none.points.map((p) => p.index)).toEqual([0, 2]);
+    const { cost: c, records } = shard(1, 20);
+    const early = joinShards(file, new Map([[0, shard(0, 10)], [1, { cost: { ...c, points: 1, records: 3 }, records: records.slice(0, 3) }]]));
+    expect(early.missing).toEqual([{ shard: 1, points: [3] }]);
+    expect(early.points.map((p) => p.index)).toEqual([0, 1, 2]);
+    expect(() => landGrammarScreen(early, "1")).toThrow("shard 1 (1 point): 3");
+  });
+
+  it("counts a point that the time limit stopped, with its cost and the medians of its finished inputs", () => {
+    const { cost: c, records } = shard(0, 200);
+    const id = records[0]!.strategy;
+    const some = records.map((r) => (r.strategy === id && r.input !== "in/a" ? { strategy: id, input: r.input, stopped: "The limit stopped the point." } : r));
+    const joined = joinShards(file, new Map([[0, { cost: { ...c, costs: { [id]: 180.04, [records[3]!.strategy]: 4 } }, records: some }], [1, shard(1, 1)]]));
+    expect(joined).toMatchObject({ n: 4, records: 12, stopped: 1, missing: [] });
+    expect(joined.points[0]).toMatchObject({ index: 0, seconds: 180.04, stopped: 2, skipped: 0, hard: 0, medians: { "route.crossings": 0 } });
+    expect(Object.keys(joined.points[0]!.outputs)).toEqual(["in/a"]);
+    expect(joined.points[1]).not.toHaveProperty("seconds");
+    const table = costTable(file, joined, 2).split("\n");
+    expect(table).toHaveLength(4);
+    expect(table[2]).toMatch(/^\| 0 \| .* \| 180\.04 \| stopped with 2 of 3 inputs left \|$/);
+    expect(table[3]).toMatch(/^\| 2 \| .* \| 4 \| finished \|$/);
+    expect(landGrammarScreen(joined, "1")).toMatchObject({ stopped: 1, points: [{ stopped: 2 }, { stopped: 0 }, {}, {}] });
   });
 
   it("joins the records of a point that the plan cuts by input over two shards", () => {
@@ -109,7 +154,7 @@ describe("the join of the grammar screen", () => {
 describe("the join of the first grammar screen", () => {
   const times = JSON.parse(readFileSync(GRAMMAR_TIMES_PATH, "utf8")) as GrammarTimes;
   const drawn = pointsFile(routeDrawSpace, { n: 1000, seed: 1, shards: 1 });
-  const planned = withParts(drawn, partsForBudget(pointCosts(drawn.points, times), times.inputs, 1200));
+  const planned = withParts(drawn, partsForBudget(pointCosts(drawn.points, times, POINT_LIMIT_S), times.inputs, 1200));
   const inputs = screenInputs(SCREEN_SETS["screen-v1"]!).map((i) => i.id);
   const part = (k: number) => {
     const split = splitOf(planned, k);
@@ -138,10 +183,12 @@ describe("the join of the first grammar screen", () => {
   });
 
   it("names each missing shard with its points, and not only the first", () => {
-    const some = new Map([...all].filter(([k]) => k !== 3 && k !== 9));
-    const [three, nine] = [3, 9].map((k) => readShard(planned, routeDrawSpace, k).length);
-    expect(missingShards(planned, some)).toEqual([{ shard: 3, points: three }, { shard: 9, points: nine }]);
-    expect(() => joinShards(planned, some)).toThrow(`2 of ${planned.shards} shards have no files: shard 3 (${three} points), shard 9 (${nine} points).`);
+    const some = new Map([...all].filter(([k]) => k !== 3 && k !== 8));
+    const [three, eight] = [3, 8].map((k) => readShard(planned, routeDrawSpace, k).map((p) => p.index));
+    expect(missingShards(planned, some)).toEqual([{ shard: 3, points: three }, { shard: 8, points: eight }]);
+    const joined = joinShards(planned, some);
+    expect(joined.points).toHaveLength(1000 - new Set([...three!, ...eight!]).size);
+    expect(() => landGrammarScreen(joined, "1")).toThrow(`shard 8 (${eight!.length} points): ${eight!.join(", ")}`);
   });
 });
 
@@ -162,19 +209,20 @@ describe("the script of the join", () => {
     return { run, summary: readFileSync(summary, "utf8"), out: existsSync(out) };
   };
 
-  it("shows a missing shard as an error line and in the step summary, and writes no record", () => {
+  it("shows a missing shard as a warning line and in the step summary, names its points, and writes the record of the others", () => {
     const { run, summary, out } = start([0]);
-    expect(run.status).not.toBe(0);
-    expect(run.stderr).toMatch(/^::error title=Grammar screen.*shard 1 \(2 points\)/m);
+    expect(run.status).toBe(0);
+    expect(run.stderr).toMatch(/^::warning title=Grammar screen.*shard 1 \(2 points\)/m);
+    expect(run.stdout).toContain("There is no result of 2 points: shard 1 (2 points): 1, 3.");
     expect(summary).toContain("shard 1 (2 points)");
-    expect(out).toBe(false);
+    expect(out).toBe(true);
   });
 
   it("writes the record with the cost of each point when each shard has its files", () => {
     const { run, summary, out } = start([0, 1]);
     expect(run.stderr).toBe("");
     expect(run.status).toBe(0);
-    expect(run.stdout).toContain("4 points on 3 inputs of made-up: 12 records, 20 s in 2 shards (the longest 10 s), 5 s for each point.");
+    expect(run.stdout).toContain("4 of 4 points on 3 inputs of made-up: 12 records, 20 s in 2 shards (the longest 10 s), 5 s for each point.");
     expect(summary).toBe("");
     expect(out).toBe(true);
   });

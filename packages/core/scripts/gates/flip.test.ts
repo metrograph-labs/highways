@@ -1,13 +1,13 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { ROUTERS } from "../../src/routers/index.ts";
 import { changeOneStop, fitFlip, flipOutcome, flipPassed, flipTable, judge, SCHEMA, SECTIONS_FILE, SECTIONS_WANT, scaleFlip, sectionsAttempts, winFlip, withSpin, type ArmRead, type FlipArm } from "./flip.ts";
 import { firstDifference } from "./same-stops.ts";
-import { WIN_PAIR, winRecords, winTimes, type WinArm } from "./win-fixture.ts";
+import { WIN_PAIR, type WinArm } from "./win-fixture.ts";
 
 const read = (over: Partial<ArmRead>): ArmRead => ({ id: "a", fault: null, exit: 0, text: "pass", ...over });
 const clean: FlipArm = judge(read({}), { exit: 0, reason: "pass" });
@@ -180,23 +180,29 @@ describe("the flips that time nothing", () => {
   };
   const notStated = (arms: readonly FlipArm[]): string[] => arms.filter((a) => !a.ok).map((a) => `${a.id}: exit ${a.exit}, ${a.text.slice(0, 400)}`);
 
-  it.each([["fit", fitFlip], ["scale", scaleFlip], ["win", winFlip]] as const)("%s gives a green on the clean copy and a red on each fault", (_name, flip) => {
-    const arms = inFolder(flip);
+  // The two cases of the win test read the same six runs, so the runs of the script start one time.
+  const winDir = mkdtempSync(join(tmpdir(), "flip-test-win-"));
+  afterAll(() => rmSync(winDir, { recursive: true, force: true }));
+  let winArms: readonly FlipArm[] | undefined;
+  const winRuns = (): readonly FlipArm[] => (winArms ??= winFlip(winDir));
+
+  it.each([["fit", () => inFolder(fitFlip)], ["scale", () => inFolder(scaleFlip)], ["win", winRuns]] as const)("%s gives a green on the clean copy and a red on each fault", (_name, flip) => {
+    const arms = flip();
     expect(notStated(arms)).toEqual([]);
     expect(flipOutcome(arms)).toBe("pass");
   }, 60_000);
 
   it("gives a loss of the win test that only the stated rule finds", () => {
-    const failed = (arm: WinArm): string[] =>
-      inFolder((dir) => {
-        writeFileSync(join(dir, "r.jsonl"), winRecords(arm));
-        writeFileSync(join(dir, "t.jsonl"), winTimes(arm));
-        const run = spawnSync(process.execPath, [fileURLToPath(new URL("../promotion.ts", import.meta.url)), "--candidate", WIN_PAIR.candidate, "--baseline", WIN_PAIR.base, "--corpus", join(dir, "r.jsonl"), "--time", join(dir, "t.jsonl"), "--out", join(dir, "p.md"), "--json", join(dir, "p.json")], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: "" } });
-        // Without `--decide`, the script reports only.
-        expect(run.status, run.stderr).toBe(0);
-        const t = (JSON.parse(readFileSync(join(dir, "p.json"), "utf8")) as { sets: { literal: { hard: { pass: boolean }; guards: { key: string; pass: boolean }[]; gain: { pass: boolean }[]; time: { pass: boolean } } }[] }).sets[0]!.literal;
-        return [...(t.hard.pass ? [] : ["hard"]), ...t.guards.filter((g) => !g.pass).map((g) => g.key), ...(t.gain.some((g) => g.pass) ? [] : ["gain"]), ...(t.time.pass ? [] : ["time"])];
-      });
+    winRuns();
+    // Without `--decide`, the script reports only, so a loss gives the exit code 0.
+    const files = (["hard.jsonl", "hard-times.jsonl"] as const).map((name) => join(winDir, `win-${name}`));
+    const report = spawnSync(process.execPath, [fileURLToPath(new URL("../promotion.ts", import.meta.url)), "--candidate", WIN_PAIR.candidate, "--baseline", WIN_PAIR.base, "--corpus", files[0]!, "--time", files[1]!, "--out", join(winDir, "p.md"), "--json", join(winDir, "p.json")], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: "" } });
+    expect(report.status, report.stderr).toBe(0);
+    expect(readFileSync(join(winDir, "p.json"), "utf8")).toBe(readFileSync(join(winDir, "win-hard.json"), "utf8"));
+    const failed = (arm: WinArm): string[] => {
+      const t = (JSON.parse(readFileSync(join(winDir, `win-${arm}.json`), "utf8")) as { sets: { literal: { hard: { pass: boolean }; guards: { key: string; pass: boolean }[]; gain: { pass: boolean }[]; time: { pass: boolean } } }[] }).sets[0]!.literal;
+      return [...(t.hard.pass ? [] : ["hard"]), ...t.guards.filter((g) => !g.pass).map((g) => g.key), ...(t.gain.some((g) => g.pass) ? [] : ["gain"]), ...(t.time.pass ? [] : ["time"])];
+    };
     expect(failed("win")).toEqual([]);
     expect(failed("swapped")).toEqual(["R1.crossings", "gain"]);
     expect(failed("equal")).toEqual(["gain"]);

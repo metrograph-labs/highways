@@ -51,13 +51,14 @@ export function groupWeightInputs(): { readonly id: string; readonly graph: Grap
 
 const round = (v: number): number => Math.round(v * 1e4) / 1e4;
 
-/** This function runs the sweep. */
-export function groupWeightRecord(inputs = groupWeightInputs()): GroupWeightRecord {
+/** This function runs the sweep. The first weight of `weights` is 0, because each ink is a ratio to the ink of that weight. */
+export function groupWeightRecord(inputs = groupWeightInputs(), weights: readonly number[] = GROUP_WEIGHTS): GroupWeightRecord {
+  if (weights[0] !== 0) throw new RangeError("The first weight of the sweep must be 0.");
   const rows: GroupWeightRow[] = [];
   for (const strategy of GROUP_WEIGHT_STRATEGIES) {
     const router = highwayRouterStrategy(getStrategy(STRATEGIES, "highway", strategy));
     const base: number[] = [];
-    for (const weight of GROUP_WEIGHTS) {
+    for (const weight of weights) {
       const purity: number[] = [];
       const ink: number[] = [];
       inputs.forEach(({ graph }, i) => {

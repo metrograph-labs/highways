@@ -39,6 +39,7 @@ export type { MoveOptions } from "./room/moves.ts";
 export { STRESS_DEFAULTS, stressBends, stressStrategy, type StressOptions, type StressResult } from "./routers/stress/index.ts";
 export { MULTILEVEL_DEFAULTS, multilevelRoutes, multilevelStrategy, type MultilevelOptions, type MultilevelResult } from "./routers/multilevel/index.ts";
 export { SKELETON_DEFAULTS, skeletonBends, skeletonPoint, skeletonStrategy, type SkeletonOptions, type SkeletonResult } from "./routers/skeleton/index.ts";
+export { BEST_RESPONSE_DEFAULTS, bestResponseRouter, bestResponseStrategy, bestResponseWays, type BestResponseOptions, type GameEnd } from "./routers/best-response/index.ts";
 export { ENERGY_DEFAULTS, energyRoutes, energyRules, energyStrategy, type EnergyOptions } from "./routers/energy/index.ts";
 export { XPBD_DEFAULTS, xpbdRoutes, xpbdRules, xpbdStrategy, type XpbdOptions } from "./routers/xpbd/index.ts";
 export { HUB_SPRING_DEFAULTS, hubSpringGroups, type HubSpringOptions } from "./groups/hub-springs/index.ts";

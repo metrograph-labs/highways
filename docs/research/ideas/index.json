@@ -26,12 +26,12 @@
       "whole": 29
     },
     "byStage": {
-      "cataloged": 76,
+      "cataloged": 72,
       "screened": 178,
       "prototyped": 0,
       "built": 0,
-      "kept": 12,
-      "dropped": 17
+      "kept": 13,
+      "dropped": 20
     },
     "byWave": {
       "1": 14,
@@ -17557,7 +17557,7 @@
       "placementDependent": true,
       "screen": "Boards case-many-groups, small-clustered and mid-fanout (one seed, 100-node cut for mid-fanout). Against shared-all: keep if B1 >= shared-all + 0.05 and B3 q95 <= shared-all + 0.10 on 2 of 3 boards, with 0 rule violations.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "dropped",
       "related": [
         "NAT-003",
         "NAT-008",
@@ -17565,7 +17565,112 @@
         "NAT-049",
         "NAT-005"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-30",
+        "records": [
+          "screen-v1/*/shared-all@50754c0",
+          "screen-v1/*/physarum@50754c0",
+          "screen-v2/*/shared-all@50754c0",
+          "screen-v2/*/physarum@50754c0",
+          "screen-v3/*/shared-all@50754c0",
+          "screen-v3/*/physarum@50754c0"
+        ],
+        "measures": {
+          "B1 against shared-all": {
+            "base": {
+              "tiny-uniform": 0.05091,
+              "small-clustered": 0.42594,
+              "dense-groups": 0.51167,
+              "hub-chain": 0.67375,
+              "many-groups": 0.68983,
+              "fan-out": 0.38771
+            },
+            "new": {
+              "tiny-uniform": 0.011958,
+              "small-clustered": 0.37463,
+              "dense-groups": 0.45351,
+              "hub-chain": 0.6553,
+              "many-groups": 0.7002,
+              "fan-out": 0.38455
+            }
+          },
+          "B2 against shared-all": {
+            "base": {
+              "tiny-uniform": 0.24667,
+              "small-clustered": 0.62,
+              "dense-groups": 0.581,
+              "hub-chain": 0.21559,
+              "many-groups": 0.5473,
+              "fan-out": 0.70673
+            },
+            "new": {
+              "tiny-uniform": 0.15333,
+              "small-clustered": 0.5445,
+              "dense-groups": 0.48933,
+              "hub-chain": 0.21559,
+              "many-groups": 0.49235,
+              "fan-out": 0.60865
+            }
+          },
+          "B3 q0.95 against shared-all": {
+            "base": {
+              "tiny-uniform": 1.0391,
+              "small-clustered": 1.3453,
+              "dense-groups": 1.3652,
+              "hub-chain": 1.0774,
+              "many-groups": 1.2976,
+              "fan-out": 1.3019
+            },
+            "new": {
+              "tiny-uniform": 1.0008,
+              "small-clustered": 1.3551,
+              "dense-groups": 1.358,
+              "hub-chain": 1.0724,
+              "many-groups": 1.4917,
+              "fan-out": 1.4015
+            }
+          },
+          "B6 max against shared-all": {
+            "base": {
+              "tiny-uniform": 67.862,
+              "small-clustered": 156.93,
+              "dense-groups": 159.65,
+              "hub-chain": 90,
+              "many-groups": 135.26,
+              "fan-out": 140.12
+            },
+            "new": {
+              "tiny-uniform": 33.227,
+              "small-clustered": 141.02,
+              "dense-groups": 154.2,
+              "hub-chain": 102.78,
+              "many-groups": 139.11,
+              "fan-out": 112.05
+            }
+          },
+          "R5 q0.95 against shared-all": {
+            "base": {
+              "tiny-uniform": 1.209,
+              "small-clustered": 1.4382,
+              "dense-groups": 1.4214,
+              "hub-chain": 1.0983,
+              "many-groups": 1.4159,
+              "fan-out": 1.3494
+            },
+            "new": {
+              "tiny-uniform": 1.1746,
+              "small-clustered": 1.4105,
+              "dense-groups": 1.3865,
+              "hub-chain": 1.0748,
+              "many-groups": 1.5402,
+              "fan-out": 1.3846
+            }
+          }
+        },
+        "verdict": "dropped",
+        "note": "The keep rule asks for B1 of `shared-all` plus 0.05 with at most 0.10 more on the B3 q95. B1 falls by 0.058 on dense-groups, 0.051 on small-clustered and 0.003 on fan-out, and it rises by 0.010 on many-groups. So the rule is met on 0 of 3 boards. No setting of 7 on screen-v1 meets the rule: the largest B1 is 0.053 over `shared-all` on dense-groups, with a B3 q95 of 1.93. The code is not in the repository."
+      }
     },
     {
       "id": "NAT-002",
@@ -18164,14 +18269,119 @@
       "placementDependent": true,
       "screen": "Against shared on case-many-groups, small-clustered and mid-fanout, 5 seeds. Keep if B1 >= shared + 0.03 with R5 q95 not worse. Expected to tie with shared at a higher cost.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "dropped",
       "related": [
         "NAT-008",
         "NAT-005",
         "NAT-001",
         "EDA-009"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-30",
+        "records": [
+          "screen-v1/*/shared@50754c0",
+          "screen-v1/*/ants@50754c0",
+          "screen-v2/*/shared@50754c0",
+          "screen-v2/*/ants@50754c0",
+          "screen-v3/*/shared@50754c0",
+          "screen-v3/*/ants@50754c0"
+        ],
+        "measures": {
+          "B1 against shared": {
+            "base": {
+              "tiny-uniform": 0.017596,
+              "small-clustered": 0.22487,
+              "dense-groups": 0.32335,
+              "hub-chain": 0.041117,
+              "many-groups": 0.082346,
+              "fan-out": 0.08045
+            },
+            "new": {
+              "tiny-uniform": 0.029367,
+              "small-clustered": 0.20093,
+              "dense-groups": 0.28399,
+              "hub-chain": 0.041117,
+              "many-groups": 0.082346,
+              "fan-out": 0.08045
+            }
+          },
+          "B2 against shared": {
+            "base": {
+              "tiny-uniform": 0.18,
+              "small-clustered": 0.5415,
+              "dense-groups": 0.504,
+              "hub-chain": 0.03871,
+              "many-groups": 0.33656,
+              "fan-out": 0.38846
+            },
+            "new": {
+              "tiny-uniform": 0.21333,
+              "small-clustered": 0.5645,
+              "dense-groups": 0.53633,
+              "hub-chain": 0.03871,
+              "many-groups": 0.33656,
+              "fan-out": 0.38846
+            }
+          },
+          "B3 q0.95 against shared": {
+            "base": {
+              "tiny-uniform": 1.0066,
+              "small-clustered": 1.1987,
+              "dense-groups": 1.2578,
+              "hub-chain": 1,
+              "many-groups": 1,
+              "fan-out": 1
+            },
+            "new": {
+              "tiny-uniform": 1.0175,
+              "small-clustered": 1.1605,
+              "dense-groups": 1.2114,
+              "hub-chain": 1,
+              "many-groups": 1,
+              "fan-out": 1
+            }
+          },
+          "B6 max against shared": {
+            "base": {
+              "tiny-uniform": 36.351,
+              "small-clustered": 135.29,
+              "dense-groups": 152.84,
+              "hub-chain": 41.549,
+              "many-groups": 88.952,
+              "fan-out": 78.018
+            },
+            "new": {
+              "tiny-uniform": 48.161,
+              "small-clustered": 143.67,
+              "dense-groups": 168.52,
+              "hub-chain": 41.549,
+              "many-groups": 88.952,
+              "fan-out": 78.018
+            }
+          },
+          "R5 q0.95 against shared": {
+            "base": {
+              "tiny-uniform": 1.1825,
+              "small-clustered": 1.2911,
+              "dense-groups": 1.3137,
+              "hub-chain": 1.0236,
+              "many-groups": 1.2702,
+              "fan-out": 1.0951
+            },
+            "new": {
+              "tiny-uniform": 1.1878,
+              "small-clustered": 1.2497,
+              "dense-groups": 1.2683,
+              "hub-chain": 1.0236,
+              "many-groups": 1.2702,
+              "fan-out": 1.0951
+            }
+          }
+        },
+        "verdict": "dropped",
+        "note": "The keep rule asks for B1 of `shared` plus 0.03 with no larger R5 q95. B1 falls by 0.039 on dense-groups and 0.024 on small-clustered, and it is equal on many-groups and fan-out. In a read of settings on screen-v1, more pheromone gives B1 plus 0.036 on dense-groups, but its R5 q95 goes from 1.29 to 1.52. The code is not in the repository."
+      }
     },
     {
       "id": "NAT-008",
@@ -20251,14 +20461,119 @@
       "placementDependent": true,
       "screen": "mid-fanout and small-clustered: B1 against NAT-012 at alpha 0. Keep as the reference bound of B1 in the bench, not as a default.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "dropped",
       "related": [
         "NAT-012",
         "NAT-027",
         "NAT-001",
         "HWY-036"
       ],
-      "wave": 6
+      "wave": 6,
+      "result": {
+        "date": "2026-12-30",
+        "records": [
+          "screen-v1/*/branched-a0@50754c0",
+          "screen-v1/*/soap-film@50754c0",
+          "screen-v2/*/branched-a0@50754c0",
+          "screen-v2/*/soap-film@50754c0",
+          "screen-v3/*/branched-a0@50754c0",
+          "screen-v3/*/soap-film@50754c0"
+        ],
+        "measures": {
+          "B1 against branched-a0": {
+            "base": {
+              "tiny-uniform": 0.17812,
+              "small-clustered": 0.24202,
+              "dense-groups": 0.23873,
+              "hub-chain": 0.15339,
+              "many-groups": 0.19226,
+              "fan-out": 0.1064
+            },
+            "new": {
+              "tiny-uniform": 0.16924,
+              "small-clustered": 0.23555,
+              "dense-groups": 0.23774,
+              "hub-chain": 0.14556,
+              "many-groups": 0.19693,
+              "fan-out": 0.095639
+            }
+          },
+          "B2 against branched-a0": {
+            "base": {
+              "tiny-uniform": 0.54,
+              "small-clustered": 0.702,
+              "dense-groups": 0.66033,
+              "hub-chain": 0.39331,
+              "many-groups": 0.4422,
+              "fan-out": 0.44038
+            },
+            "new": {
+              "tiny-uniform": 0.50667,
+              "small-clustered": 0.6835,
+              "dense-groups": 0.647,
+              "hub-chain": 0.39331,
+              "many-groups": 0.43004,
+              "fan-out": 0.42115
+            }
+          },
+          "B3 q0.95 against branched-a0": {
+            "base": {
+              "tiny-uniform": 1.2311,
+              "small-clustered": 1.2751,
+              "dense-groups": 1.2615,
+              "hub-chain": 1.0333,
+              "many-groups": 1.1916,
+              "fan-out": 1.0815
+            },
+            "new": {
+              "tiny-uniform": 1.2225,
+              "small-clustered": 1.2729,
+              "dense-groups": 1.2803,
+              "hub-chain": 1.0183,
+              "many-groups": 1.0967,
+              "fan-out": 1.0316
+            }
+          },
+          "B6 max against branched-a0": {
+            "base": {
+              "tiny-uniform": 107.27,
+              "small-clustered": 163.46,
+              "dense-groups": 166.66,
+              "hub-chain": 115.18,
+              "many-groups": 175.26,
+              "fan-out": 129.57
+            },
+            "new": {
+              "tiny-uniform": 85.337,
+              "small-clustered": 164.27,
+              "dense-groups": 167.37,
+              "hub-chain": 69.181,
+              "many-groups": 119.04,
+              "fan-out": 86.755
+            }
+          },
+          "R5 q0.95 against branched-a0": {
+            "base": {
+              "tiny-uniform": 1.2799,
+              "small-clustered": 1.303,
+              "dense-groups": 1.2547,
+              "hub-chain": 1.0497,
+              "many-groups": 1.2891,
+              "fan-out": 1.1647
+            },
+            "new": {
+              "tiny-uniform": 1.261,
+              "small-clustered": 1.3149,
+              "dense-groups": 1.2918,
+              "hub-chain": 1.0302,
+              "many-groups": 1.2707,
+              "fan-out": 1.1278
+            }
+          }
+        },
+        "verdict": "dropped",
+        "note": "The keep rule asks for a reference bound of B1 over `branched` with alpha 0. B1 falls by 0.006 on small-clustered and 0.011 on fan-out. With a detour limit of 3 for both, it rises by 0.011 on small-clustered and falls by 0.136 on fan-out. `shared-all` saves about two times the ink of the film on dense-groups, so the film is no bound of B1. The B6 max falls by 20% or more on 4 of 6 families, and the rule does not read it. The code is not in the repository."
+      }
     },
     {
       "id": "NAT-026",
@@ -31292,6 +31607,9 @@
       "mechanism": "Each edge is a player. In turn, each edge drops its route and takes its best route against the routes of the others. The rounds stop when no edge changes.",
       "math": "c_e(r) = L(r) + α · Σ_f X(r, r_f) + β · bends(r). Crossings are symmetric, so Φ = Σ_e (L + β · bends) + α · Σ_(e<f) X is an exact potential. Each strict move lowers Φ, so the rounds end at a Nash equilibrium.",
       "cost": "R rounds of T_c with crossing tests, R from 3 to 5. 0.5 s at 100 nodes, 20 s at 1 000 nodes.",
+      "guarantee": {
+        "kind": "none"
+      },
       "params": [
         "α: 0 to 100",
         "β: 0 to 20",
@@ -31309,7 +31627,7 @@
       "placementDependent": true,
       "screen": "On case-dense-groups and small-clustered: keep it when R1 drops by 15% or more against corners, with the q95 of R5 up by less than 5%. Give its price of anarchy against WILD-055 on small boards.",
       "prototype": "M",
-      "stage": "cataloged",
+      "stage": "kept",
       "related": [
         "WILD-025",
         "WILD-055",
@@ -31321,7 +31639,130 @@
       "dependsOn": [
         "WILD-055"
       ],
-      "wave": 4
+      "wave": 4,
+      "result": {
+        "date": "2026-12-30",
+        "records": [
+          "screen-v1/*/corners@50754c0",
+          "screen-v1/*/best-response@50754c0",
+          "screen-v2/*/corners@50754c0",
+          "screen-v2/*/best-response@50754c0",
+          "screen-v3/*/corners@50754c0",
+          "screen-v3/*/best-response@50754c0"
+        ],
+        "measures": {
+          "R1 against corners": {
+            "base": {
+              "tiny-uniform": 16.2,
+              "small-clustered": 1082.8,
+              "dense-groups": 2202.8,
+              "hub-chain": 103.7,
+              "many-groups": 942.5,
+              "fan-out": 175.6
+            },
+            "new": {
+              "tiny-uniform": 15.6,
+              "small-clustered": 745.2,
+              "dense-groups": 1316.6,
+              "hub-chain": 65.2,
+              "many-groups": 461,
+              "fan-out": 142.2
+            }
+          },
+          "B1 against corners": {
+            "base": {
+              "tiny-uniform": 0.0071279,
+              "small-clustered": 0.045255,
+              "dense-groups": 0.065195,
+              "hub-chain": 0.041117,
+              "many-groups": 0.082346,
+              "fan-out": 0.08045
+            },
+            "new": {
+              "tiny-uniform": 0.0071271,
+              "small-clustered": 0.11227,
+              "dense-groups": 0.16675,
+              "hub-chain": 0.15739,
+              "many-groups": 0.30221,
+              "fan-out": 0.090675
+            }
+          },
+          "B2 against corners": {
+            "base": {
+              "tiny-uniform": 0.14,
+              "small-clustered": 0.4075,
+              "dense-groups": 0.31467,
+              "hub-chain": 0.03871,
+              "many-groups": 0.33656,
+              "fan-out": 0.38846
+            },
+            "new": {
+              "tiny-uniform": 0.14,
+              "small-clustered": 0.478,
+              "dense-groups": 0.42167,
+              "hub-chain": 0.09775,
+              "many-groups": 0.43953,
+              "fan-out": 0.42115
+            }
+          },
+          "B3 q0.95 against corners": {
+            "base": {
+              "tiny-uniform": 1,
+              "small-clustered": 1,
+              "dense-groups": 1,
+              "hub-chain": 1,
+              "many-groups": 1,
+              "fan-out": 1
+            },
+            "new": {
+              "tiny-uniform": 1.0009,
+              "small-clustered": 1.0452,
+              "dense-groups": 1.0531,
+              "hub-chain": 1.0001,
+              "many-groups": 1.0421,
+              "fan-out": 1.0161
+            }
+          },
+          "B6 max against corners": {
+            "base": {
+              "tiny-uniform": 27.182,
+              "small-clustered": 95.652,
+              "dense-groups": 86.1,
+              "hub-chain": 41.549,
+              "many-groups": 88.952,
+              "fan-out": 78.018
+            },
+            "new": {
+              "tiny-uniform": 27.738,
+              "small-clustered": 96.727,
+              "dense-groups": 94.297,
+              "hub-chain": 53.09,
+              "many-groups": 95.101,
+              "fan-out": 79.185
+            }
+          },
+          "R5 q0.95 against corners": {
+            "base": {
+              "tiny-uniform": 1.1765,
+              "small-clustered": 1.1432,
+              "dense-groups": 1.1022,
+              "hub-chain": 1.0236,
+              "many-groups": 1.2702,
+              "fan-out": 1.0951
+            },
+            "new": {
+              "tiny-uniform": 1.1768,
+              "small-clustered": 1.1552,
+              "dense-groups": 1.1228,
+              "hub-chain": 1.0236,
+              "many-groups": 1.2723,
+              "fan-out": 1.1009
+            }
+          }
+        },
+        "verdict": "kept",
+        "note": "The keep rule asks for 15% less on R1 against `corners` with less than 5% more on the R5 q95. R1 falls by 40% on dense-groups and 31% on small-clustered, and the R5 q95 rises by 1.9% and 1.0%. No board gets a new break of a hard rule. Against `shared` on screen-v3, R1, the R5 q95 and B1 are `better` and R4 is `worse`. The screens are local, so there is no verdict on the time. The price of anarchy against WILD-055 is open, because WILD-055 has no build."
+      }
     },
     {
       "id": "WILD-025",

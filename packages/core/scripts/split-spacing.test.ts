@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { checkMeasures, type MeasureRow } from "@mark1russell7/rigor-bench";
 import { describe, expect, it } from "vitest";
+import { census } from "../src/census.test-util.ts";
 import { type BisectRow, FIXED_METHOD, openingRows, type OpeningRow, REGENERATE, SCHEMA, spacingRows, type SpacingRow } from "./split-spacing-rows.ts";
 
 /** The record on disk. */
@@ -21,7 +22,12 @@ describe("the record split-spacing/1", () => {
   }, 120_000);
 
   it("holds the fresh openings of each family of `screen-v3`", () => {
-    expect(openingRows(), STALE).toEqual(record.openings);
+    // The two hubs have an opening on each board, so the part has rows with an opening and rows with none.
+    const part = ["tiny-uniform", "hub-chain", "two-hubs", "sparse-long", "bipartite"];
+    const keep = (family: string): boolean => census(true, part.includes(family));
+    const saved = record.openings.filter((r) => keep(r.family));
+    expect(saved).toHaveLength(census(30, 2 * part.length));
+    expect(openingRows(keep), STALE).toEqual(saved);
   }, 240_000);
 
   it("finds lanes more than two gaps apart only with `split`, and on each board of two hubs", () => {

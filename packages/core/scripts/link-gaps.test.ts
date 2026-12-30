@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { census } from "../src/census.test-util.ts";
 import type { Level } from "../src/model.ts";
 import { hiddenLinks, nearLinks, type LinkGapRow, linkGapRows } from "./link-gaps.ts";
 
@@ -26,7 +27,10 @@ describe("the space between the links of the zoom levels", () => {
   });
 
   it("gives the rows of the record on the first set", () => {
-    expect(linkGapRows("screen-v1")).toEqual(record.filter((r) => r.set === "screen-v1"));
+    // The main check reads the two strategies of the keep rule, and the census job reads each strategy.
+    const rows = record.filter((r) => r.set === "screen-v1" && census(true, r.strategy === "depths" || r.strategy === "divided"));
+    expect(linkGapRows("screen-v1", rows.map((r) => r.strategy))).toEqual(rows);
+    expect(rows.length).toBeGreaterThanOrEqual(2);
   }, 60_000);
 
   it("holds the keep rule of RULE-062 on each set: 80% fewer links lie on the opposite link, and 80% fewer stay in its lane", () => {

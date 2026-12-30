@@ -14,6 +14,10 @@ Each file `<set>-<step>.json` holds the verdicts of one screen against the defau
 - `verified` is the stamp of the last read on a later core with the same rows. It has `core`, `run`, `commit` and `date`. The rows stay those of the first run.
 - A snapshot with a router that has no lanes also has `limits`. Each line gives the rise of B11 over `corners` on one input, the limit and the label.
 
+## The verdicts against an other base
+
+The keep rule of an idea can name an other base than the default of its step. The folder [`own-base/`](own-base/) has these snapshots, each with its records in a `.jsonl.gz` file of the same name. A test reads each verdict again from its records.
+
 ## How to make a snapshot
 
 The job `screen` of the workflow `Screen` writes `verdict.json` for a screen of a whole step. To commit it, copy it to `<set>-<step>.json`.

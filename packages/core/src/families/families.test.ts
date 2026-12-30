@@ -7,6 +7,7 @@ import { graphInput } from "../bench/screen/forms.ts";
 import { caseSeed, inputId, manifestHash, SCREEN_V1, SCREEN_V2, SCREEN_V3, screenInputs, setManifest, type ScreenSet } from "../bench/screen/set.ts";
 import { wholeStrategies } from "../strategies/builtins.ts";
 import type { Graph } from "../model.ts";
+import { census } from "../census.test-util.ts";
 import { HIGHWAYS_FAMILIES, highwaysRegistry, KEYED_FAMILIES, WEEKLY_FAMILIES } from "./index.ts";
 
 const reg = highwaysRegistry();
@@ -103,7 +104,7 @@ describe("the corpus families of highways (CORPUS-GEN)", () => {
 
   it("generates and routes each boundary cell of each family", () => {
     for (const f of HIGHWAYS_FAMILIES)
-      for (const dims of reg.boundaryCells(f.name)) {
+      for (const dims of reg.boundaryCells(f.name).filter((_, i) => i % census(1, 3) === 0)) {
         const board = reg.generate(f.name, 4, dims);
         expectRouted(board.graph, `${f.name} ${JSON.stringify(dims)}`);
       }

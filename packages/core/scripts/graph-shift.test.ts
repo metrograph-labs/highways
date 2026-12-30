@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BOARD_GRID } from "../src/board-grid.ts";
+import { census } from "../src/census.test-util.ts";
 import { GRID_ROUTERS, REGENERATE, shiftBoard, shiftMoves, shiftRecord, SLICE, snapRead, VECTORS } from "./graph-shift-rows.ts";
 
 /** The record on disk. */
@@ -43,8 +44,9 @@ describe("the record graph-shift/2", () => {
   });
 
   it.each(GRID_ROUTERS)("reads the grid again on one board of each family of the slice, for $name", (by) => {
+    // The main check reads the first two families of the slice, and the census job reads the slice.
     for (const off of [false, true]) {
-      const fresh = snapRead(by, off, SLICE.families, 1);
+      const fresh = snapRead(by, off, census(SLICE.families, SLICE.families.slice(0, 2)), 1);
       expect(fresh.usual).toBeGreaterThan(0);
       expect(fresh.moves).toBe(0);
     }

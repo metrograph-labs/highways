@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { LayoutRecord } from "../src/bench/screen/forms.ts";
-import { baseWays, baseWaysLine, checkRows, screenVerdicts, snapshotRows, snapshotStrategies, STEP_BASE, VERDICT_STEPS } from "./screen-verdict.ts";
+import { parseLines, type LayoutRecord } from "../src/bench/screen/forms.ts";
+import { baseWays, baseWaysLine, checkRows, recordsText, screenVerdicts, snapshotRows, snapshotStrategies, STEP_BASE, type StoredSnapshot, VERDICT_STEPS } from "./screen-verdict.ts";
 
 const root = new URL("../../../", import.meta.url);
 const verdicts = new URL("docs/research/verdicts/", root);
@@ -139,6 +139,36 @@ describe("the local snapshots", () => {
       expect(s.run, file).toBe(`local-${s.date}`);
       expect(s.base, file).toBe(STEP_BASE[s.step]);
     }
+  });
+});
+
+describe("the snapshots against the own base of an idea", () => {
+  const folder = new URL("own-base/", verdicts);
+  const files = readdirSync(folder).filter((f) => f.endsWith(".json"));
+  const load = (file: string): StoredSnapshot => JSON.parse(readFileSync(new URL(file, folder), "utf8")) as StoredSnapshot;
+
+  it("has three ideas on three sets, and no base is the default of its step", () => {
+    expect(files).toHaveLength(9);
+    for (const file of files) expect(load(file).base, file).not.toBe(STEP_BASE[load(file).step]);
+  });
+
+  it.each(files)("%s follows from its records", (file) => {
+    const records = parseLines<LayoutRecord>(recordsText(fileURLToPath(new URL(file.replace(/json$/, "jsonl.gz"), folder))));
+    expect(JSON.parse(JSON.stringify(snapshotRows(records, load(file))))).toEqual(load(file).rows);
+  });
+
+  it("gives the numbers of the table of `best-response` in the catalog", () => {
+    const text = readFileSync(new URL("../CATALOG.md", verdicts), "utf8");
+    for (const set of ["screen-v2", "screen-v3"])
+      for (const r of load(`${set}-router-game.json`).rows) {
+        if (r.guard === "R11 min") continue;
+        const line = text.split("\n").find((l) => l.startsWith(`| \`${set}\` | ${r.guard} |`))!;
+        const [, , , label, gain, , counts] = line.split("|").map((c) => c.trim());
+        const row = r as unknown as { label: string; stratified: number; families: readonly { sign: number }[] };
+        const count = (sign: number): number => row.families.filter((f) => f.sign === sign).length;
+        expect([label, counts], line).toEqual([`\`${row.label}\``, `${count(1)}, ${count(0)}, ${count(-1)}`]);
+        expect(Number(gain), line).toBe(Number(row.stratified.toFixed(gain!.split(".")[1]!.length)));
+      }
   });
 });
 

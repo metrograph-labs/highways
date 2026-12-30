@@ -66,5 +66,13 @@
     "fitted": 1127,
     "value": 0.004575683510487125,
     "reason": "The space has nine new strategies: seven for the physical methods of the steps, and the two small routers. They have 45 options. Two more routers solve the rule files, energy and xpbd, with 16 options. The eight families of batch 9 add 44 dimensions of the input. No fit reads their cells yet."
+  },
+  {
+    "date": "2026-12-30",
+    "core": "0.25.1",
+    "cells": 249222,
+    "fitted": 1127,
+    "value": 0.00452207269021194,
+    "reason": "The space has one new strategy, router/best-response, with 3 options. The three families of batch 10 add 16 dimensions of the input. No fit reads their cells yet."
   }
 ]

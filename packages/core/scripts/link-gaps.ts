@@ -81,13 +81,13 @@ export interface LinkGapRow {
   readonly worse: number;
 }
 
-/** This function gives the rows of one screen set, with `depths` first. */
-export function linkGapRows(set: string): LinkGapRow[] {
+/** This function gives the rows of one screen set, with `depths` first. With `names`, it gives only the rows of those strategies. */
+export function linkGapRows(set: string, names: readonly string[] = Object.keys(STRATEGIES)): LinkGapRow[] {
   const families = SCREEN_SETS[set]?.families;
   if (!families) throw new Error(`the set ${set} is not one of ${Object.keys(SCREEN_SETS).join(", ")}`);
   const boards = families.flatMap((f) => Array.from({ length: f.seeds }, (_, seed) => f.make(seed)));
   const base = boards.map((b) => linkGaps(b));
-  return Object.entries(STRATEGIES).map(([strategy, level]) => {
+  return Object.entries(STRATEGIES).filter(([strategy]) => names.includes(strategy)).map(([strategy, level]) => {
     const own = level ? boards.map((b) => linkGaps(b, level)) : base;
     const total = (key: Exclude<keyof LinkGaps, "ways">): number => own.reduce((n, r) => n + r[key], 0);
     const levels = total("levels");
@@ -110,7 +110,7 @@ export function linkGapRows(set: string): LinkGapRow[] {
 
 if (import.meta.main) {
   const { values } = parseArgs({ options: { set: { type: "string", multiple: true }, out: { type: "string" } } });
-  const rows = (values.set ?? ["screen-v1", "screen-v2", "screen-v3"]).flatMap(linkGapRows);
+  const rows = (values.set ?? ["screen-v1", "screen-v2", "screen-v3"]).flatMap((set) => linkGapRows(set));
   console.table(rows);
   if (values.out) writeFileSync(values.out, `${JSON.stringify(rows, null, 2)}\n`);
 }
