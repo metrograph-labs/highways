@@ -7,7 +7,7 @@
  * 2. `random-blocks` goes in.
  * 3. `macro-pins` goes in, and it is the farthest candidate. No family has pins on each side of many blocks.
  * 4. `uneven-gaps` stays out. Its nearest family is `packed-grid` or `bricks`.
- * 5. `corners` breaks a hard rule on 10 or more of the 20 boards of `treemap`, because a cut of 8 units is thinner than its free space.
+ * 5. `corners` breaks a hard rule on 10 or more of the 20 boards of `treemap`. A cut of 8 units is thinner than its free space.
  * 6. `shared` breaks no hard rule on the 20 boards of `random-blocks`.
  */
 import { checkProperties } from "../src/bench/properties.ts";

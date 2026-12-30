@@ -68,7 +68,7 @@ const SIDES = ["north", "east", "south", "west"] as const;
 /**
  * The family `macro-pins`: large blocks of a chip with a row of near pins on each of the four sides. A net joins two pins at random.
  * Thus many nets start on the side of a block that is away from the other end, and they go around the block. The nets of near pins want the same lane.
- * At the defaults, two blocks stand next to each other. A try with two pins of one block gives no net, so about half of the tries stay.
+ * At the defaults, two blocks stand next to each other. A try with two pins of one block gives no net, so approximately half of the tries stay.
  */
 export const MACRO_PINS: HighwaysFamily = caseFamily({
   name: "macro-pins",
