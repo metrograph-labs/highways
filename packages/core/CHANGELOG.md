@@ -1,5 +1,32 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.26.0
+
+### Minor Changes
+
+- a9e2641: A new opt-in router and 3 new input families of the generator. No default changes.
+  
+  - `bestResponseStrategy` searches each edge again against the ways of the other edges. An edge pays for its length, its turns and its crossings. The rounds stop when no edge moves, or at the option `rounds`. Against `corners`, the routes cross less, and they are a little longer.
+  - `TREEMAP`: a rectangle that thin cuts divide into boxes of many sizes.
+  - `MACRO_PINS`: blocks with a row of near pins on each side.
+  - `RANDOM_BLOCKS`: blocks in random cells of a grid, as the random maps of the path finding benchmarks.
+  
+  The space `routeSpace` has the point `best-response`, so a seeded sample of it gives other configs. `routeDrawSpace` leaves it out and gives the same configs as before.
+- 5f3fdd7: Two new opt-in routers solve the rules of a drawing, and the rule files have a new guard. No default changes.
+  
+  - `energyStrategy` takes Newton steps on the rules plus a barrier at the boxes. Its option `spread` spreads each step along the route. The options `ink`, `clutter` and `levels` add the losses of the drawn image.
+  - `xpbdStrategy` moves the routes onto one rule at a time. Its option `least` asks for a gap between two routes with no compliance. A smaller gap can stay.
+  - The guard `moves` of a rule file limits each step to half of the distance to the nearest box edge or leg. So a step adds no crossing.
+  - The variable `bends` of a rule file moves each bend with all routes that share it. So a shared way stays shared. The term `barrier` is new.
+  
+  `descentFaults` tells if the method of a solver can take a rule set.
+  
+  The space `routeSpace` has the points `energy` and `xpbd`, so a seeded sample of it gives other configs. `routeDrawSpace` leaves them out and gives the same configs as before. The types `RuleTerm`, `RuleGuard`, `RuleVariable` and the option `descent` have new values.
+
+### Patch Changes
+
+- a9e2641: The tests of the package read a small part of each large input, so the main check needs less time. The helper `census.test-util.ts` gives the part or the whole set. No strategy and no output changes.
+
 ## 0.25.1
 
 ### Patch Changes
