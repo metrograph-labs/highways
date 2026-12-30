@@ -122,13 +122,14 @@ describe("the peak live data", () => {
     expect(countFlags(1024)).not.toContain("--gc-global");
   });
 
+  // Code from the compile cache adds to the live data of a process, so these processes have no cache, as in the job of the gate.
   // Each process routes the dense board one time with `plugs`, which is the router with the largest move of its peak RSS.
   it("does not move with the data before the route, and moves with the data that the route holds", { timeout: 120_000 }, () => {
     const dir = mkdtempSync(join(tmpdir(), "heap-live-"));
     const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
     const read = (id: string, options: readonly string[], env: Record<string, string> = {}): HeapRead => {
       const out = join(dir, `${id}.jsonl`);
-      execFileSync(process.execPath, [...liveFlags("plugs", 1024), ...options, here("./heap.ts"), "--router", "plugs", "--read", "live", "--fixture", here("./data/scale/route-scale-fixture.json.gz"), "--out", out], { env: { ...process.env, ...env } });
+      execFileSync(process.execPath, [...liveFlags("plugs", 1024), ...options, here("./heap.ts"), "--router", "plugs", "--read", "live", "--fixture", here("./data/scale/route-scale-fixture.json.gz"), "--out", out], { env: { ...process.env, NODE_DISABLE_COMPILE_CACHE: "1", ...env } });
       return { allocMb: 100, ...(JSON.parse(readFileSync(out, "utf8")) as Pick<HeapRead, "liveMb" | "rssMb">) };
     };
     const kept = (kb: number): string => `--import=data:text/javascript,globalThis.kept=Array.from({length:${kb}},()=>new Array(126).fill(1))`;

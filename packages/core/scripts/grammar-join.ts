@@ -113,7 +113,7 @@ export function missingShards(file: GrammarPointsFile, shards: ReadonlyMap<numbe
 
 /**
  * This function reads the records of a shard. The script writes the records of a point before its cost.
- * A job that ends between the two, or inside a line, leaves the records of a point with no cost, and the join counts that point as missing.
+ * A job that ends between the two, or inside a line, leaves the records of a point with no cost. The join counts that point as missing.
  * Each full line has an end mark, so a last line with no end mark is a cut line and gives no record.
  */
 export function shardRecords(text: string): ShardRecord[] {
