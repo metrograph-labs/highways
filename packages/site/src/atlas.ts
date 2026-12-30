@@ -112,10 +112,11 @@ function controls(): void {
     });
 }
 
-/** This function gives the text of a cell for a screen reader. */
+/** This function gives the text of a cell for a screen reader. It starts with the text that the cell shows (WCAG 2.5.3, Label in Name). */
 function cellLabel(r: AtlasRegion): string {
   const who = r.leader.strategy === r.base ? `${r.leader.strategy}, the base` : r.leader.strategy;
-  return `${r.family}, ${r.guard}: ${who}, ${r.state}, ${r.days} of ${SOLVED_DAYS} days${r.bound?.at === true ? ", at the proven bound" : ""}`;
+  const shown = `${short(r.leader.strategy)} ${r.leader.strategy === r.base ? "base" : `+${num(r.leader.mean)}`}`;
+  return `${shown}. ${r.family}, ${r.guard}: ${who}, ${r.state}, ${r.days} of ${SOLVED_DAYS} days${r.bound?.at === true ? ", at the proven bound" : ""}`;
 }
 
 /** This function gives one cell of a grid as HTML. */
@@ -125,7 +126,7 @@ function cell(r: AtlasRegion): string {
   const picked = state.pick === key;
   const isBase = r.leader.strategy === r.base;
   const fill = Math.min(1, r.days / SOLVED_DAYS);
-  return `<td><button type="button" class="res-cell atl-cell ${CLS[r.state]}${isBase ? " atl-base" : ""}${on ? "" : " off"}${picked ? " picked" : ""}" data-k="${esc(key)}" aria-pressed="${picked}" aria-label="${esc(cellLabel(r))}" title="${esc(r.leader.strategy)}"><span class="res-lab"><b aria-hidden="true">${glyphOf(r)}</b> ${esc(short(r.leader.strategy))}</span><span class="res-breadth">${isBase ? "base" : `+${num(r.leader.mean)}`}</span><span class="atl-days" aria-hidden="true"><i style="width:${(fill * 100).toFixed(1)}%"></i></span></button></td>`;
+  return `<td><button type="button" class="res-cell atl-cell ${CLS[r.state]}${isBase ? " atl-base" : ""}${on ? "" : " off"}${picked ? " picked" : ""}" data-k="${esc(key)}" aria-pressed="${picked}" aria-label="${esc(cellLabel(r))}" title="${esc(r.leader.strategy)}"><span class="res-lab"><b aria-hidden="true">${glyphOf(r)}</b> ${esc(short(r.leader.strategy))}</span> <span class="res-breadth">${isBase ? "base" : `+${num(r.leader.mean)}`}</span><span class="atl-days" aria-hidden="true"><i style="width:${(fill * 100).toFixed(1)}%"></i></span></button></td>`;
 }
 
 // The grids: for each step, the family rows and the guard columns.

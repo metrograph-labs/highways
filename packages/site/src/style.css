@@ -7,6 +7,9 @@
   --ink: #14211c;
   --muted: #4f6158;
   --rule: #c2cec7;
+  /* The shared site bar (site-bar in .github/site.json) has the colors of the page, in both themes */
+  --site-bar-bg: var(--paper);
+  --site-bar-rule: var(--rule);
   --sign-bg: #00684a;
   --sign: #00684a;
   --sign-ink: #ffffff;
@@ -868,9 +871,6 @@ td.best {
 }
 
 /* The examples page: a board picker, a map of cards and a panel with the steps to try. */
-.wordmark-small {
-  font-size: clamp(2rem, 6vw, 3.25rem);
-}
 
 .wordmark a {
   color: inherit;
