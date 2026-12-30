@@ -56,19 +56,19 @@ const COUNTS: Record<string, Record<View, Counts>> = {
 /** The counts of the part that the main check reads: one seed of each family, without the families of `LARGE`. */
 const PART_COUNTS: Record<string, Record<View, Counts>> = {
   shared: {
-    room: { pairs: 6419, points: 7091, outOfRoom: 0, flagged: 126, gap: 4.34 },
-    chain: { pairs: 6419, points: 7072, outOfRoom: 0, flagged: 126, gap: 3.205 },
-    narrow: { pairs: 6412, points: 7065, outOfRoom: 0, flagged: 126, gap: 1 },
+    room: { pairs: 7132, points: 7933, outOfRoom: 0, flagged: 126, gap: 4.34 },
+    chain: { pairs: 7132, points: 7914, outOfRoom: 0, flagged: 126, gap: 3.205 },
+    narrow: { pairs: 7125, points: 7907, outOfRoom: 0, flagged: 126, gap: 1 },
   },
   sections: {
-    room: { pairs: 7770, points: 10224, outOfRoom: 3, flagged: 129, gap: 3.78 },
-    chain: { pairs: 7766, points: 10157, outOfRoom: 3, flagged: 129, gap: 3.05 },
-    narrow: { pairs: 7747, points: 10096, outOfRoom: 0, flagged: 129, gap: 1 },
+    room: { pairs: 8483, points: 11066, outOfRoom: 3, flagged: 129, gap: 3.78 },
+    chain: { pairs: 8479, points: 10999, outOfRoom: 3, flagged: 129, gap: 3.05 },
+    narrow: { pairs: 8460, points: 10938, outOfRoom: 0, flagged: 129, gap: 1 },
   },
   "shared-all": {
-    room: { pairs: 6754, points: 7662, outOfRoom: 68, flagged: 193, gap: 2.821 },
-    chain: { pairs: 6705, points: 7394, outOfRoom: 68, flagged: 193, gap: 1.508 },
-    narrow: { pairs: 6710, points: 7364, outOfRoom: 0, flagged: 193, gap: 0.992 },
+    room: { pairs: 7466, points: 8503, outOfRoom: 68, flagged: 193, gap: 2.823 },
+    chain: { pairs: 7417, points: 8235, outOfRoom: 68, flagged: 193, gap: 1.511 },
+    narrow: { pairs: 7422, points: 8205, outOfRoom: 0, flagged: 193, gap: 0.992 },
   },
 };
 

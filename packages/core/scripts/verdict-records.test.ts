@@ -54,11 +54,23 @@ describe("the kept records of the snapshots", () => {
 
   // The weekly check reads each snapshot. The step `highway` has the largest records, so this test leaves it to that check.
   const checked = files.filter((f) => !f.includes("highway"));
-  /** The rows of a snapshot that the main check calculates again: two rows, or one row of a short list. The first place goes one on for each file, so the guards and the strategies take turns. */
-  const picked = (snapshot: StoredSnapshot, file: string): StoredSnapshot["rows"] => {
-    const step = Math.ceil(snapshot.rows.length / 2);
-    return snapshot.rows.filter((_, i) => i % step === checked.indexOf(file) % step);
+  /** Two rows of a snapshot, or one row of a short list. The first place goes one on for each file, so the guards and the strategies take turns. */
+  const inTurn = (rows: StoredSnapshot["rows"], file: string): StoredSnapshot["rows"] => {
+    const step = Math.ceil(rows.length / 2);
+    return rows.filter((_, i) => i % step === checked.indexOf(file) % step);
   };
+  /** The first row of each guard and of each label that no turn reads, for each file. A new snapshot moves the turns, so the turns alone can miss a guard. */
+  const leftOut = ((): Map<string, StoredSnapshot["rows"]> => {
+    const all = checked.map((file) => ({ file, rows: read(file).rows }));
+    const seen = new Set(all.flatMap(({ file, rows }) => inTurn(rows, file)).flatMap((r) => [r.guard, r.label]));
+    return new Map(all.map(({ file, rows }) => [file, rows.filter((r) => {
+      const fresh = !seen.has(r.guard) || !seen.has(r.label);
+      seen.add(r.guard).add(r.label);
+      return fresh;
+    })]));
+  })();
+  /** The rows of a snapshot that the main check calculates again. */
+  const picked = (snapshot: StoredSnapshot, file: string): StoredSnapshot["rows"] => [...inTurn(snapshot.rows, file), ...leftOut.get(file)!];
 
   // One row needs two bootstraps with 10,000 samples each and a permutation test, and the snapshots have about 1,300 rows.
   // So the main check reads two labels of each snapshot, and the place of each other row. The job `census` reads each label.
@@ -78,7 +90,7 @@ describe("the kept records of the snapshots", () => {
     }
   }, 30_000);
 
-  it("reads each guard and each label with the two rows of each snapshot", () => {
+  it("reads each guard and each label with the rows of the main check", () => {
     const own = checked.flatMap((file) => picked(read(file), file));
     const ids = checked.flatMap((file) => read(file).rows.map((r) => r.guard));
     expect(new Set(own.map((r) => r.guard))).toEqual(new Set(ids));
