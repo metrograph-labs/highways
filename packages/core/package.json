@@ -46,6 +46,7 @@
   "scripts": {
     "build": "tsdown",
     "test": "vitest run",
+    "test:census": "vitest run --mode census",
     "bench": "node scripts/bench.ts",
     "ideas": "node scripts/ideas.ts",
     "queue": "node scripts/queue.ts",
