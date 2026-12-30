@@ -9,6 +9,7 @@ import { BATCH_9 } from "../src/families/batch-9.ts";
 import { caseFamily, count } from "../src/families/cases.ts";
 import { Builder, ceilSqrt, choose, int, SEEDING, shuffle } from "../src/families/coverage.ts";
 import type { HighwaysFamily } from "../src/families/model.ts";
+import type { Port } from "../src/model.ts";
 
 /** The dimensions of `service-map`. */
 const SERVICE_MAP_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
@@ -315,8 +316,130 @@ export const SCALE_FREE: HighwaysFamily = caseFamily({
   },
 });
 
+/** The dimensions of `treemap`. */
+const TREEMAP_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
+  count("boxes", 2, 240, 36, "The number of boxes. A region that is too small for a cut stays one box, so the board can have fewer."),
+  count("gap", 0, 40, 8, "The free space between two boxes, in units."),
+  count("skew", 0, 30, 20, "The largest change of the place of a cut, in percent of the side of the region."),
+  count("edges", 0, 240, 32, "The number of tries for an edge between two boxes."),
+]);
+
+/**
+ * The family `treemap`: one rectangle that cuts divide into boxes, as in B. Shneiderman, "Tree Visualization with Tree-Maps", ACM Transactions on Graphics 11(1), 1992.
+ * Boxes of many sizes fill the board, and the free space is only the thin lines of the cuts. Most cuts end at another cut, so a long way turns at each one.
+ */
+export const TREEMAP: HighwaysFamily = caseFamily({
+  name: "treemap",
+  meaning: "A rectangle that cuts divide into boxes of many sizes, with free space only in the thin lines of the cuts.",
+  dimensions: TREEMAP_DIMENSIONS,
+  generator: "family.treemap",
+  seeding: SEEDING,
+  make: (v, _seed, random) => {
+    const b = new Builder();
+    const [gap, skew] = [v["gap"]!, v["skew"]!];
+    const side = ceilSqrt(v["boxes"]!);
+    const ids: string[] = [];
+    // A region keeps 16 units for each side of a cut, so no box has a side below 16.
+    const cut = (x: number, y: number, w: number, h: number, n: number): void => {
+      const long = Math.max(w, h);
+      if (n === 1 || long < gap + 32) return void ids.push(b.node(`b${ids.length}`, x, y, w, h));
+      const first = Math.floor(n / 2);
+      const share = Math.floor((100 * first) / n) + int(random, -skew, skew);
+      const a = Math.min(long - gap - 16, Math.max(16, Math.floor(((long - gap) * share) / 100)));
+      if (w >= h) {
+        cut(x, y, a, h, first);
+        cut(x + a + gap, y, w - a - gap, h, n - first);
+      } else {
+        cut(x, y, w, a, first);
+        cut(x, y + a + gap, w, h - a - gap, n - first);
+      }
+    };
+    cut(0, 0, side * 120, side * 80, v["boxes"]!);
+    for (let e = 0; e < v["edges"]!; e++) b.link({ node: ids[int(random, 0, ids.length - 1)]! }, { node: ids[int(random, 0, ids.length - 1)]! });
+    return b.graph();
+  },
+});
+
+/** The dimensions of `uneven-gaps`. */
+const UNEVEN_GAPS_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
+  count("cols", 1, 24, 7, "The number of columns of boxes."),
+  count("rows", 1, 24, 6, "The number of rows of boxes."),
+  count("least", 0, 40, 2, "The smallest free space between two columns or two rows, in units."),
+  count("extra", 0, 120, 38, "The largest space that a gap gets above the smallest one, in units."),
+  count("edges", 0, 240, 34, "The number of tries for an edge between two boxes."),
+]);
+
+/**
+ * The family `uneven-gaps`: a grid of boxes where each column gap and each row gap has its own random width. The board has thin gaps and wide gaps next to each other.
+ * A thin gap has no room for the free space that a router keeps around a box, and the near wide gap has it. Thus the shortest way is often not a good way.
+ */
+export const UNEVEN_GAPS: HighwaysFamily = caseFamily({
+  name: "uneven-gaps",
+  meaning: "A grid of boxes with a random width of each gap, so thin gaps and wide gaps are next to each other.",
+  dimensions: UNEVEN_GAPS_DIMENSIONS,
+  generator: "family.uneven-gaps",
+  seeding: SEEDING,
+  make: (v, _seed, random) => {
+    const b = new Builder();
+    const [cols, rows] = [v["cols"]!, v["rows"]!];
+    const line = (n: number, size: number): number[] => {
+      const at = [0];
+      for (let i = 1; i < n; i++) at.push(at[i - 1]! + size + v["least"]! + int(random, 0, v["extra"]!));
+      return at;
+    };
+    const [xs, ys] = [line(cols, 88), line(rows, 40)];
+    ys.forEach((y, r) => xs.forEach((x, c) => b.node(`r${r}c${c}`, x, y, 88, 40)));
+    const any = (): string => `r${int(random, 0, rows - 1)}c${int(random, 0, cols - 1)}`;
+    for (let e = 0; e < v["edges"]!; e++) b.link({ node: any() }, { node: any() });
+    return b.graph();
+  },
+});
+
+/** The dimensions of `macro-pins`. */
+const MACRO_PINS_DIMENSIONS: readonly CorpusDimension[] = Object.freeze([
+  count("cols", 1, 10, 3, "The number of columns of blocks."),
+  count("rows", 1, 10, 3, "The number of rows of blocks."),
+  count("pins", 1, 24, 8, "The number of pins on each side of a block."),
+  count("pitch", 4, 40, 12, "The distance between two pins next to each other, in units."),
+  count("gap", 16, 240, 72, "The free space between two blocks, in units."),
+  count("nets", 0, 300, 40, "The number of tries for a net. A net joins two pins of two blocks, and each pin has one net at most."),
+]);
+
+/** The four sides of a block, in the order of the pins. */
+const SIDES = ["north", "east", "south", "west"] as const;
+
+/**
+ * The family `macro-pins`: large blocks of a chip with a row of near pins on each of the four sides. A net joins two pins at random.
+ * Thus many nets start on the side of a block that is away from the other end, and they go around the block. The nets of near pins want the same lane.
+ */
+export const MACRO_PINS: HighwaysFamily = caseFamily({
+  name: "macro-pins",
+  meaning: "Large blocks with a row of near pins on each side, and nets that start on any side.",
+  dimensions: MACRO_PINS_DIMENSIONS,
+  generator: "family.macro-pins",
+  seeding: SEEDING,
+  make: (v, _seed, random) => {
+    const b = new Builder();
+    const [cols, rows, pins] = [v["cols"]!, v["rows"]!, v["pins"]!];
+    const size = (pins + 1) * v["pitch"]!;
+    const ports = SIDES.flatMap((side) => Array.from({ length: pins }, (_, i): Port => ({ id: `${side[0]}${i}`, side, along: (i + 1) / (pins + 1) })));
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) b.node(`m${r * cols + c}`, c * (size + v["gap"]!), r * (size + v["gap"]!), size, size, { ports });
+    const all = cols * rows * ports.length;
+    const order = shuffle(random, all);
+    for (let n = 0; n < Math.min(v["nets"]!, Math.floor(all / 2)); n++) {
+      const [s, t] = [order[2 * n]!, order[2 * n + 1]!];
+      const end = (i: number): { node: string; port: string } => ({ node: `m${Math.floor(i / ports.length)}`, port: ports[i % ports.length]!.id });
+      b.link(end(s), end(t));
+    }
+    return b.graph();
+  },
+});
+
 /** The candidates that stayed out. */
 export const STAYED_OUT: readonly HighwaysFamily[] = Object.freeze([SERVICE_MAP, IMPORT_GRAPH, CELL_ROWS, ROOMS, RANDOM_BLOCKS, SCALE_FREE]);
 
 /** Each candidate of batch 9, the families that went in first. */
 export const CANDIDATES: readonly HighwaysFamily[] = Object.freeze([...BATCH_9, ...STAYED_OUT]);
+
+/** Each candidate of batch 10: the ones that stayed out of batch 9, and three new ones. */
+export const CANDIDATES_10: readonly HighwaysFamily[] = Object.freeze([...STAYED_OUT, TREEMAP, UNEVEN_GAPS, MACRO_PINS]);
