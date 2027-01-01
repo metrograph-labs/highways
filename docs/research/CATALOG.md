@@ -3409,6 +3409,8 @@ This table has the time of each router divided by the time of `shared`: the medi
 - The keep rule of RULE-023 names the input `mid-clustered`, and the two sets do not have it. So its stage stays `screened`.
 - The record is [`rule-times/record.json`](../../packages/core/scripts/data/rule-times/record.json), from `packages/core/scripts/rule-times.ts`. A test calculates each row again from the reports of the jobs.
 - `screen-v3` has no timed run.
+- With these times, `energy` and `xpbd` are in `OPT_IN_STRATEGIES`. So the nightly bench races them, and the demo and the compare page show them.
+- `routeDrawSpace` does not draw them, and it does not draw the value `moves` of the guard of `rules`. The plan of the first grammar screen has measured times, and a new draw has other points. They enter the draw after that screen.
 
 ### The image losses in the energy
 

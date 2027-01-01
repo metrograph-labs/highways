@@ -783,7 +783,7 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 - `listStrategies(registry, step)` gives the strategies of a step, in order. `findStrategy` and `getStrategy` give one strategy by its name.
 - `keyOfStrategy(strategy)` gives the key of a strategy: its step, a slash and its name, for example `router/adam`. `strategyOfKey(key)` gives the strategy of a key, or a reason. It reads `KEYED_STRATEGIES`, which holds each built-in and each opt-in strategy. `BASELINE_STRATEGIES` gives the strategies of that registry that no chooser offers. `UNSCREENED_STRATEGIES` gives the opt-in strategies that wait for their gain test.
 - `asRouter(strategy, options?)` gives a `Router`, and `routersOf(registry)` gives the routers of a registry.
-- `OPT_IN_STRATEGIES` lists the 13 opt-in routers. `STRATEGIES` does not hold them, so the default race and the screens do not change.
+- `OPT_IN_STRATEGIES` lists the 15 opt-in routers. `STRATEGIES` does not hold them, so the default race and the screens do not change.
 - `ALL_STRATEGIES` is the registry of `STRATEGIES` and `OPT_IN_STRATEGIES`. A page that shows each strategy reads it.
 - `STEP_DEFAULTS` gives the default strategy of each step. The steps `highway` and `curve` have no default.
 - `STRATEGIES` is the registry of `BUILT_IN_STRATEGIES`. The records `groupStrategies`, `plugStrategies`, `routerStrategies`, `highwayStrategies`, `levelStrategies`, `curveStrategies`, `roomStrategies` and `wholeStrategies` give each built-in strategy with its typed options.
@@ -791,7 +791,7 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 ### Operators by key
 
 These 52 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives the first 50 with their typed options, and `CATALOG_OPERATORS` lists them.
-They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has the first numbers of them.
+They wait for a gain test, so a caller chooses them by hand. `router/energy` and `router/xpbd` have a time from CI, so `OPT_IN_STRATEGIES` also lists them. [The catalog](../../docs/research/CATALOG.md) has the first numbers of them.
 
 - `router/stress` pulls the bends of `shared` straight, up to a distance from each box. Its routes turn less and cross as often.
 - `plugs/golden` puts the plugs of a side on the places of the golden ratio. A new edge moves no old plug.
@@ -1331,7 +1331,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 |---|---|---|
 | `grouping` | `edge-key`, `quadtree`, `kd`, `cut`, `agglomerative`, `leiden`, `pack`, `data-keys` | `edge-key`: `trunks`, `shared`, `keys`, `shared-ways`, `soft-keys`. The other options: `sections`. |
 | `plugs` | `facing`, `side`, and `rule-<name>` for each plug strategy | `corners` |
-| `routing` | 6 routers, 11 opt-in routers, 67 highway plans, and the 15 routers and plans of `ROUTE_SPACE_NOT_DRAWN` | Each config |
+| `routing` | 6 routers, 11 opt-in routers, 67 highway plans, and the 18 routers and plans of `ROUTE_SPACE_NOT_DRAWN` | Each config |
 | `gate` | `breakeven`, `stretch`, `ambiguity`, `hysteresis`, `ids` | Each highway plan without the keys of the gate |
 | `lane-order` | `bundle`, `run`, `stretch` | `trunks`, `shared`, `sections`, `keys`, `shared-ways`. Only `shared` and `shared-ways` take `stretch`. |
 | `smoothing` | `smooth` | Each router with the option `smooth` |
@@ -1347,7 +1347,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 - Each option declares `supports: { shape: ["rect"] }`, because each router reads a node as its box. `spaceShapeKinds(routeSpace)` gives `rect`, and a draw with `shapes: ["circle"]` gives an error.
 - `ROUTE_SPACE_LEFT_OUT` gives each option that the space does not hold, with its reason. The router gets the default of that option.
 - `ROUTE_SPACE_MISFITS` gives each keyed router and each keyed plan that is not a named point. The list is empty.
-- `ROUTE_SPACE_NOT_DRAWN` gives each control, and each router or plan that waits for a screen, with its reason. Each one is a named point with typed params.
+- `ROUTE_SPACE_NOT_DRAWN` gives each control, and each router or plan that waits for a screen, with its reason. `energy` and `xpbd` wait there for the first grammar screen. Each one is a named point with typed params.
 - `routeDrawSpace` is `routeSpace` without the rows of `ROUTE_SPACE_NOT_DRAWN`. Draw a sample, a sweep or a search from it, because a control is not a choice.
 - A config of `routeDrawSpace` has the same id in `routeSpace`, and `routeConfig` routes it.
 - `configOfMember(name)` gives the point of a member of `MEMBER_FORMS`, or a reason. `routeConfig` of the point gives the routes of the member.
