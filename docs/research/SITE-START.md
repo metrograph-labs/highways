@@ -80,6 +80,22 @@ The law of a page start is `pageStart` of `@mark1russell7/capacity`. The classes
 - `pnpm run build` of the site starts `scripts/page-start.ts`. It counts the HTML, the scripts and the style sheets of each page, with no browser. A page over a limit stops the build.
 - The gate stops the build of commit `725c919e` with 14 measures over their limits.
 - `scripts/page-start-timed.ts` measures five cold starts in a browser for each page and class. Runs that differ too much have no read, and no read is not a pass.
-- No job starts that script yet, so this page has no time from a browser in CI. The patch `notes/page-start-timed.patch` adds the workflow.
-- Until then, the build does not see a long task that comes from few bytes, for example a slow loop.
+- The workflow [`page-start.yml`](../../.github/workflows/page-start.yml) starts that script for each ready pull request that changes the site, the core or the lockfile. A start over a limit fails the job, and a noisy set of starts fails it too.
+- The build alone does not see a long task that comes from few bytes, for example a slow loop. The timed starts see it on the two pages that they open.
 - The count leaves out the two workers and the benchmark data that the page reads later. It also leaves out the style sheet of the web font, which comes from another origin.
+
+## The times from a browser in CI
+
+The [run 53093093668](https://github.com/metrograph-labs/highways/actions/runs/53093093668) of `page-start.yml` on 2027-01-01 timed the change of #657 before its merge. Each cell is the median of five cold starts. Each of the 30 starts is inside its limits.
+
+| Page | Class | Start | Limit | Longest task | Limit |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `index.html` | slow computer | 8,329 ms | 10,000 ms | 487 ms | 1,500 ms |
+| `index.html` | phone | 2,545 ms | 3,000 ms | 324 ms | 1,000 ms |
+| `index.html` | headset | 928 ms | 1,500 ms | 315 ms | 1,000 ms |
+| `compare.html` | slow computer | 7,402 ms | 10,000 ms | 453 ms | 1,500 ms |
+| `compare.html` | phone | 2,209 ms | 3,000 ms | 292 ms | 1,000 ms |
+| `compare.html` | headset | 790 ms | 1,500 ms | 299 ms | 1,000 ms |
+
+- Each measured start is longer than the start from the law in that run, by 0.3 to 0.8 s. The law has only the time of the network.
+- Each measured task is shorter than its estimate.
