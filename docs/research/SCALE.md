@@ -173,6 +173,8 @@ The workflow `Predicate dump` records each test of the predicates on the dense b
 - The runs: [41470089660](https://github.com/metrograph-labs/highways/actions/runs/41470089660) after 14444 s, [46574703251](https://github.com/metrograph-labs/highways/actions/runs/46574703251) after 14398 s, [46730410439](https://github.com/metrograph-labs/highways/actions/runs/46730410439) after 14393 s. The full time is larger than each of these times.
 - After those runs, the script got a deadline and the job got 8 cells. No later run has read the dense board.
 - The script writes the part of the board in work: before each strategy, and after each 5 minutes. A job that dies keeps the last part, and the total line names the strategy in work.
+- The deadline is a question after each 100 000 predicate tests. On the dense board, `highway/growth`, `highway/ridges` and `highway/frechet` asked no more after 2 to 5 s. Each one was still silent at 75 s, in a local run.
+- So a dump with a deadline runs in a child process. Its parent stops it 5 minutes after the deadline, and the file keeps the last part with the name of the strategy.
 
 The table has the time of all seven steps on each board of the set `fixtures`, from the four runs of the workflow in CI. A law over the edges fits the medians.
 

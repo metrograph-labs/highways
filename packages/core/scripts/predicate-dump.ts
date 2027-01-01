@@ -1,7 +1,9 @@
 // The dump of the near inputs of the geometric predicates (PREDICATE-CASES), for the exact predicates of the algebra role.
-// The command line: `pnpm predicate:dump --set <set> --out <file.jsonl[.gz]> [--steps <a,b>] [--families <a,b>] [--max-lines <n>] [--no-opt-in] [--strategies <key,key> | --cell <i>/<n>] [--deadline-minutes <m>] [--part-minutes <m>] [--summary <file.md>]`.
+// The command line: `pnpm predicate:dump --set <set> --out <file.jsonl[.gz]> [--steps <a,b>] [--families <a,b>] [--max-lines <n>] [--no-opt-in] [--strategies <key,key> | --cell <i>/<n>] [--deadline-minutes <m>] [--grace-minutes <m>] [--part-minutes <m>] [--summary <file.md>]`.
 // A file name with `.gz` gets the lines with gzip. After `--deadline-minutes`, the script stops, also in the work of a board, and it exits with the code 1.
 // The file keeps the lines of the stopped board up to the stop, and its total line has `"stopped": true`.
+// A strategy that asks no predicate does not see the deadline. So a dump with a deadline runs in a child process, which ends at most `--grace-minutes` (default `GRACE_MINUTES`) later (`predicate-dump-limit.ts`).
+// The child gets `--progress <file>` from the script. Do not give it by hand.
 // During the work of a board, the script writes the lines that it has (DENSE-DUMP): after each `--part-minutes` (default `PART_MINUTES`), and before each named strategy.
 // That part has `"stopped": true` too, and the full board replaces it. So a job that dies keeps the last part. With named strategies, `stoppedAt` gives the strategy in work.
 // The file of `--summary` gets a Markdown table of the sums of the total lines. The workflow adds it to the summary of the job.
@@ -35,6 +37,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { caseProgress } from "@mark1russell7/rigor-bench/supervise";
 import { CASES } from "../src/cases.ts";
 import { FIXTURES, makeFixture } from "../src/fixtures.ts";
 import type { Point } from "../src/geom.ts";
@@ -45,7 +48,8 @@ import { STRATEGIES } from "../src/strategies/builtins.ts";
 import { listStrategies, type Strategy } from "../src/strategies/model.ts";
 import { graphInput, screen, SCREEN_SETS, SCREEN_STEPS, type LayoutInput, type ScreenSet, type ScreenStep } from "../src/bench/screen/index.ts";
 import { setInputs } from "./corpus-files.ts";
-import { DumpFile, writeWhole, type DumpLine } from "./predicate-dump-file.ts";
+import { boardLine, DumpFile, writeWhole, type DumpLine } from "./predicate-dump-file.ts";
+import { GRACE_MINUTES, holdDump } from "./predicate-dump-limit.ts";
 
 const SCRIPT = fileURLToPath(import.meta.url);
 /** The dense board of ROUTE-SCALE: 1 000 boxes and 4 000 edges (`data/scale/README.md`). */
@@ -615,10 +619,7 @@ export function dumpBoards(
     if (errors.length > 0) total["errors"] = errors;
     if (stopped) mark(total);
     write(lines);
-    options.log?.(
-      `${input.id}: ${String(total["totalSegmentPairs"])} pairs (${String(total["nearSegmentPairs"])} near), ${String(total["totalBoxTests"])} box tests (${String(total["nearBoxTests"])} near), ` +
-        `${String(total["lines"])} lines, ${((Date.now() - start) / 1000).toFixed(1)} s${errors.length > 0 ? `, errors: ${errors.join("; ")}` : ""}${stopped ? ", stopped" : ""}`,
-    );
+    options.log?.(boardLine(total, (Date.now() - start) / 1000, errors));
     if (stopped) break;
     done++;
   }
@@ -706,9 +707,15 @@ if (main) {
   if (!(deadline > 0)) throw new Error(`--deadline-minutes needs a number above 0, not "${opt("--deadline-minutes")}".`);
   const partMinutes = Number(opt("--part-minutes") ?? PART_MINUTES);
   if (!(partMinutes > 0)) throw new Error(`--part-minutes needs a number above 0, not "${opt("--part-minutes")}".`);
+  const grace = Number(opt("--grace-minutes") ?? GRACE_MINUTES);
+  if (!(grace > 0)) throw new Error(`--grace-minutes needs a number above 0, not "${opt("--grace-minutes")}".`);
+  const progress = opt("--progress");
+  if (Number.isFinite(deadline) && progress === undefined)
+    process.exit(await holdDump({ argv: [process.execPath, ...process.execArgv, SCRIPT, ...args], id: set.id, out, deadlineMinutes: deadline, graceMinutes: grace, log: (line) => void process.stderr.write(`${line}\n`) }));
   const inputs = set.inputs().filter((i) => families?.includes(i.family) ?? true);
   const file = new DumpFile(out);
   const start = Date.now();
+  if (progress !== undefined) caseProgress(progress).start(set.id);
   const totals: DumpLine[] = [];
   const times: StrategyTime[] = [];
   const summary = opt("--summary");
