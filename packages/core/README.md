@@ -1298,7 +1298,7 @@ A test examines each built-in strategy with `checkSchema`. Thus an option of `de
 
 ### The strategy catalog
 
-`strategyCatalog` is each strategy that has a key, as data. It has the shared form of `@mark1russell7/layout-contract`, so a chooser or a sweep reads each engine in one way.
+`strategyCatalog` is each strategy that has a key and each member of the router `portfolio`, as data. It has the shared form of `@mark1russell7/layout-contract`, so a chooser or a sweep reads each engine in one way.
 
 ```ts
 import { strategyCatalog } from "@mark1russell7/highways";
@@ -1316,6 +1316,8 @@ The npm package holds the same catalog as the file `@mark1russell7/highways/stra
 - `supports.nodePositions` is `engine` for the room strategies and `host` for the others, at their defaults. A curve strategy gets no node, so it has no value.
 - `limits.nodes.max` is `maxNodes` of the strategy.
 - A list option that names plans, for example `generators` of `select`, holds bare names of the step `highway`.
+- A member of the router `portfolio` has the step `member`, for example `member/hw:cubu`. `portfolioMember(id)` gives its router, and `strategyOfKey` does not read its key.
+- The text of a member names the strategy that it runs and the values that it sets. Its `options` are the ones that stay open.
 
 The test of the catalog states two counts. No run can examine the owner of the node positions for a curve strategy, and each place of `routeSpace` matches an option.
 

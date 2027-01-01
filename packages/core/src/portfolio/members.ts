@@ -114,14 +114,26 @@ export const MEMBER_FORMS: Readonly<Record<string, MemberForm>> = {
 
 const GATES = { stretch: stretchGate, breakeven: breakEvenGate, ambiguity: ambiguityGate } as const;
 
+/** This function gives the settings of a member as text, for example `cost` flow, `alpha` 0.6 and `passes` 3. */
+function settingsText(settings: Readonly<Record<string, unknown>>): string {
+  const parts = Object.entries(settings).map(([key, value]) => `\`${key}\` ${String(value)}`);
+  return parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)!}`;
+}
+
+/** This function gives the line of a member with fixed settings: the strategy that it runs, and the values that it sets. */
+function memberText(kind: "router" | "highway strategy", name: string, settings: Readonly<Record<string, unknown>>): string {
+  const text = settingsText(settings);
+  return text === "" ? `The ${kind} \`${name}\` at its defaults.` : `The ${kind} \`${name}\` with ${text}.`;
+}
+
 /** This function gives a highway strategy with no options: it runs `run`, with the node limit `maxNodes`. As in the screen, `follow` then gets no way options. */
-function fixedHighway(name: string, run: (input: HighwayInput) => HighwayPlan, maxNodes: number | undefined): Strategy<"highway", object> {
-  return defineStrategy({ step: "highway", name, describe: `The member ${name} of the portfolio router.`, defaults: {}, schema: {}, maxNodes: maxNodes ?? 10_000, run });
+function fixedHighway(name: string, describe: string, run: (input: HighwayInput) => HighwayPlan, maxNodes: number | undefined): Strategy<"highway", object> {
+  return defineStrategy({ step: "highway", name, describe, defaults: {}, schema: {}, maxNodes: maxNodes ?? 10_000, run });
 }
 
 /** This function gives a router strategy with no options: it runs `route`. */
-function fixedRouter(name: string, route: (graph: Graph) => Result): Strategy<"router", object> {
-  return defineStrategy({ step: "router", name, describe: `The member ${name} of the portfolio router.`, defaults: {}, schema: {}, maxNodes: 10_000, run: (graph: Graph) => route(graph) });
+function fixedRouter(name: string, describe: string, route: (graph: Graph) => Result): Strategy<"router", object> {
+  return defineStrategy({ step: "router", name, describe, defaults: {}, schema: {}, maxNodes: 10_000, run: (graph: Graph) => route(graph) });
 }
 
 /** This function gives the router strategy of a member form, with the name `name`. */
@@ -133,15 +145,15 @@ export function memberStrategy(name: string, form: MemberForm): Strategy<"router
   switch (form[0]) {
     case "shared": {
       const o = form[1];
-      return fixedRouter(name, (g) => sharedRouter({ ...o, rule: byCollection, name }).route(g));
+      return fixedRouter(name, memberText("router", "shared", o), (g) => sharedRouter({ ...o, rule: byCollection, name }).route(g));
     }
     case "trunks": {
       const o = form[1];
-      return fixedRouter(name, (g) => trunksRouter({ ...o, rule: byCollection, name }).route(g));
+      return fixedRouter(name, memberText("router", "trunks", o), (g) => trunksRouter({ ...o, rule: byCollection, name }).route(g));
     }
     case "corners": {
       const o = form[1];
-      return fixedRouter(name, (g) => cornersRouter({ ...o, name }).route(g));
+      return fixedRouter(name, memberText("router", "corners", o), (g) => cornersRouter({ ...o, name }).route(g));
     }
     case "highway":
       return highway(form[1] === "shared-ways-all" ? sharedWaysAll : (highwayStrategies[form[1]] as Strategy<"highway", object>));
@@ -150,12 +162,12 @@ export function memberStrategy(name: string, form: MemberForm): Strategy<"router
       const budget = form[3];
       if (budget === undefined) return highway(gated);
       const options = { ...gated.defaults, budget };
-      return highway(fixedHighway(name, (input) => gated.run(input, options), gated.maxNodes));
+      return highway(fixedHighway(name, memberText("highway strategy", gated.name, { budget }), (input) => gated.run(input, options), gated.maxNodes));
     }
     case "plan": {
       const base = highwayStrategies[form[1]] as Strategy<"highway", object>;
       const options = { ...base.defaults, ...form[2] };
-      return highway(fixedHighway(name, (input) => base.run(input, options), base.maxNodes));
+      return highway(fixedHighway(name, memberText("highway strategy", base.name, form[2]), (input) => base.run(input, options), base.maxNodes));
     }
   }
 }

@@ -9,14 +9,22 @@ import { census } from "../src/census.test-util.ts";
 import { curveSpace } from "../src/curves/index.ts";
 import { FIXTURES, makeFixture } from "../src/fixtures.ts";
 import type { Graph } from "../src/model.ts";
+import { MEMBER_FORMS, portfolioMember } from "../src/portfolio/members.ts";
 import { roomLinks } from "../src/room/index.ts";
 import { ROUTERS } from "../src/routers/index.ts";
 import { buildSections } from "../src/sections.ts";
+import { MEMBER_STEP } from "../src/strategies/catalog.ts";
 import { listStrategies, STEPS, type AnyStrategy, type WholeOutput } from "../src/strategies/model.ts";
 import { KEYED_STRATEGIES, keyOfStrategy } from "../src/strategies/opt-in.ts";
 
 /** Each strategy that has a key, in the order of the steps. */
 export const CATALOG_STRATEGIES: readonly AnyStrategy[] = STEPS.flatMap((step) => listStrategies(KEYED_STRATEGIES, step) as readonly AnyStrategy[]);
+
+/** Each entry of the catalog with its live strategy, by key: the strategies with a key, then the members of the router `portfolio`. */
+export const CATALOG_ENTRIES: ReadonlyMap<string, AnyStrategy> = new Map([
+  ...CATALOG_STRATEGIES.map((s) => [keyOfStrategy(s), s] as const),
+  ...Object.keys(MEMBER_FORMS).map((name) => [`${MEMBER_STEP}/${name}`, portfolioMember(name) as AnyStrategy] as const),
+]);
 
 const tiny = (): Graph => makeFixture(FIXTURES.find((f) => f.name === "tiny-uniform")!);
 const board = (name: string): Graph => CASES.find((c) => c.name === name)!.make();
@@ -95,5 +103,5 @@ export function outputsHash(s: AnyStrategy, options?: object): string {
 }
 
 if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
-  process.stdout.write(`${JSON.stringify(Object.fromEntries(CATALOG_STRATEGIES.map((s) => [keyOfStrategy(s), outputsHash(s)])))}\n`);
+  process.stdout.write(`${JSON.stringify(Object.fromEntries([...CATALOG_ENTRIES].map(([key, s]) => [key, outputsHash(s)])))}\n`);
 }
