@@ -7,7 +7,7 @@
   "commit": "3612c1296100883773cbf4fbda0de3dc55f7ccb4",
   "date": "2026-12-24",
   "core": "0.23.0",
-  "verified": {"core":"0.24.0","run":52296037847,"commit":"70907bfe66a733afe26390070909a324e5f434af","date":"2026-12-28"},
+  "verified": {"core":"0.26.0","run":52958119617,"commit":"a0807934e13c1bf0ad74d4d3f6557dcc1d58569c","date":"2026-12-31"},
   "script": "3612c1296100883773cbf4fbda0de3dc55f7ccb4",
   "baseWays": {"ways":2036,"boards":24,"of":150,"families":{"tiny-uniform":5,"small-clustered":662,"dense-groups":1369,"hub-chain":0,"many-groups":0,"packed-grid":0,"frame-rows":0,"pipeline":0,"fan-out":0,"two-hubs":0,"uneven-sizes":0,"thin-bars":0,"sparse-long":0,"local-mesh":0,"bipartite":0}},
   "rows": [
