@@ -61,12 +61,12 @@ jobs:
           persist-credentials: false
           # The worktrees of the base and of the candidates need the history.
           fetch-depth: 0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
       - name: Time the candidates of this job against the base
         run: |
           set -o pipefail
@@ -165,12 +165,12 @@ jobs:
           persist-credentials: false
           # The worktrees of the base, the commit and the parent need the history.
           fetch-depth: 0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
       - name: Time the commit of this pair against its parent
         run: |
           set -o pipefail
