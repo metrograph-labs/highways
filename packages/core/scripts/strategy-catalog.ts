@@ -41,6 +41,14 @@ export function boardsOf(step: AnyStrategy["step"]): Graph[] {
   return step === "group" ? [tiny(), board("case-many-groups")] : [exactBoard("clustered", 40, 1), ...census([tiny(), board("case-hub-chain")], [])];
 }
 
+/**
+ * The boards of an entry of the catalog. A member of the router `portfolio` is a router or a plan of another entry, and that entry runs on the boards of its step.
+ * So the main check runs a member on a board of 12 boxes. The census job runs it on each board of the step.
+ */
+export function boardsOfEntry(key: string, s: AnyStrategy): Graph[] {
+  return key.startsWith(`${MEMBER_STEP}/`) ? census(boardsOf(s.step), [exactBoard("clustered", 12, 1)]) : boardsOf(s.step);
+}
+
 /** This function runs a strategy on one board of its step. */
 export function runOnBoard(s: AnyStrategy, graph: Graph, options?: object): unknown {
   switch (s.step) {
@@ -83,11 +91,11 @@ export interface RunFacts {
   readonly moves: boolean | undefined;
 }
 
-/** This function starts a strategy one time on each board of its step. The hash and the owner of the positions come from the same outputs. */
-export function runFacts(s: AnyStrategy, options?: object): RunFacts {
+/** This function starts a strategy one time on each board of `boards`. The hash and the owner of the positions come from the same outputs. */
+export function runFacts(s: AnyStrategy, boards: readonly Graph[], options?: object): RunFacts {
   const hash = createHash("sha256");
   let moves = false;
-  for (const graph of boardsOf(s.step)) {
+  for (const graph of boards) {
     const before = JSON.stringify(graph.nodes);
     const output = runOnBoard(s, graph, options);
     hash.update(textOfOutput(output)).update("\n");
@@ -97,11 +105,6 @@ export function runFacts(s: AnyStrategy, options?: object): RunFacts {
   return { hash: hash.digest("hex").slice(0, 16), moves: s.step === "curve" ? undefined : moves };
 }
 
-/** This function gives the hash of the outputs of a strategy on the boards of its step. It keeps each bit of each number. */
-export function outputsHash(s: AnyStrategy, options?: object): string {
-  return runFacts(s, options).hash;
-}
-
 if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
-  process.stdout.write(`${JSON.stringify(Object.fromEntries([...CATALOG_ENTRIES].map(([key, s]) => [key, outputsHash(s)])))}\n`);
+  process.stdout.write(`${JSON.stringify(Object.fromEntries([...CATALOG_ENTRIES].map(([key, s]) => [key, runFacts(s, boardsOfEntry(key, s)).hash])))}\n`);
 }

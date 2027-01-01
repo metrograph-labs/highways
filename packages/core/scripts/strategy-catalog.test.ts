@@ -12,21 +12,22 @@ import { MEMBER_STEP, strategyCatalog } from "../src/strategies/catalog.ts";
 import type { AnyStrategy, Strategy } from "../src/strategies/model.ts";
 import { BASELINE_STRATEGIES, KEYED_STRATEGIES, keyOfStrategy, OPT_IN_STRATEGIES, UNSCREENED_STRATEGIES } from "../src/strategies/opt-in.ts";
 import { findStrategy } from "../src/strategies/model.ts";
-import { boardsOf, CATALOG_ENTRIES, CATALOG_STRATEGIES, runFacts, runOnBoard, type RunFacts } from "./strategy-catalog.ts";
+import { boardsOf, boardsOfEntry, CATALOG_ENTRIES, CATALOG_STRATEGIES, runFacts, runOnBoard, type RunFacts } from "./strategy-catalog.ts";
 
 /** The count of the params of the space that set no option of their own entry: each switch of an option, and the gap of the plugs of the stage option `facing`. */
 const SPACE_ONLY = 10;
 
-/** The facts of the last run of each strategy. The probes and the case of the two processes read them, so they start no run of their own. */
-const lastRun = new Map<AnyStrategy, RunFacts>();
+/** The facts of the last run of each entry, by key. The probes and the case of the two processes read them, so they start no run of their own. */
+const lastRun = new Map<string, RunFacts>();
 
-/** This function runs a strategy and keeps the facts of the run. */
-const runNow = (s: AnyStrategy): RunFacts => {
-  const facts = runFacts(s);
-  lastRun.set(s, facts);
+/** This function runs the strategy of an entry and keeps the facts of the run. */
+const runNow = (key: string): RunFacts => {
+  const s = strategyOf(key);
+  const facts = runFacts(s, boardsOfEntry(key, s));
+  lastRun.set(key, facts);
   return facts;
 };
-const factsOf = (s: AnyStrategy): RunFacts => lastRun.get(s) ?? runNow(s);
+const factsOf = (key: string): RunFacts => lastRun.get(key) ?? runNow(key);
 
 const optIn = new Set<AnyStrategy>([...OPT_IN_STRATEGIES, ...UNSCREENED_STRATEGIES, ...BASELINE_STRATEGIES]);
 const members = Object.keys(MEMBER_FORMS);
@@ -36,7 +37,7 @@ const registry: readonly RegistryEntry[] = [...CATALOG_ENTRIES].map(([key, s]) =
   optIn: optIn.has(s) || key.startsWith(`${MEMBER_STEP}/`),
   baseline: BASELINE_STRATEGIES.includes(s),
   ...(s.maxNodes === undefined ? {} : { limits: { nodes: { max: s.maxNodes } } }),
-  run: () => runNow(s).hash,
+  run: () => runNow(key).hash,
 }));
 
 const strategyOf = (key: string): AnyStrategy => {
@@ -107,8 +108,8 @@ const options: CatalogCheckOptions = {
   spaces: [routeSpace],
   paramRoutes: routesOfSpace(),
   probes: [
-    { field: "nodePositions", value: "host", refuses: (key) => factsOf(strategyOf(key)).moves },
-    { field: "nodePositions", value: "engine", refuses: (key) => { const { moves } = factsOf(strategyOf(key)); return moves === undefined ? undefined : !moves; } },
+    { field: "nodePositions", value: "host", refuses: (key) => factsOf(key).moves },
+    { field: "nodePositions", value: "engine", refuses: (key) => { const { moves } = factsOf(key); return moves === undefined ? undefined : !moves; } },
   ],
   refusesChoice,
 };
@@ -137,7 +138,7 @@ describe("the strategy catalog", () => {
     // The test program is a process of its own, so one other process is enough for the main check. The census job starts two.
     if (CENSUS) expect(line()).toBe(first);
     const hashes = JSON.parse(first) as Record<string, string>;
-    expect(hashes).toEqual(Object.fromEntries([...CATALOG_ENTRIES].map(([key, s]) => [key, factsOf(s).hash])));
+    expect(hashes).toEqual(Object.fromEntries([...CATALOG_ENTRIES.keys()].map((key) => [key, factsOf(key).hash])));
     for (const entry of strategyCatalog.strategies) expect(entry.deterministic, entry.key).toBe(hashes[entry.key] !== undefined);
   }, 120_000);
 
