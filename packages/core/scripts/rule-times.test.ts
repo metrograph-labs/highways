@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { strategyIdeas } from "./strategy-ideas.ts";
-import { UNSCREENED_STRATEGIES } from "../src/strategies/opt-in.ts";
+import { OPT_IN_STRATEGIES, UNSCREENED_STRATEGIES } from "../src/strategies/opt-in.ts";
 import type { AnyStrategy } from "../src/strategies/model.ts";
 import { loadIdeas } from "./ideas.ts";
 import { boardTimes, claimRow, RULE_CLAIMS, ruleTimes, sharedRows, timeTables, withRuns, type RuleTimes, type TimeRun } from "./rule-times-rows.ts";
@@ -60,7 +60,10 @@ describe("the times of the rule solvers", () => {
     const other = ruleTimes([only(["shared", "stress"])]);
     expect(other.claims).toEqual([]);
     expect(other.shared).toEqual([{ set: "screen-v3", router: "stress", ratio: 3 }]);
-    expect(timeTables({ ...record, shared: [...record.shared, ...other.shared] }).shared).toContain("| `stress` | no read | no read | 3.00 |");
+    const first = { set: "screen-v1", router: "stress", ratio: 9 };
+    expect(timeTables({ ...record, shared: [{ ...first, router: "energy" }, ...other.shared] }).shared).toEqual(["| `energy` | 9.00 | no read |", "| `stress` | no read | 3.00 |"]);
+    // The runs are in the order of their numbers, so the table has the time of the last run of a set.
+    expect(timeTables({ ...record, shared: [first, { ...first, ratio: 4 }] }).shared).toEqual(["| `stress` | 4.00 |"]);
     expect(() => ruleTimes([only(["shared", "xpbd"])])).toThrow("no time of rules-elastic");
     const partial = only(["shared", "stress"]);
     expect(() => ruleTimes([{ ...partial, reports: partial.reports.slice(2) }])).toThrow("The run 1 has 3 paired time reports, and a run needs 5.");
@@ -68,13 +71,14 @@ describe("the times of the rule solvers", () => {
 
   it("has one run of each number, and an added run replaces the kept one", () => {
     const again = { ...runs[0]!, commit: "new" };
-    expect(withRuns(runs, [again]).map((r) => r.commit)).toEqual(["new", runs[1]!.commit]);
+    expect(withRuns(runs.slice(0, 2), [again]).map((r) => r.commit)).toEqual(["new", runs[1]!.commit]);
   });
 
   it("has each rule router with no time in the module of the next run, and the header names each row", () => {
     const rows = (Object.values(untimed) as AnyStrategy[]).map((s) => s.name);
-    const waiting = UNSCREENED_STRATEGIES.filter((s) => s.step === "router" && strategyIdeas([s]).some((i) => i.ideas.some((id) => id.startsWith("RULE-")))).map((s) => s.name);
-    expect(waiting.length).toBeGreaterThan(0);
+    const ruleRouters = (list: readonly AnyStrategy[]): string[] => list.filter((s) => s.step === "router" && strategyIdeas([s]).some((i) => i.ideas.some((id) => id.startsWith("RULE-")))).map((s) => s.name);
+    expect(ruleRouters(OPT_IN_STRATEGIES)).toContain("energy");
+    const waiting = ruleRouters(UNSCREENED_STRATEGIES);
     expect(waiting.filter((name) => !rows.includes(name))).toEqual([]);
     const source = readFileSync(new URL("screens/rule-untimed.ts", import.meta.url), "utf8");
     expect(source.match(/as `module`, `([a-z,-]+)` as `strategy`/)![1]!.split(",").sort()).toEqual([...rows].sort());
@@ -85,5 +89,6 @@ describe("the times of the rule solvers", () => {
   it("takes the median over the jobs for each router on each board", () => {
     const line = (ms: number) => [{ input: "b", strategy: "energy", ms }, { input: "b", strategy: "shared", ms: 1 }];
     expect(boardTimes([line(9), line(2), line(3)])).toEqual([{ board: "b", ms: { energy: 3, shared: 1 } }]);
+    expect(boardTimes([[...line(9), { input: "b", strategy: "stress", ms: 0, skipped: "over 400 nodes" }]])).toEqual([{ board: "b", ms: { energy: 9, shared: 1 } }]);
   });
 });

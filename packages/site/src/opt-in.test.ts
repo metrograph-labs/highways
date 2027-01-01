@@ -38,7 +38,7 @@ describe("the opt-in routers on the compare page (PHYSICAL-VISIBLE)", () => {
   it("states the time of the rule solvers from the record of the runs in CI", () => {
     const record = JSON.parse(repoFile("packages/core/scripts/data/rule-times/record.json")) as { shared: { set: string; router: string; ratio: number }[] };
     for (const name of ["energy", "xpbd"]) {
-      const row = record.shared.find((r) => r.set === "screen-v2" && r.router === name)!;
+      const row = record.shared.findLast((r) => r.set === "screen-v2" && r.router === name)!;
       expect(OPT_IN_NOTES[name]!.text, name).toContain(`on \`screen-v2\`, the median time is ${row.ratio.toFixed(2)} times \`shared\``);
     }
   });

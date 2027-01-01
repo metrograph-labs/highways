@@ -28,7 +28,7 @@ function readRun(run: number, folder: string): TimeRun {
     readFileSync(join(folder, dirname(f), "screen.jsonl"), "utf8")
       .trim()
       .split("\n")
-      .map((line) => JSON.parse(line) as { input: string; strategy: string; ms: number; set: string; commit: string }),
+      .map((line) => JSON.parse(line) as { input: string; strategy: string; ms: number; skipped?: string; set: string; commit: string }),
   );
   const first = screens[0]![0]!;
   if (screens.flat().some((r) => r.set !== first.set || r.commit !== first.commit)) throw new Error(`The jobs of the run ${run} do not have one set and one commit.`);

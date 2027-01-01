@@ -111,9 +111,11 @@ export function claimRow(run: TimeRun, claim: RuleClaim): ClaimRow {
 }
 
 /** This function gives the median time of each router on each board, from the lines of `screen.jsonl` of each job. */
-export function boardTimes(jobs: readonly (readonly { readonly input: string; readonly strategy: string; readonly ms: number }[])[]): BoardTimes[] {
+export function boardTimes(jobs: readonly (readonly { readonly input: string; readonly strategy: string; readonly ms: number; readonly skipped?: string }[])[]): BoardTimes[] {
   const times = new Map<string, Map<string, number[]>>();
-  for (const { input, strategy, ms } of jobs.flat()) {
+  for (const { input, strategy, ms, skipped } of jobs.flat()) {
+    // A skipped router has the time 0 in the screen. It is no time, so `sharedRows` throws for that board.
+    if (skipped !== undefined) continue;
     const board = times.get(input) ?? new Map<string, number[]>();
     times.set(input, board);
     board.set(strategy, [...(board.get(strategy) ?? []), ms]);
@@ -158,12 +160,12 @@ export function ruleTimes(runs: readonly TimeRun[]): RuleTimes {
   };
 }
 
-/** This function gives the rows of the two tables of the catalog. */
+/** This function gives the rows of the two tables of the catalog. With two runs of one set, a router has the time of the last run. */
 export function timeTables(record: RuleTimes): { readonly claims: readonly string[]; readonly shared: readonly string[] } {
   const sets = [...new Set(record.shared.map((r) => r.set))];
   const routers = [...new Set(record.shared.map((r) => r.router))];
   return {
     claims: record.claims.map((c) => `| ${c.idea} | \`${c.arm}\` / \`${c.base}\` | ${c.limit} | \`${c.set}\` | ${c.ratio.toFixed(2)} | ${c.largest.toFixed(2)} | ${c.within} of ${c.boards} | ${c.outcome} |`),
-    shared: routers.map((router) => `| \`${router}\` | ${sets.map((set) => record.shared.find((r) => r.set === set && r.router === router)?.ratio.toFixed(2) ?? "no read").join(" | ")} |`),
+    shared: routers.map((router) => `| \`${router}\` | ${sets.map((set) => record.shared.findLast((r) => r.set === set && r.router === router)?.ratio.toFixed(2) ?? "no read").join(" | ")} |`),
   };
 }
