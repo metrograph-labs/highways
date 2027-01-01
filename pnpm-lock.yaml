@@ -332,8 +332,8 @@ importers:
         specifier: ^9.0.0
         version: 9.0.0
       '@mark1russell7/files':
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.3.0
+        version: 0.3.0
       '@mark1russell7/geo':
         specifier: ^0.5.32
         version: 0.5.32(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(zod@4.6.7)
@@ -850,8 +850,8 @@ packages:
     resolution: {integrity: sha512-fLusqxHmmj9l5xy/ZTrTUoBp/hoZwP9kRDvElFcD58FQviSw60UFg8/jyPZIXMD7Yvsw0DgvIATVl+kYPtZy0w==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/files@0.2.0':
-    resolution: {integrity: sha512-3l3OF+u/zGqDmoOzXaKrfoTaY1AE/tedQ90FMkVnFeDq3Owvo7gOyc1Hrx+Qzl+fmSGhWWLNy+wX5j0slnVGPA==}
+  '@mark1russell7/files@0.3.0':
+    resolution: {integrity: sha512-FqCRAH/VfIRsDzkVpujnBfQrKpOA0BtwZBFKmWFw5XkjxTqQS3fWSvyc0YPJ0izJ14XSaGKKXjmE/FmuH4/ywQ==}
     engines: {node: '>=22'}
 
   '@mark1russell7/geo@0.5.32':
@@ -3252,7 +3252,7 @@ snapshots:
 
   '@mark1russell7/files@0.1.0': {}
 
-  '@mark1russell7/files@0.2.0': {}
+  '@mark1russell7/files@0.3.0': {}
 
   '@mark1russell7/geo@0.5.32(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(zod@4.6.7)':
     dependencies:
