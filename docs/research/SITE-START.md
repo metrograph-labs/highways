@@ -78,6 +78,7 @@ The law of a page start is `pageStart` of `@mark1russell7/capacity`. The classes
 | `compare.html` | headset | 142,186 | 614,400 | 470 ms | 1,500 ms | 497 ms | 1,000 ms |
 
 - `pnpm run build` of the site starts `scripts/page-start.ts`. It counts the HTML, the scripts and the style sheets of each page, with no browser. A page over a limit stops the build.
+- `@mark1russell7/site-pages` reads the tags of a page and the graph of its modules. The gate has no reader of its own.
 - The gate stops the build of commit `725c919e` with 14 measures over their limits.
 - `scripts/page-start-timed.ts` measures five cold starts in a browser for each page and class. Runs that differ too much have no read, and no read is not a pass.
 - No job starts that script yet, so this page has no time from a browser in CI. The patch `notes/page-start-timed.patch` adds the workflow.
