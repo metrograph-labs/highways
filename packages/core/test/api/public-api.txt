@@ -2303,6 +2303,158 @@ straightRoutes: .#straightRoutes
 
 file ./strategy-catalog.json: build/strategy-catalog.json
 
+## Names: form 2
+
+ClaimBreak: @mark1russell7/layout-contract#ClaimBreak
+CorpusDimension$1: @mark1russell7/layout-contract#CorpusDimension
+CorpusFamily$1: @mark1russell7/layout-contract#CorpusFamily
+CorpusSplit: @mark1russell7/layout-contract#CorpusSplit
+DeclaredClaim: @mark1russell7/layout-contract#DeclaredClaim
+DeclaredStrategy: @mark1russell7/layout-contract#DeclaredStrategy
+DimensionValues$1: @mark1russell7/layout-contract#DimensionValues
+EdgeKey: @mark1russell7/layout-contract#EdgeKey
+FamilyBy: @mark1russell7/layout-contract#FamilyBy
+FamilyCell: @mark1russell7/layout-contract#FamilyCell
+FamilyRegistry$1: @mark1russell7/layout-contract#FamilyRegistry
+HashOptions$1: @mark1russell7/layout-contract#HashOptions
+Margin: @mark1russell7/layout-contract#Margin
+MeasureSpec: @mark1russell7/layout-contract#MeasureSpec
+OptionDeclaration$1: @mark1russell7/layout-contract#OptionDeclaration
+OptionIssue$1: @mark1russell7/layout-contract#OptionIssue
+OptionSchema$1: @mark1russell7/layout-contract#OptionSchema
+OutputGroup: @mark1russell7/layout-contract#OutputGroup
+ParamValue$1: @mark1russell7/layout-contract#ParamValue
+PortfolioKey: @mark1russell7/layout-contract#PortfolioKey
+PortfolioTrace: @mark1russell7/layout-contract#PortfolioTrace
+Region: @mark1russell7/layout-contract#Region
+Region$1: @mark1russell7/layout-contract#Region
+Ring: @mark1russell7/layout-contract#Ring
+RunEnv: @mark1russell7/layout-contract#RunEnv
+StrategyCatalogSource: @mark1russell7/layout-contract#StrategyCatalogSource
+StrategyConfig: @mark1russell7/layout-contract#StrategyConfig
+StrategySpace: @mark1russell7/layout-contract#StrategySpace
+Verdict: @mark1russell7/layout-contract#Verdict
+Way in .#nearestPlace: ~#Way
+
+## Private declarations
+
+### ~#Fan
+interface Fan {
+  readonly points: readonly FanPoint[];
+  readonly leaf: readonly number[];
+}
+
+### ~#FanPoint
+interface FanPoint {
+  readonly point: Point;
+  parent: number;
+  pl: number;
+  readonly open: boolean;
+}
+
+### ~#GroupRuleName
+type GroupRuleName = "collection" | "all";
+
+### ~#HighwayName
+type HighwayName = keyof typeof highwayStrategies;
+
+### ~#ItemPair
+interface ItemPair {
+  readonly source: string;
+  readonly target: string;
+  readonly count: number;
+}
+
+### ~#JogTrace
+type JogTrace = (readonly [number, number, JogStyle])[][];
+
+### ~#JustifyOptions
+interface JustifyOptions {
+  readonly plugGap?: number;
+}
+
+### ~#Lanes
+interface Lanes {
+  readonly graph: SegmentGraph;
+  readonly open: ReadonlySet<string>;
+  readonly width: number;
+  readonly maxWidth?: number;
+}
+
+### ~#LegPrice
+type LegPrice = (a: Point, b: Point) => number;
+
+### ~#LevelLinkOptions
+interface LevelLinkOptions extends WayOptions {
+  readonly tightMargin?: number;
+  readonly plugInset?: number;
+  readonly throughCost?: number;
+  readonly levelJoinWork?: number;
+}
+
+### ~#NumberFields
+interface NumberFields {
+  readonly name: string;
+  readonly kind: "int" | "real";
+  readonly min: number;
+  readonly max: number;
+  readonly default: number;
+  readonly scale?: "linear" | "log";
+  readonly meaning: string;
+}
+
+### ~#OptionalStep
+type OptionalStep = "group" | "highway" | "plugs" | "levels" | "whole";
+
+### ~#Own
+type Own = Required<Pick<MarketOptions, "rounds" | "eta" | "alpha">>;
+
+### ~#Pairs
+type Pairs = readonly (readonly [number, number])[];
+
+### ~#PlugPlace
+type PlugPlace = "facing" | "side";
+
+### ~#RelaxSide
+type RelaxSide = "chord" | "near";
+
+### ~#Row
+type Row = readonly number[];
+
+### ~#Sample$1
+interface Sample$1 {
+  readonly p: Point;
+  readonly tx: number;
+  readonly ty: number;
+}
+
+### ~#SearchRunOptions
+interface SearchRunOptions {
+  readonly full?: boolean;
+}
+
+### ~#SidePlugOptions
+interface SidePlugOptions {
+  readonly bend?: number;
+  readonly inset?: number;
+  readonly most?: number;
+}
+
+### ~#TrunkLeave
+type TrunkLeave = "part" | "split";
+
+### ~#Way
+interface Way {
+  readonly edge: Edge;
+  readonly key: string;
+  readonly ps: Plug;
+  readonly pt: Plug;
+  seq: Point[];
+  ids: number[];
+  found: boolean;
+  held?: boolean;
+}
+
 ## Declarations
 
 ### .#ADAM_DEFAULTS
