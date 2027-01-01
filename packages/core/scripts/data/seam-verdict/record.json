@@ -1,6 +1,6 @@
 {
  "schema": "seam-verdict/1",
- "core": "0.24.1",
+ "core": "0.26.0",
  "boards": [
   {
    "board": "screen-v2/packed-grid/s0",
@@ -845,34 +845,138 @@
      "baseMs": 75.65
     }
    ]
+  },
+  {
+   "run": 52297833752,
+   "date": "2026-12-28",
+   "core": "0.24.0",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "times": [
+    {
+     "fixture": "tiny-uniform",
+     "nodes": 10,
+     "ms": 2.027,
+     "baseMs": 1.132
+    },
+    {
+     "fixture": "small-clustered",
+     "nodes": 100,
+     "ms": 23.26,
+     "baseMs": 21.22
+    },
+    {
+     "fixture": "grid-400",
+     "nodes": 400,
+     "ms": 71.05,
+     "baseMs": 96.38
+    }
+   ]
+  },
+  {
+   "run": 52515578738,
+   "date": "2026-12-29",
+   "core": "0.24.2",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "times": [
+    {
+     "fixture": "tiny-uniform",
+     "nodes": 10,
+     "ms": 2.085,
+     "baseMs": 1.158
+    },
+    {
+     "fixture": "small-clustered",
+     "nodes": 100,
+     "ms": 25.67,
+     "baseMs": 21.85
+    },
+    {
+     "fixture": "grid-400",
+     "nodes": 400,
+     "ms": 71.89,
+     "baseMs": 92.62
+    }
+   ]
+  },
+  {
+   "run": 52740793513,
+   "date": "2026-12-30",
+   "core": "0.25.1",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "times": [
+    {
+     "fixture": "tiny-uniform",
+     "nodes": 10,
+     "ms": 2.171,
+     "baseMs": 1.307
+    },
+    {
+     "fixture": "small-clustered",
+     "nodes": 100,
+     "ms": 25.4,
+     "baseMs": 22.83
+    },
+    {
+     "fixture": "grid-400",
+     "nodes": 400,
+     "ms": 76.31,
+     "baseMs": 100.5
+    }
+   ]
+  },
+  {
+   "run": 52959856349,
+   "date": "2026-12-31",
+   "core": "0.26.0",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "times": [
+    {
+     "fixture": "tiny-uniform",
+     "nodes": 10,
+     "ms": 1.728,
+     "baseMs": 0.9942
+    },
+    {
+     "fixture": "small-clustered",
+     "nodes": 100,
+     "ms": 20.18,
+     "baseMs": 17.01
+    },
+    {
+     "fixture": "grid-400",
+     "nodes": 400,
+     "ms": 59.1,
+     "baseMs": 80.13
+    }
+   ]
   }
  ],
  "time": [
   {
    "fixture": "tiny-uniform",
    "nodes": 10,
-   "ratio": 1.73,
-   "low": 1.659,
-   "high": 1.803,
-   "nights": 2,
+   "ratio": 1.741,
+   "low": 1.689,
+   "high": 1.795,
+   "nights": 6,
    "label": "slower"
   },
   {
    "fixture": "small-clustered",
    "nodes": 100,
-   "ratio": 1.162,
-   "low": 0.871,
-   "high": 1.55,
-   "nights": 2,
-   "label": "no verdict"
+   "ratio": 1.149,
+   "low": 1.107,
+   "high": 1.191,
+   "nights": 6,
+   "label": "slower"
   },
   {
    "fixture": "grid-400",
    "nodes": 400,
-   "ratio": 0.757,
-   "low": 0.717,
-   "high": 0.8,
-   "nights": 2,
+   "ratio": 0.754,
+   "low": 0.739,
+   "high": 0.77,
+   "nights": 6,
    "label": "faster"
   }
  ]
