@@ -192,6 +192,27 @@ describe("reroute", () => {
       }
   });
 
+  it("reads free data that JSON cannot write: a cycle, a bigint and a set", () => {
+    const withData = (data: () => Record<string, unknown>): Graph => ({ nodes: FAR.nodes.map((n) => ({ ...n, data: data() })), edges: FAR.edges.map((e) => ({ ...e, data: data() })) });
+    const again = (data: () => Record<string, unknown>, other = data): readonly string[] => {
+      const before = withData(data);
+      const after = { nodes: before.nodes, edges: withData(other).edges };
+      return reroute(corners, { before, last: corners.route(before), after }).routed;
+    };
+    const cycle = (size: bigint) => (): Record<string, unknown> => {
+      const owner: Record<string, unknown> = { size };
+      owner["self"] = owner;
+      return { owner };
+    };
+    expect(again(cycle(1n))).toEqual([]);
+    expect(again(cycle(1n), cycle(2n))).toEqual(["near", "far"]);
+    expect(again(() => ({ tags: new Set(["a"]) }), () => ({ tags: new Set(["b"]) }))).toEqual(["near", "far"]);
+    // The nodes have the same rule.
+    const before = withData(cycle(1n));
+    const last = corners.route(before);
+    expect(reroute(corners, { before, last, after: withData(cycle(1n)) }).result).toBe(last);
+  });
+
   it("gives an inner edge its route when its row comes to the board", () => {
     const card: Node = { id: "card", box: { x: 0, y: 0, w: 200, h: 200 }, ports: [{ id: "p", side: "west", along: 0.5 }] };
     const row: Node = { id: "row", box: { x: 60, y: 80, w: 80, h: 40 }, parent: "card" };

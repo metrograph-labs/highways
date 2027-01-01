@@ -26,9 +26,26 @@ export function plainSession(router: Router, graph: Graph): RouterSession {
   };
 }
 
+/**
+ * This function tells if two values of a graph are the same. It compares plain objects and lists by their fields, and each other object by its identity.
+ * So two `Set` objects count as different, also with the same content. An edge that is routed again is no fault, and a lost change is one. A cycle is correct input.
+ */
+export function sameValue(a: unknown, b: unknown, open: Map<object, object> = new Map()): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  // The two values are in a cycle, and their first comparison is still in work.
+  if (open.get(a) === b) return true;
+  const form: unknown = Object.getPrototypeOf(a);
+  if (form !== Object.getPrototypeOf(b) || (form !== Object.prototype && form !== Array.prototype && form !== null)) return false;
+  open.set(a, b);
+  const [x, y] = [a as Readonly<Record<string, unknown>>, b as Readonly<Record<string, unknown>>];
+  const keys = Object.keys(x);
+  return keys.length === Object.keys(y).length && keys.every((key) => Object.hasOwn(y, key) && sameValue(x[key], y[key], open));
+}
+
 /** This function tells if two nodes are the same for a router: the same id, box, parent, plugs and other data. */
 function sameNode(a: Node, b: Node): boolean {
-  return a === b || JSON.stringify(a) === JSON.stringify(b);
+  return sameValue(a, b);
 }
 
 /** This function tells if two lists have the same nodes in the same order. */

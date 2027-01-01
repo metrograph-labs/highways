@@ -1,6 +1,6 @@
 import { laneRoom, withLaneRoom } from "./lane-room.ts";
 import { framesOf, nodeIndex, outerGraph, type Bundle, type Edge, type Graph, type GroupRule, type LaneRoom, type Result, type Route, type Router, type SharedRun } from "./model.ts";
-import { edgesToReroute, nodeChange, roomOf, sameNodes } from "./session.ts";
+import { edgesToReroute, nodeChange, roomOf, sameNodes, sameValue } from "./session.ts";
 import { Obstacles } from "./visibility.ts";
 
 /**
@@ -39,7 +39,7 @@ export interface Rerouted {
 }
 
 /** This function tells if two edges are the same for a router: the same ends and the same data. */
-const sameEdge = (a: Edge, b: Edge): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
+const sameEdge = (a: Edge, b: Edge): boolean => sameValue(a, b);
 
 /**
  * This function gives the edges that a change touches: the edges of `edgesToReroute`, and the edges with different ends or data.
