@@ -131,6 +131,21 @@ describe("reroute", () => {
     expect(result.runs![0]!.room!.left).toBeCloseTo(40);
   });
 
+  it("routes an edge through a box again when a change far from its route opens a clear way", () => {
+    // Four walls close a ring around the target, so the route goes through the west wall. Then the east wall goes away.
+    const wall = (id: string, x: number, y: number, w: number, h: number): Node => ({ id, box: { x, y, w, h } });
+    const east = wall("east", 600, 0, 40, 400);
+    const graph: Graph = {
+      nodes: [node("s", 0, 180), wall("west", 200, 0, 40, 400), wall("north", 200, -40, 440, 40), wall("south", 200, 400, 440, 40), node("t", 400, 180), east],
+      edges: [edge("e", "s", "t")],
+    };
+    const last = corners.route(graph);
+    expect(last.routes[0]!.through).toEqual(["west"]);
+    const after = { ...graph, nodes: graph.nodes.filter((n) => n !== east), edges: [...graph.edges, edge("other", "north", "south")] };
+    const { result } = reroute(corners, { before: graph, last: { routes: [...last.routes] }, after });
+    expect(routeOf(result, "e")!.through).toBeUndefined();
+  });
+
   it("gives no levels to a result with kept routes", () => {
     const graph = boardOf("uniform");
     const sections = sectionsRouter({ name: "sections" });

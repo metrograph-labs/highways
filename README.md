@@ -194,7 +194,7 @@ The benchmark also races the routers on three case boards of made-up data. Each 
 
 `measureStability` compares two results of the same graph with the discrete Fréchet distance of each route.
 
-`reroute` has the two modes of step H5. The mode `incremental` routes only the edges that a change touches, and the mode `full` routes each edge. A side table of the benchmark gives the time, the work and the stability of the two modes. Its gate fails when `incremental` does too much work, is slower or moves more routes than `full`.
+`reroute` has the two modes of step H5. The mode `incremental` routes only the edges that a change touches, and the mode `full` routes each edge. A side table of the benchmark gives the time, the work and the stability of the two modes. Its gate fails when `incremental` does too much work or moves more routes than `full`. It also fails when paired rounds show that `incremental` is slower. A noisy run gives no read.
 
 ## Packages
 

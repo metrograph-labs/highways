@@ -1,8 +1,9 @@
 // The two modes of `reroute` in the benchmark: the time, the work and the stability of `incremental` and of `full`, after one small change of a board.
 // `bench.ts` prints the table with its side tables, so the part `small` of the workflow `Bench` gives the rows each night.
 // The gate is `modeProblems`. Its counts of work and its stability are the same on each computer, so `reroute-modes.test.ts` reads them on each pull request.
-// Only the benchmark reads the time, because a time on a shared computer is no result.
-import { median } from "@mark1russell7/rigor-statistics";
+// Only the benchmark reads the time (`modeTimes`), because a time on a shared computer is no result. The bench home gives the verdict of the time.
+import type { LimitVerdict } from "@mark1russell7/rigor-bench";
+import { mean } from "@mark1russell7/rigor-statistics";
 import { measureStability, type Stability } from "../src/bench/quality.ts";
 import { applyChange, type SequenceChange } from "../src/bench/screen/changes-set.ts";
 import { makeFixture } from "../src/fixtures.ts";
@@ -10,6 +11,8 @@ import type { Graph, GroupRule, Router } from "../src/model.ts";
 import { reroute, type RerouteChange, type RerouteMode } from "../src/reroute.ts";
 import { byCollection, cornersRouter, sharedRouter, trunksRouter } from "../src/routers/index.ts";
 import { workCounts, workFrom } from "../src/work.ts";
+import { limitHome } from "./gates/home-verdict.ts";
+import { measureIsolated } from "./gates/paired.ts";
 
 /** The modes, in the order of the table. */
 export const MODES: readonly RerouteMode[] = ["incremental", "full"];
@@ -38,8 +41,6 @@ export const TIME_LIMIT = 1;
 
 /** The values of one mode. */
 export interface ModeValues extends Stability {
-  /** The median time of the seeds, in milliseconds. It is there only when the benchmark reads the time. */
-  readonly ms?: number;
   /** The corner steps and the sight tests of all seeds (`WORK`). */
   readonly work: number;
 }
@@ -60,85 +61,96 @@ export interface ModeRowsOptions {
   readonly nodes?: number;
   /** The number of changes of each row, each with its own board. The default is 5. */
   readonly seeds?: number;
-  /** The timed runs of each mode and seed. With 0, which is the default, the rows have no time. */
-  readonly repeat?: number;
 }
 
 /** This function gives the board of a seed. Its collections give the routers their shared ways. */
 const boardOf = (nodes: number, seed: number): Graph => makeFixture({ name: `collections-${nodes}`, kind: "collections", nodes, edgesPerNode: 2, seed });
 
-const mean = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0) / Math.max(1, values.length);
-
-/** This function times the two modes in turn, with the order turned in each round. It gives the median of each mode. */
-function timesOf(router: Router, change: RerouteChange, repeat: number): Record<RerouteMode, number> {
-  const times: Record<RerouteMode, number[]> = { incremental: [], full: [] };
-  for (let round = 0; round <= repeat; round++)
-    for (const mode of round % 2 === 0 ? MODES : [...MODES].reverse()) {
-      const start = performance.now();
-      reroute(router, { ...change, mode });
-      // The first round is the warm-up.
-      if (round > 0) times[mode].push(performance.now() - start);
-    }
-  return { incremental: median(times.incremental), full: median(times.full) };
+/** This function gives the change of a seed for a router: the board before, its result, and the board after. */
+function changeOf({ router, key }: ModeRouter, before: Graph, change: SequenceChange, seed: number, last = router.route(before)): RerouteChange {
+  return { before, last, after: applyChange(before, change, seed), ...(key === undefined ? {} : { key }) };
 }
 
 /** This function gives one row for each router and each change. */
-export function modeRows({ routers = MODE_ROUTERS, nodes = 200, seeds = 5, repeat = 0 }: ModeRowsOptions = {}): ModeRow[] {
+export function modeRows({ routers = MODE_ROUTERS, nodes = 200, seeds = 5 }: ModeRowsOptions = {}): ModeRow[] {
   const boards = Array.from({ length: seeds }, (_, i) => boardOf(nodes, i + 1));
-  return routers.flatMap(({ router, key }) => {
-    const lasts = boards.map((graph) => router.route(graph));
+  return routers.flatMap((mode) => {
+    const lasts = boards.map((graph) => mode.router.route(graph));
     return MODE_CHANGES.map((change): ModeRow => {
-      const routed: number[] = [];
-      const reads: Record<RerouteMode, { work: number; ms: number[]; stability: Stability[] }> = { incremental: { work: 0, ms: [], stability: [] }, full: { work: 0, ms: [], stability: [] } };
-      boards.forEach((before, i) => {
-        const last = lasts[i]!;
-        const input: RerouteChange = { before, last, after: applyChange(before, change, i + 1), ...(key === undefined ? {} : { key }) };
-        for (const mode of MODES) {
-          const from = workCounts();
-          const answer = reroute(router, { ...input, mode });
-          const work = workFrom(from);
-          reads[mode].work += work.corner + work.sight;
-          reads[mode].stability.push(measureStability(last, answer.result));
-          if (mode === "incremental") routed.push(answer.routed.length / Math.max(1, input.after.edges.length));
-        }
-        if (repeat > 0) {
-          const times = timesOf(router, input, repeat);
-          for (const mode of MODES) reads[mode].ms.push(times[mode]);
-        }
-      });
-      const values = (mode: RerouteMode): ModeValues => {
-        const { work, ms, stability } = reads[mode];
+      const inputs = boards.map((before, i) => changeOf(mode, before, change, i + 1, lasts[i]!));
+      const read = (name: RerouteMode): { readonly values: ModeValues; readonly routed: number } => {
+        const from = workCounts();
+        const answers = inputs.map((input) => reroute(mode.router, { ...input, mode: name }));
+        const work = workFrom(from);
+        const stability = answers.map(({ result }, i) => measureStability(lasts[i]!, result));
         return {
-          ...(ms.length > 0 ? { ms: median(ms) } : {}),
-          work,
-          mean: mean(stability.map((s) => s.mean)),
-          max: Math.max(...stability.map((s) => s.max)),
-          moved: mean(stability.map((s) => s.moved)),
+          values: { work: work.corner + work.sight, mean: mean(stability.map((s) => s.mean)), max: Math.max(...stability.map((s) => s.max)), moved: mean(stability.map((s) => s.moved)) },
+          routed: mean(answers.map(({ routed }, i) => routed.length / Math.max(1, inputs[i]!.after.edges.length))),
         };
       };
-      return { router: router.name, change, routed: mean(routed), modes: { incremental: values("incremental"), full: values("full") } };
+      const [incremental, full] = [read("incremental"), read("full")];
+      return { router: mode.router.name, change, routed: incremental.routed, modes: { incremental: incremental.values, full: full.values } };
     });
   });
 }
 
+/** The time of the two modes for one router. One run makes each change of `MODE_CHANGES` on each board. */
+export interface ModeTime {
+  readonly router: string;
+  /** The median time of one run of each mode, in milliseconds. */
+  readonly ms: Readonly<Record<RerouteMode, number>>;
+  /** The verdict of the claim "the time of `incremental` is at most `TIME_LIMIT` times the time of `full`", with the A/A arm of the same rounds. */
+  readonly verdict: LimitVerdict;
+}
+
+/** The options of `modeTimes`. */
+export interface ModeTimesOptions extends ModeRowsOptions {
+  /** The timed rounds: an even number, so that each arm goes first in half of them. The default is 12. */
+  readonly rounds?: number;
+  /** The limit of the claim. The default is `TIME_LIMIT`. */
+  readonly limit?: number;
+  /** The clock. A test gives its own. */
+  readonly clock?: () => number;
+}
+
+/** This function times the two modes of each router with the paired arms of the benchmark (`measureIsolated`). The default is 2 boards for each router. */
+export function modeTimes({ routers = MODE_ROUTERS, nodes = 200, seeds = 2, rounds = 12, limit = TIME_LIMIT, clock }: ModeTimesOptions = {}): ModeTime[] {
+  return routers.map((mode) => {
+    const changes = Array.from({ length: seeds }, (_, i) => i + 1).flatMap((seed) => {
+      const before = boardOf(nodes, seed);
+      const last = mode.router.route(before);
+      return MODE_CHANGES.map((change) => changeOf(mode, before, change, seed, last));
+    });
+    const run = (name: RerouteMode) => (inputs: readonly RerouteChange[]) => inputs.map((input) => reroute(mode.router, { ...input, mode: name }));
+    const report = measureIsolated<readonly RerouteChange[]>({
+      arms: [{ id: "full", run: run("full") }, { id: "incremental", run: run("incremental") }],
+      inputs: [{ id: mode.router.name, value: changes }],
+      repeats: rounds,
+      mode: "process",
+      ...(clock === undefined ? {} : { clock }),
+    });
+    const { median } = report.inputs[0]!;
+    return { router: mode.router.name, ms: { incremental: median["incremental"]!, full: median["full"]! }, verdict: limitHome(report, mode.router.name, "full", "incremental", limit) };
+  });
+}
+
+/** This function gives the work of `incremental` over the work of `full`, over the rows. */
+const workRatio = (rows: readonly ModeRow[]): number => rows.reduce((sum, row) => sum + row.modes.incremental.work, 0) / rows.reduce((sum, row) => sum + row.modes.full.work, 0);
+
 /**
  * This function gives a line for each break of the gate. An empty list passes.
- * - The work of `incremental` over the work of `full` is at most the limit of the router. When the rows have a time, its ratio is at most `TIME_LIMIT`.
+ * - The work of `incremental` over the work of `full` is at most the limit of the router.
+ * - No verdict of the time is `beyond`. A noisy run gives `cannot decide`, and that is no break: the table shows the word.
  * - In each row, `incremental` moves the routes no more than `full`: the mean distance and the share of the routes that moved.
  * - Each router of `routers` has a row.
  */
-export function modeProblems(rows: readonly ModeRow[], routers: readonly ModeRouter[] = MODE_ROUTERS): string[] {
-  const problems: string[] = [];
+export function modeProblems(rows: readonly ModeRow[], times: readonly ModeTime[] = [], routers: readonly ModeRouter[] = MODE_ROUTERS): string[] {
+  const problems = times.filter(({ verdict }) => verdict.outcome === "beyond").map(({ router, ms, verdict }) => `${router}: incremental takes ${(ms.incremental / ms.full).toFixed(3)} of the time of full, and the limit is ${verdict.limit}.`);
   for (const { router, workLimit } of routers) {
     const mine = rows.filter((row) => row.router === router.name);
     if (mine.length === 0) problems.push(`${router.name} has no row.`);
-    const ratio = (read: (values: ModeValues) => number): number => mine.reduce((sum, row) => sum + read(row.modes.incremental), 0) / mine.reduce((sum, row) => sum + read(row.modes.full), 0);
-    const work = ratio((values) => values.work);
+    const work = workRatio(mine);
     if (work > workLimit) problems.push(`${router.name}: incremental does ${work.toFixed(3)} of the work of full, and the limit is ${workLimit}.`);
-    if (mine.length > 0 && mine.every((row) => row.modes.incremental.ms !== undefined && row.modes.full.ms !== undefined)) {
-      const time = ratio((values) => values.ms!);
-      if (time > TIME_LIMIT) problems.push(`${router.name}: incremental takes ${time.toFixed(3)} of the time of full, and the limit is ${TIME_LIMIT}.`);
-    }
     for (const { change, modes } of mine)
       for (const id of ["mean", "moved"] as const)
         if (modes.incremental[id] > modes.full[id]) problems.push(`${router.name}, ${change}: the ${id} of incremental is ${modes.incremental[id].toFixed(3)}, above ${modes.full[id].toFixed(3)} of full.`);
@@ -150,12 +162,11 @@ export function modeProblems(rows: readonly ModeRow[], routers: readonly ModeRou
 export function formatModes(rows: readonly ModeRow[]): string {
   const cell = (row: ModeRow, read: (values: ModeValues) => string): string => `${read(row.modes.incremental)} / ${read(row.modes.full)}`;
   return [
-    "| router | change | routed again | time ms, incremental / full | work | mean distance | largest distance | moved |",
-    "|---|---|---:|---:|---:|---:|---:|---:|",
+    "| router | change | routed again | work, incremental / full | mean distance | largest distance | moved |",
+    "|---|---|---:|---:|---:|---:|---:|",
     ...rows.map((row) =>
       [
         `| ${row.router} | ${row.change} | ${(100 * row.routed).toFixed(1)}%`,
-        cell(row, ({ ms }) => (ms === undefined ? "-" : ms.toFixed(2))),
         cell(row, ({ work }) => String(work)),
         cell(row, (values) => values.mean.toFixed(2)),
         cell(row, (values) => values.max.toFixed(1)),
@@ -163,4 +174,25 @@ export function formatModes(rows: readonly ModeRow[]): string {
       ].join(" | "),
     ),
   ].join("\n");
+}
+
+/** This function writes the times as a Markdown table, with the word of each verdict. */
+export function formatModeTimes(times: readonly ModeTime[]): string {
+  return [
+    "| router | incremental ms | full ms | ratio | interval with the A/A noise | at most the limit |",
+    "|---|---:|---:|---:|---|---|",
+    ...times.map(({ router, ms, verdict }) => {
+      const range = verdict.cases.map((c) => `${c.floor.toFixed(2)} to ${c.bound.toFixed(2)}`).join(", ");
+      return `| ${router} | ${ms.incremental.toFixed(1)} | ${ms.full.toFixed(1)} | ${(ms.incremental / ms.full).toFixed(2)} | ${range} | ${verdict.outcome} |`;
+    }),
+  ].join("\n");
+}
+
+/** This function writes the rows of the table in the README of the package: one row for each router. A test compares them with the README. */
+export function readmeRows(rows: readonly ModeRow[]): string[] {
+  const percent = (values: readonly number[]): string => values.map((value) => `${(100 * value).toFixed(1)}%`).join(", ");
+  return [...new Set(rows.map((row) => row.router))].map((router) => {
+    const mine = rows.filter((row) => row.router === router);
+    return `| \`${router}\` | ${percent(mine.map((row) => row.routed))} | ${workRatio(mine).toFixed(2)} | ${percent(mine.map((row) => row.modes.incremental.moved))} | ${percent(mine.map((row) => row.modes.full.moved))} |`;
+  });
 }

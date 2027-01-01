@@ -28,7 +28,7 @@ import { formatCapped, formatFronts, formatMeasureTime, formatPaired, formatRule
 import { envOf } from "./gates/paired.ts";
 import { formatKeptIdeas, keptIdeaRows } from "./kept-ideas.ts";
 import { optInRace } from "./opt-in-race.ts";
-import { formatModes, modeProblems, modeRows } from "./reroute-modes.ts";
+import { formatModes, formatModeTimes, modeProblems, modeRows, modeTimes } from "./reroute-modes.ts";
 
 const args = process.argv.slice(2);
 const opt = (name: string): string | undefined => {
@@ -211,9 +211,10 @@ function sideTables(): void {
   // The kept ideas of wave 1 (BUILD-W): each idea next to its base, with the bundle measures B2, B3 and B6 for the ideas of a router.
   show(formatKeptIdeas(keptIdeaRows()));
   // The two modes of `reroute` after one small change: the time, the work and the stability. A break of the gate fails the script.
-  const modes = modeRows({ repeat: 5 });
+  const [modes, times] = [modeRows(), modeTimes()];
   show(formatModes(modes));
-  for (const problem of modeProblems(modes)) {
+  show(formatModeTimes(times));
+  for (const problem of modeProblems(modes, times)) {
     console.error(problem);
     process.exitCode = 1;
   }
