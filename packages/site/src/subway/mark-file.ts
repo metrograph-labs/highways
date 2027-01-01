@@ -23,7 +23,7 @@ export const markSchema = z.object({
   /** For the kind `wrong-place`: where the map had the node when the person made the mark. The test puts the node there again, and the mark must fail. */
   was: z.object(place).optional(),
   /** The rule that had the fault. With no value, it is the older rule of the kind. The repair of a fault gives it, when the fault has another rule. */
-  older: z.strictObject({ labels: z.enum(["ranges", "all", "unranked", "each-scale"]).exactOptional(), blend: z.enum(["share", "gap"]).exactOptional(), places: z.enum(["true", "merged"]).exactOptional() }).optional(),
+  older: z.strictObject({ labels: z.enum(["ranges", "all", "unranked", "each-scale"]).exactOptional(), blend: z.enum(["share", "gap"]).exactOptional(), places: z.enum(["true", "merged"]).exactOptional(), beyond: z.enum(["nearest", "none"]).exactOptional() }).optional(),
 });
 /** A mark as a file. */
 export type MarkFile = z.infer<typeof markSchema>;
