@@ -1,5 +1,25 @@
 # Changelog of `@mark1russell7/highways`
 
+## 0.27.0
+
+### Minor Changes
+
+- c47dbd9: A zoom view with no stroke points to the nearest track. `zoomFrame` gives the field `nearest`, on the frame and on each layer with no stroke: the track, the nearest point of its stroke and the distance. `ZoomPlan` has the new method `nearestTrack`, and the functions `nearestPlace` and `guideShare` are new.
+  
+  `ZoomRules` has the new field `beyond`. With `none`, such a view is empty, as before. `checkZoom` and `checkZoomMark` no longer report `empty` for a view that names its nearest track. A rung that draws nothing is still `empty`. This is a MINOR version, because the result of the two checks changes before 1.0.0.
+
+### Patch Changes
+
+- cb2bb58: Fix: a router session and `edgesToReroute` compare the free data of a node without JSON. A cycle or a bigint in the data gives no error, and a changed `Set` counts as a change.
+- cb2bb58: Feature: `reroute(router, { before, last, after })` gives the routes after a change from the last result. The mode `incremental` routes only the edges that the change touches, and each other route stays the same object. The mode `full` routes each edge.
+- 32307cc: The routers `energy` and `xpbd` are in `OPT_IN_STRATEGIES`, because two runs in CI gave their times. No default changes.
+  
+  - `UNSCREENED_STRATEGIES` no longer holds them. `catalogOperators` and `CATALOG_OPERATORS` keep them.
+  - `ALL_STRATEGIES` holds them, so a page that reads this registry shows two more routers.
+  - `routeSpace` and `routeDrawSpace` have the same points as before, so a seeded sample gives the same configs.
+  - On `screen-v2`, `energy` takes 12.15 times the time of `shared`, and `xpbd` takes 4.98 times.
+- cb2bb58: The router `seams` makes its graph of the seams at the first edge that needs it. A board with room does no idle work, and each route stays the same.
+
 ## 0.26.1
 
 ### Patch Changes
