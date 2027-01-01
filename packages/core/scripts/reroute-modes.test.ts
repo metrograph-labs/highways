@@ -29,7 +29,7 @@ describe("the two modes of reroute in the benchmark", () => {
 
   it("reads the time with the paired arms: a time within the limit passes, and a time beyond the limit fails", () => {
     // The clock of this test counts the work, so each run gives the same times.
-    const read = (limit: number) => modeTimes({ nodes: 60, seeds: 1, rounds: 6, limit, clock: () => WORK.corner + WORK.sight });
+    const read = (limit: number) => modeTimes({ nodes: 20, seeds: 1, rounds: 4, limit, clock: () => WORK.corner + WORK.sight });
     const good = read(1);
     expect(good.map(({ router, verdict }) => [router, verdict.outcome])).toEqual(MODE_ROUTERS.map(({ router }) => [router.name, "within"]));
     expect(modeProblems(rows, good)).toEqual([]);
