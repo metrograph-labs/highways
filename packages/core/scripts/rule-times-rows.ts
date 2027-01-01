@@ -35,8 +35,8 @@ export const RULE_CLAIMS: readonly RuleClaim[] = Object.freeze([
 export const CLAIM_LEVEL = 0.95;
 export const CLAIM_SHARE = 0.95;
 
-/** The number of jobs that a claim needs, each one on its own computer. It is the value `timeJobs` of `promotion.ts`. */
-export const CLAIM_JOBS = 5;
+/** The number of jobs that a run needs, each one on its own computer. It is the value `timeJobs` of `promotion.ts`. */
+export const RUN_JOBS = 5;
 
 /** The median time of each router on one board of a screen, in milliseconds. The median is over the jobs of the run. */
 export interface BoardTimes {
@@ -94,10 +94,15 @@ function claimRecords(reports: readonly PairedReport[], claim: RuleClaim): JobRe
   return jobRecords(reports.map((r) => ({ ...r, base: claim.base })), claim.arm, undefined).map((job, i) => ({ ...job, aa: noise[i]!.candidate }));
 }
 
-/** This function gives the outcome of one claim on one run. A run with fewer than `CLAIM_JOBS` reports throws. So does a report that is not in mode `fresh`, or that has no such arm. */
+/** This function refuses a run with fewer than `RUN_JOBS` reports, and a run with a report that is not in mode `fresh`. */
+function checkJobs({ run, reports }: TimeRun): void {
+  if (reports.length < RUN_JOBS) throw new Error(`The run ${run} has ${reports.length} paired time reports, and a run needs ${RUN_JOBS}.`);
+  if (reports.some((r) => r.mode !== "fresh")) throw new Error(`The run ${run} has a report that is not in mode fresh.`);
+}
+
+/** This function gives the outcome of one claim on one run. A run with fewer than `RUN_JOBS` reports throws. So does a report that is not in mode `fresh`, or that has no such arm. */
 export function claimRow(run: TimeRun, claim: RuleClaim): ClaimRow {
-  if (run.reports.length < CLAIM_JOBS) throw new Error(`The run ${run.run} has ${run.reports.length} paired time reports, and a claim needs ${CLAIM_JOBS}.`);
-  if (run.reports.some((r) => r.mode !== "fresh")) throw new Error(`The run ${run.run} has a report that is not in mode fresh.`);
+  checkJobs(run);
   for (const r of run.reports) for (const arm of [claim.base, claim.arm, aaId(r.base)]) if (!r.arms.includes(arm)) throw new Error(`The run ${run.run} has a report with no time of ${arm}.`);
   const { pooled, outcome } = pooledLimitVerdict(claimRecords(run.reports, claim), { limit: claim.limit, caseLevel: CLAIM_LEVEL, share: CLAIM_SHARE });
   const ratios = pooled.cases.map((c) => c.ratio);
@@ -138,11 +143,12 @@ export function withRuns(kept: readonly TimeRun[], added: readonly TimeRun[]): T
  * A run of other routers gives only its rows of `shared`. A run with one of the two arms goes to `claimRow`, which refuses it.
  */
 function reads(claim: RuleClaim, run: TimeRun): boolean {
-  return run.reports.length === 0 || run.reports.some((r) => r.arms.includes(claim.arm) || r.arms.includes(claim.base));
+  return run.reports.some((r) => r.arms.includes(claim.arm) || r.arms.includes(claim.base));
 }
 
-/** This function gives the record of the runs, in the order of their sets. */
+/** This function gives the record of the runs, in the order of their sets. Each run needs its `RUN_JOBS` reports, also a run that no claim reads. */
 export function ruleTimes(runs: readonly TimeRun[]): RuleTimes {
+  for (const run of runs) checkJobs(run);
   const sorted = [...runs].sort((a, b) => a.set.localeCompare(b.set) || a.run - b.run);
   return {
     schema: "rule-times/1",

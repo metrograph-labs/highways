@@ -46,7 +46,7 @@ describe("the times of the rule solvers", () => {
 
   it("refuses a run with fewer than 5 reports, a report of another mode, a report with no such arm and a board with no time of `shared`", () => {
     const run = runs[0]!;
-    expect(() => claimRow({ ...run, reports: [] }, RULE_CLAIMS[0]!)).toThrow("has 0 paired time reports, and a claim needs 5");
+    expect(() => claimRow({ ...run, reports: [] }, RULE_CLAIMS[0]!)).toThrow("has 0 paired time reports, and a run needs 5");
     expect(() => claimRow({ ...run, reports: run.reports.slice(1) }, RULE_CLAIMS[0]!)).toThrow("has 4 paired time reports");
     expect(() => claimRow({ ...run, reports: run.reports.map((r, i) => (i === 2 ? { ...r, mode: "process" as const } : r)) }, RULE_CLAIMS[0]!)).toThrow("not in mode fresh");
     expect(() => claimRow(run, { idea: "RULE-001", base: "rules-elastic", arm: "nothing", limit: 1 })).toThrow("no time of nothing");
@@ -61,6 +61,8 @@ describe("the times of the rule solvers", () => {
     expect(wider.shared.filter((r) => r.set === "screen-v3")).toEqual([{ set: "screen-v3", router: "stress", ratio: 3 }]);
     expect(timeTables(wider).shared).toContain("| `stress` | no read | no read | 3.00 |");
     expect(() => ruleTimes(withRuns(runs, [only(["shared", "xpbd"])]))).toThrow("no time of rules-elastic");
+    const partial = only(["shared", "stress"]);
+    expect(() => ruleTimes(withRuns(runs, [{ ...partial, reports: partial.reports.slice(2) }]))).toThrow("The run 1 has 3 paired time reports, and a run needs 5.");
   });
 
   it("has one run of each number, and an added run replaces the kept one", () => {
