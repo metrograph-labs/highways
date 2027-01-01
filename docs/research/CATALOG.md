@@ -928,19 +928,19 @@ The next table has the guards of the step `router` over all the families: 6 in `
 - So `seams` stays opt-in, for a board with boxes that touch. No default uses it.
 - The router is on `OPT_IN_STRATEGIES` with these numbers, so the compare page shows it.
 
-The time comes from the nightly runs of the workflow `Bench`. Each night races `seams` and `shared` in turn on one computer, and a cell is the median of 3 times. The two nights are the runs [51936732681](https://github.com/metrograph-labs/highways/actions/runs/51936732681) and [52098023855](https://github.com/metrograph-labs/highways/actions/runs/52098023855), on two processors.
+The time comes from the nightly runs of the workflow `Bench`. Each night races `seams` and `shared` in turn on one computer, and a cell is the median of 3 times. The six nights are the runs [51936732681](https://github.com/metrograph-labs/highways/actions/runs/51936732681), [52098023855](https://github.com/metrograph-labs/highways/actions/runs/52098023855), [52297833752](https://github.com/metrograph-labs/highways/actions/runs/52297833752), [52515578738](https://github.com/metrograph-labs/highways/actions/runs/52515578738), [52740793513](https://github.com/metrograph-labs/highways/actions/runs/52740793513) and [52959856349](https://github.com/metrograph-labs/highways/actions/runs/52959856349), on three processors.
 
-| Board | Boxes | Time against `shared` | Interval of 95% over 2 nights | Verdict |
+| Board | Boxes | Time against `shared` | Interval of 95% over 6 nights | Verdict |
 |---|---:|---:|---:|---|
-| `tiny-uniform` | 10 | 1.73 | 1.66 to 1.80 | `slower` |
-| `small-clustered` | 100 | 1.16 | 0.87 to 1.55 | `no verdict` |
-| `grid-400` | 400 | 0.76 | 0.72 to 0.80 | `faster` |
+| `tiny-uniform` | 10 | 1.74 | 1.69 to 1.79 | `slower` |
+| `small-clustered` | 100 | 1.15 | 1.11 to 1.19 | `slower` |
+| `grid-400` | 400 | 0.75 | 0.74 to 0.77 | `faster` |
 
-- Thus `seams` takes more time on a small board, and less time on a board of 400 boxes. One ratio for all boards does not exist.
-- The unit of the interval is one night. With 2 nights, the t factor is 12.7, so the interval is wide.
+- Thus `seams` takes more time on a board of 10 or 100 boxes, and less time on a board of 400 boxes. One ratio for all boards does not exist.
+- The unit of the interval is one night. With the first 2 nights, the t factor was 12.7, and the board of 100 boxes had no verdict. With 6 nights, the factor is 2.57.
 - These three boards have no boxes that touch. The paired time on `packed-grid` waits for a run of the workflow `Screen`.
 - An older ratio of 0.67 came from drawn settings that were not paired. The page does not show it.
-- The record is [`seam-verdict/record.json`](../../packages/core/scripts/data/seam-verdict/record.json), from `scripts/seam-verdict.ts`. The option `--night` adds one night.
+- The record is [`seam-verdict/record.json`](../../packages/core/scripts/data/seam-verdict/record.json), from `scripts/seam-verdict.ts`. Each option `--night` adds one night.
 
 ## The verdict over families of the screens (SCREEN-WEIGHT)
 

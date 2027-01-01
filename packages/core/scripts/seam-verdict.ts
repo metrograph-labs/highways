@@ -1,9 +1,9 @@
 /**
  * This script writes the record of the verdicts of the router `seams`, `scripts/data/seam-verdict/record.json`.
  *
- * Usage: `node packages/core/scripts/seam-verdict.ts [--night <folder>] [--tables]`.
+ * Usage: `node packages/core/scripts/seam-verdict.ts [--night <folder>]... [--tables]`.
  * It screens `seams`, `corners` and `shared` on `screen-v2` and `screen-v3`, which takes approximately one minute. The times of that screen are not in the record.
- * `--night` adds one nightly run of the workflow `Bench`. The folder has the files `bench.json` and `bench-meta.json` of one commit of the branch `bench-data`.
+ * `--night` adds one nightly run of the workflow `Bench`. Give it one time for each night. The folder has the files `bench.json` and `bench-meta.json` of one commit of the branch `bench-data`.
  * `--tables` prints the rows of the tables of `docs/research/CATALOG.md`.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,15 +18,15 @@ import { seamsStrategy } from "../src/routers/seams/index.ts";
 import { boardRow, catalogRows, nightOf, PACKED, PACKED_MEASURES, qualityRows, REGENERATE, ROUTER_MEASURES, timeRows, type Night, type SeamVerdict } from "./seam-verdict-rows.ts";
 
 const FILE = fileURLToPath(new URL("data/seam-verdict/record.json", import.meta.url));
-const { values } = parseArgs({ options: { night: { type: "string" }, tables: { type: "boolean", default: false } } });
+const { values } = parseArgs({ options: { night: { type: "string", multiple: true, default: [] }, tables: { type: "boolean", default: false } } });
 const json = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
 
 const nights: Night[] = existsSync(FILE) ? [...(json(FILE) as SeamVerdict).nights] : [];
-if (values.night !== undefined) {
-  const night = nightOf(json(join(values.night, "bench.json")) as Parameters<typeof nightOf>[0], json(join(values.night, "bench-meta.json")) as Parameters<typeof nightOf>[1]);
+for (const folder of values.night) {
+  const night = nightOf(json(join(folder, "bench.json")) as Parameters<typeof nightOf>[0], json(join(folder, "bench-meta.json")) as Parameters<typeof nightOf>[1]);
   if (!nights.some((n) => n.run === night.run)) nights.push(night);
-  nights.sort((a, b) => a.date.localeCompare(b.date));
 }
+nights.sort((a, b) => a.date.localeCompare(b.date));
 
 const routers = [asRouter(getStrategy(STRATEGIES, "router", "shared")), cornersRouter({ name: "corners" }), seamsRouter({ name: "seams" })];
 const packed = screenInputs(SCREEN_V2).filter((i) => i.id.includes(`/${PACKED}/`));

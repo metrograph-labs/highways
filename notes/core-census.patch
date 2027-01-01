@@ -1,18 +1,21 @@
 The workflow part of the shorter core tests. A person applies it, because it changes files under .github/workflows.
 
 The main check reads a part of each large test set (packages/core/src/census.test-util.ts). Until this patch lands, no job reads the whole sets.
-So land it in the same merge as the tests, or directly after it.
 
 1. .github/workflows/census.yml starts the test files with two sizes, and each one reads its whole set.
 2. gates.yml calls it for a pull request that is ready and that changes an input of these tests. "Sections gate OK" waits for it.
 3. gate-plan.ts has the gate "census", and its test reads the new gate.
 4. ci.yml drops "timeout-minutes: 25", so the main check has the default limit of 15 minutes again.
+   Five runs of main in a row took 229 s to 288 s for the core tests, and the whole job took 319 s to 397 s:
+   52797024152, 52808373423, 52818106999, 52857238364 and 52943571012. Each one has 4,319 cases. Main had 4,188 before the change.
 
-Apply it with: git apply notes/core-census.patch
+Apply it with: git apply --3way notes/core-census.patch
+The hunks have one line of context, so a new commit of an action in the same step does not stop them.
+census.yml has the action commits of main on 2026-12-31. If main has newer ones, give census.yml the same.
 
 diff --git a/.github/workflows/census.yml b/.github/workflows/census.yml
 new file mode 100644
-index 00000000..7b89ad45
+index 00000000..c0e66ec8
 --- /dev/null
 +++ b/.github/workflows/census.yml
 @@ -0,0 +1,42 @@
@@ -46,12 +49,12 @@ index 00000000..7b89ad45
 +      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 +        with:
 +          persist-credentials: false
-+      - uses: mark1russell7/template/.github/actions/setup-pnpm@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
++      - uses: mark1russell7/template/.github/actions/setup-pnpm@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
 +      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
 +        with:
 +          node-version: 26
 +          cache: pnpm
-+      - uses: mark1russell7/template/.github/actions/pnpm-install@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
++      - uses: mark1russell7/template/.github/actions/pnpm-install@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
 +      - name: Show the test files
 +        working-directory: packages/core
 +        run: node scripts/gates/census-files.ts
@@ -59,12 +62,10 @@ index 00000000..7b89ad45
 +        working-directory: packages/core
 +        run: pnpm run test:census
 diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-index 46e1588d..1b431b18 100644
+index e21e8de4..28bae830 100644
 --- a/.github/workflows/ci.yml
 +++ b/.github/workflows/ci.yml
-@@ -32,11 +32,9 @@ jobs:
-   ci:
-     uses: mark1russell7/template/.github/workflows/reusable-ci.yml@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
+@@ -34,7 +34,5 @@ jobs:
      # The gate test of the atlas (atlas-history.test.ts) reads the commit that added the newest weekly record, so the checkout gets the whole history.
 -    # The job took 9.1 to 14.3 minutes in nine green runs up to 2026-12-29, and one run stopped at the default limit of 15 minutes.
 -    # The tests of packages/core took 746 seconds of that run. The limit goes back to 15 when they need less.
@@ -73,24 +74,16 @@ index 46e1588d..1b431b18 100644
        fetch-depth: 0
 -      timeout-minutes: 25
      # The private names that no file, no commit message and no pull request has. This repository is public (CLAUDE.md, "Scope").
-     # Without the secrets, the check shows "no read" and passes. The test scripts/gates/private-names.test.ts holds these lines.
-     secrets:
 diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
-index 52b9af5e..0527e73e 100644
+index 4b38467e..7efdaf61 100644
 --- a/.github/workflows/gates.yml
 +++ b/.github/workflows/gates.yml
-@@ -8,7 +8,7 @@
- # A skipped check counts as a pass, and it takes no runner.
- #
+@@ -10,3 +10,3 @@
  # The ruleset of main requires "Sections gate OK". That job waits for each other check, so no pull request merges before its gates end.
 -# It fails for the plan, the sections gate and the heap gate. Each other gate has its own check.
 +# It fails for the plan, the sections gate, the heap gate and the census. Each other gate has its own check.
  name: Gates
- 
- on:
-@@ -109,6 +109,13 @@ jobs:
-       contents: read
-     uses: ./.github/workflows/join-cost.yml
+@@ -111,2 +111,9 @@ jobs:
  
 +  census:
 +    needs: changes
@@ -100,20 +93,12 @@ index 52b9af5e..0527e73e 100644
 +    uses: ./.github/workflows/census.yml
 +
    xplat-ok:
-     name: Xplat OK
-     if: ${{ !cancelled() && contains(needs.changes.outputs.gates, 'xplat') }}
-@@ -174,7 +181,7 @@ jobs:
-   sections-gate-ok:
-     name: ${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Sections gate OK' }}
+@@ -176,3 +183,3 @@ jobs:
      if: ${{ !cancelled() && !github.event.pull_request.draft }}
 -    needs: [changes, sections-gate, heap, join-cost, xplat-ok, screen-ok, scale-ok, search-objective-ok, search-work-ok]
 +    needs: [changes, sections-gate, heap, join-cost, census, xplat-ok, screen-ok, scale-ok, search-objective-ok, search-work-ok]
      runs-on: ubuntu-latest
-     timeout-minutes: 10
-     permissions: {}
-@@ -182,9 +189,9 @@ jobs:
-       - uses: mark1russell7/template/.github/actions/gate-summary@d36f86a31d405049591addf92d7fdc0384cfbaaf # main
-         with:
+@@ -184,7 +191,7 @@ jobs:
            gate: speed
 -          # The job heap can start with no sections gate, and the sections gate with no heap gate.
 -          allow-skip: ${{ !contains(needs.changes.outputs.gates, 'heap') && 'heap' || '' }} ${{ !contains(needs.changes.outputs.gates, 'sections-gate') && 'sections-gate' || '' }}
@@ -129,9 +114,7 @@ diff --git a/packages/core/scripts/gates/gate-plan.test.ts b/packages/core/scrip
 index f31c11c3..6fd7cb76 100644
 --- a/packages/core/scripts/gates/gate-plan.test.ts
 +++ b/packages/core/scripts/gates/gate-plan.test.ts
-@@ -34,19 +34,24 @@ describe("the programs and the data of a gate", () => {
- 
- describe("the plan of the gates", () => {
+@@ -36,10 +36,10 @@ describe("the plan of the gates", () => {
    it.each([
 -    ["packages/core/src/routers/sections.ts", ["sections-gate", "heap", "xplat", "screen", "join-cost"]],
 -    ["packages/core/src/strategies/builtins.ts", ["sections-gate", "heap", "xplat", "screen"]],
@@ -149,9 +132,7 @@ index f31c11c3..6fd7cb76 100644
 +    ["packages/core/scripts/gates/pair-confirm.ts", ["sections-gate", "xplat", "census"]],
 +    ["packages/core/scripts/data/sections-gate/aa-pool.json", ["sections-gate", "census"]],
      ["packages/core/scripts/data/heap/budgets.json", ["heap"]],
-     ["packages/core/scripts/data/scale/moved.json", ["scale"]],
-     ["packages/core/scripts/data/xplat/new.json.gz", ["heap", "xplat"]],
-     ["packages/core/scripts/screen.ts", ["screen"]],
+@@ -49,2 +49,7 @@ describe("the plan of the gates", () => {
      ["corpus/screen-v1/corpus.json", ["screen"]],
 +    // The census reads the records of its tests, and the helper that gives the two sizes.
 +    ["packages/core/scripts/data/paint-tie/record.json", ["census"]],
@@ -159,35 +140,21 @@ index f31c11c3..6fd7cb76 100644
 +    ["docs/research/verdicts/screen-v3-router.json", ["census"]],
 +    ["packages/core/src/census.test-util.ts", ["census"]],
      [".github/workflows/scale.yml", ["scale"]],
-     [".github/workflows/screen-run.yml", ["screen"]],
-   ])("starts the gates that read %s", (path, gates) => {
-@@ -162,7 +167,7 @@ describe("the workflow gates.yml", () => {
-     expect(guard).toContain("if: ${{ !cancelled() && !github.event.pull_request.draft }}");
-     const needs = /needs: \[(.*)\]/.exec(guard)![1]!.split(", ");
+@@ -164,3 +169,3 @@ describe("the workflow gates.yml", () => {
      for (const id of IDS) expect(needs.includes(id) || needs.includes(`${id}-ok`), id).toBe(true);
 -    for (const id of ["changes", "sections-gate", "heap"]) expect(guard).toContain(`"${id}": `);
 +    for (const id of ["changes", "sections-gate", "heap", "census"]) expect(guard).toContain(`"${id}": `);
      expect(guard).toContain('"result": "${{ needs.changes.result }}"');
-   });
- 
 diff --git a/packages/core/scripts/gates/gate-plan.ts b/packages/core/scripts/gates/gate-plan.ts
-index 04b8d969..51a869aa 100644
+index 04b8d969..0f06a53d 100644
 --- a/packages/core/scripts/gates/gate-plan.ts
 +++ b/packages/core/scripts/gates/gate-plan.ts
-@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
- import { appendFileSync, existsSync, readFileSync, realpathSync } from "node:fs";
- import { resolve } from "node:path";
+@@ -12,2 +12,3 @@ import { resolve } from "node:path";
  import { fileURLToPath, pathToFileURL } from "node:url";
 +import { censusFiles } from "./census-files.ts";
  import { importClosure } from "./scope.ts";
- 
- const ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..", "..", "..");
-@@ -79,6 +80,8 @@ export const GATES: readonly Gate[] = [
-     workflows: [workflow("join-cost")],
-     within: [`${CORE}src/visibility.ts`, `${CORE}src/free-regions.ts`, `${CORE}src/levels.ts`, `${CORE}src/routers/sections.ts`, `${CORE}scripts/join-cost.ts`],
+@@ -81,2 +82,4 @@ export const GATES: readonly Gate[] = [
    },
 +  // Each test file that the main check reads in part. The walk starts at the test files, so a change of the code or of a record that one of them reads starts the gate.
 +  { id: "census", workflows: [workflow("census")], entries: [...censusFiles(), "scripts/gates/census.config.ts"].map((file) => CORE + file), files: ["docs/research/verdicts/", "docs/research/key-split/arms.json"] },
  ];
- 
- /** The workflow that starts this script and calls the gates. */
