@@ -3346,7 +3346,7 @@ The guard `moves` limits each step in place of that. A point moves at most half 
 
 ### The read of the solvers on the three sets
 
-This read is from one shared computer on 2026-12-29. It has no times, because a time comes only from CI. The options of `energy` and `xpbd` were set on `screen-v1` only. Each value is the mean over the boards.
+This read is from one shared computer on 2026-12-29. It has no times, because a time comes only from CI. [The times](#the-times-of-the-solvers-in-ci) have their own section. The options of `energy` and `xpbd` were set on `screen-v1` only. Each value is the mean over the boards.
 
 | Row | Turn (R4) v1 | v2 | v3 | Mean clearance (R8) v3 | Tight share (R8) v3 |
 |---|---:|---:|---:|---:|---:|
@@ -3360,13 +3360,13 @@ This read is from one shared computer on 2026-12-29. It has no times, because a 
 
 | Idea | Keep rule | Result |
 |---|---|---|
-| RULE-011 | No box crossing and no new route crossing, at 2 times the time or less | The quality part is met. The time is not read |
-| RULE-022 | The clearance of `rules-elastic` in half the time, with no box crossing | Not met: the mean clearance on `screen-v3` is 17.10, and `rules-elastic` has 17.26. No box crossing. The time is not read |
-| RULE-023 | No box crossing at each step, at 2 times the time or less | The quality part is met. The time is not read |
+| RULE-011 | No box crossing and no new route crossing, at 2 times the time or less | The two parts are met on the boards of the screens |
+| RULE-022 | The clearance of `rules-elastic` in half the time, with no box crossing | Not met: the mean clearance on `screen-v3` is 17.10, and `rules-elastic` has 17.26. No box crossing. The time is also not met |
+| RULE-023 | No box crossing at each step, at 2 times the time or less | The two parts are met on the boards of the screens |
 | RULE-026 | 20% less bending energy than `rules-elastic` | Not met: 3% less turn on `screen-v3` |
 | RULE-009 | No narrow gap where the channel has room | Not met: 2,400 stay on `screen-v3` |
 
-- The module `packages/core/scripts/screens/rule-times.ts` has the five rows of the time parts. Its header gives the inputs of the paired run of `Screen`, which reads the three times in CI.
+- The module `packages/core/scripts/screens/rule-times.ts` has the five rows of the time parts. Its header gives the inputs of the paired run of `Screen`, which reads the three times in CI. Two runs are [in the record](#the-times-of-the-solvers-in-ci).
 - `energy` is the best row. On `screen-v3` it has less turn than `shared` on 138 of 150 boards, and more on 6. Its verdict is better on R4, R5 and B1, and no guard is worse.
 - The tight share is the share of the legs that are nearer to a box than the limit, so less is better. On `screen-v3`, each row that limits its steps has less than `shared`.
 - `energy` also has a cost. The mean clearance falls by 1%, and the alignment (P3) gets worse on 97 of 150 boards.
@@ -3376,6 +3376,39 @@ This read is from one shared computer on 2026-12-29. It has no times, because a 
 - `packages/core/scripts/leg-gaps.ts` counts the gaps under 4 px between parallel legs. On `screen-v3`, `shared` has 2,504 with room for more, `nudge` has 3,081 and `xpbd` has 2,407. The option `least` lowers this to 2,400 only, because the limits of a step win over the gap.
 - So `nudge` does not give the gaps that RULE-009 asks for, and the old reason of that idea was wrong.
 - An equal constraint for the alignment (RULE-052) had a build, and it is not in the package. It gave 4% to 5% more leg coordinates, and its rule asks for 30% fewer.
+
+### The times of the solvers in CI
+
+Two runs of the workflow `Screen` read these times, with 5 jobs each. Run 52615821202 has the 14 boards of `screen-v1`, and run 52638870268 has the 60 boards of `screen-v2`. The two arms of a ratio ran in turn on one computer.
+
+A claim is `within` its limit when 95% of the boards are within it. It is `beyond` when more than 5% of the boards are beyond it. Each board has an interval over the jobs, and the time of `rules-elastic` against itself gives the noise.
+
+| Idea | Ratio | Limit | Set | Median | Largest | Boards within | Outcome |
+|---|---|---:|---|---:|---:|---:|---|
+| RULE-011 | `rules-moves` / `rules-elastic` | 2 | `screen-v1` | 1.10 | 1.65 | 14 of 14 | within |
+| RULE-011 | `rules-moves` / `rules-elastic` | 2 | `screen-v2` | 1.13 | 1.71 | 60 of 60 | within |
+| RULE-022 | `xpbd` / `rules-elastic` | 0.5 | `screen-v1` | 0.72 | 0.82 | 2 of 14 | beyond |
+| RULE-022 | `xpbd` / `rules-elastic` | 0.5 | `screen-v2` | 0.64 | 0.85 | 15 of 60 | beyond |
+| RULE-023 | `energy` / `rules-energy` | 2 | `screen-v1` | 0.35 | 0.62 | 14 of 14 | within |
+| RULE-023 | `energy` / `rules-energy` | 2 | `screen-v2` | 0.34 | 0.67 | 60 of 60 | within |
+
+This table has the time of each router divided by the time of `shared`: the median over the boards. These times are not paired, so they have no outcome.
+
+| Router | `screen-v1` | `screen-v2` |
+|---|---:|---:|
+| `rules-moves` | 7.82 | 11.02 |
+| `rules-energy` | 31.94 | 42.81 |
+| `energy` | 8.49 | 12.15 |
+| `xpbd` | 3.64 | 4.98 |
+| `rules-elastic` | 5.55 | 7.91 |
+
+- `energy` needs 0.34 of the time of `rules-energy` on `screen-v2`, and it has less turn. So the Newton steps are the better solver of the same energy.
+- `rules-moves` needs 13% more time than `rules-elastic` on `screen-v2`. Its rule permits 2 times the time.
+- `xpbd` needs 0.64 of the time of `rules-elastic` on `screen-v2`, and its rule asks for 0.5. It is the fastest of the five rows.
+- Each row is slower than `shared`. The quality of `energy` has the price of 12 times the time of `shared` on `screen-v2`.
+- The keep rule of RULE-023 names the input `mid-clustered`, and the two sets do not have it. So its stage stays `screened`.
+- The record is [`rule-times/record.json`](../../packages/core/scripts/data/rule-times/record.json), from `packages/core/scripts/rule-times.ts`. A test calculates each row again from the reports of the jobs.
+- `screen-v3` has no timed run.
 
 ### The image losses in the energy
 

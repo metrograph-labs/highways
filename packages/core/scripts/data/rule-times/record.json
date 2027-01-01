@@ -1,0 +1,160 @@
+{
+ "schema": "rule-times/1",
+ "runs": [
+  {
+   "run": 52615821202,
+   "set": "screen-v1",
+   "commit": "9cd66a5",
+   "jobs": 5,
+   "cpus": [
+    "INTEL(R) XEON(R) PLATINUM 8573C",
+    "Intel(R) Xeon(R) 6973P-C",
+    "Intel(R) Xeon(R) 6975P-C"
+   ]
+  },
+  {
+   "run": 52638870268,
+   "set": "screen-v2",
+   "commit": "5f3fdd7",
+   "jobs": 5,
+   "cpus": [
+    "AMD EPYC 7763 64-Core Processor",
+    "AMD EPYC 9V45 96-Core Processor",
+    "AMD EPYC 9V74 80-Core Processor",
+    "Intel(R) Xeon(R) 6975P-C"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "idea": "RULE-011",
+   "base": "rules-elastic",
+   "arm": "rules-moves",
+   "limit": 2,
+   "set": "screen-v1",
+   "boards": 14,
+   "ratio": 1.102,
+   "largest": 1.647,
+   "within": 14,
+   "beyond": 0,
+   "outcome": "within"
+  },
+  {
+   "idea": "RULE-011",
+   "base": "rules-elastic",
+   "arm": "rules-moves",
+   "limit": 2,
+   "set": "screen-v2",
+   "boards": 60,
+   "ratio": 1.134,
+   "largest": 1.709,
+   "within": 60,
+   "beyond": 0,
+   "outcome": "within"
+  },
+  {
+   "idea": "RULE-022",
+   "base": "rules-elastic",
+   "arm": "xpbd",
+   "limit": 0.5,
+   "set": "screen-v1",
+   "boards": 14,
+   "ratio": 0.7152,
+   "largest": 0.8231,
+   "within": 2,
+   "beyond": 10,
+   "outcome": "beyond"
+  },
+  {
+   "idea": "RULE-022",
+   "base": "rules-elastic",
+   "arm": "xpbd",
+   "limit": 0.5,
+   "set": "screen-v2",
+   "boards": 60,
+   "ratio": 0.6443,
+   "largest": 0.8487,
+   "within": 15,
+   "beyond": 42,
+   "outcome": "beyond"
+  },
+  {
+   "idea": "RULE-023",
+   "base": "rules-energy",
+   "arm": "energy",
+   "limit": 2,
+   "set": "screen-v1",
+   "boards": 14,
+   "ratio": 0.3499,
+   "largest": 0.6169,
+   "within": 14,
+   "beyond": 0,
+   "outcome": "within"
+  },
+  {
+   "idea": "RULE-023",
+   "base": "rules-energy",
+   "arm": "energy",
+   "limit": 2,
+   "set": "screen-v2",
+   "boards": 60,
+   "ratio": 0.3365,
+   "largest": 0.6726,
+   "within": 60,
+   "beyond": 0,
+   "outcome": "within"
+  }
+ ],
+ "shared": [
+  {
+   "set": "screen-v1",
+   "router": "rules-moves",
+   "ratio": 7.816
+  },
+  {
+   "set": "screen-v1",
+   "router": "rules-energy",
+   "ratio": 31.94
+  },
+  {
+   "set": "screen-v1",
+   "router": "energy",
+   "ratio": 8.486
+  },
+  {
+   "set": "screen-v1",
+   "router": "xpbd",
+   "ratio": 3.642
+  },
+  {
+   "set": "screen-v1",
+   "router": "rules-elastic",
+   "ratio": 5.551
+  },
+  {
+   "set": "screen-v2",
+   "router": "rules-moves",
+   "ratio": 11.02
+  },
+  {
+   "set": "screen-v2",
+   "router": "rules-energy",
+   "ratio": 42.81
+  },
+  {
+   "set": "screen-v2",
+   "router": "energy",
+   "ratio": 12.15
+  },
+  {
+   "set": "screen-v2",
+   "router": "xpbd",
+   "ratio": 4.98
+  },
+  {
+   "set": "screen-v2",
+   "router": "rules-elastic",
+   "ratio": 7.912
+  }
+ ]
+}

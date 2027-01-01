@@ -267,6 +267,9 @@ importers:
       '@mark1russell7/strategy-space':
         specifier: ^0.1.0
         version: 0.1.4
+      '@mark1russell7/text':
+        specifier: ^0.2.0
+        version: 0.2.0
       '@types/node':
         specifier: ^26.6.4
         version: 26.6.12
