@@ -317,6 +317,36 @@ const again = session.route(edgesToReroute({ before: graph.nodes, after: nodes, 
 session.dispose();
 ```
 
+### Route again after a change
+
+`reroute(router, { before, last, after })` takes the last result and a changed graph. It gives the new result, and `routed` names the edges with a new route.
+
+- The mode `incremental` is the default. The router sees only the edges that the change touches. Each other route is the same object as before, so a renderer can skip it.
+- A change touches an edge that is new or different, and an edge at a different node. It touches an edge near the old or the new box of such a node too.
+- It also touches each edge that shares a run or a bundle with one of these edges. So a trunk does not mix old routes and new routes.
+- For a router with shared ways, give its rule as `key`. Then a new edge joins the trunk of its key.
+- The mode `full` routes each edge, as `router.route(after)` does. Start it at a quiet time, because a kept route can be longer than the best one after many changes.
+- A result with kept routes has no `levels`. The mode `full` gives them.
+
+```ts
+import { byCollection, reroute, sharedRouter } from "@mark1russell7/highways";
+
+const router = sharedRouter({ name: "shared", rule: byCollection });
+const last = router.route(graph);
+const moved = { ...graph, nodes: graph.nodes.map((node, i) => (i === 0 ? { ...node, box: { ...node.box, x: node.box.x + 80 } } : node)) };
+const { result, routed } = reroute(router, { before: graph, last, after: moved, key: byCollection });
+```
+
+One small change of a board with 200 boxes and collections gives these counts, as the mean over 5 boards. The work is the corner steps and the sight tests of the three changes together.
+
+| Router | Routed again: resize, add, remove | Work against `full` | Routes that moved: `incremental` | Routes that moved: `full` |
+|---|---|---:|---|---|
+| `corners` | 3.5%, 1.6%, 3.6% | 0.22 | 3.2%, 1.0%, 2.9% | 13.7%, 5.4%, 9.9% |
+| `shared` | 43.9%, 39.8%, 55.9% | 0.55 | 20.5%, 15.3%, 23.3% | 45.5%, 25.7%, 34.7% |
+| `trunks` | 51.9%, 55.3%, 76.2% | 0.71 | 8.2%, 3.6%, 9.8% | 13.1%, 4.7%, 11.0% |
+
+The counts are the same on each computer, and `scripts/reroute-modes.test.ts` holds them. The nightly benchmark adds the time of the two modes.
+
 ## Curve types
 
 A router gives polylines. The curve layer turns a polyline into a curve of a type. The polyline can come from any router, from a lane of `laneRoutes` or from a link of a zoom level.

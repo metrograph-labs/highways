@@ -28,6 +28,7 @@ import { formatCapped, formatFronts, formatMeasureTime, formatPaired, formatRule
 import { envOf } from "./gates/paired.ts";
 import { formatKeptIdeas, keptIdeaRows } from "./kept-ideas.ts";
 import { optInRace } from "./opt-in-race.ts";
+import { formatModes, modeProblems, modeRows } from "./reroute-modes.ts";
 
 const args = process.argv.slice(2);
 const opt = (name: string): string | undefined => {
@@ -209,6 +210,13 @@ function sideTables(): void {
   );
   // The kept ideas of wave 1 (BUILD-W): each idea next to its base, with the bundle measures B2, B3 and B6 for the ideas of a router.
   show(formatKeptIdeas(keptIdeaRows()));
+  // The two modes of `reroute` after one small change: the time, the work and the stability. A break of the gate fails the script.
+  const modes = modeRows({ repeat: 5 });
+  show(formatModes(modes));
+  for (const problem of modeProblems(modes)) {
+    console.error(problem);
+    process.exitCode = 1;
+  }
   // The room of each zoom level (ROOM2): each level with groups of two packed boards, before and after `levelRoom` at gutter 8 and spacing 4.
   show(formatLevelRoom([...benchLevelRoom("packed-grid", packedGridBoard(), { gutter: 8, spacing: 4 }), ...benchLevelRoom("nested-grid", nestedGridBoard(), { gutter: 8, spacing: 4 })]));
   // The sweeps of the options of the levels (CUSTOM). The first row of each table is the fair baseline: the router `sections` with the defaults.

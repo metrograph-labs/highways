@@ -869,8 +869,11 @@ RepairCounts: .#RepairCounts
 RepairOptions: .#RepairOptions
 RepairReport: .#RepairReport
 type RepelOptions: .#RepelOptions
+type RerouteChange: .#RerouteChange
 type RerouteInput: .#RerouteInput
+type RerouteMode: .#RerouteMode
 type RerouteOptions: .#RerouteOptions
+type Rerouted: .#Rerouted
 type ResistanceOptions: .#ResistanceOptions
 Result: .#Result
 type Ridge: .#Ridge
@@ -2006,6 +2009,7 @@ repelLevels: .#repelLevels
 repelRouter: .#repelRouter
 repelStrategy: .#repelStrategy
 representative: .#representative
+reroute: .#reroute
 rerouteRouter: .#rerouteRouter
 rerouteStrategy: .#rerouteStrategy
 rerouteWays: .#rerouteWays
@@ -6862,6 +6866,16 @@ export interface RepairReport {
 ### .#RepelOptions
 type RepelOptions = RelaxOptions;
 
+### .#RerouteChange
+interface RerouteChange {
+  readonly before: Graph;
+  readonly last: Result;
+  readonly after: Graph;
+  readonly mode?: RerouteMode;
+  readonly key?: GroupRule;
+  readonly margin?: number;
+}
+
 ### .#RerouteInput
 interface RerouteInput {
   readonly before: readonly Node[];
@@ -6872,6 +6886,9 @@ interface RerouteInput {
   readonly margin?: number;
 }
 
+### .#RerouteMode
+type RerouteMode = "incremental" | "full";
+
 ### .#RerouteOptions
 interface RerouteOptions {
   readonly alpha: number;
@@ -6881,6 +6898,12 @@ interface RerouteOptions {
   readonly rounds: number;
   readonly q: number;
   readonly clearance: number;
+}
+
+### .#Rerouted
+interface Rerouted {
+  readonly result: Result;
+  readonly routed: readonly string[];
 }
 
 ### .#ResistanceOptions
@@ -11720,6 +11743,9 @@ export declare const repelStrategy: Strategy<"router", RepelOptions>;
 
 ### .#representative
 export declare function representative(cluster: readonly RouteSegment[], minLns: number, gap: number): Point[];
+
+### .#reroute
+export declare function reroute(router: Router, change: RerouteChange): Rerouted;
 
 ### .#rerouteRouter
 export declare function rerouteRouter(options: Partial<RerouteOptions> & {

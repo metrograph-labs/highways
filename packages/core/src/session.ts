@@ -37,7 +37,36 @@ export function sameNodes(a: readonly Node[], b: readonly Node[]): boolean {
 }
 
 /** This function gives the box that a route keeps away from: the box of the node with its margin (`Node.margin`). */
-const roomOf = (node: Node): Box => (node.margin === undefined ? node.box : grow(node.box, node.margin));
+export const roomOf = (node: Node): Box => (node.margin === undefined ? node.box : grow(node.box, node.margin));
+
+/** The nodes that are different after a change, and the boxes that they had and have. */
+export interface NodeChange {
+  /** The ids of the nodes that are new, went away or have different data. */
+  readonly ids: ReadonlySet<string>;
+  /** The old and the new box of each different node, with its margin. */
+  readonly boxes: readonly Box[];
+}
+
+/** This function gives the nodes that are different between two lists of nodes. The order of a list does not matter. */
+export function nodeChange(before: readonly Node[], after: readonly Node[]): NodeChange {
+  const was = new Map(before.map((node) => [node.id, node]));
+  const is = new Set(after.map((node) => node.id));
+  const ids = new Set<string>();
+  const boxes: Box[] = [];
+  for (const node of after) {
+    const old = was.get(node.id);
+    if (old !== undefined && sameNode(old, node)) continue;
+    ids.add(node.id);
+    boxes.push(roomOf(node));
+    if (old !== undefined) boxes.push(roomOf(old));
+  }
+  for (const node of before) {
+    if (is.has(node.id)) continue;
+    ids.add(node.id);
+    boxes.push(roomOf(node));
+  }
+  return { ids, boxes };
+}
 
 /** The input of `edgesToReroute`. */
 export interface RerouteInput {
@@ -71,22 +100,7 @@ export interface RerouteInput {
  */
 export function edgesToReroute(input: RerouteInput): Edge[] {
   const { before, after, edges, key, margin = 10 } = input;
-  const was = new Map(before.map((node) => [node.id, node]));
-  const is = new Map(after.map((node) => [node.id, node]));
-  const moved = new Set<string>();
-  const boxes: Box[] = [];
-  for (const node of after) {
-    const old = was.get(node.id);
-    if (old !== undefined && sameNode(old, node)) continue;
-    moved.add(node.id);
-    boxes.push(roomOf(node));
-    if (old !== undefined) boxes.push(roomOf(old));
-  }
-  for (const node of before) {
-    if (is.has(node.id)) continue;
-    moved.add(node.id);
-    boxes.push(roomOf(node));
-  }
+  const { ids: moved, boxes } = nodeChange(before, after);
   const routes = new Map(input.routes.map((route) => [route.edge, route.points]));
   const near = (points: Route["points"]): boolean => boxes.some((box) => points.some((p, i) => segmentBoxDistance(points[Math.max(0, i - 1)]!, p, box) <= margin));
   const wanted = new Set<Edge>();
