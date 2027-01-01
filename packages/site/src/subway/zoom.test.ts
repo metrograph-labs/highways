@@ -105,7 +105,7 @@ describe.each([[390, 844], [1280, 800]])("a recorded zoom at %i by %i pixels", (
     expect(frames.some((f) => f.nearest !== undefined)).toBe(true);
     expect(checkZoom(plan, frames)).toEqual([]);
     const before = older({ beyond: "none" });
-    expect(new Set(checkZoom(before, recordZoom(before, park)).map((f) => f.kind))).toEqual(new Set(["empty"]));
+    expect(new Set(checkZoom(before, recordZoom(before, { ...park, steps: 60 })).map((f) => f.kind))).toEqual(new Set(["empty"]));
   });
 
   it("finds the faults of the older rules", () => {
