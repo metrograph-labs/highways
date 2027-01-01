@@ -40,7 +40,7 @@ const hold = async (mode: string, deadlineMinutes = 0.005) => {
   return { code, log, out };
 };
 
-describe("the hard end of a dump (DENSE-DUMP)", () => {
+describe("the hard end of a dump", () => {
   it("ends a strategy that asks no predicate after its deadline, and the file keeps a named stop", async () => {
     const { code, log, out } = await hold("silent");
     expect(code).toBe(1);

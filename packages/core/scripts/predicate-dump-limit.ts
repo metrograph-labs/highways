@@ -1,7 +1,8 @@
 /**
- * The hard end of a predicate dump (DENSE-DUMP). The deadline of the dump is a question in the predicate sink, so a strategy with no predicate test does not see it.
+ * The hard end of a predicate dump. The deadline of the dump is a question in the predicate sink, so a strategy with no predicate test does not see it.
  * On the dense board, `highway/growth`, `highway/ridges` and `highway/frechet` asked no more after 2 to 5 s, and each was still silent at 75 s (a local run of 2027-01-01).
  * A dump in such a strategy runs to the limit of its job, and the job is cancelled.
+ *
  * So a dump with a deadline runs in a child process, and `superviseCases` stops that process `GRACE_MINUTES` after the deadline.
  * The file keeps the last part of the board in work. Its total line has `"stopped": true` and names the strategy.
  */
