@@ -6,8 +6,9 @@ import { checkZoomMark, zoomMarkControl, ZOOM_MARK_KINDS, type ZoomMark } from "
 import { trunksOf } from "./merge.ts";
 import { checkZoomLadder, ZOOM_LADDER_FORMAT, type ZoomGraph, type ZoomLadder, type ZoomNode, type ZoomRules, type ZoomTrack } from "./model.ts";
 import { fromScreen, toScreen, zoomFrame } from "./frame.ts";
+import { nearestPlace } from "./nearest.ts";
 import { zoomPlan, type ZoomPlan } from "./plan.ts";
-import { checkZoom, recordZoom, strokeShare, zoomViews } from "./record.ts";
+import { checkZoom, guideShare, recordZoom, strokeShare, zoomViews } from "./record.ts";
 import { trailsOf } from "./trails.ts";
 
 /** A small graph that is no subway: two long lines side by side, one line across them, and stops along each line. The stops of the first two lines are groups. */
@@ -202,6 +203,92 @@ describe("the border of a view", () => {
     })[0]!;
     const shown = (part: number): boolean => zoomFrame(plan, { x: marker.x - (195 + part * marker.radius) / scale, y: marker.y, scale, width: 390, height: 400 }).layers.some((l) => l.markers.includes(marker));
     expect([shown(0.9), shown(1.1)]).toEqual([true, false]);
+  });
+});
+
+describe("a view with no track", () => {
+  // The nearest track is the line `c` at x = 4500. The line `a` at y = 0 is farther.
+  const away = { x: 5700, y: 2000, scale: 1, width: 390, height: 844 };
+
+  it("names the nearest track, its nearest point and its distance", () => {
+    const frame = zoomFrame(plan, away);
+    expect(strokeShare(frame)).toBe(0);
+    expect(frame.nearest).toMatchObject({ way: { lines: ["c"] }, at: { x: 4500, y: 2000 }, distance: 1200 });
+    expect(guideShare(frame)).toBe(1);
+  });
+
+  it("names no track when each rung of the frame has a stroke in the view", () => {
+    expect(zoomFrame(plan, { ...away, x: 4500 }).nearest).toBeUndefined();
+  });
+
+  it("is not empty at any step of a zoom, and it is empty when the rule changes back", () => {
+    const path = { ...PATH, x: away.x, y: away.y };
+    expect(checkZoom(plan, recordZoom(plan, path))).toEqual([]);
+    const older = planOf({ beyond: "none" });
+    expect(new Set(checkZoom(older, recordZoom(older, path)).map((f) => f.kind))).toEqual(new Set(["empty"]));
+    const mark: ZoomMark = { kind: "empty", view: away, at: away };
+    expect(checkZoomMark(plan, mark)).toMatchObject({ good: true, text: expect.stringMatching(/nearest/) });
+    expect(checkZoomMark(planOf(zoomMarkControl("empty")), mark).good).toBe(false);
+  });
+
+  it("does not hide the gap of the older blend", () => {
+    const gap = planOf({ blend: "gap" });
+    const kinds = checkZoom(gap, recordZoom(gap, { ...PATH, x: away.x, y: away.y })).map((f) => f.kind);
+    expect(new Set(kinds)).toEqual(new Set(["empty"]));
+  });
+
+  it("is empty when a rung draws nothing, with a track in the view and with no track in the view", () => {
+    // The plan draws the last rung with no stroke, as a rung with a fault does.
+    const graphOf = (tracks: readonly ZoomTrack[]) => zoomPlan({ ...graph, tracks }, LADDER, width);
+    const silent = graphOf(graph.tracks.map((t) => ({ ...t, minor: true })));
+    for (const x of [4500, away.x]) {
+      const frame = zoomFrame(silent, { ...away, x });
+      expect(silent.strokes(frame.rung, 1)).toEqual([]);
+      expect(frame.nearest).toBeUndefined();
+      expect(guideShare(frame)).toBe(0);
+      expect(checkZoomMark(silent, { kind: "empty", view: { ...away, x }, at: away }).good).toBe(false);
+    }
+  });
+
+  it("counts a silent rung as a gap when it blends with a rung that names its nearest track", () => {
+    const silent = zoomPlan({ ...graph, tracks: graph.tracks.map((t) => ({ ...t, minor: true })) }, LADDER, width);
+    const frame = zoomFrame(silent, { ...away, y: 2500, scale: silent.spans[2]!.from });
+    expect(frame.layers.map((l) => l.nearest !== undefined)).toEqual([true, false]);
+    expect(frame.nearest).toBe(frame.layers[0]!.nearest);
+    expect(guideShare(frame)).toBeCloseTo(frame.layers[0]!.share, 9);
+  });
+
+  it("points to the place of the stroke, and not to a track in the view that the rung draws at another place", () => {
+    // The rung `merged` draws the lines `a` and `b` as one trunk, at a distance from each track.
+    const scale = 0.1;
+    const trunk = plan.strokes(1, scale).find((s) => s.count > 1)!;
+    const drawn = trunk.points[Math.floor(trunk.points.length / 2)]!.y;
+    const track = Math.abs(drawn) > Math.abs(drawn - 150) ? 0 : 150;
+    expect(Math.abs(drawn - track)).toBeGreaterThan(20);
+    // The track is 1 pixel inside the border, and the trunk is outside the view.
+    const view = { x: 2200, scale, width: 20, height: 20, y: drawn > track ? track - 90 : track + 90 };
+    const frame = zoomFrame(plan, view);
+    expect(Math.abs(track - view.y) * scale).toBeLessThan(10);
+    expect(frame.layers.map((l) => l.strokes.length)).toEqual([0]);
+    expect(frame.nearest!.at.y).toBeCloseTo(drawn, 6);
+    expect(Math.abs(toScreen(view, frame.nearest!.at).y - 10)).toBeGreaterThan(10);
+  });
+
+  it("names a track with no regular line only on a rung that draws it", () => {
+    const quiet: ZoomTrack = { id: "quiet", points: [{ x: 6000, y: 1000 }, { x: 6000, y: 3000 }], lines: ["a"], minor: true };
+    const named = (minor: boolean) => {
+      const rungs = LADDER.rungs.map((r) => (minor && r.strokes.rule === "lanes" ? { ...r, strokes: { ...r.strokes, minor: true as const } } : r));
+      return zoomPlan({ ...graph, tracks: [...graph.tracks, quiet] }, { ...LADDER, rungs }, width).nearestTrack(2, 1, away)?.way.id;
+    };
+    expect(named(true)).toBe("quiet");
+    expect(named(false)).toMatch(/^c:/);
+  });
+
+  it("has no nearest place when there is no way, and the first of two equal ways wins", () => {
+    expect(nearestPlace([], away)).toBeUndefined();
+    expect(nearestPlace([{ points: [] }, { points: [{ x: 1, y: 1 }] }], away)).toBeUndefined();
+    const ways = ["first", "second"].map((id) => ({ id, points: [{ x: 0, y: 0 }, { x: 0, y: 10 }] }));
+    expect(nearestPlace(ways, { x: 3, y: 5 })).toEqual({ way: ways[0], at: { x: 0, y: 5 }, distance: 3 });
   });
 });
 

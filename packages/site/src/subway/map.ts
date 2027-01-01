@@ -1,5 +1,6 @@
 import { zoomMarkControl, zoomPlan, type ZoomGraph, type ZoomLadder, type ZoomPlan } from "@mark1russell7/highways";
-import type { SubwayFile } from "./file.ts";
+import { shoreOnPlane } from "./beyond.ts";
+import type { LandFile, SubwayFile } from "./file.ts";
 import { subwayGraph, textRoom } from "./graph.ts";
 import ladder from "./ladder.json" with { type: "json" };
 import type { MarkFile } from "./mark-file.ts";
@@ -24,9 +25,9 @@ function olderPlans(graph: ZoomGraph, plane: SubwayPlane): (mark: Pick<MarkFile,
   };
 }
 
-/** This function makes the map from its file: the plane, the graph and the zoom plan. */
-export function subwayMap(file: SubwayFile): SubwayMap {
+/** This function makes the map from its two files: the plane, the graph, the zoom plan and the shore. */
+export function subwayMap(file: SubwayFile, land: LandFile): SubwayMap {
   const plane = subwayPlane();
   const graph = subwayGraph(file, plane);
-  return { file, plane, graph, ladder: SUBWAY_LADDER, plan: zoomPlan(graph, SUBWAY_LADDER, textRoom), older: olderPlans(graph, plane) };
+  return { file, plane, graph, ladder: SUBWAY_LADDER, plan: zoomPlan(graph, SUBWAY_LADDER, textRoom), older: olderPlans(graph, plane), shore: shoreOnPlane(land, plane) };
 }
