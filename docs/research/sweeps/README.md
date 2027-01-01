@@ -58,7 +58,11 @@ The format `response-records/1` refuses a field that it does not have. Thus a re
 | `plugs-screen-v1.json` | [42441295262](https://github.com/metrograph-labs/highways/actions/runs/42441295262) | `143ce64` | The 6 plug strategies with a number option, from `side` to `escape`, on `tiny-uniform` and `small-clustered`. It gives 6 cards. |
 | `levels-screen-v1.json` | [42442125207](https://github.com/metrograph-labs/highways/actions/runs/42442125207) | `143ce64` | The level strategies `depths`, `venation` and `detail`, on `tiny-uniform` and `small-clustered`. It gives 3 cards. |
 | `whole-screen-v1.json` | [42442134947](https://github.com/metrograph-labs/highways/actions/runs/42442134947) | `143ce64` | The 7 whole strategies with a number option, from `board-portfolio` to `choice`, on `tiny-uniform` and `small-clustered`. The strategy `pipeline` has no number option. It gives 7 cards. |
+| `router-screen-v1-part-2.json` | local | `eb4a100` | The rule routers `annealing`, `reroute` and `adam`, on `tiny-uniform` and `small-clustered`. It gives 3 cards. |
+| `router-screen-v1-part-3.json` | local | `eb4a100` | The rule routers `image` and `stress`, on `tiny-uniform` and `small-clustered`. It gives 2 cards. |
+| `router-screen-v1-part-4.json` | local | `eb4a100` | The solvers of the rule files `rules`, `energy` and `xpbd`, on `tiny-uniform` and `small-clustered`. It gives 3 cards, and it is small enough for the explorer page. |
 
+- The three records with the source `local` come from one shared machine. The route measures are deterministic, and the times `ms` and `ms.ratio` are not a read of CI.
 - The first copy of this file came from a local machine. The record of the run has the same route measures on each of the 588 points. Only `ms` and `ms.ratio` differ, because they are times.
 - To add a record, start `Sweep` and download its artifact `sweep` into a new empty folder. Copy `sweep.json` here with its bytes, and add its row to this table.
 - An empty input `families` gives the default families of the workflow, not each family. To sweep each family, give their names.
@@ -67,12 +71,15 @@ The format `response-records/1` refuses a field that it does not have. Thus a re
 
 These records have 10 drawn inputs of each of 2 families, so 20 inputs and 10 folds. The families are `tiny-uniform` and `small-clustered`. The step `room` has `hub-chain` in the place of `small-clustered`. They have the same strategies and settings as the record `-screen-v1` of their step.
 
-The column `Source` gives the run of the workflow `Sweep`. A local machine made the records with the source `local`. The commit of `whole-drawn.json` is `374399c`. The commit of `room-drawn.json` and of the 3 records of `highway` is `dc1756f`. The others have the commit `bcb5af2`. The route measures are deterministic. The times `ms` and `ms.ratio` come from a shared machine, so do not compare them with a record of a run.
+The column `Source` gives the run of the workflow `Sweep`. A local machine made the records with the source `local`. The commit of `whole-drawn.json` is `374399c`. The commit of `room-drawn.json` and of the 3 records of `highway` is `dc1756f`. The commit of the 3 records `router-drawn-part-2.json`, `router-drawn-part-3.json` and `router-drawn-part-4.json` is `eb4a100`. The others have the commit `bcb5af2`. The route measures are deterministic. The times `ms` and `ms.ratio` come from a shared machine, so do not compare them with a record of a run.
 
 | File | Settings | Points | Input dimensions | Source |
 |---|---|---|---|---|
 | `group-drawn.json` | 43 | 860 | 8 | local |
 | `router-drawn.json` | 268 | 5360 | 8 | local |
+| `router-drawn-part-2.json` | 43 | 860 | 8 | local |
+| `router-drawn-part-3.json` | 31 | 620 | 8 | local |
+| `router-drawn-part-4.json` | 48 | 960 | 8 | local |
 | `curve-drawn.json` | 54 | 1080 | 8 | local |
 | `plugs-drawn.json` | 67 | 1340 | 8 | local |
 | `levels-drawn.json` | 101 | 2020 | 8 | local |
