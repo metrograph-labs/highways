@@ -165,6 +165,55 @@
       "scope": "repository",
       "reason": "The check compares the counts with this baseline, and a person reviews each higher count.",
       "end": "The check reads one baseline in the folder of each package."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/level-join/time.json",
+      "writer": "node packages/core/scripts/level-join-time.ts --record <run id>=<file>...",
+      "scope": "package",
+      "reason": "The job logs of the CI runs expire. The test of the record reads the times from this file, and a person reviews each new run in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/physical-fits/record.json",
+      "writer": "node scripts/physical-fits.ts (in packages/core)",
+      "scope": "package",
+      "reason": "The site reads the counts for its KPI file, and a person reviews each count that moves in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/predicate-dump/times.json",
+      "writer": "node packages/core/scripts/predicate-dump-time.ts --record <run id>=<file>...",
+      "scope": "package",
+      "reason": "The job logs of the CI runs expire. The limit of a dump job comes from these times, and a person reviews each new run in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/rule-times/record.json",
+      "writer": "node packages/core/scripts/rule-times.ts --run <id>=<folder>",
+      "scope": "package",
+      "reason": "The artifacts of the CI runs expire. The catalog gives the times from this record, and a person reviews each new run in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/core/scripts/data/seam-verdict/record.json",
+      "writer": "node packages/core/scripts/seam-verdict.ts --night <folder>",
+      "scope": "package",
+      "reason": "The catalog gives the verdict from this record, and a person reviews each verdict that moves in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/site/src/subway/subway.json",
+      "writer": "node packages/site/scripts/subway-data.ts <folder>",
+      "scope": "package",
+      "reason": "The subway map loads this file. Its source changes with time, and the build sends no request to it."
+    },
+    {
+      "kind": "record",
+      "path": "packages/site/src/subway/land.json",
+      "writer": "node packages/site/scripts/subway-land.ts",
+      "scope": "package",
+      "reason": "The subway map imports this outline. It has only the counties of the map, from the package us-atlas."
     }
   ]
 }

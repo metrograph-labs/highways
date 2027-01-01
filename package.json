@@ -61,9 +61,10 @@
       },
       "generated-files": {
         "ignore": [
+          "docs/research/RULES.md",
           "packages/core/src/bench/curves.ts"
         ],
-        "reason": "A person writes this source file. The bisect script adds one line for its read, and it checks out the file again."
+        "reason": "A person writes these two files. The script of the idea verdicts writes only the block between its two marks in RULES.md, and a test fails for an old block. The bisect script adds one line to curves.ts for its read, and it checks out the file again."
       },
       "pnpm-install": {
         "ignore": [
