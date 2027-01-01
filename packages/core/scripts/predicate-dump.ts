@@ -1,7 +1,11 @@
 // The dump of the near inputs of the geometric predicates (PREDICATE-CASES), for the exact predicates of the algebra role.
-// The command line: `pnpm predicate:dump --set <set> --out <file.jsonl[.gz]> [--steps <a,b>] [--families <a,b>] [--max-lines <n>] [--no-opt-in] [--strategies <key,key> | --cell <i>/<n>] [--deadline-minutes <m>] [--part-minutes <m>] [--summary <file.md>]`.
+// The command line: `pnpm predicate:dump --set <set> --out <file.jsonl[.gz]> [--steps <a,b>] [--families <a,b>] [--max-lines <n>] [--no-opt-in] [--strategies <key,key> | --cell <i>/<n>] [--deadline-minutes <m>] [--grace-minutes <m>] [--strategy-minutes <m>] [--part-minutes <m>] [--summary <file.md>]`.
 // A file name with `.gz` gets the lines with gzip. After `--deadline-minutes`, the script stops, also in the work of a board, and it exits with the code 1.
 // The file keeps the lines of the stopped board up to the stop, and its total line has `"stopped": true`.
+// A strategy that asks no predicate does not see the deadline. So a dump with a deadline runs in a child process, which ends at most `--grace-minutes` (default `GRACE_MINUTES`) later (`predicate-dump-limit.ts`).
+// With named strategies on one board, each strategy also has the limit `--strategy-minutes` (default `STRATEGY_MINUTES`). A new process does the strategies after it.
+// The file then has the lines and a total line of each process, as the files of two cells have. The exit code is 1.
+// The child gets `--held <folder>` from the script. Do not give it by hand.
 // During the work of a board, the script writes the lines that it has (DENSE-DUMP): after each `--part-minutes` (default `PART_MINUTES`), and before each named strategy.
 // That part has `"stopped": true` too, and the full board replaces it. So a job that dies keeps the last part. With named strategies, `stoppedAt` gives the strategy in work.
 // The file of `--summary` gets a Markdown table of the sums of the total lines. The workflow adds it to the summary of the job.
@@ -35,6 +39,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { caseProgress } from "@mark1russell7/rigor-bench/supervise";
 import { CASES } from "../src/cases.ts";
 import { FIXTURES, makeFixture } from "../src/fixtures.ts";
 import type { Point } from "../src/geom.ts";
@@ -45,7 +50,8 @@ import { STRATEGIES } from "../src/strategies/builtins.ts";
 import { listStrategies, type Strategy } from "../src/strategies/model.ts";
 import { graphInput, screen, SCREEN_SETS, SCREEN_STEPS, type LayoutInput, type ScreenSet, type ScreenStep } from "../src/bench/screen/index.ts";
 import { setInputs } from "./corpus-files.ts";
-import { DumpFile, writeWhole, type DumpLine } from "./predicate-dump-file.ts";
+import { boardLine, DumpFile, writeWhole, type DumpLine } from "./predicate-dump-file.ts";
+import { GRACE_MINUTES, holdDump, progressOf, readState, STRATEGY_MINUTES, writeState, type DumpState } from "./predicate-dump-limit.ts";
 
 const SCRIPT = fileURLToPath(import.meta.url);
 /** The dense board of ROUTE-SCALE: 1 000 boxes and 4 000 edges (`data/scale/README.md`). */
@@ -615,10 +621,7 @@ export function dumpBoards(
     if (errors.length > 0) total["errors"] = errors;
     if (stopped) mark(total);
     write(lines);
-    options.log?.(
-      `${input.id}: ${String(total["totalSegmentPairs"])} pairs (${String(total["nearSegmentPairs"])} near), ${String(total["totalBoxTests"])} box tests (${String(total["nearBoxTests"])} near), ` +
-        `${String(total["lines"])} lines, ${((Date.now() - start) / 1000).toFixed(1)} s${errors.length > 0 ? `, errors: ${errors.join("; ")}` : ""}${stopped ? ", stopped" : ""}`,
-    );
+    options.log?.(boardLine(total, (Date.now() - start) / 1000, errors));
     if (stopped) break;
     done++;
   }
@@ -645,12 +648,14 @@ export function summaryText(set: string, totals: readonly Record<string, unknown
   const truncated = totals.filter((t) => t["truncated"] === true).map((t) => String(t["case"]));
   const failed = totals.filter((t) => t["errors"] !== undefined).map((t) => String(t["case"]));
   const cut = totals.filter((t) => t["stopped"] === true);
+  // A board with a stopped strategy also has the total line of the process after it, and it is not a full board.
+  const full = totals.filter((t) => !cut.some((c) => c["case"] === t["case"]));
   const at = cut.map((t) => `${String(t["case"])}${t["stoppedAt"] === undefined ? "" : ` in ${String(t["stoppedAt"])}`}`);
   const names = (list: readonly string[]): string => (list.length === 0 ? "none" : list.slice(0, 10).join(", ") + (list.length > 10 ? `, and ${list.length - 10} more` : ""));
   return [
     `## Predicate dump of ${set}`,
     "",
-    `${totals.length - cut.length} of ${boards} boards in ${seconds.toFixed(0)} s.${cut.length > 0 ? ` The counts also have the part of ${at.join(", ")}, up to its stop.` : ""}`,
+    `${full.length} of ${boards} boards in ${seconds.toFixed(0)} s.${cut.length > 0 ? ` The counts also have the part of ${at.join(", ")}, up to its stop.` : ""}`,
     "",
     "| count | tests | near | near with a common end |",
     "|---|---:|---:|---:|",
@@ -707,14 +712,55 @@ if (main) {
   const partMinutes = Number(opt("--part-minutes") ?? PART_MINUTES);
   if (!(partMinutes > 0)) throw new Error(`--part-minutes needs a number above 0, not "${opt("--part-minutes")}".`);
   const inputs = set.inputs().filter((i) => families?.includes(i.family) ?? true);
-  const file = new DumpFile(out);
-  const start = Date.now();
-  const totals: DumpLine[] = [];
-  const times: StrategyTime[] = [];
+  const grace = Number(opt("--grace-minutes") ?? GRACE_MINUTES);
+  if (!(grace > 0)) throw new Error(`--grace-minutes needs a number above 0, not "${opt("--grace-minutes")}".`);
+  const strategyMinutes = Number(opt("--strategy-minutes") ?? STRATEGY_MINUTES);
+  if (!(strategyMinutes > 0)) throw new Error(`--strategy-minutes needs a number above 0, not "${opt("--strategy-minutes")}".`);
   const summary = opt("--summary");
-  const summarize = (lines: readonly DumpLine[]): void => {
-    if (summary !== undefined) writeWhole(resolve(summary), summaryText(set.id, lines, inputs.length, (Date.now() - start) / 1000) + (only === undefined ? "" : `\n${timesText(times, only.length)}`));
+  const writeSummary = (state: DumpState): void => {
+    if (summary !== undefined) writeWhole(resolve(summary), summaryText(set.id, state.totals, inputs.length, (Date.now() - state.began) / 1000) + (only === undefined ? "" : `\n${timesText(state.times as readonly StrategyTime[], state.planned)}`));
   };
+  const held = opt("--held");
+  // A strategy of a set with more than one board starts again on each board, so it has no limit of its own.
+  const strategies = only !== undefined && only.length > 0 && inputs.length === 1;
+  if (Number.isFinite(deadline) && held === undefined) {
+    const rest = args.filter((_, i) => !strategies || ![args[i], args[i - 1]].some((a) => a === "--cell" || a === "--strategies"));
+    new DumpFile(out);
+    process.exit(
+      await holdDump({
+        ids: strategies ? only : [set.id],
+        strategies,
+        command: (left, folder) => [process.execPath, ...process.execArgv, SCRIPT, ...rest, ...(strategies ? ["--strategies", left.join(",")] : []), "--held", folder],
+        deadlineMinutes: deadline,
+        graceMinutes: grace,
+        strategyMinutes,
+        summarize: writeSummary,
+        log: (line) => void process.stderr.write(`${line}\n`),
+      }),
+    );
+  }
+  const file = new DumpFile(out, held !== undefined);
+  const from = Date.now();
+  const earlier = held === undefined ? undefined : readState(held);
+  const start = earlier?.began ?? from;
+  const totals: DumpLine[] = [...(earlier?.totals ?? [])];
+  const times: StrategyTime[] = [...((earlier?.times ?? []) as readonly StrategyTime[])];
+  const progress = held === undefined ? undefined : caseProgress(progressOf(held));
+  let since = from;
+  let running: string | undefined;
+  /** This function gives the state to the process that holds the dump, and writes the summary. */
+  const report = (lines: readonly DumpLine[]): void => {
+    const state: DumpState = { began: start, from, since, planned: earlier?.planned ?? only?.length ?? 0, totals: lines, times };
+    if (held !== undefined) writeState(held, state);
+    writeSummary(state);
+  };
+  /** This function starts the next case of the progress file. The results of the case before it are on the disk. */
+  const next = (id?: string): void => {
+    if (running !== undefined) progress?.end(running);
+    if (id !== undefined) progress?.start(id);
+    running = id;
+  };
+  if (!strategies) next(set.id);
   const note = (time: StrategyTime): void => {
     times.push(time);
     process.stderr.write(`${time.strategy}: ${time.seconds.toFixed(1)} s${time.stopped ? ", stopped" : ""}\n`);
@@ -722,10 +768,18 @@ if (main) {
   if (only !== undefined) process.stderr.write(`${only.length} of ${known.length} strategies: ${only.join(", ")}\n`);
   const done = dumpBoards(
     inputs,
-    (input, begin) => (only === undefined ? screenBoard(input, steps, optIn) : screenEach(input, steps, optIn, only, note, begin)),
+    (input, begin) => {
+      if (only === undefined) return screenBoard(input, steps, optIn);
+      return screenEach(input, steps, optIn, only, note, (strategy) => {
+        since = Date.now();
+        begin(strategy);
+        if (strategies) next(strategy);
+      });
+    },
     (lines) => {
       totals.push(lines[lines.length - 1]!);
       file.board(lines);
+      report(totals);
     },
     {
       maxLines,
@@ -733,16 +787,16 @@ if (main) {
       stop: () => Date.now() - start > deadline * 60_000,
       parts: timedParts(partMinutes * 60_000, (lines) => {
         file.part(lines);
-        summarize([...totals, lines[lines.length - 1]!]);
+        report([...totals, lines[lines.length - 1]!]);
       }),
     },
   );
   console.log(`${done} of ${inputs.length} boards of ${set.id}, steps ${steps.join(", ")}, in ${((Date.now() - start) / 1000).toFixed(1)} s: ${file.path}`);
-  summarize(totals);
+  report(totals);
   // A dump that stopped at its deadline is not complete, so the script fails. Its file keeps the boards that it dumped.
   if (done < inputs.length) {
     const partial = totals.length > done ? ` The file has the lines of ${inputs[done]!.id} up to the stop, with "stopped": true in its total line.` : "";
     console.log(`The deadline of ${deadline} min stopped the dump in the board ${inputs[done]!.id}.${partial} The boards after it are not in the file.`);
     process.exitCode = 1;
-  }
+  } else next();
 }
