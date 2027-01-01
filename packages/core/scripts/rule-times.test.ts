@@ -1,8 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import { strategyIdeas } from "./strategy-ideas.ts";
+import { UNSCREENED_STRATEGIES } from "../src/strategies/opt-in.ts";
+import type { AnyStrategy } from "../src/strategies/model.ts";
 import { loadIdeas } from "./ideas.ts";
 import { boardTimes, claimRow, RULE_CLAIMS, ruleTimes, sharedRows, timeTables, type RuleTimes, type TimeRun } from "./rule-times-rows.ts";
+import * as untimed from "./screens/rule-untimed.ts";
 
 const DIR = new URL("data/rule-times/", import.meta.url);
 const record = JSON.parse(readFileSync(new URL("record.json", DIR), "utf8")) as RuleTimes;
@@ -45,6 +49,15 @@ describe("the times of the rule solvers", () => {
     expect(() => claimRow({ ...run, reports: [] }, RULE_CLAIMS[0]!)).toThrow("has no paired time report");
     expect(() => claimRow(run, { idea: "RULE-001", base: "rules-elastic", arm: "nothing", limit: 1 })).toThrow("no time of nothing");
     expect(() => sharedRows({ ...run, boards: [{ board: "b", ms: { energy: 1 } }] })).toThrow("The board b has no time of energy and of shared.");
+  });
+
+  it("has each rule router with no time in the module of the next run, and the header names each row", () => {
+    const rows = (Object.values(untimed) as AnyStrategy[]).map((s) => s.name);
+    const waiting = UNSCREENED_STRATEGIES.filter((s) => s.step === "router" && strategyIdeas([s]).some((i) => i.ideas.some((id) => id.startsWith("RULE-")))).map((s) => s.name);
+    expect(waiting.length).toBeGreaterThan(0);
+    expect(waiting.filter((name) => !rows.includes(name))).toEqual([]);
+    const header = readFileSync(new URL("screens/rule-untimed.ts", import.meta.url), "utf8").match(/as `module`, `([a-z,-]+)` as `strategy`/)![1]!;
+    expect(header.split(",").sort()).toEqual([...rows].sort());
   });
 
   it("takes the median over the jobs for each router on each board", () => {
