@@ -1,6 +1,9 @@
+import { seedOf } from "@mark1russell7/rigor-generators";
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { applyChange, type SequenceChange } from "./bench/screen/changes-set.ts";
 import { checkProperties } from "./bench/properties.ts";
+import { randomBoard } from "./bench/random-boards.test-util.ts";
 import { makeFixture, type FixtureKind } from "./fixtures.ts";
 import { LANE_ROOM_LIMIT } from "./lane-room.ts";
 import type { Edge, Graph, Node, Result, Router } from "./model.ts";
@@ -146,6 +149,53 @@ describe("reroute", () => {
     expect(routeOf(result, "e")!.through).toBeUndefined();
   });
 
+  it("leaves an edge with no route alone until it can get one, and it does not touch the key of that edge", () => {
+    // The edge `inner` goes from a plug of the card to its row, so `shared` gives it no route.
+    const card: Node = { id: "card", box: { x: 0, y: 0, w: 200, h: 200 }, ports: [{ id: "p", side: "west", along: 0.5 }] };
+    const row: Node = { id: "row", box: { x: 60, y: 80, w: 80, h: 40 }, parent: "card" };
+    const inner: Edge = { id: "inner", source: { node: "card", port: "p" }, target: { node: "row" }, data: { collection: "k" } };
+    const graph: Graph = { nodes: [card, row, node("a", 400, 0), node("b", 800, 0), node("c", 400, 2000)], edges: [inner, edge("far", "a", "b", "k")] };
+    const last = shared.route(graph);
+    expect(last.routes.map((route) => route.edge)).toEqual(["far"]);
+    const same = reroute(shared, { before: graph, last, after: structuredClone(graph) as Graph, key: byCollection });
+    expect(same).toEqual({ result: last, routed: [] });
+    expect(same.result).toBe(last);
+    const after = { ...graph, nodes: graph.nodes.map((n) => (n.id === "c" ? node("c", 400, 2100) : n)) };
+    expect(reroute(shared, { before: graph, last, after, key: byCollection }).routed).toEqual([]);
+    // Out of its card, the row makes `inner` an outer edge.
+    const out = { ...graph, nodes: graph.nodes.map((n): Node => (n.id === "row" ? { id: "row", box: { x: 0, y: 400, w: 80, h: 40 } } : n)) };
+    expect(routeOf(reroute(shared, { before: graph, last, after: out, key: byCollection }).result, "inner")).toBeDefined();
+  });
+
+  it("does not space the plugs of a kept edge and a new one, and the mode full does (a limit that the docs name)", () => {
+    const spaced = cornersRouter({ name: "spaced", plugGap: 8 });
+    const graph: Graph = { nodes: [node("s", 0, 0), node("t", 300, 0)], edges: [edge("e1", "s", "t")] };
+    const change: RerouteChange = { before: graph, last: spaced.route(graph), after: { ...graph, edges: [...graph.edges, edge("e2", "s", "t")] } };
+    const gap = (result: Result): number => Math.abs(routeOf(result, "e1")!.points[0]!.y - routeOf(result, "e2")!.points[0]!.y);
+    expect(gap(reroute(spaced, change).result)).toBe(0);
+    expect(gap(reroute(spaced, { ...change, mode: "full" }).result)).toBe(8);
+  });
+
+  it("keeps each route that it does not name, and breaks no hard rule more than the full mode, on random boards and changes (property)", () => {
+    const steps = fc.array(fc.record({ change: fc.constantFrom(...CHANGES), seed: fc.nat(1000) }), { minLength: 1, maxLength: 4 });
+    for (const router of ROUTERS)
+      fc.assert(
+        fc.property(randomBoard, steps, (board, changes) => {
+          let [graph, last] = [board, router.route(board)];
+          for (const { change, seed } of changes) {
+            const after = applyChange(graph, change, seed);
+            const { result, routed } = reroute(router, { before: graph, last, after, key: byCollection });
+            expect(result.routes.map((route) => route.edge)).toEqual(after.edges.map((e) => e.id));
+            const again = new Set(routed);
+            for (const route of result.routes) if (!again.has(route.edge)) expect(route).toBe(routeOf(last, route.edge));
+            expect(checkProperties(after, result).length).toBeLessThanOrEqual(checkProperties(after, router.route(after)).length);
+            [graph, last] = [after, result];
+          }
+        }),
+        { seed: seedOf(`reroute/${router.name}`), numRuns: 40 },
+      );
+  });
+
   it("gives no levels to a result with kept routes", () => {
     const graph = boardOf("uniform");
     const sections = sectionsRouter({ name: "sections" });
@@ -157,7 +207,7 @@ describe("reroute", () => {
     expect(result.levels).toBeUndefined();
   });
 
-  it("breaks no hard rule more than the full mode, on a sequence of changes (property, 3 routers × 4 kinds × 8 steps)", () => {
+  it("breaks no hard rule more than the full mode, on a fixed sequence of changes (3 routers × 4 kinds × 8 steps)", () => {
     for (const router of ROUTERS)
       for (const kind of KINDS) {
         let graph = boardOf(kind);

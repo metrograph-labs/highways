@@ -1,5 +1,5 @@
 import { laneRoom, withLaneRoom } from "./lane-room.ts";
-import type { Bundle, Edge, Graph, GroupRule, LaneRoom, Result, Route, Router, SharedRun } from "./model.ts";
+import { outerGraph, type Bundle, type Edge, type Graph, type GroupRule, type LaneRoom, type Result, type Route, type Router, type SharedRun } from "./model.ts";
 import { edgesToReroute, nodeChange, roomOf, sameNodes } from "./session.ts";
 import { Obstacles } from "./visibility.ts";
 
@@ -52,10 +52,17 @@ function touchedEdges({ before, last, after, key, margin }: RerouteChange): Edge
     const [old, now] = [was.get(edge), is.get(edge)];
     return old !== undefined && now !== undefined && sameEdge(old, now);
   });
-  const todo = edgesToReroute({ before: before.nodes, after: after.nodes, edges: after.edges, routes: kept, ...(margin === undefined ? {} : { margin }) }).map((edge) => edge.id);
+  // The router gave no route to these edges, and the edges did not change. So only a different node can give them a route.
+  const routed = new Set(last.routes.map((route) => route.edge));
+  const waits = new Set(after.edges.filter((edge) => !routed.has(edge.id) && was.has(edge.id) && sameEdge(was.get(edge.id)!, edge)).map((edge) => edge.id));
+  const todo = edgesToReroute({ before: before.nodes, after: after.nodes, edges: after.edges.filter((edge) => !waits.has(edge.id)), routes: kept, ...(margin === undefined ? {} : { margin }) }).map((edge) => edge.id);
   for (const id of was.keys()) if (!is.has(id)) todo.push(id);
-  // A route through a box had no clear way. Each change of a node can open one, also far from the route.
-  if (nodeChange(before.nodes, after.nodes).ids.size > 0) for (const route of kept) if (route.through !== undefined) todo.push(route.edge);
+  if (nodeChange(before.nodes, after.nodes).ids.size > 0) {
+    // A route through a box had no clear way. Each change of a node can open one, also far from the route.
+    for (const route of kept) if (route.through !== undefined) todo.push(route.edge);
+    // An inner edge with a plug of its frame is not in the outer graph. Many routers give it no route, so it waits until it is an outer edge.
+    if (waits.size > 0) for (const edge of outerGraph(after).edges) if (waits.has(edge.id)) todo.push(edge.id);
+  }
 
   // The sets of edges that stay together. An edge with a different key is in the set of its old key and in the set of its new key.
   const ties: (readonly string[])[] = [...(last.bundles ?? []), ...(last.runs ?? [])].map((way) => way.edges);
@@ -114,10 +121,14 @@ function joined<T extends SharedRun | Bundle>(kept: readonly T[], fresh: readonl
  * - An edge with an end at a different node (`edgesToReroute`).
  * - An edge whose route goes near the old or the new box of a different node (`edgesToReroute`).
  * - An edge whose route goes through a box (`Route.through`), when a node is different. The change can open a clear way for it.
+ * - An outer edge with no route in the last result, when a node is different.
  * - An edge that shares a run, a bundle or a key with one of these edges. Thus a trunk stays whole.
  *
  * Each other route is the same object as in the last result, so a renderer can skip it. The same input gives the same answer.
  * When nothing changed, the result is the last result. When the change touches each edge, the result is the one of the mode `full`.
+ *
+ * The router does not see the kept edges. So a rule over all edges of one side of a node does not hold between a kept edge and a new one. An example is `plugGap`.
+ * For such a router, use the mode `full` when edges come or go.
  *
  * A kept run or bundle with the field `room` reads the changed boxes, so its room only gets smaller. The mode `full` also gives more room back.
  * The zoom levels of a result stand for all its routes. Thus a result with kept routes and new routes has no field `levels`, and the mode `full` makes them.

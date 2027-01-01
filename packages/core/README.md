@@ -326,6 +326,7 @@ session.dispose();
 - A route through a box had no clear way (`Route.through`). Each change of a node routes it again, because a clear way can open.
 - A change also touches each edge that shares a run or a bundle with one of these edges. So a trunk does not mix old routes and new routes.
 - For a router with shared ways, give its rule as `key`. Then a new edge joins the trunk of its key.
+- The router does not see the kept edges. So a rule over all edges of one side of a box, as `plugGap`, does not hold between a kept edge and a new one. For such a router, use the mode `full` when edges come or go.
 - The mode `full` routes each edge, as `router.route(after)` does. Start it at a quiet time, because a kept route can be longer than the best one after many changes.
 - A result with kept routes has no `levels`. The mode `full` gives them.
 
