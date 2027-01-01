@@ -61,6 +61,8 @@ export const NO_EFFECT: Readonly<Record<string, string>> = {
 /** The options that act only with another option. The test sets the other option in the base state and in the changed state. */
 const WITH: Readonly<Record<string, Readonly<Record<string, number | boolean | string>>>> = {
   "highway.jogPieces": { jog: "quintic" },
+  // Only the image rule reads the zoom levels, and the option `ink` starts that rule.
+  "energy.levels": { ink: 3 },
   // Only the passes of `refine` read the band.
   "cut.band": { refine: 2 },
   // At the radius 12, one cubic piece of a clothoid is in each tolerance. A long clothoid of a large radius needs more pieces.
