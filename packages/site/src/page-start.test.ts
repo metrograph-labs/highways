@@ -4,7 +4,7 @@ import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { callerOf } from "@procedures/client/browser";
 import * as fc from "fast-check";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { checkPage, DEVICE_CLASSES, firstLoad, loadOf, namedFiles, staticImports, timedVerdict, TIMED_RUNS } from "./page-start.ts";
+import { checkPage, DEVICE_CLASSES, firstLoad, loadOf, timedVerdict, TIMED_RUNS } from "./page-start.ts";
 import { pageStartModule, type BuiltSite } from "./page-start-procedures.ts";
 
 const telemetry = captureTelemetry();
@@ -51,54 +51,64 @@ const site = (files: Readonly<Record<string, string>> = {}): BuiltSite => {
   };
 };
 const load = (s: BuiltSite) => firstLoad("index.html", s.base, s.read);
+const names = async (s: BuiltSite) => (await load(s)).map((f) => f.name);
 
 describe("the first load of a built page", () => {
-  it("has the HTML, the scripts with their static imports, and the style sheets", () => {
-    expect(load(site()).map((f) => [f.name, f.kind, f.level])).toEqual([
+  it("has the HTML, the scripts with their static imports, and the style sheets", async () => {
+    expect((await load(site())).map((f) => [f.name, f.kind, f.level])).toEqual([
       ["index.html", "html", 1],
       ["assets/main.js", "script", 2],
       ["assets/shared.js", "script", 2],
-      ["assets/style.css", "style", 2],
       ["assets/deep.js", "script", 3],
+      ["assets/style.css", "style", 2],
     ]);
   });
 
-  it("counts the gzip bytes of each file, and the style sheet is a part of the count", () => {
+  it("counts the gzip bytes of each file, and the style sheet is a part of the count", async () => {
     const css = noise(50_000);
-    const more = loadOf(load(site({ "assets/style.css": css }))).bytes - loadOf(load(site())).bytes;
+    const more = loadOf(await load(site({ "assets/style.css": css }))).bytes - loadOf(await load(site())).bytes;
     expect(more).toBe(gzipSync(css).length - gzipSync("a{}").length);
   });
 
-  it("stops at a file that the build does not have, and at a file that is not under the path of the site", () => {
-    expect(() => load(site({ "assets/deep.js": 'import"./gone.js";' }))).toThrow("assets/gone.js");
-    expect(() => firstLoad("index.html", "/other/", site().read)).toThrow("not under /other/");
+  it("stops at a file that the build does not have, and at a file that is not under the path of the site", async () => {
+    await expect(load(site({ "assets/deep.js": 'import"./gone.js";' }))).rejects.toThrow("assets/gone.js");
+    await expect(firstLoad("index.html", "/other/", site().read)).rejects.toThrow("not under /other/");
   });
 
-  it("reads the forms of an import that a build writes, and no `import()`", () => {
-    expect(staticImports('import{a}from"./a.js";import b,{c}from"./b.js";import*as d from"./d.js";import"./e.js";export{f}from"./f.js";import("./g.js")')).toEqual(["./a.js", "./b.js", "./d.js", "./e.js", "./f.js"]);
-    expect(staticImports('const text="from \\"./no.js\\"";x.import("./no.js")')).toEqual([]);
-    expect(namedFiles('<link rel="icon" href="/i.svg"><script>let a</script>')).toEqual([]);
+  it("counts a classic script, a script with `async`, and a file that two tags name one time", async () => {
+    const html = `${HTML}<script src="/site/classic.js"></script><script async src="/site/late.js"></script><script src="/site/classic.js"></script><link rel="stylesheet" href="/site/assets/style.css">`;
+    expect(await names(site({ "index.html": html, "classic.js": "let a", "late.js": "let b" }))).toEqual(["index.html", "assets/main.js", "classic.js", "late.js", "assets/shared.js", "assets/deep.js", "assets/style.css"]);
   });
 
-  it("reads no tag of a comment, and makes no tag from the text around a comment", () => {
-    const script = '<script src="/a.js"></script>';
-    const a = [{ kind: "script", url: "/a.js" }];
-    expect(namedFiles(`<!-- ${script} --><!-- b <!-- ${script} -->${script}`)).toEqual(a);
-    expect(namedFiles(`${script}<!-- ${script}`)).toEqual(a);
-    expect(namedFiles('<scr<!-- b -->ipt src="/a.js"></script>')).toEqual([]);
+  it("reads each form of a tag and of a start that a browser reads", async () => {
+    const html = `<link rel=stylesheet href=/site/assets/style.css><script type='module' src='/site/one.js'></script>
+<script type="importmap">{"imports":{"lib":"/site/lib.js"}}</script><script type="module">import "./two.js"; import("./assets/later.js");</script>`;
+    expect(await names(site({ "index.html": html, "one.js": 'import{a}from"lib";', "two.js": "", "lib.js": "" }))).toEqual(["index.html", "one.js", "two.js", "lib.js", "assets/style.css"]);
+  });
+
+  it("reads no script of a comment, and no other link or inline script", async () => {
+    const html = '<!-- <script src="/site/old.js"></script> --><link rel="icon" href="/site/i.svg"><script>let a</script>';
+    expect(await names(site({ "index.html": html }))).toEqual(["index.html"]);
+  });
+
+  it("gives a module the level of the first file that names it", async () => {
+    const files = await load(site({ "assets/deep.js": 'import"./deeper.js";import"./main.js";', "assets/deeper.js": "" }));
+    expect(files.filter((f) => f.kind === "script").map((f) => [f.name, f.level])).toEqual([["assets/main.js", 2], ["assets/shared.js", 2], ["assets/deep.js", 3], ["assets/deeper.js", 4]]);
   });
 });
 
 describe("the budget of a page", () => {
-  it("is over each limit of bytes when a style sheet alone is too large", () => {
-    const over = checkPage("index.html", load(site({ "assets/style.css": noise(700_000) }))).filter((c) => !c.ok);
+  it("is over each limit of bytes when a style sheet alone is too large", async () => {
+    const over = checkPage("index.html", await load(site({ "assets/style.css": noise(700_000) }))).filter((c) => !c.ok);
     expect(over.map((c) => `${c.device} ${c.measure}`)).toEqual(["phone bytes", "phone startMs", "slow computer bytes", "slow computer startMs"]);
   });
 
-  it("gives no pass to a page with no script or with no style sheet", () => {
+  it("gives no pass to a page with no script or with no style sheet", async () => {
     const html = HTML.replace(/<link rel="stylesheet"[^>]*>/, "");
-    expect(() => checkPage("index.html", load(site({ "index.html": html })))).toThrow("no style");
-    expect(() => checkPage("index.html", load(site({ "index.html": "<p>" })))).toThrow("no script");
+    const bare = await load(site({ "index.html": html }));
+    const empty = await load(site({ "index.html": "<p>" }));
+    expect(() => checkPage("index.html", bare)).toThrow("no style");
+    expect(() => checkPage("index.html", empty)).toThrow("no script");
   });
 
   it("has the numbers that DevTools applies: 180, 50 and 1,012.5 bytes for each millisecond", () => {
