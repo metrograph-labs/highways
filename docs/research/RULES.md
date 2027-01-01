@@ -1400,7 +1400,7 @@ A script makes this table from the lists of the strategies and from [the verdict
 | [RULE-006](#rule-006) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-007](#rule-007) | `curve/rod` | `curve/rod` | worse: C3, C5 | worse: C3, C5, C8 max | worse: C3, C5 | none |
 | [RULE-008](#rule-008) | `router/stress` | `router/stress` | better: R4, R5 q0.95. worse: B1 | better: R4, R5 q0.95. worse: R1, B1 | better: R4, R5 q0.95. worse: B1 | none |
-| [RULE-009](#rule-009) | `router/xpbd.least` | `router/xpbd-least` | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | none |
+| [RULE-009](#rule-009) | `router/xpbd.least` | `router/xpbd-least` | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | `router/xpbd` |
 | [RULE-010](#rule-010) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-011](#rule-011) | `router/rules.guard` | `router/rules-moves` | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | `router/rules` |
 | [RULE-012](#rule-012) | [none](#the-ideas-with-no-strategy) | | | | | |
@@ -1413,16 +1413,16 @@ A script makes this table from the lists of the strategies and from [the verdict
 | [RULE-019](#rule-019) | `router/rules.preset` | `router/rules-energy` | better: R5 q0.95, B1 | better: R1, R5 q0.95, B1 | better: R1, R4, R5 q0.95, B1 | `router/rules` |
 | [RULE-020](#rule-020) | `router/adam` | `router/adam` | no verdict | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | `router/adam` |
 | [RULE-021](#rule-021) | `router/annealing` | `router/annealing` | better: R5 q0.95. worse: B1 | better: R4, R5 q0.95. worse: R1, B1 | worse: R4, B1 | `router/annealing` |
-| [RULE-022](#rule-022) | `router/xpbd` | `router/xpbd` | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | none |
-| [RULE-023](#rule-023) | `router/energy` | `router/energy` | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | none |
+| [RULE-022](#rule-022) | `router/xpbd` | `router/xpbd` | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | better: R4, B1. worse: R5 q0.95 | `router/xpbd` |
+| [RULE-023](#rule-023) | `router/energy` | `router/energy` | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | better: R4, R5 q0.95, B1 | `router/energy` |
 | [RULE-024](#rule-024) | `levels/follow` | `levels/follow` | no verdict | better: Z9 | better: Z9 | none |
 | [RULE-025](#rule-025) | [none](#the-ideas-with-no-strategy) | | | | | |
-| [RULE-026](#rule-026) | `router/energy.spread` | `router/energy-spread` | better: R4, B1 | better: R4, R5 q0.95, B1 | better: R4, B1 | none |
-| [RULE-027](#rule-027) | `router/image`, `router/rules.preset`, `router/energy.ink` | `router/image` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95 | `router/rules` |
+| [RULE-026](#rule-026) | `router/energy.spread` | `router/energy-spread` | better: R4, B1 | better: R4, R5 q0.95, B1 | better: R4, B1 | `router/energy` |
+| [RULE-027](#rule-027) | `router/image`, `router/energy.ink`, `router/rules.preset` | `router/image` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95 | `router/energy`, `router/rules` |
 | [RULE-028](#rule-028) | `highway/kdeeb` | `highway/kdeeb` | better: R1, B1. worse: B6 max | better: R1, B1. worse: B3 q0.95, B6 max | better: R1, B1. worse: B3 q0.95, B6 max | `highway/kdeeb` |
-| [RULE-029](#rule-029) | `router/image.clutter`, `router/energy.clutter` | `router/image-clutter` | worse: B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | none |
+| [RULE-029](#rule-029) | `router/energy.clutter`, `router/image.clutter` | `router/image-clutter` | worse: B1 | better: R1. worse: R4, R5 q0.95, B1 | better: R1. worse: R4, R5 q0.95, B1 | `router/energy` |
 | [RULE-030](#rule-030) | `highway/grassfire` | `highway/grassfire` | better: B3 q0.95. worse: R1, B1 | better: B3 q0.95, B6 max. worse: R1, B1 | worse: R1, B1, B3 q0.95 | `highway/grassfire` |
-| [RULE-031](#rule-031) | `router/image.levels`, `router/energy.levels` | `router/image-zoom` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4 | better: R1. worse: R4, R5 q0.95 | none |
+| [RULE-031](#rule-031) | `router/energy.levels`, `router/image.levels` | `router/image-zoom` | better: R1. worse: R4, R5 q0.95 | better: R1. worse: R4 | better: R1. worse: R4, R5 q0.95 | `router/energy` |
 | [RULE-032](#rule-032) | [none](#the-ideas-with-no-strategy) | | | | | |
 | [RULE-033](#rule-033) | `room/sandpile` | `room/sandpile` | worse: R1 | worse: R1 | worse: R1, R12 | none |
 | [RULE-034](#rule-034) | [none](#the-ideas-with-no-strategy) | | | | | |

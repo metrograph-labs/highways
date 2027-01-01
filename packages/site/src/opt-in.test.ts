@@ -35,6 +35,14 @@ describe("the opt-in routers on the compare page (PHYSICAL-VISIBLE)", () => {
     expect(OPT_IN_NOTES["repel"]!.text).toContain("52.1 times `shared`");
   });
 
+  it("states the time of the rule solvers from the record of the runs in CI", () => {
+    const record = JSON.parse(repoFile("packages/core/scripts/data/rule-times/record.json")) as { shared: { set: string; router: string; ratio: number }[] };
+    for (const name of ["energy", "xpbd"]) {
+      const row = record.shared.findLast((r) => r.set === "screen-v2" && r.router === name)!;
+      expect(OPT_IN_NOTES[name]!.text, name).toContain(`on \`screen-v2\`, the median time is ${row.ratio.toFixed(2)} times \`shared\``);
+    }
+  });
+
   it("states the numbers of the last record of `seams`: the routes through a box, the detour and each paired time with its verdict", () => {
     const record = JSON.parse(repoFile("packages/core/scripts/data/seam-verdict/record.json")) as {
       boards: { routers: Record<string, { routes: number }> }[];
@@ -64,7 +72,7 @@ describe("the opt-in routers on the compare page (PHYSICAL-VISIBLE)", () => {
     const defaults = listStrategies(STRATEGIES, "router").map((s) => s.name);
     expect(names.slice(0, defaults.length)).toEqual(defaults);
     expect(names.slice(defaults.length)).toEqual(OPT_IN_STRATEGIES.map((r) => r.name));
-    expect(names).toHaveLength(defaults.length + 13);
+    expect(names).toHaveLength(defaults.length + 15);
   });
 
   it("keeps each other step of the page on the built-in strategies, and gives the demo the same registry", () => {

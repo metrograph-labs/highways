@@ -2,11 +2,13 @@ import { sharedWaysAll } from "../highways/shared-ways-all/index.ts";
 import { sharedStretchStrategy } from "../lane-orders/stretch/router.ts";
 import { portfolioStrategy } from "../portfolio/router.ts";
 import { adamStrategy, angleCrossStrategy, annealingStrategy, aroundStrategy, attractionStrategy, canalStrategy, elbowStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, ripUpStrategy, rulesStrategy, springsStrategy, tightStrategy } from "../routers/index.ts";
+import { energyStrategy } from "../routers/energy/index.ts";
 import { imageStrategy } from "../routers/image/index.ts";
 import { oneTrunkStrategy } from "../routers/one-trunk/index.ts";
 import { borderWalkStrategy } from "../routers/border-walk/index.ts";
 import { perimeterStrategy } from "../routers/perimeter/index.ts";
 import { seamsStrategy } from "../routers/seams/index.ts";
+import { xpbdStrategy } from "../routers/xpbd/index.ts";
 import { STRATEGIES } from "./builtins.ts";
 import { findStrategy, register, STEPS, type AnyStrategy, type Registry, type Step } from "./model.ts";
 import { CATALOG_OPERATORS } from "./unscreened.ts";
@@ -20,6 +22,7 @@ export const OPT_IN_STRATEGIES: readonly AnyStrategy[] = [
   annealingStrategy,
   attractionStrategy,
   canalStrategy,
+  energyStrategy,
   nudgeStrategy,
   portfolioStrategy,
   repelStrategy,
@@ -29,6 +32,7 @@ export const OPT_IN_STRATEGIES: readonly AnyStrategy[] = [
   sharedStretchStrategy,
   springsStrategy,
   tightStrategy,
+  xpbdStrategy,
 ];
 
 /** The registry of each built-in strategy and each opt-in strategy. A page that shows every strategy reads this registry. A benchmark and a screen read `STRATEGIES`. */
@@ -38,7 +42,7 @@ export const ALL_STRATEGIES: Registry = register(STRATEGIES, ...OPT_IN_STRATEGIE
 export const BASELINE_STRATEGIES: readonly AnyStrategy[] = [sharedWaysAll, oneTrunkStrategy, perimeterStrategy, borderWalkStrategy];
 
 /** The opt-in strategies with no time from CI. The local screens give the quality of most of them. Each one moves to `OPT_IN_STRATEGIES`, with its note on the compare page, after a time from CI. The nightly race of `Bench` times `rip-up` and `angle-cross`. */
-export const UNSCREENED_STRATEGIES: readonly AnyStrategy[] = [imageStrategy, ripUpStrategy, angleCrossStrategy, ...CATALOG_OPERATORS, elbowStrategy, aroundStrategy];
+export const UNSCREENED_STRATEGIES: readonly AnyStrategy[] = [imageStrategy, ripUpStrategy, angleCrossStrategy, ...CATALOG_OPERATORS.filter((s) => !OPT_IN_STRATEGIES.includes(s)), elbowStrategy, aroundStrategy];
 
 /** The registry of each strategy that has a key: `ALL_STRATEGIES`, `BASELINE_STRATEGIES` and `UNSCREENED_STRATEGIES`. A test holds that no strategy of the source is outside it. */
 export const KEYED_STRATEGIES: Registry = register(ALL_STRATEGIES, ...BASELINE_STRATEGIES, ...UNSCREENED_STRATEGIES);
