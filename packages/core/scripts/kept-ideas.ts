@@ -1,4 +1,5 @@
-// The rows of the kept ideas of wave 1 in the benchmark (BUILD-W). Each row sets the router with the idea next to the same router without it, on one board.
+// The rows of the kept ideas of wave 1 in the benchmark (BUILD-W). Each row sets the result with the idea next to the result without it, on one board.
+// The ideas of a router have the bundle measures B2, B3 and B6. The idea EDA-004 is a lane rule of the gaps, so its rows have only the lanes.
 // `bench.ts` prints the table with its side tables, so the part `small` of the workflow `Bench` gives the rows each night.
 import { bundledShare, bundleStretch, inkSaved, mergeAngle } from "../src/bench/measures/bundles.ts";
 import { checkProperties } from "../src/bench/properties.ts";

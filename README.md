@@ -145,7 +145,7 @@ A third table compares each curve type to the polylines of each router, on the f
 
 A fourth table measures the room of the links on a packed board of touching boxes. It compares the packed board, the board with a gutter only and the board that `makeRoom` opens. Three more tables change one knob of the room at a time: `maxGrowth`, the lane order with the spacing, and the gutter with the passes.
 
-One side table gives the kept ideas of wave 1 (BUILD-W). Each row sets a router with the idea next to the same router without it, on one board. It gives the bundle measures B2, B3 and B6, and the measure that kept the idea. A test fails when a kept idea of wave 1 has no row, or when its gain is gone on each board.
+One side table gives the kept ideas of wave 1 (BUILD-W). Each row sets the result with the idea next to the result without it, on one board. It gives the measure that kept the idea. The row of an idea of a router also gives the bundle measures B2, B3 and B6. The idea `EDA-004` is a lane rule of the gaps, so its row gives only the lanes. A test fails when a kept idea of wave 1 has no row, or when its gain is gone on each board.
 
 The workflow `Bench` races the routers in CI, in parts that run at the same time. A change of `packages/core` on `main` races the fixtures to 10 000 nodes. Each night, the workflow races all the fixtures, to 100 000 nodes. A run by hand with `max` 100000 does the same. The last job joins the parts with `pnpm bench:join`. The join fails when a part of the plan has no rows or no report. It writes the table to the summary of the run and keeps `bench.json` as an artifact.
 

@@ -211,7 +211,7 @@ function sideTables(): void {
       ...FIXTURES.filter((f) => f.nodes <= Math.min(400, max)).flatMap((f) => benchTracks(f.name, makeFixture(f))),
     ]),
   );
-  // The kept ideas of wave 1 (BUILD-W): each idea next to its base, with the bundle measures B2, B3 and B6.
+  // The kept ideas of wave 1 (BUILD-W): each idea next to its base, with the bundle measures B2, B3 and B6 for the ideas of a router.
   show(formatKeptIdeas(keptIdeaRows()));
   // The room of each zoom level (ROOM2): each level with groups of two packed boards, before and after `levelRoom` at gutter 8 and spacing 4.
   show(formatLevelRoom([...benchLevelRoom("packed-grid", packedGridBoard(), { gutter: 8, spacing: 4 }), ...benchLevelRoom("nested-grid", nestedGridBoard(), { gutter: 8, spacing: 4 })]));
