@@ -6,6 +6,7 @@ import { pickLevel } from "../pick.ts";
 import { laneRoutes, orderLanes, runKey, type Segment, type SegmentGraph } from "../segments.ts";
 import { labelRanges, labelsAtScale, type LabelInput, type LabelObstacle, type PlacedZoomLabel } from "./labels.ts";
 import { trunksOf } from "./merge.ts";
+import { nearestPlace, type NearestPlace } from "./nearest.ts";
 import { checkZoomLadder, ZOOM_RULES, type NodeRule, type ZoomGraph, type ZoomLadder, type ZoomNode, type ZoomRules, type ZoomRung, type ZoomTrack } from "./model.ts";
 import { trailsOf } from "./trails.ts";
 
@@ -63,6 +64,8 @@ export interface ZoomPlan {
   layersAt(scale: number): readonly { readonly rung: number; readonly share: number }[];
   /** This method gives the strokes of a rung at a scale. The geometry of two scales is different only when the rung has lanes. */
   strokes(rung: number, scale: number): readonly ZoomStroke[];
+  /** This method gives the track of a rung that is nearest to a point of the plane. A track with no line in regular use counts only when the rung draws it. */
+  nearestTrack(rung: number, from: Point): NearestPlace<ZoomTrack> | undefined;
   /** This method gives the markers of a rung. */
   markers(rung: number): readonly ZoomMarker[];
   /** This method gives the labels that a scale shows. They depend on the scale only, so a move of the camera changes no label. */
@@ -147,6 +150,11 @@ function strokesOf(graph: ZoomGraph, rung: ZoomRung, from: number): (scale: numb
   };
 }
 
+/** This function gives the tracks that a rung draws. */
+function tracksOn(graph: ZoomGraph, { strokes }: ZoomRung): readonly ZoomTrack[] {
+  return strokes.rule === "lanes" && strokes.minor !== true ? graph.tracks.filter((t) => t.minor !== true) : graph.tracks;
+}
+
 /** This function puts the nodes of one group at their common center. It is the older rule, and it moves the nodes from their true places. */
 function mergedPlaces(nodes: readonly ZoomNode[]): ZoomNode[] {
   const groups = new Map<string, ZoomNode[]>();
@@ -225,6 +233,7 @@ export function zoomPlan(graph: ZoomGraph, ladder: ZoomLadder, width: TextWidth,
   // The last size of `pickLevel` stands for the nodes alone. A ladder has no such level, so its last size is 0.
   const rungAt = (scale: number): number => pickLevel([...sizes, 0], scale, { itemAt, routesAt: Infinity });
   const strokes = rungs.map((): ((scale: number) => readonly ZoomStroke[]) | undefined => undefined);
+  const tracks = rungs.map((): readonly ZoomTrack[] | undefined => undefined);
   const markers = rungs.map((rung) => rung.nodes.flatMap((r) => nodes.filter((n) => r.radius > 0 && shows(r, n)).map((n): ZoomMarker => ({ id: n.id, kind: n.kind, x: n.x, y: n.y, radius: r.radius }))));
 
   const plans = labelPlans(nodes, spans, width);
@@ -257,6 +266,7 @@ export function zoomPlan(graph: ZoomGraph, ladder: ZoomLadder, width: TextWidth,
       return [{ rung, share: 1 }];
     },
     strokes: (rung, scale) => (strokes[rung] ??= strokesOf(graph, rungs[rung]!, starts[rung]!))(scale),
+    nearestTrack: (rung, from) => nearestPlace((tracks[rung] ??= tracksOn(graph, rungs[rung]!)), from),
     markers: (rung) => markers[rung]!,
     labels: (scale) => (rule.labels === "each-scale" ? labelsAtScale(plans, scale).map(dressed) : fixed.filter((l) => scale >= l.from && scale < l.to)),
   };

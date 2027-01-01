@@ -1,4 +1,6 @@
 import { segmentHitsRect, type Box, type Point } from "../geom.ts";
+import type { ZoomTrack } from "./model.ts";
+import type { NearestPlace } from "./nearest.ts";
 import type { ZoomLabel, ZoomMarker, ZoomPlan, ZoomStroke } from "./plan.ts";
 
 /** A camera: the point of the plane in the middle of the view, the scale, and the size of the view in pixels. The scale is in pixels for each unit. */
@@ -33,6 +35,11 @@ export interface ZoomFrame {
   readonly rung: number;
   readonly layers: readonly ZoomLayer[];
   readonly labels: readonly FrameLabel[];
+  /**
+   * The track that is nearest to the middle of the view. It is there only when a rung of the frame has no stroke in the view.
+   * A renderer shows its direction and its distance, so a person in an empty place knows where the tracks are.
+   */
+  readonly nearest?: NearestPlace<ZoomTrack>;
 }
 
 /** This function gives the place of a point of the plane in a view, in pixels from the top left corner. */
@@ -68,5 +75,7 @@ export function zoomFrame(plan: ZoomPlan, view: ZoomView): ZoomFrame {
     const box = { x: at.x + label.ox, y: at.y + label.oy, w: label.w, h: label.h };
     return box.x < view.width && box.y < view.height && box.x + box.w > 0 && box.y + box.h > 0 ? [{ label, box }] : [];
   });
-  return { view, rung: plan.rungAt(view.scale), layers, labels };
+  const rung = plan.rungAt(view.scale);
+  const nearest = plan.rules.beyond === "nearest" && layers.some((l) => l.strokes.length === 0) ? plan.nearestTrack(rung, view) : undefined;
+  return { view, rung, layers, labels, ...(nearest === undefined ? {} : { nearest }) };
 }

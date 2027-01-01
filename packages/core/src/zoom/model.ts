@@ -107,15 +107,17 @@ export interface ZoomLadder {
  *   shows in the full range of its rungs. With `unranked`, the ranges do not go by rank. With `each-scale`, each frame places its labels alone.
  * - `blend`: with `share`, two rungs blend, and their shares add up to 1. With `gap`, no rung shows during the change.
  * - `places`: with `true`, each node stands at its place. With `merged`, the nodes of one group stand at their common center.
+ * - `beyond`: with `nearest`, a view that lacks a stroke points to the nearest track outside it. With `none`, such a view is empty.
  */
 export interface ZoomRules {
   readonly labels: "ranges" | "all" | "unranked" | "each-scale";
   readonly blend: "share" | "gap";
   readonly places: "true" | "merged";
+  readonly beyond: "nearest" | "none";
 }
 
 /** The rule of each new plan. */
-export const ZOOM_RULES: ZoomRules = Object.freeze({ labels: "ranges", blend: "share", places: "true" });
+export const ZOOM_RULES: ZoomRules = Object.freeze({ labels: "ranges", blend: "share", places: "true", beyond: "nearest" });
 
 /** This function gives the faults of a ladder. An empty list tells that a plan can use it. */
 export function checkZoomLadder(ladder: ZoomLadder): string[] {

@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { feature } from "topojson-client";
+import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import { LAND_FORMAT, type LandFile } from "../src/subway/file.ts";
 
@@ -25,6 +25,9 @@ const areas = [...Object.keys(BOROUGHS), ...AROUND].map((id) => {
   const rings = (geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates) as LandFile["areas"][number]["rings"];
   return { id, name: (county.properties as { name: string }).name, ...(BOROUGHS[id] === undefined ? {} : { borough: BOROUGHS[id] }), rings };
 });
+// An arc that only one county of the country has is the sea coast. An arc of two counties is a border on the land or in a river.
+const own = new Set(areas.map((a) => a.id));
+const shore = mesh(atlas, atlas.objects.counties, (a, b) => a === b && own.has(String((a as { readonly id?: string | number }).id))).coordinates as unknown as LandFile["shore"];
 const file: LandFile = {
   format: LAND_FORMAT,
   source: {
@@ -36,7 +39,8 @@ const file: LandFile = {
     scale: 10_000_000,
   },
   areas,
+  shore,
 };
-const lines = [`"format": ${JSON.stringify(file.format)}`, `"source": ${JSON.stringify(file.source)}`, `"areas": [\n${areas.map((a) => JSON.stringify(a)).join(",\n")}\n]`];
+const lines = [`"format": ${JSON.stringify(file.format)}`, `"source": ${JSON.stringify(file.source)}`, `"areas": [\n${areas.map((a) => JSON.stringify(a)).join(",\n")}\n]`, `"shore": [\n${shore.map((s) => JSON.stringify(s)).join(",\n")}\n]`];
 writeFileSync(join(import.meta.dirname, "../src/subway/land.json"), `{\n${lines.join(",\n")}\n}\n`);
-console.log(`${areas.length} areas.`);
+console.log(`${areas.length} areas, ${shore.length} coast lines.`);

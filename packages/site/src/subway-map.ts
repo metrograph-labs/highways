@@ -5,6 +5,7 @@ import { errorView } from "@mark1russell7/otel-ts/error-view";
 import { tracedFetch } from "@mark1russell7/otel-ts/spans";
 import { callerOf } from "@procedures/client/browser";
 import { barMetres, keepView, nodeNear, readHash, rungScale, towards, viewHash, zoomAt } from "./subway/camera.ts";
+import { beyondText, beyondView, type Beyond } from "./subway/beyond.ts";
 import { drawMap, mapScene, type MapPaint } from "./subway/draw.ts";
 import type { LandFile, SubwayFile } from "./subway/file.ts";
 import land from "./subway/land.json";
@@ -61,7 +62,7 @@ async function start(): Promise<void> {
   const reply = await tracedFetch(url);
   if (!reply.ok) throw new Error(`The data file answered with the status ${reply.status}.`);
   const file = (await reply.json()) as SubwayFile;
-  const map = subwayMap(file);
+  const map = subwayMap(file, land as unknown as LandFile);
   const { plane, ladder, graph } = map;
   const call = callerOf(subwayModule(map));
   const scene = mapScene(file, land as unknown as LandFile, plane);
@@ -88,6 +89,34 @@ async function start(): Promise<void> {
     return { dark, water: color("--sub-water"), land: color("--sub-land"), shore: color("--sub-shore"), ink: color("--ink"), muted: color("--muted"), route: color("--sub-route"), halo: color("--sub-land"), mark: color("--hi"), font: getComputedStyle(document.body).fontFamily };
   }
 
+  const signs = new Map(file.lines.map((l) => [l.id, l.base]));
+  /** The ways of the panel. A click on a button reads the last one. */
+  let ways: readonly Beyond[] = [];
+  const wayButtons = (["line", "shore"] as const).map((what) => {
+    const arrow = make("i", "\u2191");
+    arrow.setAttribute("aria-hidden", "true");
+    const text = make("span");
+    const el = button("", () => {
+      const way = ways.find((w) => w.what === what);
+      if (way !== undefined) go({ x: way.at.x, y: way.at.y }, "beyond");
+    });
+    el.append(arrow, text);
+    $("ways").append(el);
+    return { what, el, arrow, text };
+  });
+  /** This function shows the way to the nearest line and to the nearest sea coast. The panel hides when the view shows a line. */
+  function tellBeyond(next: readonly Beyond[]): void {
+    ways = next;
+    $("beyond").hidden = next.length === 0;
+    for (const { what, el, arrow, text } of wayButtons) {
+      const way = next.find((w) => w.what === what);
+      el.hidden = way === undefined;
+      if (way === undefined) continue;
+      arrow.style.rotate = `${way.degrees}deg`;
+      text.textContent = beyondText(way);
+    }
+  }
+
   const rungId = (v: ZoomView): string => plan.spans[plan.rungAt(v.scale)]!.rung.id;
   function show(next: ZoomView, why: string): void {
     const before = view;
@@ -104,6 +133,7 @@ async function start(): Promise<void> {
       rest = setTimeout(() => trace.rest(), ZOOM_REST_MS + 10);
     }
     tellRung(frame.rung);
+    tellBeyond(beyondView(frame, map.shore, (line) => signs.get(line) ?? line));
   }
   /** This function asks for one more frame of a move. */
   function ask(): void {
@@ -150,8 +180,9 @@ async function start(): Promise<void> {
   async function tellNames(): Promise<void> {
     const [lon, lat] = plane.toEarth(view);
     try {
-      const { names } = (await call(["subway", "frame"], { lon, lat, scale: view.scale, width: view.width, height: view.height })) as { names: string[] };
-      $("names").textContent = names.length === 0 ? "No name is in the view." : `Names in the view: ${names.join(", ")}.`;
+      const { names, beyond } = (await call(["subway", "frame"], { lon, lat, scale: view.scale, width: view.width, height: view.height })) as { names: string[]; beyond: unknown[] };
+      // The buttons of the panel tell the two ways, so this text only tells that no line is in the view.
+      $("names").textContent = `${beyond.length > 0 ? "No line is in the view. " : ""}${names.length === 0 ? "No name is in the view." : `Names in the view: ${names.join(", ")}.`}`;
     } catch (error) {
       log.error("The names of the view did not load.", error);
     }

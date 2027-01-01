@@ -1,5 +1,6 @@
-import type { Point, TextWidth, ZoomGraph, ZoomNode, ZoomTrack } from "@mark1russell7/highways";
-import type { SubwayFile, SubwayStation } from "./file.ts";
+import { nearestPlace, type Point, type TextWidth, type ZoomGraph, type ZoomNode, type ZoomTrack } from "@mark1russell7/highways";
+import { distanceText, wayTo } from "./beyond.ts";
+import { ENTRANCE_WORDS, type SubwayEntrance, type SubwayFile, type SubwayStation } from "./file.ts";
 import type { SubwayPlane } from "./plane.ts";
 
 /** The names of the boroughs, by the letters of the station table. */
@@ -47,6 +48,19 @@ function directionAt(file: SubwayFile, plane: SubwayPlane): (s: SubwayStation) =
   return (s) => at.get(keyOf(s.onTrack ?? s.at)) ?? { x: 0, y: 1 };
 }
 
+/** The distance from a station, in metres, below which an entrance has no direction in its name. */
+const AT_STATION = 10;
+
+/**
+ * This function gives the name of an entrance: its kind in plain words, and its distance and its direction from its station.
+ * The source has no street corner, so the name states only what the source knows.
+ */
+export function entranceName({ type, entry }: Pick<SubwayEntrance, "type" | "entry">, at: Point, station: Point): string {
+  const kind = `${ENTRANCE_WORDS[type] ?? "Entrance"}${entry ? "" : " (exit only)"}`;
+  const { metres, letters } = wayTo(station, at);
+  return metres < AT_STATION ? `${kind} at the station` : `${kind}, ${distanceText(metres)} ${letters}`;
+}
+
 /** This function makes the graph of the zoom from the file of the map. It knows the subway, and the zoom rule does not. */
 export function subwayGraph(file: SubwayFile, plane: SubwayPlane): ZoomGraph {
   const lineOf = new Map(file.lines.map((l) => [l.id, l]));
@@ -85,7 +99,12 @@ export function subwayGraph(file: SubwayFile, plane: SubwayPlane): ZoomGraph {
     const north = d.y <= 0 ? 1 : -1;
     nodes.push({ id: `platform/${s.id}${side}`, kind: "platform", rank: RANK.platform, name: s.platforms[side], x: at.x - d.y * north * sign * PLATFORM_ASIDE, y: at.y + d.x * north * sign * PLATFORM_ASIDE });
   }
-  file.entrances.forEach((e, i) => nodes.push({ id: `entrance/${i}`, kind: "entrance", rank: RANK.entrance, name: e.type, ...plane.toPlane(e.at) }));
+  file.entrances.forEach((e, i) => {
+    const at = plane.toPlane(e.at);
+    // An entrance of two levels has two stations. Its name uses the nearer one.
+    const station = nearestPlace(e.stops.map((id) => ({ points: [place.get(id)!] })), at)?.at ?? at;
+    nodes.push({ id: `entrance/${i}`, kind: "entrance", rank: RANK.entrance, name: entranceName(e, at, station), ...at });
+  });
 
   return {
     nodes,

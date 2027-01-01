@@ -53,6 +53,10 @@
             <button type="button" id="out" aria-label="Zoom out">&minus;</button>
           </div>
           <div class="sub-scale" id="scale" aria-hidden="true"><i></i><span></span></div>
+          <div class="sub-beyond" id="beyond" hidden>
+            <p>No line is in this view. Go to the nearest:</p>
+            <div id="ways"></div>
+          </div>
           <p class="sub-older" id="older" hidden></p>
         </div>
         <p class="hint">Drag to move. Use the wheel, two fingers or the keys + and &minus; to zoom. The keys 1 to 9 go to a step.</p>
@@ -96,7 +100,8 @@
         <h3>What this map does not know</h3>
         <ul>
           <li>The source gives one place for a station. The two platform markers stand 9 metres from it, by a rule of the drawing.</li>
-          <li>The shore has few points. The map does not show the narrow rivers, for example the East River. A station near the water can look as if it is in the water.</li>
+          <li>The source gives no street corner for an entrance. The name of an entrance tells its kind, and its distance and direction from the middle of its station.</li>
+          <li>The shore has few points. The map does not show the narrow rivers, for example the East River. A station near the water can look as if it is in the water. The way to the sea coast does not go to the bank of a river.</li>
           <li>The lines are the regular lines of a weekday. A dashed track has no regular train on a weekday.</li>
           <li>The map does not show live trains, and it does not plan a trip.</li>
         </ul>

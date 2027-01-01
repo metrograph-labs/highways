@@ -108,6 +108,26 @@ export interface SubwayFile {
   readonly entrances: readonly SubwayEntrance[];
 }
 
+/**
+ * The plain words for each type of entrance of the source. A person does not know the words of the source, for example "Easement - Street".
+ * An easement is a right to use the land of another owner. So such an entrance is in a building or on a lot that is not of the railway.
+ */
+export const ENTRANCE_WORDS: Readonly<Record<string, string>> = {
+  "Easement - Passage": "Passage on private land",
+  "Easement - Street": "Entrance on private land",
+  Elevator: "Elevator",
+  Escalator: "Escalator",
+  Overpass: "Overpass",
+  Ramp: "Ramp",
+  Stair: "Stairs",
+  "Stair/Escalator": "Stairs and escalator",
+  "Stair/Ramp": "Stairs and ramp",
+  "Stair/Ramp/Walkway": "Stairs, ramp and walkway",
+  "Station House": "Station house",
+  Underpass: "Underpass",
+  Walkway: "Walkway",
+};
+
 const text = (p: LonLat): string => `${p[0]},${p[1]}`;
 
 /**
@@ -138,6 +158,7 @@ export function checkSubway(file: SubwayFile): string[] {
     const signs = signsAt.get(text(end)) ?? signsAt.set(text(end), new Set()).get(text(end))!;
     for (const l of t.lines) signs.add(base.get(l) ?? l);
   }
+  for (const type of new Set(file.entrances.map((e) => e.type))) if (ENTRANCE_WORDS[type] === undefined) faults.push(`The type of entrance "${type}" has no plain words.`);
   const stops = new Set(file.stations.map((s) => s.id));
   const complexes = new Set(file.complexes.map((c) => c.id));
   for (const s of file.stations) {
@@ -176,4 +197,6 @@ export interface LandFile {
     /** The polygons of the area, each with its rings. */
     readonly rings: readonly (readonly (readonly LonLat[])[])[];
   }[];
+  /** The sea coast: the lines between the land and the water. A border between two counties is not one of them, also when the border is a river. */
+  readonly shore: readonly (readonly LonLat[])[];
 }

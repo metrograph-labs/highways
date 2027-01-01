@@ -67,13 +67,18 @@ export function strokeShare(frame: ZoomFrame): number {
   return frame.layers.reduce((sum, l) => sum + (l.strokes.length > 0 ? l.share : 0), 0);
 }
 
+/** This function gives the share of a frame that tells where the tracks are: by a stroke, or by the nearest track outside the view. */
+export function guideShare(frame: ZoomFrame): number {
+  return frame.nearest === undefined ? strokeShare(frame) : frame.layers.reduce((sum, l) => sum + l.share, 0);
+}
+
 const nameOf = (l: FrameLabel): string => `"${l.label.text}"`;
-const signOf = (f: ZoomFrame): string => JSON.stringify([f.rung, f.layers.map((l) => [l.rung, l.share, l.strokes.length, l.markers.map((m) => m.id)]), f.labels.map((l) => [l.label.id, l.box])]);
+const signOf = (f: ZoomFrame): string => JSON.stringify([f.rung, f.layers.map((l) => [l.rung, l.share, l.strokes.length, l.markers.map((m) => m.id)]), f.labels.map((l) => [l.label.id, l.box]), f.nearest?.at]);
 
 /**
  * This function examines a recorded zoom from the first rung to the last rung and back. It gives one fault for each frame that breaks a rule:
  *
- * - `empty`: a rung of the frame has no stroke in the view, or the frame shows no rung.
+ * - `empty`: a rung of the frame has no stroke in the view and the frame names no nearest track, or the frame shows no rung.
  * - `labels-overlap`: a label is over another label.
  * - `rung-missing`: the zoom does not show a rung of the ladder.
  * - `way-back`: a frame of the way back is different from the frame of the way in at the same scale.
@@ -82,7 +87,8 @@ export function checkZoom(plan: ZoomPlan, frames: readonly ZoomFrame[]): ZoomFau
   const faults: ZoomFault[] = [];
   frames.forEach((frame, i) => {
     const { scale } = frame.view;
-    if (strokeShare(frame) < 1 - 1e-9) faults.push({ kind: "empty", frame: i, scale, text: `The frame ${i} shows ${Math.round(100 * strokeShare(frame))}% of a picture.` });
+    const share = guideShare(frame);
+    if (share < 1 - 1e-9) faults.push({ kind: "empty", frame: i, scale, text: `The frame ${i} shows ${Math.round(100 * share)}% of a picture.` });
     const over = labelOverlaps(frame);
     if (over.length > 0) faults.push({ kind: "labels-overlap", frame: i, scale, text: `The frame ${i} has ${over.length} pairs of labels one over the other, for example ${nameOf(over[0]![0])} and ${nameOf(over[0]![1])}.` });
   });
