@@ -6,6 +6,7 @@ import type { Graph } from "../../model.ts";
 import { checkOptions } from "../../strategies/options.ts";
 import { measureQuality, routePairCrossings } from "../../bench/quality.ts";
 import { cornersRouter } from "../corners.ts";
+import { workCounts, workFrom } from "../../work.ts";
 import { SEAM_DEFAULTS, seamGraph, seamsRouter, seamsStrategy } from "./index.ts";
 
 const board = (seed: number): Graph => inputGraph(screenInputs(SCREEN_V2).find((i) => i.id === `screen-v2/packed-grid/s${seed}`)!);
@@ -61,6 +62,20 @@ describe("the router seams (PASS-SEAMS)", () => {
     const route = seamsRouter({ name: "seams" }).route(g).routes[0]!;
     expect(route.points.length).toBeGreaterThan(2);
     expect(checkProperties(g, { routes: [route] }, 10)).toEqual([]);
+  });
+
+  it("makes the graph of the seams only when an edge needs it", () => {
+    // The sight tests count the work of each corner graph, with no clock. Only the graph of the seams reads the option `k`.
+    // So two values of `k` give one count on a board where no edge needs that graph, and two counts on a packed board.
+    const sight = (g: Graph, k: number): number => {
+      const from = workCounts();
+      seamsRouter({ name: "seams", k }).route(g);
+      return workFrom(from).sight;
+    };
+    const boards = screenInputs(SCREEN_V3).filter((i) => i.id.endsWith("/s0"));
+    const built = boards.filter((i) => sight(inputGraph(i), 4) !== sight(inputGraph(i), 24)).map((i) => i.id);
+    expect(boards).toHaveLength(15);
+    expect(built).toEqual(["screen-v3/packed-grid/s0"]);
   });
 
   it("gives the same routes each time", () => {

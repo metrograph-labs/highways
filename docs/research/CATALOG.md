@@ -208,6 +208,7 @@ Each idea of wave 1 changes a step or a router that exists. It changes the plugs
 - **Expected wins.** `R5`, `B1`, `B2`, `R1`, `R4` and `R10`.
 - **The screen that decides.** The screen boards `small-clustered`, `case-dense-groups`, `case-many-groups` and `mid-fanout`, with 5 seeds. `EDA-029` and `NAT-017` keep a setting when it is better than `discount` 0.5 on `B1` and the `B3` q95. `NAT-035` and `EDA-030` keep when the `B6` max falls.
 - **Cost.** 10 small prototypes and 1 medium prototype.
+- **The rows in the benchmark.** Each kept idea of wave 1 has a row on four boards in a side table of `pnpm bench` ([`kept-ideas.ts`](../../packages/core/scripts/kept-ideas.ts)). The nightly run prints the table.
 
 ### Wave 2: the step `highway`
 
@@ -928,19 +929,21 @@ The next table has the guards of the step `router` over all the families: 6 in `
 - So `seams` stays opt-in, for a board with boxes that touch. No default uses it.
 - The router is on `OPT_IN_STRATEGIES` with these numbers, so the compare page shows it.
 
-The time comes from the nightly runs of the workflow `Bench`. Each night races `seams` and `shared` in turn on one computer, and a cell is the median of 3 times. The two nights are the runs [51936732681](https://github.com/metrograph-labs/highways/actions/runs/51936732681) and [52098023855](https://github.com/metrograph-labs/highways/actions/runs/52098023855), on two processors.
+The time comes from the nightly runs of the workflow `Bench`. Each night races `seams` and `shared` in turn on one computer, and a cell is the median of 3 times. The six nights are the runs [51936732681](https://github.com/metrograph-labs/highways/actions/runs/51936732681), [52098023855](https://github.com/metrograph-labs/highways/actions/runs/52098023855), [52297833752](https://github.com/metrograph-labs/highways/actions/runs/52297833752), [52515578738](https://github.com/metrograph-labs/highways/actions/runs/52515578738), [52740793513](https://github.com/metrograph-labs/highways/actions/runs/52740793513) and [52959856349](https://github.com/metrograph-labs/highways/actions/runs/52959856349), on three processors.
 
-| Board | Boxes | Time against `shared` | Interval of 95% over 2 nights | Verdict |
+| Board | Boxes | Time against `shared` | Interval of 95% over 6 nights | Verdict |
 |---|---:|---:|---:|---|
-| `tiny-uniform` | 10 | 1.73 | 1.66 to 1.80 | `slower` |
-| `small-clustered` | 100 | 1.16 | 0.87 to 1.55 | `no verdict` |
-| `grid-400` | 400 | 0.76 | 0.72 to 0.80 | `faster` |
+| `tiny-uniform` | 10 | 1.74 | 1.69 to 1.79 | `slower` |
+| `small-clustered` | 100 | 1.15 | 1.11 to 1.19 | `slower` |
+| `grid-400` | 400 | 0.75 | 0.74 to 0.77 | `faster` |
 
-- Thus `seams` takes more time on a small board, and less time on a board of 400 boxes. One ratio for all boards does not exist.
-- The unit of the interval is one night. With 2 nights, the t factor is 12.7, so the interval is wide.
+- Thus `seams` takes more time on a board of 10 or 100 boxes, and less time on a board of 400 boxes. One ratio for all boards does not exist.
+- The unit of the interval is one night. With the first 2 nights, the t factor was 12.7, and the board of 100 boxes had no verdict. With 6 nights, the factor is 2.57.
 - These three boards have no boxes that touch. The paired time on `packed-grid` waits for a run of the workflow `Screen`.
+- These six nights timed a router that made its second corner graph on each board. Since 2027-01-01, the router makes it only at the first edge that needs it, and no edge of these three boards does. The routes do not change.
+- The nights after this change give the new times. Give each one to `scripts/seam-verdict.ts` with `--night`, and drop the six old nights with `--since`.
 - An older ratio of 0.67 came from drawn settings that were not paired. The page does not show it.
-- The record is [`seam-verdict/record.json`](../../packages/core/scripts/data/seam-verdict/record.json), from `scripts/seam-verdict.ts`. The option `--night` adds one night.
+- The record is [`seam-verdict/record.json`](../../packages/core/scripts/data/seam-verdict/record.json), from `scripts/seam-verdict.ts`. Each option `--night` adds one night.
 
 ## The verdict over families of the screens (SCREEN-WEIGHT)
 
@@ -2987,6 +2990,8 @@ A cell with three labels gives `screen-v1`, `screen-v2` and `screen-v3`. `none` 
 - `auction` lowers the turn next to a plug (R11) and gets worse on R4 and B1.
 - `rip-up` is worse on R1 and B1 on each set. Its aim was a smaller spread over the orders of the edges. That spread is 0 for `shared` and for `rip-up`, so the strategy has nothing to win.
 - `angle-cross` has 26% fewer crossings on `screen-v3` and saves 52% more ink. R4 rises by 22%.
+- The decision of 2027-01-01: the compare page does not show `rip-up` and `angle-cross` yet. Its notes state only times from CI, and CI has no time of these two. The nightly race of `Bench` times both from this date (`NEXT_OPT_IN` of `scripts/opt-in-race.ts`).
+  After 2 nights, `scripts/opt-in-times.ts` gives the ratio of each board. Then the two routers go on `OPT_IN_STRATEGIES` with their notes, and their names leave `NEXT_OPT_IN`.
 - The row of `sections-termites` is against `sections`, because only the hubs differ. The hubs of the termites have fewer crossings and save more ink on each set, and no guard gets worse. So they are a candidate for the hubs of `sections`.
 
 One keep rule of the twelve records holds as it is written: the test of `layers`. The test of `moats` holds too, because its rule is a limit that the tests hold. Each of the other ten has a number in the record of its idea.
@@ -3345,7 +3350,7 @@ The guard `moves` limits each step in place of that. A point moves at most half 
 
 ### The read of the solvers on the three sets
 
-This read is from one shared computer on 2026-12-29. It has no times, because a time comes only from CI. The options of `energy` and `xpbd` were set on `screen-v1` only. Each value is the mean over the boards.
+This read is from one shared computer on 2026-12-29. It has no times, because a time comes only from CI. [The times](#the-times-of-the-solvers-in-ci) have their own section. The options of `energy` and `xpbd` were set on `screen-v1` only. Each value is the mean over the boards.
 
 | Row | Turn (R4) v1 | v2 | v3 | Mean clearance (R8) v3 | Tight share (R8) v3 |
 |---|---:|---:|---:|---:|---:|
@@ -3359,13 +3364,13 @@ This read is from one shared computer on 2026-12-29. It has no times, because a 
 
 | Idea | Keep rule | Result |
 |---|---|---|
-| RULE-011 | No box crossing and no new route crossing, at 2 times the time or less | The quality part is met. The time is not read |
-| RULE-022 | The clearance of `rules-elastic` in half the time, with no box crossing | Not met: the mean clearance on `screen-v3` is 17.10, and `rules-elastic` has 17.26. No box crossing. The time is not read |
-| RULE-023 | No box crossing at each step, at 2 times the time or less | The quality part is met. The time is not read |
+| RULE-011 | No box crossing and no new route crossing, at 2 times the time or less | The two parts are met on the boards of the screens |
+| RULE-022 | The clearance of `rules-elastic` in half the time, with no box crossing | Not met: the mean clearance on `screen-v3` is 17.10, and `rules-elastic` has 17.26. No box crossing. The time is also not met |
+| RULE-023 | No box crossing at each step, at 2 times the time or less | The two parts are met on the boards of the screens |
 | RULE-026 | 20% less bending energy than `rules-elastic` | Not met: 3% less turn on `screen-v3` |
 | RULE-009 | No narrow gap where the channel has room | Not met: 2,400 stay on `screen-v3` |
 
-- The module `packages/core/scripts/screens/rule-times.ts` has the five rows of the time parts. Its header gives the inputs of the paired run of `Screen`, which reads the three times in CI.
+- The module `packages/core/scripts/screens/rule-times.ts` has the five rows of the time parts. Its header gives the inputs of the paired run of `Screen`, which reads the three times in CI. Two runs are [in the record](#the-times-of-the-solvers-in-ci).
 - `energy` is the best row. On `screen-v3` it has less turn than `shared` on 138 of 150 boards, and more on 6. Its verdict is better on R4, R5 and B1, and no guard is worse.
 - The tight share is the share of the legs that are nearer to a box than the limit, so less is better. On `screen-v3`, each row that limits its steps has less than `shared`.
 - `energy` also has a cost. The mean clearance falls by 1%, and the alignment (P3) gets worse on 97 of 150 boards.
@@ -3375,6 +3380,43 @@ This read is from one shared computer on 2026-12-29. It has no times, because a 
 - `packages/core/scripts/leg-gaps.ts` counts the gaps under 4 px between parallel legs. On `screen-v3`, `shared` has 2,504 with room for more, `nudge` has 3,081 and `xpbd` has 2,407. The option `least` lowers this to 2,400 only, because the limits of a step win over the gap.
 - So `nudge` does not give the gaps that RULE-009 asks for, and the old reason of that idea was wrong.
 - An equal constraint for the alignment (RULE-052) had a build, and it is not in the package. It gave 4% to 5% more leg coordinates, and its rule asks for 30% fewer.
+
+### The times of the solvers in CI
+
+Two runs of the workflow `Screen` read these times, with 5 jobs each. Run 52615821202 has the 14 boards of `screen-v1`, and run 52638870268 has the 60 boards of `screen-v2`. The two arms of a ratio ran in turn on one computer.
+
+A claim is `within` its limit when 95% of the boards are within it. It is `beyond` when more than 5% of the boards are beyond it. Each board has an interval over the jobs, and the time of `rules-elastic` against itself gives the noise.
+
+| Idea | Ratio | Limit | Set | Median | Largest | Boards within | Outcome |
+|---|---|---:|---|---:|---:|---:|---|
+| RULE-011 | `rules-moves` / `rules-elastic` | 2 | `screen-v1` | 1.10 | 1.65 | 14 of 14 | within |
+| RULE-011 | `rules-moves` / `rules-elastic` | 2 | `screen-v2` | 1.13 | 1.71 | 60 of 60 | within |
+| RULE-022 | `xpbd` / `rules-elastic` | 0.5 | `screen-v1` | 0.72 | 0.82 | 2 of 14 | beyond |
+| RULE-022 | `xpbd` / `rules-elastic` | 0.5 | `screen-v2` | 0.64 | 0.85 | 15 of 60 | beyond |
+| RULE-023 | `energy` / `rules-energy` | 2 | `screen-v1` | 0.35 | 0.62 | 14 of 14 | within |
+| RULE-023 | `energy` / `rules-energy` | 2 | `screen-v2` | 0.34 | 0.67 | 60 of 60 | within |
+
+This table has the time of each router divided by the time of `shared`: the median over the boards. These times are not paired, so they have no outcome.
+
+| Router | `screen-v1` | `screen-v2` |
+|---|---:|---:|
+| `rules-moves` | 7.82 | 11.02 |
+| `rules-energy` | 31.94 | 42.81 |
+| `energy` | 8.49 | 12.15 |
+| `xpbd` | 3.64 | 4.98 |
+| `rules-elastic` | 5.55 | 7.91 |
+
+- `energy` needs 0.34 of the time of `rules-energy` on `screen-v2`, and it has less turn. So the Newton steps are the better solver of the same energy.
+- `rules-moves` needs 13% more time than `rules-elastic` on `screen-v2`. Its rule permits 2 times the time.
+- `xpbd` needs 0.64 of the time of `rules-elastic` on `screen-v2`, and its rule asks for 0.5. It is the fastest of the five rows.
+- Each row is slower than `shared`. The quality of `energy` has the price of 12 times the time of `shared` on `screen-v2`.
+- The keep rule of RULE-023 names the input `mid-clustered`, and the two sets do not have it. So its stage stays `screened`.
+- The record is [`rule-times/record.json`](../../packages/core/scripts/data/rule-times/record.json), from `packages/core/scripts/rule-times.ts`. A test calculates each row again from the reports of the jobs.
+- `screen-v3` has no timed run.
+- The module `packages/core/scripts/screens/rule-untimed.ts` has the 12 rows of the rule routers that have no time. Its header gives the inputs of one run of `Screen` for all of them. The rule files `torque`, `image`, `repulsion` and `magnetic` are settings of `rules`, and they have no time of their own.
+- With these times, `energy` and `xpbd` are in `OPT_IN_STRATEGIES`. So the nightly bench races them, and the demo and the compare page show them. The bench part `opt-in` took 86 s of its 30 minutes before they came.
+- [Three sweep records](sweeps/README.md#the-source-of-each-record) give the curves of the options of 8 rule routers. The explorer page draws one record, the newest one that fits: `rules`, `energy` and `xpbd`. It links the file of each other record.
+- `routeDrawSpace` does not draw them, and it does not draw the value `moves` of the guard of `rules`. The plan of the first grammar screen has measured times, and a new draw has other points. They enter the draw after that screen.
 
 ### The image losses in the energy
 

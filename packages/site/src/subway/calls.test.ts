@@ -2,8 +2,9 @@ import { zoomPlan } from "@mark1russell7/highways";
 import { assertSpansEnded, captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { callerOf } from "@procedures/client/browser";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import type { SubwayFile } from "./file.ts";
+import type { LandFile, SubwayFile } from "./file.ts";
 import { textRoom } from "./graph.ts";
+import land from "./land.json";
 import { subwayMap } from "./map.ts";
 import sample from "./marks/name-missing-brooklyn-bridge.json";
 import { subwayModule } from "./procedures.ts";
@@ -11,7 +12,7 @@ import json from "./subway.json";
 import { ZoomTrace, ZOOM_REST_MS } from "./telemetry.ts";
 
 const telemetry = captureTelemetry();
-const map = subwayMap(json as unknown as SubwayFile);
+const map = subwayMap(json as unknown as SubwayFile, land as unknown as LandFile);
 const call = callerOf(subwayModule(map));
 const unregister = telemetry.register();
 beforeEach(() => telemetry.reset());
@@ -37,6 +38,14 @@ describe("the typed calls of the map", () => {
     const frame = (await call(["subway", "frame"], { ...TIMES_SQ, scale: 0.6 })) as { rung: string; names: string[] };
     expect(frame.rung).toBe("lines");
     expect(frame.names).toContain("Times Sq-42 St");
+  });
+
+  it("tell the way to the nearest line and to the nearest shore from a view with no line, and record the distance", async () => {
+    const frame = (await call(["subway", "frame"], { lon: -73.9654, lat: 40.7829, width: 390, height: 844, scale: 5 })) as { strokes: number; beyond: { what: string; metres: number }[] };
+    expect(frame.strokes).toBe(0);
+    expect(frame.beyond.map((b) => b.what)).toEqual(["line", "shore"]);
+    expect((await telemetry.metricPoints()).map((p) => p.name)).toContain("subway.beyond.distance");
+    expect(await call(["subway", "frame"], { ...TIMES_SQ, scale: 5 })).toMatchObject({ beyond: [] });
   });
 
   it("record a zoom over all nine steps with no fault", async () => {

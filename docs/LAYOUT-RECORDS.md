@@ -200,7 +200,7 @@ The core registers its generators as families of the shared registry of `@mark1r
   - The chosen boards are small, with 2 to 19 boxes. Larger boards of `random-blocks` are near a known family. The best case with 40 or more boxes, 40 or more edges and 10% of blocks is row 49 of its search. It has the distance 0.107 on the seeds of the search, and 0.084 on 20 other seeds.
 - The record `packages/core/scripts/data/family-breaks/record.json` counts the boards on which a router breaks a hard rule, for each candidate and each router. Its module has the predictions and their results.
   - On `treemap` and on `random-blocks`, `straight` and `plugs` break a rule on 20 of 20 boards. No other router breaks one on the three families.
-  - Two candidates that stayed out show faults. On `import-graph`, 13 routers that share ways go through a frame on 20 of 20 boards, and `seams` gives no route to some edges.
+  - Two candidates that stayed out show faults. On `import-graph`, 15 routers that share ways go through a frame on 20 of 20 boards, and `seams` gives no route to some edges.
   - On `service-map`, the counts of a level of `sections` do not add up on 5 of 20 boards. No family of the generator shows this fault at its first 5 seeds.
 - A new weekly family goes at the end of `WEEKLY_FAMILIES`. A new screen set is a separate item.
 

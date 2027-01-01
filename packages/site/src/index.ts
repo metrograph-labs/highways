@@ -4,7 +4,7 @@ import demoText from "../content/demo.md?raw";
 import levelsText from "../content/levels.md?raw";
 import noBenchText from "../content/nobench.md?raw";
 import readme from "../../../README.md?raw";
-import { benchLabel } from "./bench-label.ts";
+import { benchLabel, rowsOfPage } from "./bench-label.ts";
 import { CurveLoader } from "./curve-load.ts";
 import type { PageBenchRow } from "./bench-rows.ts";
 import { html, inline, README, sectionOf } from "./content.ts";
@@ -569,7 +569,7 @@ async function bench(): Promise<void> {
   let meta: { sha?: string; date?: string; run?: number } = {};
   try {
     const r = await fetch(`${base}bench.json`);
-    if (r.ok) rows = (await r.json()) as PageBenchRow[];
+    if (r.ok) rows = rowsOfPage((await r.json()) as PageBenchRow[], ROUTERS);
     const m = await fetch(`${base}bench-meta.json`);
     if (m.ok) meta = (await m.json()) as typeof meta;
   } catch {

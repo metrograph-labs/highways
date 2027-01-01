@@ -39,15 +39,15 @@ export function pageStartModule(site: BuiltSite): ProcedureModule {
     .path(["pages", "start"])
     .input(z.object({}))
     .output(z.object({ ok: z.boolean(), pages: z.array(z.object({ page: z.string(), bytes: z.number(), files: z.array(file) })), checks: z.array(check) }))
-    .handler(() => observed("pages.start", () => {
+    .handler(() => observed("pages.start", async () => {
       if (site.pages.length === 0) throw new Error("The build has no page, so the budget has no read.");
       const size = metrics.getMeter(PAGE_START_SCOPE).createGauge("page_start.size", { unit: "By", description: "The bytes of the first load of a page, with gzip." });
-      const pages = site.pages.map((page) => {
-        const files = firstLoad(page, site.base, site.read);
+      const pages = await Promise.all(site.pages.map(async (page) => {
+        const files = await firstLoad(page, site.base, site.read);
         const { bytes } = loadOf(files);
         size.record(bytes, { "page.name": page });
         return { page, bytes, files };
-      });
+      }));
       const checks = pages.flatMap(({ page, files }) => checkPage(page, files));
       const over = checks.filter((c) => !c.ok);
       for (const c of over) log.error(`The page ${c.page} is over its budget on the ${c.device}: ${c.measure} is ${Math.round(c.value)}, and the limit is ${c.limit}.`, { "page.name": c.page, "device.class": c.device });

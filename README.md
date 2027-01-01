@@ -30,7 +30,7 @@ The [strategies page](https://metrograph-labs.github.io/highways/strategies.html
 | H2 | Bundles by rule, ordered lanes and the data to unpack a bundle | Done |
 | H3 | The tree of sections, the highways and the zoom levels | In progress |
 | H4 | A race of the strategies for each step | Later |
-| H5 | Stability: an incremental mode and a full recompute | Later |
+| H5 | Stability: an incremental mode and a full recompute (`reroute`) | Done |
 
 ## The routers
 
@@ -145,6 +145,8 @@ A third table compares each curve type to the polylines of each router, on the f
 
 A fourth table measures the room of the links on a packed board of touching boxes. It compares the packed board, the board with a gutter only and the board that `makeRoom` opens. Three more tables change one knob of the room at a time: `maxGrowth`, the lane order with the spacing, and the gutter with the passes.
 
+One side table gives the kept ideas of wave 1 (BUILD-W). Each row sets the result with the idea next to the result without it, on one board. It gives the measure that kept the idea. The row of an idea of a router also gives the bundle measures B2, B3 and B6. The idea `EDA-004` is a lane rule of the gaps, so its row gives only the lanes. A test fails when a kept idea of wave 1 has no row, or when its gain is gone on each board.
+
 The workflow `Bench` races the routers in CI, in parts that run at the same time. A change of `packages/core` on `main` races the fixtures to 10 000 nodes. Each night, the workflow races all the fixtures, to 100 000 nodes. A run by hand with `max` 100000 does the same. The last job joins the parts with `pnpm bench:join`. The join fails when a part of the plan has no rows or no report. It writes the table to the summary of the run and keeps `bench.json` as an artifact.
 
 The workflow divides the step `highway` of the suite into 10 shards to 1 000 nodes, one job each (BENCH-GREEN). A dispatch caps `mlseb` at 400 nodes by default, and the nightly run has no cap. Each part to 1 000 nodes pairs each strategy with `shared`. The ratio of the times comes from one CPU, so it compares better between runs than the time.
@@ -191,6 +193,8 @@ The benchmark also races the routers on three case boards of made-up data. Each 
 | `case-many-groups` | On a level with many groups, links go around the outer edge of the board. |
 
 `measureStability` compares two results of the same graph with the discrete Fréchet distance of each route.
+
+`reroute` has the two modes of step H5. The mode `incremental` routes only the edges that a change touches, and the mode `full` routes each edge. A side table of the benchmark gives the time, the work and the stability of the two modes. Its gate fails when `incremental` does too much work or moves more routes than `full`. It also fails when paired rounds show that `incremental` is slower. A noisy run gives no read.
 
 ## Packages
 

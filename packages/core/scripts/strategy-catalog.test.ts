@@ -7,40 +7,43 @@ import * as core from "../src/index.ts";
 import { exactBoard } from "../src/bench/screen/exact-set.ts";
 import { CENSUS } from "../src/census.test-util.ts";
 import { routeSpace } from "../src/route-space.ts";
-import { strategyCatalog } from "../src/strategies/catalog.ts";
+import { MEMBER_FORMS } from "../src/portfolio/members.ts";
+import { MEMBER_STEP, strategyCatalog } from "../src/strategies/catalog.ts";
 import type { AnyStrategy, Strategy } from "../src/strategies/model.ts";
-import { BASELINE_STRATEGIES, KEYED_STRATEGIES, keyOfStrategy, OPT_IN_STRATEGIES, strategyOfKey, UNSCREENED_STRATEGIES } from "../src/strategies/opt-in.ts";
+import { BASELINE_STRATEGIES, KEYED_STRATEGIES, keyOfStrategy, OPT_IN_STRATEGIES, UNSCREENED_STRATEGIES } from "../src/strategies/opt-in.ts";
 import { findStrategy } from "../src/strategies/model.ts";
-import { boardsOf, CATALOG_STRATEGIES, runFacts, runOnBoard, type RunFacts } from "./strategy-catalog.ts";
+import { boardsOf, boardsOfEntry, CATALOG_ENTRIES, CATALOG_STRATEGIES, runFacts, runOnBoard, type RunFacts } from "./strategy-catalog.ts";
 
 /** The count of the params of the space that set no option of their own entry: each switch of an option, and the gap of the plugs of the stage option `facing`. */
 const SPACE_ONLY = 10;
 
-/** The facts of the last run of each strategy. The probes and the case of the two processes read them, so they start no run of their own. */
-const lastRun = new Map<AnyStrategy, RunFacts>();
+/** The facts of the last run of each entry, by key. The probes and the case of the two processes read them, so they start no run of their own. */
+const lastRun = new Map<string, RunFacts>();
 
-/** This function runs a strategy and keeps the facts of the run. */
-const runNow = (s: AnyStrategy): RunFacts => {
-  const facts = runFacts(s);
-  lastRun.set(s, facts);
+/** This function runs the strategy of an entry and keeps the facts of the run. */
+const runNow = (key: string): RunFacts => {
+  const s = strategyOf(key);
+  const facts = runFacts(s, boardsOfEntry(key, s));
+  lastRun.set(key, facts);
   return facts;
 };
-const factsOf = (s: AnyStrategy): RunFacts => lastRun.get(s) ?? runNow(s);
+const factsOf = (key: string): RunFacts => lastRun.get(key) ?? runNow(key);
 
 const optIn = new Set<AnyStrategy>([...OPT_IN_STRATEGIES, ...UNSCREENED_STRATEGIES, ...BASELINE_STRATEGIES]);
-const registry: readonly RegistryEntry[] = CATALOG_STRATEGIES.map((s) => ({
-  key: keyOfStrategy(s),
+const members = Object.keys(MEMBER_FORMS);
+const registry: readonly RegistryEntry[] = [...CATALOG_ENTRIES].map(([key, s]) => ({
+  key,
   defaults: s.defaults as Readonly<Record<string, unknown>>,
-  optIn: optIn.has(s),
+  optIn: optIn.has(s) || key.startsWith(`${MEMBER_STEP}/`),
   baseline: BASELINE_STRATEGIES.includes(s),
   ...(s.maxNodes === undefined ? {} : { limits: { nodes: { max: s.maxNodes } } }),
-  run: () => runNow(s).hash,
+  run: () => runNow(key).hash,
 }));
 
 const strategyOf = (key: string): AnyStrategy => {
-  const found = strategyOfKey(key);
-  if (!found.ok) throw new Error(found.reason);
-  return found.strategy;
+  const found = CATALOG_ENTRIES.get(key);
+  if (found === undefined) throw new Error(`The catalog has no strategy ${key}.`);
+  return found;
 };
 
 /** This function gives the entry of a routing option: a router with its name, or the plan with its name. */
@@ -105,17 +108,17 @@ const options: CatalogCheckOptions = {
   spaces: [routeSpace],
   paramRoutes: routesOfSpace(),
   probes: [
-    { field: "nodePositions", value: "host", refuses: (key) => factsOf(strategyOf(key)).moves },
-    { field: "nodePositions", value: "engine", refuses: (key) => { const { moves } = factsOf(strategyOf(key)); return moves === undefined ? undefined : !moves; } },
+    { field: "nodePositions", value: "host", refuses: (key) => factsOf(key).moves },
+    { field: "nodePositions", value: "engine", refuses: (key) => { const { moves } = factsOf(key); return moves === undefined ? undefined : !moves; } },
   ],
   refusesChoice,
 };
 
 describe("the strategy catalog", () => {
-  it("has one entry for each strategy with a key, and breaks no rule against the live engine", () => {
+  it("has one entry for each strategy with a key and each member of the portfolio, and breaks no rule against the live engine", () => {
     const check = checkCatalog(strategyCatalog, registry, options);
     expect(check.faults).toEqual([]);
-    expect(strategyCatalog.strategies).toHaveLength(CATALOG_STRATEGIES.length);
+    expect(strategyCatalog.strategies).toHaveLength(CATALOG_STRATEGIES.length + members.length);
     // A curve strategy gets a polyline and no node, so no run can examine who owns the positions.
     const curves = CATALOG_STRATEGIES.filter((s) => s.step === "curve").length;
     expect(check.notRun).toHaveLength(2 * curves);
@@ -135,7 +138,7 @@ describe("the strategy catalog", () => {
     // The test program is a process of its own, so one other process is enough for the main check. The census job starts two.
     if (CENSUS) expect(line()).toBe(first);
     const hashes = JSON.parse(first) as Record<string, string>;
-    expect(hashes).toEqual(Object.fromEntries(CATALOG_STRATEGIES.map((s) => [keyOfStrategy(s), factsOf(s).hash])));
+    expect(hashes).toEqual(Object.fromEntries([...CATALOG_ENTRIES.keys()].map((key) => [key, factsOf(key).hash])));
     for (const entry of strategyCatalog.strategies) expect(entry.deterministic, entry.key).toBe(hashes[entry.key] !== undefined);
   }, 120_000);
 
@@ -164,7 +167,7 @@ describe("the strategy catalog", () => {
     const baselines = strategyCatalog.strategies.filter((e) => e.baseline === true);
     expect(baselines.map((e) => e.key).sort()).toEqual(BASELINE_STRATEGIES.map(keyOfStrategy).sort());
     expect(baselines.every((e) => e.optIn)).toBe(true);
-    expect(strategyCatalog.strategies.filter((e) => e.optIn)).toHaveLength(optIn.size);
+    expect(strategyCatalog.strategies.filter((e) => e.optIn)).toHaveLength(optIn.size + members.length);
     for (const [key, option] of [["highway/select", "generators"], ["highway/consensus", "members"], ["highway/search", "pool"], ["highway/hub-arcs", "generators"]] as const) {
       const entry = strategyCatalog.strategies.find((e) => e.key === key)!;
       const declaration = entry.options[option]!;
@@ -173,11 +176,22 @@ describe("the strategy catalog", () => {
     }
   });
 
+  it("has a record for each member of the portfolio: its settings, its kind and its node limit", () => {
+    const records = new Map(strategyCatalog.strategies.filter((e) => e.step === MEMBER_STEP).map((e) => [e.id, e]));
+    expect([...records.keys()]).toEqual(members);
+    expect(records.get("shared-flow-a06-p3")).toMatchObject({ key: "member/shared-flow-a06-p3", kind: "single", describe: "The router `shared` with `cost` flow, `alpha` 0.6 and `passes` 3.", options: {} });
+    expect(records.get("shared")!.describe).toBe("The router `shared` at its defaults.");
+    expect(records.get("w2c:zipper+stretch-b1.1")).toMatchObject({ kind: "composite", describe: "The highway strategy `zipper+stretch` with `budget` 1.1." });
+    // A member with the options of its plan has the declarations of that plan.
+    expect(records.get("hw:cubu")!.options).toEqual(strategyCatalog.strategies.find((e) => e.key === "highway/cubu")!.options);
+    for (const [id, e] of records) expect(e.limits["nodes"]?.max, id).toBe(CATALOG_ENTRIES.get(e.key)!.maxNodes);
+  });
+
   it("writes a file that a reader of the contract takes, with the version of the package", () => {
     const text = writeStrategyCatalog(strategyCatalog, "1.2.3");
     const parsed = parseStrategyCatalog(JSON.parse(text));
     expect(parsed.ok && parsed.catalog.version).toBe("1.2.3");
-    expect(parsed.ok && parsed.catalog.strategies).toHaveLength(CATALOG_STRATEGIES.length);
+    expect(parsed.ok && parsed.catalog.strategies).toHaveLength(CATALOG_STRATEGIES.length + members.length);
   });
 });
 

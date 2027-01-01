@@ -1,6 +1,6 @@
 import { dist, type Point } from "../geom.ts";
 import { toScreen, zoomFrame, type ZoomView } from "./frame.ts";
-import { labelOverlaps, strokeShare } from "./record.ts";
+import { guideShare, labelOverlaps } from "./record.ts";
 import { ZOOM_RULES, type ZoomRules } from "./model.ts";
 import type { ZoomPlan } from "./plan.ts";
 
@@ -10,7 +10,7 @@ export type ZoomMarkKind = "labels-overlap" | "empty" | "name-missing" | "name-f
 /** For each kind of mark, the older rule that has this fault. */
 export const ZOOM_MARK_CONTROLS: Readonly<Record<ZoomMarkKind, Partial<ZoomRules>>> = Object.freeze({
   "labels-overlap": { labels: "all" },
-  empty: { blend: "gap" },
+  empty: { blend: "gap", beyond: "none" },
   "name-missing": { labels: "unranked" },
   "name-flickers": { labels: "each-scale" },
   "wrong-place": { places: "merged" },
@@ -50,8 +50,8 @@ export function checkZoomMark(plan: ZoomPlan, mark: ZoomMark): ZoomMarkVerdict {
   const frame = zoomFrame(plan, mark.view);
   const at = toScreen(mark.view, mark.at);
   if (mark.kind === "empty") {
-    const share = strokeShare(frame);
-    return share > 1 - 1e-9 ? { good: true, text: "The view shows a full picture." } : { good: false, text: `The view shows ${Math.round(100 * share)}% of a picture.` };
+    const share = guideShare(frame);
+    return share > 1 - 1e-9 ? { good: true, text: frame.nearest === undefined ? "The view shows a full picture." : "A part of the view has no track, and the view points to the nearest one." } : { good: false, text: `The view shows ${Math.round(100 * share)}% of a picture.` };
   }
   if (mark.kind === "labels-overlap") {
     const near = labelOverlaps(frame).filter((pair) => pair.some(({ box }) => dist(at, { x: Math.min(Math.max(at.x, box.x), box.x + box.w), y: Math.min(Math.max(at.y, box.y), box.y + box.h) }) <= ZOOM_MARK_REACH));

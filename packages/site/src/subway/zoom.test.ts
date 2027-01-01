@@ -8,7 +8,7 @@ import { subwayMap, SUBWAY_LADDER } from "./map.ts";
 import { listOf, markOnPlane, markSchema, markToFile, splitMarks } from "./mark-file.ts";
 import json from "./subway.json";
 
-const map = subwayMap(json as unknown as SubwayFile);
+const map = subwayMap(json as unknown as SubwayFile, land as unknown as LandFile);
 const { file, graph, plan, plane } = map;
 const older = (rules: Partial<ZoomRules>) => zoomPlan(graph, SUBWAY_LADDER, textRoom, rules);
 const stationsAt = (scale: number): string[] => plan.markers(plan.rungAt(scale)).filter((m) => m.kind === "station").map((m) => m.id);
@@ -97,6 +97,15 @@ describe.each([[390, 844], [1280, 800]])("a recorded zoom at %i by %i pixels", (
     expect(frames).toHaveLength(319);
     expect(new Set(frames.map((f) => f.rung)).size).toBe(9);
     expect(checkZoom(plan, frames)).toEqual([]);
+  });
+
+  it("has no empty step at a place between the lines, and it is empty there when the rule changes back", () => {
+    const park = { ...path("Times Sq-42 St"), ...plane.toPlane([-73.9654, 40.7829]) };
+    const frames = recordZoom(plan, park);
+    expect(frames.some((f) => f.nearest !== undefined)).toBe(true);
+    expect(checkZoom(plan, frames)).toEqual([]);
+    const before = older({ beyond: "none" });
+    expect(new Set(checkZoom(before, recordZoom(before, { ...park, steps: 60 })).map((f) => f.kind))).toEqual(new Set(["empty"]));
   });
 
   it("finds the faults of the older rules", () => {

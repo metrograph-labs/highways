@@ -23945,7 +23945,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The guard `moves` of the rule files. It limits each step of a point to half of the distance to the nearest box edge or leg. The quality part of the keep rule holds. No board of the three sets has a new crossing, and the last guard sends back no route. With the guard `routes`, it sends back 28% of the moved routes of `elastic` on `screen-v3`. On that set the verdict is better on R4, R5 and B1, with 16% less turn, and no guard is worse. The preset `repulsion` with the same guard is worse on R4 by 0.3%, and on B1. This is a local screen of quality, and the time needs a run in CI."
+        "note": "The guard `moves` of the rule files. It limits each step of a point to half of the distance to the nearest box edge or leg. The quality part of the keep rule holds. No board of the three sets has a new crossing, and the last guard sends back no route. With the guard `routes`, it sends back 28% of the moved routes of `elastic` on `screen-v3`. On that set the verdict is better on R4, R5 and B1, with 16% less turn, and no guard is worse. The preset `repulsion` with the same guard is worse on R4 by 0.3%, and on B1. The time part also holds: two runs in CI gave 1.10 times the time of `rules-elastic` on `screen-v1` and 1.13 times on `screen-v2`, and each board is within the limit of 2. The preset `repulsion` with this guard has no time from CI."
       }
     },
     {
@@ -24935,7 +24935,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The router `xpbd` solves the rules by projections, with a compliance for each rule. The keep rule compares it with `rules-elastic`: the same clearance in half the time, with no box crossing. The clearance R8 is 1% under `rules-elastic` on `screen-v3`, so the first part of the keep rule is not met. No route crosses a box that `shared` does not cross. Against `shared`, the verdict on `screen-v3` is better on R4 and B1, and worse on the detour R5. So the router `energy` is the better choice for the same rules. This is a local screen of quality, and the time needs a run in CI."
+        "note": "The router `xpbd` solves the rules by projections, with a compliance for each rule. The keep rule compares it with `rules-elastic`: the same clearance in half the time, with no box crossing. The clearance R8 is 1% under `rules-elastic` on `screen-v3`, so the first part of the keep rule is not met. No route crosses a box that `shared` does not cross. Against `shared`, the verdict on `screen-v3` is better on R4 and B1, and worse on the detour R5. So the router `energy` is the better choice for the same rules. The time part is not met: two runs in CI gave 0.72 of the time of `rules-elastic` on `screen-v1` and 0.64 on `screen-v2`, and the rule asks for 0.5."
       }
     },
     {
@@ -25093,7 +25093,7 @@
           }
         },
         "verdict": "screened",
-        "note": "The router `energy` takes Newton steps on the rules plus a barrier, and the filter of `moves` limits each step. A property test reads the routes after each step: no step crosses a box side or a leg. So the first part of the keep rule holds. On `screen-v3` the verdict is better on R4, R5 and B1, with 19% less turn on the median board, and no guard is worse. The crossings stay the same on all three sets. The mean clearance falls by 1% and the alignment gets worse on 97 of 150 boards. This is a local screen of quality, and the time needs a run in CI."
+        "note": "The router `energy` takes Newton steps on the rules plus a barrier, and the filter of `moves` limits each step. A property test reads the routes after each step: no step crosses a box side or a leg. So the first part of the keep rule holds. On `screen-v3` the verdict is better on R4, R5 and B1, with 19% less turn on the median board, and no guard is worse. The crossings stay the same on all three sets. The mean clearance falls by 1% and the alignment gets worse on 97 of 150 boards. The time part also holds: two runs in CI gave 0.35 of the time of `rules-energy` on `screen-v1` and 0.34 on `screen-v2`, and each board is within the limit of 2. The two sets do not have the input `mid-clustered` of the keep rule, so the stage stays `screened`."
       }
     },
     {

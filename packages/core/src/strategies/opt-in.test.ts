@@ -9,9 +9,9 @@ import { ALL_STRATEGIES, BASELINE_STRATEGIES, KEYED_STRATEGIES, keyOfStrategy, O
 const DEFAULT_ROUTERS = ["straight", "plugs", "corners", "corners-smooth", "trunks", "shared", "shared-all", "sections", "sections-tree"];
 
 describe("the opt-in strategies (PHYSICAL-VISIBLE)", () => {
-  it("has the 13 opt-in routers, in the order of their names", () => {
+  it("has the 15 opt-in routers, in the order of their names", () => {
     const names = OPT_IN_STRATEGIES.map((s) => s.name);
-    expect(names).toEqual(["adam", "annealing", "attraction", "canals", "nudge", "portfolio", "repel", "reroute", "rules", "seams", "shared-stretch", "springs", "tight"]);
+    expect(names).toEqual(["adam", "annealing", "attraction", "canals", "energy", "nudge", "portfolio", "repel", "reroute", "rules", "seams", "shared-stretch", "springs", "tight", "xpbd"]);
     for (const s of OPT_IN_STRATEGIES) expect(s.step, s.name).toBe("router");
   });
 
@@ -102,8 +102,6 @@ describe("the keys of the strategies (CATALOG-LOOKUP)", () => {
       "levels/repel",
       "levels/nudge",
       "levels/divided",
-      "router/energy",
-      "router/xpbd",
       "router/best-response",
       "router/elbow",
       "router/around",

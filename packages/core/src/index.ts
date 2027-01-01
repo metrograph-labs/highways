@@ -3,6 +3,8 @@ export { Grid, segmentBounds } from "./grid.ts";
 export * from "./model.ts";
 // The session of a router: many sets of edges among the same nodes.
 export { edgesToReroute, routerSession, type RerouteInput } from "./session.ts";
+// The routes after a change: only the edges that the change touches, or each edge.
+export { reroute, type RerouteChange, type Rerouted, type RerouteMode } from "./reroute.ts";
 export * from "./fixtures.ts";
 export * from "./cases.ts";
 export * from "./plugs.ts";

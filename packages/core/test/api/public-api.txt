@@ -703,6 +703,7 @@ NESTED: .#NESTED
 NESTED_DEFAULTS: .#NESTED_DEFAULTS
 NUDGE_DEFAULTS: .#NUDGE_DEFAULTS
 NUDGE_SCHEMA: .#NUDGE_SCHEMA
+type NearestPlace: .#NearestPlace
 type NestedOptions: .#NestedOptions
 NetworkLoops: .#NetworkLoops
 Node: .#Node
@@ -869,8 +870,11 @@ RepairCounts: .#RepairCounts
 RepairOptions: .#RepairOptions
 RepairReport: .#RepairReport
 type RepelOptions: .#RepelOptions
+type RerouteChange: .#RerouteChange
 type RerouteInput: .#RerouteInput
+type RerouteMode: .#RerouteMode
 type RerouteOptions: .#RerouteOptions
+type Rerouted: .#Rerouted
 type ResistanceOptions: .#ResistanceOptions
 Result: .#Result
 type Ridge: .#Ridge
@@ -1672,6 +1676,7 @@ growthPlan: .#growthPlan
 growthSettings: .#growthSettings
 guardBreaks: .#guardBreaks
 guardMeasure: .#guardMeasure
+guideShare: .#guideShare
 gussetRoom: .#gussetRoom
 gutterRoutes: .#gutterRoutes
 halfPower: .#halfPower
@@ -1865,6 +1870,7 @@ nearestCentre: .#nearestCentre
 nearestFree: .#nearestFree
 nearestOnBoundary: .#nearestOnBoundary
 nearestOnLine: .#nearestOnLine
+nearestPlace: .#nearestPlace
 nearestSide: .#nearestSide
 nearestSkeleton: .#nearestSkeleton
 neighborVariant: .#neighborVariant
@@ -2006,6 +2012,7 @@ repelLevels: .#repelLevels
 repelRouter: .#repelRouter
 repelStrategy: .#repelStrategy
 representative: .#representative
+reroute: .#reroute
 rerouteRouter: .#rerouteRouter
 rerouteStrategy: .#rerouteStrategy
 rerouteWays: .#rerouteWays
@@ -2295,6 +2302,158 @@ straightRoutes: .#straightRoutes
 ## ./strategy-catalog.json: no declaration file for ./build/strategy-catalog.json
 
 file ./strategy-catalog.json: build/strategy-catalog.json
+
+## Names: form 2
+
+ClaimBreak: @mark1russell7/layout-contract#ClaimBreak
+CorpusDimension$1: @mark1russell7/layout-contract#CorpusDimension
+CorpusFamily$1: @mark1russell7/layout-contract#CorpusFamily
+CorpusSplit: @mark1russell7/layout-contract#CorpusSplit
+DeclaredClaim: @mark1russell7/layout-contract#DeclaredClaim
+DeclaredStrategy: @mark1russell7/layout-contract#DeclaredStrategy
+DimensionValues$1: @mark1russell7/layout-contract#DimensionValues
+EdgeKey: @mark1russell7/layout-contract#EdgeKey
+FamilyBy: @mark1russell7/layout-contract#FamilyBy
+FamilyCell: @mark1russell7/layout-contract#FamilyCell
+FamilyRegistry$1: @mark1russell7/layout-contract#FamilyRegistry
+HashOptions$1: @mark1russell7/layout-contract#HashOptions
+Margin: @mark1russell7/layout-contract#Margin
+MeasureSpec: @mark1russell7/layout-contract#MeasureSpec
+OptionDeclaration$1: @mark1russell7/layout-contract#OptionDeclaration
+OptionIssue$1: @mark1russell7/layout-contract#OptionIssue
+OptionSchema$1: @mark1russell7/layout-contract#OptionSchema
+OutputGroup: @mark1russell7/layout-contract#OutputGroup
+ParamValue$1: @mark1russell7/layout-contract#ParamValue
+PortfolioKey: @mark1russell7/layout-contract#PortfolioKey
+PortfolioTrace: @mark1russell7/layout-contract#PortfolioTrace
+Region: @mark1russell7/layout-contract#Region
+Region$1: @mark1russell7/layout-contract#Region
+Ring: @mark1russell7/layout-contract#Ring
+RunEnv: @mark1russell7/layout-contract#RunEnv
+StrategyCatalogSource: @mark1russell7/layout-contract#StrategyCatalogSource
+StrategyConfig: @mark1russell7/layout-contract#StrategyConfig
+StrategySpace: @mark1russell7/layout-contract#StrategySpace
+Verdict: @mark1russell7/layout-contract#Verdict
+Way in .#nearestPlace: ~#Way
+
+## Private declarations
+
+### ~#Fan
+interface Fan {
+  readonly points: readonly FanPoint[];
+  readonly leaf: readonly number[];
+}
+
+### ~#FanPoint
+interface FanPoint {
+  readonly point: Point;
+  parent: number;
+  pl: number;
+  readonly open: boolean;
+}
+
+### ~#GroupRuleName
+type GroupRuleName = "collection" | "all";
+
+### ~#HighwayName
+type HighwayName = keyof typeof highwayStrategies;
+
+### ~#ItemPair
+interface ItemPair {
+  readonly source: string;
+  readonly target: string;
+  readonly count: number;
+}
+
+### ~#JogTrace
+type JogTrace = (readonly [number, number, JogStyle])[][];
+
+### ~#JustifyOptions
+interface JustifyOptions {
+  readonly plugGap?: number;
+}
+
+### ~#Lanes
+interface Lanes {
+  readonly graph: SegmentGraph;
+  readonly open: ReadonlySet<string>;
+  readonly width: number;
+  readonly maxWidth?: number;
+}
+
+### ~#LegPrice
+type LegPrice = (a: Point, b: Point) => number;
+
+### ~#LevelLinkOptions
+interface LevelLinkOptions extends WayOptions {
+  readonly tightMargin?: number;
+  readonly plugInset?: number;
+  readonly throughCost?: number;
+  readonly levelJoinWork?: number;
+}
+
+### ~#NumberFields
+interface NumberFields {
+  readonly name: string;
+  readonly kind: "int" | "real";
+  readonly min: number;
+  readonly max: number;
+  readonly default: number;
+  readonly scale?: "linear" | "log";
+  readonly meaning: string;
+}
+
+### ~#OptionalStep
+type OptionalStep = "group" | "highway" | "plugs" | "levels" | "whole";
+
+### ~#Own
+type Own = Required<Pick<MarketOptions, "rounds" | "eta" | "alpha">>;
+
+### ~#Pairs
+type Pairs = readonly (readonly [number, number])[];
+
+### ~#PlugPlace
+type PlugPlace = "facing" | "side";
+
+### ~#RelaxSide
+type RelaxSide = "chord" | "near";
+
+### ~#Row
+type Row = readonly number[];
+
+### ~#Sample$1
+interface Sample$1 {
+  readonly p: Point;
+  readonly tx: number;
+  readonly ty: number;
+}
+
+### ~#SearchRunOptions
+interface SearchRunOptions {
+  readonly full?: boolean;
+}
+
+### ~#SidePlugOptions
+interface SidePlugOptions {
+  readonly bend?: number;
+  readonly inset?: number;
+  readonly most?: number;
+}
+
+### ~#TrunkLeave
+type TrunkLeave = "part" | "split";
+
+### ~#Way
+interface Way {
+  readonly edge: Edge;
+  readonly key: string;
+  readonly ps: Plug;
+  readonly pt: Plug;
+  seq: Point[];
+  ids: number[];
+  found: boolean;
+  held?: boolean;
+}
 
 ## Declarations
 
@@ -6067,6 +6226,13 @@ export declare const NUDGE_DEFAULTS: Readonly<NudgeOptions>;
 ### .#NUDGE_SCHEMA
 export declare const NUDGE_SCHEMA: OptionSchema<NudgeOptions>;
 
+### .#NearestPlace
+interface NearestPlace<Way> {
+  readonly way: Way;
+  readonly at: Point;
+  readonly distance: number;
+}
+
 ### .#NestedOptions
 interface NestedOptions {
   readonly theta: number;
@@ -6862,6 +7028,16 @@ export interface RepairReport {
 ### .#RepelOptions
 type RepelOptions = RelaxOptions;
 
+### .#RerouteChange
+interface RerouteChange {
+  readonly before: Graph;
+  readonly last: Result;
+  readonly after: Graph;
+  readonly mode?: RerouteMode;
+  readonly key?: GroupRule;
+  readonly margin?: number;
+}
+
 ### .#RerouteInput
 interface RerouteInput {
   readonly before: readonly Node[];
@@ -6872,6 +7048,9 @@ interface RerouteInput {
   readonly margin?: number;
 }
 
+### .#RerouteMode
+type RerouteMode = "incremental" | "full";
+
 ### .#RerouteOptions
 interface RerouteOptions {
   readonly alpha: number;
@@ -6881,6 +7060,12 @@ interface RerouteOptions {
   readonly rounds: number;
   readonly q: number;
   readonly clearance: number;
+}
+
+### .#Rerouted
+interface Rerouted {
+  readonly result: Result;
+  readonly routed: readonly string[];
 }
 
 ### .#ResistanceOptions
@@ -9178,6 +9363,7 @@ interface ZoomFrame {
   readonly rung: number;
   readonly layers: readonly ZoomLayer[];
   readonly labels: readonly FrameLabel[];
+  readonly nearest?: NearestPlace<ZoomTrack>;
 }
 
 ### .#ZoomGraph
@@ -9211,6 +9397,7 @@ interface ZoomLayer {
   readonly share: number;
   readonly strokes: readonly ZoomStroke[];
   readonly markers: readonly ZoomMarker[];
+  readonly nearest?: NearestPlace<ZoomTrack>;
 }
 
 ### .#ZoomLine
@@ -9276,6 +9463,7 @@ interface ZoomPlan {
     readonly share: number;
   }[];
   strokes(rung: number, scale: number): readonly ZoomStroke[];
+  nearestTrack(rung: number, scale: number, from: Point): NearestPlace<ZoomTrack> | undefined;
   markers(rung: number): readonly ZoomMarker[];
   labels(scale: number): readonly ZoomLabel[];
 }
@@ -9285,6 +9473,7 @@ export interface ZoomRules {
   readonly labels: "ranges" | "all" | "unranked" | "each-scale";
   readonly blend: "share" | "gap";
   readonly places: "true" | "merged";
+  readonly beyond: "nearest" | "none";
 }
 
 ### .#ZoomRung
@@ -10592,6 +10781,9 @@ export declare function guardBreaks(facts: PortfolioFacts, base: PortfolioFacts 
 ### .#guardMeasure
 export declare function guardMeasure(keyOrName: string): MeasureInfo;
 
+### .#guideShare
+export declare function guideShare(frame: ZoomFrame): number;
+
 ### .#gussetRoom
 export declare function gussetRoom(items: readonly Boxed[], links: readonly RoomLink[], options?: GussetOptions): Gap[];
 
@@ -11275,6 +11467,11 @@ export declare function nearestOnBoundary(box: Box, p: Point): Point;
 ### .#nearestOnLine
 export declare function nearestOnLine(line: readonly Point[], p: Point): Point;
 
+### .#nearestPlace
+export declare function nearestPlace<Way extends {
+  readonly points: readonly Point[];
+}>(ways: Iterable<Way>, from: Point): NearestPlace<Way> | undefined;
+
 ### .#nearestSide
 export declare function nearestSide(box: Box, p: Point): Side;
 
@@ -11720,6 +11917,9 @@ export declare const repelStrategy: Strategy<"router", RepelOptions>;
 
 ### .#representative
 export declare function representative(cluster: readonly RouteSegment[], minLns: number, gap: number): Point[];
+
+### .#reroute
+export declare function reroute(router: Router, change: RerouteChange): Rerouted;
 
 ### .#rerouteRouter
 export declare function rerouteRouter(options: Partial<RerouteOptions> & {

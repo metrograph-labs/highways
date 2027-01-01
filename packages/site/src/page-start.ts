@@ -2,6 +2,7 @@
 // The law comes from `pageStart` of `@mark1russell7/capacity`. This module reads text and gives data. It opens no file and no browser.
 import { gzipSync } from "node:zlib";
 import { pageStart, type PageDevice, type PageLoad } from "@mark1russell7/capacity";
+import { moduleKeys, modulePreloads, pageModules, pageScripts, readGraph, styleSheets } from "@mark1russell7/site-pages/page-probes";
 
 /** A class of device: its link, its CPU, its screen, and the limits of a page start on it. */
 export interface DeviceClass {
@@ -75,73 +76,41 @@ export interface PageFile {
   readonly level: number;
 }
 
-/** This function reads the attributes of one HTML tag. */
-const attributesOf = (tag: string): Map<string, string> => new Map([...tag.matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)].map((m) => [m[1]!.toLowerCase(), m[2]!]));
-
-/**
- * This function gives the HTML without its comments. A comment with no end goes to the end of the text, as in a browser.
- * A space stays in the place of each comment, so the text around it cannot join into a new tag.
- */
-const withoutComments = (html: string): string =>
-  html
-    .split("<!--")
-    .map((part, at) => {
-      if (at === 0) return part;
-      const end = part.indexOf("-->");
-      return end === -1 ? "" : part.slice(end + 3);
-    })
-    .join(" ");
-
-/** This function gives the scripts and the style sheets that the HTML names. */
-export function namedFiles(html: string): { readonly kind: "script" | "style"; readonly url: string }[] {
-  const out: { kind: "script" | "style"; url: string }[] = [];
-  for (const [tag, name] of withoutComments(html).matchAll(/<(script|link)\b[^>]*>/gi)) {
-    const at = attributesOf(tag);
-    const rel = at.get("rel")?.split(/\s+/) ?? [];
-    if (name!.toLowerCase() === "script") {
-      if (at.has("src")) out.push({ kind: "script", url: at.get("src")! });
-    } else if (at.has("href")) {
-      if (rel.includes("stylesheet")) out.push({ kind: "style", url: at.get("href")! });
-      else if (rel.includes("modulepreload")) out.push({ kind: "script", url: at.get("href")! });
-    }
-  }
-  return out;
-}
-
-/** This function gives the modules that a built script imports at its start. A module of `import()` loads later, so it is not in the list. */
-export const staticImports = (code: string): string[] =>
-  [...code.matchAll(/(?:^|[;}\n])\s*(?:import|export)\s*(?:[\w$*{][^"'`;()]*?\bfrom\s*)?["'](\.{0,2}\/[^"'\n]+\.js)["']/g)].map((m) => m[1]!);
-
 /**
  * This function gives the files of the first load of a built page. The list has the HTML, then each script and each style sheet that the start needs.
- * It follows the static imports of the scripts. A file of another origin is not in the list, because the build does not hold it.
+ * `@mark1russell7/site-pages` reads the tags of the page and the graph of its modules, so this gate has no parser of its own.
+ * A module of `import()` loads later, so it is not in the list. A file of another origin is not in the list, because the build does not hold it.
  *
  * @param base - The path of the site, with a slash at its end, for example `/highways/`.
  * @param read - This function gives the text of a file of the build. It throws an error for a file that is not there.
  */
-export function firstLoad(page: string, base: string, read: (name: string) => string): PageFile[] {
-  const site = "https://site.invalid";
-  const files = new Map<string, PageFile>();
-  const add = (name: string, kind: PageFile["kind"], level: number): string => {
-    const text = read(name);
-    files.set(name, { name, kind, bytes: gzipSync(text).length, textBytes: Buffer.byteLength(text), level });
-    return text;
+export async function firstLoad(page: string, base: string, read: (name: string) => string): Promise<PageFile[]> {
+  const origin = "https://site.invalid";
+  const at = `${origin}${base}${page}`;
+  const nameOf = (address: string): string => {
+    const { pathname } = new URL(address, origin);
+    if (!pathname.startsWith(base)) throw new Error(`The page ${page} names ${pathname}, which is not under ${base}.`);
+    return pathname.slice(base.length);
   };
-  const html = add(page, "html", 1);
-  let next = namedFiles(html).map((f) => ({ kind: f.kind, url: new URL(f.url, `${site}${base}${page}`) }));
-  for (let level = 2; next.length > 0; level++) {
-    const now = next;
-    next = [];
-    for (const { kind, url } of now) {
-      if (url.origin !== site) continue;
-      if (!url.pathname.startsWith(base)) throw new Error(`The page ${page} names ${url.pathname}, which is not under ${base}.`);
-      const name = url.pathname.slice(base.length);
-      if (files.has(name)) continue;
-      const text = add(name, kind, level);
-      if (kind === "script") for (const from of staticImports(text)) next.push({ kind, url: new URL(from, url) });
-    }
-  }
-  return [...files.values()];
+  const fileOf = (name: string, kind: PageFile["kind"], text: string, level: number): PageFile => ({ name, kind, bytes: gzipSync(text).length, textBytes: Buffer.byteLength(text), level });
+
+  const html = read(page);
+  const { roots, resolve } = pageModules(html, at);
+  // `pageModules` leaves out a classic script and a script with `async`. Their bytes are a part of the load too.
+  const sources = pageScripts(html).flatMap((script) => (script.src === undefined ? [] : [new URL(script.src, at).href]));
+  const named = [...sources, ...roots, ...modulePreloads(html, at)];
+  const nodes = await readGraph(named, async (path) => ({ status: 200, text: read(nameOf(path)) }), { origin, resolve });
+
+  // The keys come level by level, so the first file that names a module gives its level.
+  const levels = new Map(named.map((address) => [address, 2]));
+  const scripts = moduleKeys(named, nodes).map((address) => {
+    const { answer, children } = nodes.get(address)!;
+    const level = levels.get(address)!;
+    for (const child of children) if (!levels.has(child)) levels.set(child, level + 1);
+    return fileOf(nameOf(address), "script", answer.text, level);
+  });
+  const sheets = [...new Set(styleSheets(html, at).map((sheet) => sheet.address))].filter((address) => new URL(address).origin === origin).map(nameOf);
+  return [fileOf(page, "html", html, 1), ...scripts, ...sheets.map((name) => fileOf(name, "style", read(name), 2))];
 }
 
 /** This function gives the load of a page for the law `pageStart`. */

@@ -317,6 +317,38 @@ const again = session.route(edgesToReroute({ before: graph.nodes, after: nodes, 
 session.dispose();
 ```
 
+### Route again after a change
+
+`reroute(router, { before, last, after })` takes the last result and a changed graph. It gives the new result, and `routed` names the edges with a new route.
+
+- The mode `incremental` is the default. The router sees only the edges that the change touches. Each other route is the same object as before, so a renderer can skip it.
+- A change touches an edge that is new or different, and an edge at a different node. It touches an edge near the old or the new box of such a node too.
+- A route through a box had no clear way (`Route.through`). Each change of a node routes it again, because a clear way can open.
+- A change also touches each edge that shares a run or a bundle with one of these edges. So a trunk does not mix old routes and new routes.
+- For a router with shared ways, give its rule as `key`. Then a new edge joins the trunk of its key.
+- The router does not see the kept edges. So a rule over all edges of one side of a box, as `plugGap`, does not hold between a kept edge and a new one. For such a router, use the mode `full` when edges come or go.
+- The mode `full` routes each edge, as `router.route(after)` does. Start it at a quiet time, because a kept route can be longer than the best one after many changes.
+- A result with kept routes has no `levels`. The mode `full` gives them.
+
+```ts
+import { byCollection, reroute, sharedRouter } from "@mark1russell7/highways";
+
+const router = sharedRouter({ name: "shared", rule: byCollection });
+const last = router.route(graph);
+const moved = { ...graph, nodes: graph.nodes.map((node, i) => (i === 0 ? { ...node, box: { ...node.box, x: node.box.x + 80 } } : node)) };
+const { result, routed } = reroute(router, { before: graph, last, after: moved, key: byCollection });
+```
+
+One small change of a board with 200 boxes and collections gives these counts, as the mean over 5 boards. The work is the corner steps and the sight tests of the three changes together.
+
+| Router | Routed again: resize, add, remove | Work against `full` | Routes that moved: `incremental` | Routes that moved: `full` |
+|---|---|---:|---|---|
+| `corners` | 3.5%, 1.6%, 3.6% | 0.22 | 3.2%, 1.0%, 2.9% | 13.7%, 5.4%, 9.9% |
+| `shared` | 43.9%, 39.8%, 55.9% | 0.55 | 20.5%, 15.3%, 23.3% | 45.5%, 25.7%, 34.7% |
+| `trunks` | 51.9%, 55.3%, 76.2% | 0.71 | 8.2%, 3.6%, 9.8% | 13.1%, 4.7%, 11.0% |
+
+The counts are the same on each computer, and `scripts/reroute-modes.test.ts` holds them and this table. The nightly benchmark adds the time of the two modes, with a verdict from paired rounds.
+
 ## Curve types
 
 A router gives polylines. The curve layer turns a polyline into a curve of a type. The polyline can come from any router, from a lane of `laneRoutes` or from a link of a zoom level.
@@ -724,6 +756,7 @@ Each step (a rung) has a rule for the strokes:
 - A track keeps its true place. Only the lanes move from the middle of the track, by some pixels.
 - `pickLevel` finds the rung of a scale. Near a change of rungs, the two rungs share the picture, and the shares add to 1.
 - Each label has one range of scales. It stays from its first scale to its last scale, at one side of its node. Thus no label goes over another label at any scale, and the way back shows the same frames.
+- A view between the tracks can have no stroke. Its frame then has the field `nearest`: the nearest track, the nearest point of its stroke and the distance. Each layer with no stroke has this field too, and a rung that draws nothing has none. A renderer shows the way to it, so the view is not empty.
 - `ZOOM_RULES` has the rules of a plan. Each older rule is still there as a control for a test.
 
 ```ts
@@ -783,7 +816,7 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 - `listStrategies(registry, step)` gives the strategies of a step, in order. `findStrategy` and `getStrategy` give one strategy by its name.
 - `keyOfStrategy(strategy)` gives the key of a strategy: its step, a slash and its name, for example `router/adam`. `strategyOfKey(key)` gives the strategy of a key, or a reason. It reads `KEYED_STRATEGIES`, which holds each built-in and each opt-in strategy. `BASELINE_STRATEGIES` gives the strategies of that registry that no chooser offers. `UNSCREENED_STRATEGIES` gives the opt-in strategies that wait for their gain test.
 - `asRouter(strategy, options?)` gives a `Router`, and `routersOf(registry)` gives the routers of a registry.
-- `OPT_IN_STRATEGIES` lists the 13 opt-in routers. `STRATEGIES` does not hold them, so the default race and the screens do not change.
+- `OPT_IN_STRATEGIES` lists the 15 opt-in routers. `STRATEGIES` does not hold them, so the default race and the screens do not change.
 - `ALL_STRATEGIES` is the registry of `STRATEGIES` and `OPT_IN_STRATEGIES`. A page that shows each strategy reads it.
 - `STEP_DEFAULTS` gives the default strategy of each step. The steps `highway` and `curve` have no default.
 - `STRATEGIES` is the registry of `BUILT_IN_STRATEGIES`. The records `groupStrategies`, `plugStrategies`, `routerStrategies`, `highwayStrategies`, `levelStrategies`, `curveStrategies`, `roomStrategies` and `wholeStrategies` give each built-in strategy with its typed options.
@@ -791,7 +824,7 @@ A strategy has a `step`, a `name`, a `describe` text, its `defaults` and the met
 ### Operators by key
 
 These 52 strategies have a key and no place in `STRATEGIES`. The record `catalogOperators` gives the first 50 with their typed options, and `CATALOG_OPERATORS` lists them.
-They wait for a gain test, so a caller chooses them by hand. [The catalog](../../docs/research/CATALOG.md) has the first numbers of them.
+They wait for a gain test, so a caller chooses them by hand. `router/energy` and `router/xpbd` have a time from CI, so `OPT_IN_STRATEGIES` also lists them. [The catalog](../../docs/research/CATALOG.md) has the first numbers of them.
 
 - `router/stress` pulls the bends of `shared` straight, up to a distance from each box. Its routes turn less and cross as often.
 - `plugs/golden` puts the plugs of a side on the places of the golden ratio. A new edge moves no old plug.
@@ -1137,7 +1170,7 @@ The record [`image-read`](scripts/data/image-read/record.json) has the medians o
 
 ### The router `seams`
 
-The router `seams` is opt-in, and it is not in `STRATEGIES`. It is for boards with boxes that touch. The plain corner graph has no way on such a board, so each edge gets a straight line through the boxes. The router `seams` gives such an edge a way along the sides of the boxes, with a second corner graph on the real corners. Many routes can share one seam, because a seam has no room for lanes. Use `makeRoom` first when the layout can move.
+The router `seams` is opt-in, and it is not in `STRATEGIES`. It is for boards with boxes that touch. The plain corner graph has no way on such a board, so each edge gets a straight line through the boxes. The router `seams` gives such an edge a way along the sides of the boxes, with a second corner graph on the real corners. The router makes that graph at the first edge that needs it. Many routes can share one seam, because a seam has no room for lanes. Use `makeRoom` first when the layout can move.
 
 A seam has no room for lanes. On the packed boards of the record, 84% to 92% of the length lies on a line with another route. Up to 10 routes share one line. The total length is 1.28 to 1.33 times the length of `corners`. Use this router when a pass-through is a worse fault than shared lines.
 
@@ -1298,7 +1331,7 @@ A test examines each built-in strategy with `checkSchema`. Thus an option of `de
 
 ### The strategy catalog
 
-`strategyCatalog` is each strategy that has a key, as data. It has the shared form of `@mark1russell7/layout-contract`, so a chooser or a sweep reads each engine in one way.
+`strategyCatalog` is each strategy that has a key and each member of the router `portfolio`, as data. It has the shared form of `@mark1russell7/layout-contract`, so a chooser or a sweep reads each engine in one way.
 
 ```ts
 import { strategyCatalog } from "@mark1russell7/highways";
@@ -1316,6 +1349,8 @@ The npm package holds the same catalog as the file `@mark1russell7/highways/stra
 - `supports.nodePositions` is `engine` for the room strategies and `host` for the others, at their defaults. A curve strategy gets no node, so it has no value.
 - `limits.nodes.max` is `maxNodes` of the strategy.
 - A list option that names plans, for example `generators` of `select`, holds bare names of the step `highway`.
+- A member of the router `portfolio` has the step `member`, for example `member/hw:cubu`. `portfolioMember(id)` gives its router, and `strategyOfKey` does not read its key.
+- The text of a member with fixed settings names the strategy that it runs and the values that it sets. Each other member has the text of its strategy. Its `options` are the ones that stay open.
 
 The test of the catalog states two counts. No run can examine the owner of the node positions for a curve strategy, and each place of `routeSpace` matches an option.
 
@@ -1329,7 +1364,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 |---|---|---|
 | `grouping` | `edge-key`, `quadtree`, `kd`, `cut`, `agglomerative`, `leiden`, `pack`, `data-keys` | `edge-key`: `trunks`, `shared`, `keys`, `shared-ways`, `soft-keys`. The other options: `sections`. |
 | `plugs` | `facing`, `side`, and `rule-<name>` for each plug strategy | `corners` |
-| `routing` | 6 routers, 11 opt-in routers, 67 highway plans, and the 15 routers and plans of `ROUTE_SPACE_NOT_DRAWN` | Each config |
+| `routing` | 6 routers, 11 opt-in routers, 67 highway plans, and the 18 routers and plans of `ROUTE_SPACE_NOT_DRAWN` | Each config |
 | `gate` | `breakeven`, `stretch`, `ambiguity`, `hysteresis`, `ids` | Each highway plan without the keys of the gate |
 | `lane-order` | `bundle`, `run`, `stretch` | `trunks`, `shared`, `sections`, `keys`, `shared-ways`. Only `shared` and `shared-ways` take `stretch`. |
 | `smoothing` | `smooth` | Each router with the option `smooth` |
@@ -1345,7 +1380,7 @@ The step `plugs` gives the plugs of the router `corners`. The step `group` gives
 - Each option declares `supports: { shape: ["rect"] }`, because each router reads a node as its box. `spaceShapeKinds(routeSpace)` gives `rect`, and a draw with `shapes: ["circle"]` gives an error.
 - `ROUTE_SPACE_LEFT_OUT` gives each option that the space does not hold, with its reason. The router gets the default of that option.
 - `ROUTE_SPACE_MISFITS` gives each keyed router and each keyed plan that is not a named point. The list is empty.
-- `ROUTE_SPACE_NOT_DRAWN` gives each control, and each router or plan that waits for a screen, with its reason. Each one is a named point with typed params.
+- `ROUTE_SPACE_NOT_DRAWN` gives each control, and each router or plan that waits for a screen, with its reason. `energy` and `xpbd` wait there for the first grammar screen. Each one is a named point with typed params.
 - `routeDrawSpace` is `routeSpace` without the rows of `ROUTE_SPACE_NOT_DRAWN`. Draw a sample, a sweep or a search from it, because a control is not a choice.
 - A config of `routeDrawSpace` has the same id in `routeSpace`, and `routeConfig` routes it.
 - `configOfMember(name)` gives the point of a member of `MEMBER_FORMS`, or a reason. `routeConfig` of the point gives the routes of the member.

@@ -1,0 +1,159 @@
+This patch is for the repository mark1russell7/layout-contract, at its commit 6779263.
+
+The site of that repository read the options of the portfolio members from the router objects.
+With this patch, it reads them from the records of the step `member` in the strategy catalog.
+A new test marks each declaration of the two catalogs. It fails when a control of the site
+shows a declaration from another place, so the site holds no schema of its own.
+
+Before you apply it:
+
+1. Wait for the release of @mark1russell7/highways that has the records of the step `member`.
+   Release 0.26.0 does not have them. The range ^0.26.0 takes a later 0.26 release.
+2. Apply the patch with: git apply notes/layout-contract-member-records.patch
+3. Run pnpm update @mark1russell7/highways. The patch does not hold the change of pnpm-lock.yaml.
+4. Run the tests of packages/site. The new cases are in route-catalog.test.ts.
+
+With a build of this branch, the 546 tests of packages/site pass. Without the change of engines.ts,
+the test finds 265 controls that do not come from a catalog.
+
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+index 5ad1eda..893fd19 100644
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -61,7 +61,7 @@ A row with the status `later (parked to 11-11)` waits until 2026-11-11. Until th
+ | L105 | done 12-22 | P2 | State the key of the edges as a dimension (`edgeKey`), and do not read crossings alone across routers that share segments. `joint-v3` states the key (140 specs, 420 inputs), and the report reads the crossings with 2 partners, 2 control routers and by edge key ("The crossings with their partners" of `docs/JOINT-BENCH.md`) |
+ | L103 | done 12-22 | P2 | A load factor for each shard from the router `straight`, so a time limit does not depend on the runner. `analyze` writes `shard-load.json`: the factors, the pairs near the budget, and the factor to an earlier run or the reason that the times do not compare (`docs/JOINT-BENCH.md`, "The load of a shard"). Next: read the skip rule for a pack entry again with the factors of the next budgeted run |
+ | L104 | done | P1 | A response explorer on the site, from the records of a joint run. The page shows the points, the fit and the held-out error of the run 50792850490. Its file came from the records of that run, because its report is older than `response.json`. Each later weekly run fills the page at a site build. The measure `explorer-live` tells that the page shows them |
+-| L102 | in progress | P2 | The strategy catalog: each strategy and option of an engine as JSON (`docs/STRATEGY-CATALOG.md`). The contract, the catalog of `packing` and the catalog of the joint pairs are ready, with the optimizer pairs. The site reads the catalog of `packing` for its packers and options, and the catalog of `highways` for its 107 keyed routers. The member forms of the portfolio have no record, so their options come from the router objects. Next: the catalog of `ireko`, in its repository |
++| L102 | in progress | P2 | The strategy catalog: each strategy and option of an engine as JSON (`docs/STRATEGY-CATALOG.md`). The contract, the catalog of `packing` and the catalog of the joint pairs are ready, with the optimizer pairs. The site reads the catalog of `packing` for its packers and options, and the catalog of `highways` for its 107 keyed routers. The member forms of the portfolio have records of the step `member`, so no option of the site comes from a router object. Next: the catalog of `ireko`, in its repository |
+ | L101 | done 11-08 | P0 | Bench: a shard with a deadline, a record for each pair, and a resume of a run |
+ | L147 | done 12-22 | P1 | After an engine release, the joint bench measures again only the pairs whose engine output fingerprint changed. Part 3: the carry in `joint-bench.yml` (the input `carry`). Part 4: the nightly sweep keeps its configs over a release that changes no output |
+ | L65 | done 12-25: the survey of `packing` 0.21.1 and `highways` 0.23.2 has 0 conflicts and 0 twins | P1 | One measure registry in layout-contract: the entries with source, noise, normalization and cost, and the survey of the measures of the engines (`docs/MEASURE-REGISTRY.md`). The survey keeps the range of each row of an engine |
+diff --git a/packages/site/src/engines.ts b/packages/site/src/engines.ts
+index e000ee1..e6b36f6 100644
+--- a/packages/site/src/engines.ts
++++ b/packages/site/src/engines.ts
+@@ -144,6 +144,9 @@ const ROUTE_RECORDS: ReadonlyMap<string, RouteRecord> = new Map(
+   (routeCatalog.strategies as unknown as readonly RouteRecord[]).filter((r) => r.step === "router" || r.step === "highway").map((r) => [r.id, r] as const),
+ );
+ 
++/** The members of the router `portfolio` in the strategy catalog of `highways`, by name. The member `shared` and the router `shared` have one name, so the members have a map of their own. */
++const MEMBER_RECORDS: ReadonlyMap<string, RouteRecord> = new Map((routeCatalog.strategies as unknown as readonly RouteRecord[]).filter((r) => r.step === "member").map((r) => [r.id, r] as const));
++
+ /** This function gives a value of a number option. JSON has no infinite number, so the catalog writes it as a text. */
+ function infinityFromText(value: unknown): unknown {
+   if (Array.isArray(value)) return value.map(infinityFromText);
+@@ -177,15 +180,15 @@ function routerKeys(s: RouterStrategy): string[] {
+ }
+ 
+ /**
+- * This function gives the facts of each router of the joint benchmark. A keyed router has its facts in the strategy catalog of `highways`.
+- * The catalog has no record of the member forms of the portfolio. Their facts come from the router object.
++ * This function gives the facts of each router of the joint benchmark, from its record in the strategy catalog of `highways`.
++ * A router with a key has the record of its step. Each other name is a member of the router `portfolio`.
+  */
+ function routeFacts(): StrategyFacts[] {
+   const keyed = new Set(keyedRouterNames());
+   return jointRouterStrategies().map((s) => {
+-    const record = keyed.has(s.name) ? ROUTE_RECORDS.get(s.name) : undefined;
+-    if (record === undefined && keyed.has(s.name)) throw new Error(`The strategy catalog of highways has no record of the router ${s.name}.`);
+-    return record === undefined ? objectFacts(s) : recordFacts(record);
++    const record = (keyed.has(s.name) ? ROUTE_RECORDS : MEMBER_RECORDS).get(s.name);
++    if (record === undefined) throw new Error(`The strategy catalog of highways has no record of the router ${s.name}.`);
++    return recordFacts(record);
+   });
+ }
+ 
+diff --git a/packages/site/src/route-catalog.test.ts b/packages/site/src/route-catalog.test.ts
+index cc7e537..0954f38 100644
+--- a/packages/site/src/route-catalog.test.ts
++++ b/packages/site/src/route-catalog.test.ts
+@@ -24,8 +24,48 @@ async function builderWith(next: Change): Promise<typeof engineCatalog> {
+   return (await import("./engines.ts")).engineCatalog;
+ }
+ 
++/** This function gives facts to compare. The place of a default is not a fact: the object can have it in `defaults`. The value has the default in each case. */
++const plainFacts = (facts: ReturnType<typeof objectFacts>): unknown => ({
++  id: facts.id,
++  about: facts.about,
++  options: Object.fromEntries(
++    facts.options.map((o) => {
++      const { default: named, noDefault: _none, ...schema } = o.schema;
++      return [o.key, { schema, value: typeof o.value === "function" ? (named ?? (schema["values"] as unknown[] | undefined)?.[0]) : o.value }];
++    }),
++  ),
++});
++
+ const isRouter = (r: RouterRecord): boolean => r.step === "router" || r.step === "highway";
+ 
++describe("the site", () => {
++  const PACK = "@mark1russell7/packing/strategy-catalog";
++  afterEach(() => {
++    vi.doUnmock(CATALOG);
++    vi.doUnmock(PACK);
++    vi.resetModules();
++  });
++
++  it("has no schema of its own for a strategy: each control shows the declaration of a catalog", async () => {
++    type Entry = { readonly id: string; readonly options: Record<string, object> };
++    const mark = (id: string, key: string): string => `The catalog has ${id}.${key}.`;
++    /** This function gives a catalog where the text of each declaration is its mark. */
++    const marked = <T extends { readonly strategies: readonly Entry[] }>(file: T): T => ({
++      ...file,
++      strategies: file.strategies.map((s) => ({ ...s, options: Object.fromEntries(Object.entries(s.options).map(([key, o]) => [key, { ...o, describe: mark(s.id, key) }])) })),
++    });
++    vi.resetModules();
++    vi.doMock(CATALOG, async (original) => ({ default: marked((await original<{ default: { strategies: Entry[] } }>()).default) }));
++    vi.doMock(PACK, async (original) => ({ strategyCatalog: marked((await original<{ strategyCatalog: { strategies: Entry[] } }>()).strategyCatalog) }));
++    const { engineCatalog: build } = await import("./engines.ts");
++    const { controls } = build({ packing: "test", highways: "test" });
++    expect(new Set(controls.map((c) => c.engine))).toEqual(new Set(["packing", "highways"]));
++    // A control of the member form holds the two options of a wrapped strategy, and it shows the text of the first one.
++    const fromCatalog = (c: (typeof controls)[number]): boolean => c.describe === mark(c.option, c.key) || (c.kind === "member" && c.describe === mark(c.option, "strategy"));
++    expect(controls.filter((c) => !fromCatalog(c)).map((c) => `${c.engine} ${c.option}.${c.key}: ${c.describe}`)).toEqual([]);
++  });
++});
++
+ describe("the routers from the strategy catalog of highways", () => {
+   afterEach(() => {
+     vi.doUnmock(CATALOG);
+@@ -51,22 +91,27 @@ describe("the routers from the strategy catalog of highways", () => {
+     expect(() => build({ packing: "test", highways: "test" })).toThrow("The strategy catalog of highways has no record of the router shared.");
+   });
+ 
++  it("stop the build when a member of the portfolio has no record", async () => {
++    const build = await builderWith((records) => records.filter((r) => !(r.step === "member" && r.id === "hw:cubu")));
++    expect(() => build({ packing: "test", highways: "test" })).toThrow("The strategy catalog of highways has no record of the router hw:cubu.");
++  });
++
++  it("have the facts of the member objects that run", async () => {
++    const { default: file } = (await import("@mark1russell7/highways/strategy-catalog.json")) as unknown as { default: { strategies: RouterRecord[] } };
++    const members = file.strategies.filter((r) => r.step === "member");
++    expect(members.map((r) => r.id).sort()).toEqual(Object.keys(highways.MEMBER_FORMS).sort());
++    for (const record of members) {
++      const { id: _id, ...object } = plainFacts(objectFacts(highways.portfolioMember(record.id) as never)) as { id: string };
++      const { id: _own, ...facts } = plainFacts(recordFacts(record)) as { id: string };
++      expect(facts, record.id).toEqual(object);
++    }
++  });
++
+   it("have the same facts as the router objects that run", async () => {
+     const { default: file } = (await import("@mark1russell7/highways/strategy-catalog.json")) as unknown as { default: { strategies: RouterRecord[] } };
+     const objects = new Map([...highways.listStrategies(highways.KEYED_STRATEGIES, "router"), ...highways.listStrategies(highways.KEYED_STRATEGIES, "highway")].map((s) => [s.name, s] as const));
+-    // The place of a default is not a fact: the object can have it in `defaults`. The value has the default in each case.
+-    const plain = (facts: ReturnType<typeof objectFacts>): unknown => ({
+-      id: facts.id,
+-      about: facts.about,
+-      options: Object.fromEntries(
+-        facts.options.map((o) => {
+-          const { default: named, noDefault: _none, ...schema } = o.schema;
+-          return [o.key, { schema, value: typeof o.value === "function" ? (named ?? (schema["values"] as unknown[] | undefined)?.[0]) : o.value }];
+-        }),
+-      ),
+-    });
+     const records = file.strategies.filter(isRouter);
+     expect(records.map((r) => r.id).sort()).toEqual(keyedRouterNames().sort());
+-    for (const record of records) expect(plain(recordFacts(record)), record.id).toEqual(plain(objectFacts(objects.get(record.id) as never)));
++    for (const record of records) expect(plainFacts(recordFacts(record)), record.id).toEqual(plainFacts(objectFacts(objects.get(record.id) as never)));
+   });
+ });

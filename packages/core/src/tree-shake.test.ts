@@ -3,10 +3,11 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { writeStrategyCatalog } from "@mark1russell7/layout-contract";
 import { build } from "tsdown";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import configs from "../tsdown.config.ts";
-import { cornersRouter, type Graph } from "./index.ts";
+import { cornersRouter, strategyCatalog, type Graph } from "./index.ts";
 
 /** A text that only the registry of the strategies has. */
 const REGISTRY_TEXT = "A group with fewer edges stays unbundled.";
@@ -39,6 +40,11 @@ describe("the bundle of a user of this package", () => {
 
   afterAll(() => {
     rmSync(outDir, { recursive: true, force: true });
+  });
+
+  it("has the file of the strategy catalog, with the bytes of the writer and the version of the package", () => {
+    const { version } = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8")) as { version: string };
+    expect(readFileSync(join(outDir, "strategy-catalog.json"), "utf8")).toBe(writeStrategyCatalog(strategyCatalog, version));
   });
 
   // The limits are above the bytes of this build and far below the bytes of a build with one file. The README has the two.

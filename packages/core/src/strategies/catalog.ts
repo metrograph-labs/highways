@@ -1,4 +1,5 @@
 import { type CatalogEntry, catalogOptions, NODE_POSITIONS_DIMENSION, type StrategyCatalogSource } from "@mark1russell7/layout-contract";
+import { MEMBER_FORMS, portfolioMember, type MemberForm } from "../portfolio/members.ts";
 import { listStrategies, STEPS, type AnyStrategy, type Step } from "./model.ts";
 import { BASELINE_STRATEGIES, KEYED_STRATEGIES, keyOfStrategy, OPT_IN_STRATEGIES, UNSCREENED_STRATEGIES } from "./opt-in.ts";
 import type { AnyOption } from "./options.ts";
@@ -51,8 +52,42 @@ function optionsOf(strategy: AnyStrategy): Record<string, AnyOption> {
   return options;
 }
 
-/** This function gives the entries of the catalog, in the order of the steps. */
-function entriesOf(): CatalogEntry[] {
+/**
+ * The step of a member of the router `portfolio` in the catalog. A member is a router with fixed settings, and a caller gets it from `portfolioMember(id)`.
+ * A step of its own keeps the member `shared` apart from the router `shared`. It also keeps the members out of the options that offer a router.
+ */
+export const MEMBER_STEP = "member";
+
+/** This function gives the key of the strategy that a member runs. A member with a gate has no such entry, because a gate after a plan is a new strategy. */
+function baseKeyOf(form: MemberForm): string | undefined {
+  if (form[0] === "gate") return undefined;
+  return form[0] === "highway" || form[0] === "plan" ? `highway/${form[1]}` : `router/${form[0]}`;
+}
+
+/** This function gives the entry of each member of the router `portfolio`. Its kind is the kind of the strategy that it runs, and a member with a gate is composite. */
+function memberEntries(keyed: readonly CatalogEntry[]): CatalogEntry[] {
+  const kinds = new Map(keyed.map((e) => [e.key, e.kind]));
+  return Object.entries(MEMBER_FORMS).map(([name, form]): CatalogEntry => {
+    const member = portfolioMember(name)!;
+    const base = baseKeyOf(form);
+    return {
+      key: `${MEMBER_STEP}/${name}`,
+      id: name,
+      step: MEMBER_STEP,
+      family: "portfolio",
+      kind: (base === undefined ? undefined : kinds.get(base)) ?? "composite",
+      describe: member.describe,
+      supports: positionsOf(member.step),
+      limits: member.maxNodes === undefined ? {} : { nodes: { max: member.maxNodes, describe: LIMIT_TEXT } },
+      deterministic: true,
+      optIn: true,
+      options: optionsOf(member as AnyStrategy),
+    };
+  });
+}
+
+/** This function gives the entry of each strategy that has a key, in the order of the steps. */
+function keyedEntries(): CatalogEntry[] {
   const baselines = new Set<AnyStrategy>(BASELINE_STRATEGIES);
   const optIn = new Set<AnyStrategy>([...OPT_IN_STRATEGIES, ...UNSCREENED_STRATEGIES, ...BASELINE_STRATEGIES]);
   return STEPS.flatMap((step) => {
@@ -80,10 +115,18 @@ function entriesOf(): CatalogEntry[] {
   });
 }
 
+/** This function gives the entries of the catalog: the strategies with a key, then the members of the router `portfolio`. */
+function entriesOf(): CatalogEntry[] {
+  const keyed = keyedEntries();
+  return [...keyed, ...memberEntries(keyed)];
+}
+
 /**
- * The catalog of each strategy that has a key, in the shared form of `@mark1russell7/layout-contract`: its step, its kind, its options and their defaults.
+ * The catalog of each strategy that has a key and of each member of the router `portfolio`. An entry has its step, its kind, its options and their defaults.
+ * The form is the shared form of `@mark1russell7/layout-contract`.
  * A chooser or a sweep of another package reads it, and imports no strategy.
  *
+ * - A member has the step `member`, and `portfolioMember(id)` gives its router. It is no entry of `KEYED_STRATEGIES`, and `strategyOfKey` does not read its key.
  * - A strategy outside `STRATEGIES` has `optIn`. A baseline has `baseline` too, and a chooser does not offer it.
  * - `deterministic` is true for each strategy, and a test runs each one two times and in two processes. `determinismNote` names an option that starts a clock.
  * - `supports.nodePositions` is `engine` for a room strategy, because it moves the boxes. The other strategies keep the boxes of the host at their defaults.
