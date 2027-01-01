@@ -145,6 +145,8 @@ A third table compares each curve type to the polylines of each router, on the f
 
 A fourth table measures the room of the links on a packed board of touching boxes. It compares the packed board, the board with a gutter only and the board that `makeRoom` opens. Three more tables change one knob of the room at a time: `maxGrowth`, the lane order with the spacing, and the gutter with the passes.
 
+One side table gives the kept ideas of wave 1 (BUILD-W). Each row sets a router with the idea next to the same router without it, on one board. It gives the bundle measures B2, B3 and B6, and the measure that kept the idea. A test fails when a kept idea of wave 1 has no row, or when its gain is gone on each board.
+
 The workflow `Bench` races the routers in CI, in parts that run at the same time. A change of `packages/core` on `main` races the fixtures to 10 000 nodes. Each night, the workflow races all the fixtures, to 100 000 nodes. A run by hand with `max` 100000 does the same. The last job joins the parts with `pnpm bench:join`. The join fails when a part of the plan has no rows or no report. It writes the table to the summary of the run and keeps `bench.json` as an artifact.
 
 The workflow divides the step `highway` of the suite into 10 shards to 1 000 nodes, one job each (BENCH-GREEN). A dispatch caps `mlseb` at 400 nodes by default, and the nightly run has no cap. Each part to 1 000 nodes pairs each strategy with `shared`. The ratio of the times comes from one CPU, so it compares better between runs than the time.

@@ -27,6 +27,7 @@ import { OPT_IN_STRATEGIES, UNSCREENED_STRATEGIES } from "../src/strategies/opt-
 import { listStrategies, register, routersOf, STEPS, type AnyStrategy, type Step } from "../src/strategies/model.ts";
 import { formatCapped, formatFronts, formatMeasureTime, formatPaired, formatRules, formatSummaries, runSuite } from "../src/bench/suite.ts";
 import { envOf } from "./gates/paired.ts";
+import { formatKeptIdeas, keptIdeaRows } from "./kept-ideas.ts";
 
 const args = process.argv.slice(2);
 const opt = (name: string): string | undefined => {
@@ -210,6 +211,8 @@ function sideTables(): void {
       ...FIXTURES.filter((f) => f.nodes <= Math.min(400, max)).flatMap((f) => benchTracks(f.name, makeFixture(f))),
     ]),
   );
+  // The kept ideas of wave 1 (BUILD-W): each idea next to its base, with the bundle measures B2, B3 and B6.
+  show(formatKeptIdeas(keptIdeaRows()));
   // The room of each zoom level (ROOM2): each level with groups of two packed boards, before and after `levelRoom` at gutter 8 and spacing 4.
   show(formatLevelRoom([...benchLevelRoom("packed-grid", packedGridBoard(), { gutter: 8, spacing: 4 }), ...benchLevelRoom("nested-grid", nestedGridBoard(), { gutter: 8, spacing: 4 })]));
   // The sweeps of the options of the levels (CUSTOM). The first row of each table is the fair baseline: the router `sections` with the defaults.
