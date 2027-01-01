@@ -64,8 +64,11 @@ export interface ZoomPlan {
   layersAt(scale: number): readonly { readonly rung: number; readonly share: number }[];
   /** This method gives the strokes of a rung at a scale. The geometry of two scales is different only when the rung has lanes. */
   strokes(rung: number, scale: number): readonly ZoomStroke[];
-  /** This method gives the track of a rung that is nearest to a point of the plane. A track with no line in regular use counts only when the rung draws it. */
-  nearestTrack(rung: number, from: Point): NearestPlace<ZoomTrack> | undefined;
+  /**
+   * This method gives the nearest place of the strokes of a rung at a scale, with the track that the rung draws there. A stroke can be beside
+   * its track, so the place is a point of the stroke. A rung with no stroke gives no place.
+   */
+  nearestTrack(rung: number, scale: number, from: Point): NearestPlace<ZoomTrack> | undefined;
   /** This method gives the markers of a rung. */
   markers(rung: number): readonly ZoomMarker[];
   /** This method gives the labels that a scale shows. They depend on the scale only, so a move of the camera changes no label. */
@@ -247,6 +250,8 @@ export function zoomPlan(graph: ZoomGraph, ladder: ZoomLadder, width: TextWidth,
   const all = rule.labels === "all";
   const fixed = rule.labels === "each-scale" ? [] : all ? plans.flatMap((p) => labelRanges([p])).map(dressed) : labelRanges(plans, obstaclesOf(nodes, spans)).map(dressed);
 
+  const strokesAt = (rung: number, scale: number): readonly ZoomStroke[] => (strokes[rung] ??= strokesOf(graph, rungs[rung]!, starts[rung]!))(scale);
+
   return {
     ladder,
     rules: rule,
@@ -265,8 +270,12 @@ export function zoomPlan(graph: ZoomGraph, ladder: ZoomLadder, width: TextWidth,
       }
       return [{ rung, share: 1 }];
     },
-    strokes: (rung, scale) => (strokes[rung] ??= strokesOf(graph, rungs[rung]!, starts[rung]!))(scale),
-    nearestTrack: (rung, from) => nearestPlace((tracks[rung] ??= tracksOn(graph, rungs[rung]!)), from),
+    strokes: strokesAt,
+    nearestTrack(rung, scale, from) {
+      const place = nearestPlace(strokesAt(rung, scale), from);
+      const track = place && nearestPlace((tracks[rung] ??= tracksOn(graph, rungs[rung]!)), place.at);
+      return place && track && { ...place, way: track.way };
+    },
     markers: (rung) => markers[rung]!,
     labels: (scale) => (rule.labels === "each-scale" ? labelsAtScale(plans, scale).map(dressed) : fixed.filter((l) => scale >= l.from && scale < l.to)),
   };

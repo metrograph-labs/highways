@@ -67,9 +67,9 @@ export function strokeShare(frame: ZoomFrame): number {
   return frame.layers.reduce((sum, l) => sum + (l.strokes.length > 0 ? l.share : 0), 0);
 }
 
-/** This function gives the share of a frame that tells where the tracks are: by a stroke, or by the nearest track outside the view. */
+/** This function gives the share of a frame that tells where the tracks are: by a stroke, or by the nearest track outside the view. A rung that draws nothing tells nothing. */
 export function guideShare(frame: ZoomFrame): number {
-  return frame.nearest === undefined ? strokeShare(frame) : frame.layers.reduce((sum, l) => sum + l.share, 0);
+  return frame.layers.reduce((sum, l) => sum + (l.strokes.length > 0 || l.nearest !== undefined ? l.share : 0), 0);
 }
 
 const nameOf = (l: FrameLabel): string => `"${l.label.text}"`;
@@ -78,7 +78,7 @@ const signOf = (f: ZoomFrame): string => JSON.stringify([f.rung, f.layers.map((l
 /**
  * This function examines a recorded zoom from the first rung to the last rung and back. It gives one fault for each frame that breaks a rule:
  *
- * - `empty`: a rung of the frame has no stroke in the view and the frame names no nearest track, or the frame shows no rung.
+ * - `empty`: a rung of the frame has no stroke in the view and names no nearest track, or the frame shows no rung.
  * - `labels-overlap`: a label is over another label.
  * - `rung-missing`: the zoom does not show a rung of the ladder.
  * - `way-back`: a frame of the way back is different from the frame of the way in at the same scale.

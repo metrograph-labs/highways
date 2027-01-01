@@ -9222,6 +9222,7 @@ interface ZoomLayer {
   readonly share: number;
   readonly strokes: readonly ZoomStroke[];
   readonly markers: readonly ZoomMarker[];
+  readonly nearest?: NearestPlace<ZoomTrack>;
 }
 
 ### .#ZoomLine
@@ -9287,7 +9288,7 @@ interface ZoomPlan {
     readonly share: number;
   }[];
   strokes(rung: number, scale: number): readonly ZoomStroke[];
-  nearestTrack(rung: number, from: Point): NearestPlace<ZoomTrack> | undefined;
+  nearestTrack(rung: number, scale: number, from: Point): NearestPlace<ZoomTrack> | undefined;
   markers(rung: number): readonly ZoomMarker[];
   labels(scale: number): readonly ZoomLabel[];
 }

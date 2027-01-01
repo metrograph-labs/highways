@@ -104,7 +104,7 @@ async function start(): Promise<void> {
     $("ways").append(el);
     return { what, el, arrow, text };
   });
-  /** This function shows the way to the nearest line and to the nearest sea coast. The panel hides when the view shows a line. */
+  /** This function shows the way to the nearest line and to the nearest sea coast. The panel hides when each step of the view shows a line. */
   function tellBeyond(next: readonly Beyond[]): void {
     ways = next;
     $("beyond").hidden = next.length === 0;
@@ -133,7 +133,7 @@ async function start(): Promise<void> {
       rest = setTimeout(() => trace.rest(), ZOOM_REST_MS + 10);
     }
     tellRung(frame.rung);
-    tellBeyond(beyondView(frame, map.shore, (line) => signs.get(line) ?? line));
+    tellBeyond(beyondView(frame, map, (line) => signs.get(line) ?? line));
   }
   /** This function asks for one more frame of a move. */
   function ask(): void {
@@ -181,8 +181,8 @@ async function start(): Promise<void> {
     const [lon, lat] = plane.toEarth(view);
     try {
       const { names, beyond } = (await call(["subway", "frame"], { lon, lat, scale: view.scale, width: view.width, height: view.height })) as { names: string[]; beyond: unknown[] };
-      // The buttons of the panel tell the two ways, so this text only tells that no line is in the view.
-      $("names").textContent = `${beyond.length > 0 ? "No line is in the view. " : ""}${names.length === 0 ? "No name is in the view." : `Names in the view: ${names.join(", ")}.`}`;
+      // The buttons of the panel tell the two ways, so this text only names the panel.
+      $("names").textContent = `${beyond.length > 0 ? "The panel gives the way to the nearest line. " : ""}${names.length === 0 ? "No name is in the view." : `Names in the view: ${names.join(", ")}.`}`;
     } catch (error) {
       log.error("The names of the view did not load.", error);
     }

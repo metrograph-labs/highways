@@ -1,4 +1,4 @@
-import { dist, guideShare, zoomFrame } from "@mark1russell7/highways";
+import { dist, guideShare, toScreen, zoomFrame } from "@mark1russell7/highways";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { beyondText, beyondView, distanceText, wayTo } from "./beyond.ts";
@@ -9,7 +9,7 @@ import { subwayMap } from "./map.ts";
 import json from "./subway.json";
 
 const map = subwayMap(json as unknown as SubwayFile, land as unknown as LandFile);
-const { file, plan, plane, shore } = map;
+const { file, plan, plane } = map;
 const signOf = (line: string): string => file.lines.find((l) => l.id === line)!.base;
 const viewAt = (at: LonLat, scale: number) => ({ ...plane.toPlane(at), scale, width: 390, height: 844 });
 const PARK: LonLat = [-73.9654, 40.7829];
@@ -17,16 +17,16 @@ const PARK: LonLat = [-73.9654, 40.7829];
 describe("the way to a point", () => {
   it("has the direction of the compass, with the north at the top of the plane", () => {
     const from = { x: 0, y: 0 };
-    const ways = [[0, -5], [5, -5], [5, 0], [5, 5], [0, 5], [-5, 5], [-5, 0], [-5, -5]].map(([x, y]) => wayTo(from, { x: x!, y: y! }));
+    const ways = [[0, -5], [5, -5], [5, 0], [5, 5], [0, 5], [-5, 5], [-5, 0], [-5, -5]].map(([x, y]) => wayTo(plane, from, { x: x!, y: y! }));
     expect(ways.map((w) => w.letters)).toEqual(["N", "NE", "E", "SE", "S", "SW", "W", "NW"]);
     expect(ways.map((w) => w.degrees)).toEqual([0, 45, 90, 135, 180, 225, 270, 315]);
     // A direction a little west of the north is the north, and not a ninth direction.
-    expect(wayTo(from, { x: -1, y: -100 }).word).toBe("north");
+    expect(wayTo(plane, from, { x: -1, y: -100 }).word).toBe("north");
   });
 
   it("agrees with the Earth: a place with a larger latitude is to the north", () => {
-    expect(wayTo(plane.toPlane(PARK), plane.toPlane([PARK[0], PARK[1] + 0.01]))).toMatchObject({ word: "north" });
-    expect(wayTo(plane.toPlane(PARK), plane.toPlane([PARK[0] + 0.01, PARK[1]]))).toMatchObject({ word: "east" });
+    expect(wayTo(plane, plane.toPlane(PARK), plane.toPlane([PARK[0], PARK[1] + 0.01]))).toMatchObject({ word: "north" });
+    expect(wayTo(plane, plane.toPlane(PARK), plane.toPlane([PARK[0] + 0.01, PARK[1]]))).toMatchObject({ word: "east" });
   });
 
   it("writes metres below one kilometre, and kilometres from there", () => {
@@ -37,7 +37,7 @@ describe("the way to a point", () => {
 describe("a view with no line", () => {
   it("tells the lines of the nearest track and the nearest shore", () => {
     const view = viewAt(PARK, 5);
-    const [line, coast, ...others] = beyondView(zoomFrame(plan, view), shore, signOf);
+    const [line, coast, ...others] = beyondView(zoomFrame(plan, view), map, signOf);
     expect(others).toEqual([]);
     expect(line).toMatchObject({ what: "line" });
     expect(coast).toMatchObject({ what: "shore", name: "Sea coast" });
@@ -54,14 +54,20 @@ describe("a view with no line", () => {
       const frame = zoomFrame(plan, { x, y, scale, width: 390, height: 844 });
       expect(guideShare(frame)).toBeCloseTo(1, 9);
       expect(frame.nearest !== undefined).toBe(frame.layers.some((l) => l.strokes.length === 0));
+      // The panel shows for each such frame, and the place that it names is outside the view.
+      const [line] = beyondView(frame, map, signOf);
+      expect(line !== undefined).toBe(frame.nearest !== undefined);
+      if (line === undefined) return;
+      const at = toScreen(frame.view, line.at);
+      expect(at.x < 0 || at.y < 0 || at.x > 390 || at.y > 844).toBe(true);
     }), { numRuns: 200, seed: 20270101 });
   });
 
   it("has no panel when a line is in the view, and no way to a shore that is in the view", () => {
     const hub = file.stations.find((s) => s.name === "Times Sq-42 St")!;
-    expect(beyondView(zoomFrame(plan, viewAt(hub.at, 5)), shore, signOf)).toEqual([]);
+    expect(beyondView(zoomFrame(plan, viewAt(hub.at, 5)), map, signOf)).toEqual([]);
     const far = land.shore.flat().map((p) => p as unknown as LonLat).find((p) => zoomFrame(plan, viewAt(p, 5)).nearest !== undefined)!;
-    expect(beyondView(zoomFrame(plan, viewAt(far, 5)), shore, signOf).map((b) => b.what)).toEqual(["line"]);
+    expect(beyondView(zoomFrame(plan, viewAt(far, 5)), map, signOf).map((b) => b.what)).toEqual(["line"]);
   });
 });
 
@@ -85,9 +91,9 @@ describe("the name of an entrance", () => {
   it("has plain words for its kind, and the distance and the direction from its station", () => {
     const at = { x: 30, y: -40 };
     const station = { x: 0, y: 0 };
-    expect(entranceName({ type: "Easement - Street", entry: true }, at, station)).toBe("Entrance on private land, 50 m NE");
-    expect(entranceName({ type: "Stair", entry: false }, at, station)).toBe("Stairs (exit only), 50 m NE");
-    expect(entranceName({ type: "Elevator", entry: true }, { x: 3, y: 3 }, station)).toBe("Elevator at the station");
+    expect(entranceName({ type: "Easement - Street", entry: true }, plane, at, station)).toBe("Entrance on private land, 50 m NE");
+    expect(entranceName({ type: "Stair", entry: false }, plane, at, station)).toBe("Stairs (exit only), 50 m NE");
+    expect(entranceName({ type: "Elevator", entry: true }, plane, { x: 3, y: 3 }, station)).toBe("Elevator at the station");
   });
 
   it("shows no raw word of the source, for each of the 2120 entrances", () => {

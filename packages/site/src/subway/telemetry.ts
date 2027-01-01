@@ -10,7 +10,7 @@ const meter = () => metrics.getMeter(SUBWAY_SCOPE);
 
 /** This function records a view with no line: the distance to the nearest line, by the rung of the view. */
 export const countBeyond = (rung: string, metres: number): void =>
-  meter().createHistogram("subway.beyond.distance", { unit: "m", description: "The distance to the nearest line from a view that shows no line." }).record(metres, { "subway.rung": rung });
+  meter().createHistogram("subway.beyond.distance", { unit: "m", description: "The distance to the nearest line from a view with a step that shows no line." }).record(metres, { "subway.rung": rung });
 
 /** The camera at one moment of a zoom, as the span tells it. */
 export interface ZoomState {

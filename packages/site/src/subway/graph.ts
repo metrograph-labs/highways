@@ -55,9 +55,9 @@ const AT_STATION = 10;
  * This function gives the name of an entrance: its kind in plain words, and its distance and its direction from its station.
  * The source has no street corner, so the name states only what the source knows.
  */
-export function entranceName({ type, entry }: Pick<SubwayEntrance, "type" | "entry">, at: Point, station: Point): string {
+export function entranceName({ type, entry }: Pick<SubwayEntrance, "type" | "entry">, plane: SubwayPlane, at: Point, station: Point): string {
   const kind = `${ENTRANCE_WORDS[type] ?? "Entrance"}${entry ? "" : " (exit only)"}`;
-  const { metres, letters } = wayTo(station, at);
+  const { metres, letters } = wayTo(plane, station, at);
   return metres < AT_STATION ? `${kind} at the station` : `${kind}, ${distanceText(metres)} ${letters}`;
 }
 
@@ -103,7 +103,7 @@ export function subwayGraph(file: SubwayFile, plane: SubwayPlane): ZoomGraph {
     const at = plane.toPlane(e.at);
     // An entrance of two levels has two stations. Its name uses the nearer one.
     const station = nearestPlace(e.stops.map((id) => ({ points: [place.get(id)!] })), at)?.at ?? at;
-    nodes.push({ id: `entrance/${i}`, kind: "entrance", rank: RANK.entrance, name: entranceName(e, at, station), ...at });
+    nodes.push({ id: `entrance/${i}`, kind: "entrance", rank: RANK.entrance, name: entranceName(e, plane, at, station), ...at });
   });
 
   return {

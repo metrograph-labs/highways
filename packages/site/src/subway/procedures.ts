@@ -37,7 +37,7 @@ const verdict = z.object({ good: z.boolean(), text: z.string() });
  * This function gives the operations of a map as typed calls. Each input and each output is JSON, so the page and the tests use the same calls.
  *
  * - `subway.facts`: the counts of the sources, and the faults of the check of the file.
- * - `subway.frame`: what a view shows: the rung, the strokes and the names. For a view with no line, it also gives the way to the nearest line and to the nearest sea coast.
+ * - `subway.frame`: what a view shows: the rung, the strokes and the names. For a view with a step that shows no line, it also gives the way to the nearest line and to the nearest sea coast.
  * - `subway.zoom`: a recorded zoom from the first rung to the last rung and back, with each fault.
  * - `subway.mark`: the verdict on a mark, with the rule of the page and with the older rule.
  */
@@ -63,7 +63,7 @@ export function subwayModule(map: SubwayMap): ProcedureModule {
       const f = zoomFrame(plan, { ...view, ...plane.toPlane([lon, lat]) });
       const { id, title } = plan.spans[f.rung]!.rung;
       const layer = f.layers.find((l) => l.rung === f.rung);
-      const beyond = beyondView(f, map.shore, signOf).map(({ what, name, metres, degrees, word }) => ({ what, name, metres, degrees, direction: word }));
+      const beyond = beyondView(f, map, signOf).map(({ what, name, metres, degrees, word }) => ({ what, name, metres, degrees, direction: word }));
       if (beyond.length > 0) countBeyond(id, beyond[0]!.metres);
       return { rung: id, title, strokes: layer?.strokes.length ?? 0, markers: layer?.markers.length ?? 0, names: f.labels.map((l) => l.label.text), beyond };
     }))
