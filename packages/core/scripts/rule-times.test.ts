@@ -23,10 +23,10 @@ const scaled = (run: TimeRun, arm: string, factor: number): TimeRun => ({
 
 describe("the times of the rule solvers", () => {
   it("calculates the record again from the reports of the jobs, and the catalog has each row", () => {
-    expect(runs.map((r) => r.reports.length)).toEqual([5, 5]);
+    expect(runs.length).toBeGreaterThanOrEqual(2);
     expect(ruleTimes(runs)).toEqual(record);
     const { claims, shared } = timeTables(record);
-    expect(claims).toHaveLength(RULE_CLAIMS.length * 2);
+    for (const { idea } of RULE_CLAIMS) for (const set of ["screen-v1", "screen-v2"]) expect(claims.some((row) => row.includes(idea) && row.includes(set)), `${idea} on ${set}`).toBe(true);
     for (const row of [...claims, ...shared]) expect(catalog).toContain(row);
   });
 
@@ -44,11 +44,14 @@ describe("the times of the rule solvers", () => {
     expect(claimRow(scaled(v1!, "energy", 10), energy!).outcome).toBe("beyond");
   });
 
-  it("refuses a run with no report, a report with no such arm and a board with no time of `shared`", () => {
+  it("refuses a run with fewer than 5 reports, a report of another mode, a report with no such arm and a board with no time of `shared`", () => {
     const run = runs[0]!;
-    expect(() => claimRow({ ...run, reports: [] }, RULE_CLAIMS[0]!)).toThrow("has no paired time report");
+    expect(() => claimRow({ ...run, reports: [] }, RULE_CLAIMS[0]!)).toThrow("has 0 paired time reports, and a claim needs 5");
+    expect(() => claimRow({ ...run, reports: run.reports.slice(1) }, RULE_CLAIMS[0]!)).toThrow("has 4 paired time reports");
+    expect(() => claimRow({ ...run, reports: run.reports.map((r, i) => (i === 2 ? { ...r, mode: "process" as const } : r)) }, RULE_CLAIMS[0]!)).toThrow("not in mode fresh");
     expect(() => claimRow(run, { idea: "RULE-001", base: "rules-elastic", arm: "nothing", limit: 1 })).toThrow("no time of nothing");
     expect(() => sharedRows({ ...run, boards: [{ board: "b", ms: { energy: 1 } }] })).toThrow("The board b has no time of energy and of shared.");
+    expect(() => sharedRows({ ...run, boards: [{ board: "a", ms: { shared: 1 } }, { board: "b", ms: { energy: 1, shared: 1 } }] })).toThrow("The board a has no time of energy and of shared.");
   });
 
   it("takes a run of other routers with no claim, and refuses a run with one arm of a claim", () => {
