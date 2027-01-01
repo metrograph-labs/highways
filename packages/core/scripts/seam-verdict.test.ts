@@ -7,7 +7,7 @@ import { cornersRouter, seamsRouter, straightRouter } from "../src/routers/index
 import { STRATEGIES } from "../src/strategies/builtins.ts";
 import { asRouter, getStrategy } from "../src/strategies/model.ts";
 import { seamsStrategy } from "../src/routers/seams/index.ts";
-import { boardRow, catalogRows, nightOf, PACKED, PACKED_MEASURES, qualityRows, ROUTER_MEASURES, timeRows, type Night, type QualityRow, type SeamVerdict } from "./seam-verdict-rows.ts";
+import { boardRow, catalogRows, nightOf, PACKED, PACKED_MEASURES, qualityRows, ROUTER_MEASURES, timeLine, timeRows, type Night, type QualityRow, type SeamVerdict } from "./seam-verdict-rows.ts";
 
 const record = JSON.parse(readFileSync(new URL("data/seam-verdict/record.json", import.meta.url), "utf8")) as SeamVerdict;
 const catalog = readFileSync(new URL("../../../docs/research/CATALOG.md", import.meta.url), "utf8");
@@ -33,6 +33,14 @@ describe("the time of the router `seams`", () => {
     expect(() => timeRows([night(1, 1)])).toThrow("2 nights or more");
     expect(() => timeRows([night(1, 1), night(2, 1, "h")])).toThrow("no time of g with 10 boxes");
     expect(() => nightOf([{ router: "seams", fixture: "g", nodes: 10, env: { cpu: "Test CPU" } }], { run: 7, date: "2026-01-01", core: "0.0.0" })).toThrow("The run 7 has no paired time");
+  });
+
+  it("reads the nights of each other router by its name, for its note on the compare page", () => {
+    const row = (router: string, ms: number) => ({ router, fixture: "g", nodes: 10, paired: { base: "shared", ms, baseMs: 2 }, env: { cpu: "Test CPU" } });
+    const meta = { run: 7, date: "2026-01-01", core: "0.0.0" };
+    expect(nightOf([row("seams", 1), row("rip-up", 6)], meta, "rip-up").times).toEqual([{ fixture: "g", nodes: 10, ms: 6, baseMs: 2 }]);
+    expect(() => nightOf([row("seams", 1)], meta, "rip-up")).toThrow("no paired time of rip-up against shared");
+    expect(timeRows([night(1, 3), night(2, 3)]).map(timeLine)).toEqual(["| `g` | 10 | 3.00 | 3.00 to 3.00 | `slower` |"]);
   });
 
   it("refuses two times of one graph in one night, so no time is lost", () => {

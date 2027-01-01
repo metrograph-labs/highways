@@ -185,10 +185,10 @@ interface BenchRow {
   readonly env: { readonly cpu: string };
 }
 
-/** This function reads the paired times of `seams` from the two files of a nightly run. A run with no paired time of `seams`, or with two times of one graph, is an error. */
-export function nightOf(rows: readonly BenchRow[], meta: { readonly run: number; readonly date: string; readonly core: string }): Night {
-  const own = rows.filter((r) => r.router === "seams" && r.paired?.base === "shared");
-  if (own.length === 0) throw new Error(`The run ${meta.run} has no paired time of seams against shared.`);
+/** This function reads the paired times of a router from the two files of a nightly run. The default router is `seams`. A run with no paired time of the router, or with two times of one graph, is an error. */
+export function nightOf(rows: readonly BenchRow[], meta: { readonly run: number; readonly date: string; readonly core: string }, router = "seams"): Night {
+  const own = rows.filter((r) => r.router === router && r.paired?.base === "shared");
+  if (own.length === 0) throw new Error(`The run ${meta.run} has no paired time of ${router} against shared.`);
   const graphs = own.map((r) => `${r.fixture} with ${r.nodes} boxes`);
   const twice = graphs.find((g, i) => graphs.indexOf(g) !== i);
   if (twice !== undefined) throw new Error(`The run ${meta.run} has two times of ${twice}.`);
@@ -237,6 +237,9 @@ export interface SeamVerdict {
   readonly time: readonly TimeRow[];
 }
 
+/** This function gives one row of a table of times: the board, its boxes, the ratio, the interval and the verdict. */
+export const timeLine = (r: TimeRow): string => `| \`${r.fixture}\` | ${r.nodes} | ${r.ratio.toFixed(2)} | ${r.low.toFixed(2)} to ${r.high.toFixed(2)} | \`${r.label}\` |`;
+
 const cell = (x: number): string => (Math.abs(x) >= 100 ? x.toFixed(0) : String(Number(x.toPrecision(3))));
 const interval = (r: QualityRow): string => `${cell(r.gain)} (${cell(r.low)} to ${cell(r.high)})`;
 
@@ -251,6 +254,6 @@ export function catalogRows(record: SeamVerdict): { boards: string[]; quality: s
     ],
     quality: record.quality.map((r) => `| \`${r.measure}\` | ${cell(r.baseMean)} | ${cell(r.mean)} | \`${r.label}\` | ${interval(r)} | ${r.p} |`),
     families: record.families.map((r) => `| \`${r.set}\` | \`${r.base}\` | \`${r.measure}\` | \`${r.label}\` | ${interval(r)} | ${r.p} |`),
-    time: record.time.map((r) => `| \`${r.fixture}\` | ${r.nodes} | ${r.ratio.toFixed(2)} | ${r.low.toFixed(2)} to ${r.high.toFixed(2)} | \`${r.label}\` |`),
+    time: record.time.map(timeLine),
   };
 }

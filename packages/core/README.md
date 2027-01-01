@@ -1137,7 +1137,7 @@ The record [`image-read`](scripts/data/image-read/record.json) has the medians o
 
 ### The router `seams`
 
-The router `seams` is opt-in, and it is not in `STRATEGIES`. It is for boards with boxes that touch. The plain corner graph has no way on such a board, so each edge gets a straight line through the boxes. The router `seams` gives such an edge a way along the sides of the boxes, with a second corner graph on the real corners. Many routes can share one seam, because a seam has no room for lanes. Use `makeRoom` first when the layout can move.
+The router `seams` is opt-in, and it is not in `STRATEGIES`. It is for boards with boxes that touch. The plain corner graph has no way on such a board, so each edge gets a straight line through the boxes. The router `seams` gives such an edge a way along the sides of the boxes, with a second corner graph on the real corners. The router makes that graph at the first edge that needs it. Many routes can share one seam, because a seam has no room for lanes. Use `makeRoom` first when the layout can move.
 
 A seam has no room for lanes. On the packed boards of the record, 84% to 92% of the length lies on a line with another route. Up to 10 routes share one line. The total length is 1.28 to 1.33 times the length of `corners`. Use this router when a pass-through is a worse fault than shared lines.
 
