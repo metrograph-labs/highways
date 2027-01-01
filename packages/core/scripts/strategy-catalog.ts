@@ -9,14 +9,22 @@ import { census } from "../src/census.test-util.ts";
 import { curveSpace } from "../src/curves/index.ts";
 import { FIXTURES, makeFixture } from "../src/fixtures.ts";
 import type { Graph } from "../src/model.ts";
+import { MEMBER_FORMS, portfolioMember } from "../src/portfolio/members.ts";
 import { roomLinks } from "../src/room/index.ts";
 import { ROUTERS } from "../src/routers/index.ts";
 import { buildSections } from "../src/sections.ts";
+import { MEMBER_STEP } from "../src/strategies/catalog.ts";
 import { listStrategies, STEPS, type AnyStrategy, type WholeOutput } from "../src/strategies/model.ts";
 import { KEYED_STRATEGIES, keyOfStrategy } from "../src/strategies/opt-in.ts";
 
 /** Each strategy that has a key, in the order of the steps. */
 export const CATALOG_STRATEGIES: readonly AnyStrategy[] = STEPS.flatMap((step) => listStrategies(KEYED_STRATEGIES, step) as readonly AnyStrategy[]);
+
+/** Each entry of the catalog with its live strategy, by key: the strategies with a key, then the members of the router `portfolio`. */
+export const CATALOG_ENTRIES: ReadonlyMap<string, AnyStrategy> = new Map([
+  ...CATALOG_STRATEGIES.map((s) => [keyOfStrategy(s), s] as const),
+  ...Object.keys(MEMBER_FORMS).map((name) => [`${MEMBER_STEP}/${name}`, portfolioMember(name) as AnyStrategy] as const),
+]);
 
 const tiny = (): Graph => makeFixture(FIXTURES.find((f) => f.name === "tiny-uniform")!);
 const board = (name: string): Graph => CASES.find((c) => c.name === name)!.make();
@@ -31,6 +39,14 @@ export function boardsOf(step: AnyStrategy["step"]): Graph[] {
   if (step === "room") return [packedGridBoard()];
   if (step === "curve") return [tiny()];
   return step === "group" ? [tiny(), board("case-many-groups")] : [exactBoard("clustered", 40, 1), ...census([tiny(), board("case-hub-chain")], [])];
+}
+
+/**
+ * The boards of an entry of the catalog. A member of the router `portfolio` is a router or a plan of another entry, and that entry runs on the boards of its step.
+ * So the main check runs a member on a board of 12 boxes. The census job runs it on each board of the step.
+ */
+export function boardsOfEntry(key: string, s: AnyStrategy): Graph[] {
+  return key.startsWith(`${MEMBER_STEP}/`) ? census(boardsOf(s.step), [exactBoard("clustered", 12, 1)]) : boardsOf(s.step);
 }
 
 /** This function runs a strategy on one board of its step. */
@@ -75,11 +91,11 @@ export interface RunFacts {
   readonly moves: boolean | undefined;
 }
 
-/** This function starts a strategy one time on each board of its step. The hash and the owner of the positions come from the same outputs. */
-export function runFacts(s: AnyStrategy, options?: object): RunFacts {
+/** This function starts a strategy one time on each board of `boards`. The hash and the owner of the positions come from the same outputs. */
+export function runFacts(s: AnyStrategy, boards: readonly Graph[], options?: object): RunFacts {
   const hash = createHash("sha256");
   let moves = false;
-  for (const graph of boardsOf(s.step)) {
+  for (const graph of boards) {
     const before = JSON.stringify(graph.nodes);
     const output = runOnBoard(s, graph, options);
     hash.update(textOfOutput(output)).update("\n");
@@ -89,11 +105,6 @@ export function runFacts(s: AnyStrategy, options?: object): RunFacts {
   return { hash: hash.digest("hex").slice(0, 16), moves: s.step === "curve" ? undefined : moves };
 }
 
-/** This function gives the hash of the outputs of a strategy on the boards of its step. It keeps each bit of each number. */
-export function outputsHash(s: AnyStrategy, options?: object): string {
-  return runFacts(s, options).hash;
-}
-
 if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
-  process.stdout.write(`${JSON.stringify(Object.fromEntries(CATALOG_STRATEGIES.map((s) => [keyOfStrategy(s), outputsHash(s)])))}\n`);
+  process.stdout.write(`${JSON.stringify(Object.fromEntries([...CATALOG_ENTRIES].map(([key, s]) => [key, runFacts(s, boardsOfEntry(key, s)).hash])))}\n`);
 }

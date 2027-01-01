@@ -208,6 +208,7 @@ Each idea of wave 1 changes a step or a router that exists. It changes the plugs
 - **Expected wins.** `R5`, `B1`, `B2`, `R1`, `R4` and `R10`.
 - **The screen that decides.** The screen boards `small-clustered`, `case-dense-groups`, `case-many-groups` and `mid-fanout`, with 5 seeds. `EDA-029` and `NAT-017` keep a setting when it is better than `discount` 0.5 on `B1` and the `B3` q95. `NAT-035` and `EDA-030` keep when the `B6` max falls.
 - **Cost.** 10 small prototypes and 1 medium prototype.
+- **The rows in the benchmark.** Each kept idea of wave 1 has a row on four boards in a side table of `pnpm bench` ([`kept-ideas.ts`](../../packages/core/scripts/kept-ideas.ts)). The nightly run prints the table.
 
 ### Wave 2: the step `highway`
 
