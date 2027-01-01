@@ -32,6 +32,15 @@ function differences(s: AnyStrategy, controls: readonly ControlEntry[]): string[
   return out;
 }
 
+/** The types of an option in the catalog, for example `integer`. */
+const TYPES = [...new Set(strategyCatalog.strategies.flatMap((e) => Object.values(e.options).map((o) => o.type)))];
+/** A strategy or a schema of options has one of these names where a module declares it. */
+const NAMES = /\b(?:defineStrategy|OptionSchema|checkSchema)\b/u;
+/** An option is an object with a type of the catalog, for example `{ type: "integer", min: 1 }`. A union of types, as in a type alias, has `|` after the text. */
+const OPTION = new RegExp(`["']?\\btype["']?\\s*:\\s*["'](?:${TYPES.join("|")})["']\\s*(?:as const\\s*)?[,}]`, "u");
+/** This function tells if the text of a module declares a strategy, a schema or an option. */
+const declares = (text: string): boolean => NAMES.test(text) || OPTION.test(text);
+
 describe("the options of the pages", () => {
   it("are the declarations of the strategy catalog, for each strategy of the pages", () => {
     expect(shown.length).toBeGreaterThan(50);
@@ -48,7 +57,13 @@ describe("the options of the pages", () => {
     const folder = new URL("./", import.meta.url);
     const files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts") && !/\.(?:test|test-util|d)\.ts$/u.test(f));
     expect(files).toContain("options.ts");
-    // A strategy or a schema of options has one of these names where a module declares it.
-    expect(files.filter((f) => /\b(?:defineStrategy|OptionSchema|checkSchema)\b/u.test(readFileSync(new URL(f, folder), "utf8")))).toEqual([]);
+    expect(files.filter((f) => declares(readFileSync(new URL(f, folder), "utf8")))).toEqual([]);
+  });
+
+  it("find a plain object that declares an option, and not a type of the options", () => {
+    expect(TYPES).toEqual(expect.arrayContaining(["number", "integer", "boolean", "enum"]));
+    expect(declares('const K: ControlOption = { type: "integer", min: 1, max: 99, step: 1, default: 8, describe: "..." };')).toBe(true);
+    expect(declares('const M = {\n  describe: "...",\n  "type": "enum",\n  values: ["a"],\n};')).toBe(true);
+    expect(declares('type C = Extract<AnyOption, { readonly type: "number" | "integer" }>;')).toBe(false);
   });
 });

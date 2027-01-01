@@ -1317,7 +1317,7 @@ The npm package holds the same catalog as the file `@mark1russell7/highways/stra
 - `limits.nodes.max` is `maxNodes` of the strategy.
 - A list option that names plans, for example `generators` of `select`, holds bare names of the step `highway`.
 - A member of the router `portfolio` has the step `member`, for example `member/hw:cubu`. `portfolioMember(id)` gives its router, and `strategyOfKey` does not read its key.
-- The text of a member names the strategy that it runs and the values that it sets. Its `options` are the ones that stay open.
+- The text of a member with fixed settings names the strategy that it runs and the values that it sets. Each other member has the text of its strategy. Its `options` are the ones that stay open.
 
 The test of the catalog states two counts. No run can examine the owner of the node positions for a curve strategy, and each place of `routeSpace` matches an option.
 
