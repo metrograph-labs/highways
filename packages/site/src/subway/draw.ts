@@ -36,6 +36,8 @@ export function textOn(color: string): string {
 /** What the drawing keeps for all frames: the land as a path, and the color of each line. */
 export interface MapScene {
   readonly land: Path2D;
+  /** The sea coast. */
+  readonly shore: Path2D;
   readonly colors: ReadonlyMap<string, string>;
   readonly signs: ReadonlyMap<string, string>;
 }
@@ -43,7 +45,8 @@ export interface MapScene {
 /** This function makes the scene. The path of the land comes from the map package, in the plane of the stations. */
 export function mapScene(file: SubwayFile, land: LandFile, plane: SubwayPlane): MapScene {
   const path = land.areas.map((a) => geometryPath(plane.view, { type: "MultiPolygon", coordinates: a.rings } as unknown as Parameters<typeof geometryPath>[1])).join(" ");
-  return { land: new Path2D(path), colors: new Map(file.lines.map((l) => [l.id, l.color])), signs: new Map([...file.lines].reverse().map((l) => [l.sign, l.color])) };
+  const shore = geometryPath(plane.view, { type: "MultiLineString", coordinates: land.shore } as unknown as Parameters<typeof geometryPath>[1]);
+  return { land: new Path2D(path), shore: new Path2D(shore), colors: new Map(file.lines.map((l) => [l.id, l.color])), signs: new Map([...file.lines].reverse().map((l) => [l.sign, l.color])) };
 }
 
 /** This function gives the color of a stroke. Only the key of a lane is a line or a color. The key of an area can be the letter of a line, for example `M`. */
@@ -156,6 +159,9 @@ export function drawMap(canvas: HTMLCanvasElement, plan: ZoomPlan, view: ZoomVie
   ctx.lineWidth = 1 / view.scale;
   ctx.fill(scene.land, "evenodd");
   ctx.stroke(scene.land);
+  // The sea coast is thicker than a border between two counties.
+  ctx.lineWidth = 2.5 / view.scale;
+  ctx.stroke(scene.shore);
 
   const put = (on: CanvasRenderingContext2D, layer: ZoomLayer): void => {
     on.setTransform(ratio, 0, 0, ratio, 0, 0);

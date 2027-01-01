@@ -756,6 +756,7 @@ Each step (a rung) has a rule for the strokes:
 - A track keeps its true place. Only the lanes move from the middle of the track, by some pixels.
 - `pickLevel` finds the rung of a scale. Near a change of rungs, the two rungs share the picture, and the shares add to 1.
 - Each label has one range of scales. It stays from its first scale to its last scale, at one side of its node. Thus no label goes over another label at any scale, and the way back shows the same frames.
+- A view between the tracks can have no stroke. Its frame then has the field `nearest`: the nearest track, the nearest point of its stroke and the distance. Each layer with no stroke has this field too, and a rung that draws nothing has none. A renderer shows the way to it, so the view is not empty.
 - `ZOOM_RULES` has the rules of a plan. Each older rule is still there as a control for a test.
 
 ```ts

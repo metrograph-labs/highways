@@ -3,11 +3,12 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { barMetres, keepView, nodeNear, readHash, rungScale, towards, viewHash, zoomAt } from "./camera.ts";
 import { blendLayers, lineColor, strokeColor, textOn } from "./draw.ts";
-import type { SubwayFile } from "./file.ts";
+import type { LandFile, SubwayFile } from "./file.ts";
+import land from "./land.json";
 import { subwayMap, SUBWAY_LADDER } from "./map.ts";
 import json from "./subway.json";
 
-const map = subwayMap(json as unknown as SubwayFile);
+const map = subwayMap(json as unknown as SubwayFile, land as unknown as LandFile);
 const { plan, plane, graph } = map;
 const number = (min: number, max: number) => fc.double({ min, max, noNaN: true });
 const views = fc.record<ZoomView>({ x: number(-20_000, 20_000), y: number(-20_000, 20_000), scale: number(0.02, 5), width: number(300, 1400), height: number(300, 900) });
