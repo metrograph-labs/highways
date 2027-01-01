@@ -1,0 +1,19 @@
+{
+  "format": "zoom-mark/1",
+  "id": "empty-deep-zoom-central-park",
+  "made": "sample",
+  "date": "2027-01-01",
+  "note": "A made-up sample: a deep zoom between the lines shows no line, and nothing tells where the nearest line is.",
+  "kind": "empty",
+  "view": {
+    "lon": -73.9654,
+    "lat": 40.7829,
+    "scale": 5,
+    "width": 390,
+    "height": 844
+  },
+  "at": {
+    "lon": -73.9654,
+    "lat": 40.7829
+  }
+}

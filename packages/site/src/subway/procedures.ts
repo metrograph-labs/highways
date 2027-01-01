@@ -2,10 +2,11 @@ import { checkZoom, checkZoomMark, recordZoom, zoomFrame, type ZoomGraph, type Z
 import { createProcedure, type ProcedureModule } from "@procedures/client/browser";
 import { createProcedureTelemetry } from "@procedures/client/observed";
 import * as z from "zod";
+import { beyondView, type Shore } from "./beyond.ts";
 import { checkSubway, type SubwayFile } from "./file.ts";
 import { markOnPlane, markSchema, type MarkFile } from "./mark-file.ts";
 import type { SubwayPlane } from "./plane.ts";
-import { log, SUBWAY_SCOPE } from "./telemetry.ts";
+import { countBeyond, log, SUBWAY_SCOPE } from "./telemetry.ts";
 
 const { observed } = createProcedureTelemetry({
   scope: SUBWAY_SCOPE,
@@ -24,6 +25,8 @@ export interface SubwayMap {
   readonly plan: ZoomPlan;
   /** The plan that had the fault of a mark. */
   readonly older: (mark: MarkFile) => ZoomPlan;
+  /** The shore in the plane of the map. */
+  readonly shore: Shore;
 }
 
 const place = { lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90) };
@@ -34,12 +37,14 @@ const verdict = z.object({ good: z.boolean(), text: z.string() });
  * This function gives the operations of a map as typed calls. Each input and each output is JSON, so the page and the tests use the same calls.
  *
  * - `subway.facts`: the counts of the sources, and the faults of the check of the file.
- * - `subway.frame`: what a view shows: the rung, the strokes and the names. The page gives the names to a screen reader.
+ * - `subway.frame`: what a view shows: the rung, the strokes and the names. For a view with a step that shows no line, it also gives the way to the nearest line and to the nearest sea coast.
  * - `subway.zoom`: a recorded zoom from the first rung to the last rung and back, with each fault.
  * - `subway.mark`: the verdict on a mark, with the rule of the page and with the older rule.
  */
 export function subwayModule(map: SubwayMap): ProcedureModule {
   const { file, plane, plan } = map;
+  const signs = new Map(file.lines.map((l) => [l.id, l.base]));
+  const signOf = (line: string): string => signs.get(line) ?? line;
   const facts = createProcedure()
     .path(["subway", "facts"])
     .input(z.object({}))
@@ -53,12 +58,14 @@ export function subwayModule(map: SubwayMap): ProcedureModule {
   const frame = createProcedure()
     .path(["subway", "frame"])
     .input(z.object({ ...place, ...size, scale: z.number().positive() }))
-    .output(z.object({ rung: z.string(), title: z.string(), strokes: z.number(), markers: z.number(), names: z.array(z.string()) }))
+    .output(z.object({ rung: z.string(), title: z.string(), strokes: z.number(), markers: z.number(), names: z.array(z.string()), beyond: z.array(z.object({ what: z.enum(["line", "shore"]), name: z.string(), metres: z.number(), degrees: z.number(), direction: z.string() })) }))
     .handler(({ lon, lat, ...view }) => observed("subway.frame", () => {
       const f = zoomFrame(plan, { ...view, ...plane.toPlane([lon, lat]) });
       const { id, title } = plan.spans[f.rung]!.rung;
       const layer = f.layers.find((l) => l.rung === f.rung);
-      return { rung: id, title, strokes: layer?.strokes.length ?? 0, markers: layer?.markers.length ?? 0, names: f.labels.map((l) => l.label.text) };
+      const beyond = beyondView(f, map, signOf).map(({ what, name, metres, degrees, word }) => ({ what, name, metres, degrees, direction: word }));
+      if (beyond.length > 0) countBeyond(id, beyond[0]!.metres);
+      return { rung: id, title, strokes: layer?.strokes.length ?? 0, markers: layer?.markers.length ?? 0, names: f.labels.map((l) => l.label.text), beyond };
     }))
     .build();
   const zoom = createProcedure()

@@ -179,6 +179,46 @@
   border-top: 0;
 }
 
+.sub-beyond {
+  position: absolute;
+  bottom: 44px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  font-weight: 700;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.sub-beyond[hidden],
+.sub-beyond button[hidden] {
+  display: none;
+}
+
+.sub-beyond p {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+}
+
+.sub-beyond div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sub-beyond button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.sub-beyond i {
+  font-style: normal;
+  font-size: 1.2rem;
+}
+
 .sub-older {
   position: absolute;
   top: 12px;

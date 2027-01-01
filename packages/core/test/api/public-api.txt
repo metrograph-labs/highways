@@ -703,6 +703,7 @@ NESTED: .#NESTED
 NESTED_DEFAULTS: .#NESTED_DEFAULTS
 NUDGE_DEFAULTS: .#NUDGE_DEFAULTS
 NUDGE_SCHEMA: .#NUDGE_SCHEMA
+type NearestPlace: .#NearestPlace
 type NestedOptions: .#NestedOptions
 NetworkLoops: .#NetworkLoops
 Node: .#Node
@@ -1672,6 +1673,7 @@ growthPlan: .#growthPlan
 growthSettings: .#growthSettings
 guardBreaks: .#guardBreaks
 guardMeasure: .#guardMeasure
+guideShare: .#guideShare
 gussetRoom: .#gussetRoom
 gutterRoutes: .#gutterRoutes
 halfPower: .#halfPower
@@ -1865,6 +1867,7 @@ nearestCentre: .#nearestCentre
 nearestFree: .#nearestFree
 nearestOnBoundary: .#nearestOnBoundary
 nearestOnLine: .#nearestOnLine
+nearestPlace: .#nearestPlace
 nearestSide: .#nearestSide
 nearestSkeleton: .#nearestSkeleton
 neighborVariant: .#neighborVariant
@@ -6067,6 +6070,13 @@ export declare const NUDGE_DEFAULTS: Readonly<NudgeOptions>;
 ### .#NUDGE_SCHEMA
 export declare const NUDGE_SCHEMA: OptionSchema<NudgeOptions>;
 
+### .#NearestPlace
+interface NearestPlace<Way> {
+  readonly way: Way;
+  readonly at: Point;
+  readonly distance: number;
+}
+
 ### .#NestedOptions
 interface NestedOptions {
   readonly theta: number;
@@ -9178,6 +9188,7 @@ interface ZoomFrame {
   readonly rung: number;
   readonly layers: readonly ZoomLayer[];
   readonly labels: readonly FrameLabel[];
+  readonly nearest?: NearestPlace<ZoomTrack>;
 }
 
 ### .#ZoomGraph
@@ -9211,6 +9222,7 @@ interface ZoomLayer {
   readonly share: number;
   readonly strokes: readonly ZoomStroke[];
   readonly markers: readonly ZoomMarker[];
+  readonly nearest?: NearestPlace<ZoomTrack>;
 }
 
 ### .#ZoomLine
@@ -9276,6 +9288,7 @@ interface ZoomPlan {
     readonly share: number;
   }[];
   strokes(rung: number, scale: number): readonly ZoomStroke[];
+  nearestTrack(rung: number, scale: number, from: Point): NearestPlace<ZoomTrack> | undefined;
   markers(rung: number): readonly ZoomMarker[];
   labels(scale: number): readonly ZoomLabel[];
 }
@@ -9285,6 +9298,7 @@ export interface ZoomRules {
   readonly labels: "ranges" | "all" | "unranked" | "each-scale";
   readonly blend: "share" | "gap";
   readonly places: "true" | "merged";
+  readonly beyond: "nearest" | "none";
 }
 
 ### .#ZoomRung
@@ -10592,6 +10606,9 @@ export declare function guardBreaks(facts: PortfolioFacts, base: PortfolioFacts 
 ### .#guardMeasure
 export declare function guardMeasure(keyOrName: string): MeasureInfo;
 
+### .#guideShare
+export declare function guideShare(frame: ZoomFrame): number;
+
 ### .#gussetRoom
 export declare function gussetRoom(items: readonly Boxed[], links: readonly RoomLink[], options?: GussetOptions): Gap[];
 
@@ -11274,6 +11291,11 @@ export declare function nearestOnBoundary(box: Box, p: Point): Point;
 
 ### .#nearestOnLine
 export declare function nearestOnLine(line: readonly Point[], p: Point): Point;
+
+### .#nearestPlace
+export declare function nearestPlace<Way extends {
+  readonly points: readonly Point[];
+}>(ways: Iterable<Way>, from: Point): NearestPlace<Way> | undefined;
 
 ### .#nearestSide
 export declare function nearestSide(box: Box, p: Point): Side;
