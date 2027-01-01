@@ -99,13 +99,17 @@ describe("routeSpace (STAGE-DATA)", () => {
   });
 
   // A router that gets a time from CI moves to `OPT_IN_STRATEGIES`. Then its row must leave the list, or no draw has it.
-  it("leaves out of a draw the baselines and the strategies with no time from CI, and no other one", () => {
+  // The plan of the first grammar screen has measured times of its draw. So a router from after that plan waits here for the record of the screen.
+  const AFTER_SCREEN = ["energy", "xpbd"];
+
+  it("leaves out of a draw the baselines, the strategies with no time from CI and the routers that wait for the grammar screen, and no other one", () => {
     const names = (list: readonly { step: string; name: string }[]): string[] => list.filter((s) => s.step === "router" || s.step === "highway").map((s) => s.name);
-    const left = [...names(BASELINE_STRATEGIES), ...names(UNSCREENED_STRATEGIES)];
+    const left = [...names(BASELINE_STRATEGIES), ...names(UNSCREENED_STRATEGIES), ...AFTER_SCREEN];
     // The control `shared-ways-all` is `shared-ways` with the key `all`, and it has no option of its own.
     expect(Object.keys(ROUTE_SPACE_NOT_DRAWN).sort()).toEqual(left.filter((n) => n !== "shared-ways-all").sort());
-    expect(names(OPT_IN_STRATEGIES).filter((n) => n in ROUTE_SPACE_NOT_DRAWN)).toEqual([]);
-    expect(names(OPT_IN_STRATEGIES).filter((n) => n !== "portfolio" && !(n in routeDrawSpace.named!))).toEqual([]);
+    expect(names(OPT_IN_STRATEGIES).filter((n) => n in ROUTE_SPACE_NOT_DRAWN)).toEqual(AFTER_SCREEN);
+    for (const name of AFTER_SCREEN) expect(ROUTE_SPACE_NOT_DRAWN[name], name).toContain("It has a time from CI.");
+    expect(names(OPT_IN_STRATEGIES).filter((n) => n !== "portfolio" && !(n in routeDrawSpace.named!))).toEqual(AFTER_SCREEN);
   });
 
   it("gives each param of these points to its router", { timeout: 60_000 }, () => {
@@ -149,7 +153,7 @@ describe("routeSpace (STAGE-DATA)", () => {
     }
   });
 
-  it("draws no value of a param that waits for a time from CI, and `routeSpace` keeps the value", () => {
+  it("draws no value of a param that waits for the first grammar screen, and `routeSpace` keeps the value", () => {
     const guards = (space: StrategySpace): unknown => {
       const guard = space.stages.find((s) => s.name === "routing")!.options.find((o) => o.id === "rules")!.params.find((p) => p.name === "guard")!;
       return guard.kind === "enum" ? guard.values : undefined;

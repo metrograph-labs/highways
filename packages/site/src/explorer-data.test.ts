@@ -48,6 +48,15 @@ describe("the committed sweep records", () => {
     expect(firstOption(page.record)).toBeDefined();
   });
 
+  it("has a sweep record of each rule router, and the record of the three solvers of the rule files fits the page", () => {
+    const strategies = (record: unknown): readonly string[] => (record as { dimensions: { id: string; levels?: readonly string[] }[] }).dimensions.find((d) => d.id === "strategy")?.levels ?? [];
+    const solvers = files.find((f) => f.file === "router-screen-v1-part-4.json")!.record;
+    expect(strategies(solvers)).toEqual(["rules", "energy", "xpbd"]);
+    expect(pageRecord([{ file: "solvers", record: solvers }, { file: "smallest", record: "" }])?.file).toBe("solvers");
+    const swept = new Set(files.flatMap((f) => strategies(f.record)));
+    expect(["adam", "annealing", "energy", "image", "reroute", "rules", "stress", "xpbd"].filter((name) => !swept.has(name))).toEqual([]);
+  });
+
   it("keeps the record of the page small", () => {
     expect(JSON.stringify(explorerPage(root).record).length).toBeLessThanOrEqual(PAGE_RECORD_LIMIT);
   });

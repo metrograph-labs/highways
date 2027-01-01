@@ -38,6 +38,11 @@ export const OPT_IN_NOTES: Readonly<Record<string, OptInNote>> = {
     stage: "kept",
     text: "Recorded on `screen-v2`: crossings (R1) and ink saved (B1) are `better`, with 0 families against. The detour spread (R5) is `worse`. The time is 0.83 times `shared`. This screen does not read the partner `route.crossings.pairs`, so it is no win.",
   },
+  energy: {
+    source: "docs/research/CATALOG.md",
+    stage: "screened",
+    text: "Recorded on `screen-v3`: the mean turn of a route (R4) is 0.470, and `shared` has 0.603. Crossings (R1) stay the same. The mean clearance (R8) is 17.12 px, and `shared` has 17.33 px. In one run of CI on `screen-v2`, the median time is 12.15 times `shared`.",
+  },
   nudge: {
     source: "docs/research/CATALOG.md",
     stage: "screened",
@@ -85,5 +90,10 @@ export const OPT_IN_NOTES: Readonly<Record<string, OptInNote>> = {
     source: "docs/research/CATALOG.md",
     stage: "screened",
     text: "Recorded on `screen-v2`: the detour spread (R5 q95) is `better` with 0 families against, and 4 of 6 families tie. The time is 1.21 times `shared`. This note does not state the partner `route.through`, so it is no win.",
+  },
+  xpbd: {
+    source: "docs/research/CATALOG.md",
+    stage: "screened",
+    text: "Recorded on `screen-v3`: the mean turn of a route (R4) is 0.550, and `shared` has 0.603. Crossings (R1) stay the same, and the detour spread (R5) is `worse`. In one run of CI on `screen-v2`, the median time is 4.98 times `shared`.",
   },
 };

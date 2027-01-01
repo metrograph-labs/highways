@@ -32,6 +32,7 @@ import type { Graph, Result, Router } from "./model.ts";
 import { MEMBER_FORMS, type MemberForm } from "./portfolio/members.ts";
 import { portfolioStrategy } from "./portfolio/router.ts";
 import { borderWalkStrategy } from "./routers/border-walk/index.ts";
+import { energyStrategy } from "./routers/energy/index.ts";
 import { imageStrategy } from "./routers/image/index.ts";
 import {
   adamStrategy,
@@ -53,6 +54,7 @@ import { oneTrunkStrategy } from "./routers/one-trunk/index.ts";
 import { perimeterStrategy } from "./routers/perimeter/index.ts";
 import { seamsStrategy } from "./routers/seams/index.ts";
 import { byCollection } from "./routers/trunks.ts";
+import { xpbdStrategy } from "./routers/xpbd/index.ts";
 import { groupStrategies, highwayStrategies, levelStrategies, plugStrategies, routerStrategies } from "./strategies/builtins.ts";
 import type { Step, Strategy } from "./strategies/model.ts";
 import { catalogOperators } from "./strategies/unscreened.ts";
@@ -249,15 +251,16 @@ function readsOf(s: Strategy<Step, object>): Set<string> {
 /** The options of `routeSpace` that the space does not hold, by `<strategy>.<option>`. `ROUTE_SPACE_LEFT_OUT` gives the reason of each. */
 const left: string[] = [];
 
-/** The opt-in routers with their own point: each router of `OPT_IN_STRATEGIES` but `portfolio` and `shared-stretch`. The router `seams` is last, so the order of the points does not change. */
+/** The opt-in routers with their own point: each router of `OPT_IN_STRATEGIES` but `portfolio`, `shared-stretch` and the rows of `NOT_DRAWN`. The router `seams` is last, so the order of the points does not change. */
 const OPT_IN_ROUTERS = [adamStrategy, annealingStrategy, attractionStrategy, canalStrategy, nudgeStrategy, repelStrategy, rerouteStrategy, rulesStrategy, springsStrategy, tightStrategy, seamsStrategy] as const;
 
 const CONTROL = "It is a control: a screen compares a router with it, and no chooser offers it.";
 const NO_TIME = "It has a local screen of its quality and no time from CI.";
 const NO_SCREEN = "It has no recorded screen.";
+const AFTER_SCREEN = "It has a time from CI. The plan of the first grammar screen has the measured times of a draw without it, so it enters the draw after that screen.";
 
 /**
- * The routers and the plans with a point that a draw leaves out, each with its reason. They are the controls, and the routers and the plans that wait for a screen.
+ * The routers and the plans with a point that a draw leaves out, each with its reason. They are the controls, the routers and the plans that wait for a screen, and the routers that wait for the first grammar screen.
  * They are the last options of the stage `routing`, in this order. So each older option keeps its place and each older config keeps its id.
  */
 const NOT_DRAWN: readonly (readonly [strategy: Strategy<"router", object> | Strategy<"highway", object>, reason: string])[] = [
@@ -274,8 +277,8 @@ const NOT_DRAWN: readonly (readonly [strategy: Strategy<"router", object> | Stra
   [catalogOperators.colonies, NO_SCREEN],
   [catalogOperators.multilevel, NO_TIME],
   [catalogOperators.skeleton, NO_TIME],
-  [catalogOperators.energy, NO_TIME],
-  [catalogOperators.xpbd, NO_TIME],
+  [energyStrategy, AFTER_SCREEN],
+  [xpbdStrategy, AFTER_SCREEN],
   [catalogOperators.bestResponse, NO_TIME],
   [elbowStrategy, NO_SCREEN],
   [aroundStrategy, NO_SCREEN],
@@ -490,7 +493,7 @@ const NAMED: Readonly<Record<string, StrategyConfig>> = (() => {
  * Each row of the router table is a named point, and `routeConfig` of the point gives the routes of that router.
  *
  * - `routing` holds the 6 routers without a preset, 11 opt-in routers and the 67 highway plans without a gate. Each option of a router is a param, or a param of another stage.
- *   It also holds the 13 routers and plans of `ROUTE_SPACE_NOT_DRAWN`. A sample for a screen or a search uses `routeDrawSpace`, which does not have them.
+ *   It also holds the 18 routers and plans of `ROUTE_SPACE_NOT_DRAWN`. A sample for a screen or a search uses `routeDrawSpace`, which does not have them.
  * - `grouping` holds the key of the edges of `trunks`, `shared`, `keys`, `shared-ways` and `soft-keys`. It also holds the tree of sections of `sections`.
  * - `plugs` holds the plugs of `corners`: the places `facing` and `side`, and each plug strategy as `rule-<name>`.
  * - `gate` holds a gate after a highway plan. A gate goes with each plan whose options do not have the keys of the gate.
@@ -532,7 +535,8 @@ export const ROUTE_SPACE_LEFT_OUT: Readonly<Record<string, string>> = Object.fre
 
 /**
  * The routers and the plans of `routeSpace` that `routeDrawSpace` does not have, with the reason of each. Each one is a named point with typed params.
- * A caller races one by its name. A row leaves this list when a screen in CI gives its strategy a place in `OPT_IN_STRATEGIES` or `highwayStrategies`.
+ * A caller races one by its name. A row with no time leaves this list when a screen in CI gives its strategy a place in `OPT_IN_STRATEGIES` or `highwayStrategies`.
+ * The routers `energy` and `xpbd` have that place, and they leave the list when the first grammar screen has its record.
  */
 export const ROUTE_SPACE_NOT_DRAWN: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries(NOT_DRAWN.map(([s, reason]) => [s.name, reason])));
 
@@ -540,8 +544,8 @@ export const ROUTE_SPACE_NOT_DRAWN: Readonly<Record<string, string>> = Object.fr
 const notDrawn = (name: string): boolean => Object.hasOwn(ROUTE_SPACE_NOT_DRAWN, name);
 
 /**
- * The values of a param that a draw leaves out, by `<strategy>.<option>`. Each value has a local screen of its quality and no time from CI, as the routers of `NO_TIME`.
- * A new value in a draw changes each seeded sample, so the measured times of a grammar screen no longer fit its points. A row leaves this list with the time from CI.
+ * The values of a param that a draw leaves out, by `<strategy>.<option>`. Each value has a time from CI, and it waits for the first grammar screen, as the routers of `AFTER_SCREEN`.
+ * A new value in a draw changes each seeded sample, so the measured times of a grammar screen no longer fit its points. A row leaves this list when that screen has its record.
  */
 const VALUES_NOT_DRAWN: Readonly<Record<string, readonly string[]>> = { "rules.guard": ["moves"] };
 
@@ -556,7 +560,7 @@ const drawnOption = (o: (typeof STAGES)[number]["options"][number]): (typeof STA
 
 /**
  * The part of `routeSpace` for a sample, a sweep or a search. It has no option of `ROUTE_SPACE_NOT_DRAWN`, and no constraint or named point of such an option.
- * It also has no value `moves` of the param `guard` of `rules`, because no run in CI has its time.
+ * It also has no value `moves` of the param `guard` of `rules`, because that value waits for the first grammar screen.
  * A config of this space is a config of `routeSpace` with the same id, so `routeConfig` routes it.
  */
 export const routeDrawSpace: StrategySpace = Object.freeze({

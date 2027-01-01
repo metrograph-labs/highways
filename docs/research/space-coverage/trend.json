@@ -74,5 +74,13 @@
     "fitted": 1127,
     "value": 0.00452207269021194,
     "reason": "The space has one new strategy, router/best-response, with 3 options. The three families of batch 10 add 16 dimensions of the input. No fit reads their cells yet."
+  },
+  {
+    "date": "2027-01-01",
+    "core": "0.26.0",
+    "cells": 249222,
+    "fitted": 1383,
+    "value": 0.005549269326142957,
+    "reason": "Three sweeps of the rule routers give fits to eight strategies: annealing, reroute, adam, image, stress, rules, energy and xpbd. The space did not change."
   }
 ]
