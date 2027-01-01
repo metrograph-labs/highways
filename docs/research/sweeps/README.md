@@ -58,7 +58,6 @@ The format `response-records/1` refuses a field that it does not have. Thus a re
 | `plugs-screen-v1.json` | [42441295262](https://github.com/metrograph-labs/highways/actions/runs/42441295262) | `143ce64` | The 6 plug strategies with a number option, from `side` to `escape`, on `tiny-uniform` and `small-clustered`. It gives 6 cards. |
 | `levels-screen-v1.json` | [42442125207](https://github.com/metrograph-labs/highways/actions/runs/42442125207) | `143ce64` | The level strategies `depths`, `venation` and `detail`, on `tiny-uniform` and `small-clustered`. It gives 3 cards. |
 | `whole-screen-v1.json` | [42442134947](https://github.com/metrograph-labs/highways/actions/runs/42442134947) | `143ce64` | The 7 whole strategies with a number option, from `board-portfolio` to `choice`, on `tiny-uniform` and `small-clustered`. The strategy `pipeline` has no number option. It gives 7 cards. |
-
 | `router-screen-v1-part-2.json` | local | `eb4a100` | The rule routers `annealing`, `reroute` and `adam`, on `tiny-uniform` and `small-clustered`. It gives 3 cards. |
 | `router-screen-v1-part-3.json` | local | `eb4a100` | The rule routers `image` and `stress`, on `tiny-uniform` and `small-clustered`. It gives 2 cards. |
 | `router-screen-v1-part-4.json` | local | `eb4a100` | The solvers of the rule files `rules`, `energy` and `xpbd`, on `tiny-uniform` and `small-clustered`. It gives 3 cards, and it is small enough for the explorer page. |

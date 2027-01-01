@@ -5,7 +5,7 @@ import { strategyIdeas } from "./strategy-ideas.ts";
 import { UNSCREENED_STRATEGIES } from "../src/strategies/opt-in.ts";
 import type { AnyStrategy } from "../src/strategies/model.ts";
 import { loadIdeas } from "./ideas.ts";
-import { boardTimes, claimRow, RULE_CLAIMS, ruleTimes, sharedRows, timeTables, type RuleTimes, type TimeRun } from "./rule-times-rows.ts";
+import { boardTimes, claimRow, RULE_CLAIMS, ruleTimes, sharedRows, timeTables, withRuns, type RuleTimes, type TimeRun } from "./rule-times-rows.ts";
 import * as untimed from "./screens/rule-untimed.ts";
 
 const DIR = new URL("data/rule-times/", import.meta.url);
@@ -51,13 +51,29 @@ describe("the times of the rule solvers", () => {
     expect(() => sharedRows({ ...run, boards: [{ board: "b", ms: { energy: 1 } }] })).toThrow("The board b has no time of energy and of shared.");
   });
 
+  it("takes a run of other routers with no claim, and refuses a run with one arm of a claim", () => {
+    const only = (names: readonly string[]): TimeRun => ({ ...runs[0]!, run: 1, set: "screen-v3", reports: runs[0]!.reports.map((r) => ({ ...r, arms: names })), boards: [{ board: "b", ms: { stress: 6, shared: 2 } }] });
+    const wider = ruleTimes(withRuns(runs, [only(["shared", "stress"])]));
+    expect(wider.claims).toEqual(record.claims);
+    expect(wider.shared.filter((r) => r.set === "screen-v3")).toEqual([{ set: "screen-v3", router: "stress", ratio: 3 }]);
+    expect(timeTables(wider).shared).toContain("| `stress` | no read | no read | 3.00 |");
+    expect(() => ruleTimes(withRuns(runs, [only(["shared", "xpbd"])]))).toThrow("no time of rules-elastic");
+  });
+
+  it("has one run of each number, and an added run replaces the kept one", () => {
+    const again = { ...runs[0]!, commit: "new" };
+    expect(withRuns(runs, [again]).map((r) => r.commit)).toEqual(["new", runs[1]!.commit]);
+  });
+
   it("has each rule router with no time in the module of the next run, and the header names each row", () => {
     const rows = (Object.values(untimed) as AnyStrategy[]).map((s) => s.name);
     const waiting = UNSCREENED_STRATEGIES.filter((s) => s.step === "router" && strategyIdeas([s]).some((i) => i.ideas.some((id) => id.startsWith("RULE-")))).map((s) => s.name);
     expect(waiting.length).toBeGreaterThan(0);
     expect(waiting.filter((name) => !rows.includes(name))).toEqual([]);
-    const header = readFileSync(new URL("screens/rule-untimed.ts", import.meta.url), "utf8").match(/as `module`, `([a-z,-]+)` as `strategy`/)![1]!;
-    expect(header.split(",").sort()).toEqual([...rows].sort());
+    const source = readFileSync(new URL("screens/rule-untimed.ts", import.meta.url), "utf8");
+    expect(source.match(/as `module`, `([a-z,-]+)` as `strategy`/)![1]!.split(",").sort()).toEqual([...rows].sort());
+    // With no base of the paired time, the run writes no report, and the script of the record refuses it.
+    expect(source).toContain("`shared` as `paired`");
   });
 
   it("takes the median over the jobs for each router on each board", () => {

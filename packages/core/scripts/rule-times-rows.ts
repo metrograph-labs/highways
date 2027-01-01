@@ -1,5 +1,5 @@
 /**
- * The record `rule-times/1`: the times of the solvers of the rule files, from runs of the workflow `Screen` with the module `screens/rule-times.ts`.
+ * The record `rule-times/1`: the times of the solvers of the rule files, from runs of the workflow `Screen` with the modules `screens/rule-times.ts` and `screens/rule-untimed.ts`.
  *
  * - `runs`: the paired time reports of the jobs of each run, and the median time of each router on each board of its screen.
  * - `claims`: the time part of the keep rule of each idea. The bench home gives the outcome: `within` the limit, `beyond` it or `cannot decide`.
@@ -124,13 +124,26 @@ export function sharedRows(run: TimeRun): SharedRow[] {
   });
 }
 
+/** This function gives the kept runs with the added runs. An added run replaces a kept run of the same number. */
+export function withRuns(kept: readonly TimeRun[], added: readonly TimeRun[]): TimeRun[] {
+  return [...new Map([...kept, ...added].map((r) => [r.run, r])).values()];
+}
+
+/**
+ * This function tells if a claim reads a run: a report of the run has one of its two arms.
+ * A run of other routers gives only its rows of `shared`. A run with one of the two arms goes to `claimRow`, which refuses it.
+ */
+function reads(claim: RuleClaim, run: TimeRun): boolean {
+  return run.reports.length === 0 || run.reports.some((r) => r.arms.includes(claim.arm) || r.arms.includes(claim.base));
+}
+
 /** This function gives the record of the runs, in the order of their sets. */
 export function ruleTimes(runs: readonly TimeRun[]): RuleTimes {
   const sorted = [...runs].sort((a, b) => a.set.localeCompare(b.set) || a.run - b.run);
   return {
     schema: "rule-times/1",
     runs: sorted.map(({ run, set, commit, reports }) => ({ run, set, commit, jobs: reports.length, cpus: [...new Set(reports.map((r) => r.env.cpu))].sort() })),
-    claims: RULE_CLAIMS.flatMap((claim) => sorted.map((run) => claimRow(run, claim))),
+    claims: RULE_CLAIMS.flatMap((claim) => sorted.filter((run) => reads(claim, run)).map((run) => claimRow(run, claim))),
     shared: sorted.flatMap(sharedRows),
   };
 }
@@ -141,6 +154,6 @@ export function timeTables(record: RuleTimes): { readonly claims: readonly strin
   const routers = [...new Set(record.shared.map((r) => r.router))];
   return {
     claims: record.claims.map((c) => `| ${c.idea} | \`${c.arm}\` / \`${c.base}\` | ${c.limit} | \`${c.set}\` | ${c.ratio.toFixed(2)} | ${c.largest.toFixed(2)} | ${c.within} of ${c.boards} | ${c.outcome} |`),
-    shared: routers.map((router) => `| \`${router}\` | ${sets.map((set) => record.shared.find((r) => r.set === set && r.router === router)!.ratio.toFixed(2)).join(" | ")} |`),
+    shared: routers.map((router) => `| \`${router}\` | ${sets.map((set) => record.shared.find((r) => r.set === set && r.router === router)?.ratio.toFixed(2) ?? "no read").join(" | ")} |`),
   };
 }

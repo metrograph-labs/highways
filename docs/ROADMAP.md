@@ -337,6 +337,7 @@ The rule for the next predictions:
 
 | Id | Item | Status | Waits for | Priority |
 |---|---|---|---|---|
+| RULE-UNTIMED | The time from CI of the 12 rule rows of `packages/core/scripts/screens/rule-untimed.ts`: one run of `Screen` for each set, with the inputs of its header. Then `rule-times.ts` takes the run into [the record](research/CATALOG.md#the-times-of-the-solvers-in-ci), and each router with a good time goes to `OPT_IN_STRATEGIES`. One run of `screens/rule-times.ts` on `screen-v3` also completes RULE-023. | `later` | A CI screen | P2 |
 | SUBWAY-MARKS | The first mark that a person saves on the subway map goes to `packages/site/src/subway/marks/` and runs as a test. The five marks of SUBWAY-MAP are samples. | `later` | A mark of a person | P2 |
 | ZOOM-SPEED | A speed gate in CI for `zoomPlan` and `zoomFrame` on the subway map. The replay in a browser has a median frame of 16.7 ms, and no gate holds it. | `later` | Nothing | P3 |
 | SITE-TELEMETRY | The site gives the spans, the metrics and the logs of its pages to an SDK. No page has an SDK, so no record leaves the page. The choice of a receiver is open. The page also lacks the long tasks, the Web Vitals and the page lifecycle. | `later` | A receiver for the records | P3 |
