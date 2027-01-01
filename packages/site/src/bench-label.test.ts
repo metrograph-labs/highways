@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
+import { listStrategies } from "@mark1russell7/highways";
 import { describe, expect, it } from "vitest";
-import { benchLabel, STALE_DAYS } from "./bench-label.ts";
+import { COMPARE_STRATEGIES } from "./compare-registry.ts";
+import { benchLabel, rowsOfPage, STALE_DAYS } from "./bench-label.ts";
 
+const pageSource = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
 const meta = { run: 40602938853, sha: "fbc92db7fb5f035ace298afd88e4be37c345b1be", date: "2026-10-27" };
 
 describe("benchLabel", () => {
@@ -46,5 +49,17 @@ describe("benchLabel", () => {
     expect(page).toContain('id="bench-stale"');
     const config = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
     expect(config).toContain('.replace("<!--build-date-->", () => info.date)');
+  });
+});
+
+describe("rowsOfPage", () => {
+  it("leaves out the row of a router that the page cannot draw, for example one that waits for its time from CI", () => {
+    const rows = ["shared", "rip-up", "adam", "angle-cross"].map((router) => ({ router, ms: 1 }));
+    const shown = rowsOfPage(rows, listStrategies(COMPARE_STRATEGIES, "router"));
+    expect(shown.map((row) => row.router)).toEqual(["shared", "adam"]);
+  });
+
+  it("is between the file of the rows and the table of the page", () => {
+    expect(pageSource).toContain("rows = rowsOfPage((await r.json()) as PageBenchRow[], ROUTERS);");
   });
 });

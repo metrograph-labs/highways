@@ -30,7 +30,7 @@ The [strategies page](https://metrograph-labs.github.io/highways/strategies.html
 | H2 | Bundles by rule, ordered lanes and the data to unpack a bundle | Done |
 | H3 | The tree of sections, the highways and the zoom levels | In progress |
 | H4 | A race of the strategies for each step | Later |
-| H5 | Stability: an incremental mode and a full recompute | Later |
+| H5 | Stability: an incremental mode and a full recompute (`reroute`) | Done |
 
 ## The routers
 
@@ -193,6 +193,8 @@ The benchmark also races the routers on three case boards of made-up data. Each 
 | `case-many-groups` | On a level with many groups, links go around the outer edge of the board. |
 
 `measureStability` compares two results of the same graph with the discrete Fréchet distance of each route.
+
+`reroute` has the two modes of step H5. The mode `incremental` routes only the edges that a change touches, and the mode `full` routes each edge. A side table of the benchmark gives the time, the work and the stability of the two modes. Its gate fails when `incremental` does too much work or moves more routes than `full`. It also fails when paired rounds show that `incremental` is slower. A noisy run gives no read.
 
 ## Packages
 

@@ -41,7 +41,7 @@ export const ALL_STRATEGIES: Registry = register(STRATEGIES, ...OPT_IN_STRATEGIE
 /** The baselines and the controls: a screen or a benchmark compares a strategy with them, and no chooser offers them. */
 export const BASELINE_STRATEGIES: readonly AnyStrategy[] = [sharedWaysAll, oneTrunkStrategy, perimeterStrategy, borderWalkStrategy];
 
-/** The opt-in strategies with no time from CI. The local screens give the quality of most of them. Each one moves to `OPT_IN_STRATEGIES`, with its note on the compare page, after a screen in CI. */
+/** The opt-in strategies with no time from CI. The local screens give the quality of most of them. Each one moves to `OPT_IN_STRATEGIES`, with its note on the compare page, after a time from CI. The nightly race of `Bench` times `rip-up` and `angle-cross`. */
 export const UNSCREENED_STRATEGIES: readonly AnyStrategy[] = [imageStrategy, ripUpStrategy, angleCrossStrategy, ...CATALOG_OPERATORS.filter((s) => !OPT_IN_STRATEGIES.includes(s)), elbowStrategy, aroundStrategy];
 
 /** The registry of each strategy that has a key: `ALL_STRATEGIES`, `BASELINE_STRATEGIES` and `UNSCREENED_STRATEGIES`. A test holds that no strategy of the source is outside it. */

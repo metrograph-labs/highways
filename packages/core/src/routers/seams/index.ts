@@ -40,6 +40,7 @@ export function seamGraph(nodes: readonly Node[], k: number): CornerGraph {
  * This function makes the router `seams` (PASS-SEAMS). It is for boards with boxes that touch, where the plain corner graph has no way.
  * Each edge first takes the way of the plain way finder. An edge with no such way goes from plug to plug along the sides of the boxes.
  * Only an edge with no way in both graphs gets the straight line.
+ * The router makes the graph of the seams at the first edge that needs it, so a board with room does not pay for it.
  */
 export function seamsRouter(options: Partial<SeamOptions> & { readonly name: string; readonly maxNodes?: number }): Router {
   const router: Router = {
@@ -48,8 +49,10 @@ export function seamsRouter(options: Partial<SeamOptions> & { readonly name: str
       const { graph } = splitFrames(resolvePorts(input));
       const byId = nodeIndex(graph);
       const ways = new WayFinder(graph.nodes, { margin: options.margin ?? SEAM_DEFAULTS.margin });
-      const seams = seamGraph(graph.nodes, options.k ?? SEAM_DEFAULTS.k);
+      // The first edge with no plain way makes the graph of the seams. On most boards no edge needs it, and its cost is near the cost of the plain graph.
+      let seams: CornerGraph | undefined;
       const seamWay = (a: Point, b: Point): Point[] => {
+        seams ??= seamGraph(graph.nodes, options.k ?? SEAM_DEFAULTS.k);
         const way = seams.path(a, b);
         return way ? seams.pull(way) : [a, b];
       };

@@ -940,6 +940,8 @@ The time comes from the nightly runs of the workflow `Bench`. Each night races `
 - Thus `seams` takes more time on a board of 10 or 100 boxes, and less time on a board of 400 boxes. One ratio for all boards does not exist.
 - The unit of the interval is one night. With the first 2 nights, the t factor was 12.7, and the board of 100 boxes had no verdict. With 6 nights, the factor is 2.57.
 - These three boards have no boxes that touch. The paired time on `packed-grid` waits for a run of the workflow `Screen`.
+- These six nights timed a router that made its second corner graph on each board. Since 2027-01-01, the router makes it only at the first edge that needs it, and no edge of these three boards does. The routes do not change.
+- The nights after this change give the new times. Give each one to `scripts/seam-verdict.ts` with `--night`, and drop the six old nights with `--since`.
 - An older ratio of 0.67 came from drawn settings that were not paired. The page does not show it.
 - The record is [`seam-verdict/record.json`](../../packages/core/scripts/data/seam-verdict/record.json), from `scripts/seam-verdict.ts`. Each option `--night` adds one night.
 
@@ -2988,6 +2990,8 @@ A cell with three labels gives `screen-v1`, `screen-v2` and `screen-v3`. `none` 
 - `auction` lowers the turn next to a plug (R11) and gets worse on R4 and B1.
 - `rip-up` is worse on R1 and B1 on each set. Its aim was a smaller spread over the orders of the edges. That spread is 0 for `shared` and for `rip-up`, so the strategy has nothing to win.
 - `angle-cross` has 26% fewer crossings on `screen-v3` and saves 52% more ink. R4 rises by 22%.
+- The decision of 2027-01-01: the compare page does not show `rip-up` and `angle-cross` yet. Its notes state only times from CI, and CI has no time of these two. The nightly race of `Bench` times both from this date (`NEXT_OPT_IN` of `scripts/opt-in-race.ts`).
+  After 2 nights, `scripts/opt-in-times.ts` gives the ratio of each board. Then the two routers go on `OPT_IN_STRATEGIES` with their notes, and their names leave `NEXT_OPT_IN`.
 - The row of `sections-termites` is against `sections`, because only the hubs differ. The hubs of the termites have fewer crossings and save more ink on each set, and no guard gets worse. So they are a candidate for the hubs of `sections`.
 
 One keep rule of the twelve records holds as it is written: the test of `layers`. The test of `moats` holds too, because its rule is a limit that the tests hold. Each of the other ten has a number in the record of its idea.

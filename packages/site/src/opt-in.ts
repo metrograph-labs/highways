@@ -73,7 +73,7 @@ export const OPT_IN_NOTES: Readonly<Record<string, OptInNote>> = {
   seams: {
     source: "docs/research/CATALOG.md",
     stage: "screened",
-    text: "Recorded on the 10 boards of `screen-v2` with boxes that touch: 0 routes go through a box, against 783 for `shared`. The median detour (R5) is 1.31 there. Routes on one seam share one line. In 6 nightly runs of CI, the time is 1.74 times `shared` on 10 boxes (slower), 1.15 times on 100 boxes (slower) and 0.75 times on 400 boxes (faster). The boxes of these three graphs do not touch. The time on boxes that touch has no read.",
+    text: "Recorded on the 10 boards of `screen-v2` with boxes that touch: 0 routes go through a box, against 783 for `shared`. The median detour (R5) is 1.31 there. Routes on one seam share one line. In 6 nightly runs of CI to 2026-12-31, the time is 1.74 times `shared` on 10 boxes (slower), 1.15 times on 100 boxes (slower) and 0.75 times on 400 boxes (faster). The boxes of these three graphs do not touch. The router then made a second corner graph that they do not use, and now it makes that graph only for an edge that needs it. The time on boxes that touch has no read.",
   },
   "shared-stretch": {
     source: "docs/research/XPLAT.md",

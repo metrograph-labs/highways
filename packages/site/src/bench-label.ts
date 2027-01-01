@@ -25,6 +25,15 @@ export interface BenchLabel {
   readonly ageDays: number | undefined;
 }
 
+/**
+ * This function gives the rows of the routers that the page can draw. The button of a row shows its router on the map.
+ * The benchmark also times routers that wait for their place on the page, and the page leaves their rows out.
+ */
+export function rowsOfPage<Row extends { readonly router: string }>(rows: readonly Row[], routers: readonly { readonly name: string }[]): Row[] {
+  const names = new Set(routers.map((router) => router.name));
+  return rows.filter((row) => names.has(row.router));
+}
+
 /** A snapshot that is older than this number of days at the build date gets the warning. */
 export const STALE_DAYS = 1;
 

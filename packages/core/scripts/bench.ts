@@ -4,8 +4,8 @@
 // `--shard 2/6` runs the second of six shards of the cells of the steps `router` and `highway` (BENCH-GREEN). `SuiteOptions.shard` tells which cells.
 // `--caps mlseb=400` stops a strategy above a fixture size. The report lists the capped cells. `--pair shared` adds the paired baseline arm.
 // `--opt-in` adds opt-in routers to the race, for example `portfolio` (PORTFOLIO-API). The default race does not have them.
-// `--opt-in all` adds each router of `OPT_IN_STRATEGIES`, and the name `opt-in` in `--routers` stands for the routers of `--opt-in`.
-// `--opt-in` also takes the name of a router of `UNSCREENED_STRATEGIES`, for example `best-response`. The word `all` does not add them, because they have no screen in CI.
+// `--opt-in all` adds each router of `OPT_IN_STRATEGIES` and of `NEXT_OPT_IN`, and the name `opt-in` in `--routers` stands for the routers of `--opt-in`.
+// `--opt-in` also takes the name of each other router of `UNSCREENED_STRATEGIES`, for example `best-response`. The word `all` does not add them.
 // The workflow `Bench` starts one part of the benchmark in each job, with `--min`, `--max`, `--routers` and `--rows-only`.
 // The script `bench-join.ts` joins the parts.
 import { writeFileSync } from "node:fs";
@@ -23,11 +23,12 @@ import { sectionsRouter } from "../src/routers/sections.ts";
 import { sharedRouter } from "../src/routers/shared.ts";
 import { byCollection, trunksRouter } from "../src/routers/trunks.ts";
 import { STRATEGIES as BUILT_IN } from "../src/strategies/builtins.ts";
-import { OPT_IN_STRATEGIES, UNSCREENED_STRATEGIES } from "../src/strategies/opt-in.ts";
-import { listStrategies, register, routersOf, STEPS, type AnyStrategy, type Step } from "../src/strategies/model.ts";
+import { listStrategies, register, routersOf, STEPS, type Step } from "../src/strategies/model.ts";
 import { formatCapped, formatFronts, formatMeasureTime, formatPaired, formatRules, formatSummaries, runSuite } from "../src/bench/suite.ts";
 import { envOf } from "./gates/paired.ts";
 import { formatKeptIdeas, keptIdeaRows } from "./kept-ideas.ts";
+import { optInRace } from "./opt-in-race.ts";
+import { formatModes, formatModeTimes, modeProblems, modeRows, modeTimes } from "./reroute-modes.ts";
 
 const args = process.argv.slice(2);
 const opt = (name: string): string | undefined => {
@@ -42,14 +43,10 @@ const number = (name: string, fallback: number): number => {
   if (!Number.isFinite(value) || value < 0) throw new Error(`${name} needs a number of 0 or more, not "${text}"`);
   return value;
 };
-// The opt-in routers that `--opt-in` can add to the registry of the race.
-const OPT_IN: Readonly<Record<string, AnyStrategy>> = Object.fromEntries(OPT_IN_STRATEGIES.map((s) => [s.name, s]));
-const optInList = list("--opt-in") ?? [];
-const OPT_IN_RACE = optInList.includes("all") ? Object.keys(OPT_IN) : optInList;
-/** Each router that `--opt-in` takes by its name: the opt-in routers, and the routers with no screen in CI. */
-const BY_NAME: Readonly<Record<string, AnyStrategy>> = { ...Object.fromEntries(UNSCREENED_STRATEGIES.filter((s) => s.step === "router").map((s) => [s.name, s])), ...OPT_IN };
-for (const name of OPT_IN_RACE) if (BY_NAME[name] === undefined) throw new Error(`There is no opt-in router "${name}". The opt-in routers are ${Object.keys(BY_NAME).join(", ")}.`);
-const STRATEGIES = register(BUILT_IN, ...OPT_IN_RACE.map((name) => BY_NAME[name]!));
+// The routers that `--opt-in` adds to the registry of the race.
+const RACE = optInRace(list("--opt-in") ?? []);
+const OPT_IN_RACE = RACE.map((s) => s.name);
+const STRATEGIES = register(BUILT_IN, ...RACE);
 // The registry gives each list, so a new strategy gets its rows with no edit here.
 const only = list("--routers")?.flatMap((name) => (name === "opt-in" ? OPT_IN_RACE : [name]));
 const skip = list("--skip-routers") ?? [];
@@ -213,6 +210,14 @@ function sideTables(): void {
   );
   // The kept ideas of wave 1 (BUILD-W): each idea next to its base, with the bundle measures B2, B3 and B6 for the ideas of a router.
   show(formatKeptIdeas(keptIdeaRows()));
+  // The two modes of `reroute` after one small change: the time, the work and the stability. A break of the gate fails the script.
+  const [modes, times] = [modeRows(), modeTimes()];
+  show(formatModes(modes));
+  show(formatModeTimes(times));
+  for (const problem of modeProblems(modes, times)) {
+    console.error(problem);
+    process.exitCode = 1;
+  }
   // The room of each zoom level (ROOM2): each level with groups of two packed boards, before and after `levelRoom` at gutter 8 and spacing 4.
   show(formatLevelRoom([...benchLevelRoom("packed-grid", packedGridBoard(), { gutter: 8, spacing: 4 }), ...benchLevelRoom("nested-grid", nestedGridBoard(), { gutter: 8, spacing: 4 })]));
   // The sweeps of the options of the levels (CUSTOM). The first row of each table is the fair baseline: the router `sections` with the defaults.
