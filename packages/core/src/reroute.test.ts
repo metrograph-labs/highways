@@ -149,7 +149,7 @@ describe("reroute", () => {
     expect(routeOf(result, "e")!.through).toBeUndefined();
   });
 
-  it("leaves an edge with no route alone until it can get one, and it does not touch the key of that edge", () => {
+  it("tries an edge with no route again only when a node is different, and an inner edge does not touch its key", () => {
     // The edge `inner` goes from a plug of the card to its row, so `shared` gives it no route.
     const card: Node = { id: "card", box: { x: 0, y: 0, w: 200, h: 200 }, ports: [{ id: "p", side: "west", along: 0.5 }] };
     const row: Node = { id: "row", box: { x: 60, y: 80, w: 80, h: 40 }, parent: "card" };
@@ -161,10 +161,23 @@ describe("reroute", () => {
     expect(same).toEqual({ result: last, routed: [] });
     expect(same.result).toBe(last);
     const after = { ...graph, nodes: graph.nodes.map((n) => (n.id === "c" ? node("c", 400, 2100) : n)) };
-    expect(reroute(shared, { before: graph, last, after, key: byCollection }).routed).toEqual([]);
+    expect(reroute(shared, { before: graph, last, after, key: byCollection }).routed).toEqual(["inner"]);
     // Out of its card, the row makes `inner` an outer edge.
     const out = { ...graph, nodes: graph.nodes.map((n): Node => (n.id === "row" ? { id: "row", box: { x: 0, y: 400, w: 80, h: 40 } } : n)) };
     expect(routeOf(reroute(shared, { before: graph, last, after: out, key: byCollection }).result, "inner")).toBeDefined();
+  });
+
+  it("gives an inner edge its route when its row comes to the board", () => {
+    const card: Node = { id: "card", box: { x: 0, y: 0, w: 200, h: 200 }, ports: [{ id: "p", side: "west", along: 0.5 }] };
+    const row: Node = { id: "row", box: { x: 60, y: 80, w: 80, h: 40 }, parent: "card" };
+    const graph: Graph = { nodes: [card, node("a", 400, 0), node("b", 800, 0)], edges: [{ id: "inner", source: { node: "card", port: "p" }, target: { node: "row" } }, edge("far", "a", "b")] };
+    const last = corners.route(graph);
+    expect(last.routes.map((route) => route.edge)).toEqual(["far"]);
+    const after = { ...graph, nodes: [...graph.nodes, row] };
+    const { result, routed } = reroute(corners, { before: graph, last, after });
+    expect(routed).toEqual(["inner"]);
+    expect(routeOf(result, "inner")).toEqual(routeOf(corners.route(after), "inner"));
+    expect(routeOf(result, "inner")).toBeDefined();
   });
 
   it("does not space the plugs of a kept edge and a new one, and the mode full does (a limit that the docs name)", () => {

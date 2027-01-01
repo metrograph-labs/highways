@@ -57,10 +57,11 @@ function touchedEdges({ before, last, after, key, margin }: RerouteChange): Edge
   const waits = new Set(after.edges.filter((edge) => !routed.has(edge.id) && was.has(edge.id) && sameEdge(was.get(edge.id)!, edge)).map((edge) => edge.id));
   const todo = edgesToReroute({ before: before.nodes, after: after.nodes, edges: after.edges.filter((edge) => !waits.has(edge.id)), routes: kept, ...(margin === undefined ? {} : { margin }) }).map((edge) => edge.id);
   for (const id of was.keys()) if (!is.has(id)) todo.push(id);
-  if (nodeChange(before.nodes, after.nodes).ids.size > 0) {
+  const moved = nodeChange(before.nodes, after.nodes).ids.size > 0;
+  if (moved) {
     // A route through a box had no clear way. Each change of a node can open one, also far from the route.
     for (const route of kept) if (route.through !== undefined) todo.push(route.edge);
-    // An inner edge with a plug of its frame is not in the outer graph. Many routers give it no route, so it waits until it is an outer edge.
+    // An outer edge with no route can get one now, and then it joins the trunk of its key.
     if (waits.size > 0) for (const edge of outerGraph(after).edges) if (waits.has(edge.id)) todo.push(edge.id);
   }
 
@@ -94,6 +95,8 @@ function touchedEdges({ before, last, after, key, margin }: RerouteChange): Edge
       read.add(i);
       for (const other of ties[i]!) touched.add(other);
     }
+  // An inner edge with a plug of its frame is not in the outer graph. It shares no trunk, and many routers give it no route. So it does not touch its key.
+  if (moved) for (const id of waits) touched.add(id);
   return after.edges.filter((edge) => touched.has(edge.id));
 }
 
@@ -121,7 +124,7 @@ function joined<T extends SharedRun | Bundle>(kept: readonly T[], fresh: readonl
  * - An edge with an end at a different node (`edgesToReroute`).
  * - An edge whose route goes near the old or the new box of a different node (`edgesToReroute`).
  * - An edge whose route goes through a box (`Route.through`), when a node is different. The change can open a clear way for it.
- * - An outer edge with no route in the last result, when a node is different.
+ * - An edge with no route in the last result, when a node is different. The change can give it a route.
  * - An edge that shares a run, a bundle or a key with one of these edges. Thus a trunk stays whole.
  *
  * Each other route is the same object as in the last result, so a renderer can skip it. The same input gives the same answer.
