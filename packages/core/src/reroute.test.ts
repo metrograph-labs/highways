@@ -167,6 +167,31 @@ describe("reroute", () => {
     expect(routeOf(reroute(shared, { before: graph, last, after: out, key: byCollection }).result, "inner")).toBeDefined();
   });
 
+  it("keeps a route that only crosses the wall of its own frame when a node far away moves", () => {
+    const frame: Node = { id: "frame", box: { x: 0, y: 0, w: 200, h: 200 } };
+    const graph: Graph = { nodes: [frame, { ...node("a", 80, 80), parent: "frame" }, node("b", 400, 80), node("c", 0, 5000)], edges: [edge("out", "a", "b", "k")] };
+    const last = shared.route(graph);
+    expect(routeOf(last, "out")!.through).toEqual(["frame"]);
+    const after = { ...graph, nodes: graph.nodes.map((n) => (n.id === "c" ? node("c", 0, 5100) : n)) };
+    const { result, routed } = reroute(shared, { before: graph, last, after, key: byCollection });
+    expect(routed).toEqual([]);
+    expect(routeOf(result, "out")).toBe(routeOf(last, "out"));
+  });
+
+  it("gives the error of the router for a wrong node, also when the change touches no edge", () => {
+    const wrong: readonly Node[] = [
+      { ...node("e", 0, 5000), parent: "missing" },
+      { ...node("e", 0, 5000), ports: [{ id: "p", side: "west", along: 2 }] },
+      { ...node("e", 0, 5000), margin: -1 },
+    ];
+    for (const router of ROUTERS)
+      for (const bad of wrong) {
+        const change: RerouteChange = { before: FAR, last: router.route(FAR), after: { ...FAR, nodes: [...FAR.nodes, bad] } };
+        expect(() => reroute(router, { ...change, mode: "full" })).toThrow(RangeError);
+        expect(() => reroute(router, change)).toThrow(RangeError);
+      }
+  });
+
   it("gives an inner edge its route when its row comes to the board", () => {
     const card: Node = { id: "card", box: { x: 0, y: 0, w: 200, h: 200 }, ports: [{ id: "p", side: "west", along: 0.5 }] };
     const row: Node = { id: "row", box: { x: 60, y: 80, w: 80, h: 40 }, parent: "card" };

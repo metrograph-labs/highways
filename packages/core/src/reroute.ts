@@ -1,5 +1,5 @@
 import { laneRoom, withLaneRoom } from "./lane-room.ts";
-import { outerGraph, type Bundle, type Edge, type Graph, type GroupRule, type LaneRoom, type Result, type Route, type Router, type SharedRun } from "./model.ts";
+import { framesOf, nodeIndex, outerGraph, type Bundle, type Edge, type Graph, type GroupRule, type LaneRoom, type Result, type Route, type Router, type SharedRun } from "./model.ts";
 import { edgesToReroute, nodeChange, roomOf, sameNodes } from "./session.ts";
 import { Obstacles } from "./visibility.ts";
 
@@ -60,7 +60,14 @@ function touchedEdges({ before, last, after, key, margin }: RerouteChange): Edge
   const moved = nodeChange(before.nodes, after.nodes).ids.size > 0;
   if (moved) {
     // A route through a box had no clear way. Each change of a node can open one, also far from the route.
-    for (const route of kept) if (route.through !== undefined) todo.push(route.edge);
+    // The field also names a frame that holds an end of the edge. The route must cross the wall of that frame, so such a frame is no reason.
+    const byId = nodeIndex(after);
+    for (const { edge, through } of kept) {
+      if (through === undefined) continue;
+      const { source, target } = is.get(edge)!;
+      const around = new Set([...framesOf(byId, source.node), ...framesOf(byId, target.node)]);
+      if (through.some((id) => !around.has(id))) todo.push(edge);
+    }
     // An outer edge with no route can get one now, and then it joins the trunk of its key.
     if (waits.size > 0) for (const edge of outerGraph(after).edges) if (waits.has(edge.id)) todo.push(edge.id);
   }
@@ -123,7 +130,7 @@ function joined<T extends SharedRun | Bundle>(kept: readonly T[], fresh: readonl
  * - An edge that is new, has different ends or has different data.
  * - An edge with an end at a different node (`edgesToReroute`).
  * - An edge whose route goes near the old or the new box of a different node (`edgesToReroute`).
- * - An edge whose route goes through a box (`Route.through`), when a node is different. The change can open a clear way for it.
+ * - An edge whose route goes through a box (`Route.through`), when a node is different. The change can open a clear way for it. A frame that holds an end does not count.
  * - An edge with no route in the last result, when a node is different. The change can give it a route.
  * - An edge that shares a run, a bundle or a key with one of these edges. Thus a trunk stays whole.
  *
@@ -145,7 +152,9 @@ export function reroute(router: Router, change: RerouteChange): Rerouted {
   if (same && sameNodes(before.nodes, after.nodes)) return { result: last, routed: [] };
   if (edges.length === after.edges.length) return whole();
 
-  const fresh: Result = edges.length === 0 ? { routes: [] } : router.route({ ...after, edges });
+  const { ids } = nodeChange(before.nodes, after.nodes);
+  // With a different node and no edge to route, the router still reads the nodes. So a wrong node gives the same error as in the mode `full`.
+  const fresh: Result = edges.length === 0 && ids.size === 0 ? { routes: [] } : router.route({ ...after, edges });
   const routed = new Set(edges.map((edge) => edge.id));
   // An edge that went away is not in this set, so a run of such edges only goes away too.
   const kept = new Set(after.edges.filter((edge) => !routed.has(edge.id)).map((edge) => edge.id));
@@ -156,7 +165,6 @@ export function reroute(router: Router, change: RerouteChange): Rerouted {
   const routes = after.edges.flatMap((edge) => places.get(edge.id) ?? []);
 
   // The room of before counts each box that did not change. So only the new boxes can make it smaller.
-  const { ids } = nodeChange(before.nodes, after.nodes);
   const changed = after.nodes.filter((node) => ids.has(node.id));
   const obstacles = changed.length === 0 ? undefined : new Obstacles(changed.map((node) => ({ ...node, box: roomOf(node) })), 180);
   const runs = last.runs?.filter(stays);
