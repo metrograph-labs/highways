@@ -81,7 +81,7 @@
     "@mark1russell7/rigor-bench": "^0.5.4",
     "@mark1russell7/strategy-search": "^0.1.8",
     "@mark1russell7/strategy-space": "^0.1.0",
-    "@mark1russell7/text": "^0.2.0",
+    "@mark1russell7/text": "^0.3.0",
     "@types/node": "^26.6.4",
     "@vitest/coverage-v8": "^5.0.3",
     "fast-check": "^4.11.1",
