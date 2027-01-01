@@ -49,7 +49,12 @@ function readJob(run: string, text: string): DumpJob {
   };
   const start = at(/^(\S+Z) ##\[group\]Run # The script exits with the code 1 at its deadline/mu);
   if (start === undefined) throw new Error(`run ${run} has no step of the dump`);
-  const boards = [...text.matchAll(/^\S+Z (\S+\/\S+): \d+ pairs .*? lines, ([\d.]+) s(.*)$/gmu)].map(([, board, seconds, rest]) => ({ board: board!, seconds: Number(seconds), whole: rest!.trim() === "" }));
+  const lines = [...text.matchAll(/^\S+Z (\S+\/\S+): \d+ pairs .*? lines, ([\d.]+) s(.*)$/gmu)].map(([, board, seconds, rest]) => ({ board: board!, seconds: Number(seconds), whole: rest!.trim() === "" }));
+  // A dump that stopped a strategy has one line of the board for each of its processes. Together they are the board of the job.
+  const boards = [...new Set(lines.map((l) => l.board))].map((board) => {
+    const own = lines.filter((l) => l.board === board);
+    return { board, seconds: own.reduce((sum, l) => sum + l.seconds, 0), whole: own.every((l) => l.whole) };
+  });
   const cut = at(/^(\S+Z) ##\[error\]The operation was canceled/mu);
   if (boards.length === 0 && cut === undefined) throw new Error(`run ${run} has no line of a board, and no cut`);
   const cell = /^\S+Z (\d+) of (\d+) strategies: /mu.exec(text);
