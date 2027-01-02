@@ -100,12 +100,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - name: Time the shard
         run: |
           set -o pipefail
@@ -166,12 +166,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - name: Check the script of the report
         run: |
           pnpm --filter @mark1russell7/highways typecheck
@@ -234,12 +234,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - name: Measure the bytes of the contract in a bundle of the core
         run: |
           esbuild=$(find node_modules/.pnpm -path "*/node_modules/esbuild/bin/esbuild" | head -1)

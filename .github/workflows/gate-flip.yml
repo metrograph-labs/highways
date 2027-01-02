@@ -116,12 +116,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - name: The flip of the heap gate
         run: node packages/core/scripts/gates/flip.ts --check heap --out out/gate-flip
       - name: The flip of gate (b) of Search work
@@ -164,12 +164,12 @@ jobs:
           persist-credentials: false
           # The worktrees of the board, the parent and the fixed base need the history.
           fetch-depth: 0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@cec1cf928ac2b14ebfdf293c28d5fe8669a48688 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - name: The flip of the sections gate
         run: node packages/core/scripts/gates/flip.ts --check sections --out out/gate-flip --trees "$RUNNER_TEMP/trees" --rounds "$ROUNDS"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
